@@ -3,13 +3,12 @@ package me.mykindos.betterpvp.hub.feature;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
+import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.server.network.NetworkPlayerCountService;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import me.mykindos.betterpvp.hub.feature.menu.ServerSelectorMenu;
-import me.mykindos.betterpvp.hub.feature.queue.HubQueueStatusRegistry;
 import me.mykindos.betterpvp.hub.feature.zone.HubZones;
-import me.mykindos.betterpvp.orchestration.api.OrchestrationGateway;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -29,18 +28,15 @@ public class HotbarListener implements Listener {
     private final NetworkPlayerCountService networkPlayerCountService;
     private final HubInventoryService inventoryService;
     private final ZoneManager zoneManager;
-    private final HubQueueStatusRegistry queueStatusRegistry;
-    private final OrchestrationGateway orchestrationGateway;
+    private final PlayerTransfer transfer;
 
     @Inject
     public HotbarListener(NetworkPlayerCountService networkPlayerCountService, HubInventoryService inventoryService,
-                          ZoneManager zoneManager, HubQueueStatusRegistry queueStatusRegistry,
-                          OrchestrationGateway orchestrationGateway) {
+                          ZoneManager zoneManager, PlayerTransfer transfer) {
         this.networkPlayerCountService = networkPlayerCountService;
         this.inventoryService = inventoryService;
         this.zoneManager = zoneManager;
-        this.queueStatusRegistry = queueStatusRegistry;
-        this.orchestrationGateway = orchestrationGateway;
+        this.transfer = transfer;
     }
 
     @EventHandler
@@ -78,7 +74,7 @@ public class HotbarListener implements Listener {
 
         final ItemStack item = Objects.requireNonNull(event.getItem());
         if (item.getPersistentDataContainer().has(HubInventoryService.SERVER_SELECTOR)) {
-            new ServerSelectorMenu(networkPlayerCountService, queueStatusRegistry, orchestrationGateway).show(event.getPlayer());
+            new ServerSelectorMenu(networkPlayerCountService, transfer).show(event.getPlayer());
         }
     }
 

@@ -11,9 +11,6 @@ if [[ -f ${BPVP_PROXY_CONFIG:-/config/betterpvp-proxy.toml} ]]; then
   cp "${BPVP_PROXY_CONFIG:-/config/betterpvp-proxy.toml}" "$plugin/config.toml"
 else
   cat > "$plugin/config.toml" <<TOML
-orchestration_base_url = "${BPVP_ORCHESTRATION_URL:-http://orchestration-service:8085/}"
-orchestration_request_timeout_ms = 3000
-
 [resourcepack]
 enabled = false
 

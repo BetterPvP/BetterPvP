@@ -6,8 +6,6 @@ import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
-import com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier;
-import me.mykindos.betterpvp.orchestration.transport.QueuePluginChannels;
 import me.mykindos.betterpvp.proxy.maintenance.MaintenanceState;
 import me.mykindos.betterpvp.proxy.network.ProxyNetwork;
 import me.mykindos.betterpvp.proxy.resourcepack.PackReleaseFeed;
@@ -22,7 +20,7 @@ import java.util.concurrent.atomic.AtomicReference;
         id = "betterpvp-proxy",
         name = "BetterPvP Proxy",
         version = "1.0.0",
-        description = "Velocity admission integration for BetterPvP"
+        description = "Velocity proxy for BetterPvP"
 )
 public class BetterPvPProxyPlugin {
 
@@ -43,11 +41,6 @@ public class BetterPvPProxyPlugin {
             final ProxyConfig config = ProxyConfig.load(dataDirectory);
             logger.info("Loaded BetterPvP proxy config from {}", dataDirectory.resolve("config.toml"));
             ProxyTranslations.register();
-            proxyServer.getChannelRegistrar().register(MinecraftChannelIdentifier.from(QueuePluginChannels.QUEUE_REQUEST));
-            final QueueAdmissionListener queueAdmissionListener = new QueueAdmissionListener(proxyServer, logger, config);
-            proxyServer.getEventManager().register(this, queueAdmissionListener);
-            queueAdmissionListener.startPolling(this, proxyServer);
-            logger.info("BetterPvP proxy admission listener initialized");
             final MaintenanceState maintenance = new MaintenanceState();
             proxyServer.getEventManager().register(this, new ServerListListener(maintenance, config, dataDirectory, logger));
             if (config.packsEnabled()) {

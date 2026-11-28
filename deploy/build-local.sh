@@ -6,7 +6,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 tag=${1:-local}
-services=${SERVICES:-orchestration-service clans-service ledger-service sessions-service}
+services=${SERVICES:-placement-service clans-service ledger-service sessions-service}
 work=${BUILD_DIR:-$root/build/local-images}
 
 : "${PLUGIN_DIR:?PLUGIN_DIR must name a folder with the plugins.json jars that have no url, see deploy/README.md}"

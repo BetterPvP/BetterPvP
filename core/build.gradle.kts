@@ -26,7 +26,6 @@ publishing {
 dependencies {
 
     paperweight.paperDevBundle(libs.versions.paper)
-    implementation(project(":orchestration"))
     api(project(":ledger"))
     api(project(":structure-format"))
     implementation(libs.reflections)
@@ -173,7 +172,7 @@ configurations.named(networkTest.annotationProcessorConfigurationName) {
 }
 
 dependencies {
-    "networkTestImplementation"(project(":orchestration-service"))
+    "networkTestImplementation"(project(":placement-service"))
     "networkTestImplementation"(project(":ledger-service"))
     "networkTestImplementation"(project(":clans-service"))
     "networkTestImplementation"(project(":clans-protocol"))

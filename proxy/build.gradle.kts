@@ -4,12 +4,11 @@ plugins {
 
 version = "1.0.0"
 group = "me.mykindos.betterpvp.proxy"
-description = "Velocity proxy for BetterPvP: admission, routing and the network player list"
+description = "Velocity proxy for BetterPvP: routing and the network player list"
 
 dependencies {
     compileOnly(libs.velocity.api)
     annotationProcessor(libs.velocity.api)
-    implementation(project(":orchestration"))
     implementation(libs.jackson.core)
     implementation(libs.jackson.annotations)
     implementation(libs.jackson.databind)

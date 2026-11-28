@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.framework.SelectableServerType;
 import me.mykindos.betterpvp.core.framework.ServerTypes;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
+import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.server.network.NetworkPlayerCountService;
 import me.mykindos.betterpvp.core.scene.display.SceneTextDisplay;
 import me.mykindos.betterpvp.core.scene.npc.NPC;
@@ -21,9 +22,7 @@ import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSelector;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
 import me.mykindos.betterpvp.hub.Hub;
-import me.mykindos.betterpvp.hub.feature.queue.HubQueueStatusRegistry;
 import me.mykindos.betterpvp.hub.model.HubWorld;
-import me.mykindos.betterpvp.orchestration.api.OrchestrationGateway;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -51,20 +50,18 @@ public class HubSceneContent implements WorldContent {
     private final HubNPCFactory npcFactory;
     private final CooldownManager cooldownManager;
     private final NetworkPlayerCountService networkPlayerCountService;
-    private final HubQueueStatusRegistry queueStatusRegistry;
-    private final OrchestrationGateway orchestrationGateway;
+    private final PlayerTransfer transfer;
 
     @Inject
     public HubSceneContent(Hub hub, HubNPCFactory npcFactory, CooldownManager cooldownManager,
                            NetworkPlayerCountService networkPlayerCountService, HubWorld hubWorld,
-                           HubQueueStatusRegistry queueStatusRegistry, OrchestrationGateway orchestrationGateway,
+                           PlayerTransfer transfer,
                            WorldContentService contentService) {
         this.hub = hub;
         this.npcFactory = npcFactory;
         this.cooldownManager = cooldownManager;
         this.networkPlayerCountService = networkPlayerCountService;
-        this.queueStatusRegistry = queueStatusRegistry;
-        this.orchestrationGateway = orchestrationGateway;
+        this.transfer = transfer;
         contentService.register(hub, new WorldContentBinding(WorldSelector.named(hubWorld.getName()),
                 () -> List.of(this)).withRequiresModels(true));
     }
@@ -122,12 +119,12 @@ public class HubSceneContent implements WorldContent {
             };
             return npcFactory.spawn(
                     new InstanceSelectorNPC.Featured(npcFactory, title, gradient, serverType,
-                            networkPlayerCountService, queueStatusRegistry, orchestrationGateway),
+                            networkPlayerCountService, transfer),
                     golem);
         } else {
             return npcFactory.spawn(
                     new InstanceSelectorNPC(npcFactory, title, serverType,
-                            networkPlayerCountService, queueStatusRegistry, orchestrationGateway),
+                            networkPlayerCountService, transfer),
                     golem);
         }
     }

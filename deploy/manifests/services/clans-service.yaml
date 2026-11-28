@@ -33,14 +33,27 @@ spec:
               value: nats://nats:4222
             - name: NATS_PREFIX
               value: bpvp
+            - name: DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: __DB_SECRET__
+                  key: host
+            - name: DB_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: __DB_SECRET__
+                  key: port
             - name: DATABASE_URL
-              value: jdbc:postgresql://postgres-rw:5432/betterpvp
+              value: jdbc:postgresql://$(DB_HOST):$(DB_PORT)/betterpvp?__DB_PARAMS__
             - name: DATABASE_USER
-              value: betterpvp
+              valueFrom:
+                secretKeyRef:
+                  name: __DB_SECRET__
+                  key: username
             - name: DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: postgres-app
+                  name: __DB_SECRET__
                   key: password
           resources:
             requests:

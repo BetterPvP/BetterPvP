@@ -57,6 +57,7 @@ It creates the cluster `bpvp`, installs everything and starts the fleets. Run it
 | `CLUSTER` | `bpvp` | The k3d cluster name |
 | `TARGET` | `k3d` | `k3s` for the production cluster, see [NODES.md](NODES.md) |
 | `OBSERVABILITY` | `1` | `0` to leave out Prometheus, Grafana, Loki, Alloy and Headlamp, which take about 2 GB |
+| `POSTGRES` | `cluster` | `managed` to use a managed Postgres instead of the one in the cluster, see below |
 
 The script turns these into Kubernetes secrets in the `bpvp` namespace. Nothing secret is in this folder.
 
@@ -67,6 +68,27 @@ BPVP_BUILD_LOCAL=1 PLUGIN_DIR=~/Downloads/plugins deploy/up.sh
 ```
 
 `deploy/build-local.sh` builds the suite, the proxy and every service with Gradle, then their images, and the cluster runs those. It needs no registry and no secrets.
+
+### Managed Postgres
+
+`POSTGRES=managed` points every service and server at a managed Postgres, and the cluster runs no Postgres of its own. On DigitalOcean:
+
+1. Create the databases `betterpvp` and `ledger` and a user for the network.
+2. Add a connection pool for each database in Transaction mode, named after the database and using that user.
+3. Add the cluster's nodes to the database's trusted sources.
+4. Put the pools' host, port, user and password in the `postgres-managed` secret. Both pools share the host and port.
+
+```bash
+kubectl create namespace bpvp
+read -rs DB_PASSWORD
+kubectl -n bpvp create secret generic postgres-managed --from-literal=host=<pool host> --from-literal=port=<pool port> \
+  --from-literal=username=<user> --from-literal=password="$DB_PASSWORD"
+POSTGRES=managed deploy/up.sh
+```
+
+Save the password with the team's secrets. Every connection uses `sslmode=require` and `prepareThreshold=0`. Data already in the cluster's Postgres is not copied over.
+
+Through a transaction pool, a server does not hear published content or resource pack releases until it restarts. Both listen with `LISTEN`, which only a session pool or a direct connection delivers. Everything else, the migrations included, works through the pool.
 
 - The images are named `bpvp.local/<name>:local`, so they never go to the team's registry. The server image holds paid plugins.
 - `PLUGIN_DIR` is only read. Each `plugins.json` jar without a url is found there by its sha256. Jars with a url are downloaded.

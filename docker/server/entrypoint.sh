@@ -65,11 +65,12 @@ set_yaml "$core" .core.info.realm "${BPVP_REALM:-network}"
 if [[ -n ${BPVP_DB_HOST:-} ]]; then
   password=${BPVP_DB_PASSWORD:-}
   [[ -n ${BPVP_DB_PASSWORD_FILE:-} ]] && password=$(< "$BPVP_DB_PASSWORD_FILE")
-  set_yaml "$core" .core.database.global.ip "$BPVP_DB_HOST"
+  set_yaml "$core" .core.database.global.ip "$BPVP_DB_HOST${BPVP_DB_PORT:+:$BPVP_DB_PORT}"
   set_yaml "$core" .core.database.global.databaseName "${BPVP_DB_NAME:-betterpvp}"
   set_yaml "$core" .core.database.global.username "${BPVP_DB_USER:-betterpvp}"
   VALUE=$password yq -i '.core.database.global.password = strenv(VALUE)' "$core"
   set_yaml "$core" .core.database.global.maxPoolSize "${BPVP_DB_POOL:-10}"
+  VALUE=${BPVP_DB_PARAMS:-} yq -i '.core.database.global.parameters = strenv(VALUE)' "$core"
 fi
 
 # Any other setting, one per line: <file> <yq path> <value>, e.g. "plugins/Core/config.yml .core.network.bus nats".

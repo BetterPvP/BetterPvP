@@ -32,16 +32,29 @@ spec:
           - name: BPVP_ROLE
             value: hub
           - name: BPVP_DB_HOST
-            value: postgres-rw:5432
+            valueFrom:
+              secretKeyRef:
+                name: __DB_SECRET__
+                key: host
+          - name: BPVP_DB_PORT
+            valueFrom:
+              secretKeyRef:
+                name: __DB_SECRET__
+                key: port
           - name: BPVP_DB_NAME
             value: betterpvp
           - name: BPVP_DB_USER
-            value: betterpvp
+            valueFrom:
+              secretKeyRef:
+                name: __DB_SECRET__
+                key: username
           - name: BPVP_DB_PASSWORD
             valueFrom:
               secretKeyRef:
-                name: postgres-app
+                name: __DB_SECRET__
                 key: password
+          - name: BPVP_DB_PARAMS
+            value: __DB_PARAMS__
           - name: JAVA_OPTS
             value: -XX:MaxRAMPercentage=60 -XX:+UseG1GC
           - name: BPVP_CONFIG_SET
@@ -100,16 +113,29 @@ spec:
           - name: BPVP_ROLE
             value: resource
           - name: BPVP_DB_HOST
-            value: postgres-rw:5432
+            valueFrom:
+              secretKeyRef:
+                name: __DB_SECRET__
+                key: host
+          - name: BPVP_DB_PORT
+            valueFrom:
+              secretKeyRef:
+                name: __DB_SECRET__
+                key: port
           - name: BPVP_DB_NAME
             value: betterpvp
           - name: BPVP_DB_USER
-            value: betterpvp
+            valueFrom:
+              secretKeyRef:
+                name: __DB_SECRET__
+                key: username
           - name: BPVP_DB_PASSWORD
             valueFrom:
               secretKeyRef:
-                name: postgres-app
+                name: __DB_SECRET__
                 key: password
+          - name: BPVP_DB_PARAMS
+            value: __DB_PARAMS__
           - name: JAVA_OPTS
             value: -XX:MaxRAMPercentage=60 -XX:+UseG1GC
           - name: BPVP_CONFIG_SET
@@ -168,16 +194,29 @@ spec:
           - name: BPVP_ROLE
             value: camp
           - name: BPVP_DB_HOST
-            value: postgres-rw:5432
+            valueFrom:
+              secretKeyRef:
+                name: __DB_SECRET__
+                key: host
+          - name: BPVP_DB_PORT
+            valueFrom:
+              secretKeyRef:
+                name: __DB_SECRET__
+                key: port
           - name: BPVP_DB_NAME
             value: betterpvp
           - name: BPVP_DB_USER
-            value: betterpvp
+            valueFrom:
+              secretKeyRef:
+                name: __DB_SECRET__
+                key: username
           - name: BPVP_DB_PASSWORD
             valueFrom:
               secretKeyRef:
-                name: postgres-app
+                name: __DB_SECRET__
                 key: password
+          - name: BPVP_DB_PARAMS
+            value: __DB_PARAMS__
           - name: JAVA_OPTS
             value: -XX:MaxRAMPercentage=60 -XX:+UseG1GC
           - name: BPVP_CONFIG_SET
@@ -238,16 +277,29 @@ spec:
           - name: BPVP_ROLE
             value: dungeon
           - name: BPVP_DB_HOST
-            value: postgres-rw:5432
+            valueFrom:
+              secretKeyRef:
+                name: __DB_SECRET__
+                key: host
+          - name: BPVP_DB_PORT
+            valueFrom:
+              secretKeyRef:
+                name: __DB_SECRET__
+                key: port
           - name: BPVP_DB_NAME
             value: betterpvp
           - name: BPVP_DB_USER
-            value: betterpvp
+            valueFrom:
+              secretKeyRef:
+                name: __DB_SECRET__
+                key: username
           - name: BPVP_DB_PASSWORD
             valueFrom:
               secretKeyRef:
-                name: postgres-app
+                name: __DB_SECRET__
                 key: password
+          - name: BPVP_DB_PARAMS
+            value: __DB_PARAMS__
           - name: JAVA_OPTS
             value: -XX:MaxRAMPercentage=60 -XX:+UseG1GC
           - name: BPVP_CONFIG_SET
@@ -306,16 +358,29 @@ spec:
           - name: BPVP_ROLE
             value: event
           - name: BPVP_DB_HOST
-            value: postgres-rw:5432
+            valueFrom:
+              secretKeyRef:
+                name: __DB_SECRET__
+                key: host
+          - name: BPVP_DB_PORT
+            valueFrom:
+              secretKeyRef:
+                name: __DB_SECRET__
+                key: port
           - name: BPVP_DB_NAME
             value: betterpvp
           - name: BPVP_DB_USER
-            value: betterpvp
+            valueFrom:
+              secretKeyRef:
+                name: __DB_SECRET__
+                key: username
           - name: BPVP_DB_PASSWORD
             valueFrom:
               secretKeyRef:
-                name: postgres-app
+                name: __DB_SECRET__
                 key: password
+          - name: BPVP_DB_PARAMS
+            value: __DB_PARAMS__
           - name: JAVA_OPTS
             value: -XX:MaxRAMPercentage=60 -XX:+UseG1GC
           - name: BPVP_CONFIG_SET

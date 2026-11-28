@@ -38,6 +38,20 @@ LOKI_VERSION=7.7.0
 ALLOY_VERSION=1.16.0
 HEADLAMP_VERSION=0.46.0
 OBSERVABILITY=${OBSERVABILITY:-1}
+# POSTGRES=managed points every service and server at a managed Postgres from the postgres-managed secret instead of the
+# in-cluster one (deploy/README.md).
+POSTGRES=${POSTGRES:-cluster}
+if [[ $POSTGRES == cluster ]]; then
+  DB_SECRET=postgres-app
+  DB_PARAMS=sslmode=prefer
+elif [[ $POSTGRES == managed ]]; then
+  DB_SECRET=postgres-managed
+  # A transaction pooler can run each transaction on a different connection, so nothing is prepared on the server.
+  DB_PARAMS='sslmode=require&prepareThreshold=0'
+else
+  echo "POSTGRES is cluster or managed" >&2
+  exit 1
+fi
 CACHE=${XDG_CACHE_HOME:-$HOME/.cache}/bpvp-deploy
 
 tools=(kubectl helm git jq)
@@ -99,10 +113,16 @@ if [[ -n ${ASSETS_BUCKET:-} ]]; then
     --dry-run=client -o yaml | kubectl apply -f - >/dev/null
   echo "assets secret set"
 fi
+if [[ $POSTGRES == managed ]]; then
+  keys=$(kubectl -n "$NS" get secret postgres-managed -o json 2>/dev/null | jq -r '.data // {} | keys | join(" ")') || true
+  for key in host port username password; do
+    [[ " $keys " == *" $key "* ]] || { echo "the postgres-managed secret has no $key (deploy/README.md)" >&2; exit 1; }
+  done
+  echo "managed Postgres secret found"
+fi
 
 helm repo add agones https://agones.dev/chart/stable --force-update >/dev/null
 helm repo add nats https://nats-io.github.io/k8s/helm/charts/ --force-update >/dev/null
-helm repo add cnpg https://cloudnative-pg.github.io/charts --force-update >/dev/null
 
 if [[ $TARGET == k3s ]]; then
   step "Longhorn $LONGHORN_VERSION"
@@ -134,9 +154,12 @@ step "Agones $AGONES_VERSION"
 helm upgrade --install agones agones/agones --version "$AGONES_VERSION" -n agones-system --create-namespace \
   -f values/agones.yaml -f values/nodes/agones.yaml --wait --timeout 10m
 
-step "CloudNativePG $CNPG_VERSION"
-helm upgrade --install cnpg cnpg/cloudnative-pg --version "$CNPG_VERSION" -n cnpg-system --create-namespace \
-  -f values/cnpg.yaml -f values/nodes/cnpg.yaml --wait --timeout 10m
+if [[ $POSTGRES == cluster ]]; then
+  step "CloudNativePG $CNPG_VERSION"
+  helm repo add cnpg https://cloudnative-pg.github.io/charts --force-update >/dev/null
+  helm upgrade --install cnpg cnpg/cloudnative-pg --version "$CNPG_VERSION" -n cnpg-system --create-namespace \
+    -f values/cnpg.yaml -f values/nodes/cnpg.yaml --wait --timeout 10m
+fi
 
 step "NATS $NATS_VERSION"
 helm upgrade --install nats nats/nats --version "$NATS_VERSION" -n "$NS" -f values/nats.yaml -f values/nodes/nats.yaml --wait --timeout 10m
@@ -149,15 +172,19 @@ if [[ ! -d $shulker ]]; then
 fi
 helm upgrade --install shulker "$shulker/kube/helm" -n shulker-system -f values/shulker.yaml -f values/nodes/shulker.yaml --wait --timeout 10m
 
-step "Postgres"
-kubectl apply -f manifests/postgres.yaml
-kubectl -n "$NS" wait --for=condition=Ready cluster/postgres --timeout=10m
+if [[ $POSTGRES == cluster ]]; then
+  step "Postgres"
+  kubectl apply -f manifests/postgres.yaml
+  kubectl -n "$NS" wait --for=condition=Ready cluster/postgres --timeout=10m
+fi
+db=(-e "s|__DB_SECRET__|$DB_SECRET|" -e "s|__DB_PARAMS__|${DB_PARAMS//&/'\&'}|")
 
 step "Services: $SERVICES"
 kubectl -n "$NS" create configmap orchestration-service --from-file=config.toml=manifests/services/orchestration-service.toml   --dry-run=client -o yaml | kubectl apply -f -
 for service in $SERVICES; do
   [[ -f manifests/services/$service.yaml ]] || { echo "no manifests/services/$service.yaml" >&2; exit 1; }
-  sed -e "s|__IMAGE__|$(service_image "$service")|" -e "s|__PULL_POLICY__|$pull_policy|" "manifests/services/$service.yaml" |
+  sed -e "s|__IMAGE__|$(service_image "$service")|" -e "s|__PULL_POLICY__|$pull_policy|" "${db[@]}" \
+    "manifests/services/$service.yaml" |
     kubectl apply -f -
 done
 
@@ -165,7 +192,7 @@ step "Proxies and servers"
 kubectl apply -f manifests/shulker-redis.yaml
 sed -e "s|__PROXY_IMAGE__|$PROXY_IMAGE|" -e "s|__PULL_POLICY__|$pull_policy|" manifests/network.yaml | kubectl apply -f -
 sed -e "s|__IMAGE__|$IMAGE|" -e "s|__PULL_POLICY__|$pull_policy|" -e "s|__SERVER_MEMORY__|$SERVER_MEMORY|" \
-  manifests/servers.yaml | kubectl apply -f -
+  "${db[@]}" manifests/servers.yaml | kubectl apply -f -
 
 # Shulker keeps each <role>-template Fleet at no replicas, because it resets replicas whenever it reconciles. The role's
 # own Fleet copies that template and adds the counters core reports, loose health, a stop grace, a console

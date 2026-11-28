@@ -75,7 +75,7 @@ spec:
               secretKeyRef: {name: assets, key: restic-password, optional: true}
         resources:
           requests:
-            memory: 1Gi
+            memory: __SERVER_MEMORY_REQUEST__
           limits:
             memory: __SERVER_MEMORY__
 ---
@@ -156,7 +156,7 @@ spec:
               secretKeyRef: {name: assets, key: restic-password, optional: true}
         resources:
           requests:
-            memory: 1Gi
+            memory: __SERVER_MEMORY_REQUEST__
           limits:
             memory: __SERVER_MEMORY__
 ---
@@ -239,7 +239,7 @@ spec:
               secretKeyRef: {name: assets, key: restic-password, optional: true}
         resources:
           requests:
-            memory: 1Gi
+            memory: __SERVER_MEMORY_REQUEST__
           limits:
             memory: __SERVER_MEMORY__
 ---
@@ -320,7 +320,7 @@ spec:
               secretKeyRef: {name: assets, key: restic-password, optional: true}
         resources:
           requests:
-            memory: 1Gi
+            memory: __SERVER_MEMORY_REQUEST__
           limits:
             memory: __SERVER_MEMORY__
 ---
@@ -401,6 +401,6 @@ spec:
               secretKeyRef: {name: assets, key: restic-password, optional: true}
         resources:
           requests:
-            memory: 1Gi
+            memory: __SERVER_MEMORY_REQUEST__
           limits:
             memory: __SERVER_MEMORY__

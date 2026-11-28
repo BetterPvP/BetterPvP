@@ -25,9 +25,18 @@ singleBinary:
   # The logs live until the pod moves, so nothing ties Loki to one node.
   persistence:
     enabled: false
+  # Without persistence the chart mounts nothing at Loki's data path, and the root filesystem is read-only.
+  extraVolumes:
+    - name: data
+      emptyDir: {}
+  extraVolumeMounts:
+    - name: data
+      mountPath: /var/loki
   resources:
+    requests:
+      memory: 256Mi
     limits:
-      memory: 512Mi
+      memory: 1Gi
 backend:
   replicas: 0
 read:

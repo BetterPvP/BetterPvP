@@ -21,7 +21,6 @@ public final class ProxyConfig {
     private final String natsToken;
     private final String networkPrefix;
     private final String proxyName;
-    private final String hubSite;
     private final int natsReplicas;
     private final String motd;
     private final String maintenanceMotd;
@@ -39,7 +38,6 @@ public final class ProxyConfig {
             String natsToken,
             String networkPrefix,
             String proxyName,
-            String hubSite,
             int natsReplicas,
             String motd,
             String maintenanceMotd,
@@ -56,7 +54,6 @@ public final class ProxyConfig {
         this.natsToken = natsToken;
         this.networkPrefix = networkPrefix;
         this.proxyName = proxyName;
-        this.hubSite = hubSite;
         this.natsReplicas = natsReplicas;
         this.motd = motd;
         this.maintenanceMotd = maintenanceMotd;
@@ -88,7 +85,6 @@ public final class ProxyConfig {
                 result.getString("network.prefix", () -> "bpvp"),
                 // A pod's hostname is its name, which is unique among the proxies.
                 result.getString("network.proxy_name", () -> System.getenv().getOrDefault("HOSTNAME", "proxy")),
-                result.getString("network.hub_site", () -> "hub"),
                 Math.toIntExact(result.getLong("network.replicas", () -> 1L)),
                 result.getString("server_list.motd", () -> "<gold><bold>BetterPvP</bold></gold>"),
                 result.getString("server_list.maintenance_motd", () -> "<gold><bold>BetterPvP</bold></gold><newline><red>Down for maintenance"),
@@ -136,10 +132,6 @@ public final class ProxyConfig {
     /** Blank means the pod's hostname. */
     public String proxyName() {
         return proxyName.isBlank() ? System.getenv().getOrDefault("HOSTNAME", "proxy") : proxyName;
-    }
-
-    public String hubSite() {
-        return hubSite;
     }
 
     /** How many NATS servers keep a copy of the buckets this proxy makes. */

@@ -22,9 +22,9 @@ fi
 [[ $TARGET == k3d ]] && kubectl config use-context "k3d-$CLUSTER" >/dev/null
 
 # Ready game servers each fleet needs: the proxies, then a server per role in ROLES. Event starts at none.
-declare -A want=([proxy]=2 [hub]=1 [resource]=1 [camp]=1 [dungeon]=1 [event]=0)
+declare -A want=([proxy]=2 [spawn]=1 [resource]=1 [camp]=1 [dungeon]=1 [event]=0)
 deadline=$(( $(date +%s) + TIMEOUT ))
-for fleet in proxy ${ROLES:-hub resource camp dungeon event}; do
+for fleet in proxy ${ROLES:-spawn resource camp dungeon event}; do
   while true; do
     ready=$(kubectl -n "$NS" get fleet "$fleet" -o jsonpath='{.status.readyReplicas}' 2>/dev/null || true)
     allocated=$(kubectl -n "$NS" get fleet "$fleet" -o jsonpath='{.status.allocatedReplicas}' 2>/dev/null || true)
@@ -76,19 +76,19 @@ for check in "list gameservers.agones.dev" "create gameserverallocations.allocat
 done
 echo "ok: Placement can list GameServers and allocate them"
 
-# The proxies turn everyone away while there is no hub, so the rest needs one.
-[[ " ${ROLES:-hub} " == *" hub "* ]] || exit 0
+# Players in no clan join on a Spawn server, so the rest needs one.
+[[ " ${ROLES:-spawn} " == *" spawn "* ]] || exit 0
 
-# Every proxy adds a Ready hub to its server directory a few seconds later, so joining players land on one.
+# Every proxy adds a Ready Spawn server to its server directory a few seconds later, so joining players land on one.
 for pod in $(kubectl -n "$NS" get pods -l app.kubernetes.io/component=proxy -o name); do
   for _ in $(seq 30); do
-    kubectl -n "$NS" logs "$pod" -c proxy 2>/dev/null | grep -q "Added server 'hub-" && continue 2
+    kubectl -n "$NS" logs "$pod" -c proxy 2>/dev/null | grep -q "Added server 'spawn-" && continue 2
     sleep 5
   done
-  echo "FAIL: $pod has not added a hub server" >&2
+  echo "FAIL: $pod has not added a Spawn server" >&2
   exit 1
 done
-echo "ok: every proxy has a hub server to send players to"
+echo "ok: every proxy has a Spawn server to send players to"
 
 # The BetterPvP proxy plugin runs on every proxy and has joined the network.
 for pod in $(kubectl -n "$NS" get pods -l app.kubernetes.io/component=proxy -o name); do
@@ -99,18 +99,20 @@ for pod in $(kubectl -n "$NS" get pods -l app.kubernetes.io/component=proxy -o n
 done
 echo "ok: every proxy runs the BetterPvP plugin on the network"
 
-# The question a proxy asks Placement when a player joins. Placement allocates a hub and names it.
-request='{"v":1,"topic":"placement.place","origin":"deploy-check","correlationId":"deploy-check","reply":false,"payload":{"site":"hub","owner":"0","owned":"false","asker":"deploy-check"}}'
-answer=$(kubectl -n "$NS" run "placement-check-$RANDOM" --rm -i --restart=Never --quiet --image=natsio/nats-box:0.18.1 --command -- nats req -s nats://nats:4222 --timeout 10s bpvp.bus.placement.place "$request" 2>&1 | grep '^{' || true)
-hub=$(jq -r '.payload.server // empty' <<<"$answer" 2>/dev/null | tr -d '\r')
-if [[ -z $hub ]]; then
-  echo "FAIL: Placement placed no hub: ${answer:-no answer}" >&2
+# The question a proxy asks Placement when a player joins. A player in no clan is sent to a Spawn server.
+player=$(cat /proc/sys/kernel/random/uuid)
+request='{"v":1,"topic":"placement.join","origin":"deploy-check","correlationId":"deploy-check","reply":false,"payload":{"player":"'"$player"'","asker":"deploy-check"}}'
+answer=$(kubectl -n "$NS" run "placement-check-$RANDOM" --rm -i --restart=Never --quiet --image=natsio/nats-box:0.18.1 --command -- nats req -s nats://nats:4222 --timeout 10s bpvp.bus.placement.join "$request" 2>&1 | grep '^{' || true)
+spawn=$(jq -r '.payload.server // empty' <<<"$answer" 2>/dev/null | tr -d '\r')
+site=$(jq -r '.payload.site // empty' <<<"$answer" 2>/dev/null | tr -d '\r')
+if [[ -z $spawn || $site != spawn ]]; then
+  echo "FAIL: Placement did not send a new player to Spawn: ${answer:-no answer}" >&2
   exit 1
 fi
 for pod in $(kubectl -n "$NS" get pods -l app.kubernetes.io/component=proxy -o name); do
-  kubectl -n "$NS" logs "$pod" -c proxy | grep -q "Added server '$hub'" || { echo "FAIL: $pod does not know $hub" >&2; exit 1; }
+  kubectl -n "$NS" logs "$pod" -c proxy | grep -q "Added server '$spawn'" || { echo "FAIL: $pod does not know $spawn" >&2; exit 1; }
 done
-echo "ok: Placement sends joining players to $hub, which every proxy knows"
+echo "ok: Placement sends a new player to $spawn, which every proxy knows"
 
 # Paper servers run on game nodes, everything else in the namespace on core nodes.
 game_nodes=$(kubectl get nodes -l betterpvp.net/game=true -o jsonpath='{.items[*].metadata.name}')

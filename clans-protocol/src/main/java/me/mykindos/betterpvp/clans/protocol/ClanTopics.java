@@ -15,6 +15,9 @@ public final class ClanTopics {
      */
     public static final String BALANCE = "clans.balance";
 
+    /** A request carrying a {@link ClanMembership#PLAYER} and {@link ClanMembership#REALM}, answered with their clan. */
+    public static final String MEMBERSHIP = "clans.membership";
+
     private ClanTopics() {
     }
 }

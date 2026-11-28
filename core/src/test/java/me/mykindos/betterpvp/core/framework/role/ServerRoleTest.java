@@ -21,7 +21,7 @@ class ServerRoleTest {
     void namesAreLenient() {
         assertEquals(ServerRole.ALL, ServerRole.parse("all"));
         assertEquals(ServerRole.CAMP, ServerRole.parse(" camp "));
-        assertEquals(ServerRole.HUB, ServerRole.parse("HUB"));
+        assertEquals(ServerRole.SPAWN, ServerRole.parse("SPAWN"));
         assertEquals(ServerRole.DUNGEON, ServerRole.parse("Dungeon"));
     }
 

@@ -1,6 +1,6 @@
 {
   "all": [],
-  "hub": ["dungeons.jar", "events.jar"],
+  "spawn": ["dungeons.jar", "events.jar"],
   "resource": [],
   "camp": ["dungeons.jar", "events.jar", "store.jar", "MythicMobs*.jar", "MCPets*.jar"],
   "dungeon": ["events.jar"],

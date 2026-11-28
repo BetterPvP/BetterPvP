@@ -192,7 +192,7 @@ handover() {
 
 rollout() {
   local image=${1:?usage: network-check.sh rollout <image>}
-  local roles=${ROLES:-hub resource camp dungeon event}
+  local roles=${ROLES:-spawn resource camp dungeon event}
   for role in $roles; do
     [[ $(kubectl -n "$NS" get fleet "$role" -o jsonpath='{.spec.replicas}' 2>/dev/null || echo 0) -gt 0 ]] || continue
     ready_on_new() {

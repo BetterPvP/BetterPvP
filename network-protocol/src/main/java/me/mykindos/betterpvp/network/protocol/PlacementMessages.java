@@ -13,16 +13,23 @@ package me.mykindos.betterpvp.network.protocol;
  * A request on topic {@link #RELEASE} carries {@link #SITE}, {@link #OWNER} and {@link #SERVER}, sent by a host that is
  * draining once it has saved the site. The lease is dropped if it still names that server, and the server is given
  * nothing new while it drains. Placement answers with outcome {@link #RELEASED}.
+ * <p>
+ * A request on topic {@link #JOIN} carries {@link #PLAYER} and {@link #ASKER}, sent by a proxy for a player who has
+ * just connected to the network. A player in a clan is placed in their camp, and anyone else at Spawn. Placement
+ * answers as for {@link #PLACE} and adds the {@link #SITE} it chose, having recorded an arrival in
+ * {@link DirectoryKeys#arrivals} so the server puts the player into that site.
  */
 public final class PlacementMessages {
 
     public static final String PLACE = "placement.place";
     public static final String RELEASE = "placement.release";
+    public static final String JOIN = "placement.join";
 
     public static final String SITE = "site";
     public static final String OWNER = "owner";
     public static final String OWNED = "owned";
     public static final String ASKER = "asker";
+    public static final String PLAYER = "player";
 
     public static final String SERVER = "server";
     public static final String OUTCOME = "outcome";

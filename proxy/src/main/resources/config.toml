@@ -17,8 +17,6 @@ nats_token = ""
 prefix = "bpvp"
 # Blank uses the pod's hostname, which is unique per proxy
 proxy_name = ""
-# The site Placement is asked for when a player joins
-hub_site = "hub"
 # How many NATS servers keep a copy of the maintenance bucket
 replicas = 1
 

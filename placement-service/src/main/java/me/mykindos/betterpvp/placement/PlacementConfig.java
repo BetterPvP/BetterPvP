@@ -29,6 +29,11 @@ public class PlacementConfig {
     Map<String, String> sites;
     Map<String, AgonesServerPool.Fleet> fleets;
 
+    /** The realm name the servers are given, whose newest season decides which clan a joining player is in. */
+    String realm;
+    String campSite;
+    String spawnSite;
+
     String kubernetesUrl;
     /** Empty means the namespace the service account lives in. */
     String namespace;
@@ -85,6 +90,9 @@ public class PlacementConfig {
                 toml.getString("default_role", () -> "camp"),
                 Map.copyOf(sites),
                 Map.copyOf(fleets),
+                toml.getString("realm", () -> "network"),
+                toml.getString("camp_site", () -> "camp"),
+                toml.getString("spawn_site", () -> "spawn"),
                 toml.getString("kubernetes_url", () -> "https://kubernetes.default.svc"),
                 toml.getString("namespace", () -> ""),
                 toml.getString("token_file", () -> "/var/run/secrets/kubernetes.io/serviceaccount/token"),

@@ -12,12 +12,6 @@ val outputBuckets = mapOf(
         ":progression",
         ":shops",
     ),
-    "hub" to setOf(
-        ":champions",
-        ":core",
-        ":hub",
-        ":private:store",
-    ),
     "champions" to setOf(
         ":champions",
         ":core",

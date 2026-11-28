@@ -3,8 +3,6 @@ package me.mykindos.betterpvp.placement;
 import io.nats.client.Connection;
 import io.nats.client.JetStreamApiException;
 import io.nats.client.KeyValue;
-import io.nats.client.KeyValueManagement;
-import io.nats.client.api.KeyValueConfiguration;
 import io.nats.client.api.KeyValueEntry;
 import io.nats.client.api.StorageType;
 import me.mykindos.betterpvp.network.protocol.DirectoryKeys;
@@ -35,28 +33,8 @@ public class NatsLeaseStore implements LeaseStore {
 
     /** Opens the lease bucket, creating it if this is the first Placement to run. */
     public static NatsLeaseStore open(Connection connection, String prefix, int replicas) throws IOException {
-        final String name = DirectoryKeys.leases(prefix);
-        try {
-            final KeyValueManagement management = connection.keyValueManagement();
-            try {
-                management.getStatus(name);
-            } catch (JetStreamApiException missing) {
-                try {
-                    management.create(KeyValueConfiguration.builder()
-                            .name(name)
-                            .maxHistoryPerKey(1)
-                            .storageType(StorageType.File)
-                            .replicas(replicas)
-                            .build());
-                } catch (JetStreamApiException raced) {
-                    // Another replica made it first, or JetStream is off. Asking again tells the two apart.
-                    management.getStatus(name);
-                }
-            }
-            return new NatsLeaseStore(connection, DirectoryKeys.instances(prefix), connection.keyValue(name));
-        } catch (JetStreamApiException exception) {
-            throw new IOException("Could not open the lease bucket " + name, exception);
-        }
+        return new NatsLeaseStore(connection, DirectoryKeys.instances(prefix),
+                Buckets.open(connection, DirectoryKeys.leases(prefix), null, StorageType.File, replicas));
     }
 
     @Override

@@ -18,7 +18,8 @@ import java.util.UUID;
  *   <tr><td>{@code <prefix>-reserved}</td><td>{@code <instance uuid>}</td><td>seats</td>
  *       <td>60s after the last change</td></tr>
  *   <tr><td>{@code <prefix>-arrivals}</td><td>{@code <player uuid>}</td>
- *       <td>instance, site, owner, server, world, landing</td><td>60s</td></tr>
+ *       <td>instance, site, owner, server, world, landing. A first join names a fresh instance id and no world, since
+ *       the site may not be open yet</td><td>60s</td></tr>
  *   <tr><td>{@code <prefix>-hosts}</td><td>{@code <site>.<owner>}</td><td>server</td><td>never</td></tr>
  *   <tr><td>{@code <prefix>-leases}</td><td>{@code <site>.<owner>}</td><td>server, placed</td>
  *       <td>never, Placement decides when a lease has lapsed</td></tr>

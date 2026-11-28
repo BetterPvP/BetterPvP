@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -186,17 +187,102 @@ class PlacementOverNatsTest {
         assertEquals("camp-a", ask(server, 8).get(PlacementMessages.SERVER), "a renewed lease stays put");
     }
 
+    @Test
+    @DisplayName("a joining player in a clan is sent to their camp, and the camp server is told why they came")
+    void joinGoesToTheCamp() throws Exception {
+        final UUID player = UUID.randomUUID();
+        respond(placer(new SwitchablePool("camp-a"), Duration.ofSeconds(60)), asked -> asked.equals(player)
+                ? OptionalLong.of(12) : OptionalLong.empty());
+        final Connection server = connect();
+
+        final Map<String, String> joined = join(server, player);
+
+        assertEquals("camp", joined.get(PlacementMessages.SITE));
+        assertEquals("camp-a", joined.get(PlacementMessages.SERVER));
+        final Map<String, String> arrival = arrival(server, player);
+        assertEquals("camp", arrival.get("site"));
+        assertEquals("12", arrival.get("owner"));
+        assertEquals("camp-a", arrival.get("server"));
+        assertEquals("camp-a", ask(server, 12).get(PlacementMessages.SERVER), "the camp is leased to that server");
+    }
+
+    @Test
+    @DisplayName("a joining player in no clan is sent to Spawn")
+    void joinWithoutAClanGoesToSpawn() throws Exception {
+        final UUID player = UUID.randomUUID();
+        respond(new Placer(NatsLeaseStore.open(connect(), prefix, 1), new SwitchablePool("spawn-a"),
+                site -> site, Duration.ofSeconds(60), System::currentTimeMillis));
+        final Connection server = connect();
+
+        final Map<String, String> joined = join(server, player);
+
+        assertEquals("spawn", joined.get(PlacementMessages.SITE));
+        assertEquals("spawn-a", joined.get(PlacementMessages.SERVER));
+        assertEquals("spawn", arrival(server, player).get("site"));
+    }
+
+    @Test
+    @DisplayName("a joining player whose camp cannot be placed anywhere is sent to Spawn")
+    void joinFallsBackToSpawn() throws Exception {
+        final UUID player = UUID.randomUUID();
+        final ServerPool onlySpawn = new ServerPool() {
+            @Override
+            public List<Slots> servers(String role) {
+                return role.equals("spawn") ? List.of(new Slots("spawn-a", 100)) : List.of();
+            }
+
+            @Override
+            public Optional<String> allocate(String role) {
+                return Optional.empty();
+            }
+        };
+        respond(new Placer(NatsLeaseStore.open(connect(), prefix, 1), onlySpawn, site -> site, Duration.ofSeconds(60),
+                System::currentTimeMillis), asked -> OptionalLong.of(5));
+
+        final Map<String, String> joined = join(connect(), player);
+
+        assertEquals("spawn", joined.get(PlacementMessages.SITE));
+        assertEquals("spawn-a", joined.get(PlacementMessages.SERVER));
+    }
+
     private Placer placer(ServerPool pool, Duration ttl) throws Exception {
         return new Placer(NatsLeaseStore.open(connect(), prefix, 1), pool, site -> "camp", ttl,
                 System::currentTimeMillis);
     }
 
     private void respond(Placer placer) throws Exception {
+        respond(placer, player -> OptionalLong.empty());
+    }
+
+    private void respond(Placer placer, Memberships memberships) throws Exception {
         final Connection connection = connect();
-        final PlacementResponder responder = new PlacementResponder(connection, placer, "placement");
+        final JoinRouter joins = new JoinRouter(placer, memberships, NatsArrivals.open(connection, prefix, 1),
+                "camp", "spawn");
+        final PlacementResponder responder = new PlacementResponder(connection, placer, joins, "placement");
         responder.start(prefix);
         connection.flush(Duration.ofSeconds(10));
         responders.add(responder);
+    }
+
+    /** Asks Placement where {@code player} goes exactly as a proxy would. */
+    private Map<String, String> join(Connection connection, UUID player) {
+        try {
+            final NetworkEnvelope request = new NetworkEnvelope(PlacementMessages.JOIN, "proxy-1",
+                    UUID.randomUUID().toString(), false, Map.of(PlacementMessages.PLAYER, player.toString(),
+                    PlacementMessages.ASKER, "proxy-1"));
+            final Message reply = connection.request(Subjects.bus(prefix, PlacementMessages.JOIN),
+                    codec.encode(request), Duration.ofSeconds(10));
+            assertNotNull(reply, "Placement should answer");
+            return codec.decode(reply.getData()).getPayload();
+        } catch (Exception exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
+    private Map<String, String> arrival(Connection connection, UUID player) throws Exception {
+        final KeyValueEntry entry = connection.keyValue(DirectoryKeys.arrivals(prefix)).get(player.toString());
+        assertNotNull(entry, "an arrival is recorded for " + player);
+        return codec.decodeFields(entry.getValue());
     }
 
     /** Asks Placement for camp {@code owner} exactly as a server's bus would. */

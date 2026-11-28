@@ -1,7 +1,7 @@
 apiVersion: shulkermc.io/v1alpha1
 kind: MinecraftServerFleet
 metadata:
-  name: hub-template
+  name: spawn-template
   namespace: bpvp
 spec:
   clusterRef:
@@ -11,8 +11,6 @@ spec:
     spec:
       clusterRef:
         name: bpvp
-      tags:
-        - lobby
       version:
         channel: Paper
         name: "26.3"
@@ -30,7 +28,7 @@ spec:
             - name: ghcr
         env:
           - name: BPVP_ROLE
-            value: hub
+            value: spawn
           - name: BPVP_DB_HOST
             valueFrom:
               secretKeyRef:

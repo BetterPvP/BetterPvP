@@ -4,6 +4,7 @@ import io.nats.client.Connection;
 import io.nats.client.Dispatcher;
 import io.nats.client.Message;
 import me.mykindos.betterpvp.clans.protocol.ClanChange;
+import me.mykindos.betterpvp.clans.protocol.ClanMembership;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanReply;
 import me.mykindos.betterpvp.clans.protocol.ClanTopics;
@@ -14,15 +15,18 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
  * Answers {@link ClanTopics#MUTATE} over NATS and announces each applied mutation on {@link ClanTopics#CHANGED}, on
  * the same subjects and in the same envelope as the servers' message bus.
  * <p>
- * One NATS dispatcher thread handles every request, so mutations from every server are applied one after another in
+ * One NATS dispatcher thread handles every mutation, so mutations from every server are applied one after another in
  * the order NATS delivered them. Run a single replica: a second would apply in parallel and lose that order.
+ * {@link ClanTopics#MEMBERSHIP} questions are answered on a dispatcher of their own, so reads never wait behind writes.
  */
 public class ClanService {
 
@@ -34,6 +38,7 @@ public class ClanService {
     private final EnvelopeCodec codec = new EnvelopeCodec();
     private final String origin = "clans-service-" + UUID.randomUUID();
     private Dispatcher dispatcher;
+    private Dispatcher lookups;
     /** Orders the changes of one run. It starts again from one when the service restarts. */
     private long sequence;
 
@@ -47,11 +52,36 @@ public class ClanService {
     public void start() {
         dispatcher = nats.createDispatcher(this::handle);
         dispatcher.subscribe(Subjects.bus(prefix, ClanTopics.MUTATE));
+        lookups = nats.createDispatcher(this::answerMembership);
+        lookups.subscribe(Subjects.bus(prefix, ClanTopics.MEMBERSHIP));
     }
 
     public void stop() {
         if (dispatcher != null) {
             nats.closeDispatcher(dispatcher);
+        }
+        if (lookups != null) {
+            nats.closeDispatcher(lookups);
+        }
+    }
+
+    private void answerMembership(@NotNull Message message) {
+        if (message.getReplyTo() == null) {
+            return;
+        }
+        try {
+            final NetworkEnvelope request = codec.decode(message.getData());
+            if (request.isReply()) {
+                return;
+            }
+            final Map<String, String> asked = request.getPayload();
+            final Map<String, String> reply = new HashMap<>();
+            store.clanOf(UUID.fromString(asked.get(ClanMembership.PLAYER)), asked.get(ClanMembership.REALM))
+                    .ifPresent(clan -> reply.put(ClanMembership.CLAN, Long.toString(clan)));
+            nats.publish(message.getReplyTo(), codec.encode(new NetworkEnvelope(ClanTopics.MEMBERSHIP, origin,
+                    request.getCorrelationId(), true, reply)));
+        } catch (IOException | SQLException | RuntimeException ex) {
+            LOG.log(System.Logger.Level.WARNING, "Could not answer a clan membership question", ex);
         }
     }
 

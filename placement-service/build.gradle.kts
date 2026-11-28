@@ -11,6 +11,7 @@ dependencies {
     implementation(libs.jackson.databind)
     implementation("org.tomlj:tomlj:1.1.1")
     implementation(project(":network-protocol"))
+    implementation(project(":clans-protocol"))
     // BouncyCastle is only for NKey and JWT sign-in, which the network does not use
     implementation(libs.jnats) {
         exclude(group = "org.bouncycastle")

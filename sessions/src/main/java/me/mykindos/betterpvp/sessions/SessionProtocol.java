@@ -13,9 +13,12 @@ import me.mykindos.betterpvp.network.protocol.NetworkEnvelope;
  *     <li>{@link #RELEASE}: the owner gives a player up after saving them. Answers {@link #RELEASED} or
  *     {@link #STALE} when that server no longer owns them.</li>
  *     <li>{@link #HEARTBEAT}: a server keeps every lease it holds alive.</li>
- *     <li>{@link #LOGIN} and {@link #LOGOUT}: a proxy binds an account to itself and frees it. A login answers
- *     {@link #ACCEPTED}, or {@link #REFUSED} while another live proxy has the account. A logout answers {@link #RELEASED}.</li>
+ *     <li>{@link #LOGIN} and {@link #LOGOUT}: a proxy binds an account to itself and frees it. A login carries the
+ *     player's {@link #NAME} and answers {@link #ACCEPTED}, or {@link #REFUSED} while another live proxy has the
+ *     account. A logout answers {@link #RELEASED}.</li>
  *     <li>{@link #PROXY_HEARTBEAT}: a proxy says it is still up, so its accounts stay bound to it.</li>
+ *     <li>{@link #ONLINE}: asks who is online through a live proxy. Answers {@link #PLAYERS}, written with
+ *     {@link PlayerWhereabouts#encode}.</li>
  * </ul>
  */
 public final class SessionProtocol {
@@ -26,10 +29,13 @@ public final class SessionProtocol {
     public static final String LOGIN = "session.login";
     public static final String LOGOUT = "session.logout";
     public static final String PROXY_HEARTBEAT = "session.proxy-heartbeat";
+    public static final String ONLINE = "session.online";
 
     public static final String PLAYER = "player";
     public static final String SERVER = "server";
     public static final String PROXY = "proxy";
+    public static final String NAME = "name";
+    public static final String PLAYERS = "players";
     public static final String EPOCH = "epoch";
     public static final String WAIT = "wait";
     public static final String RESULT = "result";

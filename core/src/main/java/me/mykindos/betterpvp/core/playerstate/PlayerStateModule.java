@@ -6,8 +6,11 @@ import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.net.NatsConnection;
+import me.mykindos.betterpvp.core.playerstate.session.LocalNetworkRoster;
 import me.mykindos.betterpvp.core.playerstate.session.LocalPlayerLeases;
+import me.mykindos.betterpvp.core.playerstate.session.NatsNetworkRoster;
 import me.mykindos.betterpvp.core.playerstate.session.NatsPlayerLeases;
+import me.mykindos.betterpvp.core.playerstate.session.NetworkRoster;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerLeases;
 import me.mykindos.betterpvp.sessions.SessionCalls;
 
@@ -29,15 +32,33 @@ public class PlayerStateModule extends AbstractModule {
     @Provides
     @Singleton
     PlayerLeases leases(Core core, NatsConnection nats) {
-        if (!"nats".equalsIgnoreCase(core.getConfig().getOrSaveString("core.network.sessions", "local"))) {
+        if (!usesSessions(core, nats)) {
             return new LocalPlayerLeases();
+        }
+        return new NatsPlayerLeases(sessionCalls(nats), Duration.ofSeconds(5));
+    }
+
+    @Provides
+    @Singleton
+    NetworkRoster roster(Core core, NatsConnection nats) {
+        if (!usesSessions(core, nats)) {
+            return new LocalNetworkRoster();
+        }
+        return new NatsNetworkRoster(sessionCalls(nats), Duration.ofSeconds(3));
+    }
+
+    private static boolean usesSessions(Core core, NatsConnection nats) {
+        if (!"nats".equalsIgnoreCase(core.getConfig().getOrSaveString("core.network.sessions", "local"))) {
+            return false;
         }
         if (!nats.isUsable()) {
             log.warn("Sessions are set to NATS but NATS is not reachable, so players are not shared").submit();
-            return new LocalPlayerLeases();
+            return false;
         }
+        return true;
+    }
 
-        final String server = Core.getCurrentRealm().getServer().getName();
-        return new NatsPlayerLeases(new SessionCalls(nats.getConnection(), nats.prefix(), server), Duration.ofSeconds(5));
+    private static SessionCalls sessionCalls(NatsConnection nats) {
+        return new SessionCalls(nats.getConnection(), nats.prefix(), Core.getCurrentRealm().getServer().getName());
     }
 }

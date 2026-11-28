@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.sessions.service;
 
 import io.nats.client.Connection;
 import io.nats.client.Nats;
+import me.mykindos.betterpvp.sessions.PlayerWhereabouts;
 import me.mykindos.betterpvp.sessions.ProxySessions;
 import me.mykindos.betterpvp.sessions.SessionCalls;
 import me.mykindos.betterpvp.sessions.SessionProtocol;
@@ -83,11 +84,24 @@ class SessionEndpointTest {
         final ProxySessions second = new ProxySessions(new SessionCalls(connect(), prefix, "proxy-2"));
         final UUID player = UUID.randomUUID();
 
-        assertTrue(first.login(player, TIMEOUT).join());
-        assertFalse(second.login(player, TIMEOUT).join());
+        assertTrue(first.login(player, "Player", TIMEOUT).join());
+        assertFalse(second.login(player, "Player", TIMEOUT).join());
 
         first.logout(player, TIMEOUT).join();
-        assertTrue(second.login(player, TIMEOUT).join());
+        assertTrue(second.login(player, "Player", TIMEOUT).join());
+    }
+
+    @Test
+    void onlineAnswersWithEachPlayersProxyAndServer() throws Exception {
+        final ProxySessions proxy = new ProxySessions(new SessionCalls(connect(), prefix, "proxy-1"));
+        final SessionCalls server = new SessionCalls(connect(), prefix, "hub-abc");
+        final UUID player = UUID.randomUUID();
+        assertTrue(proxy.login(player, "Steve", TIMEOUT).join());
+        claim(server, player, 0).join();
+
+        final Map<String, String> answer = server.ask(SessionProtocol.ONLINE, Map.of(), TIMEOUT).join();
+        assertEquals(List.of(new PlayerWhereabouts(player, "Steve", "proxy-1", "hub-abc")),
+                PlayerWhereabouts.decode(answer.get(SessionProtocol.PLAYERS)));
     }
 
     @Test

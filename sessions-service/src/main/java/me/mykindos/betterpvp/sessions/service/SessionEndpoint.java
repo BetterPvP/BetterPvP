@@ -6,6 +6,7 @@ import io.nats.client.Message;
 import me.mykindos.betterpvp.network.protocol.EnvelopeCodec;
 import me.mykindos.betterpvp.network.protocol.NetworkEnvelope;
 import me.mykindos.betterpvp.network.protocol.Subjects;
+import me.mykindos.betterpvp.sessions.PlayerWhereabouts;
 import me.mykindos.betterpvp.sessions.SessionProtocol;
 import org.jetbrains.annotations.NotNull;
 
@@ -52,6 +53,7 @@ public class SessionEndpoint implements AutoCloseable {
         dispatcher.subscribe(Subjects.bus(prefix, SessionProtocol.LOGIN), ORIGIN);
         dispatcher.subscribe(Subjects.bus(prefix, SessionProtocol.LOGOUT), ORIGIN);
         dispatcher.subscribe(Subjects.bus(prefix, SessionProtocol.PROXY_HEARTBEAT), ORIGIN);
+        dispatcher.subscribe(Subjects.bus(prefix, SessionProtocol.ONLINE), ORIGIN);
     }
 
     private void handle(@NotNull Message message) {
@@ -78,7 +80,9 @@ public class SessionEndpoint implements AutoCloseable {
                 }
                 case SessionProtocol.HEARTBEAT -> book.heartbeat(payload.get(SessionProtocol.SERVER));
                 case SessionProtocol.LOGIN -> {
-                    final boolean accepted = book.login(player(payload), payload.get(SessionProtocol.PROXY));
+                    final boolean accepted = book.login(player(payload),
+                            payload.getOrDefault(SessionProtocol.NAME, payload.get(SessionProtocol.PLAYER)),
+                            payload.get(SessionProtocol.PROXY));
                     reply(message, request, Map.of(SessionProtocol.RESULT,
                             accepted ? SessionProtocol.ACCEPTED : SessionProtocol.REFUSED));
                 }
@@ -87,6 +91,8 @@ public class SessionEndpoint implements AutoCloseable {
                     reply(message, request, Map.of(SessionProtocol.RESULT, SessionProtocol.RELEASED));
                 }
                 case SessionProtocol.PROXY_HEARTBEAT -> book.proxyHeartbeat(payload.get(SessionProtocol.PROXY));
+                case SessionProtocol.ONLINE -> reply(message, request,
+                        Map.of(SessionProtocol.PLAYERS, PlayerWhereabouts.encode(book.online())));
                 default -> LOG.log(System.Logger.Level.WARNING, "Ignored a request on unknown topic " + request.getTopic());
             }
         } catch (RuntimeException exception) {

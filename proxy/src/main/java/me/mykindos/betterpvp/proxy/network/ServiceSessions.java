@@ -16,8 +16,8 @@ public class ServiceSessions implements NetworkSessions {
     }
 
     @Override
-    public CompletableFuture<Boolean> login(UUID player) {
-        return sessions.login(player, Duration.ofSeconds(3));
+    public CompletableFuture<Boolean> login(UUID player, String name) {
+        return sessions.login(player, name, Duration.ofSeconds(3));
     }
 
     @Override

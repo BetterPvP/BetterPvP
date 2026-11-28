@@ -36,7 +36,7 @@ public class NetworkLogins {
             return CompletableFuture.completedFuture(Verdict.ONLINE_ELSEWHERE);
         }
 
-        return sessions.login(player)
+        return sessions.login(player, name)
                 .thenApply(accepted -> {
                     if (!accepted) {
                         return Verdict.ONLINE_ELSEWHERE;

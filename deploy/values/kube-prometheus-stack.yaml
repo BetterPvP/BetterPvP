@@ -31,8 +31,10 @@ grafana:
       access: proxy
       url: http://loki:3100
   resources:
+    requests:
+      memory: 512Mi
     limits:
-      memory: 384Mi
+      memory: 1Gi
 
 # k3s runs these inside the k3s process, where they cannot be scraped one by one.
 kubeEtcd:

@@ -11,8 +11,6 @@ import java.nio.file.StandardCopyOption;
 
 public final class ProxyConfig {
 
-    private final String orchestrationBaseUrl;
-    private final long orchestrationRequestTimeoutMs;
     private final boolean packsEnabled;
     private final String packChannel;
     private final String packDatabaseUrl;
@@ -31,8 +29,6 @@ public final class ProxyConfig {
     private final String icon;
 
     private ProxyConfig(
-            String orchestrationBaseUrl,
-            long orchestrationRequestTimeoutMs,
             boolean packsEnabled,
             String packChannel,
             String packDatabaseUrl,
@@ -50,8 +46,6 @@ public final class ProxyConfig {
             String maintenanceVersion,
             String icon
     ) {
-        this.orchestrationBaseUrl = orchestrationBaseUrl;
-        this.orchestrationRequestTimeoutMs = orchestrationRequestTimeoutMs;
         this.packsEnabled = packsEnabled;
         this.packChannel = packChannel;
         this.packDatabaseUrl = packDatabaseUrl;
@@ -83,8 +77,6 @@ public final class ProxyConfig {
         }
 
         return new ProxyConfig(
-                result.getString("orchestration_base_url", () -> "http://127.0.0.1:8085/"),
-                result.getLong("orchestration_request_timeout_ms", () -> 3000L),
                 result.getBoolean("resourcepack.enabled", () -> false),
                 result.getString("resourcepack.channel", () -> "production"),
                 result.getString("resourcepack.database_url", () -> "jdbc:postgresql://127.0.0.1:5432/betterpvp"),
@@ -103,14 +95,6 @@ public final class ProxyConfig {
                 result.getString("server_list.maintenance_version", () -> "Maintenance"),
                 result.getString("server_list.icon", () -> "server-icon.png")
         );
-    }
-
-    public String orchestrationBaseUrl() {
-        return orchestrationBaseUrl;
-    }
-
-    public long orchestrationRequestTimeoutMs() {
-        return orchestrationRequestTimeoutMs;
     }
 
     public boolean packsEnabled() {

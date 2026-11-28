@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [ orchestration-service, clans-service, ledger-service, sessions-service ]
+        service: [ placement-service, clans-service, ledger-service, sessions-service ]
     steps:
       - uses: actions/checkout@v4
         with:

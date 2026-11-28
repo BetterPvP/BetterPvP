@@ -4,13 +4,12 @@ import com.google.common.base.Preconditions;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import me.mykindos.betterpvp.core.framework.SelectableServerType;
+import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.server.network.NetworkPlayerCountService;
 import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.utilities.model.Ticked;
 import me.mykindos.betterpvp.hub.feature.menu.ServerTypeMenu;
-import me.mykindos.betterpvp.hub.feature.queue.HubQueueStatusRegistry;
-import me.mykindos.betterpvp.orchestration.api.OrchestrationGateway;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
@@ -36,19 +35,16 @@ public class InstanceSelectorNPC extends ModeledNPC implements HubNPC {
 
     private final SelectableServerType serverType;
     private final NetworkPlayerCountService networkPlayerCountService;
-    private final HubQueueStatusRegistry queueStatusRegistry;
-    private final OrchestrationGateway orchestrationGateway;
+    private final PlayerTransfer transfer;
     private final Component tag;
 
     public InstanceSelectorNPC(SceneObjectFactory factory, Component tag, SelectableServerType serverType,
-                               NetworkPlayerCountService networkPlayerCountService, HubQueueStatusRegistry queueStatusRegistry,
-                               OrchestrationGateway orchestrationGateway) {
+                               NetworkPlayerCountService networkPlayerCountService, PlayerTransfer transfer) {
         super(factory);
         this.tag = tag;
         this.serverType = serverType;
         this.networkPlayerCountService = networkPlayerCountService;
-        this.queueStatusRegistry = queueStatusRegistry;
-        this.orchestrationGateway = orchestrationGateway;
+        this.transfer = transfer;
     }
 
     @Override
@@ -78,7 +74,7 @@ public class InstanceSelectorNPC extends ModeledNPC implements HubNPC {
 
     @Override
     public void act(Player runner) {
-        new ServerTypeMenu(networkPlayerCountService, serverType, queueStatusRegistry, orchestrationGateway).show(runner);
+        new ServerTypeMenu(networkPlayerCountService, serverType, transfer).show(runner);
     }
 
     public static class Featured extends InstanceSelectorNPC implements Ticked {
@@ -87,9 +83,8 @@ public class InstanceSelectorNPC extends ModeledNPC implements HubNPC {
         private final String gradientColors;
 
         public Featured(SceneObjectFactory factory, Component title, TextColor[] gradient, SelectableServerType serverType,
-                        NetworkPlayerCountService networkPlayerCountService, HubQueueStatusRegistry queueStatusRegistry,
-                        OrchestrationGateway orchestrationGateway) {
-            super(factory, Component.empty(), serverType, networkPlayerCountService, queueStatusRegistry, orchestrationGateway);
+                        NetworkPlayerCountService networkPlayerCountService, PlayerTransfer transfer) {
+            super(factory, Component.empty(), serverType, networkPlayerCountService, transfer);
             Preconditions.checkArgument(gradient.length >= 2, "Gradient must have at least 2 colors");
             this.title = title;
 

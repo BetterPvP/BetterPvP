@@ -61,7 +61,7 @@ done
 echo "ok: Core and every BetterPvP plugin started on every server"
 
 # The services run, and Placement may read GameServers and allocate them.
-for service in ${SERVICES:-orchestration-service clans-service ledger-service sessions-service}; do
+for service in ${SERVICES:-placement-service clans-service ledger-service sessions-service}; do
   if ! kubectl -n "$NS" rollout status "deployment/$service" --timeout=300s >/dev/null; then
     kubectl -n "$NS" logs "deployment/$service" --tail 30 >&2 || true
     echo "FAIL: $service is not running" >&2
@@ -69,7 +69,7 @@ for service in ${SERVICES:-orchestration-service clans-service ledger-service se
   fi
   echo "ok: $service is running"
 done
-placement=system:serviceaccount:$NS:orchestration-service
+placement=system:serviceaccount:$NS:placement-service
 for check in "list gameservers.agones.dev" "create gameserverallocations.allocation.agones.dev"; do
   # shellcheck disable=SC2086
   [[ $(kubectl -n "$NS" auth can-i $check --as="$placement") == yes ]] || { echo "FAIL: Placement cannot $check" >&2; exit 1; }

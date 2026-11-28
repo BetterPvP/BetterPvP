@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.hub.feature.menu;
 
 import me.mykindos.betterpvp.core.framework.SelectableServerType;
+import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.server.network.NetworkPlayerCountService;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
 import me.mykindos.betterpvp.core.menu.Menu;
 import me.mykindos.betterpvp.core.menu.Windowed;
-import me.mykindos.betterpvp.hub.feature.queue.HubQueueStatusRegistry;
-import me.mykindos.betterpvp.orchestration.api.OrchestrationGateway;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -22,7 +21,7 @@ public class ServerTypeMenu extends AbstractGui implements Windowed {
     private final SelectableServerType serverType;
 
     public ServerTypeMenu(NetworkPlayerCountService networkService, SelectableServerType serverType,
-                          HubQueueStatusRegistry queueStatusRegistry, OrchestrationGateway orchestrationGateway) {
+                          PlayerTransfer transfer) {
         super(9, 3);
         this.serverType = serverType;
 
@@ -40,7 +39,7 @@ public class ServerTypeMenu extends AbstractGui implements Windowed {
 
         final int[] slots = computeSlots(servers.size(), 9);
         for (int i = 0; i < servers.size() && i < slots.length; i++) {
-            setItem(slots[i], new ServerItemButton(servers.get(i), networkService, serverType, queueStatusRegistry, orchestrationGateway));
+            setItem(slots[i], new ServerItemButton(servers.get(i), networkService, serverType, transfer));
         }
     }
 

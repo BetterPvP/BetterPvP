@@ -13,7 +13,7 @@ One command runs the whole network on your machine in a k3d cluster:
 | CloudNativePG | chart 0.29.2, one Postgres instance |
 | Velocity | 2 proxies with the BetterPvP proxy plugin, on `localhost:25565` |
 | Paper | the server image, one fleet per role |
-| Services | Placement (`orchestration-service`), `clans-service`, `ledger-service`, `sessions-service` |
+| Services | Placement (`placement-service`), `clans-service`, `ledger-service`, `sessions-service` |
 | kube-prometheus-stack | chart 94.2.0: Prometheus, Grafana, Alertmanager |
 | Loki | chart 7.7.0, one process |
 | Alloy | chart 1.16.0, one per node |
@@ -42,7 +42,7 @@ It creates the cluster `bpvp`, installs everything and starts the fleets. Run it
 |---|---|---|
 | `BPVP_TAG` | `network-preview` | The tag of every image. Any tag CI pushed, such as a commit |
 | `BPVP_IMAGE` | `ghcr.io/betterpvp/server:$BPVP_TAG` | The server image, when it differs |
-| `SERVICES` | `orchestration-service clans-service ledger-service sessions-service` | The services to run |
+| `SERVICES` | `placement-service clans-service ledger-service sessions-service` | The services to run |
 | `SERVICE_TAG` | `$BPVP_TAG` | The service and proxy images' tag, when it differs |
 | `BPVP_PROXY_IMAGE` | `ghcr.io/betterpvp/proxy:$SERVICE_TAG` | The proxy image, when it differs |
 | `BPVP_BUILD_LOCAL` | | `1` to build every image from this checkout first, see below |
@@ -100,7 +100,7 @@ The proxies turn every connection away, server list pings too, while no hub is R
 
 ## Proxies
 
-The `proxy` fleet runs `ghcr.io/betterpvp/proxy`: Velocity with the BetterPvP proxy plugin (`docker/proxy`). The plugin joins the network over NATS and asks Placement which hub each joining player lands on. Its config comes from `BPVP_ORCHESTRATION_URL`, `BPVP_NATS_URL`, `BPVP_NATS_TOKEN`, `BPVP_NATS_PREFIX`, `BPVP_NATS_REPLICAS` and `BPVP_HUB_SITE`, or a whole `config.toml` mounted at `/config/betterpvp-proxy.toml`.
+The `proxy` fleet runs `ghcr.io/betterpvp/proxy`: Velocity with the BetterPvP proxy plugin (`docker/proxy`). The plugin joins the network over NATS and asks Placement which hub each joining player lands on. Its config comes from `BPVP_NATS_URL`, `BPVP_NATS_TOKEN`, `BPVP_NATS_PREFIX`, `BPVP_NATS_REPLICAS` and `BPVP_HUB_SITE`, or a whole `config.toml` mounted at `/config/betterpvp-proxy.toml`.
 
 Maintenance is shared by every proxy through the NATS bucket `bpvp-maintenance`. While it is on, only names on the staff or allow list can join, and everyone else online is disconnected. Staff run `/maintenance on`, `/maintenance off` and `/maintenance allow <add|remove> <name>`. The staff list is changed from a proxy's console with `/maintenance staff <add|remove> <name>`, or by writing the key `staff.<lowercase name>` into the bucket. `/maintenance` alone shows the state and both lists.
 
@@ -110,7 +110,7 @@ Each runs one Deployment in `bpvp`, from `manifests/services/<name>.yaml`. The `
 
 | Service | What it needs here |
 |---|---|
-| `orchestration-service` | Placement, on NATS. `manifests/services/orchestration-service.toml` is its config. Its service account may list GameServers and create GameServerAllocations in `bpvp` |
+| `placement-service` | Placement, on NATS. `manifests/services/placement-service.toml` is its config. Its service account may list GameServers and create GameServerAllocations in `bpvp` |
 | `clans-service` | One replica, so clan changes stay in order. NATS and the `betterpvp` database |
 | `ledger-service` | NATS and its own `ledger` database |
 | `sessions-service` | NATS |

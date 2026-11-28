@@ -1,29 +1,22 @@
 package me.mykindos.betterpvp.hub.feature.menu;
 
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.ClansServerType;
 import me.mykindos.betterpvp.core.framework.ServerType;
+import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.server.network.NetworkPlayerCountService;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.inventory.item.impl.AbstractItem;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
-import me.mykindos.betterpvp.hub.feature.queue.HubQueueStatusRegistry;
-import me.mykindos.betterpvp.orchestration.api.OrchestrationGateway;
-import me.mykindos.betterpvp.orchestration.transport.QueuePluginChannels;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
 import java.util.Locale;
 import java.util.Map;
 
@@ -32,16 +25,14 @@ public class ServerItemButton extends AbstractItem {
     private final String serverName;
     private final ServerType serverType;
     private final NetworkPlayerCountService networkService;
-    private final HubQueueStatusRegistry queueStatusRegistry;
-    private final OrchestrationGateway orchestrationGateway;
+    private final PlayerTransfer transfer;
 
     public ServerItemButton(String serverName, NetworkPlayerCountService networkService, ServerType serverType,
-                            HubQueueStatusRegistry queueStatusRegistry, OrchestrationGateway orchestrationGateway) {
+                            PlayerTransfer transfer) {
         this.serverName = serverName;
         this.networkService = networkService;
         this.serverType = serverType;
-        this.queueStatusRegistry = queueStatusRegistry;
-        this.orchestrationGateway = orchestrationGateway;
+        this.transfer = transfer;
     }
 
     @Override
@@ -76,13 +67,7 @@ public class ServerItemButton extends AbstractItem {
             SoundEffect.WRONG_ACTION.play(player);
             return;
         }
-        try (ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-             DataOutputStream out = new DataOutputStream(bytes)) {
-            out.writeUTF(serverName);
-            player.sendPluginMessage(JavaPlugin.getPlugin(Core.class), QueuePluginChannels.QUEUE_REQUEST, bytes.toByteArray());
-        } catch (IOException ignored) {
-            SoundEffect.WRONG_ACTION.play(player);
-        }
+        transfer.transfer(player, serverName);
     }
 
     private static String formatServerName(String raw) {

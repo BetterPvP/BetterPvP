@@ -1,6 +1,3 @@
-orchestration_base_url = "http://127.0.0.1:8085/"
-orchestration_request_timeout_ms = 3000
-
 # Resource packs. The proxy reads the newest release of a channel from the resource_pack_release table, which the
 # pack server writes, and sends its packs to every player. Backends behind this proxy set core.resourcepack.enabled
 # to false.

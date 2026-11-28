@@ -23,7 +23,7 @@ else
   TAG=${BPVP_TAG:-network-preview}
 fi
 IMAGE=${BPVP_IMAGE:-$REGISTRY/server:$TAG}
-SERVICES=${SERVICES:-orchestration-service clans-service ledger-service sessions-service}
+SERVICES=${SERVICES:-placement-service clans-service ledger-service sessions-service}
 SERVER_MEMORY=${SERVER_MEMORY:-3Gi}
 ROLES=${ROLES:-hub resource camp dungeon event}
 K3S_IMAGE=rancher/k3s:v1.34.13-k3s1
@@ -154,7 +154,9 @@ kubectl apply -f manifests/postgres.yaml
 kubectl -n "$NS" wait --for=condition=Ready cluster/postgres --timeout=10m
 
 step "Services: $SERVICES"
-kubectl -n "$NS" create configmap orchestration-service --from-file=config.toml=manifests/services/orchestration-service.toml   --dry-run=client -o yaml | kubectl apply -f -
+# Clusters made before the rename still run orchestration-service
+kubectl -n "$NS" delete deployment,service,configmap,rolebinding,role,serviceaccount orchestration-service --ignore-not-found
+kubectl -n "$NS" create configmap placement-service --from-file=config.toml=manifests/services/placement-service.toml --dry-run=client -o yaml | kubectl apply -f -
 for service in $SERVICES; do
   [[ -f manifests/services/$service.yaml ]] || { echo "no manifests/services/$service.yaml" >&2; exit 1; }
   sed -e "s|__IMAGE__|$(service_image "$service")|" -e "s|__PULL_POLICY__|$pull_policy|" "manifests/services/$service.yaml" |

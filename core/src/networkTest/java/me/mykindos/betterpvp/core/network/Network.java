@@ -18,6 +18,7 @@ import me.mykindos.betterpvp.ledger.service.LedgerRequests;
 import me.mykindos.betterpvp.ledger.service.LedgerServiceApplication;
 import me.mykindos.betterpvp.ledger.service.NatsLedgerEndpoint;
 import me.mykindos.betterpvp.ledger.service.PostgresLedgerStore;
+import me.mykindos.betterpvp.placement.Fullness;
 import me.mykindos.betterpvp.placement.JoinRouter;
 import me.mykindos.betterpvp.placement.NatsArrivals;
 import me.mykindos.betterpvp.placement.NatsLeaseStore;
@@ -265,7 +266,8 @@ public final class Network implements AutoCloseable {
                 return Optional.empty();
             }
         };
-        placer[0] = new Placer(NatsLeaseStore.open(connection, prefix, 1), servers, site -> site, Duration.ofSeconds(60),
+        placer[0] = new Placer(NatsLeaseStore.open(connection, prefix, 1), servers, server -> Fullness.OPEN, site -> site,
+                Duration.ofSeconds(60),
                 System::currentTimeMillis);
         final JoinRouter joins = new JoinRouter(placer[0],
                 new NatsMemberships(connection, prefix, "network", Duration.ofSeconds(2)),

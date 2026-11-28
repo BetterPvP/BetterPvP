@@ -137,6 +137,8 @@ Each runs one Deployment in `bpvp`, from `manifests/services/<name>.yaml`. The `
 | `ledger-service` | NATS and its own `ledger` database |
 | `sessions-service` | NATS |
 
+Every server tells Placement its heap after GC and its milliseconds per tick every 5 seconds. A server past the soft limits in the `[full]` part of Placement's config gets no new players or camps, and past the hard limits it takes no players at all. When every server of a role is full, Placement allocates a spare and Agones starts another.
+
 Every service and server uses the NATS prefix `bpvp`. Change it in all of them at once.
 
 

@@ -28,10 +28,12 @@ public final class PlacementService implements AutoCloseable {
     @Getter
     private final Connection connection;
     private final PlacementResponder responder;
+    private final ReportedServerLoads loads;
 
-    private PlacementService(Connection connection, PlacementResponder responder) {
+    private PlacementService(Connection connection, PlacementResponder responder, ReportedServerLoads loads) {
         this.connection = connection;
         this.responder = responder;
+        this.loads = loads;
     }
 
     public static PlacementService start(PlacementConfig config) throws IOException {
@@ -59,7 +61,9 @@ public final class PlacementService implements AutoCloseable {
 
         final AgonesServerPool pool = new AgonesServerPool(httpClient(config), config.getKubernetesUrl(),
                 namespace(config), () -> readToken(config.getTokenFile()), config.getFleets());
-        placer.set(new Placer(NatsLeaseStore.open(connection, config.getPrefix(), config.getReplicas()), pool,
+        final ReportedServerLoads loads = new ReportedServerLoads(config.getFull(), System::currentTimeMillis);
+        loads.start(connection, config.getPrefix());
+        placer.set(new Placer(NatsLeaseStore.open(connection, config.getPrefix(), config.getReplicas()), pool, loads,
                 config::roleOf, config.getLeaseTtl(), System::currentTimeMillis));
         final JoinRouter joins = new JoinRouter(placer.get(),
                 new NatsMemberships(connection, config.getPrefix(), config.getRealm(), Duration.ofSeconds(2)),
@@ -69,12 +73,13 @@ public final class PlacementService implements AutoCloseable {
         final PlacementResponder responder = new PlacementResponder(connection, placer.get(), joins, "placement");
         responder.start(config.getPrefix());
         log.info("Placement is answering on NATS at " + config.getNatsUrl());
-        return new PlacementService(connection, responder);
+        return new PlacementService(connection, responder, loads);
     }
 
     @Override
     public void close() {
         responder.close();
+        loads.close();
         try {
             connection.close();
         } catch (InterruptedException interrupted) {

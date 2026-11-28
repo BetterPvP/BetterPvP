@@ -28,6 +28,7 @@ public class PlacementConfig {
     String defaultRole;
     Map<String, String> sites;
     Map<String, AgonesServerPool.Fleet> fleets;
+    ReportedServerLoads.Thresholds full;
 
     /** The realm name the servers are given, whose newest season decides which clan a joining player is in. */
     String realm;
@@ -90,6 +91,12 @@ public class PlacementConfig {
                 toml.getString("default_role", () -> "camp"),
                 Map.copyOf(sites),
                 Map.copyOf(fleets),
+                new ReportedServerLoads.Thresholds(
+                        toml.getDouble("full.soft_heap", () -> 0.75),
+                        toml.getDouble("full.hard_heap", () -> 0.9),
+                        toml.getDouble("full.soft_mspt", () -> 40),
+                        toml.getDouble("full.hard_mspt", () -> 50),
+                        Duration.ofSeconds(toml.getLong("full.report_ttl_seconds", () -> 30L))),
                 toml.getString("realm", () -> "network"),
                 toml.getString("camp_site", () -> "camp"),
                 toml.getString("spawn_site", () -> "spawn"),

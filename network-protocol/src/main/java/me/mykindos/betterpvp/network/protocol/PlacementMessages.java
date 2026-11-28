@@ -18,6 +18,11 @@ package me.mykindos.betterpvp.network.protocol;
  * just connected to the network. A player in a clan is placed in their camp, and anyone else at Spawn. Placement
  * answers as for {@link #PLACE} and adds the {@link #SITE} it chose, having recorded an arrival in
  * {@link DirectoryKeys#arrivals} so the server puts the player into that site.
+ * <p>
+ * Every server publishes topic {@link #LOAD} every {@link #LOAD_INTERVAL_SECONDS} seconds, carrying {@link #HEAP_USED}
+ * and {@link #HEAP_MAX} in bytes and {@link #MSPT}. The heap is what is still in use after the last collection.
+ * Placement sends no new players or sites to a server whose load is past its soft limit, and no players at all past its
+ * hard limit.
  */
 public final class PlacementMessages {
 
@@ -30,6 +35,12 @@ public final class PlacementMessages {
     public static final String OWNED = "owned";
     public static final String ASKER = "asker";
     public static final String PLAYER = "player";
+
+    public static final String LOAD = "placement.load";
+    public static final String HEAP_USED = "heap_used";
+    public static final String HEAP_MAX = "heap_max";
+    public static final String MSPT = "mspt";
+    public static final int LOAD_INTERVAL_SECONDS = 5;
 
     public static final String SERVER = "server";
     public static final String OUTCOME = "outcome";

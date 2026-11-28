@@ -211,7 +211,7 @@ class PlacementOverNatsTest {
     void joinWithoutAClanGoesToSpawn() throws Exception {
         final UUID player = UUID.randomUUID();
         respond(new Placer(NatsLeaseStore.open(connect(), prefix, 1), new SwitchablePool("spawn-a"),
-                site -> site, Duration.ofSeconds(60), System::currentTimeMillis));
+                server -> Fullness.OPEN, site -> site, Duration.ofSeconds(60), System::currentTimeMillis));
         final Connection server = connect();
 
         final Map<String, String> joined = join(server, player);
@@ -236,8 +236,8 @@ class PlacementOverNatsTest {
                 return Optional.empty();
             }
         };
-        respond(new Placer(NatsLeaseStore.open(connect(), prefix, 1), onlySpawn, site -> site, Duration.ofSeconds(60),
-                System::currentTimeMillis), asked -> OptionalLong.of(5));
+        respond(new Placer(NatsLeaseStore.open(connect(), prefix, 1), onlySpawn, server -> Fullness.OPEN, site -> site,
+                Duration.ofSeconds(60), System::currentTimeMillis), asked -> OptionalLong.of(5));
 
         final Map<String, String> joined = join(connect(), player);
 
@@ -246,7 +246,7 @@ class PlacementOverNatsTest {
     }
 
     private Placer placer(ServerPool pool, Duration ttl) throws Exception {
-        return new Placer(NatsLeaseStore.open(connect(), prefix, 1), pool, site -> "camp", ttl,
+        return new Placer(NatsLeaseStore.open(connect(), prefix, 1), pool, server -> Fullness.OPEN, site -> "camp", ttl,
                 System::currentTimeMillis);
     }
 

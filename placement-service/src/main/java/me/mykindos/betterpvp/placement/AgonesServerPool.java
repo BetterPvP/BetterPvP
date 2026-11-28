@@ -106,6 +106,72 @@ public class AgonesServerPool implements ServerPool {
         return Optional.of(answer.path("status").path("gameServerName").asText());
     }
 
+    /** Allocates a Ready server by the unique label it set on itself through the SDK, such as {@code camp-1}. */
+    @Override
+    public boolean allocateServer(String server) throws IOException {
+        final JsonNode found = find(server);
+        if (found == null) {
+            return false;
+        }
+        final String state = found.path("status").path("state").asText();
+        if ("Allocated".equals(state)) {
+            return true;
+        }
+        if (!"Ready".equals(state)) {
+            return false;
+        }
+
+        final JsonNode labels = found.path("metadata").path("labels");
+        final String label = labels.path("agones.dev/sdk-label").asText("");
+        if (label.isBlank()) {
+            throw new IOException(server + " has not claimed a server label yet");
+        }
+
+        final Map<String, Object> allocation = Map.of(
+                "apiVersion", "allocation.agones.dev/v1",
+                "kind", "GameServerAllocation",
+                "spec", Map.of("selectors", List.of(Map.of(
+                        "matchLabels", Map.of("agones.dev/sdk-label", label),
+                        "gameServerState", "Ready"))));
+        final JsonNode answer = send(request("/apis/allocation.agones.dev/v1/namespaces/" + namespace
+                + "/gameserverallocations")
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofByteArray(mapper.writeValueAsBytes(allocation)))
+                .build());
+
+        final String allocated = answer.path("status").path("gameServerName").asText("");
+        if (!"Allocated".equals(answer.path("status").path("state").asText()) || !server.equals(allocated)) {
+            throw new IOException("Agones allocated '" + allocated + "' when asked for " + server);
+        }
+
+        // A scale-from-zero fleet would otherwise start another server to replace the one just taken
+        final String fleetName = labels.path("agones.dev/fleet").asText("");
+        for (Fleet fleet : fleets.values()) {
+            if (fleet.isScaleFromZero() && fleet.getName().equals(fleetName)) {
+                scale(fleet, 0);
+            }
+        }
+        return true;
+    }
+
+    private JsonNode find(String server) throws IOException {
+        final HttpRequest request = request("/apis/agones.dev/v1/namespaces/" + namespace + "/gameservers/"
+                + URLEncoder.encode(server, StandardCharsets.UTF_8)).GET().build();
+        try {
+            final HttpResponse<byte[]> response = http.send(request, HttpResponse.BodyHandlers.ofByteArray());
+            if (response.statusCode() == 404) {
+                return null;
+            }
+            if (response.statusCode() / 100 != 2) {
+                throw new IOException("Kubernetes answered " + response.statusCode() + " to " + request.uri());
+            }
+            return mapper.readTree(response.body());
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted calling " + request.uri(), interrupted);
+        }
+    }
+
     private void scale(Fleet fleet, int replicas) throws IOException {
         final Map<String, Object> patch = Map.of("spec", Map.of("replicas", replicas));
         send(request("/apis/agones.dev/v1/namespaces/" + namespace + "/fleets/" + fleet.getName())

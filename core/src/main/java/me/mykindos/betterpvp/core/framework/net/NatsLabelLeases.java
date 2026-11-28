@@ -13,9 +13,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -117,6 +119,16 @@ public class NatsLabelLeases implements LabelLeases {
     }
 
     @Override
+    public @NotNull Optional<String> holder(@NotNull String label) throws IOException {
+        try {
+            final KeyValueEntry entry = labels.get(DirectoryKeys.token(label));
+            return entry == null ? Optional.empty() : Optional.ofNullable(holder(entry));
+        } catch (JetStreamApiException exception) {
+            throw new IOException(exception);
+        }
+    }
+
+    @Override
     public void release(@NotNull String label, @NotNull String server) throws IOException {
         try {
             final KeyValueEntry entry = labels.get(label);
@@ -125,6 +137,26 @@ public class NatsLabelLeases implements LabelLeases {
             }
         } catch (JetStreamApiException exception) {
             throw new IOException(exception);
+        }
+    }
+
+    @Override
+    public @NotNull Map<String, String> labelsByServer() throws IOException {
+        try {
+            final Map<String, String> labelsByServer = new HashMap<>();
+            for (String label : labels.keys()) {
+                final KeyValueEntry entry = labels.get(label);
+                final String server = entry == null ? null : holder(entry);
+                if (server != null) {
+                    labelsByServer.put(server, label);
+                }
+            }
+            return labelsByServer;
+        } catch (JetStreamApiException exception) {
+            throw new IOException(exception);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IOException(interrupted);
         }
     }
 

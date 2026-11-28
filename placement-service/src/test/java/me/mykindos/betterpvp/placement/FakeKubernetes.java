@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.placement;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -41,28 +42,51 @@ class FakeKubernetes implements AutoCloseable {
     }
 
     void addServer(String name, String state, int count, int capacity) {
+        addServer(name, state, count, capacity, Map.of("agones.dev/fleet", "camp"));
+    }
+
+    void addServer(String name, String state, int count, int capacity, Map<String, String> labels) {
         gameServers.add(Map.of(
-                "metadata", Map.of("name", name, "labels", Map.of("agones.dev/fleet", "camp")),
+                "metadata", Map.of("name", name, "labels", labels),
                 "status", Map.of("state", state,
                         "counters", Map.of("camp-slots", Map.of("count", count, "capacity", capacity)))));
     }
 
     private void list(HttpExchange exchange) throws IOException {
+        final String path = exchange.getRequestURI().getPath();
+        final String named = path.substring(path.indexOf("/gameservers") + "/gameservers".length());
+        if (!named.isEmpty()) {
+            for (Map<String, Object> candidate : gameServers) {
+                if (("/" + nameOf(candidate)).equals(named)) {
+                    respond(exchange, candidate);
+                    return;
+                }
+            }
+            exchange.sendResponseHeaders(404, -1);
+            exchange.close();
+            return;
+        }
         listQueries.add(exchange.getRequestURI().getRawQuery());
         authorizations.add(String.valueOf(exchange.getRequestHeaders().getFirst("Authorization")));
         respond(exchange, Map.of("items", gameServers));
     }
 
     private synchronized void allocate(HttpExchange exchange) throws IOException {
-        allocationBodies.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+        final String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+        allocationBodies.add(body);
+        final Map<String, Object> matchLabels = mapper.convertValue(
+                mapper.readTree(body).path("spec").path("selectors").path(0).path("matchLabels"),
+                new TypeReference<Map<String, Object>>() { });
 
         for (int i = 0; i < gameServers.size(); i++) {
             final Map<String, Object> candidate = gameServers.get(i);
             @SuppressWarnings("unchecked")
             final Map<String, Object> status = (Map<String, Object>) candidate.get("status");
-            if ("Ready".equals(status.get("state"))) {
-                @SuppressWarnings("unchecked")
-                final String name = (String) ((Map<String, Object>) candidate.get("metadata")).get("name");
+            @SuppressWarnings("unchecked")
+            final Map<String, Object> labels =
+                    (Map<String, Object>) ((Map<String, Object>) candidate.get("metadata")).get("labels");
+            if ("Ready".equals(status.get("state")) && labels.entrySet().containsAll(matchLabels.entrySet())) {
+                final String name = nameOf(candidate);
                 gameServers.set(i, Map.of("metadata", candidate.get("metadata"),
                         "status", Map.of("state", "Allocated", "counters", status.get("counters"))));
                 respond(exchange, Map.of("status", Map.of("state", "Allocated", "gameServerName", name)));
@@ -70,6 +94,11 @@ class FakeKubernetes implements AutoCloseable {
             }
         }
         respond(exchange, Map.of("status", Map.of("state", "UnAllocated")));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static String nameOf(Map<String, Object> gameServer) {
+        return (String) ((Map<String, Object>) gameServer.get("metadata")).get("name");
     }
 
     private void patchFleet(HttpExchange exchange) throws IOException {

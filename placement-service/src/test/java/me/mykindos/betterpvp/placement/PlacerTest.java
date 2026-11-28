@@ -4,6 +4,7 @@ import me.mykindos.betterpvp.network.protocol.PlacementMessages;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -85,6 +86,15 @@ class PlacerTest {
             }
             allocations.add(nextAllocation);
             return Optional.of(nextAllocation);
+        }
+
+        @Override
+        public boolean allocateServer(String server) throws IOException {
+            if ("broken".equals(server)) {
+                throw new IOException("Kubernetes is down");
+            }
+            allocations.add(server);
+            return servers.stream().anyMatch(slots -> slots.getServer().equals(server));
         }
     }
 
@@ -243,6 +253,29 @@ class PlacerTest {
     }
 
     @Test
+    @DisplayName("staff going to a running server have it allocated by name")
+    void allocatesNamedServer() {
+        pool.servers = List.of(new ServerPool.Slots("camp-a", 5));
+
+        final PlacementDecision decision = placer.allocate("camp-a");
+        assertEquals(PlacementMessages.ALLOCATED, decision.getOutcome());
+        assertEquals("camp-a", decision.getServer());
+    }
+
+    @Test
+    @DisplayName("allocating a server that is not running, or when Kubernetes fails, is unavailable with a reason")
+    void namedAllocationCanFail() {
+        final PlacementDecision missing = placer.allocate("camp-z");
+        assertEquals(PlacementMessages.UNAVAILABLE, missing.getOutcome());
+        assertNull(missing.getServer());
+        assertTrue(missing.getReason().contains("camp-z"));
+
+        final PlacementDecision broken = placer.allocate("broken");
+        assertEquals(PlacementMessages.UNAVAILABLE, broken.getOutcome());
+        assertEquals("Kubernetes is down", broken.getReason());
+    }
+
+    @Test
     @DisplayName("a soft full server is passed over for a new camp")
     void softFullTakesNothingNew() {
         pool.servers = List.of(new ServerPool.Slots("camp-a", 1), new ServerPool.Slots("camp-b", 5));
@@ -287,5 +320,16 @@ class PlacerTest {
 
         assertEquals(PlacementMessages.UNAVAILABLE, again.getOutcome());
         assertEquals("camp-a", leases.stored.get("camp.42").getServer());
+    }
+
+    @Test
+    @DisplayName("staff may go to a server however full it is")
+    void namedAllocationIgnoresFullness() {
+        pool.servers = List.of(new ServerPool.Slots("camp-a", 5), new ServerPool.Slots("camp-b", 5));
+        fullness.put("camp-a", Fullness.SOFT_FULL);
+        fullness.put("camp-b", Fullness.HARD_FULL);
+
+        assertEquals(PlacementMessages.ALLOCATED, placer.allocate("camp-a").getOutcome());
+        assertEquals(PlacementMessages.ALLOCATED, placer.allocate("camp-b").getOutcome());
     }
 }

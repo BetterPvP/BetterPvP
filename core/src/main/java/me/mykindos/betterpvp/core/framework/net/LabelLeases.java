@@ -4,6 +4,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * Hands out short server labels such as {@code camp-1}, each to one server at a time.
@@ -30,7 +32,13 @@ public interface LabelLeases {
      */
     boolean renew(@NotNull String label, @NotNull String role, @NotNull String server) throws IOException;
 
+    /** The server holding a label, or empty when nobody does. */
+    @NotNull Optional<String> holder(@NotNull String label) throws IOException;
+
     /** Frees a label this server holds. Does nothing if another server holds it. */
     void release(@NotNull String label, @NotNull String server) throws IOException;
+
+    /** The label each server holds, keyed by the server's own name. */
+    @NotNull Map<String, String> labelsByServer() throws IOException;
 
 }

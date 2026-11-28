@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
+import java.util.Locale;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -73,6 +74,14 @@ public class ServerLabel {
                     exception).submit();
         }
         label = null;
+    }
+
+    /**
+     * The server a label names, or {@code name} itself when no server holds that label, since staff may give a
+     * server's own name. Blocks on the network.
+     */
+    public @NotNull String resolve(@NotNull String name) throws IOException {
+        return network.labels().holder(name.toLowerCase(Locale.ROOT)).orElse(name);
     }
 
     private synchronized void renew() {

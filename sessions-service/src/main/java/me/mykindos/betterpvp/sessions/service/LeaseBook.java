@@ -1,15 +1,18 @@
 package me.mykindos.betterpvp.sessions.service;
 
 import lombok.AllArgsConstructor;
+import me.mykindos.betterpvp.sessions.PlayerWhereabouts;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.LongSupplier;
 
 /**
- * Which server owns each player and which proxy each account is on.
+ * Which server owns each player, and which proxy each account is on under which name.
  * <p>
  * A lease lasts {@code leaseMillis} past the owner's last heartbeat, so a server that stops answering loses its
  * players once that passes. Every grant gets an epoch from the clock, higher than any earlier epoch for that player,
@@ -27,6 +30,7 @@ public class LeaseBook {
     private final Map<UUID, Lease> leases = new HashMap<>();
     private final Map<UUID, Long> lastEpochs = new HashMap<>();
     private final Map<UUID, String> proxies = new HashMap<>();
+    private final Map<UUID, String> names = new HashMap<>();
     private final Map<String, Long> proxySeen = new HashMap<>();
     private long lastHeard;
 
@@ -73,7 +77,7 @@ public class LeaseBook {
     }
 
     /** @return whether the account may join through {@code proxy}, binding it there when it may */
-    public synchronized boolean login(@NotNull UUID player, @NotNull String proxy) {
+    public synchronized boolean login(@NotNull UUID player, @NotNull String name, @NotNull String proxy) {
         final long now = hear();
         proxySeen.put(proxy, now);
         final String bound = proxies.get(player);
@@ -81,12 +85,30 @@ public class LeaseBook {
             return false;
         }
         proxies.put(player, proxy);
+        names.put(player, name);
         return true;
     }
 
     public synchronized void logout(@NotNull UUID player, @NotNull String proxy) {
         proxySeen.put(proxy, hear());
-        proxies.remove(player, proxy);
+        if (proxies.remove(player, proxy)) {
+            names.remove(player);
+        }
+    }
+
+    /** Everyone bound to a live proxy, with the server holding them when one does. */
+    public synchronized @NotNull List<PlayerWhereabouts> online() {
+        final long now = hear();
+        final List<PlayerWhereabouts> online = new ArrayList<>();
+        proxies.forEach((player, proxy) -> {
+            if (now - proxySeen.getOrDefault(proxy, 0L) >= proxyTimeoutMillis) {
+                return;
+            }
+            final Lease lease = leases.get(player);
+            final String server = lease != null && lease.expiresAt > now ? lease.server : null;
+            online.add(new PlayerWhereabouts(player, names.getOrDefault(player, player.toString()), proxy, server));
+        });
+        return online;
     }
 
     public synchronized void proxyHeartbeat(@NotNull String proxy) {

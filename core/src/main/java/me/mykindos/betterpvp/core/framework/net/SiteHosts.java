@@ -10,6 +10,8 @@ import java.util.concurrent.CompletableFuture;
  * server for one new instance.
  * <p>
  * Empty means nobody could decide right now, and a caller refuses to send anybody across servers rather than guess.
+ * <p>
+ * Whatever decides hosts also decides which servers keep running, so it is asked to keep one for staff too.
  */
 public interface SiteHosts {
 
@@ -27,4 +29,11 @@ public interface SiteHosts {
     default @NotNull CompletableFuture<Void> release(@NotNull String siteId, long ownerId, @NotNull String server) {
         return CompletableFuture.completedFuture(null);
     }
+
+    /**
+     * Keeps a server running while staff are on it, so it is never scaled down under them.
+     *
+     * @return whether the server is running and now kept
+     */
+    @NotNull CompletableFuture<Boolean> allocate(@NotNull String server);
 }

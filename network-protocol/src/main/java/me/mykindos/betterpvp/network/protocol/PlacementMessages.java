@@ -19,6 +19,10 @@ package me.mykindos.betterpvp.network.protocol;
  * answers as for {@link #PLACE} and adds the {@link #SITE} it chose, having recorded an arrival in
  * {@link DirectoryKeys#arrivals} so the server puts the player into that site.
  * <p>
+ * A request on topic {@link #ALLOCATE} carries {@link #SERVER} and {@link #ASKER}, sent when staff go to that server.
+ * Placement allocates it, so it is never scaled down while they are on it, and answers with outcome
+ * {@link #ALLOCATED} and the {@link #SERVER}, or {@link #UNAVAILABLE} and a {@link #REASON}.
+ * <p>
  * Every server publishes topic {@link #LOAD} every {@link #LOAD_INTERVAL_SECONDS} seconds, carrying {@link #HEAP_USED}
  * and {@link #HEAP_MAX} in bytes and {@link #MSPT}. The heap is what is still in use after the last collection.
  * Placement sends no new players or sites to a server whose load is past its soft limit, and no players at all past its
@@ -29,6 +33,7 @@ public final class PlacementMessages {
     public static final String PLACE = "placement.place";
     public static final String RELEASE = "placement.release";
     public static final String JOIN = "placement.join";
+    public static final String ALLOCATE = "placement.allocate";
 
     public static final String SITE = "site";
     public static final String OWNER = "owner";
@@ -50,7 +55,7 @@ public final class PlacementMessages {
     public static final String HOSTED = "hosted";
     /** A running server with free slots was chosen. */
     public static final String PLACED = "placed";
-    /** No server had room, so a new one was allocated. */
+    /** No server had room, so a new one was allocated, or the named server is now allocated. */
     public static final String ALLOCATED = "allocated";
     /** The lease was dropped, or named another server and was left alone. */
     public static final String RELEASED = "released";

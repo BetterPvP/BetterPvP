@@ -17,8 +17,8 @@ import java.util.concurrent.Executors;
 import java.util.logging.Level;
 
 /**
- * Answers {@link PlacementMessages#PLACE}, {@link PlacementMessages#RELEASE} and {@link PlacementMessages#JOIN}
- * requests on the bus with what the {@link Placer} and {@link JoinRouter} decide.
+ * Answers {@link PlacementMessages#PLACE}, {@link PlacementMessages#RELEASE}, {@link PlacementMessages#ALLOCATE} and
+ * {@link PlacementMessages#JOIN} requests on the bus with what the {@link Placer} and {@link JoinRouter} decide.
  */
 @Log
 public class PlacementResponder implements AutoCloseable {
@@ -43,6 +43,7 @@ public class PlacementResponder implements AutoCloseable {
         dispatcher = connection.createDispatcher(this::onMessage);
         dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.PLACE), "placement");
         dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.RELEASE), "placement");
+        dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.ALLOCATE), "placement");
         dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.JOIN), "placement");
     }
 
@@ -80,14 +81,16 @@ public class PlacementResponder implements AutoCloseable {
 
         final String siteId = asked.get(PlacementMessages.SITE);
         final String player = asked.get(PlacementMessages.PLAYER);
-        if (PlacementMessages.JOIN.equals(request.getTopic())) {
+        if (PlacementMessages.ALLOCATE.equals(request.getTopic())) {
+            describe(reply, placer.allocate(asked.getOrDefault(PlacementMessages.SERVER, "")));
+        } else if (PlacementMessages.JOIN.equals(request.getTopic())) {
             if (player == null) {
                 reply.put(PlacementMessages.OUTCOME, PlacementMessages.UNAVAILABLE);
                 reply.put(PlacementMessages.REASON, "no player was named");
             } else {
                 final JoinDecision joined = joins.join(UUID.fromString(player));
                 reply.put(PlacementMessages.SITE, joined.getSite());
-                put(reply, joined.getPlacement());
+                describe(reply, joined.getPlacement());
             }
         } else if (siteId != null && PlacementMessages.RELEASE.equals(request.getTopic())) {
             placer.release(siteId, Long.parseLong(asked.getOrDefault(PlacementMessages.OWNER, "0")),
@@ -97,7 +100,7 @@ public class PlacementResponder implements AutoCloseable {
             reply.put(PlacementMessages.OUTCOME, PlacementMessages.UNAVAILABLE);
             reply.put(PlacementMessages.REASON, "no site was named");
         } else {
-            put(reply, placer.place(siteId,
+            describe(reply, placer.place(siteId,
                     Long.parseLong(asked.getOrDefault(PlacementMessages.OWNER, "0")),
                     Boolean.parseBoolean(asked.get(PlacementMessages.OWNED))));
         }
@@ -105,7 +108,7 @@ public class PlacementResponder implements AutoCloseable {
         return new NetworkEnvelope(request.getTopic(), origin, request.getCorrelationId(), true, reply);
     }
 
-    private static void put(Map<String, String> reply, PlacementDecision decision) {
+    private void describe(Map<String, String> reply, PlacementDecision decision) {
         reply.put(PlacementMessages.OUTCOME, decision.getOutcome());
         if (decision.getServer() != null) {
             reply.put(PlacementMessages.SERVER, decision.getServer());

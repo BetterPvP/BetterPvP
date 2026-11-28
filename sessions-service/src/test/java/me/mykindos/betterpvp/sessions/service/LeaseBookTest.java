@@ -1,7 +1,9 @@
 package me.mykindos.betterpvp.sessions.service;
 
+import me.mykindos.betterpvp.sessions.PlayerWhereabouts;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -63,21 +65,46 @@ class LeaseBookTest {
 
     @Test
     void aSecondLoginOfTheSameAccountIsRefused() {
-        assertTrue(book.login(player, "proxy-1"));
-        assertFalse(book.login(player, "proxy-2"));
-        assertTrue(book.login(player, "proxy-1"));
+        assertTrue(book.login(player, "Player", "proxy-1"));
+        assertFalse(book.login(player, "Player", "proxy-2"));
+        assertTrue(book.login(player, "Player", "proxy-1"));
 
         book.logout(player, "proxy-1");
-        assertTrue(book.login(player, "proxy-2"));
+        assertTrue(book.login(player, "Player", "proxy-2"));
+    }
+
+    @Test
+    void onlineShowsEachPlayersProxyAndServer() {
+        final UUID moving = UUID.randomUUID();
+        book.login(player, "Steve", "proxy-1");
+        book.login(moving, "Alex", "proxy-2");
+        book.claim(player, "hub-abc");
+
+        assertEquals(List.of(new PlayerWhereabouts(player, "Steve", "proxy-1", "hub-abc")),
+                book.online().stream().filter(entry -> entry.getPlayer().equals(player)).toList());
+        assertEquals(List.of(new PlayerWhereabouts(moving, "Alex", "proxy-2", null)),
+                book.online().stream().filter(entry -> entry.getPlayer().equals(moving)).toList(),
+                "a player between servers has no server");
+
+        book.logout(moving, "proxy-2");
+        assertEquals(1, book.online().size());
+    }
+
+    @Test
+    void onlineLeavesOutPlayersOnADeadProxy() {
+        book.login(player, "Steve", "proxy-1");
+        now.addAndGet(5_000);
+        book.proxyHeartbeat("proxy-2");
+        assertTrue(book.online().isEmpty());
     }
 
     @Test
     void anAccountOnADeadProxyCanLogInElsewhere() {
-        assertTrue(book.login(player, "proxy-1"));
+        assertTrue(book.login(player, "Player", "proxy-1"));
         now.addAndGet(4_000);
-        assertFalse(book.login(player, "proxy-2"));
+        assertFalse(book.login(player, "Player", "proxy-2"));
         now.addAndGet(1_000);
-        assertTrue(book.login(player, "proxy-2"));
+        assertTrue(book.login(player, "Player", "proxy-2"));
     }
 
     @Test
@@ -106,8 +133,8 @@ class LeaseBookTest {
 
     @Test
     void hearingNobodyForLongerThanTheProxyTimeoutKeepsEveryAccountWhereItIs() {
-        assertTrue(book.login(player, "proxy-1"));
+        assertTrue(book.login(player, "Player", "proxy-1"));
         now.addAndGet(30_000);
-        assertFalse(book.login(player, "proxy-2"));
+        assertFalse(book.login(player, "Player", "proxy-2"));
     }
 }

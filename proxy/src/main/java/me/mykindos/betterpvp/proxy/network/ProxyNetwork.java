@@ -66,6 +66,9 @@ public final class ProxyNetwork {
         final MaintenanceStore maintenanceStore = NatsMaintenanceStore.open(connection, config.networkPrefix(),
                 config.natsReplicas(), maintenance, logger);
         proxy.getEventManager().register(plugin, new MaintenanceListener(proxy, maintenance));
+        // Velocity's own /server skips Placement, so staff use the game servers' /server, which reaches them once this
+        // one is gone.
+        proxy.getCommandManager().unregister("server");
         final CommandMeta maintenanceCommand = proxy.getCommandManager().metaBuilder("maintenance").plugin(plugin).build();
         proxy.getCommandManager().register(maintenanceCommand,
                 new MaintenanceCommand(plugin, proxy, maintenanceStore, maintenance, logger));

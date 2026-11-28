@@ -23,9 +23,10 @@ public class ProxySessions {
     }
 
     /** Completes true when the account may join through this proxy, false while another live proxy has it. */
-    public @NotNull CompletableFuture<Boolean> login(@NotNull UUID player, @NotNull Duration timeout) {
+    public @NotNull CompletableFuture<Boolean> login(@NotNull UUID player, @NotNull String name,
+                                                     @NotNull Duration timeout) {
         return calls.ask(SessionProtocol.LOGIN, Map.of(SessionProtocol.PLAYER, player.toString(),
-                        SessionProtocol.PROXY, calls.origin()), timeout)
+                        SessionProtocol.NAME, name, SessionProtocol.PROXY, calls.origin()), timeout)
                 .thenApply(answer -> SessionProtocol.ACCEPTED.equals(answer.get(SessionProtocol.RESULT)));
     }
 

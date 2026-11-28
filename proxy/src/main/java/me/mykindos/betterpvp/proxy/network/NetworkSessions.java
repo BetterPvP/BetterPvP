@@ -11,7 +11,7 @@ import java.util.concurrent.CompletableFuture;
 public interface NetworkSessions {
 
     /** Completes true when the account may join through this proxy, false while another proxy has it. */
-    CompletableFuture<Boolean> login(UUID player);
+    CompletableFuture<Boolean> login(UUID player, String name);
 
     /** Frees the account for other proxies. */
     CompletableFuture<Void> logout(UUID player);

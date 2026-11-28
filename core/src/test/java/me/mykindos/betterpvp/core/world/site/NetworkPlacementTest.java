@@ -16,6 +16,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -281,10 +282,10 @@ class NetworkPlacementTest {
     @DisplayName("a camp opens on the server Placement chose for it, even one that was only just allocated")
     void ownedSiteGoesWherePlacementSays() {
         final List<String> asked = new ArrayList<>();
-        final SiteHosts placementService = (siteId, ownerId, owned, asker) -> {
+        final SiteHosts placementService = hosts((siteId, ownerId, owned, asker) -> {
             asked.add(siteId + ":" + ownerId + ":" + owned + ":" + asker);
             return CompletableFuture.completedFuture(Optional.of("camp-7"));
-        };
+        });
         final NetworkPlacement placed = new NetworkPlacement(mock(Core.class), registry, instances, directory,
                 placementService, transfers, mock(LocalPlacement.class));
 
@@ -298,7 +299,7 @@ class NetworkPlacementTest {
     @Test
     @DisplayName("when nobody can decide where a camp lives, the party stays where it is")
     void undecidedHostRefuses() {
-        final SiteHosts unreachable = (siteId, ownerId, owned, asker) -> CompletableFuture.completedFuture(Optional.empty());
+        final SiteHosts unreachable = hosts((siteId, ownerId, owned, asker) -> CompletableFuture.completedFuture(Optional.empty()));
         final NetworkPlacement placed = new NetworkPlacement(mock(Core.class), registry, instances, directory,
                 unreachable, transfers, mock(LocalPlacement.class));
 
@@ -306,5 +307,24 @@ class NetworkPlacementTest {
 
         assertTrue(located.isCompletedExceptionally());
         assertTrue(transfers.sent.isEmpty());
+    }
+
+    private interface HostChoice {
+        CompletableFuture<Optional<String>> hostFor(String siteId, long ownerId, boolean owned, String asker);
+    }
+
+    private static SiteHosts hosts(HostChoice choice) {
+        return new SiteHosts() {
+            @Override
+            public @NotNull CompletableFuture<Optional<String>> hostFor(@NotNull String siteId, long ownerId,
+                                                                        boolean owned, @NotNull String asker) {
+                return choice.hostFor(siteId, ownerId, owned, asker);
+            }
+
+            @Override
+            public @NotNull CompletableFuture<Boolean> allocate(@NotNull String server) {
+                return CompletableFuture.completedFuture(true);
+            }
+        };
     }
 }

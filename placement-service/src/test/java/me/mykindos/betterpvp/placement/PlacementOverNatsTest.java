@@ -71,6 +71,11 @@ class PlacementOverNatsTest {
         public Optional<String> allocate(String role) {
             return Optional.empty();
         }
+
+        @Override
+        public boolean allocateServer(String server) {
+            return servers.stream().anyMatch(slots -> slots.getServer().equals(server));
+        }
     }
 
     @BeforeAll
@@ -234,6 +239,11 @@ class PlacementOverNatsTest {
             @Override
             public Optional<String> allocate(String role) {
                 return Optional.empty();
+            }
+
+            @Override
+            public boolean allocateServer(String server) {
+                return server.equals("spawn-a");
             }
         };
         respond(new Placer(NatsLeaseStore.open(connect(), prefix, 1), onlySpawn, server -> Fullness.OPEN, site -> site,

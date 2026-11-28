@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.core.client.gamer.properties.GamerPropertyUpdateEve
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
+import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -56,13 +57,13 @@ public class GamerListener implements Listener {
     private final Ledger ledger;
 
     @Inject
-    public GamerListener(Core core, ClientManager manager, Ledger ledger) {
+    public GamerListener(ServerLabel serverLabel, ClientManager manager, Ledger ledger) {
         this.manager = manager;
         this.ledger = ledger;
 
         this.header = new PermanentComponent(gamer -> Component.text("BetterPvP ", NamedTextColor.GOLD)
                 .append(Translations.component("core.tab.header.network",
-                                Component.text(core.getConfig().getOrSaveString("core.info.server", "unknown"), NamedTextColor.GREEN))
+                                Component.text(serverLabel.get(), NamedTextColor.GREEN))
                         .color(NamedTextColor.WHITE)));
 
         this.footer = new PermanentComponent(gamer -> Translations.component("core.tab.footer",

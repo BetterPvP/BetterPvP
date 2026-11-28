@@ -20,6 +20,7 @@ import me.mykindos.betterpvp.core.coretips.CoreTipLoader;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
+import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.world.site.storage.LocalSiteRecordImport;
 import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
 import me.mykindos.betterpvp.core.framework.CurrentMode;
@@ -115,6 +116,7 @@ public class Core extends BPvPPlugin {
         database.getConnection().runDatabaseMigrations(getClass().getClassLoader(), "classpath:core-migrations/postgres/", "global");
 
         setupServerAndSeason();
+        injector.getInstance(ServerLabel.class).claim();
         injector.getInstance(LocalSiteRecordImport.class).run();
         injector.injectMembers(this);
 
@@ -217,6 +219,9 @@ public class Core extends BPvPPlugin {
 
         scoreboardLibrary.close();
         log.info("Scoreboard library closed").submit();
+
+        injector.getInstance(ServerLabel.class).release();
+        log.info("Server label released").submit();
 
         injector.getInstance(NetworkLayer.class).close();
         log.info("Network layer closed").submit();

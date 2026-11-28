@@ -7,8 +7,8 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tags;
 import lombok.CustomLog;
 import lombok.Getter;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -27,14 +27,14 @@ import java.lang.management.MemoryUsage;
 
 /**
  * Serves this server's players, tick time and heap after GC to Prometheus on {@code core.metrics.port}, with the
- * JVM's own meters. Every meter is tagged with the server and its role.
+ * JVM's own meters. Every meter is tagged with the server's label and its role.
  */
 @BPvPListener
 @Singleton
 @CustomLog
 public class ServerMetrics implements Listener {
 
-    private final Core core;
+    private final ServerLabel serverLabel;
     private final RoleGate roleGate;
 
     @Inject
@@ -54,8 +54,8 @@ public class ServerMetrics implements Listener {
     private volatile double tps;
 
     @Inject
-    public ServerMetrics(Core core, RoleGate roleGate) {
-        this.core = core;
+    public ServerMetrics(ServerLabel serverLabel, RoleGate roleGate) {
+        this.serverLabel = serverLabel;
         this.roleGate = roleGate;
     }
 
@@ -66,7 +66,7 @@ public class ServerMetrics implements Listener {
         }
 
         try {
-            exporter = new MetricsExporter(port, Tags.of("server", serverTag(), "role", roleGate.getRole().getId()));
+            exporter = new MetricsExporter(port, Tags.of("server", serverLabel.get(), "role", roleGate.getRole().getId()));
         } catch (IOException ex) {
             log.error("Could not serve metrics on port {}", port, ex).submit();
             return;
@@ -114,13 +114,5 @@ public class ServerMetrics implements Listener {
             exporter.close();
             exporter = null;
         }
-    }
-
-    /**
-     * The {@code server} tag on every meter: the pod name.
-     */
-    private String serverTag() {
-        final String pod = System.getenv("HOSTNAME");
-        return pod == null || pod.isBlank() ? core.getConfig().getOrSaveString("core.info.server", "unknown") : pod;
     }
 }

@@ -139,7 +139,7 @@ Every Paper server serves its metrics on port 9464 (`core.metrics.enabled` and `
 | `jvm_*`, `process_*` | Memory, GC, threads and CPU of every server and service |
 | `nats_*` | Messages, bytes, drops and reconnects of each service's NATS connection |
 
-Server metrics carry `server` (the pod name) and `role`. Service metrics carry `service`.
+Server metrics carry `server` (the label, such as `camp-1`) and `role`. Service metrics carry `service`.
 
 Grafana has the dashboard `BetterPvP network` from `manifests/monitoring/dashboards`. A new dashboard JSON in that folder is picked up on the next `up.sh`.
 
@@ -163,6 +163,12 @@ To remove it all from a running cluster:
 
 ```bash
 helm -n monitoring uninstall headlamp alloy loki monitoring
+```
+
+Players and staff see a short label instead, such as `camp-1`. A server claims the lowest free label for its role from the `bpvp-labels` bucket at startup, frees it on shutdown, and a crashed server's label frees itself 30 seconds later. The label is on the GameServer as `agones.dev/sdk-label` and `/whereami` shows it with the GameServer name.
+
+```bash
+kubectl -n bpvp get gameservers -L agones.dev/sdk-label
 ```
 
 ## Look around

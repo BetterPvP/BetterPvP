@@ -25,4 +25,10 @@ public class DirectorySiteHosts implements SiteHosts {
         }
         return directory.serversByLoad().thenApply(servers -> Optional.of(servers.isEmpty() ? asker : servers.get(0)));
     }
+
+    /** Nothing scales these servers down, so every server is already kept. */
+    @Override
+    public @NotNull CompletableFuture<Boolean> allocate(@NotNull String server) {
+        return CompletableFuture.completedFuture(true);
+    }
 }

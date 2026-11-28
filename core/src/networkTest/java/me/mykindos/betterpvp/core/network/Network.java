@@ -262,6 +262,11 @@ public final class Network implements AutoCloseable {
             public Optional<String> allocate(String role) {
                 return Optional.empty();
             }
+
+            @Override
+            public boolean allocateServer(String server) {
+                return pool.values().stream().flatMap(List::stream).anyMatch(slots -> slots.getServer().equals(server));
+            }
         };
         placer[0] = new Placer(NatsLeaseStore.open(connection, prefix, 1), servers, server -> Fullness.OPEN, site -> site,
                 Duration.ofSeconds(60),

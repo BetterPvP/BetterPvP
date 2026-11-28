@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -75,7 +76,7 @@ class AgonesServerPoolTest {
         assertTrue(events.allocate("event").isEmpty());
         assertEquals(List.of("event {\"spec\":{\"replicas\":1}}"), kubernetes.fleetPatches);
 
-        kubernetes.addServer("event-a", "Ready", 0, 200);
+        kubernetes.addServer("event-a", "Ready", 0, 200, Map.of("agones.dev/fleet", "event"));
         assertEquals(Optional.of("event-a"), events.allocate("event"));
         assertEquals(List.of("event {\"spec\":{\"replicas\":1}}", "event {\"spec\":{\"replicas\":0}}"),
                 kubernetes.fleetPatches);
@@ -94,5 +95,50 @@ class AgonesServerPoolTest {
     @DisplayName("a role with no fleet configured is an error, not an empty pool")
     void unknownRole() {
         assertThrows(IOException.class, () -> pool.servers("dungeon"));
+    }
+
+    @Test
+    @DisplayName("a named Ready server is allocated through its own label, and an Allocated one is left as it is")
+    void allocatesByName() throws IOException {
+        kubernetes.addServer("camp-x", "Ready", 0, 10, Map.of("agones.dev/fleet", "camp", "agones.dev/sdk-label", "camp-1"));
+        kubernetes.addServer("camp-y", "Ready", 0, 10, Map.of("agones.dev/fleet", "camp", "agones.dev/sdk-label", "camp-2"));
+        kubernetes.addServer("camp-z", "Allocated", 1, 10);
+
+        assertTrue(pool.allocateServer("camp-y"));
+        assertTrue(kubernetes.allocationBodies.get(0).contains("\"agones.dev/sdk-label\":\"camp-2\""));
+        assertEquals(List.of(new ServerPool.Slots("camp-y", 10), new ServerPool.Slots("camp-z", 9)),
+                pool.servers("camp"));
+
+        assertTrue(pool.allocateServer("camp-z"));
+        assertEquals(1, kubernetes.allocationBodies.size());
+    }
+
+    @Test
+    @DisplayName("a server that does not exist or is shutting down is not allocated")
+    void unknownOrStoppingServer() throws IOException {
+        kubernetes.addServer("camp-d", "Shutdown", 0, 10, Map.of("agones.dev/sdk-label", "camp-4"));
+
+        assertFalse(pool.allocateServer("nobody"));
+        assertFalse(pool.allocateServer("camp-d"));
+        assertTrue(kubernetes.allocationBodies.isEmpty());
+    }
+
+    @Test
+    @DisplayName("a Ready server with no label yet cannot be picked out, so it is an error")
+    void unlabelledServer() {
+        kubernetes.addServer("camp-c", "Ready", 0, 10);
+        assertThrows(IOException.class, () -> pool.allocateServer("camp-c"));
+    }
+
+    @Test
+    @DisplayName("taking a server from a scale-from-zero fleet keeps the fleet at zero")
+    void namedAllocationKeepsScaleFromZeroFleetDown() throws IOException {
+        final AgonesServerPool events = new AgonesServerPool(HttpClient.newHttpClient(), kubernetes.url(), "games",
+                () -> "secret-token", Map.of("event", new AgonesServerPool.Fleet("event", "players", true)));
+        kubernetes.addServer("event-a", "Ready", 0, 200,
+                Map.of("agones.dev/fleet", "event", "agones.dev/sdk-label", "event-1"));
+
+        assertTrue(events.allocateServer("event-a"));
+        assertEquals(List.of("event {\"spec\":{\"replicas\":0}}"), kubernetes.fleetPatches);
     }
 }

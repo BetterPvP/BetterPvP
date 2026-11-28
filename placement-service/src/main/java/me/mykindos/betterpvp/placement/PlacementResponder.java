@@ -16,7 +16,7 @@ import java.util.concurrent.Executors;
 import java.util.logging.Level;
 
 /**
- * Answers {@link PlacementMessages#PLACE} and {@link PlacementMessages#RELEASE} requests on the bus with what the
+ * Answers {@link PlacementMessages#PLACE}, {@link PlacementMessages#RELEASE} and {@link PlacementMessages#ALLOCATE} requests on the bus with what the
  * {@link Placer} decides.
  */
 @Log
@@ -40,6 +40,7 @@ public class PlacementResponder implements AutoCloseable {
         dispatcher = connection.createDispatcher(this::onMessage);
         dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.PLACE), "placement");
         dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.RELEASE), "placement");
+        dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.ALLOCATE), "placement");
     }
 
     @Override
@@ -75,7 +76,9 @@ public class PlacementResponder implements AutoCloseable {
         final Map<String, String> reply = new HashMap<>();
 
         final String siteId = asked.get(PlacementMessages.SITE);
-        if (siteId != null && PlacementMessages.RELEASE.equals(request.getTopic())) {
+        if (PlacementMessages.ALLOCATE.equals(request.getTopic())) {
+            describe(reply, placer.allocate(asked.getOrDefault(PlacementMessages.SERVER, "")));
+        } else if (siteId != null && PlacementMessages.RELEASE.equals(request.getTopic())) {
             placer.release(siteId, Long.parseLong(asked.getOrDefault(PlacementMessages.OWNER, "0")),
                     asked.getOrDefault(PlacementMessages.SERVER, ""));
             reply.put(PlacementMessages.OUTCOME, PlacementMessages.RELEASED);
@@ -83,18 +86,21 @@ public class PlacementResponder implements AutoCloseable {
             reply.put(PlacementMessages.OUTCOME, PlacementMessages.UNAVAILABLE);
             reply.put(PlacementMessages.REASON, "no site was named");
         } else {
-            final PlacementDecision decision = placer.place(siteId,
+            describe(reply, placer.place(siteId,
                     Long.parseLong(asked.getOrDefault(PlacementMessages.OWNER, "0")),
-                    Boolean.parseBoolean(asked.get(PlacementMessages.OWNED)));
-            reply.put(PlacementMessages.OUTCOME, decision.getOutcome());
-            if (decision.getServer() != null) {
-                reply.put(PlacementMessages.SERVER, decision.getServer());
-            }
-            if (decision.getReason() != null) {
-                reply.put(PlacementMessages.REASON, decision.getReason());
-            }
+                    Boolean.parseBoolean(asked.get(PlacementMessages.OWNED))));
         }
 
         return new NetworkEnvelope(request.getTopic(), origin, request.getCorrelationId(), true, reply);
+    }
+
+    private void describe(Map<String, String> reply, PlacementDecision decision) {
+        reply.put(PlacementMessages.OUTCOME, decision.getOutcome());
+        if (decision.getServer() != null) {
+            reply.put(PlacementMessages.SERVER, decision.getServer());
+        }
+        if (decision.getReason() != null) {
+            reply.put(PlacementMessages.REASON, decision.getReason());
+        }
     }
 }

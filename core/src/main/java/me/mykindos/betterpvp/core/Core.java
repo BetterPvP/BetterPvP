@@ -26,6 +26,7 @@ import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
 import me.mykindos.betterpvp.core.framework.CurrentMode;
 import me.mykindos.betterpvp.core.framework.adapter.Adapters;
 import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
+import me.mykindos.betterpvp.core.framework.metrics.ServerMetrics;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapters;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
@@ -194,7 +195,8 @@ public class Core extends BPvPPlugin {
         final int currentSeason = getConfig().getOrSaveInt("core.info.season", 1);
         final String seasonName = getConfig().getOrSaveString("core.info.seasonName", "Season 1");
         final Season season = database.getOrCreateSeason(currentSeason, seasonName);
-        int realmId = database.getRealmId(server.getId(), currentSeason);
+        final String realmName = getConfig().getOrSaveString("core.info.realm", serverName);
+        int realmId = database.getRealmId(database.getServerId(realmName), currentSeason);
         setCurrentRealm(new Realm(realmId, server, season));
         me.mykindos.betterpvp.core.utilities.SnowflakeIdGenerator.ID_GENERATOR.updateIds();
     }
@@ -226,6 +228,8 @@ public class Core extends BPvPPlugin {
 
         injector.getInstance(SiteStorage.class).close();
         log.info("Site storage closed").submit();
+
+        injector.getInstance(ServerMetrics.class).close();
 
         injector.getInstance(AgonesLifecycle.class).shutdown();
 

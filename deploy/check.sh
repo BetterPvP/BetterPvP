@@ -82,7 +82,7 @@ echo "ok: Placement can list GameServers and allocate them"
 # Every proxy adds a Ready Spawn server to its server directory a few seconds later, so joining players land on one.
 for pod in $(kubectl -n "$NS" get pods -l app.kubernetes.io/component=proxy -o name); do
   for _ in $(seq 30); do
-    kubectl -n "$NS" logs "$pod" -c proxy 2>/dev/null | grep -q "Added server 'spawn-" && continue 2
+    grep -q "Added server 'spawn-" <(kubectl -n "$NS" logs "$pod" -c proxy 2>/dev/null) && continue 2
     sleep 5
   done
   echo "FAIL: $pod has not added a Spawn server" >&2
@@ -92,7 +92,7 @@ echo "ok: every proxy has a Spawn server to send players to"
 
 # The BetterPvP proxy plugin runs on every proxy and has joined the network.
 for pod in $(kubectl -n "$NS" get pods -l app.kubernetes.io/component=proxy -o name); do
-  if ! kubectl -n "$NS" logs "$pod" -c proxy 2>/dev/null | grep -q "joined the network"; then
+  if ! grep -q "joined the network" <(kubectl -n "$NS" logs "$pod" -c proxy 2>/dev/null); then
     echo "FAIL: $pod has no BetterPvP proxy plugin on the network" >&2
     exit 1
   fi
@@ -110,7 +110,7 @@ if [[ -z $spawn || $site != spawn ]]; then
   exit 1
 fi
 for pod in $(kubectl -n "$NS" get pods -l app.kubernetes.io/component=proxy -o name); do
-  kubectl -n "$NS" logs "$pod" -c proxy | grep -q "Added server '$spawn'" || { echo "FAIL: $pod does not know $spawn" >&2; exit 1; }
+  grep -q "Added server '$spawn'" <(kubectl -n "$NS" logs "$pod" -c proxy) || { echo "FAIL: $pod does not know $spawn" >&2; exit 1; }
 done
 echo "ok: Placement sends a new player to $spawn, which every proxy knows"
 

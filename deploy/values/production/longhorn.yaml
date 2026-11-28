@@ -1,0 +1,9 @@
+# Volumes live on core nodes and are copied to more than one of them, so a pod with a volume can move to any core node.
+global:
+  nodeSelector:
+    betterpvp.net/core: "true"
+persistence:
+  defaultClass: true
+defaultSettings:
+  systemManagedComponentsNodeSelector: "betterpvp.net/core:true"
+  replicaAutoBalance: best-effort

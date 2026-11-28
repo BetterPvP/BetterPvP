@@ -1,0 +1,43 @@
+# Shulker's proxy sync. It holds only who is online, which the proxies write again, so it keeps nothing on disk and can run on any core node.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shulker-redis
+  namespace: bpvp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shulker-redis
+  template:
+    metadata:
+      labels:
+        app: shulker-redis
+    spec:
+      nodeSelector:
+        betterpvp.net/core: "true"
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          args: ["--save", "", "--appendonly", "no"]
+          ports:
+            - containerPort: 6379
+              name: redis
+          resources:
+            requests:
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shulker-redis
+  namespace: bpvp
+spec:
+  selector:
+    app: shulker-redis
+  ports:
+    - port: 6379
+      targetPort: redis
+      name: redis

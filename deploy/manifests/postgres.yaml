@@ -5,6 +5,9 @@ metadata:
   namespace: bpvp
 spec:
   instances: 1
+  affinity:
+    nodeSelector:
+      betterpvp.net/core: "true"
   storage:
     size: 5Gi
   bootstrap:

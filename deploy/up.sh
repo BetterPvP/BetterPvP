@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
-# Brings up the local network on k3d: Agones, Shulker, NATS, Postgres, two Velocity proxies and a fleet per role.
+# Brings up the network: Agones, Shulker, NATS, Postgres, two Velocity proxies and a fleet per role.
+# On a local k3d cluster by default, or with TARGET=k3s on the production cluster kubectl points at (deploy/NODES.md).
 # Safe to run again: it upgrades what is there. See deploy/README.md for the variables.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 CLUSTER=${CLUSTER:-bpvp}
 NS=bpvp
+TARGET=${TARGET:-k3d}
+[[ $TARGET == k3d || $TARGET == k3s ]] || { echo "TARGET is k3d or k3s" >&2; exit 1; }
+if [[ $TARGET == k3s && ( ${BPVP_BUILD_LOCAL:-} == 1 || ${BPVP_IMAGE_LOCAL:-} == 1 ) ]]; then
+  echo "TARGET=k3s pulls its images from a registry, so BPVP_BUILD_LOCAL and BPVP_IMAGE_LOCAL do not apply" >&2
+  exit 1
+fi
 # BPVP_BUILD_LOCAL=1 builds every image from this checkout (deploy/build-local.sh) instead of pulling them.
 if [[ ${BPVP_BUILD_LOCAL:-} == 1 ]]; then
   REGISTRY=bpvp.local
@@ -24,20 +31,33 @@ AGONES_VERSION=1.62.0
 SHULKER_VERSION=v0.13.0
 NATS_VERSION=2.15.3
 CNPG_VERSION=0.29.2
+LONGHORN_VERSION=1.13.0
+METALLB_VERSION=0.16.2
 CACHE=${XDG_CACHE_HOME:-$HOME/.cache}/bpvp-deploy
 
-for tool in docker k3d kubectl helm git jq; do
+tools=(kubectl helm git jq)
+[[ $TARGET == k3d ]] && tools+=(docker k3d)
+for tool in "${tools[@]}"; do
   command -v "$tool" >/dev/null || { echo "$tool is not installed" >&2; exit 1; }
 done
 
 step() { echo; echo "== $*"; }
 
-step "Cluster $CLUSTER"
-if ! k3d cluster list "$CLUSTER" >/dev/null 2>&1; then
-  k3d cluster create "$CLUSTER" --image "$K3S_IMAGE" -p "25565:25565@loadbalancer" \
-    --k3s-arg "--disable=traefik@server:0" --wait
+if [[ $TARGET == k3d ]]; then
+  step "Cluster $CLUSTER"
+  if ! k3d cluster list "$CLUSTER" >/dev/null 2>&1; then
+    k3d cluster create "$CLUSTER" --image "$K3S_IMAGE" -p "25565:25565@loadbalancer" \
+      --k3s-arg "--disable=traefik@server:0" --wait
+  fi
+  kubectl config use-context "k3d-$CLUSTER" >/dev/null
+  # A local node nobody labelled runs everything.
+  kubectl label nodes -l '!betterpvp.net/core,!betterpvp.net/game' betterpvp.net/core=true betterpvp.net/game=true >/dev/null
+else
+  step "Cluster $(kubectl config current-context)"
+  kubectl get nodes -L betterpvp.net/core,betterpvp.net/game
+  [[ -n $(kubectl get nodes -l betterpvp.net/core=true -o name) ]] || { echo "no node is labelled betterpvp.net/core=true" >&2; exit 1; }
+  [[ -n $(kubectl get nodes -l betterpvp.net/game=true -o name) ]] || { echo "no node is labelled betterpvp.net/game=true" >&2; exit 1; }
 fi
-kubectl config use-context "k3d-$CLUSTER" >/dev/null
 kubectl create namespace "$NS" --dry-run=client -o yaml | kubectl apply -f - >/dev/null
 kubectl create namespace shulker-system --dry-run=client -o yaml | kubectl apply -f - >/dev/null
 
@@ -75,19 +95,46 @@ if [[ -n ${ASSETS_BUCKET:-} ]]; then
   echo "assets secret set"
 fi
 
-step "Agones $AGONES_VERSION"
 helm repo add agones https://agones.dev/chart/stable --force-update >/dev/null
 helm repo add nats https://nats-io.github.io/k8s/helm/charts/ --force-update >/dev/null
 helm repo add cnpg https://cloudnative-pg.github.io/charts --force-update >/dev/null
+
+if [[ $TARGET == k3s ]]; then
+  step "Longhorn $LONGHORN_VERSION"
+  helm repo add longhorn https://charts.longhorn.io --force-update >/dev/null
+  helm upgrade --install longhorn longhorn/longhorn --version "$LONGHORN_VERSION" -n longhorn-system --create-namespace \
+    -f values/production/longhorn.yaml --set persistence.defaultClassReplicaCount="${STORAGE_REPLICAS:-2}" \
+    --wait --timeout 15m
+
+  LOAD_BALANCER=${LOAD_BALANCER:-metallb}
+  step "Load balancer: $LOAD_BALANCER"
+  if [[ $LOAD_BALANCER == metallb ]]; then
+    helm repo add metallb https://metallb.github.io/metallb --force-update >/dev/null
+    helm upgrade --install metallb metallb/metallb --version "$METALLB_VERSION" -n metallb-system --create-namespace \
+      -f values/production/metallb.yaml --wait --timeout 10m
+    jq -n --arg addresses "${METALLB_ADDRESSES:?METALLB_ADDRESSES is needed with LOAD_BALANCER=metallb}" '
+      {apiVersion: "metallb.io/v1beta1", kind: "IPAddressPool", metadata: {name: "proxies", namespace: "metallb-system"},
+       spec: {addresses: ($addresses | split(",") | map(gsub(" "; "")))}},
+      {apiVersion: "metallb.io/v1beta1", kind: "L2Advertisement", metadata: {name: "proxies", namespace: "metallb-system"},
+       spec: {ipAddressPools: ["proxies"]}}' | kubectl apply -f -
+  elif [[ $LOAD_BALANCER == provider ]]; then
+    echo "the provider's cloud controller gives the proxies their address"
+  else
+    echo "LOAD_BALANCER is metallb or provider" >&2
+    exit 1
+  fi
+fi
+
+step "Agones $AGONES_VERSION"
 helm upgrade --install agones agones/agones --version "$AGONES_VERSION" -n agones-system --create-namespace \
-  -f values/agones.yaml --wait --timeout 10m
+  -f values/agones.yaml -f values/nodes/agones.yaml --wait --timeout 10m
 
 step "CloudNativePG $CNPG_VERSION"
 helm upgrade --install cnpg cnpg/cloudnative-pg --version "$CNPG_VERSION" -n cnpg-system --create-namespace \
-  -f values/cnpg.yaml --wait --timeout 10m
+  -f values/cnpg.yaml -f values/nodes/cnpg.yaml --wait --timeout 10m
 
 step "NATS $NATS_VERSION"
-helm upgrade --install nats nats/nats --version "$NATS_VERSION" -n "$NS" -f values/nats.yaml --wait --timeout 10m
+helm upgrade --install nats nats/nats --version "$NATS_VERSION" -n "$NS" -f values/nats.yaml -f values/nodes/nats.yaml --wait --timeout 10m
 
 step "Shulker $SHULKER_VERSION"
 shulker=$CACHE/shulker-$SHULKER_VERSION
@@ -95,7 +142,7 @@ if [[ ! -d $shulker ]]; then
   mkdir -p "$CACHE"
   git clone -q --depth 1 -b "$SHULKER_VERSION" https://github.com/jeremylvln/Shulker.git "$shulker"
 fi
-helm upgrade --install shulker "$shulker/kube/helm" -n shulker-system -f values/shulker.yaml --wait --timeout 10m
+helm upgrade --install shulker "$shulker/kube/helm" -n shulker-system -f values/shulker.yaml -f values/nodes/shulker.yaml --wait --timeout 10m
 
 step "Postgres"
 kubectl apply -f manifests/postgres.yaml
@@ -110,6 +157,7 @@ for service in $SERVICES; do
 done
 
 step "Proxies and servers"
+kubectl apply -f manifests/shulker-redis.yaml
 sed -e "s|__PROXY_IMAGE__|$PROXY_IMAGE|" -e "s|__PULL_POLICY__|$pull_policy|" manifests/network.yaml | kubectl apply -f -
 sed -e "s|__IMAGE__|$IMAGE|" -e "s|__PULL_POLICY__|$pull_policy|" -e "s|__SERVER_MEMORY__|$SERVER_MEMORY|" \
   manifests/servers.yaml | kubectl apply -f -
@@ -130,6 +178,7 @@ for role in $ROLES; do
       | .template.spec.counters = ($f.counters | map_values({count: 0, capacity: .}))
       | .template.spec.health = {disabled: false, initialDelaySeconds: 180, periodSeconds: 15, failureThreshold: 12}
       | .template.spec.template.spec.terminationGracePeriodSeconds = 45
+      | .template.spec.template.spec.nodeSelector = ((.template.spec.template.spec.nodeSelector // {}) + {"betterpvp.net/game": "true"})
       | .template.spec.template.spec.containers |= map(if .name == "minecraft-server" then .stdin = true else . end))
   }' | kubectl apply -f -
   if jq -e '.buffer' <<<"$f" >/dev/null; then
@@ -156,4 +205,8 @@ echo
 kubectl -n "$NS" get deployments
 echo
 echo "Servers take a few minutes to start. deploy/check.sh waits for every fleet to be Ready."
-echo "Join at localhost:25565."
+if [[ $TARGET == k3d ]]; then
+  echo "Join at localhost:25565."
+else
+  echo "Join at the proxy address: kubectl -n $NS get services -l app.kubernetes.io/component=proxy"
+fi

@@ -1,5 +1,7 @@
 # Local cluster
 
+Production runs on k3s across several machines, see [NODES.md](NODES.md).
+
 One command runs the whole network on your machine in a k3d cluster:
 
 | Piece | Version |
@@ -49,6 +51,7 @@ It creates the cluster `bpvp`, installs everything and starts the fleets. Run it
 | `ROLES` | `hub resource camp dungeon event` | The role fleets to run. The others are stopped |
 | `BUFFER_MAX` | | The most servers any role's autoscaler may run, for a small machine |
 | `CLUSTER` | `bpvp` | The k3d cluster name |
+| `TARGET` | `k3d` | `k3s` for the production cluster, see [NODES.md](NODES.md) |
 
 The script turns these into Kubernetes secrets in the `bpvp` namespace. Nothing secret is in this folder.
 
@@ -109,6 +112,8 @@ Every service and server uses the NATS prefix `bpvp`. Change it in all of them a
 
 
 A new service: add `manifests/services/<name>.yaml` with `__IMAGE__` and `__PULL_POLICY__` where the image goes, add it to `SERVICES` and to the `Service images` workflow's list.
+
+Paper servers run on nodes labelled `betterpvp.net/game=true` and everything else on nodes labelled `betterpvp.net/core=true`. `up.sh` gives a local node both labels unless it has one already.
 
 Each server's name (`core.info.server`) is its GameServer's name, which Placement sends camps to.
 

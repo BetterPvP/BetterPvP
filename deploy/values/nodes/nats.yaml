@@ -1,0 +1,10 @@
+# NATS runs on core nodes, one per node where there are enough of them, so JetStream keeps every stream on three machines.
+podTemplate:
+  topologySpreadConstraints:
+    kubernetes.io/hostname:
+      maxSkew: 1
+      whenUnsatisfiable: ScheduleAnyway
+  merge:
+    spec:
+      nodeSelector:
+        betterpvp.net/core: "true"

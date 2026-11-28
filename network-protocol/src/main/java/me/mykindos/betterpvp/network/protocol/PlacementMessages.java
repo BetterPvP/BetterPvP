@@ -14,6 +14,11 @@ package me.mykindos.betterpvp.network.protocol;
  * draining once it has saved the site. The lease is dropped if it still names that server, and the server is given
  * nothing new while it drains. Placement answers with outcome {@link #RELEASED}.
  * <p>
+ * A request on topic {@link #JOIN} carries {@link #PLAYER} and {@link #ASKER}, sent by a proxy for a player who has
+ * just connected to the network. A player in a clan is placed in their camp, and anyone else at Spawn. Placement
+ * answers as for {@link #PLACE} and adds the {@link #SITE} it chose, having recorded an arrival in
+ * {@link DirectoryKeys#arrivals} so the server puts the player into that site.
+ * <p>
  * A request on topic {@link #ALLOCATE} carries {@link #SERVER} and {@link #ASKER}, sent when staff go to that server.
  * Placement allocates it, so it is never scaled down while they are on it, and answers with outcome
  * {@link #ALLOCATED} and the {@link #SERVER}, or {@link #UNAVAILABLE} and a {@link #REASON}.
@@ -27,12 +32,14 @@ public final class PlacementMessages {
 
     public static final String PLACE = "placement.place";
     public static final String RELEASE = "placement.release";
+    public static final String JOIN = "placement.join";
     public static final String ALLOCATE = "placement.allocate";
 
     public static final String SITE = "site";
     public static final String OWNER = "owner";
     public static final String OWNED = "owned";
     public static final String ASKER = "asker";
+    public static final String PLAYER = "player";
 
     public static final String LOAD = "placement.load";
     public static final String HEAP_USED = "heap_used";

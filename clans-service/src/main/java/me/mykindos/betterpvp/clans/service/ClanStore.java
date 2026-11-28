@@ -12,6 +12,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.Objects;
+import java.util.OptionalLong;
 import java.util.UUID;
 
 /**
@@ -221,6 +222,22 @@ public class ClanStore {
             throw new ClanRefusal("No clan " + clan);
         }
         return clan;
+    }
+
+    /** The clan {@code player} belongs to in the newest season of the realm named {@code realm}. */
+    public @NotNull OptionalLong clanOf(@NotNull UUID player, @NotNull String realm) throws SQLException {
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = prepare(connection, """
+                     SELECT m.clan FROM clan_members m
+                     JOIN clans c ON c.id = m.clan
+                     JOIN realms r ON r.id = c.realm
+                     JOIN servers s ON s.id = r.server
+                     WHERE m.member = ? AND s.name = ?
+                       AND r.season = (SELECT MAX(newest.season) FROM realms newest WHERE newest.server = s.id)""",
+                     player.toString(), realm);
+             ResultSet result = statement.executeQuery()) {
+            return result.next() ? OptionalLong.of(result.getLong(1)) : OptionalLong.empty();
+        }
     }
 
     private static <T> @NotNull T required(T value) throws ClanRefusal {

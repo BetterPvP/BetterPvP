@@ -201,12 +201,13 @@ class TwoProxiesTest {
     }
 
     @Test
-    @DisplayName("a joining player is sent to the hub Placement picks, and nowhere when Placement is silent")
-    void hubComesFromPlacement() throws Exception {
+    @DisplayName("a joining player is sent where Placement picks for them, and nowhere when Placement is silent")
+    void firstServerComesFromPlacement() throws Exception {
         final Proxy proxy = new Proxy("proxy-a", Duration.ofSeconds(15));
-        final HubRouter router = new HubRouter(proxy.bus, "hub", LOG);
+        final FirstServers firstServers = new FirstServers(proxy.bus, LOG);
+        final UUID player = UUID.randomUUID();
 
-        assertEquals(Optional.empty(), router.hub().join());
+        assertEquals(Optional.empty(), firstServers.serverFor(player).join());
 
         final EnvelopeCodec codec = new EnvelopeCodec();
         final Connection placement = connect();
@@ -215,18 +216,18 @@ class TwoProxiesTest {
             try {
                 final NetworkEnvelope request = codec.decode(message.getData());
                 asked.add(request.getPayload());
-                placement.publish(message.getReplyTo(), codec.encode(new NetworkEnvelope(PlacementMessages.PLACE,
-                        "placement", request.getCorrelationId(), true, Map.of(PlacementMessages.SERVER, "hub-3",
-                        PlacementMessages.OUTCOME, PlacementMessages.PLACED))));
+                placement.publish(message.getReplyTo(), codec.encode(new NetworkEnvelope(PlacementMessages.JOIN,
+                        "placement", request.getCorrelationId(), true, Map.of(PlacementMessages.SERVER, "camp-3",
+                        PlacementMessages.SITE, "camp", PlacementMessages.OUTCOME, PlacementMessages.PLACED))));
             } catch (IOException exception) {
                 throw new UncheckedIOException(exception);
             }
-        }).subscribe(Subjects.bus(prefix, PlacementMessages.PLACE), "placement");
+        }).subscribe(Subjects.bus(prefix, PlacementMessages.JOIN), "placement");
         placement.flush(Duration.ofSeconds(5));
 
-        assertEquals(Optional.of("hub-3"), router.hub().join());
-        assertEquals(Map.of(PlacementMessages.SITE, "hub", PlacementMessages.OWNER, "0",
-                PlacementMessages.OWNED, "false", PlacementMessages.ASKER, "proxy-a"), asked.get(0));
+        assertEquals(Optional.of("camp-3"), firstServers.serverFor(player).join());
+        assertEquals(Map.of(PlacementMessages.PLAYER, player.toString(), PlacementMessages.ASKER, "proxy-a"),
+                asked.get(0));
     }
 
     private void startSessions(Duration proxyTimeout) throws Exception {

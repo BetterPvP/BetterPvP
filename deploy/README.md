@@ -26,8 +26,8 @@ Docker, `k3d`, `kubectl`, `helm` 4.1.3 or newer, `git`, `jq`, and Python for `ch
 Each Paper server uses about 2.2 GB, and the rest of the cluster about 2 GB. Every role at once needs Docker to have 12 GB or more. With less, start a few roles at a time with `ROLES`:
 
 ```bash
-ROLES="hub resource" deploy/up.sh
-ROLES="camp dungeon event" deploy/up.sh   # stops hub and resource
+ROLES="spawn resource" deploy/up.sh
+ROLES="camp dungeon event" deploy/up.sh   # stops spawn and resource
 ```
 
 ## Up
@@ -52,7 +52,7 @@ It creates the cluster `bpvp`, installs everything and starts the fleets. Run it
 | `GHCR_USER`, `GHCR_TOKEN` | | A GitHub login that can read the image. Save the token with the team's secrets |
 | `ASSETS_BUCKET`, `ASSETS_AWS_ACCESS_KEY_ID`, `ASSETS_AWS_SECRET_ACCESS_KEY`, `ASSETS_RESTIC_PASSWORD` | | Read-only build assets access. Unset, servers start without assets |
 | `SERVER_MEMORY` | `3Gi` | Memory limit of each Paper server |
-| `ROLES` | `hub resource camp dungeon event` | The role fleets to run. The others are stopped |
+| `ROLES` | `spawn resource camp dungeon event` | The role fleets to run. The others are stopped |
 | `BUFFER_MAX` | | The most servers any role's autoscaler may run, for a small machine |
 | `CLUSTER` | `bpvp` | The k3d cluster name |
 | `TARGET` | `k3d` | `k3s` for the production cluster, see [NODES.md](NODES.md) |
@@ -100,7 +100,7 @@ Through a transaction pool, a server does not hear published content or resource
 | Fleet | Role | Replicas |
 |---|---|---|
 | `proxy` | Velocity | 2 |
-| `hub` | hub, tagged `lobby` | 1 ready spare, 1 to 2 |
+| `spawn` | spawn | 1 ready spare, 1 to 2 |
 | `resource` | resource | exactly 1 |
 | `camp` | camp | 1 ready spare, up to 100 |
 | `dungeon` | dungeon | 1 ready spare, up to 20 |
@@ -118,11 +118,11 @@ Core reports each server Ready once Paper has started, with its counters and dra
 
 An admin command can be typed into a server's console with `kubectl -n bpvp attach -i <gameserver> -c minecraft-server`.
 
-The proxies turn every connection away, server list pings too, while no hub is Ready.
+A joining player goes to their clan's camp, or to a Spawn server if they are in no clan. A player whose server drains or drops is sent wherever Placement picks next, and a player kicked on purpose is disconnected with the kick's reason. Placement having nowhere turns the player away with a message, so a player in no clan cannot join while no Spawn server is Ready.
 
 ## Proxies
 
-The `proxy` fleet runs `ghcr.io/betterpvp/proxy`: Velocity with the BetterPvP proxy plugin (`docker/proxy`). The plugin joins the network over NATS and asks Placement which hub each joining player lands on. Its config comes from `BPVP_NATS_URL`, `BPVP_NATS_TOKEN`, `BPVP_NATS_PREFIX`, `BPVP_NATS_REPLICAS` and `BPVP_HUB_SITE`, or a whole `config.toml` mounted at `/config/betterpvp-proxy.toml`.
+The `proxy` fleet runs `ghcr.io/betterpvp/proxy`: Velocity with the BetterPvP proxy plugin (`docker/proxy`). The plugin joins the network over NATS and asks Placement which server each joining player lands on. Its config comes from `BPVP_NATS_URL`, `BPVP_NATS_TOKEN`, `BPVP_NATS_PREFIX` and `BPVP_NATS_REPLICAS`, or a whole `config.toml` mounted at `/config/betterpvp-proxy.toml`.
 
 Maintenance is shared by every proxy through the NATS bucket `bpvp-maintenance`. While it is on, only names on the staff or allow list can join, and everyone else online is disconnected. Staff run `/maintenance on`, `/maintenance off` and `/maintenance allow <add|remove> <name>`. The staff list is changed from a proxy's console with `/maintenance staff <add|remove> <name>`, or by writing the key `staff.<lowercase name>` into the bucket. `/maintenance` alone shows the state and both lists.
 
@@ -146,7 +146,7 @@ A new service: add `manifests/services/<name>.yaml` with `__IMAGE__` and `__PULL
 
 Paper servers run on nodes labelled `betterpvp.net/game=true` and everything else on nodes labelled `betterpvp.net/core=true`. `up.sh` gives a local node both labels unless it has one already.
 
-Each server's name (`core.info.server`) is its GameServer's name, which Placement sends camps to. Every server shares the `network` realm (`core.info.realm`), so clans, stats and achievements load for the whole network by season.
+Each server's name (`core.info.server`) is its GameServer's name, which Placement sends camps to. Every server shares the `network` realm (`core.info.realm`), so clans, stats and achievements load for the whole network by season. Placement's `realm` names the same realm, because a joining player's clan is looked up there.
 
 ## Observability
 
@@ -208,12 +208,12 @@ kubectl -n bpvp exec -it postgres-1 -- psql betterpvp
 ## Check
 
 ```bash
-deploy/check.sh        # every fleet in ROLES is Ready, the services run, Placement places a hub every proxy knows, localhost:25565 answers
+deploy/check.sh        # every fleet in ROLES is Ready, the services run, Placement sends a new player to a Spawn server every proxy knows, localhost:25565 answers
 deploy/down.sh
 deploy/check.sh down   # nothing is left
 ```
 
-The check asks Placement for a hub the way a joining proxy does, which allocates that hub. Joining with a Minecraft client is checked by hand.
+The check asks Placement where a new player goes, the way a joining proxy does. Joining with a Minecraft client is checked by hand.
 
 `check.sh` also fails when Core or another BetterPvP plugin did not start on a server, since Shulker reports a server Ready either way.
 
@@ -234,7 +234,7 @@ Run `placement`, `drain` and `handover` in that order, one at a time, on a `camp
 On a machine with 8 GB for Docker, run the roles in batches with `BUFFER_MAX` so the spares fit:
 
 ```bash
-BPVP_BUILD_LOCAL=1 PLUGIN_DIR=~/Downloads/plugins ROLES="hub resource" BUFFER_MAX=1 deploy/up.sh && ROLES="hub resource" deploy/check.sh
+BPVP_BUILD_LOCAL=1 PLUGIN_DIR=~/Downloads/plugins ROLES="spawn resource" BUFFER_MAX=1 deploy/up.sh && ROLES="spawn resource" deploy/check.sh
 BPVP_BUILD_LOCAL=1 BPVP_SKIP_BUILD=1 ROLES="dungeon event" BUFFER_MAX=1 deploy/up.sh && deploy/network-check.sh event
 BPVP_BUILD_LOCAL=1 BPVP_SKIP_BUILD=1 ROLES=camp BUFFER_MAX=2 deploy/up.sh && deploy/network-check.sh placement && deploy/network-check.sh drain && deploy/network-check.sh handover
 ```

@@ -12,7 +12,7 @@ import java.util.Locale;
 @CustomLog
 public enum ServerRole {
 
-    HUB,
+    SPAWN,
     RESOURCE,
     CAMP,
     DUNGEON,

@@ -14,13 +14,12 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("Which core features each role installs")
 class RoleDeclarationsTest {
-
-    private static final String CORE = "me.mykindos.betterpvp.core.";
 
     private static Set<Class<?>> features;
     private static Set<Class<?>> mythicMobsFeatures;
@@ -56,28 +55,13 @@ class RoleDeclarationsTest {
     }
 
     @Test
-    @DisplayName("A hub server installs no world gameplay and no MythicMobs feature")
-    void hubHasNoWorldGameplay() {
-        final RoleGate hub = new RoleGate(ServerRole.HUB);
-        final Set<Class<?>> worldFeatures = features.stream().filter(RoleDeclarationsTest::isWorldGameplay)
-                .collect(Collectors.toSet());
+    @DisplayName("A spawn server installs the same core features as a camp server")
+    void spawnMatchesCamp() {
+        final RoleGate spawn = new RoleGate(ServerRole.SPAWN);
+        final RoleGate camp = new RoleGate(ServerRole.CAMP);
 
-        assertFalse(worldFeatures.isEmpty());
-        worldFeatures.forEach(clazz -> assertFalse(hub.allows(clazz), clazz.getName()));
-        mythicMobsFeatures.forEach(clazz -> assertFalse(hub.allows(clazz), clazz.getName()));
-    }
-
-    @Test
-    @DisplayName("A hub server keeps chat, clients and the rest of core")
-    void hubKeepsChatAndClients() {
-        final RoleGate hub = new RoleGate(ServerRole.HUB);
-        final Set<Class<?>> kept = features.stream()
-                .filter(clazz -> !isWorldGameplay(clazz) && !mythicMobsFeatures.contains(clazz))
-                .collect(Collectors.toSet());
-
-        assertTrue(kept.stream().anyMatch(clazz -> clazz.getPackageName().startsWith(CORE + "chat")));
-        assertTrue(kept.stream().anyMatch(clazz -> clazz.getPackageName().startsWith(CORE + "client")));
-        kept.forEach(clazz -> assertTrue(hub.allows(clazz), clazz.getName()));
+        assertFalse(features.isEmpty());
+        features.forEach(clazz -> assertEquals(camp.allows(clazz), spawn.allows(clazz), clazz.getName()));
     }
 
     @Test
@@ -85,13 +69,6 @@ class RoleDeclarationsTest {
     void allInstallsEveryFeature() {
         final RoleGate all = new RoleGate(ServerRole.ALL);
         features.forEach(clazz -> assertTrue(all.allows(clazz), clazz.getName()));
-    }
-
-    private static boolean isWorldGameplay(Class<?> clazz) {
-        final String packageName = clazz.getPackageName();
-        return List.of("anvil", "imbuement", "metal", "repair", "supplycrate", "loot", "trade", "map", "quest",
-                        "world.construction", "world.settler", "world.terrain").stream().anyMatch(excluded -> packageName.equals(CORE + excluded)
-                || packageName.startsWith(CORE + excluded + "."));
     }
 
 }

@@ -75,7 +75,7 @@ public final class ProxyNetwork {
 
         final ProxyNetwork network = new ProxyNetwork(connection, bus, logins, maintenanceStore);
         proxy.getEventManager().register(plugin, new NetworkListener(proxy, logins,
-                new HubRouter(bus, config.hubSite(), logger), logger));
+                new FirstServers(bus, logger), logger));
         proxy.getEventManager().register(plugin, network);
         proxy.getScheduler().buildTask(plugin, logins::heartbeat)
                 .repeat(Duration.ofSeconds(PresenceMessages.ROSTER_INTERVAL_SECONDS))

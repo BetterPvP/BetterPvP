@@ -65,8 +65,12 @@ public final class PlacementService implements AutoCloseable {
         loads.start(connection, config.getPrefix());
         placer.set(new Placer(NatsLeaseStore.open(connection, config.getPrefix(), config.getReplicas()), pool, loads,
                 config::roleOf, config.getLeaseTtl(), System::currentTimeMillis));
+        final JoinRouter joins = new JoinRouter(placer.get(),
+                new NatsMemberships(connection, config.getPrefix(), config.getRealm(), Duration.ofSeconds(2)),
+                NatsArrivals.open(connection, config.getPrefix(), config.getReplicas()),
+                config.getCampSite(), config.getSpawnSite());
 
-        final PlacementResponder responder = new PlacementResponder(connection, placer.get(), "placement");
+        final PlacementResponder responder = new PlacementResponder(connection, placer.get(), joins, "placement");
         responder.start(config.getPrefix());
         log.info("Placement is answering on NATS at " + config.getNatsUrl());
         return new PlacementService(connection, responder, loads);

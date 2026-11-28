@@ -19,7 +19,10 @@ import me.mykindos.betterpvp.ledger.service.LedgerServiceApplication;
 import me.mykindos.betterpvp.ledger.service.NatsLedgerEndpoint;
 import me.mykindos.betterpvp.ledger.service.PostgresLedgerStore;
 import me.mykindos.betterpvp.placement.Fullness;
+import me.mykindos.betterpvp.placement.JoinRouter;
+import me.mykindos.betterpvp.placement.NatsArrivals;
 import me.mykindos.betterpvp.placement.NatsLeaseStore;
+import me.mykindos.betterpvp.placement.NatsMemberships;
 import me.mykindos.betterpvp.placement.PlacementResponder;
 import me.mykindos.betterpvp.placement.Placer;
 import me.mykindos.betterpvp.placement.ServerPool;
@@ -271,7 +274,10 @@ public final class Network implements AutoCloseable {
         placer[0] = new Placer(NatsLeaseStore.open(connection, prefix, 1), servers, server -> Fullness.OPEN, site -> site,
                 Duration.ofSeconds(60),
                 System::currentTimeMillis);
-        final PlacementResponder responder = new PlacementResponder(connection, placer[0], "placement");
+        final JoinRouter joins = new JoinRouter(placer[0],
+                new NatsMemberships(connection, prefix, "network", Duration.ofSeconds(2)),
+                NatsArrivals.open(connection, prefix, 1), "camp", "spawn");
+        final PlacementResponder responder = new PlacementResponder(connection, placer[0], joins, "placement");
         responder.start(prefix);
         connection.flush(Duration.ofSeconds(5));
         running.add(responder);

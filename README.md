@@ -7,9 +7,9 @@ Repository containing all of BetterPvP's plugins for 1.21.11
 - [LibsDisguises](https://www.spigotmc.org/resources/libs-disguises.32453)
 - [Mapper](https://github.com/BetterPvP/Mapper)
 - [ProtocolLib](https://www.spigotmc.org/resources/protocollib.1997/) (required for some plugins)
-- [Nexo](https://www.spigotmc.org/resources/nexo.123456/) (soft, used by: Clans, Hub)
+- [Nexo](https://www.spigotmc.org/resources/nexo.123456/) (soft, used by: Clans)
 - [MythicMobs](https://www.spigotmc.org/resources/mythicmobs.5702/) (soft, used by: Clans)
-- [ModelEngine](https://www.spigotmc.org/resources/modelengine.79477/) (soft, used by: Clans, Game, Hub)
+- [ModelEngine](https://www.spigotmc.org/resources/modelengine.79477/) (soft, used by: Clans, Game)
 
 - A Postgres server ([Bundled](docker))
 ## Development Setup

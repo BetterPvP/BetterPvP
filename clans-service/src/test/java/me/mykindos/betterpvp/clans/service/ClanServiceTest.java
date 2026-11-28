@@ -7,6 +7,7 @@ import io.nats.client.Dispatcher;
 import io.nats.client.Message;
 import io.nats.client.Nats;
 import me.mykindos.betterpvp.clans.protocol.ClanChange;
+import me.mykindos.betterpvp.clans.protocol.ClanMembership;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
 import me.mykindos.betterpvp.clans.protocol.ClanReply;
@@ -37,6 +38,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -84,6 +86,11 @@ class ClanServiceTest {
             for (String table : clanTableDefinitions()) {
                 statement.execute(table);
             }
+            // Core owns these tables. Realm 1 is the old season of "network" and realm 2 the newest.
+            statement.execute("CREATE TABLE servers (id SMALLINT NOT NULL UNIQUE, name VARCHAR(255) PRIMARY KEY)");
+            statement.execute("CREATE TABLE realms (id INTEGER PRIMARY KEY, server SMALLINT NOT NULL, season SMALLINT NOT NULL)");
+            statement.execute("INSERT INTO servers (id, name) VALUES (50, 'network'), (51, 'elsewhere')");
+            statement.execute("INSERT INTO realms (id, server, season) VALUES (1, 50, 1), (2, 50, 2), (3, 51, 7)");
         }
     }
 
@@ -302,6 +309,22 @@ class ClanServiceTest {
         assertEquals(0, count("SELECT COUNT(*) FROM clan_camp_permissions"));
     }
 
+    @Test
+    void aPlayersClanIsTheOneInTheRealmsNewestSeason() {
+        final Connection server = server();
+        final UUID lastSeason = UUID.randomUUID();
+        final UUID thisSeason = UUID.randomUUID();
+        final UUID otherRealm = UUID.randomUUID();
+        assertTrue(send(server, create(1L, "Alpha", lastSeason, 1)).isApplied());
+        assertTrue(send(server, create(2L, "Bravo", thisSeason, 2)).isApplied());
+        assertTrue(send(server, create(3L, "Charlie", otherRealm, 3)).isApplied());
+
+        assertEquals(Optional.of("2"), clanOf(server, thisSeason));
+        assertEquals(Optional.empty(), clanOf(server, lastSeason));
+        assertEquals(Optional.empty(), clanOf(server, otherRealm));
+        assertEquals(Optional.empty(), clanOf(server, UUID.randomUUID()));
+    }
+
     private CompletableFuture<List<ClanReply>> editConcurrently(Connection server, long clan, UUID shared, int count,
                                                                 CountDownLatch start) {
         return CompletableFuture.supplyAsync(() -> {
@@ -345,7 +368,29 @@ class ClanServiceTest {
     }
 
     private static ClanMutation create(long clan, String name, UUID leader) {
-        return ClanMutation.builder().op(ClanOp.CREATE).clan(clan).name(name).realm(1).member(leader).build();
+        return create(clan, name, leader, 1);
+    }
+
+    private static ClanMutation create(long clan, String name, UUID leader, int realm) {
+        return ClanMutation.builder().op(ClanOp.CREATE).clan(clan).name(name).realm(realm).member(leader).build();
+    }
+
+    private static Optional<String> clanOf(Connection server, UUID player) {
+        final NetworkEnvelope request = new NetworkEnvelope(ClanTopics.MEMBERSHIP, "test", UUID.randomUUID().toString(),
+                false, Map.of(ClanMembership.PLAYER, player.toString(), ClanMembership.REALM, "network"));
+        try {
+            final Message reply = server.request(Subjects.bus(PREFIX, ClanTopics.MEMBERSHIP), CODEC.encode(request),
+                    Duration.ofSeconds(5));
+            if (reply == null) {
+                throw new IllegalStateException("The service did not answer the membership question");
+            }
+            return Optional.ofNullable(CODEC.decode(reply.getData()).getPayload().get(ClanMembership.CLAN));
+        } catch (IOException ex) {
+            throw new IllegalStateException(ex);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(ex);
+        }
     }
 
     private static ClanMutation member(ClanOp op, long clan, UUID member, String rank) {

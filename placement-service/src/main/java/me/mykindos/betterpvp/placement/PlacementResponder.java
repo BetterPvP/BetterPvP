@@ -11,13 +11,14 @@ import me.mykindos.betterpvp.network.protocol.Subjects;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
 
 /**
- * Answers {@link PlacementMessages#PLACE}, {@link PlacementMessages#RELEASE} and {@link PlacementMessages#ALLOCATE} requests on the bus with what the
- * {@link Placer} decides.
+ * Answers {@link PlacementMessages#PLACE}, {@link PlacementMessages#RELEASE}, {@link PlacementMessages#ALLOCATE} and
+ * {@link PlacementMessages#JOIN} requests on the bus with what the {@link Placer} and {@link JoinRouter} decide.
  */
 @Log
 public class PlacementResponder implements AutoCloseable {
@@ -26,12 +27,14 @@ public class PlacementResponder implements AutoCloseable {
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     private final Connection connection;
     private final Placer placer;
+    private final JoinRouter joins;
     private final String origin;
     private Dispatcher dispatcher;
 
-    public PlacementResponder(Connection connection, Placer placer, String origin) {
+    public PlacementResponder(Connection connection, Placer placer, JoinRouter joins, String origin) {
         this.connection = connection;
         this.placer = placer;
+        this.joins = joins;
         this.origin = origin;
     }
 
@@ -41,6 +44,7 @@ public class PlacementResponder implements AutoCloseable {
         dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.PLACE), "placement");
         dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.RELEASE), "placement");
         dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.ALLOCATE), "placement");
+        dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.JOIN), "placement");
     }
 
     @Override
@@ -76,8 +80,18 @@ public class PlacementResponder implements AutoCloseable {
         final Map<String, String> reply = new HashMap<>();
 
         final String siteId = asked.get(PlacementMessages.SITE);
+        final String player = asked.get(PlacementMessages.PLAYER);
         if (PlacementMessages.ALLOCATE.equals(request.getTopic())) {
             describe(reply, placer.allocate(asked.getOrDefault(PlacementMessages.SERVER, "")));
+        } else if (PlacementMessages.JOIN.equals(request.getTopic())) {
+            if (player == null) {
+                reply.put(PlacementMessages.OUTCOME, PlacementMessages.UNAVAILABLE);
+                reply.put(PlacementMessages.REASON, "no player was named");
+            } else {
+                final JoinDecision joined = joins.join(UUID.fromString(player));
+                reply.put(PlacementMessages.SITE, joined.getSite());
+                describe(reply, joined.getPlacement());
+            }
         } else if (siteId != null && PlacementMessages.RELEASE.equals(request.getTopic())) {
             placer.release(siteId, Long.parseLong(asked.getOrDefault(PlacementMessages.OWNER, "0")),
                     asked.getOrDefault(PlacementMessages.SERVER, ""));

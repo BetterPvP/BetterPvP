@@ -25,7 +25,7 @@ fi
 IMAGE=${BPVP_IMAGE:-$REGISTRY/server:$TAG}
 SERVICES=${SERVICES:-placement-service clans-service ledger-service sessions-service}
 SERVER_MEMORY=${SERVER_MEMORY:-3Gi}
-ROLES=${ROLES:-hub resource camp dungeon event}
+ROLES=${ROLES:-spawn resource camp dungeon event}
 K3S_IMAGE=rancher/k3s:v1.34.13-k3s1
 AGONES_VERSION=1.62.0
 SHULKER_VERSION=v0.13.0
@@ -234,6 +234,10 @@ for role in $(jq -j 'keys | join(" ")' manifests/fleets.json); do
   kubectl -n "$NS" delete fleetautoscaler "$role" --ignore-not-found
   kubectl -n "$NS" delete fleet "$role" --ignore-not-found
 done
+# The hub role is gone. Delete its fleet if the cluster still has one
+kubectl -n "$NS" delete fleetautoscaler hub --ignore-not-found
+kubectl -n "$NS" delete fleet hub --ignore-not-found
+kubectl -n "$NS" delete minecraftserverfleet hub-template --ignore-not-found
 
 if [[ $OBSERVABILITY == 1 ]]; then
   step "Observability: Prometheus $KPS_VERSION, Loki $LOKI_VERSION, Alloy $ALLOY_VERSION, Headlamp $HEADLAMP_VERSION"

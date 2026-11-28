@@ -3,10 +3,13 @@ package me.mykindos.betterpvp.core.framework.agones;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
+import me.mykindos.betterpvp.network.protocol.ServerKicks;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
+import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitTask;
@@ -21,10 +24,12 @@ import java.lang.reflect.Field;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -62,8 +67,11 @@ class ServerDrainTest {
         setField("drainTarget", "hub");
         setField("drainSeconds", 30);
 
-        online.add(mock(Player.class));
-        online.add(mock(Player.class));
+        for (int i = 0; i < 2; i++) {
+            final Player player = mock(Player.class);
+            when(player.locale()).thenReturn(Locale.ENGLISH);
+            online.add(player);
+        }
     }
 
     @AfterEach
@@ -94,14 +102,32 @@ class ServerDrainTest {
     }
 
     @Test
-    @DisplayName("A server that cannot empty stops when the drain times out")
+    @DisplayName("A server that cannot empty kicks whoever is left as closing, then stops")
     void timesOut() throws Exception {
         setField("drainSeconds", 0);
+        final List<Player> left = List.copyOf(online);
         drain.drain();
         drain.checkEmpty();
 
-        verify(lifecycle).shutdown();
+        for (Player player : left) {
+            verify(player).kick(argThat(reason -> reason instanceof TranslatableComponent translatable
+                    && translatable.key().equals(ServerKicks.CLOSING)), eq(PlayerKickEvent.Cause.PLUGIN));
+        }
+        final InOrder order = inOrder(left.get(0), lifecycle);
+        order.verify(left.get(0)).kick(any(Component.class), any(PlayerKickEvent.Cause.class));
+        order.verify(lifecycle).shutdown();
         bukkit.verify(Bukkit::shutdown);
+    }
+
+    @Test
+    @DisplayName("A server that empties in time kicks nobody")
+    void emptiedServerKicksNobody() {
+        final List<Player> players = List.copyOf(online);
+        drain.drain();
+        online.clear();
+        drain.checkEmpty();
+
+        players.forEach(player -> verify(player, never()).kick(any(Component.class), any(PlayerKickEvent.Cause.class)));
     }
 
     @Test

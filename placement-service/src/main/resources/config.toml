@@ -8,10 +8,15 @@ default_role = "camp"
 kubernetes_url = "https://kubernetes.default.svc"
 namespace = ""
 
+# A joining player in a clan goes to their camp, and anyone else to Spawn
+realm = "network"
+camp_site = "camp"
+spawn_site = "spawn"
+
 # The role each site runs on. Sites not listed run on default_role.
 [sites]
 camp = "camp"
-hub = "hub"
+spawn = "spawn"
 dungeon = "dungeon"
 event = "event"
 
@@ -20,8 +25,8 @@ event = "event"
 fleet = "camp"
 counter = "camp-slots"
 
-[fleets.hub]
-fleet = "hub"
+[fleets.spawn]
+fleet = "spawn"
 counter = "players"
 
 [fleets.dungeon]

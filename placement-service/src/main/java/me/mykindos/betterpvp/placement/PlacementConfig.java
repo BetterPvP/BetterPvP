@@ -30,6 +30,11 @@ public class PlacementConfig {
     Map<String, AgonesServerPool.Fleet> fleets;
     ReportedServerLoads.Thresholds full;
 
+    /** The realm name the servers are given, whose newest season decides which clan a joining player is in. */
+    String realm;
+    String campSite;
+    String spawnSite;
+
     String kubernetesUrl;
     /** Empty means the namespace the service account lives in. */
     String namespace;
@@ -92,6 +97,9 @@ public class PlacementConfig {
                         toml.getDouble("full.soft_mspt", () -> 40),
                         toml.getDouble("full.hard_mspt", () -> 50),
                         Duration.ofSeconds(toml.getLong("full.report_ttl_seconds", () -> 30L))),
+                toml.getString("realm", () -> "network"),
+                toml.getString("camp_site", () -> "camp"),
+                toml.getString("spawn_site", () -> "spawn"),
                 toml.getString("kubernetes_url", () -> "https://kubernetes.default.svc"),
                 toml.getString("namespace", () -> ""),
                 toml.getString("token_file", () -> "/var/run/secrets/kubernetes.io/serviceaccount/token"),

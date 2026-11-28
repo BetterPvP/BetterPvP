@@ -36,7 +36,7 @@ Under Agones (`AGONES_SDK_HTTP_PORT` is set) the entrypoint also reports health 
 
 | Variable | Default | What it is |
 |---|---|---|
-| `BPVP_ROLE` | `all` | `all`, `hub`, `resource`, `camp`, `dungeon` or `event` |
+| `BPVP_ROLE` | `all` | `all`, `spawn`, `resource`, `camp`, `dungeon` or `event` |
 | `BPVP_SERVER_NAME` | the pod or host name | `core.info.server` |
 | `BPVP_REALM` | `network` | `core.info.realm`. Servers with the same realm share clans, stats and achievements for the season |
 | `BPVP_DB_HOST` | | Postgres as `host` or `host:port`. Unset, the database settings are left as they are |

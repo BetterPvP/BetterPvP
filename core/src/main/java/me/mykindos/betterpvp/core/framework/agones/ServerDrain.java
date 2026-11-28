@@ -10,7 +10,11 @@ import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
+import me.mykindos.betterpvp.network.protocol.ServerKicks;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.translation.GlobalTranslator;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -18,8 +22,10 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
+import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.server.ServerLoadEvent;
 import org.bukkit.scheduler.BukkitTask;
+import org.jetbrains.annotations.NotNull;
 import sun.misc.Signal;
 
 import java.util.List;
@@ -122,10 +128,19 @@ public class ServerDrain implements Listener {
 
         if (left > 0) {
             log.warn("Drain timed out with {} players still online", left).submit();
+            // Paper's own shutdown kick reads as deliberate to the proxy, which would disconnect them.
+            List.copyOf(Bukkit.getOnlinePlayers()).forEach(player -> player.kick(closing(player),
+                    PlayerKickEvent.Cause.PLUGIN));
         }
         waiting.cancel();
         lifecycle.shutdown();
         Bukkit.shutdown();
+    }
+
+    /** Marked {@link ServerKicks#CLOSING}, so the proxy moves the player on, with the usual message as its fallback. */
+    private static @NotNull Component closing(@NotNull Player player) {
+        final Component message = GlobalTranslator.render(Translations.component("core.server.draining"), player.locale());
+        return Component.translatable(ServerKicks.CLOSING, PlainTextComponentSerializer.plainText().serialize(message));
     }
 
 }

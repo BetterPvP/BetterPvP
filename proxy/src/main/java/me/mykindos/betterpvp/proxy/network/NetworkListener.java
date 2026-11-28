@@ -5,6 +5,7 @@ import com.velocitypowered.api.event.ResultedEvent;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.LoginEvent;
+import com.velocitypowered.api.event.player.KickedFromServerEvent;
 import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
@@ -13,19 +14,25 @@ import net.kyori.adventure.text.Component;
 import org.slf4j.Logger;
 
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
-/** Velocity's side of {@link NetworkLogins} and {@link HubRouter}. */
+/**
+ * Velocity's side of {@link NetworkLogins} and {@link FirstServers}.
+ * <p>
+ * Every server a player is put on comes from Placement. Velocity's own fallback is never used, since it names a
+ * placeholder the cluster has no server for.
+ */
 public class NetworkListener {
 
     private final ProxyServer proxy;
     private final NetworkLogins logins;
-    private final HubRouter hubs;
+    private final FirstServers firstServers;
     private final Logger logger;
 
-    public NetworkListener(ProxyServer proxy, NetworkLogins logins, HubRouter hubs, Logger logger) {
+    public NetworkListener(ProxyServer proxy, NetworkLogins logins, FirstServers firstServers, Logger logger) {
         this.proxy = proxy;
         this.logins = logins;
-        this.hubs = hubs;
+        this.firstServers = firstServers;
         this.logger = logger;
     }
 
@@ -45,17 +52,51 @@ public class NetworkListener {
                 }));
     }
 
-    /** Puts a joining player on the hub Placement picks, or leaves Velocity's own choice when it has none. */
+    /** Puts a joining player on the server Placement picks, or turns them away when it has none. */
     @Subscribe
     public EventTask onChooseInitialServer(PlayerChooseInitialServerEvent event) {
-        return EventTask.resumeWhenComplete(hubs.hub().thenAccept(hub -> {
-            final Optional<RegisteredServer> server = hub.flatMap(proxy::getServer);
-            if (server.isPresent()) {
-                event.setInitialServer(server.get());
-            } else if (hub.isPresent()) {
-                logger.warn("Placement chose hub {}, which this proxy has not registered", hub.get());
+        final Player player = event.getPlayer();
+        return EventTask.resumeWhenComplete(registered(player).thenAccept(server -> server.ifPresentOrElse(
+                event::setInitialServer,
+                () -> player.disconnect(Component.translatable("proxy.network.unavailable")))));
+    }
+
+    /**
+     * Moves a player off a server that is going away to the one Placement picks next. Any other kick is the server's
+     * decision, so the player is disconnected with its reason.
+     */
+    @Subscribe
+    public EventTask onKicked(KickedFromServerEvent event) {
+        final Player player = event.getPlayer();
+        final Optional<Component> reason = event.getServerKickReason();
+        // A failed move leaves them where they were.
+        final boolean stays = event.kickedDuringServerConnect() && player.getCurrentServer().isPresent();
+        if (!KickReasons.serverIsGoingAway(reason)) {
+            event.setResult(stays ? KickedFromServerEvent.Notify.create(reason.get())
+                    : KickedFromServerEvent.DisconnectPlayer.create(reason.get()));
+            return null;
+        }
+
+        final Component unavailable = Component.translatable("proxy.network.unavailable");
+        if (stays) {
+            event.setResult(KickedFromServerEvent.Notify.create(unavailable));
+            return null;
+        }
+        return EventTask.resumeWhenComplete(registered(player).thenAccept(server -> event.setResult(server
+                .filter(next -> !next.equals(event.getServer()))
+                .<KickedFromServerEvent.ServerKickResult>map(KickedFromServerEvent.RedirectPlayer::create)
+                .orElseGet(() -> KickedFromServerEvent.DisconnectPlayer.create(unavailable)))));
+    }
+
+    private CompletableFuture<Optional<RegisteredServer>> registered(Player player) {
+        return firstServers.serverFor(player.getUniqueId()).thenApply(name -> {
+            final Optional<RegisteredServer> server = name.flatMap(proxy::getServer);
+            if (name.isPresent() && server.isEmpty()) {
+                logger.warn("Placement chose {} for {}, which this proxy has not registered", name.get(),
+                        player.getUsername());
             }
-        }));
+            return server;
+        });
     }
 
     @Subscribe

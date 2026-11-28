@@ -54,7 +54,7 @@ class ClanWritingTest {
     @DisplayName("Every other role writes through the services and listens from the start")
     void networkedRolesWriteThroughTheServices() {
         for (ServerRole role : List.of(ServerRole.RESOURCE, ServerRole.CAMP, ServerRole.DUNGEON, ServerRole.EVENT,
-                ServerRole.HUB)) {
+                ServerRole.SPAWN)) {
             final List<Element> elements = Elements.getElements(new ClanWritingModule(role));
 
             assertEquals(ServiceClanWriter.class, target(elements, ClanWriter.class), role.getId());

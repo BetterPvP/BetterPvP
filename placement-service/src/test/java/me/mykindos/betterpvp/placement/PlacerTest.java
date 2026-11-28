@@ -25,7 +25,9 @@ class PlacerTest {
     private final AtomicLong now = new AtomicLong(1_000_000L);
     private final MemoryLeases leases = new MemoryLeases();
     private final FakePool pool = new FakePool();
-    private final Placer placer = new Placer(leases, pool, site -> "camp", Duration.ofSeconds(60), now::get);
+    private final Map<String, Fullness> fullness = new HashMap<>();
+    private final Placer placer = new Placer(leases, pool, server -> fullness.getOrDefault(server, Fullness.OPEN),
+            site -> "camp", Duration.ofSeconds(60), now::get);
 
     /** Leases in a map, with the same write-against-what-you-read rule as the real store. */
     private static class MemoryLeases implements LeaseStore {
@@ -238,5 +240,52 @@ class PlacerTest {
 
         assertFalse(placer.release("camp", 42, "camp-a"));
         assertEquals("camp-b", leases.stored.get("camp.42").getServer());
+    }
+
+    @Test
+    @DisplayName("a soft full server is passed over for a new camp")
+    void softFullTakesNothingNew() {
+        pool.servers = List.of(new ServerPool.Slots("camp-a", 1), new ServerPool.Slots("camp-b", 5));
+        fullness.put("camp-a", Fullness.SOFT_FULL);
+
+        assertEquals("camp-b", placer.place("camp", 42, true).getServer());
+    }
+
+    @Test
+    @DisplayName("when every server is soft full, a new one is allocated")
+    void allSoftFullAllocates() {
+        pool.servers = List.of(new ServerPool.Slots("camp-a", 5));
+        fullness.put("camp-a", Fullness.SOFT_FULL);
+
+        final PlacementDecision decision = placer.place("camp", 42, true);
+
+        assertEquals(PlacementMessages.ALLOCATED, decision.getOutcome());
+        assertEquals("camp-new", decision.getServer());
+    }
+
+    @Test
+    @DisplayName("a soft full host still takes players into the camps it holds")
+    void softFullHostStillHosts() {
+        pool.servers = List.of(new ServerPool.Slots("camp-a", 5));
+        placer.place("camp", 42, true);
+        fullness.put("camp-a", Fullness.SOFT_FULL);
+
+        final PlacementDecision again = placer.place("camp", 42, true);
+
+        assertEquals(PlacementMessages.HOSTED, again.getOutcome());
+        assertEquals("camp-a", again.getServer());
+    }
+
+    @Test
+    @DisplayName("a hard full host takes no players, and its camp stays leased to it")
+    void hardFullHostRefuses() {
+        pool.servers = List.of(new ServerPool.Slots("camp-a", 5));
+        placer.place("camp", 42, true);
+        fullness.put("camp-a", Fullness.HARD_FULL);
+
+        final PlacementDecision again = placer.place("camp", 42, true);
+
+        assertEquals(PlacementMessages.UNAVAILABLE, again.getOutcome());
+        assertEquals("camp-a", leases.stored.get("camp.42").getServer());
     }
 }

@@ -52,6 +52,8 @@ It creates the cluster `bpvp`, installs everything and starts the fleets. Run it
 | `GHCR_USER`, `GHCR_TOKEN` | | A GitHub login that can read the image. Save the token with the team's secrets |
 | `ASSETS_BUCKET`, `ASSETS_AWS_ACCESS_KEY_ID`, `ASSETS_AWS_SECRET_ACCESS_KEY`, `ASSETS_RESTIC_PASSWORD` | | Read-only build assets access. Unset, servers start without assets |
 | `SERVER_MEMORY` | `3Gi` | Memory limit of each Paper server |
+| `SERVER_MEMORY_REQUEST` | `2200Mi` | Memory the scheduler sets aside for each Paper server |
+| `NODE_MEMORY` | host RAM less 6 GB | Memory of the k3d node, for example `24g`. The node evicts pods when less than 1 GB is free. Applies only when up.sh creates the cluster |
 | `ROLES` | `spawn resource camp dungeon event` | The role fleets to run. The others are stopped |
 | `BUFFER_MAX` | | The most servers any role's autoscaler may run, for a small machine |
 | `CLUSTER` | `bpvp` | The k3d cluster name |

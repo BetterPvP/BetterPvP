@@ -25,6 +25,8 @@ fi
 IMAGE=${BPVP_IMAGE:-$REGISTRY/server:$TAG}
 SERVICES=${SERVICES:-placement-service clans-service ledger-service sessions-service}
 SERVER_MEMORY=${SERVER_MEMORY:-3Gi}
+# What a server really uses, so the scheduler does not put more on a node than it can hold.
+SERVER_MEMORY_REQUEST=${SERVER_MEMORY_REQUEST:-2200Mi}
 ROLES=${ROLES:-spawn resource camp dungeon event}
 K3S_IMAGE=rancher/k3s:v1.34.13-k3s1
 AGONES_VERSION=1.62.0
@@ -65,8 +67,19 @@ step() { echo; echo "== $*"; }
 if [[ $TARGET == k3d ]]; then
   step "Cluster $CLUSTER"
   if ! k3d cluster list "$CLUSTER" >/dev/null 2>&1; then
-    k3d cluster create "$CLUSTER" --image "$K3S_IMAGE" -p "25565:25565@loadbalancer" \
-      --k3s-arg "--disable=traefik@server:0" --wait
+    # The node gets the host's RAM less 6 GB unless NODE_MEMORY says otherwise, and evicts pods before it runs out.
+    if [[ -z ${NODE_MEMORY:-} ]]; then
+      host_kb=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)
+      (( host_kb > 10 * 1024 * 1024 )) && NODE_MEMORY=$(( host_kb / 1024 / 1024 - 6 ))g
+    fi
+    memory=()
+    if [[ -n ${NODE_MEMORY:-} ]]; then
+      echo "node memory $NODE_MEMORY"
+      memory=(--servers-memory "$NODE_MEMORY")
+    fi
+    k3d cluster create "$CLUSTER" --image "$K3S_IMAGE" -p "25565:25565@loadbalancer" "${memory[@]}" \
+      --k3s-arg "--disable=traefik@server:0" \
+      --k3s-arg "--kubelet-arg=eviction-hard=memory.available<1Gi@server:0" --wait
   fi
   kubectl config use-context "k3d-$CLUSTER" >/dev/null
   # A local node nobody labelled runs everything.
@@ -194,6 +207,7 @@ step "Proxies and servers"
 kubectl apply -f manifests/shulker-redis.yaml
 sed -e "s|__PROXY_IMAGE__|$PROXY_IMAGE|" -e "s|__PULL_POLICY__|$pull_policy|" manifests/network.yaml | kubectl apply -f -
 sed -e "s|__IMAGE__|$IMAGE|" -e "s|__PULL_POLICY__|$pull_policy|" -e "s|__SERVER_MEMORY__|$SERVER_MEMORY|" \
+  -e "s|__SERVER_MEMORY_REQUEST__|$SERVER_MEMORY_REQUEST|" \
   "${db[@]}" manifests/servers.yaml | kubectl apply -f -
 
 # Shulker keeps each <role>-template Fleet at no replicas, because it resets replicas whenever it reconciles. The role's
@@ -239,7 +253,7 @@ kubectl -n "$NS" delete fleetautoscaler hub --ignore-not-found
 kubectl -n "$NS" delete fleet hub --ignore-not-found
 kubectl -n "$NS" delete minecraftserverfleet hub-template --ignore-not-found
 
-if [[ $OBSERVABILITY == 1 ]]; then
+observability() {
   step "Observability: Prometheus $KPS_VERSION, Loki $LOKI_VERSION, Alloy $ALLOY_VERSION, Headlamp $HEADLAMP_VERSION"
   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts --force-update >/dev/null
   helm repo add grafana https://grafana.github.io/helm-charts --force-update >/dev/null
@@ -255,6 +269,16 @@ if [[ $OBSERVABILITY == 1 ]]; then
   helm upgrade --install headlamp headlamp/headlamp --version "$HEADLAMP_VERSION" -n monitoring -f values/nodes/headlamp.yaml --wait --timeout 10m
   kubectl apply -f manifests/monitoring/podmonitors.yaml
   kubectl -n monitoring create configmap bpvp-dashboards --from-file=manifests/monitoring/dashboards     --dry-run=client -o yaml | kubectl label --local -f - grafana_dashboard=1 -o yaml | kubectl apply -f -
+}
+# Monitoring never stops the network from coming up. The subshell runs outside a condition so set -e still stops it.
+if [[ $OBSERVABILITY == 1 ]]; then
+  set +e
+  (observability)
+  failed=$?
+  set -e
+  if (( failed )); then
+    echo "WARNING: observability did not come up. The network is unaffected. Run up.sh again to retry it." >&2
+  fi
 fi
 
 step "Status"

@@ -7,6 +7,7 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,6 +36,7 @@ public class NetworkLayer {
     private volatile SiteDirectory directory;
     private volatile PlayerTransfer transfer;
     private volatile SiteHosts hosts;
+    private volatile LabelLeases labels;
 
     @Inject
     public NetworkLayer(@NotNull Core core, @NotNull NetworkTransports transports, @NotNull NatsConnection nats,
@@ -57,6 +59,10 @@ public class NetworkLayer {
         // Placement runs beside NATS, so a network without NATS has no service to ask.
         transports.registerHosts("service", () -> nats.isUsable() ? new PlacementSiteHosts(bus()) : null);
         transports.registerHosts("directory", () -> new DirectorySiteHosts(directory()));
+        transports.registerLabels(NATS, () -> nats.isUsable()
+                ? NatsLabelLeases.open(nats.getConnection(), nats.prefix(), nats.replicas(), Duration.ofSeconds(30))
+                : null);
+        transports.registerLabels(LOCAL, LocalLabelLeases::new);
     }
 
     /** How servers talk to each other. */
@@ -105,6 +111,18 @@ public class NetworkLayer {
             }
         }
         return hosts;
+    }
+
+    /** Who holds which short server label. */
+    public @NotNull LabelLeases labels() {
+        if (labels == null) {
+            synchronized (this) {
+                if (labels == null) {
+                    labels = choose("labels", transports::labels, List.of(NATS, LOCAL), "label store");
+                }
+            }
+        }
+        return labels;
     }
 
     public void close() {

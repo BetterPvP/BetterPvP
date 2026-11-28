@@ -22,6 +22,8 @@ import java.util.UUID;
  *   <tr><td>{@code <prefix>-hosts}</td><td>{@code <site>.<owner>}</td><td>server</td><td>never</td></tr>
  *   <tr><td>{@code <prefix>-leases}</td><td>{@code <site>.<owner>}</td><td>server, placed</td>
  *       <td>never, Placement decides when a lease has lapsed</td></tr>
+ *   <tr><td>{@code <prefix>-labels}</td><td>{@code <role>-<n>}</td><td>label, server, role</td>
+ *       <td>30s after the holder last renewed it</td></tr>
  * </table>
  */
 public final class DirectoryKeys {
@@ -52,6 +54,11 @@ public final class DirectoryKeys {
     /** Which server holds each owned site, written only by the Placement service. */
     public static String leases(String prefix) {
         return prefix + "-leases";
+    }
+
+    /** Which server holds each short label such as {@code camp-1}, renewed by the holder. */
+    public static String labels(String prefix) {
+        return prefix + "-labels";
     }
 
     public static String instance(String siteId, long ownerId, UUID instance) {

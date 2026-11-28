@@ -112,6 +112,12 @@ A new service: add `manifests/services/<name>.yaml` with `__IMAGE__` and `__PULL
 
 Each server's name (`core.info.server`) is its GameServer's name, which Placement sends camps to.
 
+Players and staff see a short label instead, such as `camp-1`. A server claims the lowest free label for its role from the `bpvp-labels` bucket at startup, frees it on shutdown, and a crashed server's label frees itself 30 seconds later. The label is on the GameServer as `agones.dev/sdk-label` and `/whereami` shows it with the GameServer name.
+
+```bash
+kubectl -n bpvp get gameservers -L agones.dev/sdk-label
+```
+
 ## Look around
 
 ```bash

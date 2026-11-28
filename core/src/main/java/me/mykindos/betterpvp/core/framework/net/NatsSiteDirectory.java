@@ -91,7 +91,7 @@ public class NatsSiteDirectory implements SiteDirectory {
         }
     }
 
-    private static @NotNull KeyValue bucket(@NotNull Connection connection, @NotNull KeyValueManagement management,
+    static @NotNull KeyValue bucket(@NotNull Connection connection, @NotNull KeyValueManagement management,
                                             @NotNull String name, @Nullable Duration ttl, @NotNull StorageType storage,
                                             int replicas) throws IOException, JetStreamApiException {
         try {

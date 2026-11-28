@@ -1,0 +1,22 @@
+# The monitoring stack runs on core nodes. node-exporter stays on every node.
+prometheusOperator:
+  nodeSelector:
+    betterpvp.net/core: "true"
+  admissionWebhooks:
+    patch:
+      nodeSelector:
+        betterpvp.net/core: "true"
+prometheus:
+  prometheusSpec:
+    nodeSelector:
+      betterpvp.net/core: "true"
+alertmanager:
+  alertmanagerSpec:
+    nodeSelector:
+      betterpvp.net/core: "true"
+grafana:
+  nodeSelector:
+    betterpvp.net/core: "true"
+kube-state-metrics:
+  nodeSelector:
+    betterpvp.net/core: "true"

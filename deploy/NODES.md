@@ -6,7 +6,7 @@ Every node is one of these kinds:
 
 | Kind | Label | Runs |
 |---|---|---|
-| `core` | `betterpvp.net/core=true` | Agones, Shulker, NATS, Postgres, the services, the proxies, Longhorn volumes |
+| `core` | `betterpvp.net/core=true` | Agones, Shulker, NATS, Postgres, the services, the proxies, Longhorn volumes, Prometheus, Grafana, Loki and Headlamp |
 | `game` | `betterpvp.net/game=true` | Paper servers |
 | `all` | both | everything, for a small cluster |
 

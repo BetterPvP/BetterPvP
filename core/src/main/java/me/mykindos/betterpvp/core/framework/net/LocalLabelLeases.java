@@ -4,6 +4,7 @@ import me.mykindos.betterpvp.core.Core;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -34,5 +35,11 @@ public class LocalLabelLeases implements LabelLeases {
 
     @Override
     public void release(@NotNull String label, @NotNull String server) {
+    }
+
+    /** Empty, since the server's own name is its label. */
+    @Override
+    public @NotNull Map<String, String> labelsByServer() {
+        return Map.of();
     }
 }

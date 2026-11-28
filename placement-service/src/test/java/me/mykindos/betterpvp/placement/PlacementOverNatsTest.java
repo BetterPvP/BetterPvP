@@ -192,7 +192,7 @@ class PlacementOverNatsTest {
     }
 
     private Placer placer(ServerPool pool, Duration ttl) throws Exception {
-        return new Placer(NatsLeaseStore.open(connect(), prefix, 1), pool, site -> "camp", ttl,
+        return new Placer(NatsLeaseStore.open(connect(), prefix, 1), pool, server -> Fullness.OPEN, site -> "camp", ttl,
                 System::currentTimeMillis);
     }
 

@@ -33,3 +33,12 @@ counter = "players"
 fleet = "event"
 counter = "players"
 scale_from_zero = true
+
+# A server whose heap after GC (as a share of its most) or average milliseconds per tick reaches soft is given no new
+# players or sites. At hard it takes no players at all. A server that has not reported for report_ttl_seconds is open.
+[full]
+soft_heap = 0.75
+hard_heap = 0.9
+soft_mspt = 40.0
+hard_mspt = 50.0
+report_ttl_seconds = 30

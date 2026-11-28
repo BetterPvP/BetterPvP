@@ -17,6 +17,11 @@ package me.mykindos.betterpvp.network.protocol;
  * A request on topic {@link #ALLOCATE} carries {@link #SERVER} and {@link #ASKER}, sent when staff go to that server.
  * Placement allocates it, so it is never scaled down while they are on it, and answers with outcome
  * {@link #ALLOCATED} and the {@link #SERVER}, or {@link #UNAVAILABLE} and a {@link #REASON}.
+ * <p>
+ * Every server publishes topic {@link #LOAD} every {@link #LOAD_INTERVAL_SECONDS} seconds, carrying {@link #HEAP_USED}
+ * and {@link #HEAP_MAX} in bytes and {@link #MSPT}. The heap is what is still in use after the last collection.
+ * Placement sends no new players or sites to a server whose load is past its soft limit, and no players at all past its
+ * hard limit.
  */
 public final class PlacementMessages {
 
@@ -28,6 +33,12 @@ public final class PlacementMessages {
     public static final String OWNER = "owner";
     public static final String OWNED = "owned";
     public static final String ASKER = "asker";
+
+    public static final String LOAD = "placement.load";
+    public static final String HEAP_USED = "heap_used";
+    public static final String HEAP_MAX = "heap_max";
+    public static final String MSPT = "mspt";
+    public static final int LOAD_INTERVAL_SECONDS = 5;
 
     public static final String SERVER = "server";
     public static final String OUTCOME = "outcome";

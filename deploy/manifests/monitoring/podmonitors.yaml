@@ -9,9 +9,9 @@ spec:
     matchNames:
       - bpvp
   selector:
-    matchExpressions:
-      - key: betterpvp.net/role
-        operator: Exists
+    matchLabels:
+      app.kubernetes.io/component: minecraft-server
+      agones.dev/role: gameserver
   podMetricsEndpoints:
     - port: metrics
       path: /metrics

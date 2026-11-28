@@ -61,22 +61,31 @@ public class NetworkListener {
                 () -> player.disconnect(Component.translatable("proxy.network.unavailable")))));
     }
 
-    /** Moves a player kicked off a server to the one Placement picks next, or disconnects them with the reason. */
+    /**
+     * Moves a player off a server that is going away to the one Placement picks next. Any other kick is the server's
+     * decision, so the player is disconnected with its reason.
+     */
     @Subscribe
     public EventTask onKicked(KickedFromServerEvent event) {
         final Player player = event.getPlayer();
-        final Component reason = event.getServerKickReason()
-                .orElseGet(() -> Component.translatable("proxy.network.unavailable"));
-        if (event.kickedDuringServerConnect() && player.getCurrentServer().isPresent()) {
-            // A failed move leaves them where they were.
-            event.setResult(KickedFromServerEvent.Notify.create(reason));
+        final Optional<Component> reason = event.getServerKickReason();
+        // A failed move leaves them where they were.
+        final boolean stays = event.kickedDuringServerConnect() && player.getCurrentServer().isPresent();
+        if (!KickReasons.serverIsGoingAway(reason)) {
+            event.setResult(stays ? KickedFromServerEvent.Notify.create(reason.get())
+                    : KickedFromServerEvent.DisconnectPlayer.create(reason.get()));
             return null;
         }
 
+        final Component unavailable = Component.translatable("proxy.network.unavailable");
+        if (stays) {
+            event.setResult(KickedFromServerEvent.Notify.create(unavailable));
+            return null;
+        }
         return EventTask.resumeWhenComplete(registered(player).thenAccept(server -> event.setResult(server
                 .filter(next -> !next.equals(event.getServer()))
-                .<KickedFromServerEvent.ServerKickResult>map(next -> KickedFromServerEvent.RedirectPlayer.create(next))
-                .orElseGet(() -> KickedFromServerEvent.DisconnectPlayer.create(reason)))));
+                .<KickedFromServerEvent.ServerKickResult>map(KickedFromServerEvent.RedirectPlayer::create)
+                .orElseGet(() -> KickedFromServerEvent.DisconnectPlayer.create(unavailable)))));
     }
 
     private CompletableFuture<Optional<RegisteredServer>> registered(Player player) {

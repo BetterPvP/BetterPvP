@@ -118,7 +118,7 @@ Core reports each server Ready once Paper has started, with its counters and dra
 
 An admin command can be typed into a server's console with `kubectl -n bpvp attach -i <gameserver> -c minecraft-server`.
 
-A joining player goes to their clan's camp, or to a Spawn server if they are in no clan. A player kicked off a server is sent wherever Placement picks next. Placement having nowhere turns the player away with a message, so a player in no clan cannot join while no Spawn server is Ready.
+A joining player goes to their clan's camp, or to a Spawn server if they are in no clan. A player whose server drains or drops is sent wherever Placement picks next, and a player kicked on purpose is disconnected with the kick's reason. Placement having nowhere turns the player away with a message, so a player in no clan cannot join while no Spawn server is Ready.
 
 ## Proxies
 

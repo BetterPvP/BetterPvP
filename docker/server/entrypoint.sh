@@ -46,6 +46,11 @@ if [[ -d $config_dir ]]; then
   done
 fi
 
+# Paper writes white-list=true into a server.properties that leaves it out. Players are admitted by the proxy.
+if ! grep -q '^white-list=' server.properties 2>/dev/null; then
+  echo "white-list=false" >> server.properties
+fi
+
 # Sets <path> in a YAML file to the string or number in <value>, making the file when it is missing.
 set_yaml() {
   local file=$1 path=$2

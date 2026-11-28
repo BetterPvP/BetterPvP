@@ -26,10 +26,11 @@ The image holds paid plugins, so its package stays private.
 The entrypoint prepares `/data` and starts Paper:
 
 1. Installs the plugin jars, minus the ones `roles.json` drops for the role.
-2. Copies every file mounted under `/config` over `/data`. `${CFG_NAME}` in a text file becomes the value of `CFG_NAME`.
-3. Writes the database, server name and realm into `plugins/Core/config.yml`.
-4. Pulls the build assets when `ASSETS_BUCKET` is set.
-5. Starts Paper with `--world-container worlds`.
+2. Copies every file mounted under `/config` over `/data`. `${CFG_NAME}` in a text file becomes the value of `CFG_NAME`. A `server.properties` that runtime commands such as `whitelist off` changed is replaced on every start.
+3. Adds `white-list=false` to `server.properties` when it has no `white-list` line.
+4. Writes the database, server name and realm into `plugins/Core/config.yml`.
+5. Pulls the build assets when `ASSETS_BUCKET` is set.
+6. Starts Paper with `--world-container worlds`.
 
 Under Agones (`AGONES_SDK_HTTP_PORT` is set) the entrypoint also reports health every 5 seconds while Paper runs.
 

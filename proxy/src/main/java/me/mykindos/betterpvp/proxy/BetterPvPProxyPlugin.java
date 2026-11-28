@@ -8,6 +8,7 @@ import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier;
 import me.mykindos.betterpvp.orchestration.transport.QueuePluginChannels;
+import me.mykindos.betterpvp.proxy.maintenance.MaintenanceState;
 import me.mykindos.betterpvp.proxy.network.ProxyNetwork;
 import me.mykindos.betterpvp.proxy.resourcepack.PackReleaseFeed;
 import me.mykindos.betterpvp.proxy.resourcepack.ResourcePackSender;
@@ -47,11 +48,13 @@ public class BetterPvPProxyPlugin {
             proxyServer.getEventManager().register(this, queueAdmissionListener);
             queueAdmissionListener.startPolling(this, proxyServer);
             logger.info("BetterPvP proxy admission listener initialized");
+            final MaintenanceState maintenance = new MaintenanceState();
+            proxyServer.getEventManager().register(this, new ServerListListener(maintenance, config, dataDirectory, logger));
             if (config.packsEnabled()) {
                 startResourcePacks(config);
             }
             if (config.networkEnabled()) {
-                ProxyNetwork.start(this, proxyServer, config, logger);
+                ProxyNetwork.start(this, proxyServer, config, maintenance, logger);
             }
         } catch (IOException ex) {
             logger.error("Failed to start the BetterPvP proxy", ex);

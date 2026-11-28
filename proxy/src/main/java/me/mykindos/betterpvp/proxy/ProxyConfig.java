@@ -24,6 +24,11 @@ public final class ProxyConfig {
     private final String networkPrefix;
     private final String proxyName;
     private final String hubSite;
+    private final int natsReplicas;
+    private final String motd;
+    private final String maintenanceMotd;
+    private final String maintenanceVersion;
+    private final String icon;
 
     private ProxyConfig(
             String orchestrationBaseUrl,
@@ -38,7 +43,12 @@ public final class ProxyConfig {
             String natsToken,
             String networkPrefix,
             String proxyName,
-            String hubSite
+            String hubSite,
+            int natsReplicas,
+            String motd,
+            String maintenanceMotd,
+            String maintenanceVersion,
+            String icon
     ) {
         this.orchestrationBaseUrl = orchestrationBaseUrl;
         this.orchestrationRequestTimeoutMs = orchestrationRequestTimeoutMs;
@@ -53,6 +63,11 @@ public final class ProxyConfig {
         this.networkPrefix = networkPrefix;
         this.proxyName = proxyName;
         this.hubSite = hubSite;
+        this.natsReplicas = natsReplicas;
+        this.motd = motd;
+        this.maintenanceMotd = maintenanceMotd;
+        this.maintenanceVersion = maintenanceVersion;
+        this.icon = icon;
     }
 
     public static ProxyConfig load(Path dataDirectory) throws IOException {
@@ -81,7 +96,12 @@ public final class ProxyConfig {
                 result.getString("network.prefix", () -> "bpvp"),
                 // A pod's hostname is its name, which is unique among the proxies.
                 result.getString("network.proxy_name", () -> System.getenv().getOrDefault("HOSTNAME", "proxy")),
-                result.getString("network.hub_site", () -> "hub")
+                result.getString("network.hub_site", () -> "hub"),
+                Math.toIntExact(result.getLong("network.replicas", () -> 1L)),
+                result.getString("server_list.motd", () -> "<gold><bold>BetterPvP</bold></gold>"),
+                result.getString("server_list.maintenance_motd", () -> "<gold><bold>BetterPvP</bold></gold><newline><red>Down for maintenance"),
+                result.getString("server_list.maintenance_version", () -> "Maintenance"),
+                result.getString("server_list.icon", () -> "server-icon.png")
         );
     }
 
@@ -136,6 +156,30 @@ public final class ProxyConfig {
 
     public String hubSite() {
         return hubSite;
+    }
+
+    /** How many NATS servers keep a copy of the buckets this proxy makes. */
+    public int natsReplicas() {
+        return natsReplicas;
+    }
+
+    /** MiniMessage. */
+    public String motd() {
+        return motd;
+    }
+
+    /** MiniMessage. */
+    public String maintenanceMotd() {
+        return maintenanceMotd;
+    }
+
+    public String maintenanceVersion() {
+        return maintenanceVersion;
+    }
+
+    /** A 64x64 PNG, relative to the plugin's folder. */
+    public String icon() {
+        return icon;
     }
 
     private static void copyBundledConfig(Path path) throws IOException {

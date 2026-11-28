@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.proxy.network;
 
+import com.velocitypowered.api.command.CommandMeta;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.proxy.ProxyShutdownEvent;
 import com.velocitypowered.api.proxy.ProxyServer;
@@ -9,6 +10,11 @@ import io.nats.client.Options;
 import me.mykindos.betterpvp.network.protocol.PlayerRoster;
 import me.mykindos.betterpvp.network.protocol.PresenceMessages;
 import me.mykindos.betterpvp.proxy.ProxyConfig;
+import me.mykindos.betterpvp.proxy.maintenance.MaintenanceCommand;
+import me.mykindos.betterpvp.proxy.maintenance.MaintenanceListener;
+import me.mykindos.betterpvp.proxy.maintenance.MaintenanceState;
+import me.mykindos.betterpvp.proxy.maintenance.MaintenanceStore;
+import me.mykindos.betterpvp.proxy.maintenance.NatsMaintenanceStore;
 import me.mykindos.betterpvp.sessions.ProxySessions;
 import me.mykindos.betterpvp.sessions.SessionCalls;
 import org.slf4j.Logger;
@@ -22,15 +28,17 @@ public final class ProxyNetwork {
     private final Connection connection;
     private final ProxyBus bus;
     private final NetworkLogins logins;
+    private final MaintenanceStore maintenance;
 
-    private ProxyNetwork(Connection connection, ProxyBus bus, NetworkLogins logins) {
+    private ProxyNetwork(Connection connection, ProxyBus bus, NetworkLogins logins, MaintenanceStore maintenance) {
         this.connection = connection;
         this.bus = bus;
         this.logins = logins;
+        this.maintenance = maintenance;
     }
 
-    public static ProxyNetwork start(Object plugin, ProxyServer proxy, ProxyConfig config, Logger logger)
-            throws IOException {
+    public static ProxyNetwork start(Object plugin, ProxyServer proxy, ProxyConfig config, MaintenanceState maintenance,
+                                     Logger logger) throws IOException {
         final Options.Builder options = Options.builder()
                 .server(config.natsUrl())
                 .connectionName(config.proxyName())
@@ -55,7 +63,14 @@ public final class ProxyNetwork {
 
         final NetworkLogins logins = new NetworkLogins(new ServiceSessions(new ProxySessions(
                 new SessionCalls(connection, config.networkPrefix(), config.proxyName()))), presence, logger);
-        final ProxyNetwork network = new ProxyNetwork(connection, bus, logins);
+        final MaintenanceStore maintenanceStore = NatsMaintenanceStore.open(connection, config.networkPrefix(),
+                config.natsReplicas(), maintenance, logger);
+        proxy.getEventManager().register(plugin, new MaintenanceListener(proxy, maintenance));
+        final CommandMeta maintenanceCommand = proxy.getCommandManager().metaBuilder("maintenance").plugin(plugin).build();
+        proxy.getCommandManager().register(maintenanceCommand,
+                new MaintenanceCommand(plugin, proxy, maintenanceStore, maintenance, logger));
+
+        final ProxyNetwork network = new ProxyNetwork(connection, bus, logins, maintenanceStore);
         proxy.getEventManager().register(plugin, new NetworkListener(proxy, logins,
                 new HubRouter(bus, config.hubSite(), logger), logger));
         proxy.getEventManager().register(plugin, network);
@@ -71,6 +86,7 @@ public final class ProxyNetwork {
     @Subscribe
     public void onShutdown(ProxyShutdownEvent event) {
         logins.shutdown();
+        maintenance.close();
         bus.flush(Duration.ofSeconds(2));
         bus.close();
         try {

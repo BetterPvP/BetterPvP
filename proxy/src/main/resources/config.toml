@@ -22,3 +22,14 @@ prefix = "bpvp"
 proxy_name = ""
 # The site Placement is asked for when a player joins
 hub_site = "hub"
+# How many NATS servers keep a copy of the maintenance bucket
+replicas = 1
+
+# The server list. Text is MiniMessage. Maintenance needs [network].
+[server_list]
+motd = "<gold><bold>BetterPvP</bold></gold>"
+maintenance_motd = "<gold><bold>BetterPvP</bold></gold><newline><red>Down for maintenance"
+# Shown in place of the player count while maintenance is on
+maintenance_version = "Maintenance"
+# A 64x64 PNG in this folder. The bundled icon is written here when it is missing.
+icon = "server-icon.png"

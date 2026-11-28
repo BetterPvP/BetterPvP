@@ -4,6 +4,7 @@ import me.mykindos.betterpvp.network.protocol.PlacementMessages;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -83,6 +84,15 @@ class PlacerTest {
             }
             allocations.add(nextAllocation);
             return Optional.of(nextAllocation);
+        }
+
+        @Override
+        public boolean allocateServer(String server) throws IOException {
+            if ("broken".equals(server)) {
+                throw new IOException("Kubernetes is down");
+            }
+            allocations.add(server);
+            return servers.stream().anyMatch(slots -> slots.getServer().equals(server));
         }
     }
 
@@ -238,5 +248,28 @@ class PlacerTest {
 
         assertFalse(placer.release("camp", 42, "camp-a"));
         assertEquals("camp-b", leases.stored.get("camp.42").getServer());
+    }
+
+    @Test
+    @DisplayName("staff going to a running server have it allocated by name")
+    void allocatesNamedServer() {
+        pool.servers = List.of(new ServerPool.Slots("camp-a", 5));
+
+        final PlacementDecision decision = placer.allocate("camp-a");
+        assertEquals(PlacementMessages.ALLOCATED, decision.getOutcome());
+        assertEquals("camp-a", decision.getServer());
+    }
+
+    @Test
+    @DisplayName("allocating a server that is not running, or when Kubernetes fails, is unavailable with a reason")
+    void namedAllocationCanFail() {
+        final PlacementDecision missing = placer.allocate("camp-z");
+        assertEquals(PlacementMessages.UNAVAILABLE, missing.getOutcome());
+        assertNull(missing.getServer());
+        assertTrue(missing.getReason().contains("camp-z"));
+
+        final PlacementDecision broken = placer.allocate("broken");
+        assertEquals(PlacementMessages.UNAVAILABLE, broken.getOutcome());
+        assertEquals("Kubernetes is down", broken.getReason());
     }
 }

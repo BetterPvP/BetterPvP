@@ -108,6 +108,18 @@ public class Placer {
         return false;
     }
 
+    /** Allocates a server staff are going to, so its fleet never removes it under them. */
+    public PlacementDecision allocate(String server) {
+        try {
+            return pool.allocateServer(server)
+                    ? PlacementDecision.of(PlacementMessages.ALLOCATED, server)
+                    : PlacementDecision.unavailable("no running server is named " + server);
+        } catch (IOException exception) {
+            log.log(Level.WARNING, "Could not allocate " + server, exception);
+            return PlacementDecision.unavailable(exception.getMessage());
+        }
+    }
+
     private PlacementDecision placeOwned(String siteId, long ownerId) throws IOException {
         for (int attempt = 0; attempt < 4; attempt++) {
             final Optional<Lease> current = leases.read(siteId, ownerId);

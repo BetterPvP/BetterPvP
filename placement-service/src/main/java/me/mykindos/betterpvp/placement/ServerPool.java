@@ -15,6 +15,13 @@ public interface ServerPool {
     /** Brings one more server of a role into use, answering its name, or empty if none could be had. */
     Optional<String> allocate(String role) throws IOException;
 
+    /**
+     * Allocates one named server, if it is not already.
+     *
+     * @return false when no running server has that name
+     */
+    boolean allocateServer(String server) throws IOException;
+
     @Value
     class Slots {
         String server;

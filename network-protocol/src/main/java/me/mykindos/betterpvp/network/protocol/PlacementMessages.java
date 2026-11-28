@@ -13,11 +13,16 @@ package me.mykindos.betterpvp.network.protocol;
  * A request on topic {@link #RELEASE} carries {@link #SITE}, {@link #OWNER} and {@link #SERVER}, sent by a host that is
  * draining once it has saved the site. The lease is dropped if it still names that server, and the server is given
  * nothing new while it drains. Placement answers with outcome {@link #RELEASED}.
+ * <p>
+ * A request on topic {@link #ALLOCATE} carries {@link #SERVER} and {@link #ASKER}, sent when staff go to that server.
+ * Placement allocates it, so it is never scaled down while they are on it, and answers with outcome
+ * {@link #ALLOCATED} and the {@link #SERVER}, or {@link #UNAVAILABLE} and a {@link #REASON}.
  */
 public final class PlacementMessages {
 
     public static final String PLACE = "placement.place";
     public static final String RELEASE = "placement.release";
+    public static final String ALLOCATE = "placement.allocate";
 
     public static final String SITE = "site";
     public static final String OWNER = "owner";
@@ -32,7 +37,7 @@ public final class PlacementMessages {
     public static final String HOSTED = "hosted";
     /** A running server with free slots was chosen. */
     public static final String PLACED = "placed";
-    /** No server had room, so a new one was allocated. */
+    /** No server had room, so a new one was allocated, or the named server is now allocated. */
     public static final String ALLOCATED = "allocated";
     /** The lease was dropped, or named another server and was left alone. */
     public static final String RELEASED = "released";

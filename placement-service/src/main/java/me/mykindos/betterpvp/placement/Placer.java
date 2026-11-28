@@ -114,13 +114,9 @@ public class Placer {
     }
 
     /**
-     * Allocates a server staff are going to, so its fleet never removes it under them. A soft full server still takes
-     * them, and a hard full one takes nobody.
+     * Allocates a server staff are going to, so its fleet never removes it under them. Staff go however full it is.
      */
     public PlacementDecision allocate(String server) {
-        if (loads.fullness(server) == Fullness.HARD_FULL) {
-            return PlacementDecision.unavailable(server + " is too busy to take players");
-        }
         try {
             return pool.allocateServer(server)
                     ? PlacementDecision.of(PlacementMessages.ALLOCATED, server)

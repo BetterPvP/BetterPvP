@@ -323,13 +323,13 @@ class PlacerTest {
     }
 
     @Test
-    @DisplayName("staff may go to a soft full server, but not a hard full one")
-    void namedAllocationFollowsHardFullOnly() {
+    @DisplayName("staff may go to a server however full it is")
+    void namedAllocationIgnoresFullness() {
         pool.servers = List.of(new ServerPool.Slots("camp-a", 5), new ServerPool.Slots("camp-b", 5));
         fullness.put("camp-a", Fullness.SOFT_FULL);
         fullness.put("camp-b", Fullness.HARD_FULL);
 
         assertEquals(PlacementMessages.ALLOCATED, placer.allocate("camp-a").getOutcome());
-        assertEquals(PlacementMessages.UNAVAILABLE, placer.allocate("camp-b").getOutcome());
+        assertEquals(PlacementMessages.ALLOCATED, placer.allocate("camp-b").getOutcome());
     }
 }

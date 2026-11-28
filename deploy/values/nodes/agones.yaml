@@ -1,0 +1,17 @@
+# Agones runs on core nodes. Game servers take a host port from this range on their node.
+agones:
+  controller:
+    nodeSelector:
+      betterpvp.net/core: "true"
+  extensions:
+    nodeSelector:
+      betterpvp.net/core: "true"
+  allocator:
+    nodeSelector:
+      betterpvp.net/core: "true"
+    processor:
+      nodeSelector:
+        betterpvp.net/core: "true"
+gameservers:
+  minPort: 7000
+  maxPort: 8000

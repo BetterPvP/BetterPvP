@@ -3,7 +3,12 @@ kind: MinecraftCluster
 metadata:
   name: bpvp
   namespace: bpvp
-spec: {}
+spec:
+  redis:
+    type: Provided
+    provided:
+      host: shulker-redis
+      port: 6379
 ---
 apiVersion: shulkermc.io/v1alpha1
 kind: ProxyFleet
@@ -28,6 +33,8 @@ spec:
           pullPolicy: __PULL_POLICY__
           imagePullSecrets:
             - name: ghcr
+        nodeSelector:
+          betterpvp.net/core: "true"
         env:
           # k3d's load balancer hides the player's address, so Mojang's IP check would reject every join.
           - name: BPVP_PREVENT_CLIENT_PROXY_CONNECTIONS

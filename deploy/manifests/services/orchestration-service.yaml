@@ -53,6 +53,8 @@ spec:
       serviceAccountName: orchestration-service
       imagePullSecrets:
         - name: ghcr
+      nodeSelector:
+        betterpvp.net/core: "true"
       containers:
         - name: orchestration-service
           image: __IMAGE__

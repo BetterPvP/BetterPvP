@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Checks the local cluster.
-#   deploy/check.sh        every fleet reaches Ready and localhost:25565 answers through a proxy
+# Checks the local cluster, or with TARGET=k3s the production cluster kubectl points at.
+#   deploy/check.sh        every fleet reaches Ready, every pod runs on its kind of node and the proxies answer
 #   deploy/check.sh down   nothing of the cluster is left after deploy/down.sh
 set -euo pipefail
 CLUSTER=${CLUSTER:-bpvp}
 NS=bpvp
+TARGET=${TARGET:-k3d}
 TIMEOUT=${TIMEOUT:-900}
 
 if [[ ${1:-} == down ]]; then
@@ -18,7 +19,7 @@ if [[ ${1:-} == down ]]; then
   exit 0
 fi
 
-kubectl config use-context "k3d-$CLUSTER" >/dev/null
+[[ $TARGET == k3d ]] && kubectl config use-context "k3d-$CLUSTER" >/dev/null
 
 # Ready game servers each fleet needs: the proxies, then a server per role in ROLES. Event starts at none.
 declare -A want=([proxy]=2 [hub]=1 [resource]=1 [camp]=1 [dungeon]=1 [event]=0)
@@ -111,15 +112,33 @@ for pod in $(kubectl -n "$NS" get pods -l app.kubernetes.io/component=proxy -o n
 done
 echo "ok: Placement sends joining players to $hub, which every proxy knows"
 
+# Paper servers run on game nodes, everything else in the namespace on core nodes.
+game_nodes=$(kubectl get nodes -l betterpvp.net/game=true -o jsonpath='{.items[*].metadata.name}')
+core_nodes=$(kubectl get nodes -l betterpvp.net/core=true -o jsonpath='{.items[*].metadata.name}')
+while read -r pod node agones component; do
+  [[ -n $pod ]] || continue
+  if [[ $agones == gameserver && $component != proxy ]]; then nodes=$game_nodes kind=game; else nodes=$core_nodes kind=core; fi
+  [[ " $nodes " == *" $node "* ]] || { echo "FAIL: $pod runs on $node, which is not a $kind node" >&2; exit 1; }
+done < <(kubectl -n "$NS" get pods --field-selector=status.phase=Running \
+  -o jsonpath='{range .items[*]}{.metadata.name} {.spec.nodeName} {.metadata.labels.agones\.dev/role} {.metadata.labels.app\.kubernetes\.io/component}{"\n"}{end}')
+echo "ok: every pod runs on its kind of node"
+
 # A server list ping through the load balancer, which only a proxy answers.
+if [[ $TARGET == k3d ]]; then
+  address=127.0.0.1
+else
+  address=$(kubectl -n "$NS" get services -l app.kubernetes.io/component=proxy \
+    -o jsonpath='{.items[0].status.loadBalancer.ingress[0].ip}{.items[0].status.loadBalancer.ingress[0].hostname}')
+  [[ -n $address ]] || { echo "FAIL: the proxy service has no load balancer address" >&2; exit 1; }
+fi
 py=$(command -v python3 || command -v python) || { echo "python is needed for the ping" >&2; exit 1; }
 for _ in $(seq 12); do
-  status=$("$py" "$(dirname "$0")/ping.py" 127.0.0.1 25565 2>&1 || true)
+  status=$("$py" "$(dirname "$0")/ping.py" "$address" 25565 2>&1 || true)
   [[ $status == *'"name"'* ]] && break
   sleep 5
 done
 if [[ $status != *'"name"'* ]]; then
-  echo "FAIL: localhost:25565 did not answer a server list ping: $status" >&2
+  echo "FAIL: $address:25565 did not answer a server list ping: $status" >&2
   exit 1
 fi
-echo "ok: localhost:25565 answers through a proxy: $status"
+echo "ok: $address:25565 answers through a proxy: $status"

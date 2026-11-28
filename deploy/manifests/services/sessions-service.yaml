@@ -16,6 +16,8 @@ spec:
     spec:
       imagePullSecrets:
         - name: ghcr
+      nodeSelector:
+        betterpvp.net/core: "true"
       containers:
         - name: sessions-service
           image: __IMAGE__

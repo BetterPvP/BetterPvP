@@ -14,3 +14,14 @@ spec:
     initdb:
       database: betterpvp
       owner: betterpvp
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: ledger
+  namespace: bpvp
+spec:
+  name: ledger
+  owner: betterpvp
+  cluster:
+    name: postgres

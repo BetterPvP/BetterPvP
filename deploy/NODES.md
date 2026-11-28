@@ -94,6 +94,7 @@ It installs Longhorn and the load balancer, then everything `up.sh` installs loc
 | `LOAD_BALANCER` | `metallb` | `metallb`, or `provider` for the provider's load balancer |
 | `METALLB_ADDRESSES` | | With `metallb`, the addresses players join on, comma separated, such as a core node's public address or a failover address routed to the core nodes |
 | `STORAGE_REPLICAS` | `2` | How many core nodes hold a copy of each volume |
+| `POSTGRES` | `cluster` | `managed` for a managed Postgres, set up as in [README.md](README.md#managed-postgres) |
 
 With `LOAD_BALANCER=provider`, install the provider's cloud controller first and join every node with `CLOUD_PROVIDER=external`.
 

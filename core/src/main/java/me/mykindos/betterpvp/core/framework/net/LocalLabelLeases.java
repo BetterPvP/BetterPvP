@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.framework.net;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
+import java.util.Map;
 
 /**
  * Labels for a network of one. The server is the only one there is, so its configured name is its label.
@@ -26,5 +27,11 @@ public class LocalLabelLeases implements LabelLeases {
 
     @Override
     public void release(@NotNull String label, @NotNull String server) {
+    }
+
+    /** Empty, since the server's own name is its label. */
+    @Override
+    public @NotNull Map<String, String> labelsByServer() {
+        return Map.of();
     }
 }

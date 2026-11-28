@@ -28,6 +28,7 @@ public class PlacementConfig {
     String defaultRole;
     Map<String, String> sites;
     Map<String, AgonesServerPool.Fleet> fleets;
+    ReportedServerLoads.Thresholds full;
 
     String kubernetesUrl;
     /** Empty means the namespace the service account lives in. */
@@ -85,6 +86,12 @@ public class PlacementConfig {
                 toml.getString("default_role", () -> "camp"),
                 Map.copyOf(sites),
                 Map.copyOf(fleets),
+                new ReportedServerLoads.Thresholds(
+                        toml.getDouble("full.soft_heap", () -> 0.75),
+                        toml.getDouble("full.hard_heap", () -> 0.9),
+                        toml.getDouble("full.soft_mspt", () -> 40),
+                        toml.getDouble("full.hard_mspt", () -> 50),
+                        Duration.ofSeconds(toml.getLong("full.report_ttl_seconds", () -> 30L))),
                 toml.getString("kubernetes_url", () -> "https://kubernetes.default.svc"),
                 toml.getString("namespace", () -> ""),
                 toml.getString("token_file", () -> "/var/run/secrets/kubernetes.io/serviceaccount/token"),

@@ -28,12 +28,16 @@ import java.util.logging.Level;
  * and when NATS last became reachable. Time spent with NATS unreachable therefore never counts against a lease.
  * <p>
  * A host that releases a lease is draining, so it is given nothing new for the next ten minutes.
+ * <p>
+ * A server that is soft full is given nothing new either, and a site on a server that is hard full is unavailable until
+ * the server recovers. When every server of a role is full, a new one is allocated.
  */
 @Log
 public class Placer {
 
     private final LeaseStore leases;
     private final ServerPool pool;
+    private final ServerLoads loads;
     private final Function<String, String> roleOf;
     private final Duration leaseTtl;
     private final LongSupplier clock;
@@ -52,10 +56,11 @@ public class Placer {
      * @param roleOf the server role a site runs on
      * @param clock  epoch milliseconds
      */
-    public Placer(LeaseStore leases, ServerPool pool, Function<String, String> roleOf, Duration leaseTtl,
-                  LongSupplier clock) {
+    public Placer(LeaseStore leases, ServerPool pool, ServerLoads loads, Function<String, String> roleOf,
+                  Duration leaseTtl, LongSupplier clock) {
         this.leases = leases;
         this.pool = pool;
+        this.loads = loads;
         this.roleOf = roleOf;
         this.leaseTtl = leaseTtl;
         this.clock = clock;
@@ -112,7 +117,11 @@ public class Placer {
         for (int attempt = 0; attempt < 4; attempt++) {
             final Optional<Lease> current = leases.read(siteId, ownerId);
             if (current.isPresent() && isLive(current.get(), siteId, ownerId)) {
-                return PlacementDecision.of(PlacementMessages.HOSTED, current.get().getServer());
+                final String host = current.get().getServer();
+                if (loads.fullness(host) == Fullness.HARD_FULL) {
+                    return PlacementDecision.unavailable(host + " is too busy to take players");
+                }
+                return PlacementDecision.of(PlacementMessages.HOSTED, host);
             }
 
             final PlacementDecision chosen = choose(roleOf.apply(siteId));
@@ -141,6 +150,7 @@ public class Placer {
         final Optional<ServerPool.Slots> roomiest = servers.stream()
                 .filter(slots -> free(slots) > 0)
                 .filter(slots -> !isDraining(slots.getServer()))
+                .filter(slots -> loads.fullness(slots.getServer()) == Fullness.OPEN)
                 // The fullest with room first, so servers fill up and empty ones can be given back.
                 .min(Comparator.comparingInt(this::free));
         if (roomiest.isPresent()) {

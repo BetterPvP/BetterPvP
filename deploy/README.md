@@ -92,7 +92,9 @@ The proxies turn every connection away, server list pings too, while no hub is R
 
 ## Proxies
 
-The `proxy` fleet runs `ghcr.io/betterpvp/proxy`: Velocity with the BetterPvP proxy plugin (`docker/proxy`). The plugin joins the network over NATS and asks Placement which hub each joining player lands on. Its config comes from `BPVP_ORCHESTRATION_URL`, `BPVP_NATS_URL`, `BPVP_NATS_TOKEN`, `BPVP_NATS_PREFIX` and `BPVP_HUB_SITE`, or a whole `config.toml` mounted at `/config/betterpvp-proxy.toml`.
+The `proxy` fleet runs `ghcr.io/betterpvp/proxy`: Velocity with the BetterPvP proxy plugin (`docker/proxy`). The plugin joins the network over NATS and asks Placement which hub each joining player lands on. Its config comes from `BPVP_ORCHESTRATION_URL`, `BPVP_NATS_URL`, `BPVP_NATS_TOKEN`, `BPVP_NATS_PREFIX`, `BPVP_NATS_REPLICAS` and `BPVP_HUB_SITE`, or a whole `config.toml` mounted at `/config/betterpvp-proxy.toml`.
+
+Maintenance is shared by every proxy through the NATS bucket `bpvp-maintenance`. While it is on, only names on the staff or allow list can join, and everyone else online is disconnected. Staff run `/maintenance on`, `/maintenance off` and `/maintenance allow <add|remove> <name>`. The staff list is changed from a proxy's console with `/maintenance staff <add|remove> <name>`, or by writing the key `staff.<lowercase name>` into the bucket. `/maintenance` alone shows the state and both lists.
 
 ## Services
 

@@ -24,6 +24,7 @@ nats_token = "${BPVP_NATS_TOKEN:-}"
 prefix = "${BPVP_NATS_PREFIX:-bpvp}"
 proxy_name = ""
 hub_site = "${BPVP_HUB_SITE:-hub}"
+replicas = ${BPVP_NATS_REPLICAS:-1}
 TOML
 fi
 

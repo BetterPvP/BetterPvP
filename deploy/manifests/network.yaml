@@ -32,6 +32,8 @@ spec:
           # k3d's load balancer hides the player's address, so Mojang's IP check would reject every join.
           - name: BPVP_PREVENT_CLIENT_PROXY_CONNECTIONS
             value: "false"
+          - name: BPVP_NATS_REPLICAS
+            value: "3"
         resources:
           requests:
             memory: 384Mi

@@ -96,6 +96,10 @@ public class Riposte extends ChannelSkill implements CooldownSkill, InteractSkil
         return baseDuration + ((level - 1) * durationIncreasePerLevel);
     }
 
+    long getWindowMillis(int level) {
+        return (long) (getDuration(level) * 1000);
+    }
+
     public double getBonusDamage(int level) {
         return baseBonusDamage + ((level - 1) * bonusDamageIncreasePerLevel);
     }
@@ -164,6 +168,8 @@ public class Riposte extends ChannelSkill implements CooldownSkill, InteractSkil
 
     @Override
     public boolean activate(Player player, int level) {
+        // A raise timer left from an earlier use would fail this one at once
+        handRaisedTime.remove(player.getUniqueId());
         active.add(player.getUniqueId());
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_IRON_GOLEM_ATTACK, 2.0f, 1.3f);
 
@@ -176,7 +182,8 @@ public class Riposte extends ChannelSkill implements CooldownSkill, InteractSkil
         Iterator<UUID> it = active.iterator();
 
         while (it.hasNext()) {
-            Player player = Bukkit.getPlayer(it.next());
+            final UUID id = it.next();
+            Player player = Bukkit.getPlayer(id);
             if (player != null) {
 
                 if (player.isHandRaised() && !handRaisedTime.containsKey(player.getUniqueId())) {
@@ -194,17 +201,26 @@ public class Riposte extends ChannelSkill implements CooldownSkill, InteractSkil
 
                 int level = getLevel(player);
                 if (level <= 0) {
+                    handRaisedTime.remove(id);
                     it.remove();
+                    continue;
                 }
 
-                if (player.isHandRaised() && UtilTime.elapsed(handRaisedTime.getOrDefault(player.getUniqueId(), 0L), (long) getDuration(level) * 1000L)) {
+                if (player.isHandRaised()
+                        && UtilTime.elapsed(handRaisedTime.getOrDefault(player.getUniqueId(), 0L), getWindowMillis(level))) {
                     failRiposte(player);
                     it.remove();
                 }
             } else {
+                handRaisedTime.remove(id);
                 it.remove();
             }
         }
+    }
+
+    @Override
+    public void onCancel(Player player) {
+        handRaisedTime.remove(player.getUniqueId());
     }
 
     private void failRiposte(Player player) {

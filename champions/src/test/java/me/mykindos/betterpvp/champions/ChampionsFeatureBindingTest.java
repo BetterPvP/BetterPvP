@@ -30,6 +30,8 @@ class ChampionsFeatureBindingTest {
     void everyListenerTickerAndCommandBelongsToAFeature() {
         final Set<String> unbound = unboundHandlers("me.mykindos.betterpvp.champions", Skill.class);
         unbound.removeAll(BUILT_BY_ITEMS);
+        // Test doubles nested in a test class, such as a skill subclass a test builds by hand
+        unbound.removeIf(name -> name.contains("$") && name.substring(0, name.indexOf('$')).endsWith("Test"));
         // Deprecated skills are never loaded
         unbound.removeIf(ChampionsFeatureBindingTest::isDeprecated);
         assertEquals(Set.of(), unbound, "Not bound into any feature");

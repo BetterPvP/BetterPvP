@@ -91,7 +91,8 @@ public class SessionEndpoint implements AutoCloseable {
                     book.logout(player(payload), payload.get(SessionProtocol.PROXY));
                     reply(message, request, Map.of(SessionProtocol.RESULT, SessionProtocol.RELEASED));
                 }
-                case SessionProtocol.PROXY_HEARTBEAT -> book.proxyHeartbeat(payload.get(SessionProtocol.PROXY));
+                case SessionProtocol.PROXY_HEARTBEAT -> book.proxyHeartbeat(payload.get(SessionProtocol.PROXY),
+                        PlayerWhereabouts.decode(payload.getOrDefault(SessionProtocol.PLAYERS, "")));
                 case SessionProtocol.CONNECTED -> book.connected(player(payload), payload.get(SessionProtocol.PROXY),
                         payload.get(SessionProtocol.SERVER));
                 case SessionProtocol.ONLINE -> reply(message, request,

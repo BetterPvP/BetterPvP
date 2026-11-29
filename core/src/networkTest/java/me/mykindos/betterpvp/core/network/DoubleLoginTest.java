@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 
 import java.time.Duration;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -78,7 +79,7 @@ class DoubleLoginTest {
         // The live proxy heartbeats as every proxy does, the dead one has gone quiet
         final long until = System.currentTimeMillis() + Network.LEASE.plusMillis(500).toMillis();
         while (System.currentTimeMillis() < until) {
-            alive.heartbeat();
+            alive.heartbeat(Map.of(), Map.of());
             Thread.sleep(200);
         }
         assertTrue(alive.login(account, "Player", TIMEOUT).join(), "a dead proxy kept the account");

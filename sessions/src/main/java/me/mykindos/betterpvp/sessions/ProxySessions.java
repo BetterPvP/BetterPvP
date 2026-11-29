@@ -3,13 +3,15 @@ package me.mykindos.betterpvp.sessions;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
  * What a proxy calls so one account is only ever on one proxy. Call {@link #login} before letting a player in,
- * {@link #logout} when they leave the network, and {@link #heartbeat} every {@link #HEARTBEAT_INTERVAL}.
+ * {@link #logout} when they leave the network, and {@link #heartbeat} with every account it has every
+ * {@link #HEARTBEAT_INTERVAL}.
  */
 public class ProxySessions {
 
@@ -44,7 +46,18 @@ public class ProxySessions {
                 SessionProtocol.PROXY, calls.origin(), SessionProtocol.SERVER, server));
     }
 
-    public void heartbeat() {
-        calls.tell(SessionProtocol.PROXY_HEARTBEAT, Map.of(SessionProtocol.PROXY, calls.origin()));
+    /**
+     * Says this proxy is up and has exactly these accounts, so a restarted service learns them again.
+     *
+     * @param names   every account on this proxy, by name
+     * @param servers the server each account is connected to, where it has one
+     */
+    public void heartbeat(@NotNull Map<UUID, String> names, @NotNull Map<UUID, String> servers) {
+        final List<PlayerWhereabouts> players = names.entrySet().stream()
+                .map(account -> new PlayerWhereabouts(account.getKey(), account.getValue(), calls.origin(),
+                        servers.get(account.getKey())))
+                .toList();
+        calls.tell(SessionProtocol.PROXY_HEARTBEAT, Map.of(SessionProtocol.PROXY, calls.origin(),
+                SessionProtocol.PLAYERS, PlayerWhereabouts.encode(players)));
     }
 }

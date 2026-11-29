@@ -16,7 +16,9 @@ import me.mykindos.betterpvp.network.protocol.NetworkEnvelope;
  *     <li>{@link #LOGIN} and {@link #LOGOUT}: a proxy binds an account to itself and frees it. A login carries the
  *     player's {@link #NAME} and answers {@link #ACCEPTED}, or {@link #REFUSED} while another live proxy has the
  *     account. A logout answers {@link #RELEASED}.</li>
- *     <li>{@link #PROXY_HEARTBEAT}: a proxy says it is still up, so its accounts stay bound to it.</li>
+ *     <li>{@link #PROXY_HEARTBEAT}: a proxy says it is still up and lists the accounts it has as {@link #PLAYERS},
+ *     written with {@link PlayerWhereabouts#encode}. The service binds those accounts to it and lets go of any it
+ *     no longer lists.</li>
  *     <li>{@link #WANTED}: told to every server while a claim waits on a player another server holds, naming the
  *     {@link #HOLDER} and the claiming {@link #SERVER}. The holder saves and releases the player if they are leaving
  *     it. No answer.</li>

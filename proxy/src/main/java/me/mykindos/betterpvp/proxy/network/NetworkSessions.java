@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.proxy.network;
 
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -19,6 +20,11 @@ public interface NetworkSessions {
     /** Says which server the account is now connected to. */
     void connected(UUID player, String server);
 
-    /** Says this proxy is still up, so the accounts bound to it stay bound. */
-    void heartbeat();
+    /**
+     * Says this proxy is still up and has exactly these accounts, so they stay bound to it.
+     *
+     * @param names   every account on this proxy, by name
+     * @param servers the server each account is connected to, where it has one
+     */
+    void heartbeat(Map<UUID, String> names, Map<UUID, String> servers);
 }

@@ -118,9 +118,20 @@ public class NetworkPlacement implements Placement, Listener {
                 return CompletableFuture.completedFuture(false);
             }
 
-            // Recorded before the transfer, because the server they land on has no other way to know why they came.
-            travellers.forEach(traveller -> directory.expect(traveller.getUniqueId(), new Arrival(destination, landing)));
-            return transfers.transferAll(travellers, handle.getServer());
+            // Written before the transfer, because the server they land on has no other way to know why they came
+            final Arrival arrival = new Arrival(destination, landing, handle.getSeats() > 0);
+            final CompletableFuture<?>[] written = travellers.stream()
+                    .map(traveller -> directory.expect(traveller.getUniqueId(), arrival))
+                    .toArray(CompletableFuture[]::new);
+            return CompletableFuture.allOf(written).handle((unused, failure) -> failure)
+                    .thenCompose(failure -> {
+                        if (failure != null) {
+                            log.error("Could not record why {} are travelling to {}, so they stay", travellers.size(),
+                                    handle.getServer(), failure).submit();
+                            return CompletableFuture.completedFuture(false);
+                        }
+                        return transfers.transferAll(travellers, handle.getServer());
+                    });
         });
     }
 
@@ -154,8 +165,13 @@ public class NetworkPlacement implements Placement, Listener {
         instances.locate(key, Party.solo(player.getUniqueId()))
                 .thenCompose(located -> local.send(player, handleFor(key, located), arrival.getLanding()))
                 // The seat held for this player while they travelled is theirs now, counted as an occupant by the
-                // server they are standing on, so holding it in the directory as well would count them twice.
-                .whenComplete((placed, error) -> directory.release(instance.getId(), 1))
+                // server they are standing on, so holding it in the directory as well would count them twice. A
+                // player sent without one gives none back, or it would be another party's.
+                .whenComplete((placed, error) -> {
+                    if (arrival.isSeated()) {
+                        directory.release(instance.getId(), 1);
+                    }
+                })
                 .exceptionally(error -> {
                     log.error("Could not put {} into site {} after they arrived", player.getName(), key, error).submit();
                     return false;
@@ -187,7 +203,7 @@ public class NetworkPlacement implements Placement, Listener {
         final RemoteInstance chosen = elsewhere.get();
         return directory.reserve(chosen.getId(), party.size(), site.getPolicy().getCapacity())
                 .thenApply(reserved -> reserved
-                        ? Optional.of(new SiteHandle(chosen.getId(), key, chosen.getServer(), chosen.getWorld()))
+                        ? Optional.of(new SiteHandle(chosen.getId(), key, chosen.getServer(), chosen.getWorld(), party.size()))
                         : Optional.empty());
     }
 

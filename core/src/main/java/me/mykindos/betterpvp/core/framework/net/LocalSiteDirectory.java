@@ -83,8 +83,9 @@ public class LocalSiteDirectory implements SiteDirectory {
     }
 
     @Override
-    public void expect(@NotNull UUID player, @NotNull Arrival arrival) {
+    public @NotNull CompletableFuture<Void> expect(@NotNull UUID player, @NotNull Arrival arrival) {
         expected.put(player, arrival);
+        return CompletableFuture.completedFuture(null);
     }
 
     @Override

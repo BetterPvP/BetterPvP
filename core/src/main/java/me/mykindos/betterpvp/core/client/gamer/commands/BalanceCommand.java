@@ -47,6 +47,16 @@ public class BalanceCommand extends Command {
     }
 
     /** Gives {@code gamer} {@code delta} coins, or takes them when it is negative. */
+    /**
+     * Moves the player's balance to {@code target}. Their copy on this server may be behind what other servers
+     * posted, so it is read again from the ledger before the difference is worked out.
+     */
+    static CompletableFuture<LedgerReceipt> setBalance(Ledger ledger, Gamer gamer, long target, String reason) {
+        return ledger.open(gamer).thenCompose(opened -> opened.isPosted()
+                ? adjust(ledger, gamer, target - gamer.getBalance(), reason)
+                : CompletableFuture.completedFuture(opened));
+    }
+
     private static CompletableFuture<LedgerReceipt> adjust(Ledger ledger, Gamer gamer, long delta, String reason) {
         if (delta == 0) {
             return CompletableFuture.completedFuture(LedgerReceipt.of(LedgerStatus.POSTED));
@@ -185,7 +195,7 @@ public class BalanceCommand extends Command {
                     int amount = Integer.parseInt(args[1]);
 
                     final Gamer targetGamer = targetClient.getGamer();
-                    adjust(ledger, targetGamer, (long) amount - targetGamer.getBalance(), "admin.set").thenAccept(receipt -> {
+                    setBalance(ledger, targetGamer, amount, "admin.set").thenAccept(receipt -> {
                         if (!receipt.isPosted()) {
                             UtilMessage.message(player, ECONOMY_PREFIX, "core.ledger.unavailable");
                             return;

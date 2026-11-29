@@ -28,6 +28,8 @@ import org.bukkit.event.player.PlayerMoveEvent;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 @BPvPListener
 @Singleton
@@ -154,8 +156,17 @@ public class GamerListener implements Listener {
             gamer.saveProperty(GamerProperty.PREFERRED_SPAWN, "");
         }
 
-        ledger.open(gamer);
+        openBalance(gamer, 5);
 
+    }
+
+    /** Reads the player's balance from the ledger, asking again a few times if it does not answer. */
+    private void openBalance(Gamer gamer, int attempts) {
+        ledger.open(gamer).thenAccept(receipt -> {
+            if (!receipt.isPosted() && attempts > 1) {
+                CompletableFuture.delayedExecutor(5, TimeUnit.SECONDS).execute(() -> openBalance(gamer, attempts - 1));
+            }
+        });
     }
 
     private void validateExistingClientDefaults(Client client, Gamer gamer) {

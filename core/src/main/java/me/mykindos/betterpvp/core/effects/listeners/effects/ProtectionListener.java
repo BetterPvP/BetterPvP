@@ -9,8 +9,8 @@ import me.mykindos.betterpvp.core.combat.throwables.events.ThrowableHitEntityEve
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
-import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.effects.ProtectionConfig;
+import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.effects.events.EffectReceiveEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
@@ -36,8 +36,8 @@ import java.lang.ref.WeakReference;
 public class ProtectionListener implements Listener {
 
     private final EffectManager effectManager;
-    private final TypedConfig<ProtectionConfig> protectionConfig;
     private final CooldownManager cooldownManager;
+    private final TypedConfig<ProtectionConfig> protectionConfig;
 
     @Inject
     public ProtectionListener(EffectManager effectManager, CooldownManager cooldownManager,
@@ -64,7 +64,6 @@ public class ProtectionListener implements Listener {
 
     }
 
-
     @EventHandler
     public void onFetchNearbyEntity(FetchNearbyEntityEvent<?> event) {
         if (!(event.getSource() instanceof Player)) return;
@@ -76,6 +75,7 @@ public class ProtectionListener implements Listener {
             return false;
         });
     }
+
 
     @EventHandler
     public void onDropItem(PlayerDropItemEvent event) {

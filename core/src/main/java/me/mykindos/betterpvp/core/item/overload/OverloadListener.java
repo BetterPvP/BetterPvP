@@ -128,7 +128,7 @@ public class OverloadListener implements Listener {
         }
 
         final ItemStack stack = event.getItem().getItemStack();
-        if (!counts(stack) || countWeapons(player) < settings.getCap()) {
+        if (!counts(stack, settings) || countWeapons(player, settings) < settings.getCap()) {
             return;
         }
 
@@ -169,7 +169,7 @@ public class OverloadListener implements Listener {
         final OverloadConfig settings = overloadConfig.get();
         if (playerData.dirty) {
             playerData.dirty = false;
-            final int count = countWeapons(player);
+            final int count = countWeapons(player, settings);
             playerData.target = Math.min(settings.getMaxLevel(), Math.max(0, count - settings.getCap()));
 
             if (playerData.snap) {
@@ -263,21 +263,20 @@ public class OverloadListener implements Listener {
         updateActionBar(player, playerData);
     }
 
-    private int countWeapons(Player player) {
-        final OverloadConfig settings = overloadConfig.get();
+    private int countWeapons(Player player, OverloadConfig settings) {
         final PlayerInventory inventory = player.getInventory();
         final int limit = settings.isCountInventory() ? STORAGE_SLOTS : HOTBAR_SLOTS;
 
         int count = 0;
         for (int slot = 0; slot < limit; slot++) {
-            if (counts(inventory.getItem(slot))) {
+            if (counts(inventory.getItem(slot), settings)) {
                 count++;
             }
         }
 
         if (settings.isCountArmor()) {
             for (ItemStack armour : inventory.getArmorContents()) {
-                if (counts(armour)) {
+                if (counts(armour, settings)) {
                     count++;
                 }
             }
@@ -286,21 +285,21 @@ public class OverloadListener implements Listener {
         return count;
     }
 
-    private boolean counts(ItemStack itemStack) {
+    private boolean counts(ItemStack itemStack, OverloadConfig settings) {
         if (itemStack == null || itemStack.getType().isAir()) {
             return false;
         }
 
         return itemFactory.fromItemStack(itemStack)
-                .filter(instance -> instance.getRarity().isAtLeast(getThreshold()))
+                .filter(instance -> instance.getRarity().isAtLeast(getThreshold(settings)))
                 .filter(instance -> instance.getItemGroup() == ItemGroup.WEAPON
-                        || (overloadConfig.get().isCountArmor() && instance.getItemGroup() == ItemGroup.ARMOR))
+                        || (settings.isCountArmor() && instance.getItemGroup() == ItemGroup.ARMOR))
                 .isPresent();
     }
 
-    private ItemRarity getThreshold() {
+    private ItemRarity getThreshold(OverloadConfig settings) {
         try {
-            return ItemRarity.valueOf(overloadConfig.get().getRarityThreshold().toUpperCase());
+            return ItemRarity.valueOf(settings.getRarityThreshold().toUpperCase());
         } catch (IllegalArgumentException exception) {
             return ItemRarity.LEGENDARY;
         }

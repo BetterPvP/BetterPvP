@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 public class KillScoreAttribute extends BoundAttribute<Integer> {
 
     @Inject
-    public KillScoreAttribute() {
+    KillScoreAttribute() {
         super("game.domination.kill-score", 50);
     }
 

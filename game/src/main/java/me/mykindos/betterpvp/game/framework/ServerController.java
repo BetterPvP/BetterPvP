@@ -40,7 +40,7 @@ public final class ServerController implements Listener {
     private boolean acceptingPlayers = false;
 
     @Inject
-    public ServerController() {
+    ServerController() {
         this.stateMachine = new GameStateMachine();
     }
 

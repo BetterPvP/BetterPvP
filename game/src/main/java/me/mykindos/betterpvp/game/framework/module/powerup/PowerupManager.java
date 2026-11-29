@@ -41,7 +41,7 @@ public class PowerupManager implements Lifecycled {
     private final Map<String, Function<PointRegion, Powerup>> powerupTypes = new HashMap<>();
 
     @Inject
-    public PowerupManager(MapManager mapManager, ServerController serverController,
+    PowerupManager(MapManager mapManager, ServerController serverController,
                           HotBarLayoutManager layoutManager, PlayerController playerController,
                           GamePlugin plugin, ClientManager clientManager, StatManager statManager) {
         this.listener =  new PowerupListener(this, serverController, playerController, plugin);

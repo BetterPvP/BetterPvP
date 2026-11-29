@@ -18,7 +18,7 @@ public class SuddenDeathListener implements Listener {
     private final StatManager statManager;
 
     @Inject
-    public SuddenDeathListener(GameController gameController, StatManager statManager) {
+    SuddenDeathListener(GameController gameController, StatManager statManager) {
         this.gameController = gameController;
         this.statManager = statManager;
     }

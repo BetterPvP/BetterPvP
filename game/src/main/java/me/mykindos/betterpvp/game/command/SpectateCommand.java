@@ -20,7 +20,7 @@ public class SpectateCommand extends Command {
     private final ServerController serverController;
 
     @Inject
-    public SpectateCommand(PlayerController playerController, ServerController serverController) {
+    SpectateCommand(PlayerController playerController, ServerController serverController) {
         this.playerController = playerController;
         this.serverController = serverController;
         aliases.add("spec");

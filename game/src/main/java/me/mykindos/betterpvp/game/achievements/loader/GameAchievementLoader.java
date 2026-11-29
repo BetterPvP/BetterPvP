@@ -20,7 +20,7 @@ public class GameAchievementLoader extends AchievementLoader {
 
 
     @Inject
-    public GameAchievementLoader(GamePlugin plugin, AchievementManager achievementManager) {
+    GameAchievementLoader(GamePlugin plugin, AchievementManager achievementManager) {
         super(plugin, achievementManager);
     }
 

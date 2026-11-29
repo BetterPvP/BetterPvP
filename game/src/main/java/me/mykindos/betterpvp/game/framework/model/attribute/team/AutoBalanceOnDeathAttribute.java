@@ -16,7 +16,7 @@ import java.util.List;
 public class AutoBalanceOnDeathAttribute extends BoundAttribute<Boolean> {
 
     @Inject
-    public AutoBalanceOnDeathAttribute() {
+    AutoBalanceOnDeathAttribute() {
         super("game.balance-on-death", false);
     }
 

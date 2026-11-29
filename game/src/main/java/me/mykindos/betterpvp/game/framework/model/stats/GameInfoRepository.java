@@ -26,7 +26,7 @@ public class GameInfoRepository implements IRepository<GameInfo> {
     private final ClientManager clientManager;
 
     @Inject
-    public GameInfoRepository(Database database, ClientManager clientManager) {
+    GameInfoRepository(Database database, ClientManager clientManager) {
         this.database = database;
         this.clientManager = clientManager;
     }

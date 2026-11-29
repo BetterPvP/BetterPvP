@@ -15,7 +15,7 @@ import java.time.Duration;
 public class DurationBeforeAutoBalanceAttribute extends BoundAttribute<Duration> {
 
         @Inject
-        public DurationBeforeAutoBalanceAttribute() {
+        DurationBeforeAutoBalanceAttribute() {
             super("game.auto-balance-duration", Duration.ofSeconds(10));
         }
 

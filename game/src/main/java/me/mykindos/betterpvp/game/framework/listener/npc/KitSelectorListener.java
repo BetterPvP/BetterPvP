@@ -38,7 +38,7 @@ public class KitSelectorListener implements Listener {
     private final MapManager manager;
 
     @Inject
-    public KitSelectorListener(ServerController serverController, PlayerController playerController, RoleSelectorManager roleSelectorManager,
+    KitSelectorListener(ServerController serverController, PlayerController playerController, RoleSelectorManager roleSelectorManager,
                                ItemFactory itemFactory, HotBarLayoutManager layoutManager, InventoryProvider inventoryProvider,
                                @Named("Waiting Lobby") MappedWorld waitingLobby, MapManager manager) {
         this.serverController = serverController;

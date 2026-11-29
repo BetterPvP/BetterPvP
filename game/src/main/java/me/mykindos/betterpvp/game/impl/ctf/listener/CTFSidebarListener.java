@@ -25,7 +25,7 @@ public class CTFSidebarListener implements Listener {
     private final TransitionHandler transitionHandler;
 
     @Inject
-    public CTFSidebarListener(CaptureTheFlag game, GameController controller, TransitionHandler transitionHandler) {
+    CTFSidebarListener(CaptureTheFlag game, GameController controller, TransitionHandler transitionHandler) {
         this.game = game;
         this.controller = controller;
         this.transitionHandler = transitionHandler;

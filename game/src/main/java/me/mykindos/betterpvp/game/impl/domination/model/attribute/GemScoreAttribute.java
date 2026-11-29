@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 public class GemScoreAttribute extends BoundAttribute<Integer> {
 
     @Inject
-    public GemScoreAttribute() {
+    GemScoreAttribute() {
         super("game.domination.gem-score", 300);
     }
 

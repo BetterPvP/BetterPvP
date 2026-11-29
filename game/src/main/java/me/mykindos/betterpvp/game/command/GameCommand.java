@@ -36,7 +36,7 @@ public class GameCommand extends Command {
     private final GameAttributeManager attributeManager;
 
     @Inject
-    public GameCommand(ClientManager clientManager, ServerController serverController, GameRegistry gameRegistry, GameAttributeManager attributeManager) {
+    GameCommand(ClientManager clientManager, ServerController serverController, GameRegistry gameRegistry, GameAttributeManager attributeManager) {
         super();
         this.serverController = serverController;
         this.gameRegistry = gameRegistry;

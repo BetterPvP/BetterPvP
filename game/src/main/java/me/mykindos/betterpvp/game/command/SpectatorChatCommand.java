@@ -21,7 +21,7 @@ public class SpectatorChatCommand extends Command {
     private final PlayerController playerController;
 
     @Inject
-    public SpectatorChatCommand(PlayerController playerController) {
+    SpectatorChatCommand(PlayerController playerController) {
         this.playerController = playerController;
         aliases.add("specchat");
     }

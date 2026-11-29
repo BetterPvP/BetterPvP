@@ -24,7 +24,7 @@ public class ParticipantStateListener implements Listener {
     private final ServerController serverController;
 
     @Inject
-    public ParticipantStateListener(PlayerController playerController, ServerController serverController) {
+    ParticipantStateListener(PlayerController playerController, ServerController serverController) {
         this.playerController = playerController;
         this.serverController = serverController;
         setupStateHandlers();

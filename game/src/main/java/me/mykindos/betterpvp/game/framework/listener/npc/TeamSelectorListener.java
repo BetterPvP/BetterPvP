@@ -45,7 +45,7 @@ public class TeamSelectorListener implements Listener {
     private final MappedWorld waitingLobby;
 
     @Inject
-    public TeamSelectorListener(PlayerController playerController, ServerController serverController,
+    TeamSelectorListener(PlayerController playerController, ServerController serverController,
                                 TeamSelectorManager teamSelectorManager, @Named("Waiting Lobby") MappedWorld waitingLobby) {
         this.playerController = playerController;
         this.serverController = serverController;

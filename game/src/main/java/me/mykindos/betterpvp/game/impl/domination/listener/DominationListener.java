@@ -36,7 +36,7 @@ public class DominationListener implements Listener {
     private BukkitTask ticker;
 
     @Inject
-    public DominationListener(Domination game, GameController gameController, ServerController serverController,
+    DominationListener(Domination game, GameController gameController, ServerController serverController,
                               PlayerController playerController, GamePlugin plugin, KillScoreAttribute killScoreAttribute, StatManager statManager) {
         this.game = game;
         this.gameController = gameController;

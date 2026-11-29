@@ -10,7 +10,7 @@ public class WaitingLobbyProvider implements Provider<MappedWorld> {
     private final MapManager manager;
 
     @Inject
-    public WaitingLobbyProvider(MapManager manager) {
+    WaitingLobbyProvider(MapManager manager) {
         this.manager = manager;
     }
 

@@ -18,7 +18,7 @@ import java.util.Set;
 public class GameListenerLoader extends ListenerLoader {
 
     @Inject
-    public GameListenerLoader(GamePlugin plugin) {
+    GameListenerLoader(GamePlugin plugin) {
         super(plugin);
     }
 

@@ -16,7 +16,7 @@ import java.util.List;
 public class RespawnsAttribute extends BoundAttribute<Boolean> {
 
     @Inject
-    public RespawnsAttribute() {
+    RespawnsAttribute() {
         super("game.allow-respawning", true);
     }
 

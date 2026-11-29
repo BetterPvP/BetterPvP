@@ -51,7 +51,7 @@ public class GameMapHandler implements Listener {
     private final CurrentMapAttribute currentMapAttribute;
 
     @Inject
-    public GameMapHandler(GameRegistry gameRegistry, ServerController controller, MapManager mapManager,
+    GameMapHandler(GameRegistry gameRegistry, ServerController controller, MapManager mapManager,
                           @Named("Waiting Lobby") MappedWorld waitingLobby, CurrentMapAttribute currentMapAttribute) {
         this.gameRegistry = gameRegistry;
         this.controller = controller;

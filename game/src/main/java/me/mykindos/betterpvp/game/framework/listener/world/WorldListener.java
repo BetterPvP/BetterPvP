@@ -13,7 +13,7 @@ import org.bukkit.event.entity.EntityChangeBlockEvent;
 public class WorldListener implements Listener {
 
     @Inject
-    private WorldListener() {
+    WorldListener() {
     }
 
     @EventHandler

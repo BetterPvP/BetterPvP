@@ -21,4 +21,9 @@ dependencies {
 
     annotationProcessor(libs.lombok)
     compileOnly(libs.lombok)
+
+    testImplementation(libs.bundles.test)
+    testImplementation(libs.bundles.paper)
+    testImplementation(project(":core"))
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }

@@ -1,6 +1,11 @@
 package me.mykindos.betterpvp.game.guice;
 
 import com.google.inject.AbstractModule;
+import com.google.inject.Provides;
+import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.game.framework.listener.state.GameResultsConfig;
+import me.mykindos.betterpvp.game.framework.model.setting.hotbar.HotBarLayoutConfig;
 import com.google.inject.name.Names;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.game.GamePlugin;
@@ -54,5 +59,17 @@ public class GlobalInjectorModule extends AbstractModule {
         install(platformProvider);
         bind(PlatformProvider.class).toInstance(platformProvider);
         log.info("Using {} platform provider", platformProvider.getPlatformName()).submit();
+    }
+
+    @Provides
+    @Singleton
+    TypedConfig<GameResultsConfig> gameResultsConfig(GamePlugin plugin) {
+        return TypedConfig.of(plugin, "config", GameResultsConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    TypedConfig<HotBarLayoutConfig> hotBarLayoutConfig(GamePlugin plugin) {
+        return TypedConfig.of(plugin, "config", HotBarLayoutConfig::read);
     }
 }

@@ -53,7 +53,7 @@ public class MapManager {
     private final Map<String, String> previousMap = new HashMap<>();
 
     @Inject
-    public MapManager(GamePlugin plugin, Provider<CurrentMapAttribute> currentMapAttribute, ServerController serverController) {
+    MapManager(GamePlugin plugin, Provider<CurrentMapAttribute> currentMapAttribute, ServerController serverController) {
         this.currentMapAttribute = currentMapAttribute;
         this.mapsFolder = new File(plugin.getDataFolder(), "maps");
         this.serverController = serverController;

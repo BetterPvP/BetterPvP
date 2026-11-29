@@ -27,7 +27,7 @@ public class CurrentMapAttribute extends GameAttribute<MappedWorld> {
     private final ServerController serverController;
 
     @Inject
-    public CurrentMapAttribute(MapManager mapManager, ServerController serverController) {
+    CurrentMapAttribute(MapManager mapManager, ServerController serverController) {
         super("game.map", null);
         this.mapManager = mapManager;
         this.serverController = serverController;

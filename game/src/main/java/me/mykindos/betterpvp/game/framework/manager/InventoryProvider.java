@@ -29,7 +29,7 @@ public class InventoryProvider {
     private final RoleManager roleManager;
 
     @Inject
-    public InventoryProvider(ServerController serverController, RoleSelectorManager roleSelectorManager, ItemFactory itemFactory,
+    InventoryProvider(ServerController serverController, RoleSelectorManager roleSelectorManager, ItemFactory itemFactory,
                              PlayerController playerController, HotBarLayoutManager layoutManager, RoleManager roleManager) {
         this.serverController = serverController;
         this.roleSelectorManager = roleSelectorManager;

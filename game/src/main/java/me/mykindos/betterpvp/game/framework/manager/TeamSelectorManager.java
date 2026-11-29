@@ -29,7 +29,7 @@ public class TeamSelectorManager {
     private final Set<TeamSelector> teamSelectors = new HashSet<>();
 
     @Inject
-    public TeamSelectorManager(ServerController serverController) {
+    TeamSelectorManager(ServerController serverController) {
         this.serverController = serverController;
     }
 

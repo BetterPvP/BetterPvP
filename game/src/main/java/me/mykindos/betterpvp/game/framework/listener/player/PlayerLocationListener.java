@@ -45,7 +45,7 @@ public class PlayerLocationListener implements Listener {
     private final MapManager mapManager;
 
     @Inject
-    public PlayerLocationListener(GamePlugin plugin, PlayerController playerController, ServerController serverController, EffectManager effectManager,
+    PlayerLocationListener(GamePlugin plugin, PlayerController playerController, ServerController serverController, EffectManager effectManager,
                                   MapManager mapManager) {
         this.plugin = plugin;
         this.playerController = playerController;

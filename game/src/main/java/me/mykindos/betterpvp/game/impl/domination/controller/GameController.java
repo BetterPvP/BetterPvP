@@ -37,7 +37,7 @@ public class GameController implements Lifecycled {
     private final StatManager statManager;
 
     @Inject
-    public GameController(ServerController serverController, Domination game, MapManager mapManager,
+    GameController(ServerController serverController, Domination game, MapManager mapManager,
                           DominationConfiguration configuration, ClientManager clientManager, StatManager statManager) {
         this.serverController = serverController;
         this.game = game;

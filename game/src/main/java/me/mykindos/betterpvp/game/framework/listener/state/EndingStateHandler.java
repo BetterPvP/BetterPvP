@@ -5,7 +5,7 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.discord.DiscordMessage;
 import me.mykindos.betterpvp.core.discord.DiscordWebhook;
 import me.mykindos.betterpvp.core.discord.embeds.EmbedField;
@@ -47,21 +47,20 @@ import static me.mykindos.betterpvp.core.utilities.Resources.Font.SMALL_CAPS;
 @Singleton
 public class EndingStateHandler implements Listener {
 
-    @Inject
-    @Config(path = "webhook.game-results", defaultValue = "")
-    private String gameResultsWebhook;
-
     private final ServerController serverController;
     private final PlayerController playerController;
     private final ClientManager clientManager;
     private final GamePlugin plugin;
+    private final TypedConfig<GameResultsConfig> config;
 
     @Inject
-    public EndingStateHandler(ServerController serverController, PlayerController playerController, ClientManager clientManager, GamePlugin plugin) {
+    EndingStateHandler(ServerController serverController, PlayerController playerController, ClientManager clientManager, GamePlugin plugin,
+                       TypedConfig<GameResultsConfig> config) {
         this.serverController = serverController;
         this.playerController = playerController;
         this.clientManager = clientManager;
         this.plugin = plugin;
+        this.config = config;
         setupStateHandlers();
     }
 
@@ -112,16 +111,17 @@ public class EndingStateHandler implements Listener {
                     gmr -> Component.text("Game Ended", NamedTextColor.YELLOW)));
         }
 
-        if (gameResultsWebhook != null && !gameResultsWebhook.isEmpty()) {
+        final String webhookUrl = config.get().getWebhook();
+        if (!webhookUrl.isEmpty()) {
             UtilServer.runTaskAsync(plugin, () -> {
-                sendGameResultsWebhook(game);
+                sendGameResultsWebhook(game, webhookUrl);
             });
         }
     }
 
-    private void sendGameResultsWebhook(AbstractGame<?, ?> game) {
+    private void sendGameResultsWebhook(AbstractGame<?, ?> game, String webhookUrl) {
         try {
-            DiscordWebhook webhook = new DiscordWebhook(gameResultsWebhook);
+            DiscordWebhook webhook = new DiscordWebhook(webhookUrl);
 
             boolean hasWinners = !game.getWinners().isEmpty();
 

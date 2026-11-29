@@ -17,7 +17,7 @@ import java.util.Set;
 public class GameCommandLoader extends CommandLoader {
 
     @Inject
-    public GameCommandLoader(GamePlugin plugin, CommandManager commandManager) {
+    GameCommandLoader(GamePlugin plugin, CommandManager commandManager) {
         super(plugin, commandManager);
     }
 

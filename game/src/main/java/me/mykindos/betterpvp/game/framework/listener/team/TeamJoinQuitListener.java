@@ -23,7 +23,7 @@ public class TeamJoinQuitListener implements Listener {
     private final PlayerController playerController;
 
     @Inject
-    public TeamJoinQuitListener(ServerController controller, PlayerController playerController) {
+    TeamJoinQuitListener(ServerController controller, PlayerController playerController) {
         this.controller = controller;
         this.playerController = playerController;
     }

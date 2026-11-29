@@ -26,7 +26,7 @@ public class PlayerControllerListener implements Listener {
     private final HotBarLayoutManager layoutManager;
 
     @Inject
-    public PlayerControllerListener(PlayerController playerController, ClientManager clientManager, HotBarLayoutManager layoutManager) {
+    PlayerControllerListener(PlayerController playerController, ClientManager clientManager, HotBarLayoutManager layoutManager) {
         this.playerController = playerController;
         this.clientManager = clientManager;
         this.layoutManager = layoutManager;

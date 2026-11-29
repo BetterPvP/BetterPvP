@@ -34,7 +34,7 @@ public class TeamDamageListener implements Listener {
     private final ServerController serverController;
 
     @Inject
-    public TeamDamageListener(ServerController serverController) {
+    TeamDamageListener(ServerController serverController) {
         this.serverController = serverController;
     }
 

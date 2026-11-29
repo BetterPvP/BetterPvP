@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 public class CapturePointScoreAttribute extends BoundAttribute<Integer> {
 
     @Inject
-    public CapturePointScoreAttribute() {
+    CapturePointScoreAttribute() {
         super("game.domination.capture-point-score", 8);
     }
 

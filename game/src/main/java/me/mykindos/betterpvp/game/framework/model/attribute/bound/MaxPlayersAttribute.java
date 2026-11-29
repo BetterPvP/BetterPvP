@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 public class MaxPlayersAttribute extends BoundAttribute<Integer> {
 
     @Inject
-    public MaxPlayersAttribute() {
+    MaxPlayersAttribute() {
         super("game.max-players", 16);
     }
 

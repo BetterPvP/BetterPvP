@@ -122,9 +122,9 @@ public class PlayerHandoff {
         }
 
         final PlayerState state = capture.capture(player, ownership.nextVersion());
-        return flushed(id, player.getName())
-                .thenCompose(ignored -> saveOnTheWayOut(state, player.getName(),
-                        System.currentTimeMillis() + Duration.ofMinutes(1).toMillis()))
+        final long giveUpAt = System.currentTimeMillis() + Duration.ofMinutes(1).toMillis();
+        return flushed(id, player.getName(), giveUpAt)
+                .thenCompose(ignored -> saveOnTheWayOut(state, player.getName(), giveUpAt))
                 .thenCompose(saved -> {
                     if (!saved) {
                         log.warn("The save of {} on the way out was stale and was not kept", player.getName()).submit();
@@ -190,14 +190,26 @@ public class PlayerHandoff {
         leases.onWanted(listener);
     }
 
-    /** Gives up on a write that hangs, so a stuck database cannot hold the player forever. */
-    private @NotNull CompletableFuture<Void> flushed(@NotNull UUID id, @NotNull String name) {
+    /**
+     * Writes what the player has unsaved, trying again until it lands, since a failed write keeps it queued. Gives up
+     * at {@code giveUpAt}, so a stuck database cannot hold the player forever.
+     */
+    private @NotNull CompletableFuture<Void> flushed(@NotNull UUID id, @NotNull String name, long giveUpAt) {
         return flush.flush(id)
                 .orTimeout(10, TimeUnit.SECONDS)
-                .exceptionally(failure -> {
-                    log.warn("Could not write everything {} had unsaved before releasing them", name, failure).submit();
-                    return null;
-                });
+                .handle((ignored, failure) -> {
+                    if (failure == null) {
+                        return CompletableFuture.<Void>completedFuture(null);
+                    }
+                    if (System.currentTimeMillis() > giveUpAt) {
+                        log.error("Could not write everything {} had unsaved, releasing them without it", name, failure).submit();
+                        return CompletableFuture.<Void>completedFuture(null);
+                    }
+                    log.warn("Could not write everything {} had unsaved, trying again", name).submit();
+                    return CompletableFuture.supplyAsync(() -> null, CompletableFuture.delayedExecutor(1, TimeUnit.SECONDS))
+                            .thenCompose(unused -> flushed(id, name, giveUpAt));
+                })
+                .thenCompose(next -> next);
     }
 
     /** Saves until the store answers, so a store outage delays the release instead of losing the state. */

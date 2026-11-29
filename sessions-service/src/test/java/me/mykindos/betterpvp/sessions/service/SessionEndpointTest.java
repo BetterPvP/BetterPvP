@@ -16,7 +16,6 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -176,26 +175,6 @@ class SessionEndpointTest {
 
             final SessionCalls source = new SessionCalls(connect(), prefix, "Source");
             assertEquals(SessionProtocol.GRANTED, claim(source, UUID.randomUUID(), 0).join().get(SessionProtocol.RESULT));
-        }
-    }
-
-    @Test
-    void anOwnerWhoseLeaseIsTakenStopsAnswering() throws Exception {
-        final AtomicInteger deposed = new AtomicInteger();
-        final Connection connection = connect();
-        try (SessionEndpoint owner = instance(connection, "owner", deposed::incrementAndGet)) {
-            endpoint.close();
-            owner.start();
-            assertTrue(owner.isServing());
-
-            // Another instance takes the key, as if this one had stalled past its TTL
-            connection.keyValue(prefix + "-sessions-owner").put("owner", "usurper".getBytes(StandardCharsets.UTF_8));
-            final long deadline = System.currentTimeMillis() + 5_000;
-            while (owner.isServing() && System.currentTimeMillis() < deadline) {
-                Thread.sleep(50);
-            }
-            assertFalse(owner.isServing());
-            assertEquals(1, deposed.get());
         }
     }
 

@@ -15,6 +15,7 @@ dependencies {
 
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.testcontainers)
+    testImplementation("org.mockito:mockito-core:5.23.0")
     testCompileOnly(libs.lombok)
     testAnnotationProcessor(libs.lombok)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

@@ -18,18 +18,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class GameFeatureBindingTest {
 
-    private static final Set<Class<?>> MATCH_MODULES = Set.of(
-            classNamed("me.mykindos.betterpvp.game.impl.ctf.CtfMatchModule"),
-            classNamed("me.mykindos.betterpvp.game.impl.domination.DominationMatchModule"));
-
-    // PowerupManager builds and registers it for each match
-    private static final String BUILT_BY_POWERUPS = "me.mykindos.betterpvp.game.framework.module.powerup.PowerupListener";
-
     @Test
     void everyListenerAndCommandBelongsToAFeatureOrAMatch() {
         final Set<String> unbound = unboundHandlers("me.mykindos.betterpvp.game");
         unbound.removeAll(matchListeners().stream().map(Class::getName).collect(Collectors.toSet()));
-        unbound.remove(BUILT_BY_POWERUPS);
+        // PowerupManager builds and registers it for each match
+        unbound.remove("me.mykindos.betterpvp.game.framework.module.powerup.PowerupListener");
         assertEquals(Set.of(), unbound, "Not bound into any feature or match");
     }
 
@@ -44,7 +38,10 @@ class GameFeatureBindingTest {
     }
 
     private static Set<Class<?>> matchListeners() {
-        return MATCH_MODULES.stream()
+        final Set<Class<?>> modules = Set.of(
+                classNamed("me.mykindos.betterpvp.game.impl.ctf.CtfMatchModule"),
+                classNamed("me.mykindos.betterpvp.game.impl.domination.DominationMatchModule"));
+        return modules.stream()
                 .flatMap(module -> Arrays.stream(module.getDeclaredMethods()))
                 .filter(method -> method.isAnnotationPresent(IntoSet.class))
                 .map(Method::getParameterTypes)

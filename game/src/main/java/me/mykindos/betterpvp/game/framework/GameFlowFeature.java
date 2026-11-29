@@ -33,7 +33,7 @@ public final class GameFlowFeature implements Feature {
     private final GameAttributeManager attributeManager;
     private final List<GameAttribute<?>> globalAttributes;
 
-    // The first four join the state machine in this order, as they did when Guice built them eagerly
+    // Handlers join the state machine as they are built, and the first four have to run in this order
     @Inject
     GameFlowFeature(GameRegistry gameRegistry,
             GameMapHandler gameMapHandler,

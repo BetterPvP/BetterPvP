@@ -17,14 +17,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class GameFeatureRolesTest {
 
-    private static final Set<String> ALL = Set.of("CommandsFeature", "GameFlowFeature", "LobbyFeature",
-            "PlayersFeature");
-
     @Test
     void everyFeatureRunsEverywhere() {
+        final Set<String> all = Set.of("CommandsFeature", "GameFlowFeature", "LobbyFeature", "PlayersFeature");
         final Map<ServerRole, Set<String>> expected = new EnumMap<>(ServerRole.class);
         for (ServerRole role : ServerRole.values()) {
-            expected.put(role, ALL);
+            expected.put(role, all);
         }
 
         assertEquals(expected, featuresPerRole(featuresIn(GameModule.class)));

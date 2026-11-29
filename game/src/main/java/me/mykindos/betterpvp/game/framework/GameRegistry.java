@@ -72,7 +72,7 @@ public class GameRegistry implements Listener {
         }
     }
 
-    // The old game left IN_GAME before this, so its listeners are already gone
+    // A game always leaves IN_GAME before the next is chosen, so only the match is left to drop here
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPreGameChange(PreGameChangeEvent event) {
         final AbstractGame<?, ?> oldGame = event.getOldGame();

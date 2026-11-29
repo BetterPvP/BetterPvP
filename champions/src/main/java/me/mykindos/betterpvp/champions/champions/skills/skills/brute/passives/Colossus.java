@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.core.combat.events.CustomEntityVelocityEvent;
 import me.mykindos.betterpvp.core.combat.events.VelocityType;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
@@ -24,7 +23,6 @@ import org.bukkit.event.EventHandler;
 
 
 @Singleton
-@BPvPListener
 public class Colossus extends Skill implements PassiveSkill, UtilitySkill {
 
     private double reductionPerLevel;

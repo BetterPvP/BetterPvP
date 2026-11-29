@@ -4,6 +4,7 @@ import me.mykindos.betterpvp.core.client.achievements.repository.AchievementMana
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
+import me.mykindos.betterpvp.core.combat.delay.DamageDelayManager;
 import me.mykindos.betterpvp.core.combat.health.EntityHealthService;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatLeaderboard;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
@@ -37,6 +38,7 @@ import me.mykindos.betterpvp.core.quest.conversation.ConversationManager;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
+import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
 import me.mykindos.betterpvp.core.utilities.model.display.PlayerHeadProvider;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
@@ -77,6 +79,8 @@ public interface GuiceOwnedServices {
     CrewService crewService();
 
     CutsceneManager cutsceneManager();
+
+    DamageDelayManager damageDelayManager();
 
     DamageLogManager damageLogManager();
 
@@ -143,6 +147,8 @@ public interface GuiceOwnedServices {
     SiteRegistry siteRegistry();
 
     SiteWorlds siteWorlds();
+
+    TaskScheduler taskScheduler();
 
     TemperService temperService();
 

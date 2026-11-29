@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.combat.events.VelocityType;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.scheduler.BPVPTask;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
@@ -34,7 +33,6 @@ import org.bukkit.event.block.Action;
 import org.bukkit.util.Vector;
 
 @Singleton
-@BPvPListener
 public class Leap extends Skill implements InteractSkill, CooldownSkill, Listener, MovementSkill {
 
     private final TaskScheduler taskScheduler;

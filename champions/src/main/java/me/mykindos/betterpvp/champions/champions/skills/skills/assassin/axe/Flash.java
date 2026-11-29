@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.math.VectorLine;
@@ -36,7 +35,6 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 @Singleton
-@BPvPListener
 public class Flash extends Skill implements InteractSkill, Listener, MovementSkill {
 
     private final WeakHashMap<Player, FlashData> charges = new WeakHashMap<>();

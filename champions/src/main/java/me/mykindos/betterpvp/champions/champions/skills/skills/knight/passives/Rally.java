@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilLocation;
@@ -44,7 +43,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Singleton
-@BPvPListener
 public class Rally extends Skill implements CooldownToggleSkill, Listener, BuffSkill, TeamSkill, AreaOfEffectSkill, DefensiveSkill {
 
     private final Map<UUID, Long> buffedUntil = new HashMap<>();

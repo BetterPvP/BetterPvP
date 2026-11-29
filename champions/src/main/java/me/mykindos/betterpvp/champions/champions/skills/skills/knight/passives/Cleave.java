@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
@@ -30,7 +29,6 @@ import org.bukkit.event.Listener;
 import static me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory.MELEE;
 
 @Singleton
-@BPvPListener
 public class Cleave extends Skill implements PassiveSkill, Listener, OffensiveSkill, CrowdControlSkill {
 
     private double baseDistance;

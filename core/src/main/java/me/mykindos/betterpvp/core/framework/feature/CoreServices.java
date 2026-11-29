@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.core.client.achievements.repository.AchievementMana
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
+import me.mykindos.betterpvp.core.combat.delay.DamageDelayManager;
 import me.mykindos.betterpvp.core.combat.health.EntityHealthService;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatLeaderboard;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
@@ -48,6 +49,7 @@ import me.mykindos.betterpvp.core.scene.SceneObjectFactoryManager;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
+import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
 import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.utilities.model.display.PlayerHeadProvider;
@@ -98,6 +100,8 @@ public interface CoreServices {
     CutsceneManager cutsceneManager();
 
     CutsceneRegistry cutsceneRegistry();
+
+    DamageDelayManager damageDelayManager();
 
     DamageLogManager damageLogManager();
 
@@ -180,6 +184,8 @@ public interface CoreServices {
     SiteRegistry siteRegistry();
 
     SiteWorlds siteWorlds();
+
+    TaskScheduler taskScheduler();
 
     TemperService temperService();
 

@@ -99,7 +99,7 @@ class RolloutDrainTest {
         final Placement placement = sendingTo(Map.of("spawn-b", current), claimed, sentTo);
 
         final Plugin plugin = MockBukkit.createMockPlugin();
-        MockBukkit.getMock().getPluginManager().registerEvents(new PlayerHandoffListener(outdated.getHandoff()), plugin);
+        MockBukkit.getMock().getPluginManager().registerEvents(new PlayerHandoffListener(mock(Core.class), outdated.getHandoff()), plugin);
         MockBukkit.getMock().getPluginManager().registerEvents(
                 new UnownedSiteDrainMove(instances, directory, outdated.getHosts(), placement, fallback), plugin);
         try (MockedStatic<Core> core = mockStatic(Core.class, RETURNS_DEEP_STUBS)) {

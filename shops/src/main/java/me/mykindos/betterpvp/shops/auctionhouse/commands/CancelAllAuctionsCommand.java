@@ -29,13 +29,6 @@ public class CancelAllAuctionsCommand extends Command {
 
     @Override
     public void execute(Player player, Client client, String... args) {
-        auctionManager.getActiveAuctions().forEach(auction -> {
-            auction.setCancelled(true);
-            auctionManager.getAuctionRepository().setCancelled(auction, true);
-
-            auctionManager.deliverAuction(auction.getSeller(), auction);
-        });
-
-        auctionManager.getActiveAuctions().clear();
+        auctionManager.cancelEveryAuction();
     }
 }

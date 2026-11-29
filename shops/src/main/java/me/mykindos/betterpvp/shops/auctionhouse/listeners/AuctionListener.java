@@ -35,6 +35,10 @@ public class AuctionListener implements Listener {
                 auctionManager.getActiveAuctions().remove(auction);
                 continue;
             }
+            // Returning it to the seller now would hand it over a second time when the buyer's payment lands
+            if (auctionManager.isBuying(auction)) {
+                continue;
+            }
             if (auction.hasExpired() || auction.isCancelled()) {
                 removeOnceDelivered(auction, auctionManager.deliverAuction(auction.getSeller(), auction));
             } else if ((auction.isSold())) {

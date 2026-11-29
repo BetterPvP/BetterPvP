@@ -15,6 +15,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.inventory.ItemStack;
 import org.jooq.DSLContext;
+import org.jooq.TableField;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENTS;
 import static me.mykindos.betterpvp.shops.database.jooq.Tables.AUCTIONS;
@@ -144,27 +146,43 @@ public class AuctionRepository implements IRepository<Auction> {
         });
     }
 
-    public void setSold(Auction auction, boolean sold) {
-        database.getAsyncDslContext().executeAsyncVoid(ctx -> {
-            ctx.update(AUCTIONS)
-                    .set(AUCTIONS.SOLD, sold)
-                    .where(AUCTIONS.ID.eq(auction.getAuctionID()))
-                    .execute();
-        }).exceptionally(throwable -> {
-            log.error("Failed to update auction sold status in database", throwable).submit();
+    /**
+     * Marks the auction sold if it is still open, so a buy and a cancel on any server cannot both win it.
+     *
+     * @return whether this call is the one that took it, false when it was sold, cancelled or unreachable
+     */
+    public CompletableFuture<Boolean> claimSale(Auction auction) {
+        return claim(auction, AUCTIONS.SOLD);
+    }
+
+    /** Marks the auction cancelled if it is still open, the counterpart of {@link #claimSale}. */
+    public CompletableFuture<Boolean> claimCancel(Auction auction) {
+        return claim(auction, AUCTIONS.CANCELLED);
+    }
+
+    /** Opens a sale claimed by {@link #claimSale} again, for a payment that did not land. */
+    public CompletableFuture<Void> releaseSale(Auction auction) {
+        return database.getAsyncDslContext().executeAsyncVoid(ctx -> ctx.update(AUCTIONS)
+                .set(AUCTIONS.SOLD, false)
+                .where(AUCTIONS.ID.eq(auction.getAuctionID()))
+                .and(AUCTIONS.SOLD.isTrue())
+                .and(AUCTIONS.DELIVERED.isFalse())
+                .execute()).exceptionally(throwable -> {
+            log.error("Failed to reopen auction {} after its payment failed", auction.getAuctionID(), throwable).submit();
             return null;
         });
     }
 
-    public void setCancelled(Auction auction, boolean cancelled) {
-        database.getAsyncDslContext().executeAsyncVoid(ctx -> {
-            ctx.update(AUCTIONS)
-                    .set(AUCTIONS.CANCELLED, cancelled)
-                    .where(AUCTIONS.ID.eq(auction.getAuctionID()))
-                    .execute();
-        }).exceptionally(throwable -> {
-            log.error("Failed to update auction cancelled status in database", throwable).submit();
-            return null;
+    private CompletableFuture<Boolean> claim(Auction auction, TableField<?, Boolean> state) {
+        return database.getAsyncDslContext().executeAsync(ctx -> ctx.update(AUCTIONS)
+                .set(state, true)
+                .where(AUCTIONS.ID.eq(auction.getAuctionID()))
+                .and(AUCTIONS.SOLD.isFalse())
+                .and(AUCTIONS.CANCELLED.isFalse())
+                .and(AUCTIONS.DELIVERED.isFalse())
+                .execute() == 1).exceptionally(throwable -> {
+            log.error("Failed to claim auction {}", auction.getAuctionID(), throwable).submit();
+            return false;
         });
     }
 

@@ -2,9 +2,9 @@ package me.mykindos.betterpvp.core.combat.attack;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import lombok.Getter;
+import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.combat.cause.DamageCause;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 
 /**
  * Toggles and constants for the melee attack cooldown model.
@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.config.Config;
  * behaviour. With it on, players run at {@link #BASE_ATTACK_SPEED} and damage scales with attack strength.
  */
 @Singleton
-@Getter
 public class MeleeCombatSettings {
 
     /**
@@ -35,18 +34,26 @@ public class MeleeCombatSettings {
      */
     public static final double STRONG_ATTACK_THRESHOLD = 0.9d;
 
-    @Inject
-    @Config(path = "pvp.attackCooldown.enabled", defaultValue = "true")
-    private boolean attackCooldownEnabled;
+    private final TypedConfig<CombatConfig> combatConfig;
 
     @Inject
-    @Config(path = "pvp.criticalHits.enabled", defaultValue = "true")
-    private boolean criticalHitsEnabled;
+    MeleeCombatSettings(TypedConfig<CombatConfig> combatConfig) {
+        this.combatConfig = combatConfig;
+    }
 
     /**
      * The attack speed a player should have as their attribute base value under the current settings.
      */
     public double getPlayerBaseAttackSpeed() {
-        return attackCooldownEnabled ? BASE_ATTACK_SPEED : UNCAPPED_ATTACK_SPEED;
+        return combatConfig.get().isAttackCooldownEnabled() ? BASE_ATTACK_SPEED : UNCAPPED_ATTACK_SPEED;
     }
+
+    public boolean isAttackCooldownEnabled() {
+        return combatConfig.get().isAttackCooldownEnabled();
+    }
+
+    public boolean isCriticalHitsEnabled() {
+        return combatConfig.get().isCriticalHitsEnabled();
+    }
+
 }

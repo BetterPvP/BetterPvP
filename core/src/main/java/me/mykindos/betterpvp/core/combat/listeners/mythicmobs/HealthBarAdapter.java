@@ -16,8 +16,9 @@ import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
 import com.ticxo.modelengine.api.model.bone.ModelBone;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -41,18 +42,19 @@ import java.util.Optional;
 @Singleton
 public class HealthBarAdapter implements Listener {
 
+    private final Core core;
+    private final TypedConfig<CombatConfig> combatConfig;
     private final Multimap<Entity, HealthBar> healthBars = ArrayListMultimap.create();
 
     @Inject
-    @Config(path = "pvp.mythic-health-bars.enabled", defaultValue = "true")
-    private boolean enabled;
-
-    @Inject
-    private Core core;
+    HealthBarAdapter(Core core, TypedConfig<CombatConfig> combatConfig) {
+        this.core = core;
+        this.combatConfig = combatConfig;
+    }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onMobSpawn(final AddModelEvent event) {
-        if (!enabled) {
+        if (!combatConfig.get().isHealthBarsEnabled()) {
             return;
         }
 
@@ -66,7 +68,7 @@ public class HealthBarAdapter implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void onDamage(final DamageEvent event) {
-        if (!enabled) {
+        if (!combatConfig.get().isHealthBarsEnabled()) {
             return;
         }
 
@@ -96,7 +98,7 @@ public class HealthBarAdapter implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDeath(final AnimationPlayEvent event) {
-        if (!enabled || !event.getProperty().getName().equals("death")) {
+        if (!combatConfig.get().isHealthBarsEnabled() || !event.getProperty().getName().equals("death")) {
             return;
         }
 
@@ -122,7 +124,7 @@ public class HealthBarAdapter implements Listener {
 
     @UpdateEvent
     public void ticker() {
-        if (!enabled) {
+        if (!combatConfig.get().isHealthBarsEnabled()) {
             return;
         }
 

@@ -1,13 +1,19 @@
 package me.mykindos.betterpvp.core.config;
 
+import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
+import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
+import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
+import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
 import me.mykindos.betterpvp.core.repair.RepairConfig;
 import me.mykindos.betterpvp.core.repair.SalvageConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -55,6 +61,26 @@ class CoreConfigDefaultsTest {
         assertEquals(150.0, TipConfig.read(file).getTimeBetweenTips());
         assertEquals("", DiscordConfig.read(file).getChatWebhook());
         assertTrue(file.isSet("core.exceptions.discord-webhook"));
+    }
+
+    @Test
+    void combat() {
+        final CombatConfig config = CombatConfig.read(file);
+        assertTrue(config.isAttackCooldownEnabled());
+        assertFalse(config.isShowKillerHealth());
+        assertEquals(0.1, config.getHitboxExpansion());
+        assertEquals(List.of("TNT"), config.getValuableItems());
+        assertEquals(1.1, config.getDamageIndicatorScale());
+        assertTrue(config.isHealthBarsEnabled());
+    }
+
+    @Test
+    void coinsMetricsAndUpdates() {
+        assertTrue(CoinDropConfig.read(file).isDropCoinsOnDeath());
+        assertEquals(0.10, CoinDropConfig.read(file).getPercentCoinsDroppedOnDeath());
+        assertFalse(MetricsConfig.read(file).isEnabled());
+        assertEquals(9464, MetricsConfig.read(file).getPort());
+        assertFalse(UpdaterConfig.read(file).isAllowRollover());
     }
 
 }

@@ -4,9 +4,13 @@ import dagger.BindsInstance;
 import dagger.Component;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
+import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
+import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
+import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
 import me.mykindos.betterpvp.core.repair.RepairConfig;
 import me.mykindos.betterpvp.core.repair.SalvageConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
@@ -23,9 +27,15 @@ public interface CoreComponent extends CoreServices {
 
     TypedConfig<ActivityConfig> activityConfig();
 
+    TypedConfig<CoinDropConfig> coinDropConfig();
+
+    TypedConfig<CombatConfig> combatConfig();
+
     TypedConfig<DiscordConfig> discordConfig();
 
     TypedConfig<EnergyConfig> energyConfig();
+
+    TypedConfig<MetricsConfig> metricsConfig();
 
     TypedConfig<RepairConfig> repairConfig();
 
@@ -34,6 +44,8 @@ public interface CoreComponent extends CoreServices {
     TypedConfig<SalvageConfig> salvageConfig();
 
     TypedConfig<TipConfig> tipConfig();
+
+    TypedConfig<UpdaterConfig> updaterConfig();
 
     @Component.Factory
     interface Factory {

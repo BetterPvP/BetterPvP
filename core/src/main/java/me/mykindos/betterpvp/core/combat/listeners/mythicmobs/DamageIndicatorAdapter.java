@@ -7,9 +7,10 @@ import com.google.inject.Singleton;
 import io.lumine.mythic.bukkit.MythicBukkit;
 import io.lumine.mythic.core.mobs.ActiveMob;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageIndicatorEvent;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -45,26 +46,19 @@ import java.util.UUID;
 @Singleton
 public class DamageIndicatorAdapter implements Listener {
 
+    private final Core core;
+    private final TypedConfig<CombatConfig> combatConfig;
     private final Multimap<UUID, DamageIndicator> indicators = ArrayListMultimap.create();
 
     @Inject
-    private Core core;
-
-    @Inject
-    @Config(path = "pvp.mythic-damage-indicators.enabled", defaultValue = "true")
-    private boolean enabled;
-
-    @Inject
-    @Config(path = "pvp.mythic-damage-indicators.scale", defaultValue = "1.1")
-    private double scale;
-
-    @Inject
-    @Config(path = "pvp.mythic-damage-indicators.duration", defaultValue = "1.5")
-    private double duration;
+    DamageIndicatorAdapter(Core core, TypedConfig<CombatConfig> combatConfig) {
+        this.core = core;
+        this.combatConfig = combatConfig;
+    }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDamage(final DamageEvent event) {
-        if (!enabled || !(event.getDamager() instanceof Player player) || event.getDamagee() instanceof Player) {
+        if (!combatConfig.get().isDamageIndicatorsEnabled() || !(event.getDamager() instanceof Player player) || event.getDamagee() instanceof Player) {
             return;
         }
 
@@ -119,6 +113,7 @@ public class DamageIndicatorAdapter implements Listener {
 
     @SuppressWarnings("UnstableApiUsage")
     private TextDisplay spawn(Location location, Player player) {
+        final CombatConfig settings = combatConfig.get();
         final TextDisplay display = location.getWorld().spawn(location, TextDisplay.class, ent -> {
             ent.setBackgroundColor(Color.fromARGB(0, 1, 1, 1));
             ent.setBrightness(new Display.Brightness(15, 15));
@@ -131,7 +126,7 @@ public class DamageIndicatorAdapter implements Listener {
             ent.setTransformation(new Transformation(
                     new Vector3f(),
                     new AxisAngle4f(),
-                    new Vector3f((float) scale, (float) scale, (float) scale),
+                    new Vector3f((float) settings.getDamageIndicatorScale(), (float) settings.getDamageIndicatorScale(), (float) settings.getDamageIndicatorScale()),
                     new AxisAngle4f()
             ));
             player.showEntity(core, ent);
@@ -142,7 +137,8 @@ public class DamageIndicatorAdapter implements Listener {
 
     @UpdateEvent
     public void onUpdate() {
-        if (!enabled) {
+        final CombatConfig settings = combatConfig.get();
+        if (!settings.isDamageIndicatorsEnabled()) {
             return;
         }
 
@@ -159,18 +155,18 @@ public class DamageIndicatorAdapter implements Listener {
 
             // Remove if the indicator has expired or the player logged off
             final float timePassed = (currentTime - indicator.timestamp());
-            if (player == null || !player.isOnline() || timePassed > (duration * 1000)) {
+            if (player == null || !player.isOnline() || timePassed > (settings.getDamageIndicatorDuration() * 1000)) {
                 indicator.despawn();
                 iterator.remove();
                 continue;
             }
 
             // Update the damage indicator
-            final float progress = (float) (1 - timePassed / (duration * 1000));
+            final float progress = (float) (1 - timePassed / (settings.getDamageIndicatorDuration() * 1000));
             final Transformation transformation = new Transformation(
                     new Vector3f(),
                     new AxisAngle4f(),
-                    new Vector3f((float) scale * progress, (float) scale * progress, (float) scale * progress),
+                    new Vector3f((float) settings.getDamageIndicatorScale() * progress, (float) settings.getDamageIndicatorScale() * progress, (float) settings.getDamageIndicatorScale() * progress),
                     new AxisAngle4f()
             );
             final byte opacity = (byte) Math.max(255 * progress, 20);

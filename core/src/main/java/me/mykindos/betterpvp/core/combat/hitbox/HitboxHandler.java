@@ -3,7 +3,8 @@ package me.mykindos.betterpvp.core.combat.hitbox;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.combat.CombatConfig;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilLocation;
@@ -29,19 +30,16 @@ public class HitboxHandler implements Listener {
     private static final double CREATIVE_ATTACK_REACH = 5.0D;
     private static final double SURVIVAL_ATTACK_REACH = 3.0D;
 
-    @Inject
-    private Core core;
-
-    @Config(path = "pvp.hitboxExpansion", defaultValue = "0.1")
-    @Inject
-    private double hitboxExpansion;
+    private final Core core;
+    private final CooldownManager cooldownManager;
+    private final TypedConfig<CombatConfig> combatConfig;
 
     @Inject
-    @Config(path = "pvp.hitboxCooldown", defaultValue = "0.1")
-    private double hitboxCooldown;
-
-    @Inject
-    private CooldownManager cooldownManager;
+    HitboxHandler(Core core, CooldownManager cooldownManager, TypedConfig<CombatConfig> combatConfig) {
+        this.core = core;
+        this.cooldownManager = cooldownManager;
+        this.combatConfig = combatConfig;
+    }
 
     @EventHandler
     public void onSwingBlock(PlayerInteractEvent event) {
@@ -51,11 +49,12 @@ public class HitboxHandler implements Listener {
     }
 
     private void hit(Player player) {
-        if (hitboxExpansion <= 0) {
+        final CombatConfig settings = combatConfig.get();
+        if (settings.getHitboxExpansion() <= 0) {
             return;
         }
 
-        if (!cooldownManager.use(player, "Hitbox", hitboxCooldown, false)) {
+        if (!cooldownManager.use(player, "Hitbox", settings.getHitboxCooldown(), false)) {
             return;
         }
 
@@ -68,7 +67,7 @@ public class HitboxHandler implements Listener {
                 attackStart,
                 direction,
                 reach,
-                hitboxExpansion,
+                settings.getHitboxExpansion(),
                 entity -> entity instanceof LivingEntity && entity != player && player.canSee(entity) && (player.hasLineOfSight(entity) || player.hasLineOfSight(entity.getLocation()))
         );
 
@@ -87,7 +86,7 @@ public class HitboxHandler implements Listener {
         if (blockHit != null) {
             final Vector blockPosition = blockHit.getHitPosition();
             final Vector hitPosition = entityHit.getHitPosition().setY(blockPosition.getY());
-            hitPosition.add(direction.multiply(hitboxExpansion));
+            hitPosition.add(direction.multiply(settings.getHitboxExpansion()));
             if (hitPosition.distanceSquared(startVector) > blockPosition.distanceSquared(startVector)) {
                 return; // Return if the block is hit before the player
             }

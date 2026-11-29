@@ -7,7 +7,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tags;
 import lombok.CustomLog;
 import lombok.Getter;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -36,14 +36,7 @@ public class ServerMetrics implements Listener {
 
     private final ServerLabel serverLabel;
     private final RoleGate roleGate;
-
-    @Inject
-    @Config(path = "core.metrics.enabled", defaultValue = "false")
-    private boolean enabled;
-
-    @Inject
-    @Config(path = "core.metrics.port", defaultValue = "9464")
-    private int port;
+    private final TypedConfig<MetricsConfig> metricsConfig;
 
     private MetricsExporter exporter;
     private volatile int players;
@@ -54,21 +47,23 @@ public class ServerMetrics implements Listener {
     private volatile double tps;
 
     @Inject
-    public ServerMetrics(ServerLabel serverLabel, RoleGate roleGate) {
+    public ServerMetrics(ServerLabel serverLabel, RoleGate roleGate, TypedConfig<MetricsConfig> metricsConfig) {
         this.serverLabel = serverLabel;
         this.roleGate = roleGate;
+        this.metricsConfig = metricsConfig;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onServerLoad(ServerLoadEvent event) {
-        if (!enabled || event.getType() != ServerLoadEvent.LoadType.STARTUP) {
+        final MetricsConfig settings = metricsConfig.get();
+        if (!settings.isEnabled() || event.getType() != ServerLoadEvent.LoadType.STARTUP) {
             return;
         }
 
         try {
-            exporter = new MetricsExporter(port, Tags.of("server", serverLabel.get(), "role", roleGate.getRole().getId()));
+            exporter = new MetricsExporter(settings.getPort(), Tags.of("server", serverLabel.get(), "role", roleGate.getRole().getId()));
         } catch (IOException ex) {
-            log.error("Could not serve metrics on port {}", port, ex).submit();
+            log.error("Could not serve metrics on port {}", settings.getPort(), ex).submit();
             return;
         }
         final MeterRegistry registry = exporter.getRegistry();
@@ -85,7 +80,7 @@ public class ServerMetrics implements Listener {
                 .description("Heap still in use after each pool's last collection")
                 .baseUnit("bytes")
                 .register(registry);
-        log.info("Serving metrics on port {}", port).submit();
+        log.info("Serving metrics on port {}", settings.getPort()).submit();
     }
 
     @UpdateEvent(delay = 1000)

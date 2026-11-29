@@ -204,6 +204,8 @@ val networkTestFixtures: Configuration by configurations.creating {
     isCanBeResolved = false
     extendsFrom(configurations[networkTest.implementationConfigurationName],
         configurations[networkTest.runtimeOnlyConfigurationName])
+    // Its own capability, so a module can depend on it and on core itself
+    outgoing.capability("${project.group}:core-network-test:${project.version}")
 }
 artifacts {
     add(networkTestFixtures.name, networkTestJar)

@@ -111,7 +111,7 @@ POSTGRES=managed deploy/up.sh
 
 Save the password with the team's secrets. Every connection uses `sslmode=require` and `prepareThreshold=0`. Data already in the cluster's Postgres is not copied over.
 
-Through a transaction pool, a server does not hear published content and a proxy does not hear resource pack releases until it restarts. Both listen with `LISTEN`, which only a session pool or a direct connection delivers. Everything else, the migrations included, works through the pool.
+Everything works through the pool, the migrations included. Published content and resource pack releases reach the servers and proxies as notices on NATS, sent by whichever server holds the release watch, which reads Postgres every few seconds.
 
 - The images are named `bpvp.local/<name>:local`, so they never go to the team's registry. The server image holds paid plugins.
 - `PLUGIN_DIR` is only read. Each `plugins.json` jar without a url is found there by its sha256. Jars with a url are downloaded.

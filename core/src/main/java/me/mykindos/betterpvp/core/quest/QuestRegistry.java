@@ -24,7 +24,7 @@ import java.util.Optional;
 /**
  * Holds the published quest definitions, loaded from the {@code content} table
  * (single source of truth). Reloaded by the framework at startup and by the
- * content-publish NOTIFY listener.
+ * content publish notice.
  */
 @PluginAdapter("Core")
 @Singleton

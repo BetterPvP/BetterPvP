@@ -4,10 +4,11 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.client.events.ClientQuitEvent;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.events.StatPropertyUpdateEvent;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -20,15 +21,13 @@ import java.util.Set;
 @CustomLog
 public class StatListener implements Listener {
 
-    @Config(path = "stats.enabled", defaultValue = "true")
-    @Inject
-    private boolean statsEnabled;
-
     private final ClientManager clientManager;
+    private final TypedConfig<ClientConfig> clientConfig;
 
     @Inject
-    public StatListener(ClientManager clientManager) {
+    public StatListener(ClientManager clientManager, TypedConfig<ClientConfig> clientConfig) {
         this.clientManager = clientManager;
+        this.clientConfig = clientConfig;
     }
 
     /**
@@ -37,7 +36,7 @@ public class StatListener implements Listener {
      */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onStatUpdate(StatPropertyUpdateEvent event) {
-        if (!statsEnabled) {
+        if (!clientConfig.get().isStatsEnabled()) {
             event.setCancelled(true);
         }
     }

@@ -1,8 +1,11 @@
 package me.mykindos.betterpvp.core.config;
 
+import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
+import me.mykindos.betterpvp.core.command.CommandsConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
+import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
 import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
@@ -11,6 +14,7 @@ import me.mykindos.betterpvp.core.repair.SalvageConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
+import me.mykindos.betterpvp.core.world.WorldConfig;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -81,6 +85,22 @@ class CoreConfigDefaultsTest {
         assertFalse(MetricsConfig.read(file).isEnabled());
         assertEquals(9464, MetricsConfig.read(file).getPort());
         assertFalse(UpdaterConfig.read(file).isAllowRollover());
+    }
+
+    @Test
+    void clientAgonesCommandsAndWorld() {
+        final ClientConfig client = ClientConfig.read(file);
+        assertTrue(client.isStatsEnabled());
+        assertEquals(100, client.getMaxPlayers());
+        assertEquals(5000, client.getDefaultCoins());
+        assertEquals("shop.betterpvp.net", client.getShop());
+        final AgonesConfig agones = AgonesConfig.read(file);
+        assertEquals(6, agones.getCampSlots());
+        assertEquals(120, agones.getDrainCountdownSeconds());
+        assertEquals(5000, CommandsConfig.read(file).getDailyCoins());
+        assertTrue(CommandsConfig.read(file).isOnlyStaffSeeOthersPing());
+        assertFalse(WorldConfig.read(file).isHungerEnabled());
+        assertEquals(20, WorldConfig.read(file).getExcursionGatherSeconds());
     }
 
 }

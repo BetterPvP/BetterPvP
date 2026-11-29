@@ -3,12 +3,13 @@ package me.mykindos.betterpvp.core.client.achievements.listener;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.client.achievements.IAchievement;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.events.AsyncClientLoadEvent;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.events.StatPropertyUpdateEvent;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
@@ -22,17 +23,15 @@ import java.util.Set;
 @CustomLog
 public class AchievementListener implements Listener {
 
-    @Config(path = "achievements.enabled", defaultValue = "true")
-    @Inject
-    private boolean achievementsEnabled;
-
     private final AchievementManager achievementManager;
+    private final TypedConfig<ClientConfig> clientConfig;
     private final ClientManager clientManager;
 
     @Inject
-    public AchievementListener(AchievementManager achievementManager, ClientManager clientManager) {
+    public AchievementListener(AchievementManager achievementManager, ClientManager clientManager, TypedConfig<ClientConfig> clientConfig) {
         this.achievementManager = achievementManager;
         this.clientManager = clientManager;
+        this.clientConfig = clientConfig;
     }
 
     @EventHandler
@@ -46,7 +45,7 @@ public class AchievementListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onStatPropertyUpdate(final StatPropertyUpdateEvent event) {
-        if (!achievementsEnabled) return;
+        if (!clientConfig.get().isAchievementsEnabled()) return;
 
         final Set<IAchievement> affected = achievementManager.getAchievementsForStat(event.getStat());
         if (affected.isEmpty()) return;
@@ -72,7 +71,7 @@ public class AchievementListener implements Listener {
      */
     @UpdateEvent(delay = 1000L * 60 * 5, isAsync = true)
     public void periodicAchievementCheck() {
-        if (!achievementsEnabled) return;
+        if (!clientConfig.get().isAchievementsEnabled()) return;
         clientManager.getOnline().forEach(client ->
                 achievementManager.getObjects().values().forEach(achievement -> {
                     try {

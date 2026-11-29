@@ -2,7 +2,7 @@ package me.mykindos.betterpvp.core.world;
 
 import com.google.inject.Inject;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.event.EventHandler;
@@ -14,27 +14,25 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 @BPvPListener
 public class HungerListener implements Listener {
 
-    @Inject
-    @Config(path = "hunger.enabled", defaultValue = "false")
-    private boolean hungerEnabled;
-
     private final Core core;
+    private final TypedConfig<WorldConfig> worldConfig;
 
     @Inject
-    public HungerListener(Core core) {
+    public HungerListener(Core core, TypedConfig<WorldConfig> worldConfig) {
         this.core = core;
+        this.worldConfig = worldConfig;
     }
 
     @EventHandler
     public void onFoodLevelChange(FoodLevelChangeEvent event) {
-        if(!hungerEnabled) {
+        if(!worldConfig.get().isHungerEnabled()) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        if(!hungerEnabled) {
+        if(!worldConfig.get().isHungerEnabled()) {
             event.getPlayer().setFoodLevel(20);
             event.getPlayer().setSaturation(0);
         }
@@ -42,7 +40,7 @@ public class HungerListener implements Listener {
 
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
-        if (!hungerEnabled) {
+        if (!worldConfig.get().isHungerEnabled()) {
             UtilServer.runTaskLater(core, () -> {
                 event.getPlayer().setSaturation(0);
                 event.getPlayer().setFoodLevel(20);

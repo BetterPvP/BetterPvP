@@ -3,6 +3,8 @@ package me.mykindos.betterpvp.core.world.excursion;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
+import me.mykindos.betterpvp.core.config.FixedConfig;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
 import me.mykindos.betterpvp.core.framework.net.MessageBus;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
@@ -11,6 +13,7 @@ import me.mykindos.betterpvp.core.framework.net.SiteHosts;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.server.Season;
 import me.mykindos.betterpvp.core.server.Server;
+import me.mykindos.betterpvp.core.world.WorldConfig;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -23,7 +26,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
-import java.lang.reflect.Field;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -102,10 +104,9 @@ class NetworkExcursionsTest {
         when(network.transfer()).thenReturn(transfer);
         when(network.hosts()).thenReturn(hosts);
 
-        origin = new NetworkExcursions(network, Runnable::run, now::get);
-        dungeon = new NetworkExcursions(network, Runnable::run, now::get);
-        gatherSeconds(origin, 20);
-        gatherSeconds(dungeon, 20);
+        final TypedConfig<WorldConfig> settings = FixedConfig.of(new WorldConfig(false, false, 20));
+        origin = new NetworkExcursions(network, settings, Runnable::run, now::get);
+        dungeon = new NetworkExcursions(network, settings, Runnable::run, now::get);
         on(ORIGIN);
     }
 
@@ -235,11 +236,5 @@ class NetworkExcursionsTest {
 
     private void on(String server) {
         Core.setCurrentRealm(new Realm(1, new Server(1, server), new Season(1, "test", LocalDate.now())));
-    }
-
-    private void gatherSeconds(NetworkExcursions excursions, int seconds) throws Exception {
-        final Field field = NetworkExcursions.class.getDeclaredField("gatherSeconds");
-        field.setAccessible(true);
-        field.set(excursions, seconds);
     }
 }

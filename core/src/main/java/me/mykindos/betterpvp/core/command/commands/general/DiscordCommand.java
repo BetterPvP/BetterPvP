@@ -4,7 +4,8 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.command.CommandsConfig;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -14,9 +15,12 @@ import org.bukkit.entity.Player;
 @Singleton
 public class DiscordCommand extends Command {
 
+    private final TypedConfig<CommandsConfig> commandsConfig;
+
     @Inject
-    @Config(path = "discord.invite", defaultValue = "https://discord.gg/betterpvp")
-    private String discordInvite;
+    DiscordCommand(TypedConfig<CommandsConfig> commandsConfig) {
+        this.commandsConfig = commandsConfig;
+    }
 
     @Override
     public String getName() {
@@ -35,6 +39,6 @@ public class DiscordCommand extends Command {
                 "core.command.discord.message",
                 Translations.component("core.command.discord.message.click")
                         .color(NamedTextColor.YELLOW)
-                        .clickEvent(ClickEvent.openUrl(discordInvite)));
+                        .clickEvent(ClickEvent.openUrl(commandsConfig.get().getDiscordInvite())));
     }
 }

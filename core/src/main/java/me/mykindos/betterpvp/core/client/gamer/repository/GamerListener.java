@@ -5,12 +5,13 @@ import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
+import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.client.events.AsyncClientLoadEvent;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerPropertyUpdateEvent;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -37,27 +38,12 @@ public class GamerListener implements Listener {
     private final PermanentComponent header;
     private final PermanentComponent footer;
 
-    @Inject
-    @Config(path="gamer.default.coins", defaultValue = "5000")
-    private int defaultCoins;
-
-    @Inject
-    @Config(path="gamer.default.fragments", defaultValue = "0")
-    private int defaultFragments;
-
-    @Inject
-    @Config(path="gamer.default.pvpprotection", defaultValue = "3600.0")
-    private double defaultPvPProtection;
-
-    @Inject
-    @Config(path = "tab.shop", defaultValue = "shop.betterpvp.net")
-    private String shop;
-
     private final ClientManager manager;
+    private final TypedConfig<ClientConfig> clientConfig;
     private final Ledger ledger;
 
     @Inject
-    public GamerListener(ServerLabel serverLabel, ClientManager manager, Ledger ledger) {
+    public GamerListener(ServerLabel serverLabel, ClientManager manager, Ledger ledger, TypedConfig<ClientConfig> clientConfig) {
         this.manager = manager;
         this.ledger = ledger;
 
@@ -67,8 +53,9 @@ public class GamerListener implements Listener {
                         .color(NamedTextColor.WHITE)));
 
         this.footer = new PermanentComponent(gamer -> Translations.component("core.tab.footer",
-                        Component.text(Objects.requireNonNull(shop, ""), NamedTextColor.YELLOW))
+                        Component.text(Objects.requireNonNull(clientConfig.get().getShop(), ""), NamedTextColor.YELLOW))
                 .color(NamedTextColor.WHITE));
+        this.clientConfig = clientConfig;
     }
 
     @UpdateEvent (isAsync = true)
@@ -133,20 +120,21 @@ public class GamerListener implements Listener {
     private void checkUnsetProperties(Client client) {
         Gamer gamer = client.getGamer();
         validateExistingClientDefaults(client, gamer);
+        final ClientConfig settings = clientConfig.get();
 
         Optional<Integer> coinsOptional = gamer.getProperty(GamerProperty.BALANCE);
         if(coinsOptional.isEmpty()){
-            gamer.saveProperty(GamerProperty.BALANCE, defaultCoins);
+            gamer.saveProperty(GamerProperty.BALANCE, settings.getDefaultCoins());
         }
 
         Optional<Integer> fragmentsOptional = gamer.getProperty(GamerProperty.FRAGMENTS);
         if(fragmentsOptional.isEmpty()){
-            gamer.saveProperty(GamerProperty.FRAGMENTS, defaultFragments);
+            gamer.saveProperty(GamerProperty.FRAGMENTS, settings.getDefaultFragments());
         }
 
         Optional<Long> remainingProtectionOptional = gamer.getProperty(GamerProperty.REMAINING_PVP_PROTECTION);
-        if (remainingProtectionOptional.isEmpty() && defaultPvPProtection > 0) {
-            gamer.saveProperty(GamerProperty.REMAINING_PVP_PROTECTION, (long) (defaultPvPProtection * 1000L));
+        if (remainingProtectionOptional.isEmpty() && settings.getDefaultPvPProtection() > 0) {
+            gamer.saveProperty(GamerProperty.REMAINING_PVP_PROTECTION, (long) (settings.getDefaultPvPProtection() * 1000L));
         }
 
         Optional<String> preferredSpawnOptional = gamer.getProperty(GamerProperty.PREFERRED_SPAWN);

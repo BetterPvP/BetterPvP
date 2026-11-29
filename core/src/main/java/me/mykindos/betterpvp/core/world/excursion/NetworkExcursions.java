@@ -7,12 +7,13 @@ import lombok.Value;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.client.events.ClientQuitEvent;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
+import me.mykindos.betterpvp.core.world.WorldConfig;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -48,10 +49,7 @@ public class NetworkExcursions implements Excursions, Listener {
     private final NetworkLayer network;
     private final Executor mainThread;
     private final LongSupplier clock;
-
-    @Inject
-    @Config(path = "core.excursion.gatherSeconds", defaultValue = "20")
-    private int gatherSeconds;
+    private final TypedConfig<WorldConfig> worldConfig;
 
     /** Parties on their way here, by excursion. */
     private final Map<UUID, Gathering> expected = new ConcurrentHashMap<>();
@@ -61,12 +59,14 @@ public class NetworkExcursions implements Excursions, Listener {
     private final Map<UUID, Location> departedFrom = new ConcurrentHashMap<>();
 
     @Inject
-    public NetworkExcursions(@NotNull Core core, @NotNull NetworkLayer network) {
-        this(network, task -> UtilServer.runTask(core, task), System::currentTimeMillis);
+    public NetworkExcursions(@NotNull Core core, @NotNull NetworkLayer network, @NotNull TypedConfig<WorldConfig> worldConfig) {
+        this(network, worldConfig, task -> UtilServer.runTask(core, task), System::currentTimeMillis);
     }
 
-    NetworkExcursions(@NotNull NetworkLayer network, @NotNull Executor mainThread, @NotNull LongSupplier clock) {
+    NetworkExcursions(@NotNull NetworkLayer network, @NotNull TypedConfig<WorldConfig> worldConfig,
+                      @NotNull Executor mainThread, @NotNull LongSupplier clock) {
         this.network = network;
+        this.worldConfig = worldConfig;
         this.mainThread = mainThread;
         this.clock = clock;
     }
@@ -144,7 +144,7 @@ public class NetworkExcursions implements Excursions, Listener {
             return;
         }
 
-        expected.put(excursion.getId(), new Gathering(excursion, clock.getAsLong() + gatherSeconds * 1000L));
+        expected.put(excursion.getId(), new Gathering(excursion, clock.getAsLong() + worldConfig.get().getExcursionGatherSeconds() * 1000L));
         // Somebody may have connected before the message did.
         mainThread.execute(() -> excursion.getMembers().stream()
                 .map(Bukkit::getPlayer)

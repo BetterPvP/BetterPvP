@@ -14,6 +14,10 @@ import java.util.List;
 import java.util.Optional;
 
 @Getter
+@Deprecated(since = "2025.3.4")
+/**
+ * @deprecated
+ */
 public abstract class Command implements ICommand {
 
     protected static final String COMMAND_PREFIX = "core.prefix.command";
@@ -85,6 +89,9 @@ public abstract class Command implements ICommand {
             case "WORLD" -> tabCompletions.addAll(Bukkit.getWorlds().stream().map(World::getName)
                     .filter(name -> name.toLowerCase().startsWith(lowercaseArg)).toList());
             case "BOOLEAN" -> tabCompletions.addAll(List.of("true", "false"));
+            default -> {
+                // Other argument types have no completions
+            }
         }
 
         return tabCompletions;

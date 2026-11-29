@@ -1,6 +1,7 @@
 {{- $v := .Values -}}
 {{- if not (has $v.target (list "k3d" "k3s")) }}{{ fail "target is k3d or k3s" }}{{ end -}}
 {{- if not (has $v.postgres (list "cluster" "managed")) }}{{ fail "postgres is cluster or managed" }}{{ end -}}
+{{- if not (has $v.rollout (list "auto" "manual")) }}{{ fail "rollout is auto or manual" }}{{ end -}}
 {{ include "platform.app" (dict "root" . "name" "argocd" "namespace" "argocd" "files" (list "argocd.yaml")) }}
 ---
 {{ include "platform.app" (dict "root" . "name" "agones" "namespace" "agones-system"
@@ -59,15 +60,17 @@ spec:
         - values.yaml
         - image.yaml
       valuesObject:
-        {{- toYaml (merge (dict "postgres" $v.postgres "monitoring" $v.monitoring) (deepCopy $v.network)) | nindent 8 }}
+        {{- toYaml (merge (dict "postgres" $v.postgres "monitoring" $v.monitoring "rollout" $v.rollout) (deepCopy $v.network)) | nindent 8 }}
   ignoreDifferences:
     - kind: Secret
       name: headlamp-token
       jsonPointers: ["/data"]
   syncPolicy:
+    {{- if eq $v.rollout "auto" }}
     automated:
       prune: true
       selfHeal: true
+    {{- end }}
     syncOptions:
       - ServerSideApply=true
       - SkipDryRunOnMissingResource=true

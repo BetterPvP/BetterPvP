@@ -22,6 +22,14 @@ public interface ServerPool {
      */
     boolean allocateServer(String server) throws IOException;
 
+    /**
+     * Servers running an older version of their fleet, once the current version can take their players. Each should
+     * move its players on and stop. Until then, {@link #servers} and {@link #allocate} keep using the older version.
+     */
+    default List<String> outdated() throws IOException {
+        return List.of();
+    }
+
     @Value
     class Slots {
         String server;

@@ -29,11 +29,14 @@ public final class PlacementService implements AutoCloseable {
     private final Connection connection;
     private final PlacementResponder responder;
     private final ReportedServerLoads loads;
+    private final RolloutAnnouncer rollouts;
 
-    private PlacementService(Connection connection, PlacementResponder responder, ReportedServerLoads loads) {
+    private PlacementService(Connection connection, PlacementResponder responder, ReportedServerLoads loads,
+                             RolloutAnnouncer rollouts) {
         this.connection = connection;
         this.responder = responder;
         this.loads = loads;
+        this.rollouts = rollouts;
     }
 
     public static PlacementService start(PlacementConfig config) throws IOException {
@@ -72,12 +75,15 @@ public final class PlacementService implements AutoCloseable {
 
         final PlacementResponder responder = new PlacementResponder(connection, placer.get(), joins, "placement");
         responder.start(config.getPrefix());
+        final RolloutAnnouncer rollouts = new RolloutAnnouncer(pool, connection, config.getPrefix(), "placement");
+        rollouts.start(Duration.ofSeconds(10));
         log.info("Placement is answering on NATS at " + config.getNatsUrl());
-        return new PlacementService(connection, responder, loads);
+        return new PlacementService(connection, responder, loads, rollouts);
     }
 
     @Override
     public void close() {
+        rollouts.close();
         responder.close();
         loads.close();
         try {

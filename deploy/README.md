@@ -62,6 +62,7 @@ Run it again only to change a setting below. A setting given once stays until a 
 | `TARGET` | `k3d` | `k3s` for the production cluster, see [NODES.md](NODES.md) |
 | `OBSERVABILITY` | `1` | `0` to leave out Prometheus, Grafana, Loki, Alloy and Headlamp, which take about 2 GB |
 | `POSTGRES` | `cluster` | `managed` to use a managed Postgres instead of the one in the cluster, see below |
+| `ROLLOUT` | `auto` | `manual` for production: a merge waits for staff to press Sync in Argo CD, see below |
 
 `up.sh` turns the logins into Kubernetes secrets. Nothing secret is in this folder.
 
@@ -81,6 +82,30 @@ Argo CD follows `network/preview` and syncs these Applications:
 Chart versions are in `deploy/platform/values.yaml` and their settings in `values/`. Argo CD looks for new commits every minute.
 
 After a push to `network/preview`, the `Server image` and `Service images` workflows build every image tagged with the commit. Whichever finishes last writes that commit into `deploy/network/image.yaml` and pushes it, and Argo CD rolls the new images out. A change to `deploy/` alone rolls out at once with the images already running.
+
+### Outdated servers
+
+A sync that changes a role's server template gives its Fleet a new GameServerSet. Agones replaces the Ready servers of the older set and leaves the Allocated ones. Placement checks every 10 seconds, and once the new set has a server up, it gives the older servers nothing new and tells each one over NATS that it is outdated (`server.outdated` in `RolloutMessages`).
+
+An outdated server, Ready or Allocated, takes no new players. With `ROLLOUT=manual` it first tells the ones on it that they move in 2 minutes, and with `ROLLOUT=auto` it moves them at once. Its camps reopen on a new server through the usual handover, players at Spawn or another unowned site go to that site on a server Placement picks, and the server stops. A server stopped by Kubernetes does the same, inside its 3 minute grace. A server with nobody on it stops at once. The countdown is `core.agones.drainCountdownSeconds` in Core's config, set from `rollout`.
+
+### Auto and manual
+
+`ROLLOUT=auto`, the default, keeps Argo CD syncing the `network` app on every merge, and every outdated server moves its players and stops straight away. Use it for testing boxes.
+
+`ROLLOUT=manual` turns off automatic sync for the `network` app, for production:
+
+```bash
+ROLLOUT=manual TARGET=k3s deploy/up.sh
+```
+
+A merge then shows the `network` app as OutOfSync in Argo CD, and nothing in the cluster changes. When staff press Sync, the new images and settings go out, and each outdated server counts down for 2 minutes, moves its players and stops. The other apps keep syncing on their own.
+
+### Rollback
+
+With `ROLLOUT=manual`, open the `network` app in Argo CD, choose History and Rollback, and roll back to an earlier revision. That revision's `image.yaml` brings back its images, and the servers on the newer version drain the same way. The next Sync goes back to the newest commit.
+
+With `ROLLOUT=auto`, Argo CD always follows the newest commit, so revert the merge on `network/preview` instead, or pin the images with `BPVP_TAG=<commit> deploy/up.sh` until a fix is merged.
 
 ### From this checkout
 
@@ -133,7 +158,7 @@ Through a transaction pool, a server does not hear published content or resource
 kubectl -n bpvp scale fleet event --replicas 1
 ```
 
-Each role has a Shulker `MinecraftServerFleet` named `<role>-template`, kept at no servers, which Shulker builds the server config from. On every sync of the `network` app, the `fleet-sync` Job copies its Agones Fleet into the role's own Fleet with the counters (`players`, `camp-slots`) from `fleets` in `network/values.yaml`, loose health, a 45 second stop grace and a console. A new Fleet starts with `replicas` from there, and a running one keeps what its autoscaler, Placement or `kubectl scale` gave it. Buffers become FleetAutoscalers. Server settings are in `network/templates/servers.yaml`.
+Each role has a Shulker `MinecraftServerFleet` named `<role>-template`, kept at no servers, which Shulker builds the server config from. On every sync of the `network` app, the `fleet-sync` Job copies its Agones Fleet into the role's own Fleet with the counters (`players`, `camp-slots`) from `fleets` in `network/values.yaml`, loose health, a 3 minute stop grace and a console. A new Fleet starts with `replicas` from there, and a running one keeps what its autoscaler, Placement or `kubectl scale` gave it. Buffers become FleetAutoscalers. Server settings are in `network/templates/servers.yaml`.
 
 Servers stay healthy for Agones while Paper runs, so a slow start or a long tick never gets one deleted.
 
@@ -272,10 +297,10 @@ deploy/network-check.sh event       # event scales from 0 to 1 and back
 deploy/network-check.sh placement   # Placement fills one camp server, then allocates a second
 deploy/network-check.sh drain       # the first camp server, deleted, reports no room, stops in its grace and gets no new camps
 deploy/network-check.sh handover    # a camp opened from the console counts, is saved when its server drains and reopens on another
-deploy/network-check.sh rollout bpvp.local/server:local-2   # after BPVP_BUILD_LOCAL=1 BPVP_TAG=local-2 up.sh, every Ready server runs it
+deploy/network-check.sh rollout bpvp.local/server:local-2   # after BPVP_BUILD_LOCAL=1 BPVP_TAG=local-2 up.sh, every server runs it, Allocated ones too
 ```
 
-Run `placement`, `drain` and `handover` in that order, one at a time, on a `camp` fleet allowed two servers. Allocated servers keep their image until they stop.
+Run `placement`, `drain` and `handover` in that order, one at a time, on a `camp` fleet allowed two servers.
 
 `handover` opens a camp with `site create camp <owner>` on a server's console (`kubectl attach -i`). Without build assets there is no camp template, so it copies the server's own world as one.
 

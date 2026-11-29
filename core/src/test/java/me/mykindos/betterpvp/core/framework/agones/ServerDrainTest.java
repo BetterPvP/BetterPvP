@@ -29,8 +29,10 @@ import java.util.Locale;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -66,6 +68,7 @@ class ServerDrainTest {
         drain = new ServerDrain(mock(Core.class), lifecycle, AgonesSdk.at(URI.create("http://localhost:1/")), network);
         setField("drainTarget", "hub");
         setField("drainSeconds", 30);
+        setField("countdownSeconds", 120);
 
         for (int i = 0; i < 2; i++) {
             final Player player = mock(Player.class);
@@ -149,6 +152,59 @@ class ServerDrainTest {
     void drainsOnce() {
         drain.drain();
         drain.drain();
+        verify(transfer).transferAll(any(), eq("hub"));
+    }
+
+    @Test
+    @DisplayName("A countdown tells players they are moving and takes nobody new, then moves them when it runs out")
+    void countsDownThenMoves() {
+        final List<Player> players = List.copyOf(online);
+        drain.drainAfterCountdown();
+
+        assertTrue(drain.isDraining());
+        final AsyncPlayerPreLoginEvent arrival = mock(AsyncPlayerPreLoginEvent.class);
+        drain.onArrival(arrival);
+        verify(arrival).disallow(eq(AsyncPlayerPreLoginEvent.Result.KICK_OTHER), any(Component.class));
+
+        for (int second = 0; second < 120; second++) {
+            drain.tick();
+        }
+        verify(transfer, never()).transferAll(any(), anyString());
+        players.forEach(player -> verify(player, atLeastOnce()).sendMessage(any(Component.class)));
+
+        drain.tick();
+        verify(transfer).transferAll(eq(players), eq("hub"));
+    }
+
+    @Test
+    @DisplayName("A countdown on an empty server drains at once")
+    void emptyServerSkipsCountdown() {
+        online.clear();
+        drain.drainAfterCountdown();
+        drain.checkEmpty();
+
+        verify(lifecycle).shutdown();
+        bukkit.verify(Bukkit::shutdown);
+    }
+
+    @Test
+    @DisplayName("With no countdown set, as with automatic rollouts, players are moved at once")
+    void noCountdownMovesAtOnce() throws Exception {
+        setField("countdownSeconds", 0);
+        final List<Player> players = List.copyOf(online);
+        drain.drainAfterCountdown();
+
+        verify(transfer).transferAll(eq(players), eq("hub"));
+    }
+
+    @Test
+    @DisplayName("Draining during a countdown moves players now, and only once")
+    void drainCutsCountdownShort() {
+        drain.drainAfterCountdown();
+        drain.drainAfterCountdown();
+        drain.drain();
+        drain.drain();
+
         verify(transfer).transferAll(any(), eq("hub"));
     }
 

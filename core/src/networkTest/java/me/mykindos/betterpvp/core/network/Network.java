@@ -24,6 +24,7 @@ import me.mykindos.betterpvp.placement.NatsArrivals;
 import me.mykindos.betterpvp.placement.NatsLeaseStore;
 import me.mykindos.betterpvp.placement.NatsMemberships;
 import me.mykindos.betterpvp.placement.PlacementResponder;
+import me.mykindos.betterpvp.placement.RolloutAnnouncer;
 import me.mykindos.betterpvp.placement.Placer;
 import me.mykindos.betterpvp.placement.ServerPool;
 import me.mykindos.betterpvp.sessions.ProxySessions;
@@ -89,6 +90,8 @@ public final class Network implements AutoCloseable {
 
     /** Every server the placement service may choose, by role, with its free slots. */
     private final Map<String, List<ServerPool.Slots>> pool = new ConcurrentHashMap<>();
+    /** Servers on an older version, which placement gives nothing and tells to move their players on. */
+    private final Set<String> outdated = ConcurrentHashMap.newKeySet();
     private final List<AutoCloseable> running = new ArrayList<>();
     private final List<Connection> connections = new ArrayList<>();
 
@@ -151,6 +154,11 @@ public final class Network implements AutoCloseable {
             slots.add(new ServerPool.Slots(server, 100));
         }
         pool.put(role, List.copyOf(slots));
+    }
+
+    /** Marks servers as running an older version of their fleet than the current one. */
+    public void outdate(@NotNull String... servers) {
+        outdated.addAll(List.of(servers));
     }
 
     /** Stops NATS without letting it say goodbye, as a crash would. */
@@ -258,7 +266,14 @@ public final class Network implements AutoCloseable {
         final ServerPool servers = new ServerPool() {
             @Override
             public List<Slots> servers(String role) {
-                return pool.getOrDefault(role, List.of());
+                return pool.getOrDefault(role, List.of()).stream()
+                        .filter(slots -> !outdated.contains(slots.getServer()))
+                        .toList();
+            }
+
+            @Override
+            public List<String> outdated() {
+                return List.copyOf(outdated);
             }
 
             @Override
@@ -279,7 +294,10 @@ public final class Network implements AutoCloseable {
                 NatsArrivals.open(connection, prefix, 1), "camp", "spawn");
         final PlacementResponder responder = new PlacementResponder(connection, placer[0], joins, "placement");
         responder.start(prefix);
+        final RolloutAnnouncer rollouts = new RolloutAnnouncer(servers, connection, prefix, "placement");
+        rollouts.start(Duration.ofMillis(200));
         connection.flush(Duration.ofSeconds(5));
+        running.add(rollouts);
         running.add(responder);
     }
 

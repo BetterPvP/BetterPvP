@@ -65,6 +65,7 @@ spec:
               plugins/Core/config.yml .core.nats.url nats://nats:4222
               plugins/Core/config.yml .core.nats.replicas 3
               plugins/Core/config.yml .core.metrics.enabled true
+              plugins/Core/config.yml .core.agones.drainCountdownSeconds {{ if eq $.Values.rollout "manual" }}120{{ else }}0{{ end }}
               {{- range $fleet.config }}
               {{ . }}
               {{- end }}

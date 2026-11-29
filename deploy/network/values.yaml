@@ -7,6 +7,8 @@ image:
 
 # cluster runs CloudNativePG's Postgres. managed reads the postgres-managed secret (deploy/README.md).
 postgres: cluster
+# manual gives players a 2 minute countdown before an outdated server moves them, auto moves them at once.
+rollout: auto
 
 monitoring: true
 

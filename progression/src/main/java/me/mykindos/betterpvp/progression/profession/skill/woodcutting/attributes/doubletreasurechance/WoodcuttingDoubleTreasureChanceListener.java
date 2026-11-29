@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.progression.profession.skill.woodcutting.attributes.doubletreasurechance;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.item.ItemFactory;

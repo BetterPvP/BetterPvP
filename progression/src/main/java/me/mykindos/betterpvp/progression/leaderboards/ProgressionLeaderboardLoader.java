@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.progression.leaderboards;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.stats.Leaderboard;
 import me.mykindos.betterpvp.core.stats.loader.LeaderboardLoader;

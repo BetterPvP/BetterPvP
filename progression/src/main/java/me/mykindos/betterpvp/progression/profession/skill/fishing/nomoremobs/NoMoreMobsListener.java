@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.progression.profession.skill.fishing.nomoremobs;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.loot.entity.EntitySpawnLoot;
 import me.mykindos.betterpvp.core.loot.event.LootAwardedEvent;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.progression.profession.skill.fishing.basefishing;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.progression.profession.skill.NodeId;
 import me.mykindos.betterpvp.progression.profession.skill.ProfessionSkill;
 import org.bukkit.Material;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.progression.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.progression.Progression;
 import org.bukkit.Material;

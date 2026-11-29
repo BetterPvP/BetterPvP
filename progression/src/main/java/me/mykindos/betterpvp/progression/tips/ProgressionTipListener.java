@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.progression.tips;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.tips.Tip;
 import me.mykindos.betterpvp.core.tips.TipEvent;

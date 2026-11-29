@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.progression.profession.fishing.listener;
 
 import com.google.common.collect.ArrayListMultimap;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.progression.profession.skill.fishing.expertbaiter;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.access.AccessRequirement;
 import me.mykindos.betterpvp.core.access.AccessScope;
 import me.mykindos.betterpvp.core.access.ItemAccessProvider;

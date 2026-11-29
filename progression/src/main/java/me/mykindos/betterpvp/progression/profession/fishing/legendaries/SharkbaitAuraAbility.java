@@ -2,8 +2,8 @@ package me.mykindos.betterpvp.progression.profession.fishing.legendaries;
 
 import me.mykindos.betterpvp.core.locale.Translations;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;

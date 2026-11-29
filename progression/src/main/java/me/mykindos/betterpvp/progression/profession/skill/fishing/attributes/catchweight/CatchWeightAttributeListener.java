@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.progression.profession.skill.fishing.attributes.catchweight;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.progression.profession.fishing.event.PlayerCaughtFishEvent;
 import org.bukkit.event.EventHandler;

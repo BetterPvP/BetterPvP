@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.progression.booster;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 
 import java.util.HashMap;

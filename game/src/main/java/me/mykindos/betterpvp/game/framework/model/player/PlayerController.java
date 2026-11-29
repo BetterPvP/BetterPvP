@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.game.framework.model.player;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;

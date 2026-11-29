@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.game.impl.domination.model.attribute;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.game.framework.model.attribute.BoundAttribute;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

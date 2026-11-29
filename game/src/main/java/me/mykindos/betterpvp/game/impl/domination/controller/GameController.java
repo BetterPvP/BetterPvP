@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.game.impl.domination.controller;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import dev.brauw.mapper.region.CuboidRegion;
 import lombok.CustomLog;
 import lombok.Getter;

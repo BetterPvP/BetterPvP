@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.game.impl.ctf.listener;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.game.GamePlugin;
 import me.mykindos.betterpvp.game.framework.ServerController;

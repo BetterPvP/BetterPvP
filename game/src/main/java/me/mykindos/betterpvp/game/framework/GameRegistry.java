@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.game.framework;
 
 import com.google.common.collect.Maps;
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import com.google.inject.Injector;
-import com.google.inject.Singleton;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.game.GamePlugin;
 import me.mykindos.betterpvp.game.framework.event.GameChangeEvent;

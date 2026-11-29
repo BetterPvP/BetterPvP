@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.game.impl.domination.model;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;

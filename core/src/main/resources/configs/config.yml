@@ -195,9 +195,6 @@ command:
   leaderboard:
     enabled: true
     requiredRank: PLAYER
-  staffchat:
-    enabled: true
-    requiredRank: TRIAL_MOD
   display:
     enabled: true
     requiredRank: ADMIN

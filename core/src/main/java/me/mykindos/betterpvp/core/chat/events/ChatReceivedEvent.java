@@ -26,6 +26,8 @@ public class ChatReceivedEvent extends CustomCancellableEvent {
     private String cancelReason;
     private Component message;
     private Component prefix;
+    /** The label of the server it was said on, or null when it was said on this one. */
+    private @Nullable String server;
 
     public ChatReceivedEvent(@Nullable Player player, Client client, Player target, ChatChannel channel, Component prefix, Component message) {
         super(true);

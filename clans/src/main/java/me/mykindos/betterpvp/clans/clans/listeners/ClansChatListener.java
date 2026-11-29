@@ -21,6 +21,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -43,7 +44,7 @@ public class ClansChatListener extends ClanListener {
             return List.of();
         }
 
-        final List<Player> players = clan.get().getMembersAsPlayers();
+        final List<Player> players = new ArrayList<>(clan.get().getMembersAsPlayers());
         if (includeAllies) {
             clan.get().getAlliances().forEach(alliance -> players.addAll(alliance.getClan().getMembersAsPlayers()));
         }

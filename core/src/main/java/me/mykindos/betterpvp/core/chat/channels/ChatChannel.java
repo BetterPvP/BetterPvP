@@ -25,10 +25,6 @@ public enum ChatChannel {
     /**
      * Messages are sent to all players spectating
      */
-    SPECTATOR,
-    /**
-     * Messages are sent to all staff members
-     */
-    STAFF
+    SPECTATOR
 
 }

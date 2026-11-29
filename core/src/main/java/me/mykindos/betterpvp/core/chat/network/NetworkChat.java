@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
 import me.mykindos.betterpvp.core.framework.net.MessageBus;
+import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
@@ -41,17 +42,20 @@ public class NetworkChat {
     private static final String SENDER = "sender";
     private static final String PREFIX = "prefix";
     private static final String MESSAGE = "message";
+    private static final String LABEL = "label";
 
     private final MessageBus bus;
     private final NetworkChannels channels;
     private final ClientManager clientManager;
+    private final ServerLabel serverLabel;
 
     @Inject
     public NetworkChat(@NotNull MessageBus bus, @NotNull NetworkChannels channels,
-                       @NotNull ClientManager clientManager) {
+                       @NotNull ClientManager clientManager, @NotNull ServerLabel serverLabel) {
         this.bus = bus;
         this.channels = channels;
         this.clientManager = clientManager;
+        this.serverLabel = serverLabel;
         bus.subscribe(TOPIC, this::receive);
     }
 
@@ -73,6 +77,7 @@ public class NetworkChat {
         payload.put(SENDER, sender.getUniqueId().toString());
         payload.put(PREFIX, GsonComponentSerializer.gson().serialize(prefix));
         payload.put(MESSAGE, GsonComponentSerializer.gson().serialize(message));
+        payload.put(LABEL, serverLabel.get());
         bus.publish(BusMessage.of(TOPIC, payload));
     }
 
@@ -96,6 +101,7 @@ public class NetworkChat {
 
         final Component prefix = deserialize(incoming.get(PREFIX));
         final Component message = deserialize(incoming.get(MESSAGE));
+        final String label = incoming.getOrDefault(LABEL, incoming.getOrigin());
 
         clientManager.search().offline(UUID.fromString(senderId.get())).thenAccept(found -> {
             final Client sender = found.orElse(null);
@@ -104,7 +110,10 @@ public class NetworkChat {
             }
 
             for (Player target : audience) {
-                UtilServer.callEvent(new ChatReceivedEvent(null, sender, target, channel.get(), prefix, message));
+                final ChatReceivedEvent arrival = new ChatReceivedEvent(null, sender, target, channel.get(), prefix,
+                        message);
+                arrival.setServer(label);
+                UtilServer.callEvent(arrival);
             }
         });
     }

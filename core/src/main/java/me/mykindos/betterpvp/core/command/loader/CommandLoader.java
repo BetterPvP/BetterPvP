@@ -65,32 +65,48 @@ public class CommandLoader extends Loader {
         try {
             Command command = (Command) plugin.getInjector().getInstance(clazz);
             plugin.getInjector().injectMembers(command);
-
-            // The Bukkit command registration takes a plain string and is not per-viewer, so resolve the
-            // description's translation key to English server-side here.
-            final String description = PlainTextComponentSerializer.plainText()
-                    .serialize(Translations.render(command.getDescriptionComponent(), (Locale) null));
-            SpigotCommandWrapper commandWrapper = new SpigotCommandWrapper(command, command.getName(),
-                    description, "", command.getAliases());
-            plugin.getInjector().injectMembers(commandWrapper);
-            Bukkit.getCommandMap().register(command.getName(), commandWrapper);
-
-            String enabledPath = "command." + command.getName().toLowerCase() + ".enabled";
-            String rankPath = "command." + command.getName().toLowerCase() + ".requiredRank";
-
-            boolean enabled = plugin.getConfig().getOrSaveBoolean(enabledPath, true);
-            Rank rank = Rank.valueOf(plugin.getConfig().getOrSaveString(rankPath, "ADMIN").toUpperCase());
-
-            command.setEnabled(enabled);
-            command.setRequiredRank(rank);
-
-            tempCommands.add(command);
-            commandManager.addObject(command.getName().toLowerCase(), command);
-
-            count++;
+            register(command);
         } catch (Exception ex) {
             log.error("Failed to load command", ex).submit();
         }
+    }
+
+    /**
+     * Registers a command that was already built, along with the sub commands it holds.
+     */
+    public void load(Command command) {
+        try {
+            register(command);
+            loadSubCommandsConfig(command, "command." + command.getName().toLowerCase() + ".");
+            tempCommands.remove(command);
+        } catch (Exception ex) {
+            log.error("Failed to load command", ex).submit();
+        }
+    }
+
+    private void register(Command command) {
+        // The Bukkit command registration takes a plain string and is not per-viewer, so resolve the
+        // description's translation key to English server-side here.
+        final String description = PlainTextComponentSerializer.plainText()
+                .serialize(Translations.render(command.getDescriptionComponent(), (Locale) null));
+        SpigotCommandWrapper commandWrapper = new SpigotCommandWrapper(command, command.getName(),
+                description, "", command.getAliases());
+        plugin.getInjector().injectMembers(commandWrapper);
+        Bukkit.getCommandMap().register(command.getName(), commandWrapper);
+
+        String enabledPath = "command." + command.getName().toLowerCase() + ".enabled";
+        String rankPath = "command." + command.getName().toLowerCase() + ".requiredRank";
+
+        boolean enabled = plugin.getConfig().getOrSaveBoolean(enabledPath, true);
+        Rank rank = Rank.valueOf(plugin.getConfig().getOrSaveString(rankPath, "ADMIN").toUpperCase());
+
+        command.setEnabled(enabled);
+        command.setRequiredRank(rank);
+
+        tempCommands.add(command);
+        commandManager.addObject(command.getName().toLowerCase(), command);
+
+        count++;
     }
 
     @Override

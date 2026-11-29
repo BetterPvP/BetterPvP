@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.shops.auctionhouse;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Setter;
@@ -51,7 +51,7 @@ public class AuctionManager {
     private IAuctionDeliveryService deliveryService = new DefaultAuctionDeliveryService();
 
     @Inject
-    public AuctionManager(ItemRegistry itemRegistry, ItemFactory itemFactory, ClientManager clientManager,
+    AuctionManager(ItemRegistry itemRegistry, ItemFactory itemFactory, ClientManager clientManager,
                           AuctionRepository auctionRepository, Ledger ledger) {
         this.ledger = ledger;
         this.itemRegistry = itemRegistry;

@@ -10,13 +10,11 @@ import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
 import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
 import me.mykindos.betterpvp.core.utilities.model.Actor;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
-import me.mykindos.betterpvp.shops.Shops;
 import me.mykindos.betterpvp.shops.shops.ShopManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 public class Shopkeeper2NPC extends ModeledNPC implements Actor {
 
@@ -26,10 +24,9 @@ public class Shopkeeper2NPC extends ModeledNPC implements Actor {
     private final String skinBlueprint;
     private ActiveModel model;
 
-    public Shopkeeper2NPC(SceneObjectFactory factory, String shopName, String shopkeeperName, String skinBlueprint) {
+    public Shopkeeper2NPC(SceneObjectFactory factory, ShopManager shopManager, String shopName, String shopkeeperName, String skinBlueprint) {
         super(factory);
-        Shops plugin = JavaPlugin.getPlugin(Shops.class);
-        this.shopManager = plugin.getInjector().getInstance(ShopManager.class);
+        this.shopManager = shopManager;
         this.shopName = shopName;
         this.shopkeeperName = shopkeeperName;
         this.skinBlueprint = skinBlueprint;

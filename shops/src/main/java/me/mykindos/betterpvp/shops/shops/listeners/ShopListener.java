@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.shops.shops.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -20,7 +20,6 @@ import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilInventory;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
@@ -48,7 +47,6 @@ import java.util.List;
 import java.util.UUID;
 
 @Singleton
-@BPvPListener
 @CustomLog
 public class ShopListener implements Listener {
 
@@ -60,7 +58,7 @@ public class ShopListener implements Listener {
     private final Ledger ledger;
 
     @Inject
-    public ShopListener(ItemRegistry registry, ItemFactory itemFactory, ClientManager clientManager,
+    ShopListener(ItemRegistry registry, ItemFactory itemFactory, ClientManager clientManager,
                         ShopItemSellService shopItemSellService, ShopManager shopManager, Ledger ledger) {
         this.ledger = ledger;
         this.registry = registry;

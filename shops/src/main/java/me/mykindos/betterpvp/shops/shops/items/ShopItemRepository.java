@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.shops.shops.items;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.components.shops.IShopItem;
@@ -25,7 +25,7 @@ public class ShopItemRepository {
     private final Database database;
 
     @Inject
-    public ShopItemRepository(Database database) {
+    ShopItemRepository(Database database) {
         this.database = database;
     }
 

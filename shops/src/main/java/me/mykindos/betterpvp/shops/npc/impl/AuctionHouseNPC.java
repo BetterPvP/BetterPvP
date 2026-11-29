@@ -10,14 +10,12 @@ import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
 import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
 import me.mykindos.betterpvp.core.utilities.model.Actor;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
-import me.mykindos.betterpvp.shops.Shops;
 import me.mykindos.betterpvp.shops.auctionhouse.AuctionManager;
 import me.mykindos.betterpvp.shops.auctionhouse.menu.AuctionHouseMenu;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 public class AuctionHouseNPC extends ModeledNPC implements Actor {
 
@@ -27,10 +25,9 @@ public class AuctionHouseNPC extends ModeledNPC implements Actor {
     private final String skinBlueprint;
     private ActiveModel model;
 
-    public AuctionHouseNPC(SceneObjectFactory factory, String roleName, String shopkeeperName, String skinBlueprint) {
+    public AuctionHouseNPC(SceneObjectFactory factory, AuctionManager auctionManager, String roleName, String shopkeeperName, String skinBlueprint) {
         super(factory);
-        Shops plugin = JavaPlugin.getPlugin(Shops.class);
-        this.auctionManager = plugin.getInjector().getInstance(AuctionManager.class);
+        this.auctionManager = auctionManager;
         this.roleName = roleName;
         this.shopkeeperName = shopkeeperName;
         this.skinBlueprint = skinBlueprint;

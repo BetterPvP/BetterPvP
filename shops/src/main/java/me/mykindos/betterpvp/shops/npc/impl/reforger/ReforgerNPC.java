@@ -30,11 +30,11 @@ public class ReforgerNPC extends ModeledNPC implements Actor {
     private final String skinBlueprint;
     private ActiveModel model;
 
-    public ReforgerNPC(SceneObjectFactory factory, String roleName, String shopkeeperName, String skinBlueprint) {
+    public ReforgerNPC(SceneObjectFactory factory, PurityReforgeBiasRegistry biasRegistry, ItemFactory itemFactory, String roleName, String shopkeeperName, String skinBlueprint) {
         super(factory);
         this.plugin = JavaPlugin.getPlugin(Shops.class);
-        this.biasRegistry = plugin.getInjector().getInstance(PurityReforgeBiasRegistry.class);
-        this.itemFactory = plugin.getInjector().getInstance(ItemFactory.class);
+        this.biasRegistry = biasRegistry;
+        this.itemFactory = itemFactory;
         this.roleName = roleName;
         this.shopkeeperName = shopkeeperName;
         this.skinBlueprint = skinBlueprint;

@@ -30,11 +30,11 @@ public class AttunerNPC extends ModeledNPC implements Actor {
     private final String skinBlueprint;
     private ActiveModel model;
 
-    public AttunerNPC(SceneObjectFactory factory, String roleName, String shopkeeperName, String skinBlueprint) {
+    public AttunerNPC(SceneObjectFactory factory, RuneSlotDistributionRegistry runeDistributionRegistry, ItemFactory itemFactory, String roleName, String shopkeeperName, String skinBlueprint) {
         super(factory);
         this.plugin = JavaPlugin.getPlugin(Shops.class);
-        this.runeDistributionRegistry = plugin.getInjector().getInstance(RuneSlotDistributionRegistry.class);
-        this.itemFactory = plugin.getInjector().getInstance(ItemFactory.class);
+        this.runeDistributionRegistry = runeDistributionRegistry;
+        this.itemFactory = itemFactory;
         this.roleName = roleName;
         this.shopkeeperName = shopkeeperName;
         this.skinBlueprint = skinBlueprint;

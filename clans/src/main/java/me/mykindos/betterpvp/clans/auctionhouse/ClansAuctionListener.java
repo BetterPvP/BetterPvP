@@ -45,7 +45,7 @@ public class ClansAuctionListener implements Listener {
                                 ClanInventories inventories, ClanBank bank) {
         this.clanManager = clanManager;
         this.clientManager = clientManager;
-        this.auctionManager = JavaPlugin.getPlugin(Shops.class).getInjector().getInstance(AuctionManager.class);
+        this.auctionManager = JavaPlugin.getPlugin(Shops.class).getComponent().auctionManager();
         this.auctionManager.setDeliveryService(new ClansAuctionDeliveryService(clanManager, itemFactory, inventories, bank));
     }
 

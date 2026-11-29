@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.shops.auctionhouse.repository;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
@@ -36,7 +36,7 @@ public class AuctionRepository implements IRepository<Auction> {
     private final ItemFactory itemFactory;
 
     @Inject
-    public AuctionRepository(Database database, ItemFactory itemFactory) {
+    AuctionRepository(Database database, ItemFactory itemFactory) {
         this.database = database;
         this.itemFactory = itemFactory;
     }

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.shops.auctionhouse.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.shops.auctionhouse.AuctionManager;
@@ -13,7 +13,7 @@ public class CancelAllAuctionsCommand extends Command {
     private final AuctionManager auctionManager;
 
     @Inject
-    public CancelAllAuctionsCommand(AuctionManager auctionManager) {
+    CancelAllAuctionsCommand(AuctionManager auctionManager) {
         this.auctionManager = auctionManager;
     }
 

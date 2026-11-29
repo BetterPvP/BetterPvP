@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.shops.shops;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -38,7 +38,7 @@ public class ShopManager {
     private final AtomicReference<Map<String, List<IShopItem>>> shopItems = new AtomicReference<>(new HashMap<>());
 
     @Inject
-    public ShopManager(ShopItemRepository shopItemRepository, ShopItemSellService shopItemSellService,
+    ShopManager(ShopItemRepository shopItemRepository, ShopItemSellService shopItemSellService,
                        ItemFactory itemFactory, ClientManager clientManager) {
         this.shopItemRepository = shopItemRepository;
         this.shopItemSellService = shopItemSellService;

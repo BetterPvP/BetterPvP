@@ -33,6 +33,8 @@ import me.mykindos.betterpvp.core.framework.adapter.PluginAdapters;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeBootstrap;
+import me.mykindos.betterpvp.core.framework.feature.CoreServices;
+import me.mykindos.betterpvp.core.framework.feature.GuiceCoreServices;
 import me.mykindos.betterpvp.core.injector.CoreInjectorModule;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.inventory.InvUI;
@@ -76,6 +78,10 @@ public class Core extends BPvPPlugin {
     private Injector injector;
 
     private Database database;
+
+    public CoreServices getServices() {
+        return injector.getInstance(GuiceCoreServices.class);
+    }
 
     private ClientManager clientManager;
 

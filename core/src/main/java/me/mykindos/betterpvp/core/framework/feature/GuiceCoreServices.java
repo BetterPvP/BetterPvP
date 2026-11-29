@@ -3,9 +3,6 @@ package me.mykindos.betterpvp.core.framework.feature;
 import com.google.inject.Injector;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
-import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
-import me.mykindos.betterpvp.core.combat.delay.DamageDelayManager;
 import me.mykindos.betterpvp.core.combat.health.EntityHealthService;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatLeaderboard;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
@@ -21,9 +18,7 @@ import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
-import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.impl.ability.EndlessQuiverAbility;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerInteraction;
@@ -35,14 +30,9 @@ import me.mykindos.betterpvp.core.item.temper.TemperService;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.loot.session.LootSessionController;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
-import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
 import me.mykindos.betterpvp.core.quest.QuestManager;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationManager;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
-import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
-import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
-import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
-import me.mykindos.betterpvp.core.utilities.model.display.PlayerHeadProvider;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import me.mykindos.betterpvp.core.world.construction.ConstructionChecks;
 import me.mykindos.betterpvp.core.world.construction.ConstructionService;
@@ -55,9 +45,7 @@ import me.mykindos.betterpvp.core.world.construction.blueprint.BlueprintSessions
 import me.mykindos.betterpvp.core.world.construction.view.StructureViews;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSites;
-import me.mykindos.betterpvp.core.world.schematic.BlockBatchStore;
 import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
-import me.mykindos.betterpvp.core.world.schematic.SchematicService;
 import me.mykindos.betterpvp.core.world.schematic.ghost.GhostPreviews;
 import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import me.mykindos.betterpvp.core.world.settler.SettlerGenerator;
@@ -75,8 +63,6 @@ import me.mykindos.betterpvp.core.world.site.PlayerWhereabouts;
 import me.mykindos.betterpvp.core.world.site.Residency;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteLandings;
-import me.mykindos.betterpvp.core.world.site.SiteOwners;
-import me.mykindos.betterpvp.core.world.site.SiteRegistry;
 import me.mykindos.betterpvp.core.world.site.SiteWorlds;
 import me.mykindos.betterpvp.core.world.site.crew.CrewService;
 import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
@@ -106,11 +92,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
-    public BlockBatchStore blockBatchStore() {
-        return guice().getInstance(BlockBatchStore.class);
-    }
-
-    @Override
     public BlockTagManager blockTagManager() {
         return guice().getInstance(BlockTagManager.class);
     }
@@ -128,11 +109,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     @Override
     public ClientManager clientManager() {
         return guice().getInstance(ClientManager.class);
-    }
-
-    @Override
-    public CombatFeaturesService combatFeaturesService() {
-        return guice().getInstance(CombatFeaturesService.class);
     }
 
     @Override
@@ -191,16 +167,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
-    public DamageDelayManager damageDelayManager() {
-        return guice().getInstance(DamageDelayManager.class);
-    }
-
-    @Override
-    public DamageLogManager damageLogManager() {
-        return guice().getInstance(DamageLogManager.class);
-    }
-
-    @Override
     public Database database() {
         return guice().getInstance(Database.class);
     }
@@ -251,11 +217,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
-    public IndicatorService indicatorService() {
-        return guice().getInstance(IndicatorService.class);
-    }
-
-    @Override
     public ItemFactory itemFactory() {
         return guice().getInstance(ItemFactory.class);
     }
@@ -263,11 +224,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     @Override
     public ItemModelOverrideService itemModelOverrideService() {
         return guice().getInstance(ItemModelOverrideService.class);
-    }
-
-    @Override
-    public ItemRegistry itemRegistry() {
-        return guice().getInstance(ItemRegistry.class);
     }
 
     @Override
@@ -311,16 +267,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
-    public PlayerDataFlushes playerDataFlushes() {
-        return guice().getInstance(PlayerDataFlushes.class);
-    }
-
-    @Override
-    public PlayerHeadProvider playerHeadProvider() {
-        return guice().getInstance(PlayerHeadProvider.class);
-    }
-
-    @Override
     public PlayerWhereabouts playerWhereabouts() {
         return guice().getInstance(PlayerWhereabouts.class);
     }
@@ -361,18 +307,8 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
-    public SceneObjectRegistry sceneObjectRegistry() {
-        return guice().getInstance(SceneObjectRegistry.class);
-    }
-
-    @Override
     public SchematicRenderer schematicRenderer() {
         return guice().getInstance(SchematicRenderer.class);
-    }
-
-    @Override
-    public SchematicService schematicService() {
-        return guice().getInstance(SchematicService.class);
     }
 
     @Override
@@ -416,16 +352,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
-    public SiteOwners siteOwners() {
-        return guice().getInstance(SiteOwners.class);
-    }
-
-    @Override
-    public SiteRegistry siteRegistry() {
-        return guice().getInstance(SiteRegistry.class);
-    }
-
-    @Override
     public SiteStorage siteStorage() {
         return guice().getInstance(SiteStorage.class);
     }
@@ -456,11 +382,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
-    public TaskScheduler taskScheduler() {
-        return guice().getInstance(TaskScheduler.class);
-    }
-
-    @Override
     public TemperService temperService() {
         return guice().getInstance(TemperService.class);
     }
@@ -473,11 +394,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     @Override
     public TreeFellerInteraction treeFellerInteraction() {
         return guice().getInstance(TreeFellerInteraction.class);
-    }
-
-    @Override
-    public UpdateEventExecutor updateEventExecutor() {
-        return guice().getInstance(UpdateEventExecutor.class);
     }
 
     @Override

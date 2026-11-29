@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.combat.damagelog;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -32,6 +33,10 @@ public class DamageLogManager extends Manager<String, ConcurrentLinkedDeque<Dama
                     ? log.getDamager().getName()
                     : log.getDamageCause().getDisplayName());
     
+    @Inject
+    DamageLogManager() {
+    }
+
     public void add(Entity damagee, DamageLog damageLog) {
         ConcurrentLinkedDeque<DamageLog> logs = objects.computeIfAbsent(damagee.getUniqueId().toString(), k -> new ConcurrentLinkedDeque<>());
         logs.add(damageLog);

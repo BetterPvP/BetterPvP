@@ -27,16 +27,13 @@ import java.util.concurrent.TimeUnit;
  */
 public class ServiceLedger implements Ledger {
 
-    private static final int ATTEMPTS = 4;
-    private static final Duration RETRY_DELAY = Duration.ofMillis(500);
-
     private final LedgerTransport transport;
     private final Executor mainThread;
     private final Executor retryDelay;
     private final Cache<String, Long> sequences = Caffeine.newBuilder().expireAfterAccess(Duration.ofHours(6)).build();
 
     public ServiceLedger(@NotNull LedgerTransport transport, @NotNull Executor mainThread) {
-        this(transport, mainThread, CompletableFuture.delayedExecutor(RETRY_DELAY.toMillis(), TimeUnit.MILLISECONDS));
+        this(transport, mainThread, CompletableFuture.delayedExecutor(500, TimeUnit.MILLISECONDS));
     }
 
     /** @param retryDelay runs each retry after a lost answer, once the ledger has had a moment */
@@ -62,7 +59,7 @@ public class ServiceLedger implements Ledger {
         final Map<String, String> payload = LedgerProtocol.encode(posting);
         final CompletableFuture<LedgerReceipt> answer = reference == null
                 ? transport.ask(LedgerProtocol.POST, payload)
-                : askUntilAnswered(payload, ATTEMPTS);
+                : askUntilAnswered(payload, 4);
         return answer.thenApplyAsync(receipt -> cache(receipt, holders), mainThread);
     }
 

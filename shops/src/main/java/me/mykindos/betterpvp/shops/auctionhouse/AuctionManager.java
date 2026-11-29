@@ -37,9 +37,6 @@ import java.util.concurrent.ConcurrentHashMap;
 @CustomLog
 public class AuctionManager {
 
-    /** Half a minute between payments sent again after a lost answer. */
-    private static final long PAYMENT_RETRY_TICKS = 600L;
-
     private final ItemRegistry itemRegistry;
     private final ItemFactory itemFactory;
     private final ClientManager clientManager;
@@ -135,7 +132,7 @@ public class AuctionManager {
                     // The payment may have landed, so the listing stays this buyer's and the same posting is sent
                     // again, which lands it at most once
                     UtilMessage.message(player, "core.prefix.auction-house", "core.ledger.unavailable");
-                    UtilServer.runTaskLater(plugin, () -> pay(player, buyer, auction), PAYMENT_RETRY_TICKS);
+                    UtilServer.runTaskLater(plugin, () -> pay(player, buyer, auction), 600L); // half a minute
                 }
                 case DUPLICATE -> {
                     // Another buyer's payment landed under this listing, so it stays sold

@@ -6,7 +6,7 @@ import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.loot.Loot;
@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.display.title.TitleComponent;
 import me.mykindos.betterpvp.progression.Progression;
+import me.mykindos.betterpvp.progression.profession.fishing.FishingConfig;
 import me.mykindos.betterpvp.progression.profession.fishing.FishingHandler;
 import me.mykindos.betterpvp.progression.profession.fishing.event.FishingTreasureChanceDropTableEvent;
 import me.mykindos.betterpvp.progression.profession.fishing.event.PlayerCaughtFishEvent;
@@ -61,13 +62,7 @@ public class FishingListener implements Listener {
     private final ProfessionProfileManager professionProfileManager;
     private final ProfessionNodeManager progressionSkillManager;
 
-    @Inject
-    @Config(path = "fishing.minWaitTime", defaultValue = "5.0")
-    private double minWaitTime;
-
-    @Inject
-    @Config(path = "fishing.maxWaitTime", defaultValue = "20.0")
-    private double maxWaitTime;
+    private final TypedConfig<FishingConfig> config;
 
     private int animatedDot = 1;
     private int direction = 1;
@@ -87,8 +82,10 @@ public class FishingListener implements Listener {
 
     @Inject
     public FishingListener(Progression progression, FishingHandler fishingHandler, ClientManager clientManager,
-                           ProfessionProfileManager professionProfileManager, ProfessionNodeManager progressionSkillManager) {
+                           ProfessionProfileManager professionProfileManager, ProfessionNodeManager progressionSkillManager,
+                           TypedConfig<FishingConfig> config) {
         this.progression = progression;
+        this.config = config;
         this.fishingHandler = fishingHandler;
         this.clientManager = clientManager;
         this.professionProfileManager = professionProfileManager;
@@ -191,7 +188,8 @@ public class FishingListener implements Listener {
         switch (event.getState()) {
             case FISHING -> {
                 final FishHook hook = event.getHook();
-                hook.setWaitTime((int) (minWaitTime * 20), (int) (maxWaitTime * 20));
+                final FishingConfig settings = config.get();
+                hook.setWaitTime((int) (settings.getMinWaitSeconds() * 20), (int) (settings.getMaxWaitSeconds() * 20));
                 hook.setLureTime(20, 40);
                 hook.setSkyInfluenced(false);
                 hook.setRainInfluenced(false);

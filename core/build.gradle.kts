@@ -6,6 +6,7 @@ plugins {
     `maven-publish`
     id("jooqdynamic")
     id("me.champeau.jmh")
+    `java-test-fixtures`
 }
 
 version = "1.0.0"
@@ -80,6 +81,11 @@ dependencies {
     // The handoff tests run two servers against a real sessions service
     testImplementation(project(":sessions-service"))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    // FeatureChecks, which every plugin's feature binding and role tests use
+    testFixturesImplementation(libs.reflections)
+    testFixturesImplementation(libs.dagger)
+    testFixturesCompileOnly(libs.bundles.paper)
 }
 
 // Libraries Paper downloads at startup (see CoreLoader) instead of shading them into the jar
@@ -198,6 +204,8 @@ val networkTestFixtures: Configuration by configurations.creating {
     isCanBeResolved = false
     extendsFrom(configurations[networkTest.implementationConfigurationName],
         configurations[networkTest.runtimeOnlyConfigurationName])
+    // Its own capability, so a module can depend on it and on core itself
+    outgoing.capability("${project.group}:core-network-test:${project.version}")
 }
 artifacts {
     add(networkTestFixtures.name, networkTestJar)

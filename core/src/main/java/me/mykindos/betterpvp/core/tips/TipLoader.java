@@ -20,6 +20,13 @@ public class TipLoader extends Loader {
     public void load(Class<?> clazz) {
         var tip = (Tip) plugin.getInjector().getInstance(clazz);
         plugin.getInjector().injectMembers(tip);
+        load(tip);
+    }
+
+    /**
+     * Registers a tip that was already built.
+     */
+    public void load(Tip tip) {
         tipManager.registerTip(plugin, tip);
     }
 

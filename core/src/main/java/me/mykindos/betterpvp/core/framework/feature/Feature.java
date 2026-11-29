@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
 import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import org.bukkit.event.Listener;
 
 import java.util.Collection;
@@ -28,6 +29,21 @@ public interface Feature {
      */
     default Collection<Object> tickers() {
         return List.of();
+    }
+
+    /**
+     * Reloaded with the plugin. Each one is also reloaded once when the feature enables, as the listener loaders do.
+     */
+    default Collection<Reloadable> reloadables() {
+        return List.of();
+    }
+
+    /**
+     * Items, leaderboards, tips and achievements this feature adds. They are registered for every feature before
+     * any feature's listeners or {@link #enable()} run.
+     */
+    default FeatureContent content() {
+        return FeatureContent.NONE;
     }
 
     default void enable() {

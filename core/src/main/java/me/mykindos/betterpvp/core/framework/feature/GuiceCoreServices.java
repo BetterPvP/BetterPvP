@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 import com.google.inject.Inject;
 import com.google.inject.Injector;
 import com.google.inject.Singleton;
+import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.CommandManager;
 import me.mykindos.betterpvp.core.database.Database;
@@ -14,6 +15,8 @@ import me.mykindos.betterpvp.core.item.purity.bias.PurityReforgeBiasRegistry;
 import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactoryManager;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
+import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
+import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 
 /**
@@ -87,6 +90,21 @@ public class GuiceCoreServices implements CoreServices {
     @Override
     public WorldContentService worldContentService() {
         return injector.getInstance(WorldContentService.class);
+    }
+
+    @Override
+    public LeaderboardManager leaderboardManager() {
+        return injector.getInstance(LeaderboardManager.class);
+    }
+
+    @Override
+    public TipManager tipManager() {
+        return injector.getInstance(TipManager.class);
+    }
+
+    @Override
+    public AchievementManager achievementManager() {
+        return injector.getInstance(AchievementManager.class);
     }
 
 }

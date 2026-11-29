@@ -2,12 +2,17 @@ package me.mykindos.betterpvp.core.framework.feature;
 
 import jakarta.inject.Provider;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.core.client.achievements.loader.AchievementLoader;
 import me.mykindos.betterpvp.core.command.loader.CommandLoader;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.adapter.Adapters;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
+import me.mykindos.betterpvp.core.item.BaseItem;
+import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.listener.loader.ListenerLoader;
+import me.mykindos.betterpvp.core.stats.loader.LeaderboardLoader;
+import me.mykindos.betterpvp.core.tips.TipLoader;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,33 +27,44 @@ public final class FeatureRegistry {
 
     private final BPvPPlugin plugin;
     private final CommandLoader commandLoader;
-    private final UpdateEventExecutor updateEventExecutor;
+    private final CoreServices services;
     private final Adapters adapters;
     private final List<Feature> enabled = new ArrayList<>();
 
-    public FeatureRegistry(BPvPPlugin plugin, CommandLoader commandLoader, UpdateEventExecutor updateEventExecutor) {
+    public FeatureRegistry(BPvPPlugin plugin, CommandLoader commandLoader, CoreServices services) {
         this.plugin = plugin;
         this.commandLoader = commandLoader;
-        this.updateEventExecutor = updateEventExecutor;
+        this.services = services;
         this.adapters = new Adapters(plugin);
     }
 
     public void enable(Map<Class<?>, Provider<Feature>> features) {
         final RoleGate gate = RoleGate.current();
+        final List<Feature> built = new ArrayList<>();
         for (Map.Entry<Class<?>, Provider<Feature>> entry : features.entrySet()) {
             final Class<?> type = entry.getKey();
             if (!gate.allows(type) || !adapters.hasDependencies(type)) {
                 log.info("Skipped feature {} on this server", type.getSimpleName()).submit();
                 continue;
             }
+            built.add(entry.getValue().get());
+        }
 
-            final Feature feature = entry.getValue().get();
+        // Content first, so a feature's listeners and enable() can find what another feature added
+        registerContent(built);
+
+        final UpdateEventExecutor updateEventExecutor = services.updateEventExecutor();
+        for (Feature feature : built) {
             feature.listeners().forEach(listener -> {
                 ListenerLoader.register(plugin, listener);
                 updateEventExecutor.register(listener);
             });
             feature.tickers().forEach(updateEventExecutor::register);
             feature.commands().forEach(commandLoader::load);
+            feature.reloadables().forEach(reloadable -> {
+                reloadable.reload();
+                plugin.getReloadables().add(reloadable);
+            });
             feature.enable();
             enabled.add(feature);
         }
@@ -59,6 +75,32 @@ public final class FeatureRegistry {
     public void disable() {
         enabled.forEach(Feature::disable);
         enabled.clear();
+    }
+
+    private void registerContent(List<Feature> features) {
+        final List<BaseItem> items = new ArrayList<>();
+        final LeaderboardLoader leaderboards = new LeaderboardLoader(services.leaderboardManager(), plugin);
+        final TipLoader tips = new TipLoader(plugin, services.tipManager());
+        final AchievementLoader achievements = new AchievementLoader(plugin, services.achievementManager());
+        boolean readsAchievementSettings = false;
+
+        for (Feature feature : features) {
+            final FeatureContent content = feature.content();
+            items.addAll(content.getItems());
+            content.getLeaderboards().forEach(leaderboards::register);
+            content.getTips().forEach(tips::load);
+            content.getAchievementCategories().forEach(achievements::loadCategory);
+            content.getAchievements().forEach(achievements::load);
+            readsAchievementSettings |= !content.getAchievements().isEmpty();
+        }
+
+        if (!items.isEmpty()) {
+            new ItemLoader(plugin).load(items);
+        }
+        // Achievements write their missing defaults into achievements.yml
+        if (readsAchievementSettings) {
+            plugin.saveConfig();
+        }
     }
 
 }

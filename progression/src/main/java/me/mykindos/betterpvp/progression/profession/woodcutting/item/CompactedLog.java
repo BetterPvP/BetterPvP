@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.progression.profession.woodcutting.item;
 
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -11,7 +12,8 @@ import org.bukkit.Material;
 @Singleton
 @ItemKey("progression:compacted_log")
 public class CompactedLog extends BaseItem {
-    public CompactedLog() {
+    @Inject
+    CompactedLog() {
         super(translatableName("progression.item.compacted-log.name"), ItemView.builder().material(Material.OAK_WOOD).glow(true).build().get(), ItemGroup.BLOCK, ItemRarity.COMMON);
     }
 }

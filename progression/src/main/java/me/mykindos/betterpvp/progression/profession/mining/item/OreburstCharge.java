@@ -54,7 +54,7 @@ public class OreburstCharge extends BaseItem implements Reloadable {
     private transient boolean registered;
 
     @Inject
-    private OreburstCharge(Progression progression,
+    OreburstCharge(Progression progression,
                            CooldownManager cooldownManager,
                            ThrowableHandler throwableHandler,
                            BlockTagManager blockTagManager) {
@@ -120,9 +120,8 @@ public class OreburstCharge extends BaseItem implements Reloadable {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry,
-                                ItemFactory itemFactory,
-                                CoalBlockItem coalBlockItem) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
+        final CoalBlockItem coalBlockItem = itemFactory.getItemRegistry().getItemByClass(CoalBlockItem.class);
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

@@ -53,7 +53,7 @@ public class RunedPickaxe extends BaseItem implements Reloadable {
     private transient boolean registered;
 
     @Inject
-    private RunedPickaxe(Progression progression,
+    RunedPickaxe(Progression progression,
                          CooldownManager cooldownManager,
                          ClientManager clientManager,
                          ItemFactory itemFactory) {
@@ -93,12 +93,11 @@ public class RunedPickaxe extends BaseItem implements Reloadable {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry,
-                                ItemFactory itemFactory,
-                                MagicEssence magicEssence,
-                                MagicSeal magicSeal,
-                                ElderwoodCore elderwoodCore,
-                                PolariteChunk polariteChunk) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
+        final MagicEssence magicEssence = itemFactory.getItemRegistry().getItemByClass(MagicEssence.class);
+        final MagicSeal magicSeal = itemFactory.getItemRegistry().getItemByClass(MagicSeal.class);
+        final ElderwoodCore elderwoodCore = itemFactory.getItemRegistry().getItemByClass(ElderwoodCore.class);
+        final PolariteChunk polariteChunk = itemFactory.getItemRegistry().getItemByClass(PolariteChunk.class);
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

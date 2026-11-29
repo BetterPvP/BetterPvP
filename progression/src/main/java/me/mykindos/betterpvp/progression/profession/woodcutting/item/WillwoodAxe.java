@@ -32,7 +32,7 @@ public class WillwoodAxe extends BaseItem {
     private transient boolean registered;
 
     @Inject
-    private WillwoodAxe(TreeFellerInteraction interaction) {
+    WillwoodAxe(TreeFellerInteraction interaction) {
         super(translatableName("progression.item.willwood-axe.name"), Item.model(Material.IRON_AXE, "willwood_axe"), ItemGroup.TOOL, ItemRarity.RARE);
         addSerializableComponent(new DurabilityComponent(1000));
         addSerializableComponent(new RepairableComponent());
@@ -45,7 +45,7 @@ public class WillwoodAxe extends BaseItem {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, TreeBark treeBark, ItemFactory itemFactory) {
+    void registerRecipe(CraftingRecipeRegistry registry, TreeBark treeBark, ItemFactory itemFactory) {
         if (registered) return;
         registered = true;
         final BaseItem ironBlock = itemFactory.getFallbackItem(Material.IRON_BLOCK);

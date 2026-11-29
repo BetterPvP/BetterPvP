@@ -43,9 +43,8 @@ public class SpeedyBaitItem extends BaitItem {
 
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry,
-                                ItemFactory itemFactory,
-                                MagicEssence magicEssence) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
+        final MagicEssence magicEssence = itemFactory.getItemRegistry().getItemByClass(MagicEssence.class);
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

@@ -22,7 +22,7 @@ public class SaplingSkillListener implements Listener {
     private final Map<Material, SaplingSkill> saplingSkills = new EnumMap<>(Material.class);
 
     @Inject
-    private SaplingSkillListener(AcaciaSaplingSkill acaciaSaplingSkill,
+    SaplingSkillListener(AcaciaSaplingSkill acaciaSaplingSkill,
                                 BirchSaplingSkill birchSaplingSkill,
                                 CherrySaplingSkill cherrySaplingSkill,
                                 DarkOakSaplingSkill darkOakSaplingSkill,

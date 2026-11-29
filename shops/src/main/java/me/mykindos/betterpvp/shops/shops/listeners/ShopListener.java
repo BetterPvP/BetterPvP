@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.shops.shops.listeners;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
+import lombok.RequiredArgsConstructor;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.components.shops.IShopItem;
@@ -13,6 +14,7 @@ import me.mykindos.betterpvp.core.components.shops.events.PlayerBuyItemEvent;
 import me.mykindos.betterpvp.core.components.shops.events.PlayerSellItemEvent;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerParty;
+import me.mykindos.betterpvp.core.framework.economy.ledger.Movement;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.inventory.inventory.Inventory;
 import me.mykindos.betterpvp.core.inventory.inventory.VirtualInventory;
@@ -45,6 +47,9 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
 
 @Singleton
 @CustomLog
@@ -56,6 +61,8 @@ public class ShopListener implements Listener {
     private final ShopItemSellService shopItemSellService;
     private final ShopManager shopManager;
     private final Ledger ledger;
+    /** Runs a payment sent again after the ledger's answer was lost. */
+    Executor retryDelay = CompletableFuture.delayedExecutor(30, TimeUnit.SECONDS);
 
     @Inject
     ShopListener(ItemRegistry registry, ItemFactory itemFactory, ClientManager clientManager,
@@ -207,10 +214,11 @@ public class ShopListener implements Listener {
 
         // Remove matching items from whichever inventory was provided (VirtualInventory or
         // ReferencingInventory), logging UUIDs as we go and capturing a representative stack
-        // for the FinalPlayerSellItemEvent.
+        // for the FinalPlayerSellItemEvent. What is taken is kept until the payment is settled.
         Inventory inv = event.getInventory();
         int remaining = event.getRequestedAmount();
         ItemStack representative = null;
+        final List<ItemStack> taken = new ArrayList<>();
         for (int i = 0; i < inv.getSize() && remaining > 0; i++) {
             ItemStack item = inv.getItem(i);
             if (item == null || !shopItemSellService.canSellItem(item, shopItem)) continue;
@@ -219,8 +227,12 @@ public class ShopListener implements Listener {
             int take = Math.min(item.getAmount(), remaining);
             remaining -= take;
             if (take >= item.getAmount()) {
+                taken.add(item);
                 inv.setItem(null, i, null);
             } else {
+                final ItemStack part = item.clone();
+                part.setAmount(take);
+                taken.add(part);
                 ItemStack reduced = item.clone();
                 reduced.setAmount(item.getAmount() - take);
                 inv.setItem(null, i, reduced);
@@ -228,40 +240,81 @@ public class ShopListener implements Listener {
         }
 
         if (remaining > 0) {
-            // Items were present at validation time but are gone now; abort without side effects.
+            // Items were present at validation time but are gone now, so hand back what was taken
+            taken.forEach(item -> UtilItem.insert(player, item));
             UtilMessage.message(player, "shops.prefix", "shops.sell.not_enough_items");
             return;
         }
 
-        int totalSold = event.getRequestedAmount();
-        int totalEarned = totalSold * shopItem.getSellPrice();
-        String itemName = shopItemSellService.getItemName(shopItem);
+        final Sale sold = new Sale(player, event, shopItem, representative, taken, event.getRequestedAmount(),
+                event.getRequestedAmount() * shopItem.getSellPrice(), shopItemSellService.getItemName(shopItem),
+                "shop-sell:" + UUID.randomUUID());
+        settle(sold);
+    }
 
-        ledger.move(LedgerParty.system(LedgerAccounts.SHOP), LedgerParty.of(event.getGamer()), totalEarned, "shop.sell")
-                .thenAccept(receipt -> {
-                    if (!receipt.isPosted()) {
-                        log.error("{} sold {}x {} but the ledger refused their {} coins: {}", player.getName(), totalSold,
-                                itemName, totalEarned, receipt.getStatus()).submit();
+    /**
+     * Pays for a sale and finishes it once the ledger answers. While the answer is lost the same payment is sent again
+     * under the sale's reference, so it lands once. A sale the ledger turns down hands the items back.
+     */
+    private void settle(Sale sale) {
+        final Movement payment = new Movement(LedgerParty.system(LedgerAccounts.SHOP), LedgerParty.of(sale.event.getGamer()),
+                sale.earned, "shop.sell");
+        ledger.post(List.of(payment), sale.reference).thenAccept(receipt -> {
+            switch (receipt.getStatus()) {
+                case POSTED -> complete(sale);
+                case UNAVAILABLE -> {
+                    if (!sale.waiting) {
+                        sale.waiting = true;
+                        UtilMessage.message(sale.player, "shops.prefix", "core.ledger.unavailable");
                     }
-                });
+                    CompletableFuture.runAsync(() -> settle(sale), retryDelay);
+                }
+                default -> {
+                    log.error("{} sold {}x {} but the ledger refused their {} coins: {}", sale.player.getName(),
+                            sale.amount, sale.itemName, sale.earned, receipt.getStatus()).submit();
+                    sale.taken.forEach(item -> UtilItem.insert(sale.player, item));
+                    UtilMessage.message(sale.player, "shops.prefix", "core.ledger.unavailable");
+                }
+            }
+        });
+    }
 
-        if (shopItem instanceof DynamicShopItem dynamicShopItem) {
+    private void complete(Sale sale) {
+        if (sale.shopItem instanceof DynamicShopItem dynamicShopItem) {
             setCurrentStockAndNotify(dynamicShopItem, Math.min(dynamicShopItem.getMaxStock(),
-                    dynamicShopItem.getCurrentStock() + totalSold));
+                    dynamicShopItem.getCurrentStock() + sale.amount));
         }
 
-        UtilMessage.message(player, "shops.prefix", "shops.sell.success",
-                Component.text(totalSold, NamedTextColor.YELLOW),
-                Component.text(itemName, NamedTextColor.YELLOW),
-                Component.text(UtilFormat.formatNumber(totalEarned), NamedTextColor.YELLOW),
-                Component.text(event.getCurrency().name().toLowerCase(), NamedTextColor.YELLOW));
+        final String currency = sale.event.getCurrency().name().toLowerCase();
+        UtilMessage.message(sale.player, "shops.prefix", "shops.sell.success",
+                Component.text(sale.amount, NamedTextColor.YELLOW),
+                Component.text(sale.itemName, NamedTextColor.YELLOW),
+                Component.text(UtilFormat.formatNumber(sale.earned), NamedTextColor.YELLOW),
+                Component.text(currency, NamedTextColor.YELLOW));
 
-        log.info("{} sold {}x {} for {} {}", player.getName(), totalSold, itemName, totalEarned, event.getCurrency().name().toLowerCase())
-                .setAction("SHOP_SELL").addClientContext(player)
-                .addContext("ShopItem", itemName).addContext("Amount", totalSold + "")
-                .addContext("Price", totalEarned + "").submit();
+        log.info("{} sold {}x {} for {} {}", sale.player.getName(), sale.amount, sale.itemName, sale.earned, currency)
+                .setAction("SHOP_SELL").addClientContext(sale.player)
+                .addContext("ShopItem", sale.itemName).addContext("Amount", sale.amount + "")
+                .addContext("Price", sale.earned + "").submit();
 
-        new FinalPlayerSellItemEvent(player, event.getGamer(), event.getShopItem(), representative, event.getCurrency(), totalSold, totalEarned).callEvent();
+        new FinalPlayerSellItemEvent(sale.player, sale.event.getGamer(), sale.event.getShopItem(), sale.representative,
+                sale.event.getCurrency(), sale.amount, sale.earned).callEvent();
+    }
+
+    /** A sale whose items are taken and whose payment is still to be settled. */
+    @RequiredArgsConstructor
+    private static final class Sale {
+        private final Player player;
+        private final PlayerSellItemEvent event;
+        private final ShopItem shopItem;
+        private final ItemStack representative;
+        private final List<ItemStack> taken;
+        private final int amount;
+        private final int earned;
+        private final String itemName;
+        private final String reference;
+        /** Whether the player was told the payment is waiting on the ledger. */
+        private boolean waiting;
     }
 
     @UpdateEvent(delay = 180_000) // 3 minutes

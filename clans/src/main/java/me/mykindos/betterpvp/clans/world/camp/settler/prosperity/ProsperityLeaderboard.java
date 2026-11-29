@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.prosperity;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -31,8 +31,8 @@ public class ProsperityLeaderboard extends Leaderboard<Long, Integer> {
     private final ProsperityStore store;
 
     @Inject
-    public ProsperityLeaderboard(@NotNull Clans clans, @NotNull ClanManager clanManager,
-                                 @NotNull ProsperityStore store) {
+    ProsperityLeaderboard(@NotNull Clans clans, @NotNull ClanManager clanManager,
+                          @NotNull ProsperityStore store) {
         super(clans);
         this.clanManager = clanManager;
         this.store = store;

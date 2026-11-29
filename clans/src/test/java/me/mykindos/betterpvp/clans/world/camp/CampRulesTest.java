@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.clans.clans.writer.CampGrant;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import me.mykindos.betterpvp.clans.world.camp.resource.CampResources;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceChests;
+import me.mykindos.betterpvp.clans.world.camp.resource.ResourceFixtures;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceOverflow;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampTraits;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampWideTraits;
@@ -71,7 +72,7 @@ class CampRulesTest {
         when(config.defaultPermissions()).thenReturn(Map.of(
                 ClanMember.MemberRank.LEADER, EnumSet.allOf(ConstructionAction.class),
                 ClanMember.MemberRank.RECRUIT, EnumSet.of(ConstructionAction.CLAIM)));
-        resources = new CampResources(store, chests, campWide);
+        resources = ResourceFixtures.campResources(store, chests, campWide);
         final ClanWriter writer = mock(ClanWriter.class);
         permissions = new CampPermissions(clanManager, store, config, writer);
         doAnswer(call -> {
@@ -79,7 +80,7 @@ class CampRulesTest {
             return null;
         }).when(writer).setCampPermission(anyLong(), any(CampGrant.class));
         construction = new CampConstruction(store, resources, permissions,
-                new ResourceOverflow(store, resources, config), mock(CrewRule.class), mock(SalvageBin.class),
+                ResourceFixtures.resourceOverflow(store, resources, config), mock(CrewRule.class), mock(SalvageBin.class),
                 mock(ConstructionSites.class), mock(RankLockbox.class), mock(Camps.class));
     }
 

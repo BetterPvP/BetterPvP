@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Value;
@@ -54,7 +54,7 @@ public class CampConfig implements Reloadable {
     private final Map<String, StructureNumbers> structures = new HashMap<>();
 
     @Inject
-    public CampConfig(@NotNull Clans clans) {
+    CampConfig(@NotNull Clans clans) {
         this.clans = clans;
         clans.getReloadables().add(this);
         reload();

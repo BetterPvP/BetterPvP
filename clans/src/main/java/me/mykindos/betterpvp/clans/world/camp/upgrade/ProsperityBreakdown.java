@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.settler.prosperity.CampProsperity;
 import me.mykindos.betterpvp.clans.world.camp.settler.prosperity.ProsperityFactors;
@@ -18,7 +18,7 @@ public class ProsperityBreakdown {
     private final CampProsperity prosperity;
 
     @Inject
-    public ProsperityBreakdown(@NotNull CampUpgrades upgrades, @NotNull CampProsperity prosperity) {
+    ProsperityBreakdown(@NotNull CampUpgrades upgrades, @NotNull CampProsperity prosperity) {
         this.prosperity = prosperity;
         upgrades.declare(CampConstruction.GREAT_HALL, ID, 2);
     }

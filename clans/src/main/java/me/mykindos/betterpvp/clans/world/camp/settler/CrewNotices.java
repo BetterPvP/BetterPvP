@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -40,8 +40,8 @@ public class CrewNotices implements Listener {
     private final CrewRule rule;
 
     @Inject
-    public CrewNotices(@NotNull Camps camps, @NotNull SiteInstances instances, @NotNull StructureCatalogue catalogue,
-                       @NotNull CrewRule rule) {
+    CrewNotices(@NotNull Camps camps, @NotNull SiteInstances instances, @NotNull StructureCatalogue catalogue,
+                @NotNull CrewRule rule) {
         this.camps = camps;
         this.instances = instances;
         this.catalogue = catalogue;

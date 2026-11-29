@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.recruit;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.AccessLevel;
 import lombok.CustomLog;
 import lombok.Getter;
@@ -56,7 +56,7 @@ public class RecruitConfig implements Reloadable {
     private Map<Integer, Milestone> milestones = Map.of();
 
     @Inject
-    public RecruitConfig(@NotNull Clans clans, @NotNull CampProfessions professions) {
+    RecruitConfig(@NotNull Clans clans, @NotNull CampProfessions professions) {
         this.clans = clans;
         this.professions = professions;
         clans.getReloadables().add(this);

@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
+import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
@@ -45,7 +46,7 @@ class FeastTableTest {
     @BeforeEach
     void setUp() {
         when(store.cached(CLAN)).thenReturn(Optional.of(camp));
-        feast = new FeastTable(new CampUpgrades(store), mock(CampConfig.class), store, moraleEngine,
+        feast = new FeastTable(StructureFixtures.campUpgrades(store), mock(CampConfig.class), store, moraleEngine,
                 mock(ItemFactory.class), mock(ItemRegistry.class), now::get);
         hall = new PlacedStructure(UUID.randomUUID(), CampConstruction.GREAT_HALL,
                 new StructurePosition(0, 64, 0, 0), StructureCondition.ACTIVE);

@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.clans.world.camp.storage;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import dev.brauw.mapper.region.PointRegion;
 import dev.brauw.mapper.region.Region;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Value;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.StructureShapes;
@@ -29,7 +29,7 @@ public class ChestPoints {
     private final Map<String, List<Point>> found = new ConcurrentHashMap<>();
 
     @Inject
-    public ChestPoints(@NotNull StructureShapes shapes) {
+    ChestPoints(@NotNull StructureShapes shapes) {
         this.shapes = shapes;
     }
 

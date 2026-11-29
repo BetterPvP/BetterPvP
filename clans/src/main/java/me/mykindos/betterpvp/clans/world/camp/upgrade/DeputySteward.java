@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
@@ -77,10 +77,10 @@ public class DeputySteward implements Listener {
     private final Map<String, Placed> worlds = new HashMap<>();
 
     @Inject
-    public DeputySteward(@NotNull CampUpgrades upgrades, @NotNull CampStore store,
-                         @NotNull CampPermissions permissions, @NotNull ConstructionSites construction,
-                         @NotNull StructureShapes shapes, @NotNull ClansSceneObjectFactory factory,
-                         @NotNull SettlerConfig config, @NotNull SettlerModels models, @NotNull HallMenus menus) {
+    DeputySteward(@NotNull CampUpgrades upgrades, @NotNull CampStore store,
+                  @NotNull CampPermissions permissions, @NotNull ConstructionSites construction,
+                  @NotNull StructureShapes shapes, @NotNull ClansSceneObjectFactory factory,
+                  @NotNull SettlerConfig config, @NotNull SettlerModels models, @NotNull HallMenus menus) {
         this.upgrades = upgrades;
         this.store = store;
         this.permissions = permissions;

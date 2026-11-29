@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp;
 
 import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -57,8 +57,8 @@ public class Camps implements Listener, SiteOwnership {
     private final SiteInstances instances;
 
     @Inject
-    public Camps(@NotNull ClanManager clanManager, @NotNull CampStore store, @NotNull SiteInstances instances,
-                 @NotNull SiteOwners owners) {
+    Camps(@NotNull ClanManager clanManager, @NotNull CampStore store, @NotNull SiteInstances instances,
+          @NotNull SiteOwners owners) {
         this.clanManager = clanManager;
         this.store = store;
         this.instances = instances;

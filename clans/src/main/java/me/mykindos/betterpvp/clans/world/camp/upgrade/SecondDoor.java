@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import dev.brauw.mapper.region.PointRegion;
 import dev.brauw.mapper.region.Region;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampRespawn;
 import me.mykindos.betterpvp.clans.world.camp.CampRespawnEvent;
@@ -48,9 +48,9 @@ public class SecondDoor implements Listener {
     private final StructureShapes shapes;
 
     @Inject
-    public SecondDoor(@NotNull CampStore store, @NotNull CampUpgrades upgrades,
-                      @NotNull ConstructionSites sites, @NotNull StructureCatalogue catalogue,
-                      @NotNull StructureShapes shapes, @NotNull SiteLandings landings, @NotNull CampRespawn respawn) {
+    SecondDoor(@NotNull CampStore store, @NotNull CampUpgrades upgrades,
+               @NotNull ConstructionSites sites, @NotNull StructureCatalogue catalogue,
+               @NotNull StructureShapes shapes, @NotNull SiteLandings landings, @NotNull CampRespawn respawn) {
         this.store = store;
         this.upgrades = upgrades;
         this.sites = sites;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.resource.CampResources;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceOverflow;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.RankLockbox;
@@ -45,11 +45,11 @@ public class CampConstruction implements ConstructionSite {
     private final Camps camps;
 
     @Inject
-    public CampConstruction(@NotNull CampStore store, @NotNull CampResources resources,
-                            @NotNull CampPermissions permissions,
-                            @NotNull ResourceOverflow overflow, @NotNull CrewRule crews,
-                            @NotNull SalvageBin salvageBin, @NotNull ConstructionSites sites,
-                            @NotNull RankLockbox lockbox, @NotNull Camps camps) {
+    CampConstruction(@NotNull CampStore store, @NotNull CampResources resources,
+                     @NotNull CampPermissions permissions,
+                     @NotNull ResourceOverflow overflow, @NotNull CrewRule crews,
+                     @NotNull SalvageBin salvageBin, @NotNull ConstructionSites sites,
+                     @NotNull RankLockbox lockbox, @NotNull Camps camps) {
         this.store = store;
         this.camps = camps;
         this.lockbox = lockbox;

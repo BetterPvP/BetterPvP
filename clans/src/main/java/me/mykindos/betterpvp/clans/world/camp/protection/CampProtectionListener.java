@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.protection;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -48,8 +48,8 @@ public class CampProtectionListener implements Listener {
     private final ZoneManager zoneManager;
 
     @Inject
-    public CampProtectionListener(@NotNull Camps camps, @NotNull ClientManager clientManager,
-                                  @NotNull ZoneManager zoneManager) {
+    CampProtectionListener(@NotNull Camps camps, @NotNull ClientManager clientManager,
+                           @NotNull ZoneManager zoneManager) {
         this.camps = camps;
         this.clientManager = clientManager;
         this.zoneManager = zoneManager;

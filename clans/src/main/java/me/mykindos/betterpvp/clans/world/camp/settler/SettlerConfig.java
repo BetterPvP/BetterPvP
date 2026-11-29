@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Value;
@@ -64,7 +64,7 @@ public class SettlerConfig implements Reloadable {
     private Duration strikeLimit = Duration.ofHours(72);
 
     @Inject
-    public SettlerConfig(@NotNull Clans clans) {
+    SettlerConfig(@NotNull Clans clans) {
         this.clans = clans;
         clans.getReloadables().add(this);
         reload();

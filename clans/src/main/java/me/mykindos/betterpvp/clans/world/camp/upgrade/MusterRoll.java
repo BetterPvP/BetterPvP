@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
@@ -56,8 +56,8 @@ public class MusterRoll implements Listener {
     private final PlayerWhereabouts whereabouts;
 
     @Inject
-    public MusterRoll(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull ClientManager clientManager,
-                      @NotNull PlayerWhereabouts whereabouts, @NotNull CampUpgrades upgrades) {
+    MusterRoll(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull ClientManager clientManager,
+               @NotNull PlayerWhereabouts whereabouts, @NotNull CampUpgrades upgrades) {
         this.clans = clans;
         this.clanManager = clanManager;
         this.clientManager = clientManager;

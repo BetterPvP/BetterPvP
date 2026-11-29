@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
@@ -30,6 +30,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
 import me.mykindos.betterpvp.core.utilities.model.ChatIcon;
 import me.mykindos.betterpvp.core.utilities.model.tag.CoinsTag;
 
@@ -57,8 +58,8 @@ public class WagePolicy {
     private final Ledger ledger;
 
     @Inject
-    public WagePolicy(@NotNull CampUpgrades upgrades, @NotNull CampStore store, @NotNull CampConfig config,
-                      @NotNull ClanManager clanManager, @NotNull ClientManager clientManager, @NotNull Ledger ledger) {
+    WagePolicy(@NotNull CampUpgrades upgrades, @NotNull CampStore store, @NotNull CampConfig config,
+               @NotNull ClanManager clanManager, @NotNull ClientManager clientManager, @NotNull Ledger ledger) {
         this.ledger = ledger;
         this.upgrades = upgrades;
         this.store = store;

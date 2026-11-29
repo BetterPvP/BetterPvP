@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.structure;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.CampConfig;
 import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.core.world.construction.StructureCatalogue;
@@ -30,8 +30,8 @@ public class CampStructures {
     private final List<CampStructure> structures;
 
     @Inject
-    public CampStructures(@NotNull CampConfig config, @NotNull StructureCatalogue catalogue,
-                          @NotNull CampUpgrades upgrades) {
+    CampStructures(@NotNull CampConfig config, @NotNull StructureCatalogue catalogue,
+                   @NotNull CampUpgrades upgrades) {
         final StructureFlags permanent = StructureFlags.builder().demolishable(false).build();
         final StructureFlags ordinary = StructureFlags.builder().build();
         final Set<String> afterHall = Set.of(CampConstruction.GREAT_HALL);

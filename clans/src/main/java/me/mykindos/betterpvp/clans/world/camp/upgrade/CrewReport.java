@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.AccessLevel;
 import lombok.Getter;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
@@ -37,8 +37,8 @@ public class CrewReport implements Listener {
     private final StructureCatalogue catalogue;
 
     @Inject
-    public CrewReport(@NotNull CampUpgrades upgrades, @NotNull CrewTallies tallies, @NotNull SettlerService settlers,
-                      @NotNull StructureCatalogue catalogue) {
+    CrewReport(@NotNull CampUpgrades upgrades, @NotNull CrewTallies tallies, @NotNull SettlerService settlers,
+               @NotNull StructureCatalogue catalogue) {
         this.upgrades = upgrades;
         this.tallies = tallies;
         this.settlers = settlers;

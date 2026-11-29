@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.protection.CampGrounds;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -36,7 +36,7 @@ public class FarmBonusListener implements Listener {
     private final FarmWorkplace farm;
 
     @Inject
-    public FarmBonusListener(@NotNull Camps camps, @NotNull ZoneManager zones, @NotNull FarmWorkplace farm) {
+    FarmBonusListener(@NotNull Camps camps, @NotNull ZoneManager zones, @NotNull FarmWorkplace farm) {
         this.camps = camps;
         this.zones = zones;
         this.farm = farm;

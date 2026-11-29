@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
+import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.StructureCondition;
 import me.mykindos.betterpvp.core.world.construction.StructurePosition;
@@ -43,7 +44,7 @@ class GreatBellTest {
     @BeforeEach
     void setUp() {
         when(store.cached(CLAN)).thenReturn(Optional.of(camp));
-        bell = new GreatBell(new CampUpgrades(store), mock(CampConfig.class), store, moraleEngine,
+        bell = new GreatBell(StructureFixtures.campUpgrades(store), mock(CampConfig.class), store, moraleEngine,
                 () -> null, mock(StructureShapes.class), mock(SiteInstances.class),
                 mock(ClanManager.class), now::get);
         hall = new PlacedStructure(UUID.randomUUID(), CampConstruction.GREAT_HALL,

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.world.camp.CampConfig;
@@ -38,8 +38,8 @@ public class InfirmaryCot implements Listener {
     private final Map<UUID, Long> lastTended = new HashMap<>();
 
     @Inject
-    public InfirmaryCot(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull CampConfig config,
-                        @NotNull CampUpgrades upgrades, @NotNull EffectManager effects) {
+    InfirmaryCot(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull CampConfig config,
+                 @NotNull CampUpgrades upgrades, @NotNull EffectManager effects) {
         this.clans = clans;
         this.clanManager = clanManager;
         this.config = config;

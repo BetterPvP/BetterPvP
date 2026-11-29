@@ -4,6 +4,7 @@ import me.mykindos.betterpvp.clans.auctionhouse.ClansAuctionDeliveryService;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.CampCoins;
+import me.mykindos.betterpvp.clans.world.camp.settler.recruit.RecruitFixtures;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -146,7 +147,7 @@ class ClanCoinsTest {
         final ClientManager clients = mock(ClientManager.class, RETURNS_DEEP_STUBS);
         when(clients.search().online(any(Player.class)).getGamer()).thenReturn(gamer);
         assertTrue(server.server.getLedger().open(LedgerParty.of(gamer)).join().isPosted());
-        return new CampCoins(clients, server.server.getLedger());
+        return RecruitFixtures.campCoins(clients, server.server.getLedger());
     }
 
     /** The player's balance as the ledger keeps it. */

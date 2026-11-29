@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.structure;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.construction.StructurePieceUseEvent;
@@ -20,7 +20,7 @@ public class UpgradePieces implements Listener {
     private final CampUpgrades upgrades;
 
     @Inject
-    public UpgradePieces(@NotNull CampUpgrades upgrades) {
+    UpgradePieces(@NotNull CampUpgrades upgrades) {
         this.upgrades = upgrades;
     }
 

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.world.camp.CampConfig;
@@ -40,8 +40,8 @@ public class SupplyCrate implements Listener {
     private final Map<UUID, Long> lastSupplied = new HashMap<>();
 
     @Inject
-    public SupplyCrate(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull CampConfig config,
-                       @NotNull CampUpgrades upgrades, @NotNull ItemFactory itemFactory) {
+    SupplyCrate(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull CampConfig config,
+                @NotNull CampUpgrades upgrades, @NotNull ItemFactory itemFactory) {
         this.clans = clans;
         this.clanManager = clanManager;
         this.config = config;

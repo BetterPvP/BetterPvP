@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.resource;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampConfig;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
@@ -28,7 +28,7 @@ public class ResourceOverflow implements StructureContents {
     private final CampConfig config;
 
     @Inject
-    public ResourceOverflow(@NotNull CampStore store, @NotNull CampResources resources, @NotNull CampConfig config) {
+    ResourceOverflow(@NotNull CampStore store, @NotNull CampResources resources, @NotNull CampConfig config) {
         this.store = store;
         this.resources = resources;
         this.config = config;

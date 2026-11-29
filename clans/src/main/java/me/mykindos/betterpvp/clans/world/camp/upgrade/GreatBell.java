@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.world.camp.CampConfig;
@@ -34,6 +34,7 @@ import org.jetbrains.annotations.Nullable;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.function.LongSupplier;
+
 import me.mykindos.betterpvp.core.utilities.model.ChatIcon;
 
 /**
@@ -58,10 +59,10 @@ public class GreatBell implements Listener, MoraleBoost {
     private final LongSupplier clock;
 
     @Inject
-    public GreatBell(@NotNull CampUpgrades upgrades, @NotNull CampConfig config, @NotNull CampStore store,
-                     @NotNull MoraleEngine moraleEngine, @NotNull Provider<SettlerPresence> presence,
-                     @NotNull StructureShapes shapes, @NotNull SiteInstances instances,
-                     @NotNull ClanManager clanManager) {
+    GreatBell(@NotNull CampUpgrades upgrades, @NotNull CampConfig config, @NotNull CampStore store,
+              @NotNull MoraleEngine moraleEngine, @NotNull Provider<SettlerPresence> presence,
+              @NotNull StructureShapes shapes, @NotNull SiteInstances instances,
+              @NotNull ClanManager clanManager) {
         this(upgrades, config, store, moraleEngine, presence, shapes, instances, clanManager,
                 System::currentTimeMillis);
     }

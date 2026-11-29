@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
+import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
@@ -50,7 +51,7 @@ class BarracksUpgradesTest {
 
     private final Camp camp = new Camp();
     private final CampStore store = mock(CampStore.class);
-    private final CampUpgrades upgrades = new CampUpgrades(store);
+    private final CampUpgrades upgrades = StructureFixtures.campUpgrades(store);
     private final ClanMember ada = member("Ada");
     private final ClanMember bram = member("bram");
     private final ClanMember cleo = member("Cleo");

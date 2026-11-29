@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.clans.world.camp.settler.recruit;
 
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampProfessions;
+import me.mykindos.betterpvp.clans.world.camp.settler.SettlerFixtures;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import org.junit.jupiter.api.Test;
@@ -25,7 +26,7 @@ class RecruitConfigTest {
         settlers.loadFromString(yaml);
         final Clans clans = mock(Clans.class);
         when(clans.getConfig("settlers")).thenReturn(settlers);
-        return new RecruitConfig(clans, new CampProfessions(new ProfessionRegistry()));
+        return new RecruitConfig(clans, SettlerFixtures.campProfessions(new ProfessionRegistry()));
     }
 
     private static String shipped() throws IOException {

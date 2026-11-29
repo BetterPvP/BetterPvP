@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.ChatIcon;
 
@@ -57,9 +58,9 @@ public class CampArrivalNotices implements Listener {
     private final Map<UUID, BukkitTask> pending = new HashMap<>();
 
     @Inject
-    public CampArrivalNotices(@NotNull Clans clans, @NotNull Camps camps, @NotNull ConstructionSites sites,
-                              @NotNull StructureStatusTracker tracker,
-                              @NotNull StructureCatalogue catalogue, @NotNull SettlerService settlers) {
+    CampArrivalNotices(@NotNull Clans clans, @NotNull Camps camps, @NotNull ConstructionSites sites,
+                       @NotNull StructureStatusTracker tracker,
+                       @NotNull StructureCatalogue catalogue, @NotNull SettlerService settlers) {
         this.clans = clans;
         this.camps = camps;
         this.sites = sites;

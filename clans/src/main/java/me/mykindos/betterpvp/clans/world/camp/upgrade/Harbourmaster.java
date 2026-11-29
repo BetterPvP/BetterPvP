@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampConfig;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
@@ -44,9 +44,9 @@ public class Harbourmaster implements Listener {
     private final LongSupplier clock;
 
     @Inject
-    public Harbourmaster(@NotNull CampStore store, @NotNull CampUpgrades upgrades, @NotNull CampConfig config,
-                         @NotNull CampPermissions permissions, @NotNull CampRecruitment recruitment,
-                         @NotNull RecruitConfig recruitConfig) {
+    Harbourmaster(@NotNull CampStore store, @NotNull CampUpgrades upgrades, @NotNull CampConfig config,
+                  @NotNull CampPermissions permissions, @NotNull CampRecruitment recruitment,
+                  @NotNull RecruitConfig recruitConfig) {
         this(store, upgrades, config, permissions, recruitment, recruitConfig, System::currentTimeMillis);
     }
 

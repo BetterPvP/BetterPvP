@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerDeparture;
@@ -30,8 +30,8 @@ public class CampMorale implements MoraleModel {
     private final Set<MoraleBoost> boosts;
 
     @Inject
-    public CampMorale(@NotNull SettlerConfig config, @NotNull CampWideTraits campWide, @NotNull Set<FoodSource> food,
-                      @NotNull Set<MoraleBoost> boosts) {
+    CampMorale(@NotNull SettlerConfig config, @NotNull CampWideTraits campWide, @NotNull Set<FoodSource> food,
+               @NotNull Set<MoraleBoost> boosts) {
         this.config = config;
         this.campWide = campWide;
         this.food = food;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.prosperity;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.database.Database;
 import org.jetbrains.annotations.NotNull;
@@ -32,7 +32,7 @@ public class DatabaseProsperityStore implements ProsperityStore {
     private final Database database;
 
     @Inject
-    public DatabaseProsperityStore(@NotNull Database database) {
+    DatabaseProsperityStore(@NotNull Database database) {
         this.database = database;
     }
 

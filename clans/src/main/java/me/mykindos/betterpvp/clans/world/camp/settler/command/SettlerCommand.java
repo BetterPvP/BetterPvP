@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.command;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import org.bukkit.entity.Player;

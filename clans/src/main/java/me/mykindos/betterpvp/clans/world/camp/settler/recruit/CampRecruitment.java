@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.recruit;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -52,6 +52,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.LongSupplier;
 import java.util.stream.Stream;
+
 import me.mykindos.betterpvp.core.utilities.model.tag.CoinsTag;
 import net.kyori.adventure.text.format.NamedTextColor;
 
@@ -89,14 +90,14 @@ public class CampRecruitment implements Listener {
     private final LongSupplier clock;
 
     @Inject
-    public CampRecruitment(@NotNull CampStore store, @NotNull SettlerService settlers,
-                           @NotNull SettlerGenerator generator, @NotNull SettlerConfig settlerConfig,
-                           @NotNull RecruitConfig config, @NotNull TraitRegistry traits,
-                           @NotNull ConstructionSites sites, @NotNull StructureStatusTracker tracker,
-                           @NotNull SiteInstances instances,
-                           @NotNull ClanManager clanManager, @NotNull CampPermissions permissions,
-                           @NotNull CampCoins coins, @NotNull CampWideTraits campWide,
-                           @NotNull GuestQuarters guestQuarters) {
+    CampRecruitment(@NotNull CampStore store, @NotNull SettlerService settlers,
+                    @NotNull SettlerGenerator generator, @NotNull SettlerConfig settlerConfig,
+                    @NotNull RecruitConfig config, @NotNull TraitRegistry traits,
+                    @NotNull ConstructionSites sites, @NotNull StructureStatusTracker tracker,
+                    @NotNull SiteInstances instances,
+                    @NotNull ClanManager clanManager, @NotNull CampPermissions permissions,
+                    @NotNull CampCoins coins, @NotNull CampWideTraits campWide,
+                    @NotNull GuestQuarters guestQuarters) {
         this(store, settlers, generator, settlerConfig, config, traits, sites, tracker, instances, clanManager,
                 permissions, coins, campWide, guestQuarters, System::currentTimeMillis);
     }

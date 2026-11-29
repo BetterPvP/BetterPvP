@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.clans.network;
 
+import me.mykindos.betterpvp.clans.world.camp.CampFixtures;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.core.network.Network;
 import me.mykindos.betterpvp.core.world.site.storage.DatabaseSiteStorage;
@@ -49,8 +50,8 @@ class StaleCampTest {
     @Test
     @DisplayName("is read again by the server that was refused, whose next write then lands")
     void theRefusedServerCatchesUp() {
-        final CampStore here = new CampStore(storage);
-        final CampStore elsewhere = new CampStore(storage);
+        final CampStore here = CampFixtures.campStore(storage);
+        final CampStore elsewhere = CampFixtures.campStore(storage);
         here.load(CLAN).join().setSkin("here");
         elsewhere.load(CLAN).join().setSkin("elsewhere");
         elsewhere.save(CLAN).join();
@@ -60,6 +61,6 @@ class StaleCampTest {
 
         here.cached(CLAN).orElseThrow().setSkin("here again");
         here.save(CLAN).join();
-        assertEquals("here again", new CampStore(storage).load(CLAN).join().getSkin());
+        assertEquals("here again", CampFixtures.campStore(storage).load(CLAN).join().getSkin());
     }
 }

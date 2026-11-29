@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.storage;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.resource.ResourceChests;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -39,8 +39,8 @@ public class StorehouseChests {
     private final CampStructures structures;
 
     @Inject
-    public StorehouseChests(@NotNull ChestPoints points, @NotNull ConstructionSites construction,
-                            @NotNull CampStructures structures) {
+    StorehouseChests(@NotNull ChestPoints points, @NotNull ConstructionSites construction,
+                     @NotNull CampStructures structures) {
         this.points = points;
         this.construction = construction;
         this.structures = structures;

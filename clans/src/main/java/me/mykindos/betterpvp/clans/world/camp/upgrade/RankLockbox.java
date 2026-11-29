@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -62,7 +62,7 @@ public class RankLockbox implements Listener, StructureContents {
     private final Map<UUID, Inventory> open = new HashMap<>();
 
     @Inject
-    public RankLockbox(@NotNull CampUpgrades upgrades, @NotNull CampStore store, @NotNull ClanManager clanManager) {
+    RankLockbox(@NotNull CampUpgrades upgrades, @NotNull CampStore store, @NotNull ClanManager clanManager) {
         this.upgrades = upgrades;
         this.store = store;
         this.clanManager = clanManager;

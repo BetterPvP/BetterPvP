@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.recruit;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import dev.brauw.mapper.region.PointRegion;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampSettlers;
@@ -46,6 +46,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+
 import me.mykindos.betterpvp.core.utilities.model.tag.CoinsTag;
 
 /**
@@ -71,10 +72,10 @@ public class DockArrivals implements Listener {
     private final Map<String, Waiting> worlds = new HashMap<>();
 
     @Inject
-    public DockArrivals(@NotNull CampRecruitment recruitment, @NotNull ConstructionSites construction,
-                        @NotNull StructureShapes shapes, @NotNull ClansSceneObjectFactory factory,
-                        @NotNull SettlerModels models, @NotNull CampSettlers campSettlers,
-                        @NotNull SettlerCards cards, @NotNull Camps camps, @NotNull SiteInstances instances) {
+    DockArrivals(@NotNull CampRecruitment recruitment, @NotNull ConstructionSites construction,
+                 @NotNull StructureShapes shapes, @NotNull ClansSceneObjectFactory factory,
+                 @NotNull SettlerModels models, @NotNull CampSettlers campSettlers,
+                 @NotNull SettlerCards cards, @NotNull Camps camps, @NotNull SiteInstances instances) {
         this.recruitment = recruitment;
         this.construction = construction;
         this.shapes = shapes;

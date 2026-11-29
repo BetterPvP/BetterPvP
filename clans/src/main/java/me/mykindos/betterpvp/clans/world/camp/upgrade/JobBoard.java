@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Value;
@@ -50,9 +50,9 @@ public class JobBoard implements Listener {
     private final CrewRule crews;
 
     @Inject
-    public JobBoard(@NotNull CampUpgrades upgrades, @NotNull CampStore store, @NotNull StructureStatusTracker tracker,
-                    @NotNull StructureCatalogue catalogue, @NotNull StructureMenus structureMenus,
-                    @NotNull CrewRule crews) {
+    JobBoard(@NotNull CampUpgrades upgrades, @NotNull CampStore store, @NotNull StructureStatusTracker tracker,
+             @NotNull StructureCatalogue catalogue, @NotNull StructureMenus structureMenus,
+             @NotNull CrewRule crews) {
         this.upgrades = upgrades;
         this.store = store;
         this.tracker = tracker;

@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.clans.world.camp.settler.menu;
 
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampProfessions;
+import me.mykindos.betterpvp.clans.world.camp.settler.SettlerFixtures;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.CampRecruitment;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.menu.button.BackButton;
@@ -79,7 +80,7 @@ class CandidateMenuTest {
     @BeforeEach
     void setUp() {
         backButtons = mockConstruction(BackButton.class);
-        new CampProfessions(professions);
+        SettlerFixtures.campProfessions(professions);
         traits.register(Trait.builder().id("haggler").key("clans.settler.trait.haggler")
                 .group(TraitGroup.SITE_WIDE).build());
         when(cards.getRecruitment()).thenReturn(recruitment);

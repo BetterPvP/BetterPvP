@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Value;
@@ -41,7 +41,7 @@ public class ItemFinder implements Listener {
     private final StorehouseChests chests;
 
     @Inject
-    public ItemFinder(@NotNull CampUpgrades upgrades, @NotNull StorehouseChests chests) {
+    ItemFinder(@NotNull CampUpgrades upgrades, @NotNull StorehouseChests chests) {
         this.upgrades = upgrades;
         this.chests = chests;
         upgrades.declare(CampStructures.STOREHOUSE, ID, 2);

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
@@ -39,8 +39,8 @@ public class StarterCrew implements WorldContent {
     private final SiteInstances instances;
 
     @Inject
-    public StarterCrew(@NotNull CampStore store, @NotNull SettlerService service, @NotNull SettlerGenerator generator,
-                       @NotNull SettlerConfig config, @NotNull SiteInstances instances) {
+    StarterCrew(@NotNull CampStore store, @NotNull SettlerService service, @NotNull SettlerGenerator generator,
+                @NotNull SettlerConfig config, @NotNull SiteInstances instances) {
         this.store = store;
         this.service = service;
         this.generator = generator;

@@ -4,6 +4,7 @@ import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.protection.CampGrounds;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampMorale;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampProfessions;
+import me.mykindos.betterpvp.clans.world.camp.settler.SettlerFixtures;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.CampRecruitment;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.menu.button.BackButton;
@@ -98,7 +99,7 @@ class SettlerCardMenuTest {
     @BeforeEach
     void setUp() {
         backButtons = mockConstruction(BackButton.class);
-        new CampProfessions(professions);
+        SettlerFixtures.campProfessions(professions);
         traits.register(Trait.builder().id("tireless").key("clans.settler.trait.tireless")
                 .group(TraitGroup.BUILDER).build());
         traits.register(Trait.builder().id("greedy").key("clans.settler.trait.greedy")

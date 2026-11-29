@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.protection.CampGrounds;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
@@ -26,7 +26,7 @@ public class FarmWorkplace {
     private final SettlerService settlers;
 
     @Inject
-    public FarmWorkplace(@NotNull SettlerConfig config, @NotNull SettlerService settlers) {
+    FarmWorkplace(@NotNull SettlerConfig config, @NotNull SettlerService settlers) {
         this.config = config;
         this.settlers = settlers;
     }

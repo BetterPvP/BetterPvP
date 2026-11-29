@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -41,9 +41,9 @@ public class SettlerCommands {
     private final SettlerConfig config;
 
     @Inject
-    public SettlerCommands(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull CampStore store,
-                           @NotNull ProfessionRegistry professions, @NotNull TraitRegistry traits,
-                           @NotNull SettlerConfig config) {
+    SettlerCommands(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull CampStore store,
+                    @NotNull ProfessionRegistry professions, @NotNull TraitRegistry traits,
+                    @NotNull SettlerConfig config) {
         this.clans = clans;
         this.clanManager = clanManager;
         this.store = store;

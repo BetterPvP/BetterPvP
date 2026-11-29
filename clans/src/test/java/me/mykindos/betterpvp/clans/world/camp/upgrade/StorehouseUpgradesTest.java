@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.clans.world.camp.resource.ResourceChests;
 import me.mykindos.betterpvp.clans.world.camp.storage.StorehouseChests;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
+import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,7 +46,7 @@ class StorehouseUpgradesTest {
         when(store.cached(CLAN)).thenReturn(Optional.of(camp));
         when(clanManager.getClanById(CLAN)).thenReturn(Optional.of(clan));
         when(clan.getMemberByUUID(any(UUID.class))).thenReturn(Optional.empty());
-        lockbox = new RankLockbox(new CampUpgrades(store), store, clanManager);
+        lockbox = new RankLockbox(StructureFixtures.campUpgrades(store), store, clanManager);
     }
 
     private Player member(ClanMember.MemberRank rank) {
@@ -104,7 +105,7 @@ class StorehouseUpgradesTest {
 
     @Test
     void everyStorehouseUpgradeIsDeclaredAtItsStage() {
-        final CampUpgrades upgrades = new CampUpgrades(store);
+        final CampUpgrades upgrades = StructureFixtures.campUpgrades(store);
         new RankLockbox(upgrades, store, clanManager);
         final StorehouseChests chests = mock(StorehouseChests.class);
         new SortingTable(upgrades, chests, clanManager);

@@ -10,11 +10,8 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.writer.ClanBank;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import me.mykindos.betterpvp.clans.clans.core.EnergyItem;
-import me.mykindos.betterpvp.clans.clans.explosion.ExplosiveResistanceBootstrap;
 import me.mykindos.betterpvp.clans.clans.loot.ClanEnergyLoot;
 import me.mykindos.betterpvp.clans.commands.ClansCommandLoader;
-import me.mykindos.betterpvp.clans.display.ClanHudInfo;
-import me.mykindos.betterpvp.clans.display.ClansSidebarListener;
 import me.mykindos.betterpvp.clans.injector.ClansInjectorModule;
 import me.mykindos.betterpvp.clans.leaderboards.ClansLeaderboardLoader;
 import me.mykindos.betterpvp.clans.listener.ClansListenerLoader;
@@ -31,9 +28,6 @@ import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapters;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
 import me.mykindos.betterpvp.core.framework.feature.FeatureRegistry;
-import me.mykindos.betterpvp.core.framework.sidebar.Sidebar;
-import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
-import me.mykindos.betterpvp.core.framework.sidebar.SidebarType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemLoader;
@@ -136,13 +130,6 @@ public class Clans extends BPvPPlugin {
             clanManager.loadFromList(clanManager.getRepository().getAll());
             injector.getInstance(ClanBank.class).sync(clanManager.getObjects().values());
 
-            var clansSidebar = injector.getInstance(ClansSidebarListener.class);
-            var sidebarController = injector.getInstance(SidebarController.class);
-            if (clansSidebar.isEnabled()) {
-                sidebarController.setDefaultProvider(gamer -> new Sidebar(gamer, getConfig().getString("server.sidebar.title"), SidebarType.GENERAL));
-                sidebarController.setHudProvider(injector.getInstance(ClanHudInfo.class)::render);
-            }
-
             var leaderboardLoader = injector.getInstance(ClansLeaderboardLoader.class);
             leaderboardLoader.registerLeaderboards(PACKAGE);
 
@@ -158,7 +145,6 @@ public class Clans extends BPvPPlugin {
 
             final ItemLoader itemLoader = new ItemLoader(this);
             itemLoader.load(adapters, builtByGuice(reflectionAdapters.getTypesAnnotatedWith(ItemKey.class)));
-            this.registerItems();
         }
     }
 
@@ -180,10 +166,6 @@ public class Clans extends BPvPPlugin {
             voidWorld.setGameRule(GameRules.ADVANCE_TIME, false);
             voidWorld.setGameRule(GameRules.KEEP_INVENTORY, true);
         }
-    }
-
-    private void registerItems() {
-        this.injector.getInstance(ExplosiveResistanceBootstrap.class).register();
     }
 
 

@@ -17,9 +17,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ClansFeatureRolesTest {
 
     private static final Set<String> EVERYWHERE = Set.of("AldenmarkFeature", "ClanAuctionsFeature",
-            "ClanQuestsFeature", "ClanTipsFeature", "ClansCombatFeature", "ClansItemsFeature", "MapFeature",
-            "MapIconsFeature", "PropsFeature", "ResidentsFeature", "SpawnFeature", "TerrainFeature",
-            "TerrainZonesFeature", "TrainingMineFeature", "WhatsNewFeature", "WorldRulesFeature");
+            "ClanDisplayFeature", "ClanQuestsFeature", "ClanTipsFeature", "ClansCombatFeature", "ClansItemsFeature",
+            "ExplosionFeature", "MapFeature", "MapIconsFeature", "PropsFeature", "ProtectionFeature",
+            "ResidentsFeature", "SpawnFeature", "TerrainFeature", "TerrainZonesFeature", "TrainingMineFeature",
+            "WhatsNewFeature", "WorldRulesFeature");
 
     @Test
     void everyFeatureRunsEverywhere() {

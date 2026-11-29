@@ -10,8 +10,11 @@ public final class ClansDaggerPackages {
 
     private static final List<String> PACKAGES = List.of(
             "me.mykindos.betterpvp.clans.auctionhouse",
+            "me.mykindos.betterpvp.clans.clans.explosion",
             "me.mykindos.betterpvp.clans.clans.map",
+            "me.mykindos.betterpvp.clans.clans.protection",
             "me.mykindos.betterpvp.clans.combat",
+            "me.mykindos.betterpvp.clans.display",
             "me.mykindos.betterpvp.clans.item",
             "me.mykindos.betterpvp.clans.quest",
             "me.mykindos.betterpvp.clans.tips",

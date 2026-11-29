@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.display;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -19,7 +19,6 @@ import me.mykindos.betterpvp.clans.clans.events.MemberJoinClanEvent;
 import me.mykindos.betterpvp.clans.clans.events.MemberLeaveClanEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageEndEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -37,7 +36,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Collection;
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 public class PlayerName implements Listener {
 
@@ -45,7 +43,7 @@ public class PlayerName implements Listener {
     private final ClanManager clanManager;
 
     @Inject
-    private PlayerName(Clans clans, ClanManager clanManager) {
+    PlayerName(Clans clans, ClanManager clanManager) {
         this.clans = clans;
         this.clanManager = clanManager;
     }

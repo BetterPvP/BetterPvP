@@ -2,8 +2,8 @@ package me.mykindos.betterpvp.clans.display;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -46,7 +46,7 @@ public class ClanHudInfo {
     private final Cache<UUID, CachedHudInfo> cache;
 
     @Inject
-    public ClanHudInfo(ClanManager clanManager, ZoneManager zoneManager, PlayerHeadProvider playerHeadProvider) {
+    ClanHudInfo(ClanManager clanManager, ZoneManager zoneManager, PlayerHeadProvider playerHeadProvider) {
         this.clanManager = clanManager;
         this.zoneManager = zoneManager;
         this.playerHeadProvider = playerHeadProvider;

@@ -23,9 +23,9 @@ import java.util.function.LongSupplier;
  * Hearing from nobody for longer than a lease means this service was cut off, not that every holder died, so the
  * first message after such a silence gives every lease and proxy a fresh start before anything is decided.
  * <p>
- * Each proxy heartbeat lists the accounts that proxy has, so a restarted service learns them again and a lost logout
- * is undone. A heartbeat may be older than the last login or logout it crosses, so a binding or departure younger
- * than a proxy timeout is left as it is.
+ * Each server heartbeat lists the leases that server holds, and each proxy heartbeat lists the accounts that proxy
+ * has, so a restarted service learns both again and a lost logout is undone. A heartbeat may be older than the last
+ * login or logout it crosses, so a binding or departure younger than a proxy timeout is left as it is.
  */
 public class LeaseBook {
 
@@ -42,6 +42,7 @@ public class LeaseBook {
     private final Map<UUID, Long> boundAt = new HashMap<>();
     private final Map<UUID, Departure> departures = new HashMap<>();
     private long lastHeard;
+    private long graceUntil;
 
     public LeaseBook(long leaseMillis, long proxyTimeoutMillis, @NotNull LongSupplier clock) {
         this.leaseMillis = leaseMillis;
@@ -56,6 +57,9 @@ public class LeaseBook {
         final Lease held = leases.get(player);
         if (held != null && held.expiresAt > now) {
             return Claim.held(held.server);
+        }
+        if (held == null && now < graceUntil) {
+            return Claim.held(null);
         }
 
         final long epoch = Math.max(now, lastEpochs.getOrDefault(player, 0L) + 1);
@@ -77,12 +81,35 @@ public class LeaseBook {
 
     /** Keeps every lease {@code server} holds alive. */
     public synchronized void heartbeat(@NotNull String server) {
+        heartbeat(server, Map.of());
+    }
+
+    /**
+     * Keeps every lease {@code server} holds alive, and takes back any lease it lists that this book does not know.
+     * A listed lease is only taken back under an epoch newer than any this book granted for that player, so a
+     * heartbeat that arrives after its release cannot bring the lease back.
+     */
+    public synchronized void heartbeat(@NotNull String server, @NotNull Map<UUID, Long> held) {
         final long expiresAt = hear() + leaseMillis;
         for (Lease lease : leases.values()) {
             if (lease.server.equals(server)) {
                 lease.expiresAt = expiresAt;
             }
         }
+        held.forEach((player, epoch) -> {
+            if (!leases.containsKey(player) && epoch > lastEpochs.getOrDefault(player, 0L)) {
+                lastEpochs.put(player, epoch);
+                leases.put(player, new Lease(server, epoch, expiresAt));
+            }
+        });
+    }
+
+    /**
+     * Marks this book as taking over from an earlier service instance whose leases it never saw. For one lease it
+     * grants nobody a player it has not heard of, since a live holder heartbeats within that time.
+     */
+    public synchronized void takeOver() {
+        graceUntil = clock.getAsLong() + leaseMillis;
     }
 
     /** @return whether the account may join through {@code proxy}, binding it there when it may */

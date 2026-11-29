@@ -4,6 +4,7 @@ import me.mykindos.betterpvp.sessions.PlayerWhereabouts;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -54,6 +55,57 @@ class LeaseBookTest {
         book.heartbeat("A");
         now.addAndGet(9_000);
         assertFalse(book.claim(player, "B").isGranted());
+    }
+
+    @Test
+    void aRestartedBookLearnsTheLeaseFromTheHoldersHeartbeat() {
+        final Claim held = book.claim(player, "A");
+        assertTrue(held.isGranted());
+
+        // The service restarts, the server that holds the player keeps heartbeating
+        final LeaseBook restarted = new LeaseBook(10_000, 5_000, now::get);
+        restarted.takeOver();
+        now.addAndGet(1_000);
+        restarted.heartbeat("A", Map.of(player, held.getEpoch()));
+        now.addAndGet(20_000);
+        restarted.heartbeat("A", Map.of(player, held.getEpoch()));
+
+        final Claim moved = restarted.claim(player, "B");
+        assertFalse(moved.isGranted());
+        assertEquals("A", moved.getHolder());
+    }
+
+    @Test
+    void aHeartbeatThatArrivesAfterTheReleaseDoesNotBringTheLeaseBack() {
+        final Claim held = book.claim(player, "A");
+        assertTrue(book.release(player, "A", held.getEpoch()));
+
+        book.heartbeat("A", Map.of(player, held.getEpoch()));
+
+        assertTrue(book.claim(player, "B").isGranted());
+    }
+
+    @Test
+    void aBookThatTookOverGrantsNoUnknownPlayerForOneLease() {
+        final LeaseBook restarted = new LeaseBook(10_000, 5_000, now::get);
+        restarted.takeOver();
+
+        final Claim waiting = restarted.claim(player, "B");
+        assertFalse(waiting.isGranted());
+        assertNull(waiting.getHolder());
+
+        now.addAndGet(10_000);
+        assertTrue(restarted.claim(player, "B").isGranted());
+    }
+
+    @Test
+    void aLeaseLearnedFromAHeartbeatGrantsHigherEpochsAfterIt() {
+        final LeaseBook restarted = new LeaseBook(10_000, 5_000, now::get);
+        final long epoch = now.get() + 50_000;
+        restarted.heartbeat("A", Map.of(player, epoch));
+
+        assertTrue(restarted.release(player, "A", epoch));
+        assertTrue(restarted.claim(player, "B").getEpoch() > epoch);
     }
 
     @Test

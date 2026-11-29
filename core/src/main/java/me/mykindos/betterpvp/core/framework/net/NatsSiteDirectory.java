@@ -320,7 +320,7 @@ public class NatsSiteDirectory implements SiteDirectory {
             return Optional.of(new Arrival(new RemoteInstance(UUID.fromString(fields.get("instance")),
                     fields.get("site"), Long.parseLong(fields.getOrDefault("owner", "0")), fields.get("server"),
                     fields.get("world"), true, 0), fields.get("landing"),
-                    // An arrival written before seats were recorded gave its seat back, as every arrival did
+                    // A missing field counts as seated, the way an arrival from a server without it is treated
                     !"false".equals(fields.get("seated"))));
         }, Optional.empty());
     }

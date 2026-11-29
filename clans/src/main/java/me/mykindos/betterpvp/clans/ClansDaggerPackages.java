@@ -23,6 +23,8 @@ public final class ClansDaggerPackages {
             "me.mykindos.betterpvp.clans.world.mine",
             "me.mykindos.betterpvp.clans.world.props",
             "me.mykindos.betterpvp.clans.world.residents",
+            "me.mykindos.betterpvp.clans.world.sailing",
+            "me.mykindos.betterpvp.clans.world.ship",
             "me.mykindos.betterpvp.clans.world.spawn",
             "me.mykindos.betterpvp.clans.world.terrain",
             "me.mykindos.betterpvp.clans.world.whatsnew");

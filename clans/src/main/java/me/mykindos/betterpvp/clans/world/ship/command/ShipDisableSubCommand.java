@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.clans.world.ship.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.ship.ShipService;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -20,13 +19,12 @@ import java.util.List;
  * as the builder made it. Omit the minutes to leave it off until {@code /ship enable}.
  */
 @Singleton
-@SubCommand(ShipCommand.class)
 public class ShipDisableSubCommand extends Command {
 
     private final ShipService ships;
 
     @Inject
-    public ShipDisableSubCommand(@NotNull ShipService ships) {
+    ShipDisableSubCommand(@NotNull ShipService ships) {
         this.ships = ships;
     }
 

@@ -1,13 +1,12 @@
 package me.mykindos.betterpvp.clans.world.ship;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.sailing.ShipDestinations;
 import me.mykindos.betterpvp.clans.world.ship.crew.menu.CrewMenu;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.menu.navigation.Destination;
 import me.mykindos.betterpvp.core.menu.navigation.NavigationMenu;
 import me.mykindos.betterpvp.core.scene.indicator.Indicator;
@@ -41,7 +40,6 @@ import java.util.UUID;
  * several ways — walking off, logging out, being disbanded, sailing — and threading a hook through every one of them is
  * more places to forget than a periodic check that simply makes the markers match the crews.
  */
-@BPvPListener
 @Singleton
 public class ShipInteractions implements Listener {
 
@@ -63,9 +61,9 @@ public class ShipInteractions implements Listener {
     private final ClientManager clientManager;
 
     @Inject
-    public ShipInteractions(@NotNull CrewService crewService, @NotNull ShipService shipService,
-                            @NotNull IndicatorService indicators, @NotNull SceneInteractionRegistry sceneInteractions,
-                            @NotNull ShipDestinations destinations, @NotNull ClientManager clientManager) {
+    ShipInteractions(@NotNull CrewService crewService, @NotNull ShipService shipService,
+                     @NotNull IndicatorService indicators, @NotNull SceneInteractionRegistry sceneInteractions,
+                     @NotNull ShipDestinations destinations, @NotNull ClientManager clientManager) {
         this.crewService = crewService;
         this.shipService = shipService;
         this.indicators = indicators;

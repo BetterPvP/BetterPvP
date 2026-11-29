@@ -19,8 +19,8 @@ class ClansFeatureRolesTest {
     private static final Set<String> EVERYWHERE = Set.of("AldenmarkFeature", "ClanAuctionsFeature",
             "ClanDisplayFeature", "ClanQuestsFeature", "ClanTipsFeature", "ClansCombatFeature", "ClansItemsFeature",
             "ExplosionFeature", "MapFeature", "MapIconsFeature", "PropsFeature", "ProtectionFeature",
-            "ResidentsFeature", "SpawnFeature", "TerrainFeature", "TerrainZonesFeature", "TrainingMineFeature",
-            "WhatsNewFeature", "WorldRulesFeature");
+            "ResidentsFeature", "SailingFeature", "ShipHelmsFeature", "ShipsFeature", "SpawnFeature",
+            "TerrainFeature", "TerrainZonesFeature", "TrainingMineFeature", "WhatsNewFeature", "WorldRulesFeature");
 
     @Test
     void everyFeatureRunsEverywhere() {

@@ -46,6 +46,7 @@ import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactoryManager;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
+import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
 import me.mykindos.betterpvp.core.tips.TipManager;
@@ -53,6 +54,15 @@ import me.mykindos.betterpvp.core.utilities.model.display.PlayerHeadProvider;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSites;
+import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
+import me.mykindos.betterpvp.core.world.schematic.SchematicService;
+import me.mykindos.betterpvp.core.world.site.crew.CrewService;
+import me.mykindos.betterpvp.core.world.site.Placement;
+import me.mykindos.betterpvp.core.world.site.Residency;
+import me.mykindos.betterpvp.core.world.site.SiteInstances;
+import me.mykindos.betterpvp.core.world.site.SiteOwners;
+import me.mykindos.betterpvp.core.world.site.SiteRegistry;
+import me.mykindos.betterpvp.core.world.site.SiteWorlds;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 
 /**
@@ -83,6 +93,8 @@ public interface CoreServices {
 
     CraftingRecipeRegistry craftingRecipeRegistry();
 
+    CrewService crewService();
+
     CutsceneManager cutsceneManager();
 
     CutsceneRegistry cutsceneRegistry();
@@ -107,6 +119,8 @@ public interface CoreServices {
 
     GuiScreens guiScreens();
 
+    IndicatorService indicatorService();
+
     ItemAccessService itemAccessService();
 
     ItemFactory itemFactory();
@@ -125,6 +139,8 @@ public interface CoreServices {
 
     PersistentCooldownService persistentCooldownService();
 
+    Placement placement();
+
     PlayerDataFlushes playerDataFlushes();
 
     PlayerHeadProvider playerHeadProvider();
@@ -139,6 +155,8 @@ public interface CoreServices {
 
     RecipeRegistries recipeRegistries();
 
+    Residency residency();
+
     RuneSlotDistributionRegistry runeSlotDistributionRegistry();
 
     SceneInteractionRegistry sceneInteractionRegistry();
@@ -147,9 +165,21 @@ public interface CoreServices {
 
     SceneObjectRegistry sceneObjectRegistry();
 
+    SchematicRenderer schematicRenderer();
+
+    SchematicService schematicService();
+
     ScopeResolver scopeResolver();
 
     SidebarController sidebarController();
+
+    SiteInstances siteInstances();
+
+    SiteOwners siteOwners();
+
+    SiteRegistry siteRegistry();
+
+    SiteWorlds siteWorlds();
 
     TemperService temperService();
 

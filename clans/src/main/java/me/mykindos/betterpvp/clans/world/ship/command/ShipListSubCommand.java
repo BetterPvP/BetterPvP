@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.clans.world.ship.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.ship.Berth;
 import me.mykindos.betterpvp.clans.world.ship.ShipService;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -19,13 +18,12 @@ import java.util.List;
  * {@code /ship list} — every mooring in the world you are standing in, and what is tied up at it.
  */
 @Singleton
-@SubCommand(ShipCommand.class)
 public class ShipListSubCommand extends Command {
 
     private final ShipService ships;
 
     @Inject
-    public ShipListSubCommand(@NotNull ShipService ships) {
+    ShipListSubCommand(@NotNull ShipService ships) {
         this.ships = ships;
     }
 

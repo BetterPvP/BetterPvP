@@ -1,18 +1,17 @@
 package me.mykindos.betterpvp.clans.world.sailing;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSelector;
 import me.mykindos.betterpvp.clans.world.ship.Berth;
 import me.mykindos.betterpvp.clans.world.ship.ShipService;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteWorlds;
 import me.mykindos.betterpvp.core.world.site.WorldSource;
@@ -41,7 +40,6 @@ import java.util.concurrent.atomic.AtomicReference;
  * starting a voyage does not wait on a file copy.
  */
 @CustomLog
-@BPvPListener
 @Singleton
 public class Ocean implements Listener {
 
@@ -60,14 +58,13 @@ public class Ocean implements Listener {
     /** Worlds handed out by {@link #claim} and not yet released. Excludes the spare, which holds no players. */
     private final Set<String> crossings = ConcurrentHashMap.newKeySet();
 
-    @Inject
-    @Config(path = "clans.voyage.ocean-template", defaultValue = "templates/islands/ocean")
-    private String template;
+    private final TypedConfig<VoyageConfig> config;
 
     @Inject
-    public Ocean(@NotNull SiteWorlds worlds, @NotNull SiteInstances instances, @NotNull ShipService shipService,
-                 @NotNull WorldContentService contentService, @NotNull Clans clans, @NotNull ClientManager clientManager,
-                 @NotNull VoyageCues cues) {
+    Ocean(@NotNull SiteWorlds worlds, @NotNull SiteInstances instances, @NotNull ShipService shipService,
+          @NotNull WorldContentService contentService, @NotNull Clans clans, @NotNull ClientManager clientManager,
+          @NotNull VoyageCues cues, @NotNull TypedConfig<VoyageConfig> config) {
+        this.config = config;
         this.worlds = worlds;
         this.instances = instances;
         this.shipService = shipService;
@@ -197,7 +194,7 @@ public class Ocean implements Listener {
     }
 
     private @NotNull WorldSource source() {
-        return WorldSource.clone(template);
+        return WorldSource.clone(config.get().getOceanTemplate());
     }
 
     private @NotNull String nextWorldName() {

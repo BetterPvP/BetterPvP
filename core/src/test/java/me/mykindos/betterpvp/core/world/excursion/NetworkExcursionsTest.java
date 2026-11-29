@@ -87,7 +87,7 @@ class NetworkExcursionsTest {
         doAnswer(call -> published.add(call.getArgument(0))).when(bus).publish(any());
 
         final PlayerTransfer transfer = mock(PlayerTransfer.class);
-        when(transfer.transfer(any(), anyString())).thenAnswer(call -> {
+        when(transfer.transfer(any(Player.class), anyString())).thenAnswer(call -> {
             transfers.add(((Player) call.getArgument(0)).getName() + " -> " + call.getArgument(1));
             return CompletableFuture.completedFuture(true);
         });

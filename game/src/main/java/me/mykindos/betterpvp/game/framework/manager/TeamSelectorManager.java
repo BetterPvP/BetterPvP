@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.game.framework.manager;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import dev.brauw.mapper.region.PerspectiveRegion;
 import lombok.CustomLog;
 import lombok.Getter;

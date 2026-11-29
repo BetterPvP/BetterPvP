@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.game.framework.manager;
 
 import com.google.common.base.Preconditions;
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import dev.brauw.mapper.Mapper;
 import dev.brauw.mapper.export.JsonExportStrategy;
 import dev.brauw.mapper.metadata.MapMetadata;

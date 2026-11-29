@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.game.framework.configuration;
 
 import com.google.common.base.Preconditions;
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;

@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.game;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import com.google.inject.Injector;
-import com.google.inject.Singleton;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Setter;

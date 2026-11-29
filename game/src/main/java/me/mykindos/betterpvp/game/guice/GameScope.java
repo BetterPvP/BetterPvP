@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.game.guice;
 import com.google.inject.Key;
 import com.google.inject.Provider;
 import com.google.inject.Scope;
-import com.google.inject.Singleton;
+import jakarta.inject.Singleton;
 
 import java.util.HashMap;
 import java.util.Map;

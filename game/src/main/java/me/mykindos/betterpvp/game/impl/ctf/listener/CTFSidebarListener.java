@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.game.impl.ctf.listener;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.framework.sidebar.events.SidebarBuildEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.game.framework.listener.state.TransitionHandler;

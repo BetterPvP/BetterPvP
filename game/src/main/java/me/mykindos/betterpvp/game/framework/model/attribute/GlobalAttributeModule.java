@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.game.framework.model.attribute;
 
 import com.google.inject.AbstractModule;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.command.CommandManager;
 import me.mykindos.betterpvp.game.command.GameCommand;
 import me.mykindos.betterpvp.game.framework.model.attribute.global.CurrentMapAttribute;

@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.game.framework.model.attribute.team;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import me.mykindos.betterpvp.game.framework.model.attribute.BoundAttribute;
 import me.mykindos.betterpvp.game.guice.GameScoped;
 import org.jetbrains.annotations.NotNull;

@@ -4,6 +4,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -22,6 +23,14 @@ public interface PlayerTransfer {
      * being observable from it, and nothing here can wait for a landing it will never see.
      */
     @NotNull CompletableFuture<Boolean> transfer(@NotNull Player traveller, @NotNull String server);
+
+    /**
+     * Sends a player who may be on any server to {@code server}. A network that cannot reach players on other servers
+     * sends nobody.
+     */
+    default @NotNull CompletableFuture<Boolean> transfer(@NotNull UUID traveller, @NotNull String server) {
+        return CompletableFuture.completedFuture(false);
+    }
 
     /** Sends several, which for most networks is the same request repeated. */
     default @NotNull CompletableFuture<Boolean> transferAll(@NotNull Collection<Player> travellers,

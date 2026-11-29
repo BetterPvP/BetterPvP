@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentTypes;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
+import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.framework.server.CrossServerMessageService;
 import me.mykindos.betterpvp.core.framework.server.ServerMessage;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -17,11 +18,14 @@ public class PlayerAdminCommand extends Command {
 
     private final CooldownManager cooldownManager;
     private final CrossServerMessageService crossServerMessageService;
+    private final ServerLabel serverLabel;
 
     @Inject
-    public PlayerAdminCommand(CooldownManager cooldownManager, CrossServerMessageService crossServerMessageService) {
+    public PlayerAdminCommand(CooldownManager cooldownManager, CrossServerMessageService crossServerMessageService,
+                              ServerLabel serverLabel) {
         this.cooldownManager = cooldownManager;
         this.crossServerMessageService = crossServerMessageService;
+        this.serverLabel = serverLabel;
 
         aliases.add("a");
     }
@@ -54,6 +58,7 @@ public class PlayerAdminCommand extends Command {
                 .channel("AdminMessage")
                 .message(String.join(" ", args))
                 .metadata("sender", player.getUniqueId().toString())
+                .metadata("label", serverLabel.get())
                 .build();
         crossServerMessageService.broadcast(build);
         new SoundEffect("minecraft", "block.amethyst_block.resonate", 1.0F).play(player);

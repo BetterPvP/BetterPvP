@@ -4,8 +4,11 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
+import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
+import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.playerstate.session.NetworkRoster;
 import me.mykindos.betterpvp.sessions.PlayerWhereabouts;
+import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -19,12 +22,13 @@ import java.util.function.Supplier;
 /**
  * Tab completions drawn from the whole network: the server labels currently held and the names of everyone online.
  * <p>
- * Each list is served from its last fetch and fetched again off the main thread once it is a few seconds old, so
- * completing never waits on the network. Until the first fetch lands the list is empty.
+ * Each list is fetched off the main thread from startup and every few seconds after, and completing answers from the
+ * last fetch, so it never waits on the network and the first completion already has names.
  */
 @Singleton
+@BPvPListener
 @CustomLog
-public class NetworkCompletions {
+public class NetworkCompletions implements Listener {
 
     private final Snapshot labels;
     private final Snapshot players;
@@ -40,6 +44,12 @@ public class NetworkCompletions {
         }));
         this.players = new Snapshot("online players", () -> roster.online()
                 .thenApply(online -> online.stream().map(PlayerWhereabouts::getName).toList()));
+    }
+
+    @UpdateEvent(delay = 5_000, isAsync = true)
+    public void refresh() {
+        labels.refresh();
+        players.refresh();
     }
 
     /** Held server labels starting with {@code prefix}, ignoring case. */
@@ -58,7 +68,6 @@ public class NetworkCompletions {
         private final Supplier<CompletableFuture<List<String>>> source;
         private final AtomicBoolean fetching = new AtomicBoolean();
         private volatile List<String> values = List.of();
-        private volatile long fetchedAt;
 
         private Snapshot(String what, Supplier<CompletableFuture<List<String>>> source) {
             this.what = what;
@@ -66,7 +75,6 @@ public class NetworkCompletions {
         }
 
         private List<String> matching(String prefix) {
-            refreshIfStale();
             final String lower = prefix.toLowerCase(Locale.ROOT);
             return values.stream()
                     .filter(value -> value.toLowerCase(Locale.ROOT).startsWith(lower))
@@ -74,8 +82,8 @@ public class NetworkCompletions {
                     .toList();
         }
 
-        private void refreshIfStale() {
-            if (System.currentTimeMillis() - fetchedAt < 5_000 || !fetching.compareAndSet(false, true)) {
+        private void refresh() {
+            if (!fetching.compareAndSet(false, true)) {
                 return;
             }
 
@@ -85,7 +93,6 @@ public class NetworkCompletions {
                 } else {
                     values = List.copyOf(fetched);
                 }
-                fetchedAt = System.currentTimeMillis();
                 fetching.set(false);
             });
         }

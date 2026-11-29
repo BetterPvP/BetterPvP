@@ -134,9 +134,7 @@ subprojects {
     tasks.named<JacocoReport>("jacocoTestReport") {
         mustRunAfter(tasks.withType<Test>())
         executionData.setFrom(fileTree(layout.buildDirectory.dir("jacoco")).include("*.exec"))
-        classDirectories.setFrom(mainClassesDirs.map { dir ->
-            fileTree(dir) { exclude("**/database/jooq/**") }
-        })
+        classDirectories.setFrom(mainClassesDirs.asFileTree.matching { exclude("**/database/jooq/**") })
         reports {
             xml.required.set(true)
             xml.outputLocation.set(layout.buildDirectory.file("reports/jacoco/jacocoTestReport.xml"))

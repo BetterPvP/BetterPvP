@@ -42,6 +42,8 @@ repositories {
     mavenCentral()
 }
 
+val jacocoVersion = libs.versions.jacoco.get()
+
 subprojects {
     if (project.name == "private") {
         return@subprojects
@@ -122,6 +124,44 @@ subprojects {
 
     }
 
+    plugins.apply("jacoco")
+    extensions.configure<JacocoPluginExtension> {
+        toolVersion = jacocoVersion
+    }
+
+    // Reads whatever test and networkTest left behind, since networkTest only runs where Docker is
+    val mainClassesDirs = the<SourceSetContainer>()["main"].output.classesDirs
+    tasks.named<JacocoReport>("jacocoTestReport") {
+        mustRunAfter(tasks.withType<Test>())
+        executionData.setFrom(fileTree(layout.buildDirectory.dir("jacoco")).include("*.exec"))
+        classDirectories.setFrom(mainClassesDirs.asFileTree.matching { exclude("**/database/jooq/**") })
+        reports {
+            xml.required.set(true)
+            xml.outputLocation.set(layout.buildDirectory.file("reports/jacoco/jacocoTestReport.xml"))
+            html.required.set(true)
+        }
+    }
+
+}
+
+tasks.register("coverageFloors") {
+    description = "Fails when a module's line coverage drops below its floor in coverage-floors.properties."
+    group = "verification"
+    val modules = subprojects.filter { it.name != "private" }
+    dependsOn(modules.map { "${it.path}:jacocoTestReport" })
+    val reports = modules.associate {
+        it.name to it.layout.buildDirectory.file("reports/jacoco/jacocoTestReport.xml").get().asFile
+    }
+    val floorsFile = file("coverage-floors.properties")
+    val summaryFile = layout.buildDirectory.file("reports/coverage/summary.md").get().asFile
+    doLast {
+        val rows = CoverageFloors.check(reports, floorsFile, summaryFile)
+        logger.lifecycle(summaryFile.readText())
+        val failed = rows.filter { it.failed }.map { it.module }
+        if (failed.isNotEmpty()) {
+            throw GradleException("Line coverage is below the floor for: ${failed.joinToString()}")
+        }
+    }
 }
 
 sonar {

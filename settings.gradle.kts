@@ -59,6 +59,7 @@ dependencyResolutionManagement {
             version("jackson", "2.17.2")
             version("sidebar", "2.8.3")
             version("mockbukkit", "4.117.0")
+            version("jacoco", "0.8.14")
             version("junit", "5.13.0-M2")
             version("jooq", "3.19.3")
             version("postgres", "42.7.4")

@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.scheduler.BPVPTask;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
@@ -54,7 +53,6 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 @Singleton
-@BPvPListener
 public class Kinetics extends Skill implements PassiveSkill, MovementSkill {
 
     private final WeakHashMap<Player, Integer> data = new WeakHashMap<>();

@@ -18,7 +18,6 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
@@ -50,7 +49,6 @@ import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.PROJECTILE;
 
 @Singleton
-@BPvPListener
 public class Swarm extends ChannelSkill implements InteractSkill, EnergyChannelSkill, Listener {
 
     private final WeakHashMap<Player, Long> batCD = new WeakHashMap<>();

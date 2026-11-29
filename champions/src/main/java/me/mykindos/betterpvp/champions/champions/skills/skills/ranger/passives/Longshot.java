@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerCanUseSkillEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
@@ -37,7 +36,6 @@ import java.util.Iterator;
 import java.util.WeakHashMap;
 
 @Singleton
-@BPvPListener
 public class Longshot extends Skill implements PassiveSkill, DamageSkill, OffensiveSkill {
 
     private final WeakHashMap<Projectile, Location> projectiles = new WeakHashMap<>();

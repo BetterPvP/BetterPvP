@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -25,7 +24,6 @@ import org.bukkit.event.EventHandler;
 import org.jetbrains.annotations.NotNull;
 
 @Singleton
-@BPvPListener
 public class Blur extends Trait implements PassiveSkill, BuffSkill, MovementSkill {
 
     private int speedStrength;

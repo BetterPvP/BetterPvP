@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.champions.champions.skills.types.DebuffSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilLocation;
@@ -36,7 +35,6 @@ import java.util.List;
 import java.util.Optional;
 
 @Singleton
-@BPvPListener
 public class Gravebind extends Skill implements CooldownToggleSkill, Listener, CrowdControlSkill, AreaOfEffectSkill, DebuffSkill {
 
     private double baseRadius;

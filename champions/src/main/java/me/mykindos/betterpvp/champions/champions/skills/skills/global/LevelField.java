@@ -18,7 +18,6 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -42,7 +41,6 @@ import java.util.List;
 import java.util.UUID;
 
 @Singleton
-@BPvPListener
 public class LevelField extends Skill implements PassiveSkill, DefensiveSkill, OffensiveSkill, DamageSkill {
 
     private double radius;

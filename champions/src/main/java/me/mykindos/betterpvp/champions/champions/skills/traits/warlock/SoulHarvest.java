@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
@@ -32,7 +31,6 @@ import java.util.List;
 import java.util.UUID;
 
 @Singleton
-@BPvPListener
 public class SoulHarvest extends Trait implements PassiveSkill, BuffSkill, HealthSkill {
 
     private final List<SoulData> souls = new ArrayList<>();

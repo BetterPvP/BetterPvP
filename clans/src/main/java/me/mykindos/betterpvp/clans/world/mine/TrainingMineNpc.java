@@ -1,15 +1,14 @@
 package me.mykindos.betterpvp.clans.world.mine;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cooldowns.persistent.PersistentCooldownService;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationDefinition;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationManager;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationText;
@@ -41,13 +40,11 @@ import java.time.Duration;
  * the dialogue is assembled around the answer. That also makes the refusal branch a real branch — the player is offered
  * a different line, rather than an option that silently does nothing.
  *
- * <h3>Why this is a listener</h3>
- * It handles no events. It is a {@link BPvPListener} because that is what guarantees it is <em>built</em>: this class
- * exists to claim an interaction name at startup, and a Guice singleton nothing injects is a singleton nothing ever
- * constructs — so the claim would never be made and the marker would report that nothing had registered its name.
+ * <h3>Why its feature lists it as a listener</h3>
+ * It handles no events. Its feature builds it at startup so it can claim its interaction name. Nothing else injects it,
+ * so without that the marker would report that nothing had registered its name.
  */
 @Singleton
-@BPvPListener
 @CustomLog
 public class TrainingMineNpc implements Listener {
 
@@ -59,14 +56,6 @@ public class TrainingMineNpc implements Listener {
 
     private static final String STARTER_PICKAXE = "core:rustic_pickaxe";
 
-    @Inject
-    @Config(path = "trainingmine.pickaxe.cooldown-seconds", defaultValue = "300")
-    private int pickaxeCooldownSeconds;
-
-    @Inject
-    @Config(path = "trainingmine.trade.cost", defaultValue = "24")
-    private int setCost;
-
     private final Clans clans;
     private final ConversationManager conversations;
     private final PersistentCooldownService cooldowns;
@@ -74,12 +63,14 @@ public class TrainingMineNpc implements Listener {
     private final ItemFactory itemFactory;
     private final MineCurrency currency;
     private final KitTrade kitTrade;
+    private final TypedConfig<TrainingMineConfig> config;
 
     @Inject
-    public TrainingMineNpc(@NotNull Clans clans, @NotNull ConversationManager conversations,
-                           @NotNull PersistentCooldownService cooldowns, @NotNull ItemRegistry itemRegistry,
-                           @NotNull ItemFactory itemFactory, @NotNull MineCurrency currency,
-                           @NotNull KitTrade kitTrade, @NotNull SceneInteractionRegistry sceneInteractions) {
+    TrainingMineNpc(@NotNull Clans clans, @NotNull ConversationManager conversations,
+                    @NotNull PersistentCooldownService cooldowns, @NotNull ItemRegistry itemRegistry,
+                    @NotNull ItemFactory itemFactory, @NotNull MineCurrency currency,
+                    @NotNull KitTrade kitTrade, @NotNull SceneInteractionRegistry sceneInteractions,
+                    @NotNull TypedConfig<TrainingMineConfig> config) {
         this.clans = clans;
         this.conversations = conversations;
         this.cooldowns = cooldowns;
@@ -87,6 +78,7 @@ public class TrainingMineNpc implements Listener {
         this.itemFactory = itemFactory;
         this.currency = currency;
         this.kitTrade = kitTrade;
+        this.config = config;
 
         sceneInteractions.register(INTERACTION, (player, placement) -> greet(player));
     }
@@ -102,7 +94,7 @@ public class TrainingMineNpc implements Listener {
     }
 
     private @NotNull ConversationDefinition dialogue(@NotNull Player player, boolean pickaxeReady) {
-        final boolean canTrade = currency.count(player) >= setCost;
+        final boolean canTrade = currency.count(player) >= config.get().getSetCost();
         return Conversations.builder("training_mine_quartermaster")
                 .typewriterCps(60)
                 .node("greet", node -> node
@@ -120,7 +112,7 @@ public class TrainingMineNpc implements Listener {
                         .response(response -> response
                                 .labelKey("clans.mine.npc.ask-trade")
                                 .when(who -> canTrade)
-                                .then(who -> kitTrade.open(who, setCost))
+                                .then(who -> kitTrade.open(who, config.get().getSetCost()))
                                 .end())
                         .response(response -> response
                                 .labelKey("clans.mine.npc.ask-trade")
@@ -137,7 +129,7 @@ public class TrainingMineNpc implements Listener {
                         .bodyKey("clans.mine.npc.pickaxe-denied"))
                 .node("trade-poor", node -> node
                         .speaker(speaker(player))
-                        .bodyKey("clans.mine.npc.trade-poor", Component.text(setCost)))
+                        .bodyKey("clans.mine.npc.trade-poor", Component.text(config.get().getSetCost())))
                 .build();
     }
 
@@ -150,7 +142,7 @@ public class TrainingMineNpc implements Listener {
 
         // Started before the item is handed over, so a failure to fit it in the bag still costs the wait: otherwise a
         // player with a full inventory could re-roll the cooldown for free until they had room.
-        cooldowns.start(player, PICKAXE_COOLDOWN, Duration.ofSeconds(pickaxeCooldownSeconds));
+        cooldowns.start(player, PICKAXE_COOLDOWN, Duration.ofSeconds(config.get().getPickaxeCooldownSeconds()));
         final var leftover = player.getInventory().addItem(itemFactory.create(pickaxe).getItemStack());
         leftover.values().forEach(stack -> player.getWorld().dropItemNaturally(player.getLocation(), stack));
         new SoundEffect(Sound.ENTITY_ITEM_PICKUP, 1.3f, 2f).play(player);

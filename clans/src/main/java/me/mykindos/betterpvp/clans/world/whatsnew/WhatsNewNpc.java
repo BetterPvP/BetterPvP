@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.clans.world.whatsnew;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.cutscene.Cutscene;
 import me.mykindos.betterpvp.core.cutscene.CutsceneManager;
 import me.mykindos.betterpvp.core.cutscene.CutsceneRegistry;
@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.cutscene.camera.Easing;
 import me.mykindos.betterpvp.core.cutscene.effect.ShotEffects;
 import me.mykindos.betterpvp.core.cutscene.signal.Signal;
 import me.mykindos.betterpvp.core.cutscene.skip.SkipPolicy;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationDefinition;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationText;
 import me.mykindos.betterpvp.core.quest.conversation.Conversations;
@@ -57,7 +56,6 @@ import org.jetbrains.annotations.NotNull;
  * @see me.mykindos.betterpvp.clans.world.mine.TrainingMineNpc for why dialogue like this is built in code
  */
 @Singleton
-@BPvPListener
 public class WhatsNewNpc implements Listener {
 
     /** The name a marker carries to become this NPC, and the id the tour is registered and played under. */
@@ -74,8 +72,8 @@ public class WhatsNewNpc implements Listener {
     private static final String CAMERA_CLOSING = "whats_new/closing";
 
     @Inject
-    public WhatsNewNpc(@NotNull CutsceneManager cutscenes, @NotNull CutsceneRegistry registry,
-                       @NotNull SceneInteractionRegistry sceneInteractions) {
+    WhatsNewNpc(@NotNull CutsceneManager cutscenes, @NotNull CutsceneRegistry registry,
+                @NotNull SceneInteractionRegistry sceneInteractions) {
         registry.register(CUTSCENE, "What's New tour", this::tour);
         sceneInteractions.register(INTERACTION, (player, placement) -> cutscenes.start(player, CUTSCENE));
     }

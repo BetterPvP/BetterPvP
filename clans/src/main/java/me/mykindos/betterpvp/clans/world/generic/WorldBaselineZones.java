@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.clans.world.generic;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.world.site.SiteWorlds;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import me.mykindos.betterpvp.core.world.zone.GlobalBounds;
@@ -41,7 +40,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * Mapper data and a world with no data-points contributes nothing, which is a fine outcome for a dock and a very bad
  * one for whether the server's main world can be built in.
  */
-@BPvPListener
 @Singleton
 public class WorldBaselineZones implements Listener {
 
@@ -49,7 +47,7 @@ public class WorldBaselineZones implements Listener {
     private final Map<String, Zone> registered = new ConcurrentHashMap<>();
 
     @Inject
-    public WorldBaselineZones(@NotNull ZoneManager zoneManager) {
+    WorldBaselineZones(@NotNull ZoneManager zoneManager) {
         this.zoneManager = zoneManager;
     }
 

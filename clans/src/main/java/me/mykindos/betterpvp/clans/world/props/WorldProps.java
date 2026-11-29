@@ -1,7 +1,5 @@
 package me.mykindos.betterpvp.clans.world.props;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.animation.ModelState;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
@@ -12,6 +10,8 @@ import dev.brauw.mapper.region.PerspectiveRegion;
 import dev.brauw.mapper.tag.PatternTag;
 import dev.brauw.mapper.tag.RegionScope;
 import dev.brauw.mapper.tag.TagRegistry;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
@@ -106,18 +106,27 @@ public class WorldProps implements WorldContent {
     private final SceneObjectFactory objectFactory;
     private final SceneInteractionRegistry sceneInteractions;
     private final PropArchetypeRegistry archetypes;
+    private final WorldContentService contentService;
+    private final Clans clans;
 
     private boolean tagsRegistered;
 
     @Inject
-    public WorldProps(@NotNull ClansSceneObjectFactory objectFactory,
-                      @NotNull SceneInteractionRegistry sceneInteractions,
-                      @NotNull PropArchetypeRegistry archetypes,
-                      @NotNull WorldContentService contentService, @NotNull Clans clans) {
+    WorldProps(@NotNull ClansSceneObjectFactory objectFactory,
+               @NotNull SceneInteractionRegistry sceneInteractions,
+               @NotNull PropArchetypeRegistry archetypes,
+               @NotNull WorldContentService contentService, @NotNull Clans clans) {
         this.objectFactory = objectFactory;
         this.sceneInteractions = sceneInteractions;
         this.archetypes = archetypes;
+        this.contentService = contentService;
+        this.clans = clans;
+    }
 
+    /**
+     * Adds props to every world's content.
+     */
+    void register() {
         contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this)));
     }
 

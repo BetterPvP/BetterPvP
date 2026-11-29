@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.clans.world.generic;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import org.bukkit.Effect;
 import org.bukkit.Material;
@@ -17,14 +16,13 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.util.Vector;
 
-@BPvPListener
 public class SpongeListener implements Listener {
 
     private final CooldownManager cooldownManager;
     private final EffectManager effectManager;
 
     @Inject
-    public SpongeListener(CooldownManager cooldownManager, EffectManager effectManager){
+    SpongeListener(CooldownManager cooldownManager, EffectManager effectManager){
         this.cooldownManager = cooldownManager;
         this.effectManager = effectManager;
     }

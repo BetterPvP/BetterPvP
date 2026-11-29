@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.clans.quest;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.world.resource.event.ResourceHarvestEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.quest.QuestManager;
 import me.mykindos.betterpvp.core.quest.ScopeResolver;
 import me.mykindos.betterpvp.core.quest.model.PrimitiveData;
@@ -20,15 +19,14 @@ import org.bukkit.event.Listener;
  * unaware of clans.
  */
 @Singleton
-@BPvPListener
 public class QuestClansBridge implements Listener {
 
     private final ClanManager clanManager;
     private final QuestManager questManager;
 
     @Inject
-    public QuestClansBridge(ClanManager clanManager, QuestManager questManager,
-                            QuestPrimitiveHandlers handlers, ScopeResolver scopeResolver) {
+    QuestClansBridge(ClanManager clanManager, QuestManager questManager,
+                     QuestPrimitiveHandlers handlers, ScopeResolver scopeResolver) {
         this.clanManager = clanManager;
         this.questManager = questManager;
 

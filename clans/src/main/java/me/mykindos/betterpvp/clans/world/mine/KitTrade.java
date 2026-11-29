@@ -1,7 +1,5 @@
 package me.mykindos.betterpvp.clans.world.mine;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.registry.RegistryBuilderFactory;
 import io.papermc.paper.registry.data.dialog.ActionButton;
@@ -10,6 +8,8 @@ import io.papermc.paper.registry.data.dialog.DialogRegistryEntry;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -56,8 +56,8 @@ public class KitTrade {
     private final MineCurrency currency;
 
     @Inject
-    public KitTrade(@NotNull ItemRegistry itemRegistry, @NotNull ItemFactory itemFactory,
-                    @NotNull MineCurrency currency) {
+    KitTrade(@NotNull ItemRegistry itemRegistry, @NotNull ItemFactory itemFactory,
+             @NotNull MineCurrency currency) {
         this.itemRegistry = itemRegistry;
         this.itemFactory = itemFactory;
         this.currency = currency;

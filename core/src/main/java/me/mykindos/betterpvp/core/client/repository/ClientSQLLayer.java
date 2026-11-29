@@ -354,8 +354,8 @@ public class ClientSQLLayer {
     }
 
 
-    public void save(Client object) {
-        database.getAsyncDslContext().executeAsyncVoid(ctx -> {
+    public CompletableFuture<Void> save(Client object) {
+        final CompletableFuture<Void> saved = database.getAsyncDslContext().executeAsyncVoid(ctx -> {
             ctx.transaction(config -> {
                 DSLContext ctxl = DSL.using(config);
 
@@ -385,6 +385,7 @@ public class ClientSQLLayer {
         // Gamer
         final Gamer gamer = object.getGamer();
         gamer.getProperties().getMap().forEach((key, value) -> saveGamerProperty(gamer, key, value));
+        return saved;
     }
 
     public void saveIgnore(Client client, Client ignored) {
@@ -440,6 +441,13 @@ public class ClientSQLLayer {
         });
     }
 
+
+
+    /** Client properties of the player written on this server and not yet saved. */
+    public Set<String> pendingClientProperties(UUID uuid) {
+        final ConcurrentHashMap<String, Query> pending = queuedSharedPropertyUpdates.get().get(uuid.toString());
+        return pending == null ? Set.of() : Set.copyOf(pending.keySet());
+    }
 
 
     public CompletableFuture<Void> processPropertyUpdates(UUID uuid, boolean async) {

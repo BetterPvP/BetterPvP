@@ -167,7 +167,7 @@ class PlayerHandoffTest {
 
     private PlayerHandoff handoff(Connection connection, String prefix, String name) {
         return new PlayerHandoff(new NatsPlayerLeases(new SessionCalls(connection, prefix, name), Duration.ofSeconds(2)),
-                fixture.getStore(), fixture.getCapture());
+                fixture.getStore(), fixture.getCapture(), player -> CompletableFuture.completedFuture(null));
     }
 
     private PlayerMock join(PlayerHandoff handoff, UUID id) {

@@ -34,7 +34,8 @@ class PlayerHandoffArrivalTest {
         when(store.fence(any(), anyLong())).thenReturn(CompletableFuture.completedFuture(null));
         when(store.load(player)).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("database down")));
 
-        final PlayerHandoff handoff = new PlayerHandoff(leases, store, mock(PlayerStateCapture.class));
+        final PlayerHandoff handoff = new PlayerHandoff(leases, store, mock(PlayerStateCapture.class),
+                id -> CompletableFuture.completedFuture(null));
 
         assertThrows(CompletionException.class, () -> handoff.arrive(player, Duration.ofSeconds(1)).join());
         verify(leases).release(player, 3);

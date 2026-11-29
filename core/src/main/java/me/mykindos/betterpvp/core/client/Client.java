@@ -137,6 +137,8 @@ public class Client extends PropertyContainer implements IMapListener, Unique {
         this.newClient = other.newClient;
         this.properties.getMap().clear();
         this.properties.getMap().putAll(other.properties.getMap());
+        this.gamer.getProperties().getMap().clear();
+        this.gamer.getProperties().getMap().putAll(other.gamer.getProperties().getMap());
         this.statContainer.getStats().copyFrom(other.getStatContainer().getStats());
         this.punishments.clear();
         this.punishments.addAll(other.punishments);

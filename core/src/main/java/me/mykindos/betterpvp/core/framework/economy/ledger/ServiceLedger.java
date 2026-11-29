@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
 
 /**
  * The ledger as the ledger service keeps it. Every posting is a request to the service, and each held account's
@@ -28,11 +29,18 @@ public class ServiceLedger implements Ledger {
 
     private final LedgerTransport transport;
     private final Executor mainThread;
+    private final Executor retryDelay;
     private final Cache<String, Long> sequences = Caffeine.newBuilder().expireAfterAccess(Duration.ofHours(6)).build();
 
     public ServiceLedger(@NotNull LedgerTransport transport, @NotNull Executor mainThread) {
+        this(transport, mainThread, CompletableFuture.delayedExecutor(500, TimeUnit.MILLISECONDS));
+    }
+
+    /** @param retryDelay runs each retry after a lost answer, once the ledger has had a moment */
+    ServiceLedger(@NotNull LedgerTransport transport, @NotNull Executor mainThread, @NotNull Executor retryDelay) {
         this.transport = transport;
         this.mainThread = mainThread;
+        this.retryDelay = retryDelay;
     }
 
     @Override
@@ -49,14 +57,24 @@ public class ServiceLedger implements Ledger {
         }
 
         final Map<String, String> payload = LedgerProtocol.encode(posting);
-        CompletableFuture<LedgerReceipt> answer = transport.ask(LedgerProtocol.POST, payload);
-        if (reference != null) {
-            // A referenced posting lands at most once, so asking again after silence cannot move coins twice.
-            answer = answer.thenCompose(receipt -> receipt.getStatus() == LedgerStatus.UNAVAILABLE
-                    ? transport.ask(LedgerProtocol.POST, payload)
-                    : CompletableFuture.completedFuture(receipt));
-        }
+        final CompletableFuture<LedgerReceipt> answer = reference == null
+                ? transport.ask(LedgerProtocol.POST, payload)
+                : askUntilAnswered(payload, 4);
         return answer.thenApplyAsync(receipt -> cache(receipt, holders), mainThread);
+    }
+
+    /**
+     * Asks again while the answer is lost. A referenced posting lands at most once, and asking again answers whether it
+     * did, so a retry cannot move coins twice.
+     */
+    private @NotNull CompletableFuture<LedgerReceipt> askUntilAnswered(@NotNull Map<String, String> payload, int attempts) {
+        return transport.ask(LedgerProtocol.POST, payload).thenCompose(receipt -> {
+            if (receipt.getStatus() != LedgerStatus.UNAVAILABLE || attempts <= 1) {
+                return CompletableFuture.completedFuture(receipt);
+            }
+            return CompletableFuture.supplyAsync(() -> null, retryDelay)
+                    .thenCompose(ignored -> askUntilAnswered(payload, attempts - 1));
+        });
     }
 
     @Override

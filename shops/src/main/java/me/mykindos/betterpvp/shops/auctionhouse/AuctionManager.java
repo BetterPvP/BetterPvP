@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.ledger.LedgerAccounts;
+import me.mykindos.betterpvp.ledger.LedgerStatus;
 import me.mykindos.betterpvp.shops.Shops;
 import me.mykindos.betterpvp.shops.auctionhouse.events.AuctionBuyEvent;
 import me.mykindos.betterpvp.shops.auctionhouse.events.AuctionCancelEvent;
@@ -122,18 +123,30 @@ public class AuctionManager {
         final Movement payment = new Movement(LedgerParty.of(buyer.getGamer()), LedgerParty.system(LedgerAccounts.AUCTION_HOUSE),
                 auction.getSellPrice(), "auction.buy");
         ledger.post(List.of(payment), "auction:" + auction.getAuctionID()).thenAccept(receipt -> {
-            if (receipt.isPosted()) {
-                completePurchase(player, auction);
-                buying.remove(auction.getAuctionID());
-                return;
+            switch (receipt.getStatus()) {
+                case POSTED -> {
+                    completePurchase(player, auction);
+                    buying.remove(auction.getAuctionID());
+                }
+                case UNAVAILABLE -> {
+                    // The payment may have landed, so the listing stays this buyer's and the same posting is sent
+                    // again, which lands it at most once
+                    UtilMessage.message(player, "core.prefix.auction-house", "core.ledger.unavailable");
+                    UtilServer.runTaskLater(plugin, () -> pay(player, buyer, auction), 600L); // half a minute
+                }
+                case DUPLICATE -> {
+                    // Another buyer's payment landed under this listing, so it stays sold
+                    log.error("Auction {} was already paid for by someone else", auction.getAuctionID()).submit();
+                    buying.remove(auction.getAuctionID());
+                    UtilMessage.message(player, "core.prefix.auction-house", "shops.auctionhouse.already-sold");
+                }
+                default -> {
+                    auctionRepository.releaseSale(auction).thenRun(() -> buying.remove(auction.getAuctionID()));
+                    UtilMessage.message(player, "core.prefix.auction-house",
+                            receipt.getStatus() == LedgerStatus.INSUFFICIENT_FUNDS
+                                    ? "shops.listener.auctionhouse.insufficient-funds" : "core.ledger.unavailable");
+                }
             }
-            auctionRepository.releaseSale(auction).thenRun(() -> buying.remove(auction.getAuctionID()));
-            final String reason = switch (receipt.getStatus()) {
-                case DUPLICATE, POSTED -> "shops.auctionhouse.already-sold";
-                case INSUFFICIENT_FUNDS -> "shops.listener.auctionhouse.insufficient-funds";
-                default -> "core.ledger.unavailable";
-            };
-            UtilMessage.message(player, "core.prefix.auction-house", reason);
         });
     }
 

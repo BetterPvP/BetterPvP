@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.ability.Heavensplitter;
@@ -47,7 +47,7 @@ public class Mjolnir extends WeaponItem implements Reloadable {
     private final Champions champions;
 
     @Inject
-    private Mjolnir(Champions champions, CooldownManager cooldownManager, ItemFactory itemFactory, EffectManager effectManager, ClientManager clientManager) {
+    Mjolnir(Champions champions, CooldownManager cooldownManager, ItemFactory itemFactory, EffectManager effectManager, ClientManager clientManager) {
         super(champions, translatableName("champions.item.mjolnir.name"), Item.model(Material.TRIDENT, "mjolnir"), ItemRarity.MYTHICAL, List.of(Group.MELEE, Group.RANGED));
         this.champions = champions;
         this.skyforgedAscent = new SkyforgedAscent(effectManager, cooldownManager, itemFactory, clientManager);

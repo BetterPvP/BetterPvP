@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.ability.HyperRushAbility;
@@ -55,7 +55,7 @@ public class HyperAxe extends WeaponItem implements Reloadable {
     }
 
     @Inject
-    private HyperAxe(Champions champions, 
+    HyperAxe(Champions champions, 
                     CooldownManager cooldownManager,
                     EffectManager effectManager,
                     ItemFactory itemFactory) {

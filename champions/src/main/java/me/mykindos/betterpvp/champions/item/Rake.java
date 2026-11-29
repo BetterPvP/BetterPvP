@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.ability.TillingTremorAbility;
@@ -26,7 +26,7 @@ public class Rake extends WeaponItem implements Reloadable {
     private final Champions champions;
 
     @Inject
-    public Rake(Champions champions, TillingTremorAbility tillingTremorAbility) {
+    Rake(Champions champions, TillingTremorAbility tillingTremorAbility) {
         super(champions, translatableName("champions.item.rake.name"), Item.model("rake"), ItemRarity.LEGENDARY);
         this.champions = champions;
 

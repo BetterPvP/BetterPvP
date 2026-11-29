@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
@@ -40,7 +40,7 @@ public class Bow extends WeaponItem implements Listener, Reloadable {
     private final RoleManager roleManager;
 
     @Inject
-    private Bow(Champions champions, ItemFactory itemFactory, RoleManager roleManager) {
+    Bow(Champions champions, ItemFactory itemFactory, RoleManager roleManager) {
         super(champions, translatableName("champions.item.bow.name"), ItemStack.of(Material.BOW), ItemRarity.COMMON);
         this.itemFactory = itemFactory;
         this.roleManager = roleManager;

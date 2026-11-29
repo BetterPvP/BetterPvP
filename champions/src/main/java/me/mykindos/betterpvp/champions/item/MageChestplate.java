@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.component.armor.RoleArmorComponent;
 import me.mykindos.betterpvp.core.components.champions.Role;
@@ -18,7 +18,7 @@ import org.bukkit.inventory.ItemStack;
 public class MageChestplate extends ArmorItem {
 
     @Inject
-    private MageChestplate(Champions champions) {
+    MageChestplate(Champions champions) {
         super(champions, translatableName("champions.item.mage-chestplate.name"), ItemStack.of(Material.GOLDEN_CHESTPLATE), ItemRarity.COMMON);
         addBaseComponent(new RoleArmorComponent(Role.MAGE));
     }

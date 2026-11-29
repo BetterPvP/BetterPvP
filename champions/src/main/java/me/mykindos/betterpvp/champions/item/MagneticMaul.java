@@ -1,11 +1,11 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Consumable;
 import io.papermc.paper.datacomponent.item.UseEffects;
 import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.ability.MagnetismAbility;
@@ -57,7 +57,7 @@ public class MagneticMaul extends WeaponItem implements Reloadable {
     private final ReverseKnockbackAbility reverseKnockbackAbility;
 
     @Inject
-    private MagneticMaul(Champions champions,
+    MagneticMaul(Champions champions,
                          MagnetismAbility magnetismAbility,
                          ItemFactory itemFactory) {
         super(champions, translatableName("champions.item.magnetic-maul.name"), model, ItemRarity.LEGENDARY, List.of(Group.MELEE, Group.RANGED));

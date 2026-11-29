@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.FallbackItem;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -17,7 +17,7 @@ import org.bukkit.inventory.ItemStack;
 public class BuildSelector extends BaseItem {
 
     @Inject
-    public BuildSelector() {
+    BuildSelector() {
         super(translatableName("champions.item.build-editor.name"), ItemStack.of(Material.ENCHANTING_TABLE), ItemGroup.BLOCK, ItemRarity.UNCOMMON);
         addBaseComponent(DescriptionComponent.translatable(1, "champions.item.build-editor.lore"));
     }

@@ -1,10 +1,10 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Consumable;
 import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.FallbackItem;
@@ -37,7 +37,7 @@ public class BoosterSword extends WeaponItem {
     private transient boolean registered;
 
     @Inject
-    private BoosterSword(Champions champions) {
+    BoosterSword(Champions champions) {
         super(champions, translatableName("champions.item.booster-sword.name"), model, ItemRarity.UNCOMMON);
     }
 

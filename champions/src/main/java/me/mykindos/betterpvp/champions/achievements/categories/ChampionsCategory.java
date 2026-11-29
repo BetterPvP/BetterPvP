@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.achievements.categories;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategory;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -14,7 +14,7 @@ import java.util.List;
 @Singleton
 public class ChampionsCategory extends AchievementCategory {
     @Inject
-    public ChampionsCategory() {
+    ChampionsCategory() {
         super(AchievementCategories.CHAMPIONS);
     }
 

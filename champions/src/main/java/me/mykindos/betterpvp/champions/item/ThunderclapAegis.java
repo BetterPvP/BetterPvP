@@ -1,11 +1,11 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Consumable;
 import io.papermc.paper.datacomponent.item.UseEffects;
 import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.ability.VolticBashAbility;
@@ -52,7 +52,7 @@ public class ThunderclapAegis extends WeaponItem implements Reloadable {
     private final VolticBashAbility volticBashAbility;
 
     @Inject
-    private ThunderclapAegis(Champions champions,
+    ThunderclapAegis(Champions champions,
                             VolticBashAbility volticBashAbility,
                             ItemFactory itemFactory) {
         super(champions, translatableName("champions.item.thunderclap-aegis.name"), model, ItemRarity.LEGENDARY);

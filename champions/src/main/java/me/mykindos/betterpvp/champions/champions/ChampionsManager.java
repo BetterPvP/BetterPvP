@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
@@ -29,7 +29,7 @@ public class ChampionsManager {
     private final ThrowableHandler throwables;
 
     @Inject
-    public ChampionsManager(ClientManager clientManager, ChampionsSkillManager skills, RoleManager roles, BuildManager builds,
+    ChampionsManager(ClientManager clientManager, ChampionsSkillManager skills, RoleManager roles, BuildManager builds,
                             CooldownManager cooldowns, EffectManager effects, EnergyService energy, ThrowableHandler throwables) {
         this.clientManager = clientManager;
         this.skills = skills;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.roles.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
 import me.mykindos.betterpvp.champions.champions.builds.GamerBuilds;
 import me.mykindos.betterpvp.champions.champions.builds.RoleBuild;
@@ -56,7 +56,7 @@ public class RoleListener implements Listener {
     private final CombatFeaturesService combatFeaturesService;
 
     @Inject
-    public RoleListener(RoleManager roleManager, ClientManager clientManager, BuildManager buildManager,
+    RoleListener(RoleManager roleManager, ClientManager clientManager, BuildManager buildManager,
                         RoleSoundProvider soundProvider, CombatFeaturesService combatFeaturesService) {
         this.roleManager = roleManager;
         this.clientManager = clientManager;

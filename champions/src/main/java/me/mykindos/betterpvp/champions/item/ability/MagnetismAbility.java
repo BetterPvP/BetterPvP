@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item.ability;
 
 import com.destroystokyo.paper.ParticleBuilder;
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -48,7 +48,7 @@ public class MagnetismAbility extends TemperInteraction implements DisplayedInte
     private final Champions champions;
 
     @Inject
-    public MagnetismAbility(Champions champions, TemperService temperService) {
+    MagnetismAbility(Champions champions, TemperService temperService) {
         super("magnetism", temperService);
         this.champions = champions;
 

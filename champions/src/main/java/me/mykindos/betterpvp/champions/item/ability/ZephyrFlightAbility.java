@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item.ability;
 
 import com.destroystokyo.paper.ParticleBuilder;
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -40,7 +40,7 @@ public class ZephyrFlightAbility extends TemperInteraction implements DisplayedI
     private final Champions champions;
 
     @Inject
-    public ZephyrFlightAbility(Champions champions, TemperService temperService) {
+    ZephyrFlightAbility(Champions champions, TemperService temperService) {
         super("zephyr_flight", temperService);
         this.champions = champions;
 

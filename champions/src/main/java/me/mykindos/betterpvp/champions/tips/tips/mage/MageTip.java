@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.tips.tips.mage;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.tips.ChampionsTip;
 import me.mykindos.betterpvp.core.components.champions.Role;
@@ -11,7 +11,7 @@ import org.bukkit.entity.Player;
 public class MageTip extends ChampionsTip {
 
     @Inject
-    public MageTip(Champions champions) {
+    MageTip(Champions champions) {
         super(champions, 1, 1, Role.MAGE.getDescriptionComponent());
     }
 

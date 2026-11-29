@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemArmorTrim;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.component.armor.RoleArmorComponent;
 import me.mykindos.betterpvp.core.components.champions.Role;
@@ -30,7 +30,7 @@ public class ReinforcedAssassinBoots extends ArmorItem {
     private transient boolean registered;
 
     @Inject
-    private ReinforcedAssassinBoots(Champions champions) {
+    ReinforcedAssassinBoots(Champions champions) {
         super(champions, translatableName("champions.item.reinforced-assassin-boots.name"), Item.builder(Material.LEATHER_BOOTS)
                 .data(DataComponentTypes.TRIM, ItemArmorTrim.itemArmorTrim(new ArmorTrim(TrimMaterial.IRON, TrimPattern.HOST)).build())
                 .build(), ItemRarity.UNCOMMON);

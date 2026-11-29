@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.ability.VineSnareAbility;
@@ -35,7 +35,7 @@ public class Ivybolt extends WeaponItem implements Reloadable {
     private final VineSnareAbility vineSnareAbility;
 
     @Inject
-    private Ivybolt(Champions champions, EndlessQuiverAbility endlessQuiverAbility, ItemFactory itemFactory, EffectManager effectManager, CooldownManager cooldownManager) {
+    Ivybolt(Champions champions, EndlessQuiverAbility endlessQuiverAbility, ItemFactory itemFactory, EffectManager effectManager, CooldownManager cooldownManager) {
         super(champions, translatableName("champions.item.ivybolt.name"), Item.model(Material.BOW, "ivybolt"), ItemRarity.LEGENDARY, List.of(Group.RANGED));
         this.itemFactory = itemFactory;
         this.vineSnareAbility = new VineSnareAbility(champions, itemFactory, this, effectManager);

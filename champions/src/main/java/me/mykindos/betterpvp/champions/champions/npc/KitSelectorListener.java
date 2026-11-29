@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.npc;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.builds.screen.SkillScreens;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.champions.champions.roles.events.RoleChangeCause;
@@ -37,7 +37,7 @@ public class KitSelectorListener implements Listener {
     private final SkillScreens skillScreens;
 
     @Inject
-    private KitSelectorListener(RoleManager roleManager, ItemFactory itemFactory, SkillScreens skillScreens) {
+    KitSelectorListener(RoleManager roleManager, ItemFactory itemFactory, SkillScreens skillScreens) {
         this.roleManager = roleManager;
         this.itemFactory = itemFactory;
         this.skillScreens = skillScreens;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.skills.types.MovementSkill;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerUseSkillEvent;
@@ -26,7 +26,7 @@ public class RootedSkillListener implements Listener {
     private final EffectManager effectManager;
 
     @Inject
-    public RootedSkillListener(EffectManager effectManager) {
+    RootedSkillListener(EffectManager effectManager) {
         this.effectManager = effectManager;
     }
 

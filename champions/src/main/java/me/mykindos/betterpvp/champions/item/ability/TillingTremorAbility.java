@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.champions.item.ability;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -56,7 +56,7 @@ public class TillingTremorAbility extends CooldownInteraction implements Display
     private final WorldBlockHandler worldBlockHandler;
 
     @Inject
-    public TillingTremorAbility(CooldownManager cooldownManager, WorldBlockHandler worldBlockHandler) {
+    TillingTremorAbility(CooldownManager cooldownManager, WorldBlockHandler worldBlockHandler) {
         super("tilling_tremor", cooldownManager);
         this.worldBlockHandler = worldBlockHandler;
     }

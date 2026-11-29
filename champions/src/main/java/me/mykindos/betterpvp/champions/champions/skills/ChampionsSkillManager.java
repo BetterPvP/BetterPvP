@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.skills.traits.Trait;
@@ -24,7 +24,7 @@ public class ChampionsSkillManager extends Manager<String, Skill> {
     private final CooldownManager cooldownManager;
 
     @Inject
-    public ChampionsSkillManager(Champions champions, CooldownManager cooldownManager){
+    ChampionsSkillManager(Champions champions, CooldownManager cooldownManager){
         this.champions = champions;
         this.cooldownManager = cooldownManager;
     }

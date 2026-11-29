@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.champions.item.ability;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -37,7 +37,7 @@ public class GatorStrokeAbility extends TemperInteraction implements DisplayedIn
     private final Champions champions;
 
     @Inject
-    public GatorStrokeAbility(Champions champions, TemperService temperService) {
+    GatorStrokeAbility(Champions champions, TemperService temperService) {
         super("gator_stroke", temperService);
         this.champions = champions;
 

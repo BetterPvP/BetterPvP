@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
 import me.mykindos.betterpvp.champions.champions.builds.GamerBuilds;
@@ -35,7 +35,7 @@ public class SkillStatListener extends TimedStatListener {
     private final BuildManager buildManager;
 
     @Inject
-    public SkillStatListener(ClientManager clientManager, RoleManager roleManager, BuildManager buildManager) {
+    SkillStatListener(ClientManager clientManager, RoleManager roleManager, BuildManager buildManager) {
         super(clientManager);
         this.roleManager = roleManager;
         this.buildManager = buildManager;

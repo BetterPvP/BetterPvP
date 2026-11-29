@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.builds.repository;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.champions.builds.BuildSkill;
 import me.mykindos.betterpvp.champions.champions.builds.GamerBuilds;
@@ -37,7 +37,7 @@ public class BuildRepository implements IRepository<RoleBuild> {
     private final ChampionsSkillManager skillManager;
 
     @Inject
-    public BuildRepository(Database database, ChampionsSkillManager skillManager) {
+    BuildRepository(Database database, ChampionsSkillManager skillManager) {
         this.database = database;
         this.skillManager = skillManager;
     }

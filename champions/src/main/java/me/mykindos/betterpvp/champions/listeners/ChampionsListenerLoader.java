@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.champions.listeners;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.framework.adapter.Adapters;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -18,7 +18,7 @@ import java.util.Set;
 public class ChampionsListenerLoader extends ListenerLoader {
 
     @Inject
-    public ChampionsListenerLoader(Champions plugin) {
+    ChampionsListenerLoader(Champions plugin) {
         super(plugin);
     }
 

@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.ability.SpeedBoostAbility;
@@ -32,7 +32,7 @@ public class RabbitStew extends BaseItem implements Reloadable {
     }
 
     @Inject
-    private RabbitStew(SpeedBoostAbility speedBoostAbility) {
+    RabbitStew(SpeedBoostAbility speedBoostAbility) {
         super(translatableName("champions.item.rabbit-stew.name"), model, ItemGroup.CONSUMABLE, ItemRarity.UNCOMMON);
         this.speedBoostAbility = speedBoostAbility;
         this.speedBoostAbility.setConsumesItem(true);

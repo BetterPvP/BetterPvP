@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.ability.RegenerationAbility;
@@ -43,7 +43,7 @@ public class MushroomStew extends BaseItem implements Reloadable {
     private transient boolean registered;
 
     @Inject
-    private MushroomStew(RegenerationAbility regenerationAbility) {
+    MushroomStew(RegenerationAbility regenerationAbility) {
         super(translatableName("champions.item.mushroom-stew.name"), model, ItemGroup.CONSUMABLE, ItemRarity.UNCOMMON);
         this.regenerationAbility = regenerationAbility;
         regenerationAbility.setConsumesItem(true);

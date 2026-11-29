@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.roles.listeners;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLog;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
@@ -18,7 +18,7 @@ public class RoleStatsListener implements Listener {
     private final DamageLogManager damageLogManager;
 
     @Inject
-    public RoleStatsListener(RoleManager roleManager, DamageLogManager damageLogManager) {
+    RoleStatsListener(RoleManager roleManager, DamageLogManager damageLogManager) {
         this.roleManager = roleManager;
         this.damageLogManager = damageLogManager;
     }

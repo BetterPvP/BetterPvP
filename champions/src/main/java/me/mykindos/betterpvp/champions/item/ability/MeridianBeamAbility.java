@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.champions.item.ability;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -47,7 +47,7 @@ public class MeridianBeamAbility extends CooldownInteraction implements Displaye
     private final WeakHashMap<Player, List<MeridianBeam>> beams = new WeakHashMap<>();
 
     @Inject
-    public MeridianBeamAbility(Champions champions, CooldownManager cooldownManager) {
+    MeridianBeamAbility(Champions champions, CooldownManager cooldownManager) {
         super("meridian_beam", cooldownManager);
         this.champions = champions;
 

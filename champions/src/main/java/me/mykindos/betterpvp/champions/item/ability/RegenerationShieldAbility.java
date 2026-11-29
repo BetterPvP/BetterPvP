@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item.ability;
 
 import com.destroystokyo.paper.ParticleBuilder;
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -39,7 +39,7 @@ public class RegenerationShieldAbility extends TemperInteraction implements Disp
     private final EffectManager effectManager;
 
     @Inject
-    public RegenerationShieldAbility(Champions champions, TemperService temperService, EffectManager effectManager) {
+    RegenerationShieldAbility(Champions champions, TemperService temperService, EffectManager effectManager) {
         super("shield", temperService);
         this.champions = champions;
         this.effectManager = effectManager;

@@ -1,12 +1,12 @@
 package me.mykindos.betterpvp.champions.item;
 
 import com.destroystokyo.paper.ParticleBuilder;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Consumable;
 import io.papermc.paper.datacomponent.item.UseEffects;
 import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.ability.RegenerationShieldAbility;
@@ -74,7 +74,7 @@ public class GiantsBroadsword extends WeaponItem implements Listener, Reloadable
     private final ItemFactory itemFactory;
 
     @Inject
-    private GiantsBroadsword(Champions champions,
+    GiantsBroadsword(Champions champions,
                             RegenerationShieldAbility regenerationShieldAbility,
                             ItemFactory itemFactory) {
         super(champions, translatableName("champions.item.giants-broadsword.name"), model, ItemRarity.LEGENDARY);

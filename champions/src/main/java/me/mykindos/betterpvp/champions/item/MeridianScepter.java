@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.ability.HealingNovaAbility;
@@ -39,7 +39,7 @@ public class MeridianScepter extends WeaponItem implements Listener, Reloadable 
     private final MeridianBeamAbility meridianBeamAbility;
 
     @Inject
-    private MeridianScepter(Champions champions,
+    MeridianScepter(Champions champions,
                            HealingNovaAbility healingNovaAbility,
                            MeridianBeamAbility meridianBeamAbility) {
         super(champions, translatableName("champions.item.meridian-scepter.name"), Item.model("meridian_scepter"), ItemRarity.LEGENDARY, List.of(Group.RANGED));

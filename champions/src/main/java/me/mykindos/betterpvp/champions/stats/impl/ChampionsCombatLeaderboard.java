@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.stats.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.stats.repository.ChampionsStatsRepository;
 import me.mykindos.betterpvp.core.Core;
@@ -52,7 +52,7 @@ public final class ChampionsCombatLeaderboard extends PlayerLeaderboard<CombatDa
     private final GlobalCombatLeaderboard globalLeaderboard;
 
     @Inject
-    public ChampionsCombatLeaderboard(Core core, ChampionsStatsRepository repository, GlobalCombatLeaderboard globalLeaderboard) {
+    ChampionsCombatLeaderboard(Core core, ChampionsStatsRepository repository, GlobalCombatLeaderboard globalLeaderboard) {
         super(core);
         this.repository = repository;
         this.globalLeaderboard = globalLeaderboard;

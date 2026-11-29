@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.roles.listeners.roleeffects;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.roles.RoleEffect;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
@@ -51,7 +51,7 @@ public class AssassinListener implements Listener, ConfigAccessor {
     private final RoleBowService roleBowService;
 
     @Inject
-    public AssassinListener(Champions champions, RoleManager roleManager, EffectManager effectManager,
+    AssassinListener(Champions champions, RoleManager roleManager, EffectManager effectManager,
                             CombatFeaturesService combatFeaturesService, ChampionsSkillManager skillManager,
                             RoleBowService roleBowService) {
         this.roleManager = roleManager;

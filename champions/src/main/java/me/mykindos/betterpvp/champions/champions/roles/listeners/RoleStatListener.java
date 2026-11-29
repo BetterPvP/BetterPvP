@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.roles.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.champions.champions.roles.events.RoleChangeEvent;
 import me.mykindos.betterpvp.core.client.Client;
@@ -23,7 +23,7 @@ public class RoleStatListener extends TimedStatListener {
     private final RoleManager roleManager;
 
     @Inject
-    public RoleStatListener(ClientManager clientManager, RoleManager roleManager) {
+    RoleStatListener(ClientManager clientManager, RoleManager roleManager) {
         super(clientManager);
         this.roleManager = roleManager;
     }

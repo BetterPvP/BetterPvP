@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
 import me.mykindos.betterpvp.champions.champions.builds.GamerBuilds;
@@ -34,7 +34,7 @@ public class SendSkillsCommand extends Command {
     private final CooldownManager cooldownManager;
 
     @Inject
-    public SendSkillsCommand(Champions champions, RoleManager roleManager, BuildManager buildManager, CooldownManager cooldownManager) {
+    SendSkillsCommand(Champions champions, RoleManager roleManager, BuildManager buildManager, CooldownManager cooldownManager) {
         this.champions = champions;
         this.roleManager = roleManager;
         this.buildManager = buildManager;

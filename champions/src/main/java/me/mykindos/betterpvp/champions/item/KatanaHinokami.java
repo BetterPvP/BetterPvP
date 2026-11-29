@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.ability.BattoDoInteraction;
 import me.mykindos.betterpvp.champions.item.ability.DashInteraction;
@@ -60,7 +60,7 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
     private double primaryAttackReach;
 
     @Inject
-    private KatanaHinokami(Champions champions, EffectManager effectManager, CooldownManager cooldownManager) {
+    KatanaHinokami(Champions champions, EffectManager effectManager, CooldownManager cooldownManager) {
         super(champions, translatableName("champions.item.hinokami-katana.name"), Item.model("hinokami_katana"), ItemRarity.MYTHICAL, List.of(Group.MELEE));
         this.config = Config.item(champions, this);
 

@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.item.corebrand;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -114,7 +114,7 @@ public class CascadeAbility extends AbstractInteraction implements Listener, Dis
     });
 
     @Inject
-    private CascadeAbility(Champions champions, ClientManager clientManager, ItemModelOverrideService modelOverrideService) {
+    CascadeAbility(Champions champions, ClientManager clientManager, ItemModelOverrideService modelOverrideService) {
         super("cascade");
         this.champions = champions;
         this.clientManager = clientManager;

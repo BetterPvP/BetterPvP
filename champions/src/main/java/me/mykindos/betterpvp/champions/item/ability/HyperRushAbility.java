@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.champions.item.ability;
 
-import com.google.inject.Inject;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -37,7 +36,6 @@ public class HyperRushAbility extends CooldownInteraction implements DisplayedIn
     @EqualsAndHashCode.Exclude
     private final EffectManager effectManager;
 
-    @Inject
     public HyperRushAbility(Champions champions, CooldownManager cooldownManager, EffectManager effectManager) {
         super("hyper_rush", cooldownManager);
         this.effectManager = effectManager;

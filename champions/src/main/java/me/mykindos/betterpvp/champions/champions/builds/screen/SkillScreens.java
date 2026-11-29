@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.builds.screen;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.builds.BuildEdits;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
@@ -79,7 +79,7 @@ public class SkillScreens {
     private final Map<RoleBuild, BukkitTask> saves = new IdentityHashMap<>();
 
     @Inject
-    public SkillScreens(GuiScreens screens, BuildManager buildManager, ChampionsSkillManager skillManager,
+    SkillScreens(GuiScreens screens, BuildManager buildManager, ChampionsSkillManager skillManager,
                         RoleBowService roleBowService, RoleManager roleManager, Champions champions) {
         this.screens = screens;
         this.buildManager = buildManager;

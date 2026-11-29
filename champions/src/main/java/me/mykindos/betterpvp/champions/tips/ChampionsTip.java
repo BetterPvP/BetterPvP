@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.champions.tips;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.tips.Tip;

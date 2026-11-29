@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.builds;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.builds.event.ChampionsBuildLoadedEvent;
@@ -29,7 +29,7 @@ public class BuildManager extends Manager<String, GamerBuilds> {
     private final ChampionsSkillManager championsSkillManager;
 
     @Inject
-    public BuildManager(ClientManager clientManager, BuildRepository buildRepository, Champions champions, ChampionsSkillManager championsSkillManager) {
+    BuildManager(ClientManager clientManager, BuildRepository buildRepository, Champions champions, ChampionsSkillManager championsSkillManager) {
         this.clientManager = clientManager;
         this.buildRepository = buildRepository;
         this.champions = champions;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.tips;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.tips.TipLoader;
 import me.mykindos.betterpvp.core.tips.TipManager;
@@ -14,7 +14,7 @@ import java.util.Set;
 public class ChampionsTipLoader extends TipLoader {
 
     @Inject
-    public ChampionsTipLoader(Champions plugin, TipManager tipManager) {
+    ChampionsTipLoader(Champions plugin, TipManager tipManager) {
         super(plugin, tipManager);
     }
 

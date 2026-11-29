@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.commands;
 
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.core.client.Client;
@@ -24,7 +24,7 @@ public class SkillDescription extends Command {
     private final ChampionsSkillManager skillManager;
 
     @Inject
-    public SkillDescription(ChampionsSkillManager skillManager) {
+    SkillDescription(ChampionsSkillManager skillManager) {
         this.skillManager = skillManager;
     }
 

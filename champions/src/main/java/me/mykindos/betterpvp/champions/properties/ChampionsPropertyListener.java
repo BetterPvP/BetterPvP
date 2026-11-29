@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.properties;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import java.util.Optional;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
@@ -18,7 +18,7 @@ public class ChampionsPropertyListener implements Listener {
     private final ClientManager clientManager;
 
     @Inject
-    public ChampionsPropertyListener(ClientManager clientManager) {
+    ChampionsPropertyListener(ClientManager clientManager) {
         this.clientManager = clientManager;
     }
 

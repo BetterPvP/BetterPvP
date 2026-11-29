@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.item.ability;
 
+import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.locale.Translations;
 
-import com.google.inject.Inject;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -40,7 +40,7 @@ public class SpeedBoostAbility extends CooldownInteraction implements DisplayedI
     private final EffectManager effectManager;
 
     @Inject
-    public SpeedBoostAbility(EffectManager effectManager, CooldownManager cooldownManager) {
+    SpeedBoostAbility(EffectManager effectManager, CooldownManager cooldownManager) {
         super("speed_boost", cooldownManager);
         this.effectManager = effectManager;
     }

@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.commands.menu;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.locale.Translations;

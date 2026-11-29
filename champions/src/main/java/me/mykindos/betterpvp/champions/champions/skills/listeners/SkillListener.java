@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Data;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
@@ -107,7 +107,7 @@ public class SkillListener implements Listener {
     private final Map<UUID, DelayedEntry> delayedCooldowns = new WeakHashMap<>();
 
     @Inject
-    public SkillListener(BuildManager buildManager, RoleManager roleManager, CooldownManager cooldownManager,
+    SkillListener(BuildManager buildManager, RoleManager roleManager, CooldownManager cooldownManager,
                          EnergyService energyService, EffectManager effectManager, ClientManager clientManager,
                          ChampionsSkillManager skillManager, ItemFactory itemFactory, CombatFeaturesService combatFeaturesService) {
         this.buildManager = buildManager;

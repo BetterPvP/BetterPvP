@@ -14,9 +14,11 @@ import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
@@ -32,13 +34,16 @@ public class ServerCommand extends Command {
     private final ServerLabel serverLabel;
     private final SiteHosts hosts;
     private final PlayerTransfer transfer;
+    private final NetworkCompletions completions;
 
     @Inject
-    public ServerCommand(Core core, ServerLabel serverLabel, SiteHosts hosts, PlayerTransfer transfer) {
+    public ServerCommand(Core core, ServerLabel serverLabel, SiteHosts hosts, PlayerTransfer transfer,
+                         NetworkCompletions completions) {
         this.core = core;
         this.serverLabel = serverLabel;
         this.hosts = hosts;
         this.transfer = transfer;
+        this.completions = completions;
     }
 
     @Override
@@ -87,6 +92,16 @@ public class ServerCommand extends Command {
                     Component.text(asked, NamedTextColor.YELLOW));
             return null;
         });
+    }
+
+    @Override
+    public List<String> processTabComplete(CommandSender sender, String[] args) {
+        return args.length == 1 ? completions.labels(args[0]) : List.of();
+    }
+
+    @Override
+    public String getArgumentType(int argCount) {
+        return ArgumentType.NONE.name();
     }
 
     @Override

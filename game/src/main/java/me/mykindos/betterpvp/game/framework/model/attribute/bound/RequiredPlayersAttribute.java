@@ -2,14 +2,14 @@ package me.mykindos.betterpvp.game.framework.model.attribute.bound;
 
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.game.framework.model.attribute.BoundAttribute;
-import me.mykindos.betterpvp.game.guice.GameScoped;
+import me.mykindos.betterpvp.game.framework.match.MatchScope;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Attribute for configuring the required number of players.
  */
-@GameScoped
+@MatchScope
 public class RequiredPlayersAttribute extends BoundAttribute<Integer> {
 
     @Inject

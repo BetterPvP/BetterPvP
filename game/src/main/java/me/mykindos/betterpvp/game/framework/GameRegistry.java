@@ -1,61 +1,56 @@
 package me.mykindos.betterpvp.game.framework;
 
-import com.google.common.collect.Maps;
 import jakarta.inject.Inject;
-import com.google.inject.Injector;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.game.GamePlugin;
 import me.mykindos.betterpvp.game.framework.event.GameChangeEvent;
 import me.mykindos.betterpvp.game.framework.event.PreGameChangeEvent;
 import me.mykindos.betterpvp.game.framework.state.GameState;
-import me.mykindos.betterpvp.game.guice.GameModule;
 import me.mykindos.betterpvp.game.impl.ctf.CaptureTheFlag;
-import me.mykindos.betterpvp.game.impl.ctf.CaptureTheFlagModule;
+import me.mykindos.betterpvp.game.impl.ctf.CtfMatch;
 import me.mykindos.betterpvp.game.impl.domination.Domination;
-import me.mykindos.betterpvp.game.impl.domination.DominationModule;
-import org.bukkit.Bukkit;
+import me.mykindos.betterpvp.game.impl.domination.DominationMatch;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * Registry for managing games and their associated modules.
+ * The games this server can play. A game's match is built when the game is chosen, its listeners are registered
+ * while it is in game, and the match is dropped when the next game is chosen.
  */
 @CustomLog
 @Singleton
 public class GameRegistry implements Listener {
 
-    private final Map<AbstractGame<?, ?>, GameModule> registeredGames = Maps.newHashMap();
-    private final Map<Class<? extends Listener>, Listener> activeListeners = Maps.newHashMap();
+    // Each game and the id its per-game config file is named after
+    private final Map<AbstractGame<?, ?>, String> registeredGames = new LinkedHashMap<>();
+    private final List<Listener> activeListeners = new ArrayList<>();
 
     private final GamePlugin plugin;
-    private final Injector parentInjector;
     private final ServerController serverController;
 
     @Inject
-    GameRegistry(GamePlugin plugin, Injector parentInjector, ServerController serverController) {
+    GameRegistry(GamePlugin plugin, ServerController serverController, CtfMatch.Factory ctfMatches,
+                 DominationMatch.Factory dominationMatches) {
         this.plugin = plugin;
-        this.parentInjector = parentInjector;
         this.serverController = serverController;
 
-        // Add handler for game scope management
         for (GameState state : GameState.values()) {
             serverController.getStateMachine().addEnterHandler(state, oldState -> handleStateChange(state, oldState));
         }
 
-        // Games
-        final CaptureTheFlag ctf = new CaptureTheFlag();
-        registerGame(ctf, new CaptureTheFlagModule(ctf));
-        final Domination dom = new Domination();
-        registerGame(dom, new DominationModule(dom));
-
-        Bukkit.getPluginManager().registerEvents(this, plugin);
+        registeredGames.put(new CaptureTheFlag(ctfMatches), "CTF");
+        registeredGames.put(new Domination(dominationMatches), "DOM");
     }
 
     public Set<AbstractGame<?, ?>> getRegisteredGames() {
@@ -63,216 +58,71 @@ public class GameRegistry implements Listener {
     }
 
     /**
-     * Registers a game with the registry and its associated module
-     *
-     * @param game The game to register
-     * @param module The module for the game
+     * @return the game's id, or null if the game is not registered here
      */
-    private void registerGame(AbstractGame<?, ?> game, GameModule module) {
-        if (registeredGames.containsKey(game)) {
-            throw new IllegalArgumentException("Game already registered: " + game.getClass().getSimpleName());
-        }
-
-        registeredGames.put(game, module);
-        log.info("Registered game: {} with module: {}",
-                game.getClass().getSimpleName(), module.getId()).submit();
+    public @Nullable String getId(AbstractGame<?, ?> game) {
+        return registeredGames.get(game);
     }
 
-    /**
-     * Unregisters a game from the registry
-     *
-     * @param game The game to unregister
-     */
-    private void unregisterGame(AbstractGame<?, ?> game) {
-        final GameModule module = registeredGames.remove(game);
-        if (module != null) {
-            AbstractGame<?, ?> currentGame = serverController.getCurrentGame();
-            // If this is the current active game, clean up its resources
-            if (currentGame == game) {
-                game.tearDown();
-                unregisterModuleListeners(module);
-                module.onDisable();
-            }
-
-            log.info("Unregistered game: {} with module: {}",
-                    game.getClass().getSimpleName(), module.getId()).submit();
-        }
-    }
-
-    /**
-     * Handles game state changes
-     *
-     * @param newState The new game state
-     * @param oldState The previous game state
-     */
     private void handleStateChange(GameState newState, GameState oldState) {
         if (newState == GameState.IN_GAME && oldState != GameState.IN_GAME) {
             enterGame();
-        }
-
-        else if (oldState == GameState.IN_GAME && newState != GameState.IN_GAME) {
+        } else if (oldState == GameState.IN_GAME && newState != GameState.IN_GAME) {
             exitGame();
         }
     }
 
+    // The old game left IN_GAME before this, so its listeners are already gone
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPreGameChange(PreGameChangeEvent event) {
-        if (event.getOldGame() != null) {
-            exitGameScope(); // Trashes the current game scope. Game is trashed when the state leaves IN_GAME, which is before this
+        final AbstractGame<?, ?> oldGame = event.getOldGame();
+        if (oldGame != null && registeredGames.containsKey(oldGame)) {
+            oldGame.endMatch();
         }
     }
 
+    // LOWEST, so the match's attributes exist before other handlers of this event read them
     @EventHandler(priority = EventPriority.LOWEST)
     public void onGameChange(GameChangeEvent event) {
-        if (event.getNewGame() != null) {
-            enterGameScope(); // Only sets up the injector. Game is instantiated when the state is IN_GAME, which is after this
+        final AbstractGame<?, ?> newGame = event.getNewGame();
+        if (newGame == null) {
+            return;
         }
+        if (!registeredGames.containsKey(newGame)) {
+            log.warn("No match registered for game: {}", newGame.getClass().getSimpleName()).submit();
+            return;
+        }
+
+        newGame.startMatch();
+        log.info("Match built for game: {}", newGame.getClass().getSimpleName()).submit();
     }
 
     private void enterGame() {
-        AbstractGame<?, ?> currentGame = serverController.getCurrentGame();
+        final AbstractGame<?, ?> currentGame = serverController.getCurrentGame();
         if (currentGame == null) {
-            log.warn("Entered game scope but no game is set").submit();
+            log.warn("Entered game but no game is set").submit();
             return;
         }
 
-        GameModule module = registeredGames.get(currentGame);
-        if (module == null) {
-            log.warn("No module registered for game: {}", currentGame.getClass().getSimpleName()).submit();
-            return;
-        }
-
-        // Initialize the module and game
-        module.onEnable();
         currentGame.setup();
-
-        // Register listeners using the game's injector
-        registerModuleListeners(module, currentGame.injector);
-
-        log.info("Game entered: {}",
-                currentGame.getClass().getSimpleName()).submit();
+        for (Listener listener : currentGame.match().listeners()) {
+            plugin.getServer().getPluginManager().registerEvents(listener, plugin);
+            activeListeners.add(listener);
+        }
+        log.info("Game entered: {}", currentGame.getClass().getSimpleName()).submit();
     }
 
-    /**
-     * Activates the game scope and creates a child injector for the current game
-     */
-    private void enterGameScope() {
-        AbstractGame<?, ?> currentGame = serverController.getCurrentGame();
-        if (currentGame == null) {
-            log.warn("Entered game scope but no game is set").submit();
-            return;
-        }
-
-        GameModule module = registeredGames.get(currentGame);
-        if (module == null) {
-            log.warn("No module registered for game: {}", currentGame.getClass().getSimpleName()).submit();
-            return;
-        }
-
-        // Enter the scope
-        module.getScope().enter();
-
-        // Create child injector and attach to game
-        Injector gameInjector = parentInjector.createChildInjector(module);
-        currentGame.bindInjector(gameInjector);
-
-        log.info("Game scope activated with game: {} and module: {}",
-                currentGame.getClass().getSimpleName(), module.getId()).submit();
-    }
-
-    /**
-     * Deactivates the game scope and cleans up resources
-     */
     private void exitGame() {
-        AbstractGame<?, ?> currentGame = serverController.getCurrentGame();
+        final AbstractGame<?, ?> currentGame = serverController.getCurrentGame();
         if (currentGame == null) {
-            log.warn("Exited game scope but no game was set").submit();
+            log.warn("Exited game but no game was set").submit();
             return;
         }
 
-        // Unregister all active listeners
-        for (Listener listener : activeListeners.values()) {
-            HandlerList.unregisterAll(listener);
-        }
+        activeListeners.forEach(HandlerList::unregisterAll);
         activeListeners.clear();
-
-        // Disable the current game's module
         currentGame.tearDown();
-
         log.info("Game exited").submit();
-    }
-
-    private void exitGameScope() {
-        AbstractGame<?, ?> currentGame = serverController.getCurrentGame();
-        if (currentGame == null) {
-            log.warn("Exited game scope but no game was set").submit();
-            return;
-        }
-
-        GameModule module = registeredGames.get(currentGame);
-        if (module != null) {
-            module.onDisable();
-            module.getScope().exit();
-        }
-
-        log.info("Exited game scope").submit();
-    }
-
-    /**
-     * Registers all listeners for a module using the provided injector
-     *
-     * @param module The module containing listener classes
-     * @param injector The injector to create listener instances
-     */
-    private void registerModuleListeners(GameModule module, Injector injector) {
-        for (Class<? extends Listener> listenerClass : module.getListeners()) {
-            try {
-                // Use the game's injector to create listener instances
-                Listener listener = injector.getInstance(listenerClass);
-                plugin.getServer().getPluginManager().registerEvents(listener, plugin);
-                activeListeners.put(listenerClass, listener);
-                log.info("Registered listener: {}", listenerClass.getSimpleName()).submit();
-            } catch (Exception e) {
-                log.error("Failed to register listener: " + listenerClass.getSimpleName(), e).submit();
-            }
-        }
-    }
-
-    /**
-     * Unregisters all listeners for a module
-     *
-     * @param module The module
-     */
-    private void unregisterModuleListeners(GameModule module) {
-        for (Class<? extends Listener> listenerClass : module.getListeners()) {
-            Listener listener = activeListeners.remove(listenerClass);
-            if (listener != null) {
-                HandlerList.unregisterAll(listener);
-                log.info("Unregistered listener: {}", listenerClass.getSimpleName()).submit();
-            }
-        }
-    }
-
-    /**
-     * Gets the current injector based on the active game
-     *
-     * @return The current game's injector or the parent injector if no game is active
-     */
-    public Injector getCurrentInjector() {
-        AbstractGame<?, ?> currentGame = serverController.getCurrentGame();
-        return (currentGame != null && currentGame.injector != null)
-                ? currentGame.injector
-                : parentInjector;
-    }
-
-    /**
-     * Gets the module for a game
-     *
-     * @param game The game
-     * @return The game's module, or null if not found
-     */
-    public GameModule getModule(AbstractGame<?, ?> game) {
-        return registeredGames.get(game);
     }
 
 }

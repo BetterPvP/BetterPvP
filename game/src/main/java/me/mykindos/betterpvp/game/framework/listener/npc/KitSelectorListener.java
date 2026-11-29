@@ -6,7 +6,6 @@ import jakarta.inject.Named;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.champions.npc.KitSelectorUseEvent;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.game.framework.ServerController;
 import me.mykindos.betterpvp.game.framework.manager.InventoryProvider;
 import me.mykindos.betterpvp.game.framework.manager.MapManager;
@@ -23,7 +22,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 /**
  * Handles player interactions with kit selectors
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class KitSelectorListener implements Listener {

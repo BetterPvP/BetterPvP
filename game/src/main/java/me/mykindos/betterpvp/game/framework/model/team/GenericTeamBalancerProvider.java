@@ -27,7 +27,7 @@ public class GenericTeamBalancerProvider implements TeamBalancerProvider {
      * @param teamGame The team game to balance
      */
     public void balanceTeams(TeamGame<?> teamGame) {
-        final PlayerController playerController = JavaPlugin.getPlugin(GamePlugin.class).getInjector().getInstance(PlayerController.class);
+        final PlayerController playerController = JavaPlugin.getPlugin(GamePlugin.class).getComponent().playerController();
         boolean allowLateJoins = teamGame.getConfiguration().getAllowLateJoinsAttribute().getValue();
         boolean forceBalance = teamGame.getConfiguration().getForceBalanceAttribute().getValue();
 
@@ -153,7 +153,7 @@ public class GenericTeamBalancerProvider implements TeamBalancerProvider {
      */
     @Override
     public boolean isBalanced(TeamGame<?> teamGame) {
-        final PlayerController playerController = JavaPlugin.getPlugin(GamePlugin.class).getInjector().getInstance(PlayerController.class);
+        final PlayerController playerController = JavaPlugin.getPlugin(GamePlugin.class).getComponent().playerController();
         boolean allowRespawns = teamGame.getConfiguration().getRespawnsAttribute().getValue();
 
 

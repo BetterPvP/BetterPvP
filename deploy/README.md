@@ -111,7 +111,7 @@ POSTGRES=managed deploy/up.sh
 
 Save the password with the team's secrets. Every connection uses `sslmode=require` and `prepareThreshold=0`. Data already in the cluster's Postgres is not copied over.
 
-Through a transaction pool, a server does not hear published content or resource pack releases until it restarts. Both listen with `LISTEN`, which only a session pool or a direct connection delivers. Everything else, the migrations included, works through the pool.
+Through a transaction pool, a server does not hear published content and a proxy does not hear resource pack releases until it restarts. Both listen with `LISTEN`, which only a session pool or a direct connection delivers. Everything else, the migrations included, works through the pool.
 
 - The images are named `bpvp.local/<name>:local`, so they never go to the team's registry. The server image holds paid plugins.
 - `PLUGIN_DIR` is only read. Each `plugins.json` jar without a url is found there by its sha256. Jars with a url are downloaded.
@@ -145,9 +145,15 @@ A joining player goes to their clan's camp, or to a Spawn server if they are in 
 
 ## Proxies
 
-The `proxy` fleet runs `ghcr.io/betterpvp/proxy`: Velocity with the BetterPvP proxy plugin (`docker/proxy`). The plugin joins the network over NATS and asks Placement which server each joining player lands on. Its config comes from `BPVP_NATS_URL`, `BPVP_NATS_TOKEN`, `BPVP_NATS_PREFIX` and `BPVP_NATS_REPLICAS`, or a whole `config.toml` mounted at `/config/betterpvp-proxy.toml`.
+The `proxy` fleet runs `ghcr.io/betterpvp/proxy`: Velocity with the BetterPvP proxy plugin (`docker/proxy`). The plugin joins the network over NATS and asks Placement which server each joining player lands on. Its config comes from the `BPVP_` variables in `docker/proxy/start.sh`, or a whole `config.toml` mounted at `/config/betterpvp-proxy.toml`.
+
+The proxies send the resource packs once per connection, so they stay loaded across server switches. They read the newest release of `BPVP_PACK_CHANNEL` from the `resource_pack_release` table, or from the pack server's manifest when the table has none. Servers on the network set `core.resourcepack.enabled` to false and send no packs. A single `all` server sends them itself.
 
 Maintenance is shared by every proxy through the NATS bucket `bpvp-maintenance`. While it is on, only names on the staff or allow list can join, and everyone else online is disconnected. Staff run `/maintenance on`, `/maintenance off` and `/maintenance allow <add|remove> <name>`. The staff list is changed from a proxy's console with `/maintenance staff <add|remove> <name>`, or by writing the key `staff.<lowercase name>` into the bucket. `/maintenance` alone shows the state and both lists.
+
+### Server list
+
+The MOTD is set in `network/templates/proxies.yaml`, as `BPVP_MOTD` and `BPVP_MAINTENANCE_MOTD` in MiniMessage. The server list shows no icon. To change the MOTD, edit those values and merge into `network/preview`. Argo CD applies the new ProxyFleet within a minute and Shulker replaces the proxies, which read the new values at start.
 
 ## Services
 

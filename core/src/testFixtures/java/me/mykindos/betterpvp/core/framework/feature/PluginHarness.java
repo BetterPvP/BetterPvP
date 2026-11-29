@@ -36,6 +36,7 @@ import me.mykindos.betterpvp.core.server.Season;
 import me.mykindos.betterpvp.core.server.Server;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.search.SearchEngineBase;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.plugin.PluginDescriptionFile;
@@ -112,6 +113,7 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
 
     private PluginHarness(@NotNull Builder<P> builder, @NotNull BiFunction<P, CoreServices, C> factory,
                           @NotNull Function<C, Map<Class<?>, Provider<Feature>>> featuresOf) {
+        clearLeftoverServer();
         this.server = MockBukkit.mock();
         this.previousRealm = Core.getCurrentRealm();
         this.core = standInCore();
@@ -332,6 +334,20 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
             throw new IllegalStateException("Could not set up " + pluginClass.getSimpleName(), e);
         }
         return loaded;
+    }
+
+    /** Some tests set a mocked server of their own and leave it, and MockBukkit refuses to replace a server. */
+    private static void clearLeftoverServer() {
+        if (Bukkit.getServer() == null || Bukkit.getServer() instanceof ServerMock) {
+            return;
+        }
+        try {
+            final Field field = Bukkit.class.getDeclaredField("server");
+            field.setAccessible(true);
+            field.set(null, null);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not clear the server another test left behind", e);
+        }
     }
 
     /** Core for the code that schedules on it or asks it for its injector. Its injector is set once services exist. */

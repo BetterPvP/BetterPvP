@@ -9,6 +9,7 @@ import com.velocitypowered.api.proxy.ProxyServer;
 import me.mykindos.betterpvp.proxy.maintenance.MaintenanceState;
 import me.mykindos.betterpvp.proxy.network.ProxyNetwork;
 import me.mykindos.betterpvp.proxy.resourcepack.PackReleaseFeed;
+import me.mykindos.betterpvp.proxy.resourcepack.PackServerReleaseStore;
 import me.mykindos.betterpvp.proxy.resourcepack.ResourcePackSender;
 import org.slf4j.Logger;
 
@@ -42,7 +43,7 @@ public class BetterPvPProxyPlugin {
             logger.info("Loaded BetterPvP proxy config from {}", dataDirectory.resolve("config.toml"));
             ProxyTranslations.register();
             final MaintenanceState maintenance = new MaintenanceState();
-            proxyServer.getEventManager().register(this, new ServerListListener(maintenance, config, dataDirectory, logger));
+            proxyServer.getEventManager().register(this, new ServerListListener(maintenance, config));
             if (config.packsEnabled()) {
                 startResourcePacks(config);
             }
@@ -56,7 +57,7 @@ public class BetterPvPProxyPlugin {
 
     private void startResourcePacks(ProxyConfig config) throws IOException {
         final AtomicReference<ResourcePackSender> sender = new AtomicReference<>();
-        final PackReleaseFeed feed = new PackReleaseFeed(config, logger,
+        final PackReleaseFeed feed = new PackReleaseFeed(config, logger, new PackServerReleaseStore(config.packServer()),
                 (previous, current) -> sender.get().onReleaseChanged(previous, current));
         sender.set(new ResourcePackSender(proxyServer, logger, feed));
         proxyServer.getEventManager().register(this, sender.get());

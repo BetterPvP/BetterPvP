@@ -1,9 +1,11 @@
 # Resource packs. The proxy reads the newest release of a channel from the resource_pack_release table, which the
-# pack server writes, and sends its packs to every player. Backends behind this proxy set core.resourcepack.enabled
-# to false.
+# pack server writes, or from the pack server when the database has none, and sends its packs once per connection.
+# Backends behind this proxy set core.resourcepack.enabled to false.
 [resourcepack]
 enabled = false
 channel = "production"
+server = "https://packs.brauw.dev"
+# Blank reads the pack server only
 database_url = "jdbc:postgresql://127.0.0.1:5432/betterpvp"
 database_user = ""
 database_password = ""
@@ -26,5 +28,3 @@ motd = "<gold><bold>BetterPvP</bold></gold>"
 maintenance_motd = "<gold><bold>BetterPvP</bold></gold><newline><red>Down for maintenance"
 # Shown in place of the player count while maintenance is on
 maintenance_version = "Maintenance"
-# A 64x64 PNG in this folder. The bundled icon is written here when it is missing.
-icon = "server-icon.png"

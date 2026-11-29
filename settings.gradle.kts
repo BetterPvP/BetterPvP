@@ -144,6 +144,12 @@ dependencyResolutionManagement {
             // Library - Guice
             library("guice", "com.google.inject", "guice").version("7.0.0")
 
+            // Library - Dagger
+            version("dagger", "2.60.1")
+            library("dagger", "com.google.dagger", "dagger").versionRef("dagger")
+            library("dagger-compiler", "com.google.dagger", "dagger-compiler").versionRef("dagger")
+            library("jakarta-inject", "jakarta.inject", "jakarta.inject-api").version("2.0.1")
+
             // Library - NATS
             library("jnats", "io.nats", "jnats").version("2.27.0")
             library("testcontainers", "org.testcontainers", "testcontainers").version("2.0.5")

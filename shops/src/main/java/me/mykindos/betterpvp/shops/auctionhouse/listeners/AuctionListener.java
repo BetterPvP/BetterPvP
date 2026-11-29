@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.shops.auctionhouse.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.shops.auctionhouse.Auction;
 import me.mykindos.betterpvp.shops.auctionhouse.AuctionManager;
 import me.mykindos.betterpvp.shops.auctionhouse.events.AuctionBuyEvent;
@@ -17,7 +16,6 @@ import org.bukkit.event.Listener;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-@BPvPListener
 @Singleton
 public class AuctionListener implements Listener {
 

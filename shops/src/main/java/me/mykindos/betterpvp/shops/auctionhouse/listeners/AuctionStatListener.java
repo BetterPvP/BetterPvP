@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.shops.auctionhouse.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.core.item.ItemStat;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.shops.auctionhouse.Auction;
 import me.mykindos.betterpvp.shops.auctionhouse.events.AuctionBuyEvent;
 import me.mykindos.betterpvp.shops.auctionhouse.events.AuctionCreateEvent;
@@ -13,7 +12,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 
-@BPvPListener
 @Singleton
 public class AuctionStatListener implements Listener {
     private final ClientManager clientManager;

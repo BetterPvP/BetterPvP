@@ -40,23 +40,24 @@ public class UpdateEventExecutor {
     }
 
     public void loadPlugin(BPvPPlugin plugin) {
-        var listeners = plugin.getListeners();
+        plugin.getListeners().forEach(this::register);
+        sort();
+    }
 
-        for (var listener : listeners) {
-            var methods = listener.getClass().getMethods();
-            for (var method : methods) {
-
-                var updateEvent = method.getAnnotation(UpdateEvent.class);
-                if (updateEvent == null) continue;
-
-                updateEvents.add(new UpdateEventContainer(listener, method, updateEvent));
-
+    /**
+     * Schedules the {@link UpdateEvent} methods of any object. Call {@link #sort()} once a batch is registered.
+     */
+    public void register(Object target) {
+        for (var method : target.getClass().getMethods()) {
+            var updateEvent = method.getAnnotation(UpdateEvent.class);
+            if (updateEvent != null) {
+                updateEvents.add(new UpdateEventContainer(target, method, updateEvent));
             }
-
         }
+    }
 
+    public void sort() {
         Collections.sort(updateEvents);
-
     }
 
     private void executeUpdateEvents() {

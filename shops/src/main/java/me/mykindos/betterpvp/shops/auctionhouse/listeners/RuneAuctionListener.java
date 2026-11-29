@@ -1,13 +1,12 @@
 package me.mykindos.betterpvp.shops.auctionhouse.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.components.shops.IShopItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.shops.auctionhouse.events.PlayerPrepareListingEvent;
 import me.mykindos.betterpvp.shops.shops.ShopManager;
@@ -26,14 +25,13 @@ import java.util.Optional;
  * if they have a rune container component.
  */
 @Singleton
-@BPvPListener
 public class RuneAuctionListener implements Listener {
 
     private final ItemFactory itemFactory;
     private final ShopManager shopManager;
 
     @Inject
-    private RuneAuctionListener(ItemFactory itemFactory, ShopManager shopManager) {
+    RuneAuctionListener(ItemFactory itemFactory, ShopManager shopManager) {
         this.itemFactory = itemFactory;
         this.shopManager = shopManager;
     }

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.shops.auctionhouse.menu;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.shops.auctionhouse.AuctionManager;

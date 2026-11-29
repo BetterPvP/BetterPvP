@@ -1,11 +1,9 @@
 package me.mykindos.betterpvp.shops.npc;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.throwables.events.ThrowableHitEntityEvent;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.npc.NPC;
 import me.mykindos.betterpvp.core.utilities.events.FetchNearbyEntityEvent;
@@ -16,16 +14,13 @@ import org.bukkit.event.player.PlayerFishEvent;
 
 import java.util.UUID;
 
-@BPvPListener
 @Singleton
-@PluginAdapter("Mapper")
-@PluginAdapter("ModelEngine")
 public class ShopsNPCListener implements Listener {
 
     private final SceneObjectRegistry npcRegistry;
 
     @Inject
-    private ShopsNPCListener(SceneObjectRegistry npcRegistry) {
+    ShopsNPCListener(SceneObjectRegistry npcRegistry) {
         this.npcRegistry = npcRegistry;
     }
 

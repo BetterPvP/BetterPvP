@@ -1,17 +1,14 @@
 package me.mykindos.betterpvp.shops.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.IConsoleCommand;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import me.mykindos.betterpvp.shops.Shops;
-import me.mykindos.betterpvp.shops.commands.loader.ShopsCommandLoader;
-import me.mykindos.betterpvp.shops.listener.ShopsListenerLoader;
 import me.mykindos.betterpvp.shops.shops.ShopManager;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -19,8 +16,10 @@ import org.bukkit.entity.Player;
 @Singleton
 public class ShopsCommand extends Command implements IConsoleCommand {
 
-    public ShopsCommand() {
+    @Inject
+    public ShopsCommand(ReloadCommand reloadCommand) {
         aliases.add("shop");
+        subCommands.add(reloadCommand);
     }
 
     @Override
@@ -50,21 +49,16 @@ public class ShopsCommand extends Command implements IConsoleCommand {
     }
 
     @Singleton
-    @SubCommand(ShopsCommand.class)
-    private static class ReloadCommand extends Command implements IConsoleCommand {
+    static class ReloadCommand extends Command implements IConsoleCommand {
+
+        private final Shops shops;
+        private final ShopManager shopManager;
 
         @Inject
-        private Shops shops;
-
-        @Inject
-        private ShopsCommandLoader commandLoader;
-
-        @Inject
-        private ShopsListenerLoader listenerLoader;
-
-        @Inject
-        private ShopManager shopManager;
-
+        ReloadCommand(Shops shops, ShopManager shopManager) {
+            this.shops = shops;
+            this.shopManager = shopManager;
+        }
 
         @Override
         public String getName() {
@@ -87,7 +81,7 @@ public class ShopsCommand extends Command implements IConsoleCommand {
             shops.getReloadables().forEach(Reloadable::reload);
 
             shopManager.loadShopItems();
-            commandLoader.reload(shops.getClass().getPackageName());
+            shops.reloadCommands();
 
             UtilMessage.message(sender, "shops.prefix", "shops.command.reload.success");
         }

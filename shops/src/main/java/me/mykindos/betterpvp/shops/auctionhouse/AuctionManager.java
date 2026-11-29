@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.shops.auctionhouse;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Setter;

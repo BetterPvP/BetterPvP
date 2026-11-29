@@ -95,6 +95,7 @@ dependencies {
     paperLibrary(libs.jackson.annotations)
     paperLibrary(libs.jackson.databind)
     paperLibrary(libs.guice)
+    paperLibrary(libs.dagger)
     paperLibrary(libs.commons.text)
     paperLibrary(libs.commons.math3)
     paperLibrary(libs.jexl3)

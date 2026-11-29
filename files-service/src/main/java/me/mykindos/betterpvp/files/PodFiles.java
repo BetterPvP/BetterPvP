@@ -84,8 +84,8 @@ public final class PodFiles {
             throw new IllegalArgumentException("Not a file name: " + name);
         }
         final String path = normalize(folder + "/" + name);
-        // Written beside the target, then linked into place: ln refuses a name that is taken, so the check and the
-        // write are one step and a failed upload never leaves a partial file under the target's name
+        // Written beside the target, then linked into place. ln refuses a name that is taken, so the check and the
+        // write are one step, and a failed upload never leaves a partial file under the target's name.
         final String staged = normalize(folder + "/." + name + ".upload-" + UUID.randomUUID());
         try {
             exec.exec(pod, container, List.of("dd", "of=" + staged, "bs=65536"), in, OutputStream.nullOutputStream());

@@ -99,8 +99,16 @@ public class NetworkListener {
         });
     }
 
+    /**
+     * Lets the account go, unless this was a second connection Velocity turned away while the account is still
+     * connected through another one.
+     */
     @Subscribe
     public EventTask onDisconnect(DisconnectEvent event) {
-        return EventTask.resumeWhenComplete(logins.logout(event.getPlayer().getUniqueId()));
+        final Player player = event.getPlayer();
+        if (proxy.getPlayer(player.getUniqueId()).filter(online -> online != player).isPresent()) {
+            return null;
+        }
+        return EventTask.resumeWhenComplete(logins.logout(player.getUniqueId()));
     }
 }

@@ -79,67 +79,59 @@ public class Database {
     }
 
 
+    /**
+     * The id of the server with this name, giving it the next free id if it has none. Servers that start together
+     * take turns, since each one takes the highest id it sees and adds one.
+     */
     public int getServerId(String serverName) {
-        DSLContext dsl = getDslContext();
+        return getDslContext().transactionResult(config -> {
+            final DSLContext ctx = DSL.using(config);
+            ctx.execute("SELECT pg_advisory_xact_lock(hashtext('servers'))");
 
-        return dsl.transactionResult(config -> {
-            DSLContext ctx = DSL.using(config);
-
-            // Get max ID + 1 for new server
-            Integer maxId = ctx.select(DSL.coalesce(DSL.max(SERVERS.ID), 0).add(1))
-                    .from(SERVERS)
-                    .fetchOne(0, Integer.class);
-
-            // Insert new server if it doesn't exist, return ID using RETURNING
-            Integer serverId = ctx.insertInto(SERVERS)
-                    .set(SERVERS.ID, maxId)
+            final Integer existing = ctx.select(SERVERS.ID).from(SERVERS).where(SERVERS.NAME.eq(serverName)).fetchOne(SERVERS.ID);
+            if (existing != null) {
+                return existing;
+            }
+            final Integer nextId = ctx.select(DSL.coalesce(DSL.max(SERVERS.ID), 0).add(1)).from(SERVERS).fetchOne(0, Integer.class);
+            final Integer serverId = ctx.insertInto(SERVERS)
+                    .set(SERVERS.ID, nextId)
                     .set(SERVERS.NAME, serverName)
-                    .onConflict(SERVERS.NAME)
-                    .doNothing()
+                    .onConflictDoNothing()
                     .returningResult(SERVERS.ID)
                     .fetchOne(SERVERS.ID);
-
-            // If insert was skipped due to conflict, fetch existing ID
             if (serverId == null) {
-                serverId = ctx.select(SERVERS.ID)
-                        .from(SERVERS)
-                        .where(SERVERS.NAME.eq(serverName))
-                        .fetchOne(SERVERS.ID);
+                throw new IllegalStateException("Could not register server " + serverName + " under id " + nextId);
             }
-
-            return serverId != null ? serverId : 0;
+            return serverId;
         });
     }
 
+    /** The id of the server's realm for the season, made the same way as {@link #getServerId}. */
     public int getRealmId(int server, int season) {
         return dslContext.transactionResult(config -> {
-            DSLContext ctx = DSL.using(config);
+            final DSLContext ctx = DSL.using(config);
+            ctx.execute("SELECT pg_advisory_xact_lock(hashtext('realms'))");
 
-            // First, get the next ID
-            Integer nextId = ctx.select(DSL.coalesce(DSL.max(REALMS.ID), 0).add(1))
+            final Integer existing = ctx.select(REALMS.ID)
                     .from(REALMS)
-                    .fetchOne(0, Integer.class);
-
-            // Then insert with the calculated ID
-            Integer realmId = ctx.insertInto(REALMS)
+                    .where(REALMS.SERVER.eq(server))
+                    .and(REALMS.SEASON.eq(season))
+                    .fetchOne(REALMS.ID);
+            if (existing != null) {
+                return existing;
+            }
+            final Integer nextId = ctx.select(DSL.coalesce(DSL.max(REALMS.ID), 0).add(1)).from(REALMS).fetchOne(0, Integer.class);
+            final Integer realmId = ctx.insertInto(REALMS)
                     .set(REALMS.ID, nextId)
                     .set(REALMS.SERVER, server)
                     .set(REALMS.SEASON, season)
-                    .onConflict(REALMS.SERVER, REALMS.SEASON)
-                    .doNothing()
+                    .onConflictDoNothing()
                     .returningResult(REALMS.ID)
                     .fetchOne(REALMS.ID);
-
-            // If insert was skipped due to conflict, fetch existing ID
             if (realmId == null) {
-                realmId = ctx.select(REALMS.ID)
-                        .from(REALMS)
-                        .where(REALMS.SERVER.eq(server))
-                        .and(REALMS.SEASON.eq(season))
-                        .fetchOne(REALMS.ID);
+                throw new IllegalStateException("Could not make the realm for server " + server + " in season " + season);
             }
-
-            return realmId != null ? realmId : 0;
+            return realmId;
         });
     }
 

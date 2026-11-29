@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.network;
 
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.framework.agones.DrainRoute;
 import me.mykindos.betterpvp.core.framework.agones.ServerDrainEvent;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
-import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerHandoffListener;
 import me.mykindos.betterpvp.core.world.site.Placement;
@@ -36,7 +36,6 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -93,7 +92,7 @@ class RolloutDrainTest {
         when(instances.all()).thenReturn(List.of(instance));
         final SiteDirectory directory = mock(SiteDirectory.class);
         when(directory.isShared()).thenReturn(true);
-        final PlayerTransfer fallback = mock(PlayerTransfer.class);
+        final DrainRoute fallback = mock(DrainRoute.class);
         final Set<UUID> claimed = ConcurrentHashMap.newKeySet();
         final List<String> sentTo = new ArrayList<>();
         final Placement placement = sendingTo(Map.of("spawn-b", current), claimed, sentTo);
@@ -104,7 +103,7 @@ class RolloutDrainTest {
                 new UnownedSiteDrainMove(instances, directory, outdated.getHosts(), placement, fallback), plugin);
         try (MockedStatic<Core> core = mockStatic(Core.class, RETURNS_DEEP_STUBS)) {
             core.when(() -> Core.getCurrentRealm().getServer().getName()).thenReturn("spawn-a");
-            MockBukkit.getMock().getPluginManager().callEvent(new ServerDrainEvent("hub-1"));
+            MockBukkit.getMock().getPluginManager().callEvent(new ServerDrainEvent());
             Network.await("spawn-b to claim both players", () -> claimed.equals(players));
         }
         // MockBukkit cannot answer whether the server is stopping, which the quit listener asks
@@ -113,7 +112,7 @@ class RolloutDrainTest {
         assertEquals(List.of("spawn-b"), sentTo);
         assertEquals("spawn-b", current.hostOf("spawn", SiteKey.NO_OWNER, false),
                 "placement still offers the outdated server");
-        verify(fallback, never()).transferAll(any(), anyString());
+        verify(fallback, never()).sendOn(any());
     }
 
     /** Sends players the way the proxy does, which starts with the next server claiming them. */

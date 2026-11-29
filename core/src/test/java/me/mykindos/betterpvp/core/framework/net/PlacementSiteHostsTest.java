@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -46,5 +47,29 @@ class PlacementSiteHostsTest {
                 PlacementMessages.REASON, "no camp server could be allocated")));
 
         assertTrue(hosts.hostFor("camp", 42, true, "Clans-1").join().isEmpty());
+    }
+
+    @Test
+    @DisplayName("asking for a server of a role names the role and who asked")
+    void roleAskCarriesTheRole() {
+        bus.replies = List.of(BusMessage.of(PlacementMessages.PLACE_ROLE, Map.of(PlacementMessages.SERVER, "resource-2",
+                PlacementMessages.OUTCOME, PlacementMessages.PLACED)));
+
+        assertEquals(Optional.of("resource-2"), hosts.hostForRole("resource", "resource-1").join());
+        final BusMessage asked = bus.requested.get(0);
+        assertEquals(PlacementMessages.PLACE_ROLE, asked.getTopic());
+        assertEquals(Map.of(PlacementMessages.ROLE, "resource", PlacementMessages.ASKER, "resource-1"), asked.getPayload());
+    }
+
+    @Test
+    @DisplayName("asking where a player belongs asks as a join does")
+    void homeAsksAsAJoin() {
+        final UUID player = UUID.randomUUID();
+        bus.replies = List.of(BusMessage.of(PlacementMessages.JOIN, Map.of(PlacementMessages.SERVER, "spawn-1",
+                PlacementMessages.SITE, "spawn", PlacementMessages.OUTCOME, PlacementMessages.PLACED)));
+
+        assertEquals(Optional.of("spawn-1"), hosts.homeFor(player, "dungeon-1").join());
+        assertEquals(Map.of(PlacementMessages.PLAYER, player.toString(), PlacementMessages.ASKER, "dungeon-1"),
+                bus.requested.get(0).getPayload());
     }
 }

@@ -8,6 +8,7 @@ import org.jetbrains.annotations.NotNull;
 import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -36,7 +37,7 @@ public class PlacementSiteHosts implements SiteHosts {
                 PlacementMessages.ASKER, asker));
 
         // Allocating a new server is a round trip to Kubernetes, so this waits longer than a chat lookup would.
-        return bus.ask(ask, Duration.ofSeconds(5)).thenApply(reply -> answer(siteId, ownerId, reply));
+        return bus.ask(ask, Duration.ofSeconds(5)).thenApply(reply -> named("site " + siteId + " of owner " + ownerId, reply));
     }
 
     @Override
@@ -52,6 +53,24 @@ public class PlacementSiteHosts implements SiteHosts {
                 log.warn("Placement did not confirm releasing site {} of owner {}", siteId, ownerId).submit();
             }
         });
+    }
+
+    @Override
+    public @NotNull CompletableFuture<Optional<String>> hostForRole(@NotNull String role, @NotNull String asker) {
+        final BusMessage ask = BusMessage.of(PlacementMessages.PLACE_ROLE, Map.of(
+                PlacementMessages.ROLE, role,
+                PlacementMessages.ASKER, asker));
+
+        return bus.ask(ask, Duration.ofSeconds(5)).thenApply(reply -> named("a " + role + " server", reply));
+    }
+
+    @Override
+    public @NotNull CompletableFuture<Optional<String>> homeFor(@NotNull UUID player, @NotNull String asker) {
+        final BusMessage ask = BusMessage.of(PlacementMessages.JOIN, Map.of(
+                PlacementMessages.PLAYER, player.toString(),
+                PlacementMessages.ASKER, asker));
+
+        return bus.ask(ask, Duration.ofSeconds(5)).thenApply(reply -> named("the home of " + player, reply));
     }
 
     @Override
@@ -74,16 +93,16 @@ public class PlacementSiteHosts implements SiteHosts {
         });
     }
 
-    private @NotNull Optional<String> answer(@NotNull String siteId, long ownerId, @NotNull Optional<BusMessage> answered) {
+    private @NotNull Optional<String> named(@NotNull String wanted, @NotNull Optional<BusMessage> answered) {
         if (answered.isEmpty()) {
-            log.warn("Placement did not answer for site {} of owner {}", siteId, ownerId).submit();
+            log.warn("Placement did not answer for {}", wanted).submit();
             return Optional.empty();
         }
 
         final BusMessage reply = answered.get();
         final Optional<String> server = reply.get(PlacementMessages.SERVER);
         if (server.isEmpty()) {
-            log.warn("Placement could not place site {} of owner {}: {}", siteId, ownerId,
+            log.warn("Placement could not place {}: {}", wanted,
                     reply.getOrDefault(PlacementMessages.REASON, "no reason given")).submit();
         }
         return server;

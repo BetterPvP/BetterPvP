@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.framework.net;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -28,6 +29,22 @@ public interface SiteHosts {
      */
     default @NotNull CompletableFuture<Void> release(@NotNull String siteId, long ownerId, @NotNull String server) {
         return CompletableFuture.completedFuture(null);
+    }
+
+    /**
+     * A server of {@code role} other than {@code asker}, for players a draining server moves who are in no site it can
+     * hand on. Hosts that know only sites know no such server.
+     */
+    default @NotNull CompletableFuture<Optional<String>> hostForRole(@NotNull String role, @NotNull String asker) {
+        return CompletableFuture.completedFuture(Optional.empty());
+    }
+
+    /**
+     * Where {@code player} would land if they joined the network now, with their arrival there recorded. Hosts that
+     * do not route joins know nowhere.
+     */
+    default @NotNull CompletableFuture<Optional<String>> homeFor(@NotNull UUID player, @NotNull String asker) {
+        return CompletableFuture.completedFuture(Optional.empty());
     }
 
     /**

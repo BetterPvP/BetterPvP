@@ -4,8 +4,8 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.framework.agones.DrainRoute;
 import me.mykindos.betterpvp.core.framework.agones.ServerDrainEvent;
-import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -27,8 +27,8 @@ import java.util.concurrent.CompletableFuture;
  * <p>
  * Each instance is handed off in order: its world closes with everyone moved out of it, its record is written down,
  * its lease is given up, and only then is it located again, so the server that opens it next reads what was saved
- * here and nothing changes after the save. Its players are then sent there. Anybody who cannot be placed goes to the
- * drain target like everyone else. Without a shared directory there is no other server, so nothing is handed off.
+ * here and nothing changes after the save. Its players are then sent there. Anybody who cannot be placed goes by the
+ * {@link DrainRoute} like everyone else. Without a shared directory there is no other server, so nothing is handed off.
  */
 @BPvPListener
 @Singleton
@@ -39,17 +39,17 @@ public class SiteDrainHandoff implements Listener {
     private final SiteDirectory directory;
     private final SiteHosts hosts;
     private final Placement placement;
-    private final PlayerTransfer transfers;
+    private final DrainRoute route;
 
     @Inject
     public SiteDrainHandoff(@NotNull SiteInstances instances, @NotNull SiteDirectory directory,
                             @NotNull SiteHosts hosts, @NotNull Placement placement,
-                            @NotNull PlayerTransfer transfers) {
+                            @NotNull DrainRoute route) {
         this.instances = instances;
         this.directory = directory;
         this.hosts = hosts;
         this.placement = placement;
-        this.transfers = transfers;
+        this.route = route;
     }
 
     @EventHandler
@@ -65,13 +65,12 @@ public class SiteDrainHandoff implements Listener {
 
             final List<Player> inside = playersIn(instance);
             inside.forEach(event::claim);
-            handOff(instance, inside, event.getDrainTarget());
+            handOff(instance, inside);
         }
     }
 
     /** Hands one instance to another server and sends the players who were in it after it. */
-    @NotNull CompletableFuture<Boolean> handOff(@NotNull SiteInstance instance, @NotNull List<Player> inside,
-                                                @NotNull String drainTarget) {
+    @NotNull CompletableFuture<Boolean> handOff(@NotNull SiteInstance instance, @NotNull List<Player> inside) {
         final SiteKey key = instance.getKey();
         final CompletableFuture<Void> released = instances.handOff(instance.getId())
                 .thenCompose(unused -> hosts.release(key.getSiteId(), key.getOwnerId(), Core.getCurrentRealm().getServer().getName()));
@@ -87,12 +86,12 @@ public class SiteDrainHandoff implements Listener {
                 .thenCompose(unused -> placement.locate(key, party))
                 .thenCompose(handle -> placement.sendAll(stillOnline(inside), handle))
                 .exceptionally(ex -> {
-                    log.error("Could not move site {} off this server, sending its players to {}", key, drainTarget, ex).submit();
+                    log.error("Could not move site {} off this server, sending its players on", key, ex).submit();
                     return false;
                 })
                 .thenCompose(placed -> Boolean.TRUE.equals(placed)
                         ? CompletableFuture.completedFuture(true)
-                        : transfers.transferAll(stillOnline(inside), drainTarget).thenApply(unused -> false));
+                        : route.sendOn(stillOnline(inside)).thenApply(unused -> false));
     }
 
     private @NotNull List<Player> playersIn(@NotNull SiteInstance instance) {

@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.core.framework.agones;
 
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
-import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.network.protocol.ServerKicks;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -32,7 +31,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
@@ -48,7 +46,7 @@ class ServerDrainTest {
 
     private final List<Player> online = new ArrayList<>();
     private final AgonesLifecycle lifecycle = mock(AgonesLifecycle.class);
-    private final PlayerTransfer transfer = mock(PlayerTransfer.class);
+    private final DrainRoute route = mock(DrainRoute.class);
     private final PluginManager plugins = mock(PluginManager.class);
     private MockedStatic<Bukkit> bukkit;
     private ServerDrain drain;
@@ -65,11 +63,8 @@ class ServerDrainTest {
         bukkit.when(Bukkit::getPluginManager).thenReturn(plugins);
         bukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
 
-        final NetworkLayer network = mock(NetworkLayer.class);
-        when(network.transfer()).thenReturn(transfer);
-
-        drain = new ServerDrain(mock(Core.class), lifecycle, AgonesSdk.at(URI.create("http://localhost:1/")), network);
-        setField("drainTarget", "hub");
+        drain = new ServerDrain(mock(Core.class), lifecycle, AgonesSdk.at(URI.create("http://localhost:1/")),
+                mock(NetworkLayer.class), route);
         setField("drainSeconds", 30);
         setField("countdownSeconds", 120);
 
@@ -93,7 +88,7 @@ class ServerDrainTest {
 
         verify(plugins).callEvent(any(ServerDrainEvent.class));
         bukkit.verify(Bukkit::savePlayers);
-        verify(transfer).transferAll(eq(players), eq("hub"));
+        verify(route).sendOn(players);
 
         drain.checkEmpty();
         verify(lifecycle, never()).shutdown();
@@ -101,8 +96,8 @@ class ServerDrainTest {
 
         online.clear();
         drain.checkEmpty();
-        final InOrder order = inOrder(transfer, lifecycle);
-        order.verify(transfer).transferAll(eq(players), eq("hub"));
+        final InOrder order = inOrder(route, lifecycle);
+        order.verify(route).sendOn(players);
         order.verify(lifecycle).shutdown();
         bukkit.verify(Bukkit::shutdown);
     }
@@ -155,7 +150,7 @@ class ServerDrainTest {
     void drainsOnce() {
         drain.drain();
         drain.drain();
-        verify(transfer).transferAll(any(), eq("hub"));
+        verify(route).sendOn(any());
     }
 
     @Test
@@ -172,11 +167,11 @@ class ServerDrainTest {
         for (int second = 0; second < 120; second++) {
             drain.tick();
         }
-        verify(transfer, never()).transferAll(any(), anyString());
+        verify(route, never()).sendOn(any());
         players.forEach(player -> verify(player, atLeastOnce()).sendMessage(any(Component.class)));
 
         drain.tick();
-        verify(transfer).transferAll(eq(players), eq("hub"));
+        verify(route).sendOn(players);
     }
 
     @Test
@@ -211,7 +206,7 @@ class ServerDrainTest {
         final List<Player> players = List.copyOf(online);
         drain.drainAfterCountdown();
 
-        verify(transfer).transferAll(eq(players), eq("hub"));
+        verify(route).sendOn(players);
     }
 
     @Test
@@ -222,7 +217,7 @@ class ServerDrainTest {
         drain.drain();
         drain.drain();
 
-        verify(transfer).transferAll(any(), eq("hub"));
+        verify(route).sendOn(any());
     }
 
     private void setField(String name, Object value) throws Exception {

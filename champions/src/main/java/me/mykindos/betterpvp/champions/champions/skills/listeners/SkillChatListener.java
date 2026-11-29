@@ -3,12 +3,13 @@ package me.mykindos.betterpvp.champions.champions.skills.listeners;
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.SkillDisplayConfig;
 import me.mykindos.betterpvp.champions.properties.ChampionsProperty;
 import me.mykindos.betterpvp.core.chat.channels.ChatChannel;
 import me.mykindos.betterpvp.core.chat.events.ChatReceivedEvent;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
@@ -28,17 +29,16 @@ import java.util.Optional;
 @BPvPListener
 public class SkillChatListener implements Listener {
 
-    @Inject
-    @Config(path = "chat.skill.preview", defaultValue = "true")
-    private boolean chatSkillPreview;
-
     private final ChampionsSkillManager skillManager;
     private final ClientManager clientManager;
+    private final TypedConfig<SkillDisplayConfig> config;
 
     @Inject
-    SkillChatListener(ChampionsSkillManager skillManager, ClientManager clientManager) {
+    SkillChatListener(ChampionsSkillManager skillManager, ClientManager clientManager,
+                      TypedConfig<SkillDisplayConfig> config) {
         this.skillManager = skillManager;
         this.clientManager = clientManager;
+        this.config = config;
     }
 
     /**
@@ -49,7 +49,7 @@ public class SkillChatListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onChat(ChatReceivedEvent event) {
         if (event.isCancelled()) return;
-        if (!chatSkillPreview) return;
+        if (!config.get().isChatPreview()) return;
         if (event.getChannel() != ChatChannel.SERVER) return;
 
         Gamer gamer = clientManager.search().online(event.getTarget()).getGamer();

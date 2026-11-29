@@ -8,11 +8,12 @@ import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
+import me.mykindos.betterpvp.champions.combat.CombatConfig;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerCanUseSkillEvent;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -50,12 +51,11 @@ public class Farshot extends Skill implements PassiveSkill, DamageSkill, Offensi
     private double maxDistance;
     private double deathMessageThreshold;
 
-    @Inject
-    @Config(path = "combat.arrow-base-damage", defaultValue = "6.0")
-    private double baseArrowDamage;
+    private final TypedConfig<CombatConfig> combatConfig;
 
     @Inject
-    Farshot(Champions champions, ChampionsManager championsManager) {
+    Farshot(Champions champions, ChampionsManager championsManager, TypedConfig<CombatConfig> combatConfig) {
+        this.combatConfig = combatConfig;
         super(champions, championsManager);
     }
 
@@ -145,7 +145,7 @@ public class Farshot extends Skill implements PassiveSkill, DamageSkill, Offensi
         double damageMultiplier = Math.pow(distanceFactor, 2);
         double scaledDamage = minDamage + (damageMultiplier * (maxDamage));
 
-        if (scaledDamage > baseArrowDamage){
+        if (scaledDamage > combatConfig.get().getArrowBaseDamage()){
             UtilMessage.message(damager, getClassType().getDisplayName(), "champions.skill.ranger.farshot.damage", getDisplayName().color(NamedTextColor.GREEN), Component.text(String.format("%.1f", scaledDamage), NamedTextColor.YELLOW));
         }
 

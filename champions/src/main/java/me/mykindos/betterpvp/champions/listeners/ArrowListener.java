@@ -7,11 +7,12 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.champions.combat.BowChargeTracker;
+import me.mykindos.betterpvp.champions.combat.CombatConfig;
 import me.mykindos.betterpvp.champions.combat.RoleBowService;
 import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -48,22 +49,6 @@ public class ArrowListener implements Listener {
      */
     private static final Key CROSSBOW_COOLDOWN_GROUP = Key.key("betterpvp", "vanilla_crossbow");
 
-    @Inject
-    @Config(path = "combat.crit-arrows", defaultValue = "false")
-    private boolean critArrowsEnabled;
-
-    @Inject
-    @Config(path = "combat.crossbow.disabled", defaultValue = "false")
-    private boolean crossbowsDisabled;
-
-    @Inject
-    @Config(path = "combat.crossbow.cooldownEnabled", defaultValue = "true")
-    private boolean crossbowCooldownEnabled;
-
-    @Inject
-    @Config(path = "combat.crossbow.cooldownDuration", defaultValue = "1.5")
-    private double crossbowCooldownDuration;
-
     private final Champions champions;
     private final BowChargeTracker bowChargeTracker;
     private final ItemFactory itemFactory;
@@ -71,10 +56,13 @@ public class ArrowListener implements Listener {
     private final RoleManager roleManager;
     private final CombatFeaturesService combatFeaturesService;
 
+    private final TypedConfig<CombatConfig> combatConfig;
+
     @Inject
     ArrowListener(Champions champions, BowChargeTracker bowChargeTracker, ItemFactory itemFactory,
                          RoleBowService roleBowService, RoleManager roleManager,
-                         CombatFeaturesService combatFeaturesService) {
+                         CombatFeaturesService combatFeaturesService, TypedConfig<CombatConfig> combatConfig) {
+        this.combatConfig = combatConfig;
         this.champions = champions;
         this.bowChargeTracker = bowChargeTracker;
         this.itemFactory = itemFactory;
@@ -94,7 +82,7 @@ public class ArrowListener implements Listener {
         if (event.getBow() == null || event.getBow().getType() != Material.CROSSBOW) return;
         if (itemFactory.isCustomItem(event.getBow())) return;
 
-        if (crossbowsDisabled) {
+        if (combatConfig.get().isCrossbowsDisabled()) {
             event.setCancelled(true);
             UtilMessage.message(player, "core.prefix.combat", "champions.combat.crossbows-disabled");
             return;
@@ -124,7 +112,7 @@ public class ArrowListener implements Listener {
      * shoot through the cooldown.
      */
     private void applyCrossbowCooldown(Player player) {
-        if (!crossbowCooldownEnabled) return;
+        if (!combatConfig.get().isCrossbowCooldownEnabled()) return;
 
         final PlayerInventory inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getSize(); slot++) {
@@ -134,7 +122,7 @@ public class ArrowListener implements Listener {
             }
         }
 
-        player.setCooldown(CROSSBOW_COOLDOWN_GROUP, (int) (crossbowCooldownDuration * 20));
+        player.setCooldown(CROSSBOW_COOLDOWN_GROUP, (int) (combatConfig.get().getCrossbowCooldownSeconds() * 20));
     }
 
     /**
@@ -145,17 +133,17 @@ public class ArrowListener implements Listener {
      * @return whether the stack was changed and needs writing back
      */
     private boolean tagCrossbow(@Nullable ItemStack stack) {
-        if (crossbowsDisabled || !crossbowCooldownEnabled) return false;
+        if (combatConfig.get().isCrossbowsDisabled() || !combatConfig.get().isCrossbowCooldownEnabled()) return false;
         if (stack == null || stack.getType() != Material.CROSSBOW) return false;
         if (itemFactory.isCustomItem(stack)) return false;
 
         final UseCooldown current = stack.getData(DataComponentTypes.USE_COOLDOWN);
         if (current != null && CROSSBOW_COOLDOWN_GROUP.equals(current.cooldownGroup())
-                && current.seconds() == (float) crossbowCooldownDuration) {
+                && current.seconds() == (float) combatConfig.get().getCrossbowCooldownSeconds()) {
             return false;
         }
 
-        stack.setData(DataComponentTypes.USE_COOLDOWN, UseCooldown.useCooldown((float) crossbowCooldownDuration)
+        stack.setData(DataComponentTypes.USE_COOLDOWN, UseCooldown.useCooldown((float) combatConfig.get().getCrossbowCooldownSeconds())
                 .cooldownGroup(CROSSBOW_COOLDOWN_GROUP));
         return true;
     }
@@ -166,7 +154,7 @@ public class ArrowListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onShootBow(EntityShootBowEvent event) {
-        if (critArrowsEnabled) return;
+        if (combatConfig.get().isCritArrows()) return;
         if (event.getProjectile() instanceof AbstractArrow arrow) {
 //            arrow.setCritical(false);
         }
@@ -187,7 +175,7 @@ public class ArrowListener implements Listener {
         if (arrow == null) return;
 
         event.setDamage(roleBowService.getArrowDamage(shooterRole(arrow)) * bowChargeTracker.getCharge(arrow));
-        event.setCritical(critArrowsEnabled && arrow.isCritical());
+        event.setCritical(combatConfig.get().isCritArrows() && arrow.isCritical());
         event.setDamageDelay(0);
     }
 

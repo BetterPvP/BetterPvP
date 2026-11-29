@@ -25,6 +25,7 @@ public class OwnerLease {
     private final KeyValue bucket;
     private final String instance;
     private final Duration ttl;
+    private volatile boolean followsEarlierOwner;
 
     OwnerLease(@NotNull KeyValue bucket, @NotNull String instance, @NotNull Duration ttl) {
         this.bucket = bucket;
@@ -70,10 +71,18 @@ public class OwnerLease {
         return instance;
     }
 
+    /**
+     * Whether an earlier instance held the lease before this one last took it. Every write to the key raises its
+     * revision, so a first take at revision 1 means no instance has answered on this network before.
+     */
+    public boolean followsEarlierOwner() {
+        return followsEarlierOwner;
+    }
+
     /** @return whether this instance holds the lease now, false when another one does */
     public boolean acquire() throws IOException {
         try {
-            bucket.create(KEY, instance.getBytes(StandardCharsets.UTF_8));
+            followsEarlierOwner = bucket.create(KEY, instance.getBytes(StandardCharsets.UTF_8)) > 1;
             return true;
         } catch (JetStreamApiException taken) {
             return false;

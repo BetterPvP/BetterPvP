@@ -13,6 +13,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -235,7 +236,9 @@ public class PlayerHandoff {
     }
 
     public void heartbeat() {
-        leases.heartbeat();
+        final Map<UUID, Long> held = new HashMap<>();
+        owned.forEach((id, ownership) -> held.put(id, ownership.getEpoch()));
+        leases.heartbeat(held);
     }
 
     @Getter

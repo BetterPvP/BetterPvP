@@ -15,7 +15,8 @@ public class Claim {
         return new Claim(true, epoch, null);
     }
 
-    public static Claim held(String holder) {
+    /** @param holder the server that holds the player, or null while the service does not know yet */
+    public static Claim held(@Nullable String holder) {
         return new Claim(false, 0, holder);
     }
 }

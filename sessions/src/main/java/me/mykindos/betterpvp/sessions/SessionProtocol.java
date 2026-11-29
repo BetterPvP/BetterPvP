@@ -1,6 +1,12 @@
 package me.mykindos.betterpvp.sessions;
 
 import me.mykindos.betterpvp.network.protocol.NetworkEnvelope;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.StringJoiner;
+import java.util.UUID;
 
 /**
  * The bus topics the sessions service answers and the payload fields they carry. Each topic travels on
@@ -9,10 +15,12 @@ import me.mykindos.betterpvp.network.protocol.NetworkEnvelope;
  * <ul>
  *     <li>{@link #CLAIM}: a server asks to own a player. {@link #WAIT} says how long the service may hold the answer
  *     back while another server still owns them. Answers {@link #GRANTED} with an {@link #EPOCH}, or {@link #HELD}
- *     with the {@link #HOLDER}.</li>
+ *     with the {@link #HOLDER}, which is left out while a service that just took over still waits to hear who holds
+ *     the player.</li>
  *     <li>{@link #RELEASE}: the owner gives a player up after saving them. Answers {@link #RELEASED} or
  *     {@link #STALE} when that server no longer owns them.</li>
- *     <li>{@link #HEARTBEAT}: a server keeps every lease it holds alive.</li>
+ *     <li>{@link #HEARTBEAT}: a server keeps every lease it holds alive, and lists them as {@link #LEASES}, written
+ *     with {@link #encodeLeases}, so a restarted service learns them again.</li>
  *     <li>{@link #LOGIN} and {@link #LOGOUT}: a proxy binds an account to itself and frees it. A login carries the
  *     player's {@link #NAME} and answers {@link #ACCEPTED}, or {@link #REFUSED} while another live proxy has the
  *     account. A logout answers {@link #RELEASED}.</li>
@@ -45,6 +53,7 @@ public final class SessionProtocol {
     public static final String PROXY = "proxy";
     public static final String NAME = "name";
     public static final String PLAYERS = "players";
+    public static final String LEASES = "leases";
     public static final String EPOCH = "epoch";
     public static final String WAIT = "wait";
     public static final String RESULT = "result";
@@ -64,6 +73,30 @@ public final class SessionProtocol {
     public static final int SAVES_PER_EPOCH_BITS = 20;
 
     private SessionProtocol() {
+    }
+
+    /** Writes each player's lease epoch as {@code <uuid>:<epoch>}, comma separated. */
+    public static @NotNull String encodeLeases(@NotNull Map<UUID, Long> epochs) {
+        final StringJoiner joined = new StringJoiner(",");
+        epochs.forEach((player, epoch) -> joined.add(player + ":" + epoch));
+        return joined.toString();
+    }
+
+    /** Reads what {@link #encodeLeases} wrote, skipping any entry it cannot read. */
+    public static @NotNull Map<UUID, Long> decodeLeases(@NotNull String encoded) {
+        final Map<UUID, Long> epochs = new HashMap<>();
+        for (String entry : encoded.split(",")) {
+            final int colon = entry.indexOf(':');
+            if (colon <= 0) {
+                continue;
+            }
+            try {
+                epochs.put(UUID.fromString(entry.substring(0, colon)), Long.parseLong(entry.substring(colon + 1)));
+            } catch (IllegalArgumentException unreadable) {
+                // A newer server's format, or a damaged entry. The holder's next heartbeat lists the rest
+            }
+        }
+        return epochs;
     }
 
     /** The first save version a server may use under a lease with this epoch. */

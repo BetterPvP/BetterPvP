@@ -116,6 +116,9 @@ public class SessionEndpoint implements AutoCloseable {
     }
 
     private void serve() {
+        if (owner.followsEarlierOwner()) {
+            book.takeOver();
+        }
         for (String topic : TOPICS) {
             dispatcher.subscribe(Subjects.bus(prefix, topic), ORIGIN);
         }
@@ -162,7 +165,8 @@ public class SessionEndpoint implements AutoCloseable {
                     reply(message, request, Map.of(SessionProtocol.RESULT,
                             released ? SessionProtocol.RELEASED : SessionProtocol.STALE));
                 }
-                case SessionProtocol.HEARTBEAT -> book.heartbeat(payload.get(SessionProtocol.SERVER));
+                case SessionProtocol.HEARTBEAT -> book.heartbeat(payload.get(SessionProtocol.SERVER),
+                        SessionProtocol.decodeLeases(payload.getOrDefault(SessionProtocol.LEASES, "")));
                 case SessionProtocol.LOGIN -> {
                     final boolean accepted = book.login(player(payload),
                             payload.getOrDefault(SessionProtocol.NAME, payload.get(SessionProtocol.PLAYER)),
@@ -198,11 +202,12 @@ public class SessionEndpoint implements AutoCloseable {
             reply(message, request, Map.of(SessionProtocol.RESULT, SessionProtocol.GRANTED,
                     SessionProtocol.EPOCH, String.valueOf(claim.getEpoch())));
         } else if (System.currentTimeMillis() >= deadline) {
-            reply(message, request, Map.of(SessionProtocol.RESULT, SessionProtocol.HELD,
-                    SessionProtocol.HOLDER, claim.getHolder()));
+            reply(message, request, claim.getHolder() == null
+                    ? Map.of(SessionProtocol.RESULT, SessionProtocol.HELD)
+                    : Map.of(SessionProtocol.RESULT, SessionProtocol.HELD, SessionProtocol.HOLDER, claim.getHolder()));
         } else {
-            // Asked again every second, in case the holder missed it
-            if (attempt % 10 == 0) {
+            // Asked again every second, in case the holder missed it. An unknown holder is waited for, not asked.
+            if (attempt % 10 == 0 && claim.getHolder() != null) {
                 tell(SessionProtocol.WANTED, Map.of(SessionProtocol.PLAYER, payload.get(SessionProtocol.PLAYER),
                         SessionProtocol.HOLDER, claim.getHolder(),
                         SessionProtocol.SERVER, payload.get(SessionProtocol.SERVER)));

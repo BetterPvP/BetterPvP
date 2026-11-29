@@ -50,8 +50,9 @@ public class NatsPlayerLeases implements PlayerLeases {
     }
 
     @Override
-    public void heartbeat() {
-        calls.tell(SessionProtocol.HEARTBEAT, Map.of(SessionProtocol.SERVER, calls.origin()));
+    public void heartbeat(@NotNull Map<UUID, Long> held) {
+        calls.tell(SessionProtocol.HEARTBEAT, Map.of(SessionProtocol.SERVER, calls.origin(),
+                SessionProtocol.LEASES, SessionProtocol.encodeLeases(held)));
     }
 
     @Override

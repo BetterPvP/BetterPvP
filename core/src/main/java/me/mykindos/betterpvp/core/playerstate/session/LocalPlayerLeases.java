@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.playerstate.session;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
+import java.util.Map;
 import java.util.OptionalLong;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -27,7 +28,7 @@ public class LocalPlayerLeases implements PlayerLeases {
     }
 
     @Override
-    public void heartbeat() {
+    public void heartbeat(@NotNull Map<UUID, Long> held) {
     }
 
     @Override

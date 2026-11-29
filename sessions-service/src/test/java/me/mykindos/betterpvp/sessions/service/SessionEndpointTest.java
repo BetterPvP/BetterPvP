@@ -159,7 +159,7 @@ class SessionEndpointTest {
     }
 
     @Test
-    void aStandbyAnswersOnceTheOwnerHandsTheLeaseBack() throws Exception {
+    void aStandbyAnswersOnceTheOwnerHandsTheLeaseBackAndWaitsForHolders() throws Exception {
         final Connection connection = connect();
         try (SessionEndpoint second = instance(connection, "second", () -> { })) {
             second.start();
@@ -173,8 +173,36 @@ class SessionEndpointTest {
             assertTrue(second.isServing());
             connection.flush(TIMEOUT);
 
+            // It never saw the first instance's leases, so it holds back until holders have heartbeated
             final SessionCalls source = new SessionCalls(connect(), prefix, "Source");
-            assertEquals(SessionProtocol.GRANTED, claim(source, UUID.randomUUID(), 0).join().get(SessionProtocol.RESULT));
+            final Map<String, String> answer = claim(source, UUID.randomUUID(), 0).join();
+            assertEquals(SessionProtocol.HELD, answer.get(SessionProtocol.RESULT));
+            assertFalse(answer.containsKey(SessionProtocol.HOLDER));
+        }
+    }
+
+    @Test
+    void aStandbyLearnsWhoHoldsAPlayerFromTheHoldersHeartbeat() throws Exception {
+        final SessionCalls source = new SessionCalls(connect(), prefix, "Source");
+        final UUID player = UUID.randomUUID();
+        final String epoch = claim(source, player, 0).join().get(SessionProtocol.EPOCH);
+
+        final Connection connection = connect();
+        try (SessionEndpoint second = instance(connection, "second", () -> { })) {
+            second.start();
+            endpoint.close();
+            final long deadline = System.currentTimeMillis() + 5_000;
+            while (!second.isServing() && System.currentTimeMillis() < deadline) {
+                Thread.sleep(50);
+            }
+            connection.flush(TIMEOUT);
+
+            source.tell(SessionProtocol.HEARTBEAT, Map.of(SessionProtocol.SERVER, "Source",
+                    SessionProtocol.LEASES, SessionProtocol.encodeLeases(Map.of(player, Long.parseLong(epoch)))));
+            final SessionCalls target = new SessionCalls(connect(), prefix, "Target");
+            final Map<String, String> answer = claim(target, player, 300).join();
+            assertEquals(SessionProtocol.HELD, answer.get(SessionProtocol.RESULT));
+            assertEquals("Source", answer.get(SessionProtocol.HOLDER));
         }
     }
 

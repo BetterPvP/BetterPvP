@@ -13,6 +13,7 @@ import org.geysermc.mcprotocollib.network.packet.Packet;
 import org.geysermc.mcprotocollib.network.session.ClientNetworkSession;
 import org.geysermc.mcprotocollib.protocol.MinecraftProtocol;
 import org.geysermc.mcprotocollib.protocol.data.game.ResourcePackStatus;
+import org.geysermc.mcprotocollib.protocol.data.game.entity.player.PositionElement;
 import org.geysermc.mcprotocollib.protocol.packet.common.clientbound.ClientboundDisconnectPacket;
 import org.geysermc.mcprotocollib.protocol.packet.common.clientbound.ClientboundResourcePackPushPacket;
 import org.geysermc.mcprotocollib.protocol.packet.common.serverbound.ServerboundResourcePackPacket;
@@ -33,6 +34,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Predicate;
@@ -57,6 +59,9 @@ public final class Bot implements AutoCloseable {
     private volatile float pitch;
     private volatile boolean loaded;
     private int ticks;
+    private boolean movedThisTick;
+    private final Object teleports = new Object();
+    private int teleportCount;
 
     private Bot(String name, String host, int port) {
         this.name = name;
@@ -93,6 +98,11 @@ public final class Bot implements AutoCloseable {
         return bot;
     }
 
+    /** A fresh player name, so every test starts as a new player. */
+    public static String randomName() {
+        return "Smoke" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000);
+    }
+
     /** The UUID an offline-mode server gives this name. */
     public static UUID offlineUuid(String name) {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8));
@@ -101,20 +111,7 @@ public final class Bot implements AutoCloseable {
     private void handle(Packet packet) {
         switch (packet) {
             case ClientboundLoginPacket ignored -> ticker.scheduleAtFixedRate(this::tick, 50, 50, TimeUnit.MILLISECONDS);
-            case ClientboundPlayerPositionPacket teleport -> {
-                position = teleport.getPosition();
-                yaw = teleport.getYRot();
-                pitch = teleport.getXRot();
-                session.send(new ServerboundAcceptTeleportationPacket(teleport.getId(), position.getX(), position.getY(),
-                        position.getZ(), yaw, pitch));
-                session.send(new ServerboundMovePlayerPosRotPacket(false, false, position.getX(), position.getY(),
-                        position.getZ(), yaw, pitch));
-                if (!loaded) {
-                    loaded = true;
-                    session.send(ServerboundPlayerLoadedPacket.INSTANCE);
-                    joined.complete(null);
-                }
-            }
+            case ClientboundPlayerPositionPacket teleport -> ticker.execute(() -> teleport(teleport));
             case ClientboundSystemChatPacket message when !message.isOverlay() -> {
                 synchronized (chatLock) {
                     chat.add(plain(message.getContent()));
@@ -131,16 +128,64 @@ public final class Bot implements AutoCloseable {
         }
     }
 
-    // A vanilla client ends every tick with a tick end and sends its position at least once a second
+    // Runs on the ticker, so the confirmation and the regular position updates never share a client tick
+    private void teleport(ClientboundPlayerPositionPacket teleport) {
+        final List<PositionElement> relative = teleport.getRelatives();
+        final Vector3d to = teleport.getPosition();
+        final Vector3d from = position == null ? Vector3d.ZERO : position;
+        position = Vector3d.from(
+                relative.contains(PositionElement.X) ? from.getX() + to.getX() : to.getX(),
+                relative.contains(PositionElement.Y) ? from.getY() + to.getY() : to.getY(),
+                relative.contains(PositionElement.Z) ? from.getZ() + to.getZ() : to.getZ());
+        yaw = relative.contains(PositionElement.Y_ROT) ? yaw + teleport.getYRot() : teleport.getYRot();
+        pitch = relative.contains(PositionElement.X_ROT) ? pitch + teleport.getXRot() : teleport.getXRot();
+        session.send(new ServerboundAcceptTeleportationPacket(teleport.getId(), position.getX(), position.getY(),
+                position.getZ(), yaw, pitch));
+        movedThisTick = true;
+        synchronized (teleports) {
+            teleportCount++;
+            teleports.notifyAll();
+        }
+        if (!loaded) {
+            loaded = true;
+            session.send(ServerboundPlayerLoadedPacket.INSTANCE);
+            joined.complete(null);
+        }
+    }
+
+    // A 26.3 server takes at most one position per client tick, and a client ends every tick with a tick end.
+    // Vanilla clients also send their position at least once a second.
     private void tick() {
         if (!session.isConnected()) {
             return;
         }
-        if (loaded && ++ticks % 20 == 0) {
-            final Vector3d at = position;
-            session.send(new ServerboundMovePlayerPosRotPacket(false, false, at.getX(), at.getY(), at.getZ(), yaw, pitch));
+        if (loaded && ++ticks % 20 == 0 && !movedThisTick) {
+            session.send(new ServerboundMovePlayerPosRotPacket(true, false, position.getX(), position.getY(),
+                    position.getZ(), yaw, pitch));
         }
+        movedThisTick = false;
         session.send(ServerboundClientTickEndPacket.INSTANCE);
+    }
+
+    /** How many teleports the server has sent so far, to wait for the next one with {@link #awaitTeleport}. */
+    public int teleports() {
+        synchronized (teleports) {
+            return teleportCount;
+        }
+    }
+
+    /** Waits until the server has sent more than {@code seen} teleports. */
+    public void awaitTeleport(int seen, Duration timeout) throws InterruptedException, TimeoutException {
+        final long deadline = System.nanoTime() + timeout.toNanos();
+        synchronized (teleports) {
+            while (teleportCount <= seen) {
+                final long left = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime());
+                if (left <= 0) {
+                    throw new TimeoutException(name + " was never teleported");
+                }
+                teleports.wait(left);
+            }
+        }
     }
 
     /** Runs a command as the player would type it, without the leading slash. */

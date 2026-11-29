@@ -16,6 +16,8 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.util.List;
@@ -33,6 +35,7 @@ public final class SmokeServer {
     private static final String DB_NAME = "betterpvp";
     private static final String DB_USER = "betterpvp";
     private static final String DB_PASSWORD = "smoke";
+    private static final String RCON_PASSWORD = "smoke";
 
     private static SmokeServer instance;
 
@@ -55,7 +58,7 @@ public final class SmokeServer {
 
         server = new GenericContainer<>(image)
                 .withNetwork(network)
-                .withExposedPorts(25565)
+                .withExposedPorts(25565, 25575)
                 .withEnv("BPVP_ROLE", "all")
                 .withEnv("BPVP_SERVER_NAME", "smoke")
                 .withEnv("BPVP_DB_HOST", "postgres:5432")
@@ -90,6 +93,10 @@ public final class SmokeServer {
                 "view-distance=4",
                 "simulation-distance=4",
                 "max-players=20",
+                "allow-flight=true",
+                "enable-rcon=true",
+                "rcon.port=25575",
+                "rcon.password=" + RCON_PASSWORD,
                 "");
     }
 
@@ -119,6 +126,13 @@ public final class SmokeServer {
         return server.getMappedPort(25565);
     }
 
+    /** Runs a console command, such as staff setup a flow needs, and returns the console's answer. */
+    public String console(String command) throws IOException {
+        try (Rcon rcon = new Rcon(server.getHost(), server.getMappedPort(25575), RCON_PASSWORD)) {
+            return rcon.command(command);
+        }
+    }
+
     public List<String> log() {
         return List.copyOf(lines);
     }
@@ -133,5 +147,29 @@ public final class SmokeServer {
 
     public Connection database() throws SQLException {
         return DriverManager.getConnection(postgres.getJdbcUrl(), DB_USER, DB_PASSWORD);
+    }
+
+    /**
+     * Waits until {@code sql} returns a row and gives its first column. Plugins write in the background, so a row
+     * can land a moment after the chat message that announced it.
+     */
+    public String awaitRow(String sql, Duration timeout, Object... params) throws Exception {
+        final long deadline = System.nanoTime() + timeout.toNanos();
+        while (true) {
+            try (Connection connection = database(); PreparedStatement query = connection.prepareStatement(sql)) {
+                for (int i = 0; i < params.length; i++) {
+                    query.setObject(i + 1, params[i]);
+                }
+                try (ResultSet result = query.executeQuery()) {
+                    if (result.next()) {
+                        return result.getString(1);
+                    }
+                }
+            }
+            if (System.nanoTime() > deadline) {
+                throw new TimeoutException("No row for " + sql);
+            }
+            Thread.sleep(250);
+        }
     }
 }

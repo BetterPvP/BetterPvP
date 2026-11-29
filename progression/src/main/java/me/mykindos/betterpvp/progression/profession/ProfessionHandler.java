@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.progression.profession;
 
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;

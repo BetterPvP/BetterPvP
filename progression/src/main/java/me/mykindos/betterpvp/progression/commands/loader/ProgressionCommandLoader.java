@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.progression.commands.loader;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.CommandManager;

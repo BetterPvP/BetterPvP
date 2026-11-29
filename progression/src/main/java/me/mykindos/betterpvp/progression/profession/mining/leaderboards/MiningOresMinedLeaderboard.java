@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.progression.profession.mining.leaderboards;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.SneakyThrows;
 import me.mykindos.betterpvp.core.Core;

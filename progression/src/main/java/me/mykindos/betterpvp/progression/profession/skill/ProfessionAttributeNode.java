@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.progression.profession.skill;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;

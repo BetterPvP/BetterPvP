@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.progression.tips;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.tips.Tip;
 import me.mykindos.betterpvp.progression.Progression;
 import me.mykindos.betterpvp.progression.profile.ProfessionProfile;

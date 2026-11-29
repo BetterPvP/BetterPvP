@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.progression.profession.skill.woodcutting.attributes.barkchance;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTags;

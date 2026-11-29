@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.progression.profile;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
 import me.mykindos.betterpvp.progression.profile.repository.ProfessionProfileRepository;

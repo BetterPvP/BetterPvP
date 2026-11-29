@@ -2,8 +2,8 @@ package me.mykindos.betterpvp.progression.profession.fishing.bait.ability;
 
 import me.mykindos.betterpvp.core.locale.Translations;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.progression.Progression;

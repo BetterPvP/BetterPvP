@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.progression.profession.skill.fishing.attributes.catchweight;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.progression.profession.skill.IProfessionAttribute;
 import me.mykindos.betterpvp.progression.profession.skill.NodeId;
 import me.mykindos.betterpvp.progression.profile.ProfessionProfileManager;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.progression.profession.skill.woodcutting.forestflourisher;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.progression.event.ProfessionPropertyUpdateEvent;
 import me.mykindos.betterpvp.progression.profession.skill.IProfessionAttribute;
 import me.mykindos.betterpvp.progression.profession.skill.NodeId;

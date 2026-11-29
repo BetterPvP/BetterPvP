@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.progression.profession.fishing.legendaries;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;

@@ -42,7 +42,7 @@ public class Shops extends BPvPPlugin {
         Bukkit.getPluginManager().callEvent(new ModuleLoadedEvent("Shops"));
 
         commandLoader = new CommandLoader(this, services.commandManager());
-        featureRegistry = new FeatureRegistry(this, commandLoader, services.updateEventExecutor());
+        featureRegistry = new FeatureRegistry(this, commandLoader, services);
         featureRegistry.enable(component.features());
         saveConfig();
 

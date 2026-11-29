@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.core.recipe.minecraft.MinecraftCraftingRecipeAdapte
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 
+import java.util.Collection;
 import java.util.Set;
 
 @CustomLog
@@ -60,6 +61,29 @@ public final class ItemLoader {
         }
 
         // Apply any recipe disables declared in items/recipes.yml for this plugin
+        adapter.disableRecipesFromConfig(plugin);
+    }
+
+    /**
+     * Registers items that were already built, keyed by the {@code @ItemKey} on each class.
+     */
+    public void load(Collection<BaseItem> items) {
+        for (BaseItem item : items) {
+            final Class<?> itemClazz = item.getClass();
+            final ItemKey itemKey = itemClazz.getAnnotation(ItemKey.class);
+            final NamespacedKey namespacedKey = itemKey == null ? null : NamespacedKey.fromString(itemKey.value());
+            if (namespacedKey == null) {
+                log.warn("Could not load item " + itemClazz.getSimpleName() + "! Missing or invalid @ItemKey").submit();
+                continue;
+            }
+
+            if (itemClazz.isAnnotationPresent(FallbackItem.class)) {
+                registerFallbackItem(namespacedKey, item, itemClazz.getAnnotation(FallbackItem.class));
+            } else {
+                itemRegistry.registerItem(namespacedKey, item);
+            }
+        }
+
         adapter.disableRecipesFromConfig(plugin);
     }
 

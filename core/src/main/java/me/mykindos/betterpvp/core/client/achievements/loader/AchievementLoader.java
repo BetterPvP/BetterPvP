@@ -14,9 +14,13 @@ import java.lang.reflect.Modifier;
 import java.util.Collection;
 import java.util.Set;
 @CustomLog
-public abstract class AchievementLoader extends Loader {
+/**
+ * Registers achievements and their categories. Plugins still on Guice subclass it to scan their package; plugins on
+ * Dagger hand it built objects through a feature's content.
+ */
+public class AchievementLoader extends Loader {
     private final AchievementManager achievementManager;
-    protected AchievementLoader(BPvPPlugin plugin, AchievementManager achievementManager) {
+    public AchievementLoader(BPvPPlugin plugin, AchievementManager achievementManager) {
         super(plugin);
         this.achievementManager = achievementManager;
         count = 0;
@@ -25,6 +29,13 @@ public abstract class AchievementLoader extends Loader {
     public void load(Class<?> clazz) {
         IAchievement achievement = (IAchievement) plugin.getInjector().getInstance(clazz);
         plugin.getInjector().injectMembers(achievement);
+        load(achievement);
+    }
+
+    /**
+     * Registers an achievement that was already built, reading its settings from {@code achievements.yml}.
+     */
+    public void load(IAchievement achievement) {
         achievement.loadConfig(plugin.getConfig("achievements"));
         achievementManager.addObject(achievement.getNamespacedKey(), achievement, plugin);
         count++;
@@ -86,16 +97,26 @@ public abstract class AchievementLoader extends Loader {
         try {
             IAchievementCategory category = (IAchievementCategory) plugin.getInjector().getInstance(clazz);
             plugin.getInjector().injectMembers(category);
-            achievementManager.getAchievementCategoryManager().addObject(category.getNamespacedKey(), category);
-            count++;
+            loadCategory(category);
         } catch (Exception ex) {
             log.error("Failed to load category", ex);
         }
     }
+    /**
+     * Registers a category that was already built. A sub category must already have its parent set.
+     */
+    public void loadCategory(IAchievementCategory category) {
+        achievementManager.getAchievementCategoryManager().addObject(category.getNamespacedKey(), category);
+        count++;
+    }
+
     public void loadAll(String packageName) {
         loadAchievementCategories(packageName);
         loadAchievements(packageName);
     }
-    protected abstract void loadAchievementCategories(String packageName);
-    protected abstract void loadAchievements(String packageName);
+    protected void loadAchievementCategories(String packageName) {
+    }
+
+    protected void loadAchievements(String packageName) {
+    }
 }

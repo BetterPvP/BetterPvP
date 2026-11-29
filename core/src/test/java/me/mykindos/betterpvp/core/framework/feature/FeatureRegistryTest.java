@@ -1,0 +1,92 @@
+package me.mykindos.betterpvp.core.framework.feature;
+
+import jakarta.inject.Provider;
+import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
+import me.mykindos.betterpvp.core.command.loader.CommandLoader;
+import me.mykindos.betterpvp.core.framework.BPvPPlugin;
+import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
+import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
+import me.mykindos.betterpvp.core.tips.Tip;
+import me.mykindos.betterpvp.core.tips.TipManager;
+import me.mykindos.betterpvp.core.utilities.model.Reloadable;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+class FeatureRegistryTest {
+
+    private final ArrayList<Reloadable> reloadables = new ArrayList<>();
+    private final TipManager tipManager = new TipManager();
+    private final BPvPPlugin plugin = mock(BPvPPlugin.class);
+    private final CoreServices services = mock(CoreServices.class);
+
+    FeatureRegistryTest() {
+        when(plugin.getReloadables()).thenReturn(reloadables);
+        when(plugin.getName()).thenReturn("Test");
+        when(services.updateEventExecutor()).thenReturn(mock(UpdateEventExecutor.class));
+        when(services.tipManager()).thenReturn(tipManager);
+        when(services.leaderboardManager()).thenReturn(mock(LeaderboardManager.class));
+        when(services.achievementManager()).thenReturn(mock(AchievementManager.class));
+    }
+
+    @Test
+    void everyFeaturesContentIsRegisteredBeforeAnyFeatureEnables() {
+        final Tip tip = mock(Tip.class);
+        when(tip.getName()).thenReturn("fishing");
+        final List<Boolean> tipPresentAtEnable = new ArrayList<>();
+
+        final Feature first = new Feature() {
+            @Override
+            public void enable() {
+                tipPresentAtEnable.add(tipManager.getObject("fishing").isPresent());
+            }
+        };
+        final Feature second = new Feature() {
+            @Override
+            public FeatureContent content() {
+                return FeatureContent.builder().tips(tip).build();
+            }
+        };
+
+        final Map<Class<?>, Provider<Feature>> features = new LinkedHashMap<>();
+        features.put(First.class, () -> first);
+        features.put(Second.class, () -> second);
+        new FeatureRegistry(plugin, mock(CommandLoader.class), services).enable(features);
+
+        assertEquals(List.of(true), tipPresentAtEnable);
+    }
+
+    @Test
+    void aReloadableIsReadOnceAndThenReloadedWithThePlugin() {
+        final AtomicInteger reloads = new AtomicInteger();
+        final Reloadable reloadable = reloads::incrementAndGet;
+        final Feature feature = new Feature() {
+            @Override
+            public Collection<Reloadable> reloadables() {
+                return List.of(reloadable);
+            }
+        };
+
+        new FeatureRegistry(plugin, mock(CommandLoader.class), services).enable(Map.of(First.class, () -> feature));
+
+        assertEquals(1, reloads.get());
+        assertTrue(reloadables.contains(reloadable));
+    }
+
+    private static final class First {
+    }
+
+    private static final class Second {
+    }
+
+}

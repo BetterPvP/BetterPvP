@@ -28,7 +28,7 @@ dependencies {
     testImplementation(libs.bundles.test)
     testImplementation(libs.bundles.paper)
     testImplementation(project(":core"))
-    testImplementation(libs.reflections)
+    testImplementation(testFixtures(project(":core")))
     testImplementation(libs.dagger)
     testImplementation(libs.mapper)
     testImplementation(libs.modelengine)

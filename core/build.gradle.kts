@@ -6,6 +6,7 @@ plugins {
     `maven-publish`
     id("jooqdynamic")
     id("me.champeau.jmh")
+    `java-test-fixtures`
 }
 
 version = "1.0.0"
@@ -80,6 +81,11 @@ dependencies {
     // The handoff tests run two servers against a real sessions service
     testImplementation(project(":sessions-service"))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    // FeatureChecks, which every plugin's feature binding and role tests use
+    testFixturesImplementation(libs.reflections)
+    testFixturesImplementation(libs.dagger)
+    testFixturesCompileOnly(libs.bundles.paper)
 }
 
 // Libraries Paper downloads at startup (see CoreLoader) instead of shading them into the jar

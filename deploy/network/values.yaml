@@ -30,9 +30,9 @@ roles: [spawn, resource, camp, dungeon, event]
 bufferMax: 0
 # Velocity proxies behind the load balancer.
 proxyReplicas: 2
-# Where players join, such as betterpvp.net:25565. An outdated proxy transfers its players here instead of
-# disconnecting them. Empty disconnects them with a message to reconnect.
-publicAddress: ""
+# Where players join, as host or host:port with 25565 the default port. An outdated proxy transfers its players here
+# instead of disconnecting them. Empty disconnects them with a message to reconnect. PUBLIC_ADDRESS in up.sh changes it.
+publicAddress: betterpvp.net
 
 # replicas is how many servers a new fleet starts with. A running fleet keeps what its autoscaler, Placement or
 # `kubectl scale` gave it. counters are the capacities core reports, config is added to BPVP_CONFIG_SET.

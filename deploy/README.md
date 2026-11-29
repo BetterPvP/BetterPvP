@@ -58,7 +58,7 @@ Run it again only to change a setting below. A setting given once stays until a 
 | `NODE_MEMORY` | host RAM less 6 GB | Memory of the k3d node, for example `24g`. The node evicts pods when less than 1 GB is free. Applies only when `up.sh` creates the cluster |
 | `ROLES` | `spawn resource camp dungeon event` | The role fleets to run. The others are stopped |
 | `BUFFER_MAX` | | The most servers any role's autoscaler may run, for a small machine |
-| `PUBLIC_ADDRESS` | | Where players join, such as `betterpvp.net:25565`. Outdated proxies move their players there instead of disconnecting them, see [Outdated servers](#outdated-servers) |
+| `PUBLIC_ADDRESS` | `betterpvp.net` | Where players join, as a host or `host:port`. Outdated proxies move their players there instead of disconnecting them, see [Outdated servers](#outdated-servers) |
 | `CLUSTER` | `bpvp` | The k3d cluster name |
 | `TARGET` | `k3d` | `k3s` for the production cluster, see [NODES.md](NODES.md) |
 | `OBSERVABILITY` | `1` | `0` to leave out Prometheus, Grafana, Loki, Alloy and Headlamp, which take about 2 GB |

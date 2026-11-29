@@ -52,7 +52,7 @@ class DrainRouteTest {
         when(hosts.hostForRole(anyString(), anyString())).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
         when(hosts.homeFor(any(), anyString())).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
         when(transfers.transferAll(any(), anyString())).thenReturn(CompletableFuture.completedFuture(true));
-        when(transfers.transfer(any(), anyString())).thenReturn(CompletableFuture.completedFuture(true));
+        when(transfers.transfer(any(Player.class), anyString())).thenReturn(CompletableFuture.completedFuture(true));
     }
 
     @AfterEach
@@ -117,7 +117,7 @@ class DrainRouteTest {
         on(ServerRole.SPAWN).sendOn(List.of(player)).join();
 
         verify(transfers, never()).transferAll(any(), anyString());
-        verify(transfers, never()).transfer(any(), anyString());
+        verify(transfers, never()).transfer(any(Player.class), anyString());
         verifyKickedAsClosing();
     }
 

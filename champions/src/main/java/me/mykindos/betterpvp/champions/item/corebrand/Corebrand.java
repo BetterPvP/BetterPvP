@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.champions.item.corebrand;
 
 import com.google.common.base.Preconditions;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -57,7 +57,7 @@ public class Corebrand extends WeaponItem implements Reloadable {
     private Key chargedModel;
 
     @Inject
-    private Corebrand(Champions champions, ItemFactory itemFactory, CascadeAbility cascadeAbility, FissionLunge fissionLunge) {
+    Corebrand(Champions champions, ItemFactory itemFactory, CascadeAbility cascadeAbility, FissionLunge fissionLunge) {
         super(champions, translatableName("champions.item.corebrand.name"), model, ItemRarity.LEGENDARY);
         this.itemFactory = itemFactory;
         this.cascadeAbility = cascadeAbility;

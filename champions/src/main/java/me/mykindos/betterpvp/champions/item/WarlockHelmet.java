@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.component.armor.RoleArmorComponent;
 import me.mykindos.betterpvp.core.components.champions.Role;
@@ -26,7 +26,7 @@ public class WarlockHelmet extends ArmorItem {
     private transient boolean registered;
 
     @Inject
-    private WarlockHelmet(Champions champions) {
+    WarlockHelmet(Champions champions) {
         super(champions, translatableName("champions.item.warlock-helmet.name"), ItemStack.of(Material.NETHERITE_HELMET), ItemRarity.COMMON);
         addBaseComponent(new RoleArmorComponent(Role.WARLOCK));
     }

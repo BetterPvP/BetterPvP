@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.champions.item.scythe;
 
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.locale.Translations;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -114,7 +114,7 @@ public class SoulHarvestAbility extends AbstractInteraction implements Listener,
     );
 
     @Inject
-    private SoulHarvestAbility(Champions champions, DamageLogManager damageLogManager, EffectManager effectManager, ClientManager clientManager, ItemFactory itemFactory) {
+    SoulHarvestAbility(Champions champions, DamageLogManager damageLogManager, EffectManager effectManager, ClientManager clientManager, ItemFactory itemFactory) {
         super("soul_harvest");
         this.champions = champions;
         this.damageLogManager = damageLogManager;

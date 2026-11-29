@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.listeners;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.properties.ChampionsProperty;
@@ -36,7 +36,7 @@ public class SkillChatListener implements Listener {
     private final ClientManager clientManager;
 
     @Inject
-    public SkillChatListener(ChampionsSkillManager skillManager, ClientManager clientManager) {
+    SkillChatListener(ChampionsSkillManager skillManager, ClientManager clientManager) {
         this.skillManager = skillManager;
         this.clientManager = clientManager;
     }

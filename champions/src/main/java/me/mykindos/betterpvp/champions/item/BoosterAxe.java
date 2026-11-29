@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.FallbackItem;
@@ -24,7 +24,7 @@ public class BoosterAxe extends WeaponItem {
     private transient boolean registered;
 
     @Inject
-    private BoosterAxe(Champions champions) {
+    BoosterAxe(Champions champions) {
         super(champions, translatableName("champions.item.booster-axe.name"), ItemStack.of(Material.GOLDEN_AXE), ItemRarity.UNCOMMON);
     }
 

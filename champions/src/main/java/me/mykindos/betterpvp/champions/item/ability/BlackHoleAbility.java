@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.item.ability;
 
+import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.locale.Translations;
 
-import com.google.inject.Inject;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -52,7 +52,7 @@ public class BlackHoleAbility extends CooldownInteraction implements DisplayedIn
     private final WeakHashMap<Player, List<BlackHole>> blackHoles = new WeakHashMap<>();
 
     @Inject
-    public BlackHoleAbility(Champions champions, CooldownManager cooldownManager) {
+    BlackHoleAbility(Champions champions, CooldownManager cooldownManager) {
         super("black_hole", cooldownManager);
         this.champions = champions;
 

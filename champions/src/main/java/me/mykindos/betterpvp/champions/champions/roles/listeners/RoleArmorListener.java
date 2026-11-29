@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.roles.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.champions.champions.roles.events.RoleChangeCause;
@@ -25,7 +25,7 @@ public class RoleArmorListener implements Listener {
     private final RoleManager roleManager;
 
     @Inject
-    private RoleArmorListener(Champions champions, RoleManager roleManager) {
+    RoleArmorListener(Champions champions, RoleManager roleManager) {
         this.champions = champions;
         this.roleManager = roleManager;
     }

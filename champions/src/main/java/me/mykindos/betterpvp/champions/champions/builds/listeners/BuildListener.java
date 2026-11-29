@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.builds.listeners;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
 import me.mykindos.betterpvp.champions.champions.builds.GamerBuilds;

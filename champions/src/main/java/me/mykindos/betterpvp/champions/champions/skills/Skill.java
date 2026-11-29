@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
@@ -78,7 +77,6 @@ public abstract class Skill implements IChampionsSkill {
 
     private boolean canUseInLiquid;
 
-    @Inject
     public Skill(Champions champions, ChampionsManager championsManager) {
         this.champions = champions;
         this.championsManager = championsManager;

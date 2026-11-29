@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.champions.combat;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Entity;

@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.item.bloomrot;
 
+import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.locale.Translations;
 
-import com.google.inject.Inject;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -65,7 +65,7 @@ public class NectarOfDecay extends CooldownInteraction implements Listener, Disp
     private final Champions plugin;
 
     @Inject
-    private NectarOfDecay(Champions champions, EffectManager effectManager, CooldownManager cooldownManager, EffectManager effectManager1) {
+    NectarOfDecay(Champions champions, EffectManager effectManager, CooldownManager cooldownManager, EffectManager effectManager1) {
         super("nectar_of_decay", cooldownManager);
         this.plugin = champions;
         this.effectManager = effectManager1;

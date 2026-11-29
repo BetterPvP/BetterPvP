@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.ability.CleanseAbility;
@@ -33,7 +33,7 @@ public class PurificationPotion extends BaseItem implements Reloadable {
     }
 
     @Inject
-    private PurificationPotion(EffectManager effectManager, CooldownManager cooldownManager) {
+    PurificationPotion(EffectManager effectManager, CooldownManager cooldownManager) {
         super(translatableName("champions.item.purification-potion.name"), model, ItemGroup.CONSUMABLE, ItemRarity.UNCOMMON);
         this.cleanseAbility = new CleanseAbility(effectManager, cooldownManager);
         this.cleanseAbility.setConsumesItem(true);

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.ability.EnergyBoost;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
@@ -26,7 +26,7 @@ public class EnergyElixir extends BaseItem implements Reloadable {
     private final EnergyBoost energyBoost;
 
     @Inject
-    private EnergyElixir(EnergyService energyService, CooldownManager cooldownManager) {
+    EnergyElixir(EnergyService energyService, CooldownManager cooldownManager) {
         super(translatableName("champions.item.energy-elixir.name"), ItemStack.of(Material.HONEY_BOTTLE), ItemGroup.CONSUMABLE, ItemRarity.UNCOMMON);
         final SoundEffect soundEffect = new SoundEffect(Sound.ITEM_HONEY_BOTTLE_DRINK, 1.2f, 1f);
         this.energyBoost = new EnergyBoost(energyService, cooldownManager, soundEffect);

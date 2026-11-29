@@ -1,12 +1,12 @@
 package me.mykindos.betterpvp.champions.item.scythe;
 
 import com.google.common.base.Preconditions;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Consumable;
 import io.papermc.paper.datacomponent.item.UseEffects;
 import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -64,7 +64,7 @@ public class ScytheOfTheFallenLord extends WeaponItem implements Reloadable {
     private double healPerSoul;
 
     @Inject
-    private ScytheOfTheFallenLord(Champions champions,
+    ScytheOfTheFallenLord(Champions champions,
                                   ItemFactory itemFactory,
                                   SoulHarvestAbility soulHarvestAbility) {
         super(champions, translatableName("champions.item.scythe-of-the-fallen-lord.name"), model, ItemRarity.LEGENDARY);

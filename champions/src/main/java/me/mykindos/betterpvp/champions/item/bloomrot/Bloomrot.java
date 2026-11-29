@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item.bloomrot;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.interaction.component.InteractionContainerComponent;
@@ -27,7 +27,7 @@ public class Bloomrot extends WeaponItem implements Reloadable {
     private final NectarOfDecay nectarOfDecayAbility;
 
     @Inject
-    private Bloomrot(Champions champions, NectarOfDecay nectarOfDecay, ItemFactory itemFactory) {
+    Bloomrot(Champions champions, NectarOfDecay nectarOfDecay, ItemFactory itemFactory) {
         super(champions, translatableName("champions.item.bloomrot.name"), Item.model("bloomrot"), ItemRarity.EPIC, List.of(Group.RANGED));
         this.itemFactory = itemFactory;
 

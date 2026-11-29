@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
 import me.mykindos.betterpvp.champions.champions.builds.GamerBuilds;
 import me.mykindos.betterpvp.champions.champions.builds.RoleBuild;
@@ -31,7 +31,7 @@ public class SkillsCommand extends Command {
     private final BuildManager buildManager;
 
     @Inject
-    public SkillsCommand(RoleManager roleManager, BuildManager buildManager) {
+    SkillsCommand(RoleManager roleManager, BuildManager buildManager) {
         this.roleManager = roleManager;
         this.buildManager = buildManager;
         this.aliases.add("skill");

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.roles.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.commands.menu.KitMenu;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
@@ -37,7 +37,7 @@ public class ClassSelectorListener implements Listener {
     private final ItemFactory itemFactory;
 
     @Inject
-    private ClassSelectorListener(Champions plugin, RoleManager roleManager, ItemFactory itemFactory) {
+    ClassSelectorListener(Champions plugin, RoleManager roleManager, ItemFactory itemFactory) {
         this.plugin = plugin;
         this.roleManager = roleManager;
         this.itemFactory = itemFactory;

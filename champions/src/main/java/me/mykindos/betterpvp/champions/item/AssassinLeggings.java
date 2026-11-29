@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.component.armor.RoleArmorComponent;
 import me.mykindos.betterpvp.core.components.champions.Role;
@@ -18,7 +18,7 @@ import org.bukkit.inventory.ItemStack;
 public class AssassinLeggings extends ArmorItem {
 
     @Inject
-    private AssassinLeggings(Champions champions) {
+    AssassinLeggings(Champions champions) {
         super(champions, translatableName("champions.item.assassin-leggings.name"), ItemStack.of(Material.LEATHER_LEGGINGS), ItemRarity.COMMON);
         addBaseComponent(new RoleArmorComponent(Role.ASSASSIN));
     }

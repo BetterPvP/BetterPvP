@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
@@ -109,7 +109,7 @@ public class ChampionsCommand extends Command implements IConsoleCommand {
         private final ChampionsStatsRepository stats;
 
         @Inject
-        private ValidateSubCommand(ClientManager clientManager, ChampionsStatsRepository stats) {
+        ValidateSubCommand(ClientManager clientManager, ChampionsStatsRepository stats) {
             this.clientManager = clientManager;
             this.stats = stats;
         }

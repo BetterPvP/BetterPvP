@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.achievements.loader;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.client.achievements.IAchievement;
@@ -17,7 +17,7 @@ import java.util.Set;
 @CustomLog
 public class ChampionsAchievementLoader extends AchievementLoader {
     @Inject
-    public ChampionsAchievementLoader(Champions plugin, AchievementManager achievementManager) {
+    ChampionsAchievementLoader(Champions plugin, AchievementManager achievementManager) {
         super(plugin, achievementManager);
     }
 

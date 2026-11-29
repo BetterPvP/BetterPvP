@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.roles;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.roles.events.RoleChangeCause;
 import me.mykindos.betterpvp.champions.champions.roles.events.RoleChangeEvent;
@@ -58,7 +58,7 @@ public class RoleManager {
     public static final Map<Role, ArrayList<RoleEffect>> rolePassiveDescs = new EnumMap<>(Role.class);
 
     @Inject
-    private RoleManager(RoleRepository repository, ClientManager clientManager,
+    RoleManager(RoleRepository repository, ClientManager clientManager,
                         EntityHealthService entityHealthService, ItemFactory itemFactory,
                         RoleArmorResolver armorResolver) {
         this.repository = repository;

@@ -19,6 +19,7 @@ dependencies {
     compileOnly(project(":shops"))
     compileOnly(libs.packetevents)
     compileOnly(libs.modelengine)
+    compileOnly(libs.jakarta.inject)
 
     annotationProcessor(libs.lombok)
     compileOnly(libs.lombok)

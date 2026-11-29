@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item.component.armor;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
 import org.bukkit.entity.LivingEntity;
@@ -29,7 +29,7 @@ public class RoleArmorResolver {
     private final ComponentLookupService lookupService;
 
     @Inject
-    private RoleArmorResolver(ComponentLookupService lookupService) {
+    RoleArmorResolver(ComponentLookupService lookupService) {
         this.lookupService = lookupService;
     }
 

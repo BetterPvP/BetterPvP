@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -32,7 +32,7 @@ public class BoosterPickaxe extends BaseItem implements Reloadable {
     private transient boolean registered;
 
     @Inject
-    private BoosterPickaxe(Champions champions) {
+    BoosterPickaxe(Champions champions) {
         super(translatableName("champions.item.booster-pickaxe.name"), ItemStack.of(Material.GOLDEN_PICKAXE), ItemGroup.TOOL, ItemRarity.UNCOMMON);
         addSerializableComponent(new DurabilityComponent(DURABILITY));
         addSerializableComponent(new RepairableComponent());

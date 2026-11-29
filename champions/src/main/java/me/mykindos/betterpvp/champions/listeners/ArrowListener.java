@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.champions.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.UseCooldown;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.champions.combat.BowChargeTracker;
@@ -72,7 +72,7 @@ public class ArrowListener implements Listener {
     private final CombatFeaturesService combatFeaturesService;
 
     @Inject
-    public ArrowListener(Champions champions, BowChargeTracker bowChargeTracker, ItemFactory itemFactory,
+    ArrowListener(Champions champions, BowChargeTracker bowChargeTracker, ItemFactory itemFactory,
                          RoleBowService roleBowService, RoleManager roleManager,
                          CombatFeaturesService combatFeaturesService) {
         this.champions = champions;

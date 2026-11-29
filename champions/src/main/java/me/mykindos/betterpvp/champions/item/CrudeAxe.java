@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.item.FallbackItem;
 import me.mykindos.betterpvp.core.item.ItemKey;
@@ -16,7 +16,7 @@ import org.bukkit.inventory.ItemStack;
 public class CrudeAxe extends WeaponItem {
 
     @Inject
-    private CrudeAxe(Champions champions) {
+    CrudeAxe(Champions champions) {
         super(champions, translatableName("champions.item.crude-axe.name"), ItemStack.of(Material.STONE_AXE), ItemRarity.COMMON);
     }
 

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.ability.EnergyBoost;
@@ -30,7 +30,7 @@ public class EnergyApple extends BaseItem implements Reloadable {
     private final EnergyBoost energyBoost;
 
     @Inject
-    private EnergyApple(EnergyService energyService, CooldownManager cooldownManager) {
+    EnergyApple(EnergyService energyService, CooldownManager cooldownManager) {
         super(translatableName("champions.item.energy-apple.name"), ItemStack.of(Material.APPLE), ItemGroup.CONSUMABLE, ItemRarity.UNCOMMON);
         final SoundEffect soundEffect = new SoundEffect(Sound.ENTITY_PLAYER_BURP, 1f, 1f);
         this.energyBoost = new EnergyBoost(energyService, cooldownManager, soundEffect);

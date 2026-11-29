@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.traits.assassin;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
@@ -35,7 +35,7 @@ public class Blur extends Trait implements PassiveSkill, BuffSkill, MovementSkil
     private final CombatFeaturesService combatFeaturesService;
 
     @Inject
-    public Blur(Champions champions, ChampionsManager championsManager, RoleManager roleManager,
+    Blur(Champions champions, ChampionsManager championsManager, RoleManager roleManager,
                 EffectManager effectManager, CombatFeaturesService combatFeaturesService) {
         super(champions, championsManager);
         this.roleManager = roleManager;

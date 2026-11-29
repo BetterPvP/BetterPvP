@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.champions.item.ability;
 
 import me.mykindos.betterpvp.core.locale.Translations;
 
-import com.google.inject.Inject;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -40,7 +39,6 @@ public class CleanseAbility extends CooldownInteraction implements DisplayedInte
 
     private final EffectManager effectManager;
 
-    @Inject
     public CleanseAbility(EffectManager effectManager, CooldownManager cooldownManager) {
         super("cleanse", cooldownManager);
         this.effectManager = effectManager;

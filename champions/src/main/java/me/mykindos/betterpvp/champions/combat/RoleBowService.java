@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.combat;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
@@ -30,7 +30,7 @@ public class RoleBowService implements ConfigAccessor {
     private final Set<Role> onlyWhilePrepared = EnumSet.noneOf(Role.class);
 
     @Inject
-    public RoleBowService(Champions champions) {
+    RoleBowService(Champions champions) {
         loadConfig(champions.getConfig());
     }
 

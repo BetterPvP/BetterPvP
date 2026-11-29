@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.item.FallbackItem;
 import me.mykindos.betterpvp.core.item.ItemKey;
@@ -16,7 +16,7 @@ import org.bukkit.inventory.ItemStack;
 public class AncientAxe extends WeaponItem {
 
     @Inject
-    private AncientAxe(Champions champions) {
+    AncientAxe(Champions champions) {
         super(champions, translatableName("champions.item.ancient-axe.name"), ItemStack.of(Material.NETHERITE_AXE), ItemRarity.RARE);
     }
 

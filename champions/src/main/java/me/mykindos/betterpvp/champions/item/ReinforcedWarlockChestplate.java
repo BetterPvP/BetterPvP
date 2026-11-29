@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemArmorTrim;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.component.armor.RoleArmorComponent;
 import me.mykindos.betterpvp.core.components.champions.Role;
@@ -29,7 +29,7 @@ public class ReinforcedWarlockChestplate extends ArmorItem {
     private transient boolean registered;
 
     @Inject
-    private ReinforcedWarlockChestplate(Champions champions) {
+    ReinforcedWarlockChestplate(Champions champions) {
         super(champions, translatableName("champions.item.reinforced-warlock-chestplate.name"), Item.builder(Material.NETHERITE_CHESTPLATE)
                 .data(DataComponentTypes.TRIM, ItemArmorTrim.itemArmorTrim(new ArmorTrim(TrimMaterial.IRON, TrimPattern.HOST)).build())
                 .build(), ItemRarity.UNCOMMON);

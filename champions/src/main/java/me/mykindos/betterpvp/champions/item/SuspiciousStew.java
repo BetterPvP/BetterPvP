@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.ability.EffectRouletteAbility;
@@ -32,7 +32,7 @@ public class SuspiciousStew extends BaseItem implements Reloadable {
     }
 
     @Inject
-    private SuspiciousStew(EffectRouletteAbility effectRouletteAbility) {
+    SuspiciousStew(EffectRouletteAbility effectRouletteAbility) {
         super(translatableName("champions.item.suspicious-stew.name"), model, ItemGroup.CONSUMABLE, ItemRarity.UNCOMMON);
         this.effectRouletteAbility = effectRouletteAbility;
         this.effectRouletteAbility.setConsumesItem(true);

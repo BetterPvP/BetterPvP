@@ -1,11 +1,11 @@
 package me.mykindos.betterpvp.champions.item.thornfang;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Consumable;
 import io.papermc.paper.datacomponent.item.UseEffects;
 import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -50,7 +50,7 @@ public class Thornfang extends WeaponItem implements Reloadable {
     private final HuntersBrand huntersBrand;
 
     @Inject
-    private Thornfang(Champions champions, CooldownManager cooldownManager, ClientManager clientManager, EffectManager effectManager, ItemFactory itemFactory) {
+    Thornfang(Champions champions, CooldownManager cooldownManager, ClientManager clientManager, EffectManager effectManager, ItemFactory itemFactory) {
         super(champions, translatableName("champions.item.thornfang.name"), model, ItemRarity.MYTHICAL, List.of(Group.MELEE));
 
         // Create Hunter's Brand first

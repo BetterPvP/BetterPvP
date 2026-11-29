@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item.ability;
 
 import com.destroystokyo.paper.ParticleBuilder;
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -67,7 +67,7 @@ public class VolticBashAbility extends TemperInteraction implements DisplayedInt
     private final WeakHashMap<Player, AegisData> cache = new WeakHashMap<>();
 
     @Inject
-    private VolticBashAbility(Champions champions, ClientManager clientManager, EffectManager effectManager, TemperService temperService) {
+    VolticBashAbility(Champions champions, ClientManager clientManager, EffectManager effectManager, TemperService temperService) {
         super("voltic_bash", temperService);
         this.champions = champions;
         this.clientManager = clientManager;

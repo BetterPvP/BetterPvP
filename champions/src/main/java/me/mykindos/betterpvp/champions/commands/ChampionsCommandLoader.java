@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.champions.commands;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.command.Command;
@@ -16,7 +16,7 @@ public class ChampionsCommandLoader extends CommandLoader {
 
 
     @Inject
-    public ChampionsCommandLoader(Champions plugin, CommandManager commandManager) {
+    ChampionsCommandLoader(Champions plugin, CommandManager commandManager) {
         super(plugin, commandManager);
     }
 

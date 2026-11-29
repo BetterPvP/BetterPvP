@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.item.ability;
 
+import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.locale.Translations;
 
-import com.google.inject.Inject;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -42,7 +42,7 @@ public class EffectRouletteAbility extends CooldownInteraction implements Displa
     private final EffectManager effectManager;
 
     @Inject
-    public EffectRouletteAbility(EffectManager effectManager, CooldownManager cooldownManager) {
+    EffectRouletteAbility(EffectManager effectManager, CooldownManager cooldownManager) {
         super("effect_roulette", cooldownManager);
         this.effectManager = effectManager;
     }

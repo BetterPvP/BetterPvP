@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.champions.settings;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.settings.menus.event.SettingsFetchEvent;
 import org.bukkit.event.EventHandler;

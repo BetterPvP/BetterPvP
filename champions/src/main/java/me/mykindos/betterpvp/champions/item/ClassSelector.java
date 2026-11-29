@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemGroup;
 import me.mykindos.betterpvp.core.item.ItemRarity;
@@ -20,7 +20,7 @@ import org.bukkit.inventory.ItemStack;
 public class ClassSelector extends BaseItem {
 
     @Inject
-    public ClassSelector() {
+    ClassSelector() {
         super(translatableName("champions.item.class-selector.name"), ItemStack.of(Material.SCULK_SHRIEKER), ItemGroup.BLOCK, ItemRarity.UNCOMMON);
         addBaseComponent(DescriptionComponent.translatable(1, "champions.item.class-selector.lore"));
     }

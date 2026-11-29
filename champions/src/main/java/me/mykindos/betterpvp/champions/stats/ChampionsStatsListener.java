@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.stats;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.champions.stats.impl.ChampionsCombatLeaderboard;
 import me.mykindos.betterpvp.champions.stats.repository.ChampionsCombatData;
@@ -22,7 +22,7 @@ public class ChampionsStatsListener extends CombatStatsListener<ChampionsCombatD
     private final RoleManager roleManager;
 
     @Inject
-    public ChampionsStatsListener(DamageLogManager logManager, ChampionsStatsRepository repository, ChampionsCombatLeaderboard leaderboard, RoleManager roleManager) {
+    ChampionsStatsListener(DamageLogManager logManager, ChampionsStatsRepository repository, ChampionsCombatLeaderboard leaderboard, RoleManager roleManager) {
         super(logManager, leaderboard);
         this.repository = repository;
         this.roleManager = roleManager;

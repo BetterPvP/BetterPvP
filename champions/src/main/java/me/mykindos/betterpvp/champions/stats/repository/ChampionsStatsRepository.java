@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.stats.repository;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
@@ -33,7 +33,7 @@ public class ChampionsStatsRepository extends StatsRepository<RoleStatistics> {
     private final RoleManager roleManager;
 
     @Inject
-    public ChampionsStatsRepository(Champions champions, RoleManager roleManager, GlobalCombatStatsRepository globalRepo) {
+    ChampionsStatsRepository(Champions champions, RoleManager roleManager, GlobalCombatStatsRepository globalRepo) {
         super(champions);
         this.roleManager = roleManager;
         globalRepo.addDependentRepository(this);

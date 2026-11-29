@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.champions.item.ability;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -52,7 +52,7 @@ public class HealingNovaAbility extends CooldownInteraction implements Displayed
     private final WeakHashMap<Player, List<HealingNova>> novas = new WeakHashMap<>();
 
     @Inject
-    public HealingNovaAbility(Champions champions, CooldownManager cooldownManager) {
+    HealingNovaAbility(Champions champions, CooldownManager cooldownManager) {
         super("healing_nova", cooldownManager);
         this.champions = champions;
 

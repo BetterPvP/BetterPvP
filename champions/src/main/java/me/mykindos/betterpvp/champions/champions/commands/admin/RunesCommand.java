@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.commands.admin;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
@@ -30,7 +30,7 @@ public class RunesCommand extends Command {
     private final ItemFactory itemFactory;
 
     @Inject
-    public RunesCommand(ItemRegistry itemRegistry, ItemFactory itemFactory) {
+    RunesCommand(ItemRegistry itemRegistry, ItemFactory itemFactory) {
         this.itemRegistry = itemRegistry;
         this.itemFactory = itemFactory;
     }

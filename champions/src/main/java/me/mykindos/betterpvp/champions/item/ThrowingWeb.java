@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
@@ -33,7 +33,7 @@ public class ThrowingWeb extends BaseItem implements Reloadable {
     private final ThrowingWebAbility throwingWebAbility;
 
     @Inject
-    private ThrowingWeb(ChampionsManager championsManager, WorldBlockHandler blockHandler, CooldownManager cooldownManager) {
+    ThrowingWeb(ChampionsManager championsManager, WorldBlockHandler blockHandler, CooldownManager cooldownManager) {
         super(translatableName("champions.item.throwing-web.name"), ItemStack.of(Material.COBWEB), ItemGroup.WEAPON, ItemRarity.UNCOMMON);
         this.throwingWebAbility = new ThrowingWebAbility(championsManager, blockHandler, cooldownManager);
         throwingWebAbility.setConsumesItem(true);

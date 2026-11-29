@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.achievements.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -33,7 +33,7 @@ import java.util.Objects;
 public class UseAllSkillsAchievement extends NSingleGoalSimpleAchievement {
 
     @Inject
-    public UseAllSkillsAchievement(ChampionsSkillManager skillManager) {
+    UseAllSkillsAchievement(ChampionsSkillManager skillManager) {
         super("Use All Skills", new NamespacedKey("champions", "use_all_skills"),
                 AchievementCategories.CHAMPIONS,
                 StatFilterType.ALL, 60_000L,

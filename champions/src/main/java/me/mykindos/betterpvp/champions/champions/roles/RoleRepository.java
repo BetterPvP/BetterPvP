@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.roles;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.database.Database;
@@ -15,7 +15,7 @@ public class RoleRepository {
     private final Database database;
 
     @Inject
-    public RoleRepository(Database database) {
+    RoleRepository(Database database) {
         this.database = database;
     }
 

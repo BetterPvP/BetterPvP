@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item.corebrand;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -77,7 +77,7 @@ public class FissionLunge extends AbstractInteraction implements DisplayedIntera
     private final EffectManager effectManager;
 
     @Inject
-    private FissionLunge(Champions champions, CascadeAbility cascadeAbility, CooldownManager cooldownManager,
+    FissionLunge(Champions champions, CascadeAbility cascadeAbility, CooldownManager cooldownManager,
                          EffectManager effectManager) {
         super("fission");
         this.champions = champions;

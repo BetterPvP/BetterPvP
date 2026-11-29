@@ -15,8 +15,11 @@ import me.mykindos.betterpvp.core.client.events.AsyncClientLoadEvent;
 import me.mykindos.betterpvp.core.client.events.AsyncClientPreLoadEvent;
 import me.mykindos.betterpvp.core.client.events.ClientUnloadEvent;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
+import me.mykindos.betterpvp.core.client.network.PlayerChange;
+import me.mykindos.betterpvp.core.client.network.PlayerChanges;
 import me.mykindos.betterpvp.core.client.stats.impl.IStat;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlush;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -24,14 +27,17 @@ import me.mykindos.betterpvp.core.utilities.model.manager.PlayerManager;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -41,7 +47,7 @@ import java.util.stream.Collectors;
 
 @Singleton
 @CustomLog
-public class ClientManager extends PlayerManager<Client> {
+public class ClientManager extends PlayerManager<Client> implements PlayerDataFlush {
 
     public static final long TIME_TO_LIVE = TimeUnit.MINUTES.toMillis(5);
     private static final ExecutorService executor = Executors.newCachedThreadPool();
@@ -63,10 +69,16 @@ public class ClientManager extends PlayerManager<Client> {
     @Getter
     private final ClientSQLLayer sqlLayer;
 
+    private final PlayerChanges changes;
+
+    /** The write of each player's queued changes that is still on its way, so the next one waits for it. */
+    private final Map<UUID, CompletableFuture<Void>> flushing = new ConcurrentHashMap<>();
+
     @Inject
-    public ClientManager(Core plugin, ClientSQLLayer sqlLayer) {
+    public ClientManager(Core plugin, ClientSQLLayer sqlLayer, PlayerChanges changes) {
         super(plugin);
         this.sqlLayer = sqlLayer;
+        this.changes = changes;
         this.store = Caffeine.newBuilder()
                 .scheduler(Scheduler.systemScheduler())
                 .expireAfter(new ClientExpiry<>())
@@ -176,20 +188,23 @@ public class ClientManager extends PlayerManager<Client> {
     @Override
     protected CompletableFuture<Optional<Client>> loadOnline(final UUID uuid, final String name) {
         final Optional<Client> storedUser = this.getStoredExact(uuid);
-        if (storedUser.isPresent()) {
+        if (storedUser.isPresent() && storedUser.get().isLoaded()) {
             return CompletableFuture.completedFuture(storedUser);
         }
 
-        return CompletableFuture.supplyAsync(() -> {
-
-
+        // A copy kept from an earlier lookup may be older than what another server saved since, so it is read again
+        return afterFlush(uuid).thenApplyAsync(ignored -> {
             Optional<Client> loaded = this.sqlLayer.getAndUpdate(uuid);
 
             if (loaded.isEmpty()) {
                 loaded = Optional.of(this.sqlLayer.create(uuid, name));
             }
 
-            final Client client = loaded.get();
+            final Client fresh = loaded.get();
+            final Client client = this.getStoredExact(uuid).map(held -> {
+                held.copy(fresh);
+                return held;
+            }).orElse(fresh);
             this.storeNewClient(client, true).join();
             return Optional.of(client);
         }, executor).exceptionally(throwable -> {
@@ -330,6 +345,7 @@ public class ClientManager extends PlayerManager<Client> {
     public void saveProperty(Client client, String property, Object value) {
         // Does not need to be async as it doesnt actually execute any SQL queries
         this.sqlLayer.saveProperty(client, property, value);
+        announceIfElsewhere(client.getUniqueId());
     }
 
     /**
@@ -338,7 +354,16 @@ public class ClientManager extends PlayerManager<Client> {
     public void saveGamerProperty(Gamer gamer, String property, Object value) {
         // Does not need to be async as it doesnt actually execute any SQL queries
         this.sqlLayer.saveGamerProperty(gamer, property, value);
+    }
 
+    /**
+     * A player who is not on this server is held by another one, which only sees the change once it is written, so
+     * it is written now rather than with the next batch.
+     */
+    private void announceIfElsewhere(UUID player) {
+        if (Bukkit.getPlayer(player) == null) {
+            flush(player).thenRun(() -> changes.announce(player, PlayerChange.PROPERTIES));
+        }
     }
 
     /**
@@ -346,7 +371,32 @@ public class ClientManager extends PlayerManager<Client> {
      */
     @Override
     public void save(Client client) {
-        this.sqlLayer.save(client);
+        this.sqlLayer.save(client).thenRun(() -> changes.announce(client.getUniqueId(), PlayerChange.RANK));
+    }
+
+    @Override
+    public @NotNull CompletableFuture<Void> flush(@NotNull UUID player) {
+        final CompletableFuture<Void> write = flushing.compute(player, (id, previous) ->
+                afterwards(previous).thenCompose(ignored -> writeQueued(id)));
+        write.whenComplete((ignored, failure) -> flushing.remove(player, write));
+        return write;
+    }
+
+    /** Completes once every write of the player's queued changes already started has landed. */
+    public @NotNull CompletableFuture<Void> afterFlush(@NotNull UUID player) {
+        return afterwards(flushing.get(player));
+    }
+
+    private static CompletableFuture<Void> afterwards(@Nullable CompletableFuture<Void> previous) {
+        return previous == null ? CompletableFuture.completedFuture(null) : previous.exceptionally(failure -> null);
+    }
+
+    private CompletableFuture<Void> writeQueued(UUID player) {
+        final CompletableFuture<Void> properties = this.sqlLayer.processPropertyUpdates(player, true);
+        final CompletableFuture<Void> stats = getStoredExact(player)
+                .map(client -> this.sqlLayer.processStatUpdates(Set.of(client), Core.getCurrentRealm()))
+                .orElseGet(() -> CompletableFuture.completedFuture(null));
+        return CompletableFuture.allOf(properties, stats);
     }
 
     /**

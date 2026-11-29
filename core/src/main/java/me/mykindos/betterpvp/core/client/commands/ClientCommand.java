@@ -64,7 +64,6 @@ public class ClientCommand extends Command {
         public void execute(Player player, Client client, String[] args) {
             client.setAdministrating(!client.isAdministrating());
             new ClientAdministrateEvent(client, player, client.isAdministrating()).callEvent();
-            this.clientManager.save(client);
 
             Component status = client.isAdministrating() ? Translations.component("core.command.client.status.enabled").color(NamedTextColor.GREEN)
                     : Translations.component("core.command.client.status.disabled").color(NamedTextColor.RED);

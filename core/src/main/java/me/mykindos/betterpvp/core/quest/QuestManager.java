@@ -13,6 +13,9 @@ import me.mykindos.betterpvp.core.loot.LootTable;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.loot.session.LootSession;
 import me.mykindos.betterpvp.core.loot.session.LootSessionController;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlush;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerWriteChain;
 import me.mykindos.betterpvp.core.quest.event.QuestMilestoneEvent;
 import me.mykindos.betterpvp.core.quest.model.PrimitiveData;
 import me.mykindos.betterpvp.core.quest.model.QuestDefinition;
@@ -22,15 +25,20 @@ import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
@@ -44,7 +52,7 @@ import java.util.function.Predicate;
  */
 @Singleton
 @CustomLog
-public class QuestManager {
+public class QuestManager implements PlayerDataFlush {
 
     private final Core core;
     private final QuestRegistry questRegistry;
@@ -57,14 +65,17 @@ public class QuestManager {
     private final LootSessionController lootSessionController;
     private final ZoneManager zoneManager;
 
+    /** Instances of the scopes of players on this server, read when they join. */
     private final List<QuestInstance> active = new CopyOnWriteArrayList<>();
     private final Set<String> completed = ConcurrentHashMap.newKeySet();
+    private final PlayerWriteChain writes = new PlayerWriteChain();
 
     @Inject
     public QuestManager(Core core, QuestRegistry questRegistry, QuestProgressRepository repository,
                         ScopeResolver scopeResolver, QuestPrimitiveHandlers handlers, ItemRegistry itemRegistry,
                         ItemFactory itemFactory, LootTableRegistry lootTableRegistry,
-                        LootSessionController lootSessionController, ZoneManager zoneManager) {
+                        LootSessionController lootSessionController, ZoneManager zoneManager,
+                        PlayerDataFlushes flushes) {
         this.core = core;
         this.questRegistry = questRegistry;
         this.repository = repository;
@@ -76,15 +87,66 @@ public class QuestManager {
         this.lootSessionController = lootSessionController;
         this.zoneManager = zoneManager;
         registerCoreHandlers();
+        flushes.register(this);
     }
 
-    /** Warm the in-memory cache from the DB. Call once after the registry loads. */
+    /** Reads the quests of every player on this server. */
     public void loadAll() {
-        active.clear();
-        active.addAll(repository.loadAllActive());
-        completed.clear();
-        completed.addAll(repository.loadCompletedScopeKeys());
-        log.info("Loaded {} active quest instances, {} completed scope keys", active.size(), completed.size()).submit();
+        Bukkit.getOnlinePlayers().forEach(player -> load(player.getUniqueId()));
+    }
+
+    /**
+     * Reads the player's quests from the database, replacing what this server held for the same scopes, since
+     * another server may have advanced them.
+     */
+    public void load(UUID player) {
+        final List<ScopeKey> scopes = scopeResolver.scopesOf(player);
+        settled(scopes).thenRun(() -> UtilServer.runTaskAsync(core, () -> {
+            final List<QuestInstance> stored = repository.loadActive(scopes);
+            final Set<String> done = repository.loadCompletedScopeKeys(scopes);
+            UtilServer.runTask(core, () -> {
+                active.removeIf(instance -> scopes.contains(scopeOf(instance)));
+                active.addAll(stored);
+                completed.removeIf(key -> scopes.stream().anyMatch(scope -> key.startsWith(scopePrefix(scope))));
+                completed.addAll(done);
+            });
+        }));
+    }
+
+    /** Drops the player's own quests once they are saved. Clan and server quests may still be in use. */
+    public void unload(UUID player) {
+        final ScopeKey solo = new ScopeKey("solo", player.toString());
+        writes.settled(chain(solo)).thenRun(() -> UtilServer.runTask(core, () -> {
+            if (Bukkit.getPlayer(player) != null) {
+                return;
+            }
+            active.removeIf(instance -> solo.equals(scopeOf(instance)));
+            completed.removeIf(key -> key.startsWith(scopePrefix(solo)));
+        }));
+    }
+
+    @Override
+    public @NotNull CompletableFuture<Void> flush(@NotNull UUID player) {
+        return settled(scopeResolver.scopesOf(player));
+    }
+
+    private CompletableFuture<Void> settled(Collection<ScopeKey> scopes) {
+        return CompletableFuture.allOf(scopes.stream()
+                .map(scope -> writes.settled(chain(scope)))
+                .toArray(CompletableFuture[]::new));
+    }
+
+    private static ScopeKey scopeOf(QuestInstance instance) {
+        return new ScopeKey(instance.getScopeType(), instance.getScopeId());
+    }
+
+    private static String scopePrefix(ScopeKey scope) {
+        return scope.getType() + ":" + scope.getId() + ":";
+    }
+
+    /** One chain per scope, so saves of a scope's instances land in the order they were made. */
+    private static UUID chain(ScopeKey scope) {
+        return UUID.nameUUIDFromBytes(scopePrefix(scope).getBytes(StandardCharsets.UTF_8));
     }
 
     public List<QuestInstance> activeFor(Player player) {
@@ -274,13 +336,13 @@ public class QuestManager {
     }
 
     private void save(QuestInstance instance) {
-        UtilServer.runTaskAsync(core, () -> {
+        writes.then(chain(scopeOf(instance)), () -> CompletableFuture.runAsync(() -> {
             try {
                 repository.save(instance);
             } catch (Exception ex) {
                 log.error("Failed to save quest instance {}", instance.getInstanceId(), ex).submit();
             }
-        });
+        }, task -> UtilServer.runTaskAsync(core, task)));
     }
 
     // ── Core primitive handlers ─────────────────────────────────────────────

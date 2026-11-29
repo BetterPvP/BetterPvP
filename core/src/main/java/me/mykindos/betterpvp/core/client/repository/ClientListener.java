@@ -109,7 +109,8 @@ public class ClientListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    // Before the session handoff, which releases the player once their queued changes are written
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onLeave(final PlayerQuitEvent event) {
         final Player player = event.getPlayer();
         final Optional<Client> clientOpt = clientManager.getStoredExact(player.getUniqueId());
@@ -118,9 +119,7 @@ public class ClientListener implements Listener {
             event.quitMessage(quitEvent.getQuitMessage());
             client.setOnline(false);
 
-            clientManager.getSqlLayer().processPropertyUpdates(client.getUniqueId(), true).thenRun(() -> {
-                this.clientManager.unload(client);
-            });
+            clientManager.flush(client.getUniqueId()).thenRun(() -> this.clientManager.unload(client));
 
         });
     }
@@ -237,6 +236,9 @@ public class ClientListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onSettingsUpdated(ClientPropertyUpdateEvent event) {
+        if (event.isStored()) {
+            return;
+        }
         this.clientManager.saveProperty(event.getContainer(), event.getProperty(), event.getNewValue());
     }
 

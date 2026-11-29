@@ -9,6 +9,9 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.mappers.PropertyMapper;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlush;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerWriteChain;
 import me.mykindos.betterpvp.progression.database.jooq.tables.records.ProgressionBuildsRecord;
 import me.mykindos.betterpvp.progression.database.jooq.tables.records.ProgressionExpRecord;
 import me.mykindos.betterpvp.progression.profession.skill.ProfessionBuild;
@@ -19,15 +22,16 @@ import org.jooq.DSLContext;
 import org.jooq.Query;
 import org.jooq.Record2;
 import org.jooq.Result;
+import org.jetbrains.annotations.NotNull;
 import org.jooq.impl.DSL;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
 
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENTS;
 import static me.mykindos.betterpvp.progression.database.jooq.Tables.PROGRESSION_BUILDS;
@@ -36,24 +40,25 @@ import static me.mykindos.betterpvp.progression.database.jooq.Tables.PROGRESSION
 
 @Singleton
 @CustomLog
-public class ProfessionProfileRepository {
+public class ProfessionProfileRepository implements PlayerDataFlush {
 
     private final Database database;
     private final ClientManager clientManager;
     private final Provider<ProfessionNodeManager> skillManagerProvider;
     private final PropertyMapper propertyMapper;
-    private final AtomicReference<ConcurrentHashMap<String, Query>> queuedStatUpdates =
-            new AtomicReference<>(new ConcurrentHashMap<>());
-    private final AtomicReference<ConcurrentHashMap<String, Query>> queuedExpUpdates =
-            new AtomicReference<>(new ConcurrentHashMap<>());
+    /** Each player's writes not yet saved, latest per profession or property. Only changed inside {@code compute}. */
+    private final Map<UUID, Map<String, Query>> queued = new ConcurrentHashMap<>();
+    private final PlayerWriteChain writes = new PlayerWriteChain();
 
     @Inject
     public ProfessionProfileRepository(Database database, ClientManager clientManager,
-                                       Provider<ProfessionNodeManager> skillManagerProvider, PropertyMapper propertyMapper) {
+                                       Provider<ProfessionNodeManager> skillManagerProvider, PropertyMapper propertyMapper,
+                                       PlayerDataFlushes flushes) {
         this.database = database;
         this.clientManager = clientManager;
         this.skillManagerProvider = skillManagerProvider;
         this.propertyMapper = propertyMapper;
+        flushes.register(this);
 
         createPartitions();
     }
@@ -96,8 +101,7 @@ public class ProfessionProfileRepository {
         // under fast mining and was the dominant lag source.
         final Client online = clientManager.search().online(gamer).orElse(null);
         if (online != null) {
-            queuedExpUpdates.get().put(gamer + profession,
-                    buildExperienceUpsert(online.getId(), profession, experience));
+            queue(gamer, "exp:" + profession, buildExperienceUpsert(online.getId(), profession, experience));
             return;
         }
 
@@ -109,8 +113,7 @@ public class ProfessionProfileRepository {
                     .where(CLIENTS.UUID.eq(gamer.toString()))
                     .fetchOne(CLIENTS.ID);
             if (clientId == null) return;
-            queuedExpUpdates.get().put(gamer + profession,
-                    buildExperienceUpsert(clientId, profession, experience));
+            queue(gamer, "exp:" + profession, buildExperienceUpsert(clientId, profession, experience));
         }).exceptionally(ex -> {
             log.error("Failed to save xp for " + gamer + " " + profession + " " + experience + ": " + ex.getMessage()).submit();
             return null;
@@ -248,37 +251,45 @@ public class ProfessionProfileRepository {
                     .doUpdate()
                     .set(PROGRESSION_PROPERTIES.VALUE, value.toString());
 
-            queuedStatUpdates.get().put(gamer + property, query);
+            queue(gamer, "property:" + profession + ":" + property, query);
         }).exceptionally(ex -> {
             log.error("Failed to save progression property for " + gamer + " " + profession + " " + property, ex).submit();
             return null;
         });
     }
 
-    public void processStatUpdates(boolean async) {
-        if (async) {
-            database.getAsyncDslContext().executeAsyncVoid(this::performStatUpdates)
-                    .exceptionally(ex -> {
-                        log.error("Failed to process stat updates ", ex).submit();
-                        return null;
-                    });
-        } else {
-            performStatUpdates(database.getDslContext());
-        }
+    private void queue(UUID gamer, String key, Query query) {
+        queued.compute(gamer, (id, pending) -> {
+            final Map<String, Query> updated = pending == null ? new HashMap<>() : pending;
+            updated.put(key, query);
+            return updated;
+        });
     }
 
-    private void performStatUpdates(DSLContext ctx) {
-        ConcurrentHashMap<String, Query> statUpdates = queuedStatUpdates.getAndSet(new ConcurrentHashMap<>());
-        ConcurrentHashMap<String, Query> expUpdates = queuedExpUpdates.getAndSet(new ConcurrentHashMap<>());
+    /** Writes every player's queued progress. */
+    public CompletableFuture<Void> processStatUpdates() {
+        return CompletableFuture.allOf(queued.keySet().stream().map(this::flush).toArray(CompletableFuture[]::new));
+    }
 
-        if (!statUpdates.isEmpty()) {
-            ctx.batch(statUpdates.values().stream().toList()).execute();
-            log.info("Updated stats with {} queries", statUpdates.size()).submit();
-        }
-        if (!expUpdates.isEmpty()) {
-            ctx.batch(expUpdates.values().stream().toList()).execute();
-            log.info("Updated experience with {} queries", expUpdates.size()).submit();
-        }
+    @Override
+    public @NotNull CompletableFuture<Void> flush(@NotNull UUID player) {
+        return writes.then(player, () -> {
+            final Map<String, Query> pending = queued.remove(player);
+            if (pending == null || pending.isEmpty()) {
+                return CompletableFuture.completedFuture(null);
+            }
+            final List<Query> batch = List.copyOf(pending.values());
+            return database.getAsyncDslContext().executeAsyncVoid(ctx -> ctx.batch(batch).execute())
+                    .exceptionally(ex -> {
+                        log.error("Failed to save progression for {}", player, ex).submit();
+                        return null;
+                    });
+        });
+    }
+
+    /** Completes once every write of the player's progress already started has landed. */
+    public CompletableFuture<Void> afterFlush(UUID player) {
+        return writes.settled(player);
     }
 
     public void deleteBuildsForClient(Client client) {

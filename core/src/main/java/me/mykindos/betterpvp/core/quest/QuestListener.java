@@ -12,6 +12,8 @@ import me.mykindos.betterpvp.core.world.zone.PlayerExitZoneEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
@@ -34,12 +36,22 @@ public class QuestListener implements Listener {
         this.questManager = questManager;
     }
 
-    /** Warm active instances once, after the quest registry has loaded. */
+    /** Reads the quests of anyone who joined before the quest registry loaded. */
     @UpdateEvent(delay = 12000)
     public void loadOnce() {
         if (loaded.compareAndSet(false, true)) {
             questManager.loadAll();
         }
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        questManager.load(event.getPlayer().getUniqueId());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        questManager.unload(event.getPlayer().getUniqueId());
     }
 
     @EventHandler

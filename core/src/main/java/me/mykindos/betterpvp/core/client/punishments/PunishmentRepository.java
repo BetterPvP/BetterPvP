@@ -5,6 +5,8 @@ import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
+import me.mykindos.betterpvp.core.client.network.PlayerChange;
+import me.mykindos.betterpvp.core.client.network.PlayerChanges;
 import me.mykindos.betterpvp.core.client.punishments.rules.Rule;
 import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
 import me.mykindos.betterpvp.core.client.punishments.types.IPunishmentType;
@@ -30,12 +32,14 @@ public class PunishmentRepository implements IRepository<Punishment> {
     private final Core core;
     private final Database database;
     private final RuleManager ruleManager;
+    private final PlayerChanges changes;
 
     @Inject
-    public PunishmentRepository(Core core, Database database, RuleManager ruleManager) {
+    public PunishmentRepository(Core core, Database database, RuleManager ruleManager, PlayerChanges changes) {
         this.core = core;
         this.database = database;
         this.ruleManager = ruleManager;
+        this.changes = changes;
     }
 
     @Override
@@ -55,6 +59,7 @@ public class PunishmentRepository implements IRepository<Punishment> {
 
                 punishmentRecord.insert();
                 log.info("Saved punishment {} to database", punishment).submit();
+                changes.announce(punishment.getClientUUID(), PlayerChange.PUNISHMENTS);
             } catch (Exception ex) {
                 log.error("Error saving punishment {}", punishment, ex).submit();
             }
@@ -71,6 +76,7 @@ public class PunishmentRepository implements IRepository<Punishment> {
                     .set(PUNISHMENTS.REVOKE_REASON, punishment.getRevokeReason())
                     .where(PUNISHMENTS.ID.eq(punishment.getId()))
                     .execute();
+            changes.announce(punishment.getClientUUID(), PlayerChange.PUNISHMENTS);
 
             log.info("Marked punishment as revoked in database - {}", punishment).submit();
         });

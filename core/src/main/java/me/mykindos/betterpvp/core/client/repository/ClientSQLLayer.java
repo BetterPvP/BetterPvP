@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.client.stats.RealmManager;
 import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.client.stats.StatConcurrentHashMap;
 import me.mykindos.betterpvp.core.client.stats.StatContainer;
-import me.mykindos.betterpvp.core.client.stats.StatFilterType;
 import me.mykindos.betterpvp.core.client.stats.impl.IStat;
 import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.database.Database;
@@ -354,8 +353,8 @@ public class ClientSQLLayer {
     }
 
 
-    public void save(Client object) {
-        database.getAsyncDslContext().executeAsyncVoid(ctx -> {
+    public CompletableFuture<Void> save(Client object) {
+        final CompletableFuture<Void> saved = database.getAsyncDslContext().executeAsyncVoid(ctx -> {
             ctx.transaction(config -> {
                 DSLContext ctxl = DSL.using(config);
 
@@ -385,6 +384,7 @@ public class ClientSQLLayer {
         // Gamer
         final Gamer gamer = object.getGamer();
         gamer.getProperties().getMap().forEach((key, value) -> saveGamerProperty(gamer, key, value));
+        return saved;
     }
 
     public void saveIgnore(Client client, Client ignored) {
@@ -440,6 +440,13 @@ public class ClientSQLLayer {
         });
     }
 
+
+
+    /** Client properties of the player written on this server and not yet saved. */
+    public Set<String> pendingClientProperties(UUID uuid) {
+        final ConcurrentHashMap<String, Query> pending = queuedSharedPropertyUpdates.get().get(uuid.toString());
+        return pending == null ? Set.of() : Set.copyOf(pending.keySet());
+    }
 
 
     public CompletableFuture<Void> processPropertyUpdates(UUID uuid, boolean async) {
@@ -515,32 +522,33 @@ public class ClientSQLLayer {
     }
 
     private List<Query> getStatUpdates(Client client, Realm realm) {
-        synchronized (client.getStatContainer()) {
-            if (!statsEnabled) {
-                // Stats persistence is disabled via feature flag — clear dirty tracking
-                // without generating any DB queries. In-memory values are preserved for
-                // display but will not be written to the database.
-                client.getStatContainer().getChangedStats().clear();
-                return List.of();
-            }
-            List<Query> statementStream = client.getStatContainer().getChangedStats().stream().map(stat -> {
-                return getSaveStatProperty(client.getStatContainer(), realm, stat, client.getStatContainer().getProperty(StatFilterType.REALM, realm, stat));
-            }).toList();
-            client.getStatContainer().getChangedStats().clear();
-            return statementStream;
+        final Map<IStat, Long> grown = client.getStatContainer().takeUnsaved();
+        if (!statsEnabled) {
+            // Stats persistence is disabled via feature flag. In-memory values are preserved for
+            // display but will not be written to the database.
+            return List.of();
         }
+        return grown.entrySet().stream()
+                .filter(entry -> entry.getValue() != 0)
+                .map(entry -> getAddStat(client.getStatContainer(), realm, entry.getKey(), entry.getValue()))
+                .toList();
     }
 
-    private Query getSaveStatProperty(StatContainer statContainer, Realm realm, IStat stat, Long value) {
+    private Query getAddStat(StatContainer statContainer, Realm realm, IStat stat, long amount) {
         log.debug("Saving {}", stat.getStatType()).submit();
-        return database.getDslContext().insertInto(CLIENT_STATS)
-                .set(CLIENT_STATS.CLIENT, statContainer.getClient().getId())
-                .set(CLIENT_STATS.REALM, realm.getId())
+        return addStat(database.getDslContext(), statContainer.getClient().getId(), realm.getId(), stat, amount);
+    }
+
+    // Adds to the stored total, so every server can count for a player without overwriting another's count
+    static Query addStat(DSLContext ctx, long client, int realm, IStat stat, long amount) {
+        return ctx.insertInto(CLIENT_STATS)
+                .set(CLIENT_STATS.CLIENT, client)
+                .set(CLIENT_STATS.REALM, realm)
                 .set(CLIENT_STATS.STATTYPE, stat.getStatType())
                 .set(CLIENT_STATS.STATDATA, JSONB.jsonb(stat.getJsonData() == null ? "{}" : stat.getJsonData().toString()))
-                .set(CLIENT_STATS.STAT, value)
+                .set(CLIENT_STATS.STAT, amount)
                 .onDuplicateKeyUpdate()
-                .set(CLIENT_STATS.STAT, value);
+                .set(CLIENT_STATS.STAT, CLIENT_STATS.STAT.plus(amount));
     }
 
 

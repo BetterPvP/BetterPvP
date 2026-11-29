@@ -4,6 +4,8 @@ import com.google.inject.Singleton;
 import lombok.Setter;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
@@ -30,6 +32,15 @@ public class ScopeResolver {
                     .orElse(new ScopeKey("solo", uuid));
             default -> new ScopeKey("solo", uuid);
         };
+    }
+
+    /** Every scope whose quests this player can see: their own, their clan's and the server's. */
+    public List<ScopeKey> scopesOf(UUID player) {
+        final List<ScopeKey> scopes = new ArrayList<>();
+        scopes.add(new ScopeKey("solo", player.toString()));
+        scopes.add(new ScopeKey("server", "global"));
+        clanIdResolver.apply(player).ifPresent(clan -> scopes.add(new ScopeKey("clan", clan)));
+        return scopes;
     }
 
     /** Whether this player contributes to progress for the given scope instance. */

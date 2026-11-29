@@ -25,8 +25,9 @@ import java.util.concurrent.atomic.AtomicLong;
  * Moves a player's state onto this server when they arrive and off it when they leave.
  * <p>
  * Arriving claims the player, fences the stored state at the lease's first version so the previous owner can no
- * longer save, then loads it. Leaving saves and then releases, and while the save cannot reach the store it is retried
- * for up to a minute with the player still held, so the next server waits for it. Every save under a lease uses a
+ * longer save, then loads it. Leaving writes whatever else the server still holds unsaved for the player, saves and
+ * then releases, and while the save cannot reach the store it is retried for up to a minute with the player still held,
+ * so the next server waits for it. Every save under a lease uses a
  * higher version than
  * the last, and a newer lease's versions outrank an older one's, so a stale server's save is always rejected.
  */
@@ -37,16 +38,18 @@ public class PlayerHandoff {
     private final PlayerLeases leases;
     private final PlayerStateStore store;
     private final PlayerStateCapture capture;
+    private final PlayerDataFlush flush;
 
     private final Map<UUID, Ownership> owned = new ConcurrentHashMap<>();
     private final Map<UUID, PlayerState> arriving = new ConcurrentHashMap<>();
 
     @Inject
     public PlayerHandoff(@NotNull PlayerLeases leases, @NotNull PlayerStateStore store,
-                         @NotNull PlayerStateCapture capture) {
+                         @NotNull PlayerStateCapture capture, @NotNull PlayerDataFlush flush) {
         this.leases = leases;
         this.store = store;
         this.capture = capture;
+        this.flush = flush;
     }
 
     public boolean isActive() {
@@ -111,7 +114,9 @@ public class PlayerHandoff {
         }
 
         final PlayerState state = capture.capture(player, ownership.nextVersion());
-        return saveOnTheWayOut(state, player.getName(), System.currentTimeMillis() + Duration.ofMinutes(1).toMillis())
+        return flushed(id, player.getName())
+                .thenCompose(ignored -> saveOnTheWayOut(state, player.getName(),
+                        System.currentTimeMillis() + Duration.ofMinutes(1).toMillis()))
                 .thenCompose(saved -> {
                     if (!saved) {
                         log.warn("The save of {} on the way out was stale and was not kept", player.getName()).submit();
@@ -122,6 +127,16 @@ public class PlayerHandoff {
                     if (!released) {
                         log.warn("{} was no longer owned by this server when released", player.getName()).submit();
                     }
+                });
+    }
+
+    /** Gives up on a write that hangs, so a stuck database cannot hold the player forever. */
+    private @NotNull CompletableFuture<Void> flushed(@NotNull UUID id, @NotNull String name) {
+        return flush.flush(id)
+                .orTimeout(10, TimeUnit.SECONDS)
+                .exceptionally(failure -> {
+                    log.warn("Could not write everything {} had unsaved before releasing them", name, failure).submit();
+                    return null;
                 });
     }
 

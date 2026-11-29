@@ -2,9 +2,11 @@ package me.mykindos.betterpvp.core.network;
 
 import io.nats.client.Connection;
 import lombok.Getter;
+import lombok.Setter;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanReply;
 import me.mykindos.betterpvp.clans.protocol.ClanTopics;
+import me.mykindos.betterpvp.core.client.network.PlayerChanges;
 import me.mykindos.betterpvp.core.framework.economy.ledger.ServiceLedger;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
 import me.mykindos.betterpvp.core.framework.net.NatsMessageBus;
@@ -13,6 +15,7 @@ import me.mykindos.betterpvp.core.framework.net.PlacementSiteHosts;
 import me.mykindos.betterpvp.core.framework.net.RemoteInstance;
 import me.mykindos.betterpvp.core.framework.net.ServerRoom;
 import me.mykindos.betterpvp.core.playerstate.session.NatsPlayerLeases;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlush;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerHandoff;
 import me.mykindos.betterpvp.ledger.NatsLedgerTransport;
 import me.mykindos.betterpvp.sessions.SessionCalls;
@@ -24,6 +27,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -42,6 +46,11 @@ public final class FakeServer implements AutoCloseable {
     private final PlacementSiteHosts hosts;
     private final ServiceLedger ledger;
     private final NatsSiteDirectory directory;
+    private final PlayerChanges changes;
+
+    /** What this server still has to write for a player before it lets them go. Nothing, unless a test says so. */
+    @Setter
+    private volatile PlayerDataFlush flush = player -> CompletableFuture.completedFuture(null);
 
     FakeServer(@NotNull Network network, @NotNull String name, @NotNull Connection connection) {
         this.name = name;
@@ -50,11 +59,12 @@ public final class FakeServer implements AutoCloseable {
         bus.start();
         this.handoff = new PlayerHandoff(
                 new NatsPlayerLeases(new SessionCalls(connection, network.getPrefix(), name), Duration.ofSeconds(2)),
-                network.getFixture().getStore(), network.getFixture().getCapture());
+                network.getFixture().getStore(), network.getFixture().getCapture(), player -> flush.flush(player));
         this.hosts = new PlacementSiteHosts(bus);
         this.ledger = new ServiceLedger(new NatsLedgerTransport(connection, network.getPrefix(), name,
                 Duration.ofSeconds(2)), Runnable::run);
         this.directory = Objects.requireNonNull(NatsSiteDirectory.open(connection, network.getPrefix(), 1, () -> name));
+        this.changes = new PlayerChanges(() -> bus, () -> name);
     }
 
     /** Claims the player as their login would, and joins them once granted. */

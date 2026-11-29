@@ -22,6 +22,8 @@ spec:
         # A new server.properties has white-list=true, which turns every player away.
         serverProperties:
           white-list: "false"
+          # Chat goes out as server messages, so signed chat adds nothing and unsigned chat would be refused.
+          enforce-secure-profile: "false"
       podOverrides:
         image:
           name: {{ include "network.image" (list $ "server") }}

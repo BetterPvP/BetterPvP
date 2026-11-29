@@ -17,9 +17,9 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 @CustomLog
@@ -33,8 +33,8 @@ public class StatContainer implements Unique, IStatMapListener {
 
     @Getter
     private final AchievementCompletionsConcurrentHashMap achievementCompletions = new AchievementCompletionsConcurrentHashMap();
-    @Getter
-    private final Set<IStat> changedStats = new HashSet<>();
+    /** How much each stat has grown since it was last saved, guarded by this container. */
+    private final Map<IStat, Long> unsaved = new HashMap<>();
 
     public StatContainer(Client client) {
         this.client = client;
@@ -64,9 +64,22 @@ public class StatContainer implements Unique, IStatMapListener {
        synchronized (this) {
            final WrapStatEvent wrapStatEvent = UtilServer.callEvent(new WrapStatEvent(getUniqueId(), stat));
            final IStat wrappedStat = wrapStatEvent.getStat();
-           changedStats.add(wrappedStat);
+           unsaved.merge(wrappedStat, amount, Long::sum);
            this.getStats().increase(Core.getCurrentRealm(), wrappedStat, amount);
        }
+    }
+
+    /** Hands over what has grown since the last save, to be added to the stored totals. */
+    public synchronized Map<IStat, Long> takeUnsaved() {
+        final Map<IStat, Long> taken = Map.copyOf(unsaved);
+        unsaved.clear();
+        return taken;
+    }
+
+    /** Takes stored totals read again from the database, keeping what this server has added and not saved. */
+    public synchronized void refresh(StatConcurrentHashMap stored) {
+        stats.copyFrom(stored);
+        unsaved.forEach((stat, amount) -> stats.increase(Core.getCurrentRealm(), stat, amount));
     }
 
     @Override
@@ -75,7 +88,7 @@ public class StatContainer implements Unique, IStatMapListener {
             UtilServer.runTaskAsync(JavaPlugin.getPlugin(Core.class), () -> {
                 final StatPropertyUpdateEvent event = new StatPropertyUpdateEvent(this, stat, newValue, oldValue);
                 event.callEvent();
-                // NOTE: do NOT remove from changedStats here based on cancellation.
+                // NOTE: do NOT remove from the unsaved stats here based on cancellation.
                 // Removing changedStats entries asynchronously is racy — processStatUpdates can
                 // run between the synchronous add (in incrementStat) and this async remove,
                 // and it can also remove entries added by a later incrementStat call for the

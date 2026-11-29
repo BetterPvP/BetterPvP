@@ -137,6 +137,20 @@ class AuctionManagerRaceTest {
         assertEquals(List.of(seller), deliveredTo);
     }
 
+    @Test
+    void aBuyWhoseAnswerWasLostKeepsTheListingAndCompletesWhenTheLedgerAnswers() {
+        manager.buyAuction(buyer, auction);
+        // The payment may have landed, so the listing stays the buyer's and is asked for again
+        ledger.answer(LedgerStatus.UNAVAILABLE);
+        assertEquals(SOLD, row.get());
+
+        manager.cancelAuction(sellerPlayer, auction);
+        assertEquals(List.of(), deliveredTo);
+
+        ledger.answer(LedgerStatus.POSTED);
+        assertEquals(List.of(buyerId), deliveredTo);
+    }
+
     /** Holds each posting until the test answers it. */
     private static final class ControlledLedger implements Ledger {
 

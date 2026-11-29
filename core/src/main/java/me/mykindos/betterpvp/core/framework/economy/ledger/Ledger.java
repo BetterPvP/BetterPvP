@@ -6,6 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -25,9 +26,10 @@ public interface Ledger {
      */
     @NotNull CompletableFuture<LedgerReceipt> post(@NotNull List<Movement> movements, @Nullable String reference);
 
+    /** Moves coins under a reference of its own, so the ledger can ask again after a lost answer without moving them twice. */
     default @NotNull CompletableFuture<LedgerReceipt> move(@NotNull LedgerParty from, @NotNull LedgerParty to,
                                                            long amount, @NotNull String reason) {
-        return post(List.of(new Movement(from, to, amount, reason)), null);
+        return post(List.of(new Movement(from, to, amount, reason)), "move:" + UUID.randomUUID());
     }
 
     /** Brings a held account's cached balance in line with the ledger, which takes that balance if it has none. */

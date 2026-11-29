@@ -21,6 +21,7 @@ include(":clans-protocol")
 include(":clans-service")
 include(":proxy")
 include(":metrics")
+include(":smoke-test")
 
 if (File("./private/").exists()) {
     include(":private:events")
@@ -140,6 +141,7 @@ dependencyResolutionManagement {
             // Library - Protocol
             library("libsdisguises", "me.libraryaddict.disguises", "libsdisguises").version("26.9.26")
             library("packetevents", "com.github.retrooper", "packetevents-spigot").version("2.14.0")
+            library("mcprotocollib", "org.geysermc.mcprotocollib", "protocol").version("26.3-4")
 
             // Library - Guice
             library("guice", "com.google.inject", "guice").version("7.0.0")

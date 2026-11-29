@@ -41,10 +41,11 @@ public class PlayerStateModule extends AbstractModule {
         return new NatsPlayerLeases(sessionCalls(nats), Duration.ofSeconds(5));
     }
 
+    /** Proxies report every account to the sessions service, so the roster reads it even where players stay local. */
     @Provides
     @Singleton
-    NetworkRoster roster(Core core, NatsConnection nats) {
-        if (!usesSessions(core, nats)) {
+    NetworkRoster roster(NatsConnection nats) {
+        if (!nats.isUsable()) {
             return new LocalNetworkRoster();
         }
         return new NatsNetworkRoster(sessionCalls(nats), Duration.ofSeconds(3));

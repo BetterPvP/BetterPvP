@@ -26,6 +26,11 @@ public class ServiceSessions implements NetworkSessions {
     }
 
     @Override
+    public void connected(UUID player, String server) {
+        sessions.connected(player, server);
+    }
+
+    @Override
     public void heartbeat() {
         sessions.heartbeat();
     }

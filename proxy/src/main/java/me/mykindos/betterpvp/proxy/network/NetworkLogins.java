@@ -62,6 +62,13 @@ public class NetworkLogins {
         });
     }
 
+    /** Tells the network which server an account that came in through this proxy is now on. */
+    public void connected(UUID player, String server) {
+        if (presence.here().containsKey(player)) {
+            sessions.connected(player, server);
+        }
+    }
+
     /** Lets every account on this proxy go before it stops, so they can reconnect through another straight away. */
     public void shutdown() {
         final CompletableFuture<?>[] released = presence.here().keySet().stream()

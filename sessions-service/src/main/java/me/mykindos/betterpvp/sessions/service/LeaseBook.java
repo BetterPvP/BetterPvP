@@ -31,6 +31,7 @@ public class LeaseBook {
     private final Map<UUID, Long> lastEpochs = new HashMap<>();
     private final Map<UUID, String> proxies = new HashMap<>();
     private final Map<UUID, String> names = new HashMap<>();
+    private final Map<UUID, String> connectedTo = new HashMap<>();
     private final Map<String, Long> proxySeen = new HashMap<>();
     private long lastHeard;
 
@@ -93,10 +94,22 @@ public class LeaseBook {
         proxySeen.put(proxy, hear());
         if (proxies.remove(player, proxy)) {
             names.remove(player);
+            connectedTo.remove(player);
         }
     }
 
-    /** Everyone bound to a live proxy, with the server holding them when one does. */
+    /** Records the server the proxy holding the account connected it to. */
+    public synchronized void connected(@NotNull UUID player, @NotNull String proxy, @NotNull String server) {
+        proxySeen.put(proxy, hear());
+        if (proxy.equals(proxies.get(player))) {
+            connectedTo.put(player, server);
+        }
+    }
+
+    /**
+     * Everyone bound to a live proxy, with the server holding their lease, or else the server their proxy last
+     * connected them to.
+     */
     public synchronized @NotNull List<PlayerWhereabouts> online() {
         final long now = hear();
         final List<PlayerWhereabouts> online = new ArrayList<>();
@@ -105,7 +118,7 @@ public class LeaseBook {
                 return;
             }
             final Lease lease = leases.get(player);
-            final String server = lease != null && lease.expiresAt > now ? lease.server : null;
+            final String server = lease != null && lease.expiresAt > now ? lease.server : connectedTo.get(player);
             online.add(new PlayerWhereabouts(player, names.getOrDefault(player, player.toString()), proxy, server));
         });
         return online;

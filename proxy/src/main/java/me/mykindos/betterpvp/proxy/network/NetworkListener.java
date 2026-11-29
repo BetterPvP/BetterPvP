@@ -7,6 +7,7 @@ import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.LoginEvent;
 import com.velocitypowered.api.event.player.KickedFromServerEvent;
 import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent;
+import com.velocitypowered.api.event.player.ServerConnectedEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
@@ -97,6 +98,11 @@ public class NetworkListener {
             }
             return server;
         });
+    }
+
+    @Subscribe
+    public void onServerConnected(ServerConnectedEvent event) {
+        logins.connected(event.getPlayer().getUniqueId(), event.getServer().getServerInfo().getName());
     }
 
     /**

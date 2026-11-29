@@ -53,6 +53,7 @@ public class SessionEndpoint implements AutoCloseable {
         dispatcher.subscribe(Subjects.bus(prefix, SessionProtocol.LOGIN), ORIGIN);
         dispatcher.subscribe(Subjects.bus(prefix, SessionProtocol.LOGOUT), ORIGIN);
         dispatcher.subscribe(Subjects.bus(prefix, SessionProtocol.PROXY_HEARTBEAT), ORIGIN);
+        dispatcher.subscribe(Subjects.bus(prefix, SessionProtocol.CONNECTED), ORIGIN);
         dispatcher.subscribe(Subjects.bus(prefix, SessionProtocol.ONLINE), ORIGIN);
     }
 
@@ -91,6 +92,8 @@ public class SessionEndpoint implements AutoCloseable {
                     reply(message, request, Map.of(SessionProtocol.RESULT, SessionProtocol.RELEASED));
                 }
                 case SessionProtocol.PROXY_HEARTBEAT -> book.proxyHeartbeat(payload.get(SessionProtocol.PROXY));
+                case SessionProtocol.CONNECTED -> book.connected(player(payload), payload.get(SessionProtocol.PROXY),
+                        payload.get(SessionProtocol.SERVER));
                 case SessionProtocol.ONLINE -> reply(message, request,
                         Map.of(SessionProtocol.PLAYERS, PlayerWhereabouts.encode(book.online())));
                 default -> LOG.log(System.Logger.Level.WARNING, "Ignored a request on unknown topic " + request.getTopic());

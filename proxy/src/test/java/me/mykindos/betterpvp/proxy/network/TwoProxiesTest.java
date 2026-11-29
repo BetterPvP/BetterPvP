@@ -3,8 +3,11 @@ package me.mykindos.betterpvp.proxy.network;
 import com.velocitypowered.api.event.Continuation;
 import com.velocitypowered.api.event.EventTask;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
+import com.velocitypowered.api.event.player.ServerConnectedEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
+import com.velocitypowered.api.proxy.server.RegisteredServer;
+import com.velocitypowered.api.proxy.server.ServerInfo;
 import io.nats.client.Connection;
 import io.nats.client.Nats;
 import me.mykindos.betterpvp.network.protocol.EnvelopeCodec;
@@ -33,6 +36,7 @@ import org.testcontainers.utility.DockerImageName;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.lang.reflect.InvocationHandler;
+import java.net.InetSocketAddress;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -263,6 +267,23 @@ class TwoProxiesTest {
         assertEquals(List.of(), online());
     }
 
+    @Test
+    @DisplayName("the network roster names the server the proxy connected each player to")
+    void rosterNamesTheConnectedServer() throws Exception {
+        startSessions(Duration.ofSeconds(15));
+        final Proxy proxy = new Proxy("proxy-a", Duration.ofSeconds(15));
+        final UUID player = UUID.randomUUID();
+        proxy.join(player);
+        final Player connected = player(player);
+        final NetworkListener listener = new NetworkListener(proxyServer(new AtomicReference<>(connected)),
+                proxy.logins, new FirstServers(proxy.bus, LOG), LOG);
+
+        final SessionCalls staff = new SessionCalls(connect(), prefix, "staff");
+        listener.onServerConnected(new ServerConnectedEvent(connected, server("spawn-1"), null));
+        eventually(() -> whereabouts(staff)
+                .equals(List.of(new PlayerWhereabouts(player, "Player", "proxy-a", "spawn-1"))));
+    }
+
     private void startSessions(Duration proxyTimeout) throws Exception {
         final Connection connection = connect();
         sessions = new SessionEndpoint(connection, prefix,
@@ -279,12 +300,22 @@ class TwoProxiesTest {
     }
 
     private List<UUID> online() throws Exception {
-        return new SessionCalls(connect(), prefix, "staff")
-                .ask(SessionProtocol.ONLINE, Map.of(), Duration.ofSeconds(5))
-                .thenApply(answer -> PlayerWhereabouts.decode(answer.getOrDefault(SessionProtocol.PLAYERS, "")))
-                .join().stream()
+        return whereabouts(new SessionCalls(connect(), prefix, "staff")).stream()
                 .map(PlayerWhereabouts::getPlayer)
                 .toList();
+    }
+
+    private static List<PlayerWhereabouts> whereabouts(SessionCalls staff) {
+        return staff.ask(SessionProtocol.ONLINE, Map.of(), Duration.ofSeconds(5))
+                .thenApply(answer -> PlayerWhereabouts.decode(answer.getOrDefault(SessionProtocol.PLAYERS, "")))
+                .join();
+    }
+
+    private static RegisteredServer server(String name) {
+        final ServerInfo info = new ServerInfo(name, InetSocketAddress.createUnresolved(name, 25565));
+        return fake(RegisteredServer.class, (self, method, args) -> method.getName().equals("getServerInfo")
+                ? info
+                : identity(self, method.getName(), args));
     }
 
     private static void run(EventTask task) throws Exception {

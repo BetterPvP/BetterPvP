@@ -7,9 +7,10 @@ import me.mykindos.betterpvp.core.client.events.ClientQuitEvent;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.combat.combatlog.events.PlayerCombatLogEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -36,18 +37,14 @@ public class CombatLogListener implements Listener {
     private final CombatLogManager combatLogManager;
     private final WorldHandler worldHandler;
     private final OfflineMessagesHandler offlineMessagesHandler;
+    private final TypedConfig<CombatConfig> combatConfig;
     private final ClientManager clientManager;
 
-    @Inject
-    @Config(path = "combatlog.valuable-items", defaultValue = "TNT")
-    private List<String> valuableItems;
+
 
     @Inject
-    @Config(path = "combatlog.enabled", defaultValue = "true")
-    private boolean enabled;
-
-    @Inject
-    public CombatLogListener(CombatLogManager combatLogManager, WorldHandler worldHandler, OfflineMessagesHandler offlineMessagesHandler, ClientManager clientManager) {
+    public CombatLogListener(CombatLogManager combatLogManager, WorldHandler worldHandler, OfflineMessagesHandler offlineMessagesHandler, ClientManager clientManager, TypedConfig<CombatConfig> combatConfig) {
+        this.combatConfig = combatConfig;
         this.combatLogManager = combatLogManager;
         this.worldHandler = worldHandler;
         this.offlineMessagesHandler = offlineMessagesHandler;
@@ -56,7 +53,7 @@ public class CombatLogListener implements Listener {
 
     @EventHandler
     public void onClientQuit(ClientQuitEvent event) {
-        if (!enabled) {
+        if (!combatConfig.get().isCombatLogEnabled()) {
             return;
         }
 
@@ -95,7 +92,7 @@ public class CombatLogListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onCombatLogWithValuables(PlayerCombatLogEvent event) {
-        for (String item : valuableItems) {
+        for (String item : combatConfig.get().getValuableItems()) {
             Material material = Material.valueOf(item);
             if (event.getPlayer().getInventory().contains(material)) {
                 event.setSafe(false);

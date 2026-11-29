@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Bukkit;
@@ -21,17 +21,16 @@ import java.util.Map;
 public class UpdateEventExecutor {
 
     private final Core core;
+    private final TypedConfig<UpdaterConfig> updaterConfig;
 
     public Map<Long, Integer> lastRunTimers = new HashMap<>();
     public List<UpdateEventContainer> updateEvents = new ArrayList<>();
 
     // Depending on server performance, an update event running every tick may skip an interval. This allows the event to rollover to the next interval.
-    @Config(path = "update-event.allow-rollover", defaultValue = "false")
-    @Inject
-    private boolean allowRollover;
 
     @Inject
-    public UpdateEventExecutor(Core core) {
+    public UpdateEventExecutor(Core core, TypedConfig<UpdaterConfig> updaterConfig) {
+        this.updaterConfig = updaterConfig;
         this.core = core;
     }
 
@@ -73,7 +72,7 @@ public class UpdateEventExecutor {
                 if (lastRunTick <= currentTick) {
                     callUpdater(event, entry.getMethod(), entry.getInstance());
 
-                    if (allowRollover) {
+                    if (updaterConfig.get().isAllowRollover()) {
                         updateTimers.put(event.delay(), currentTick + tickDelay);
                     } else {
                         if (!updateTimers.containsKey(event.delay())) {

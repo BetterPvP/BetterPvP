@@ -4,9 +4,13 @@ import dagger.Module;
 import dagger.Provides;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
+import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
+import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
+import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
 import me.mykindos.betterpvp.core.repair.RepairConfig;
 import me.mykindos.betterpvp.core.repair.SalvageConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
@@ -27,6 +31,18 @@ interface CoreConfigModule {
 
     @Provides
     @Singleton
+    static TypedConfig<CoinDropConfig> coinDropConfig(Core core) {
+        return TypedConfig.of(core, "config", CoinDropConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<CombatConfig> combatConfig(Core core) {
+        return TypedConfig.of(core, "config", CombatConfig::read);
+    }
+
+    @Provides
+    @Singleton
     static TypedConfig<DiscordConfig> discordConfig(Core core) {
         return TypedConfig.of(core, "config", DiscordConfig::read);
     }
@@ -35,6 +51,12 @@ interface CoreConfigModule {
     @Singleton
     static TypedConfig<EnergyConfig> energyConfig(Core core) {
         return TypedConfig.of(core, "config", EnergyConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<MetricsConfig> metricsConfig(Core core) {
+        return TypedConfig.of(core, "config", MetricsConfig::read);
     }
 
     @Provides
@@ -59,6 +81,12 @@ interface CoreConfigModule {
     @Singleton
     static TypedConfig<TipConfig> tipConfig(Core core) {
         return TypedConfig.of(core, "config", TipConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<UpdaterConfig> updaterConfig(Core core) {
+        return TypedConfig.of(core, "config", UpdaterConfig::read);
     }
 
 }

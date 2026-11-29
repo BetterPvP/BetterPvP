@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerParty;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -26,19 +26,15 @@ import org.bukkit.inventory.ItemStack;
 @Singleton
 public class CoinDeathListener implements Listener {
 
-    @Inject
-    @Config(path = "clans.coins.percentCoinsDroppedOnDeath", defaultValue = "0.10")
-    private double percentCoinsDroppedOnDeath;
 
-    @Inject
-    @Config(path = "clans.coins.dropCoinsOnDeath", defaultValue = "true")
-    private boolean dropCoinsOnDeath;
 
     private final ClientManager clientManager;
+    private final TypedConfig<CoinDropConfig> coinDropConfig;
     private final Ledger ledger;
 
     @Inject
-    public CoinDeathListener(ClientManager clientManager, Ledger ledger) {
+    public CoinDeathListener(ClientManager clientManager, Ledger ledger, TypedConfig<CoinDropConfig> coinDropConfig) {
+        this.coinDropConfig = coinDropConfig;
         this.clientManager = clientManager;
         this.ledger = ledger;
     }
@@ -61,7 +57,7 @@ public class CoinDeathListener implements Listener {
 
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
-        if (!dropCoinsOnDeath) {
+        if (!coinDropConfig.get().isDropCoinsOnDeath()) {
             return;
         }
 
@@ -72,7 +68,7 @@ public class CoinDeathListener implements Listener {
         final CoinDropEvent coinDropEvent = UtilServer.callEvent(new CoinDropEvent(player, gamer.getBalance()));
 
         // Calculate the final drop amount including all bonuses
-        final int dropAmount = coinDropEvent.getTotalDropAmount(percentCoinsDroppedOnDeath);
+        final int dropAmount = coinDropEvent.getTotalDropAmount(coinDropConfig.get().getPercentCoinsDroppedOnDeath());
         final long lost = Math.min(dropAmount, gamer.getBalance());
         if (lost <= 0) {
             return;

@@ -3,8 +3,9 @@ package me.mykindos.betterpvp.core.combat.damagelog;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.combat.events.KillContributionEvent;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -28,14 +29,13 @@ import java.util.concurrent.ConcurrentLinkedDeque;
 @BPvPListener
 public class DamageLogListener implements Listener {
 
-    @Inject
-    @Config(path = "pvp.showKillerHealth", defaultValue = "false")
-    private boolean showKillerHealth;
 
     private final DamageLogManager damageLogManager;
+    private final TypedConfig<CombatConfig> combatConfig;
 
     @Inject
-    public DamageLogListener(DamageLogManager damageLogManager) {
+    public DamageLogListener(DamageLogManager damageLogManager, TypedConfig<CombatConfig> combatConfig) {
+        this.combatConfig = combatConfig;
         this.damageLogManager = damageLogManager;
     }
 
@@ -50,7 +50,7 @@ public class DamageLogListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onDeath(KillContributionEvent event) {
-        if (!showKillerHealth) {
+        if (!combatConfig.get().isShowKillerHealth()) {
             return;
         }
 

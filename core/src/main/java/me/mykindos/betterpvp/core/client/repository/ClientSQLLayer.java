@@ -24,6 +24,7 @@ import me.mykindos.betterpvp.core.properties.PropertyContainer;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import org.jetbrains.annotations.Nullable;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.JSONB;
 import org.jooq.Query;
@@ -31,6 +32,7 @@ import org.jooq.Record2;
 import org.jooq.Result;
 import org.jooq.exception.DataAccessException;
 import org.jooq.impl.DSL;
+import org.jooq.impl.SQLDataType;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
@@ -408,15 +410,18 @@ public class ClientSQLLayer {
     }
 
     public void saveProperty(Client client, String property, Object value) {
-        Query query = database.getDslContext().insertInto(CLIENT_PROPERTIES)
-                .set(CLIENT_PROPERTIES.CLIENT, client.getId())
-                .set(CLIENT_PROPERTIES.PROPERTY, property)
-                .set(CLIENT_PROPERTIES.VALUE, value.toString())
-                .onConflict(CLIENT_PROPERTIES.CLIENT, CLIENT_PROPERTIES.PROPERTY)
-                .doUpdate()
-                .set(CLIENT_PROPERTIES.VALUE, value.toString());
+        saveProperty(client, property, value, null);
+    }
 
-
+    /**
+     * Queues a client property write.
+     *
+     * @param ceiling the save version above the lease this server holds the player under, so the write is dropped
+     *                once a newer owner has fenced the player, or null to write whoever owns them
+     */
+    public void saveProperty(Client client, String property, Object value, @Nullable Long ceiling) {
+        final Query query = clientProperty(database.getDslContext(), client.getId(), UUID.fromString(client.getUuid()),
+                property, value.toString(), ceiling);
         queuedSharedPropertyUpdates.updateAndGet(map -> {
             ConcurrentHashMap<String, Query> propertyUpdates = map.computeIfAbsent(client.getUuid(), k -> new ConcurrentHashMap<>());
             propertyUpdates.put(property, query);
@@ -425,14 +430,13 @@ public class ClientSQLLayer {
     }
 
     public void saveGamerProperty(Gamer gamer, String property, Object value) {
-        Query query = database.getDslContext().insertInto(GAMER_PROPERTIES)
-                .set(GAMER_PROPERTIES.CLIENT, gamer.getId())
-                .set(GAMER_PROPERTIES.REALM, Core.getCurrentRealm().getId())
-                .set(GAMER_PROPERTIES.PROPERTY, property)
-                .set(GAMER_PROPERTIES.VALUE, value.toString())
-                .onConflict(GAMER_PROPERTIES.CLIENT, GAMER_PROPERTIES.REALM, GAMER_PROPERTIES.PROPERTY)
-                .doUpdate()
-                .set(GAMER_PROPERTIES.VALUE, value.toString());
+        saveGamerProperty(gamer, property, value, null);
+    }
+
+    /** Queues a gamer property write, fenced like {@link #saveProperty(Client, String, Object, Long)}. */
+    public void saveGamerProperty(Gamer gamer, String property, Object value, @Nullable Long ceiling) {
+        final Query query = gamerProperty(database.getDslContext(), gamer.getId(), UUID.fromString(gamer.getUuid()),
+                Core.getCurrentRealm().getId(), property, value.toString(), ceiling);
         queuedPropertyUpdates.updateAndGet(map -> {
             ConcurrentHashMap<String, Query> propertyUpdates = map.computeIfAbsent(gamer.getUuid(), k -> new ConcurrentHashMap<>());
             propertyUpdates.put(property, query);
@@ -440,7 +444,55 @@ public class ClientSQLLayer {
         });
     }
 
+    static Query clientProperty(DSLContext ctx, long client, UUID player, String property, String value,
+                                @Nullable Long ceiling) {
+        if (ceiling == null) {
+            return ctx.insertInto(CLIENT_PROPERTIES)
+                    .set(CLIENT_PROPERTIES.CLIENT, client)
+                    .set(CLIENT_PROPERTIES.PROPERTY, property)
+                    .set(CLIENT_PROPERTIES.VALUE, value)
+                    .onConflict(CLIENT_PROPERTIES.CLIENT, CLIENT_PROPERTIES.PROPERTY)
+                    .doUpdate()
+                    .set(CLIENT_PROPERTIES.VALUE, value);
+        }
+        final Condition current = stillOwned(player, ceiling);
+        return ctx.insertInto(CLIENT_PROPERTIES, CLIENT_PROPERTIES.CLIENT, CLIENT_PROPERTIES.PROPERTY, CLIENT_PROPERTIES.VALUE)
+                .select(DSL.select(DSL.val(client), DSL.val(property), DSL.val(value)).where(current))
+                .onConflict(CLIENT_PROPERTIES.CLIENT, CLIENT_PROPERTIES.PROPERTY)
+                .doUpdate()
+                .set(CLIENT_PROPERTIES.VALUE, value)
+                .where(current);
+    }
 
+    static Query gamerProperty(DSLContext ctx, long client, UUID player, int realm, String property, String value,
+                               @Nullable Long ceiling) {
+        if (ceiling == null) {
+            return ctx.insertInto(GAMER_PROPERTIES)
+                    .set(GAMER_PROPERTIES.CLIENT, client)
+                    .set(GAMER_PROPERTIES.REALM, realm)
+                    .set(GAMER_PROPERTIES.PROPERTY, property)
+                    .set(GAMER_PROPERTIES.VALUE, value)
+                    .onConflict(GAMER_PROPERTIES.CLIENT, GAMER_PROPERTIES.REALM, GAMER_PROPERTIES.PROPERTY)
+                    .doUpdate()
+                    .set(GAMER_PROPERTIES.VALUE, value);
+        }
+        final Condition current = stillOwned(player, ceiling);
+        return ctx.insertInto(GAMER_PROPERTIES, GAMER_PROPERTIES.CLIENT, GAMER_PROPERTIES.REALM, GAMER_PROPERTIES.PROPERTY,
+                        GAMER_PROPERTIES.VALUE)
+                .select(DSL.select(DSL.val(client), DSL.val(realm), DSL.val(property), DSL.val(value)).where(current))
+                .onConflict(GAMER_PROPERTIES.CLIENT, GAMER_PROPERTIES.REALM, GAMER_PROPERTIES.PROPERTY)
+                .doUpdate()
+                .set(GAMER_PROPERTIES.VALUE, value)
+                .where(current);
+    }
+
+    /** No server has fenced the player's saved state at or above {@code ceiling}, the mark of a newer lease. */
+    private static Condition stillOwned(UUID player, long ceiling) {
+        return DSL.notExists(DSL.selectOne()
+                .from(DSL.table(DSL.name("player_states")))
+                .where(DSL.field(DSL.name("player_states", "client"), SQLDataType.UUID).eq(player))
+                .and(DSL.field(DSL.name("player_states", "version"), SQLDataType.BIGINT).ge(ceiling)));
+    }
 
     /** Client properties of the player written on this server and not yet saved. */
     public Set<String> pendingClientProperties(UUID uuid) {

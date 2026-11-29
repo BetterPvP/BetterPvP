@@ -75,6 +75,7 @@ public class PlayerHandoff {
 
             final long fence = SessionProtocol.firstVersion(epoch.getAsLong());
             return store.fence(player, fence)
+                    .thenCompose(ignored -> flush.arrived(player, epoch.getAsLong()))
                     .thenCompose(ignored -> store.load(player))
                     .thenApply(state -> {
                         owned.put(player, new Ownership(epoch.getAsLong(), new AtomicLong(fence), System.currentTimeMillis()));
@@ -171,7 +172,7 @@ public class PlayerHandoff {
                 return CompletableFuture.completedFuture(false);
             }
             final long fence = SessionProtocol.firstVersion(epoch.getAsLong());
-            return store.fence(id, fence).thenApply(ignored -> {
+            return store.fence(id, fence).thenCompose(ignored -> flush.arrived(id, epoch.getAsLong())).thenApply(ignored -> {
                 handedOver.remove(id);
                 owned.put(id, new Ownership(epoch.getAsLong(), new AtomicLong(fence), System.currentTimeMillis()));
                 return true;

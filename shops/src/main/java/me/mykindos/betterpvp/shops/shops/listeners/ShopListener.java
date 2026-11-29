@@ -58,7 +58,7 @@ public class ShopListener implements Listener {
     private final Ledger ledger;
 
     @Inject
-    public ShopListener(ItemRegistry registry, ItemFactory itemFactory, ClientManager clientManager,
+    ShopListener(ItemRegistry registry, ItemFactory itemFactory, ClientManager clientManager,
                         ShopItemSellService shopItemSellService, ShopManager shopManager, Ledger ledger) {
         this.ledger = ledger;
         this.registry = registry;

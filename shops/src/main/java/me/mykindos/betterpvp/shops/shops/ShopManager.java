@@ -38,7 +38,7 @@ public class ShopManager {
     private final AtomicReference<Map<String, List<IShopItem>>> shopItems = new AtomicReference<>(new HashMap<>());
 
     @Inject
-    public ShopManager(ShopItemRepository shopItemRepository, ShopItemSellService shopItemSellService,
+    ShopManager(ShopItemRepository shopItemRepository, ShopItemSellService shopItemSellService,
                        ItemFactory itemFactory, ClientManager clientManager) {
         this.shopItemRepository = shopItemRepository;
         this.shopItemSellService = shopItemSellService;

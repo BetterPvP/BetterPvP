@@ -23,7 +23,7 @@ public class AuctionListener implements Listener {
     private final AuctionManager auctionManager;
 
     @Inject
-    public AuctionListener(ClientManager clientManager, AuctionManager auctionManager) {
+    AuctionListener(ClientManager clientManager, AuctionManager auctionManager) {
         this.clientManager = clientManager;
         this.auctionManager = auctionManager;
     }

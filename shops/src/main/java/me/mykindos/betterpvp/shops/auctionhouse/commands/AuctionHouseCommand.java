@@ -16,7 +16,7 @@ public class AuctionHouseCommand extends Command {
     private final AuctionManager auctionManager;
 
     @Inject
-    public AuctionHouseCommand(AuctionManager auctionManager) {
+    AuctionHouseCommand(AuctionManager auctionManager) {
         this.auctionManager = auctionManager;
         getAliases().add("ah");
     }

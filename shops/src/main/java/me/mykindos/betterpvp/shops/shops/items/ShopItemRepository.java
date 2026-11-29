@@ -25,7 +25,7 @@ public class ShopItemRepository {
     private final Database database;
 
     @Inject
-    public ShopItemRepository(Database database) {
+    ShopItemRepository(Database database) {
         this.database = database;
     }
 

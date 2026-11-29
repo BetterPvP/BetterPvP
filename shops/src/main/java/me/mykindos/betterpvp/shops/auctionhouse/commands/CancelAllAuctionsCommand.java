@@ -13,7 +13,7 @@ public class CancelAllAuctionsCommand extends Command {
     private final AuctionManager auctionManager;
 
     @Inject
-    public CancelAllAuctionsCommand(AuctionManager auctionManager) {
+    CancelAllAuctionsCommand(AuctionManager auctionManager) {
         this.auctionManager = auctionManager;
     }
 

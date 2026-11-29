@@ -17,7 +17,7 @@ public class AuctionStatListener implements Listener {
     private final ClientManager clientManager;
 
     @Inject
-    public AuctionStatListener(ClientManager clientManager) {
+    AuctionStatListener(ClientManager clientManager) {
         this.clientManager = clientManager;
     }
 

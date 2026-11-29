@@ -29,7 +29,7 @@ public class ShopItemSellService {
     private final ItemFactory itemFactory;
 
     @Inject
-    public ShopItemSellService(ItemFactory itemFactory) {
+    ShopItemSellService(ItemFactory itemFactory) {
         this.itemFactory = itemFactory;
     }
 

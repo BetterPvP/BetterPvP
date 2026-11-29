@@ -17,7 +17,7 @@ import org.bukkit.entity.Player;
 public class ShopsCommand extends Command implements IConsoleCommand {
 
     @Inject
-    public ShopsCommand(ReloadCommand reloadCommand) {
+    ShopsCommand(ReloadCommand reloadCommand) {
         aliases.add("shop");
         subCommands.add(reloadCommand);
     }

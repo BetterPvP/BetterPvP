@@ -51,7 +51,7 @@ public class AuctionManager {
     private IAuctionDeliveryService deliveryService = new DefaultAuctionDeliveryService();
 
     @Inject
-    public AuctionManager(ItemRegistry itemRegistry, ItemFactory itemFactory, ClientManager clientManager,
+    AuctionManager(ItemRegistry itemRegistry, ItemFactory itemFactory, ClientManager clientManager,
                           AuctionRepository auctionRepository, Ledger ledger) {
         this.ledger = ledger;
         this.itemRegistry = itemRegistry;

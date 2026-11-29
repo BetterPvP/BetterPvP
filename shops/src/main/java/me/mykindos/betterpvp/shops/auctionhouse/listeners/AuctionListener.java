@@ -39,13 +39,16 @@ public class AuctionListener implements Listener {
             if (auctionManager.isBuying(auction)) {
                 continue;
             }
-            if (auction.hasExpired() || auction.isCancelled()) {
-                removeOnceDelivered(auction, auctionManager.deliverAuction(auction.getSeller(), auction));
-            } else if ((auction.isSold())) {
+            // A sold listing belongs to its buyer whether or not its time has run out since
+            if (auction.isSold()) {
                 if (auction.getTransaction() != null) {
                     removeOnceDelivered(auction,
                             auctionManager.deliverAuction(auction.getTransaction().getBuyer(), auction));
                 }
+            } else if (auction.isCancelled()) {
+                removeOnceDelivered(auction, auctionManager.deliverAuction(auction.getSeller(), auction));
+            } else if (auction.hasExpired()) {
+                auctionManager.expire(auction);
             }
         }
     }

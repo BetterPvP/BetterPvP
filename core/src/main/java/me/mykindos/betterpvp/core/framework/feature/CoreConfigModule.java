@@ -4,10 +4,13 @@ import dagger.Module;
 import dagger.Provides;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
+import me.mykindos.betterpvp.core.command.CommandsConfig;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
+import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
 import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
@@ -16,6 +19,7 @@ import me.mykindos.betterpvp.core.repair.SalvageConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
+import me.mykindos.betterpvp.core.world.WorldConfig;
 
 /**
  * Core's typed settings, each read from {@code config.yml} and read again when core reloads.
@@ -31,6 +35,18 @@ interface CoreConfigModule {
 
     @Provides
     @Singleton
+    static TypedConfig<AgonesConfig> agonesConfig(Core core) {
+        return TypedConfig.of(core, "config", AgonesConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<ClientConfig> clientConfig(Core core) {
+        return TypedConfig.of(core, "config", ClientConfig::read);
+    }
+
+    @Provides
+    @Singleton
     static TypedConfig<CoinDropConfig> coinDropConfig(Core core) {
         return TypedConfig.of(core, "config", CoinDropConfig::read);
     }
@@ -39,6 +55,12 @@ interface CoreConfigModule {
     @Singleton
     static TypedConfig<CombatConfig> combatConfig(Core core) {
         return TypedConfig.of(core, "config", CombatConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<CommandsConfig> commandsConfig(Core core) {
+        return TypedConfig.of(core, "config", CommandsConfig::read);
     }
 
     @Provides
@@ -87,6 +109,12 @@ interface CoreConfigModule {
     @Singleton
     static TypedConfig<UpdaterConfig> updaterConfig(Core core) {
         return TypedConfig.of(core, "config", UpdaterConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<WorldConfig> worldConfig(Core core) {
+        return TypedConfig.of(core, "config", WorldConfig::read);
     }
 
 }

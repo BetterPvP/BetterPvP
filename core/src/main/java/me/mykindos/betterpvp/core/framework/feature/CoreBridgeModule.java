@@ -3,14 +3,17 @@ package me.mykindos.betterpvp.core.framework.feature;
 import com.google.inject.AbstractModule;
 import com.google.inject.TypeLiteral;
 import me.mykindos.betterpvp.core.access.ItemAccessService;
+import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableHandler;
 import me.mykindos.betterpvp.core.command.CommandManager;
+import me.mykindos.betterpvp.core.command.CommandsConfig;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cutscene.CutsceneRegistry;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
+import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
 import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
@@ -26,6 +29,7 @@ import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
+import me.mykindos.betterpvp.core.world.WorldConfig;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 
 /**
@@ -46,8 +50,11 @@ public final class CoreBridgeModule extends AbstractModule {
     @Override
     protected void configure() {
         bind(new TypeLiteral<TypedConfig<ActivityConfig>>() {}).toProvider(component::activityConfig);
+        bind(new TypeLiteral<TypedConfig<AgonesConfig>>() {}).toProvider(component::agonesConfig);
+        bind(new TypeLiteral<TypedConfig<ClientConfig>>() {}).toProvider(component::clientConfig);
         bind(new TypeLiteral<TypedConfig<CoinDropConfig>>() {}).toProvider(component::coinDropConfig);
         bind(new TypeLiteral<TypedConfig<CombatConfig>>() {}).toProvider(component::combatConfig);
+        bind(new TypeLiteral<TypedConfig<CommandsConfig>>() {}).toProvider(component::commandsConfig);
         bind(new TypeLiteral<TypedConfig<DiscordConfig>>() {}).toProvider(component::discordConfig);
         bind(new TypeLiteral<TypedConfig<EnergyConfig>>() {}).toProvider(component::energyConfig);
         bind(new TypeLiteral<TypedConfig<MetricsConfig>>() {}).toProvider(component::metricsConfig);
@@ -56,6 +63,7 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(new TypeLiteral<TypedConfig<SalvageConfig>>() {}).toProvider(component::salvageConfig);
         bind(new TypeLiteral<TypedConfig<TipConfig>>() {}).toProvider(component::tipConfig);
         bind(new TypeLiteral<TypedConfig<UpdaterConfig>>() {}).toProvider(component::updaterConfig);
+        bind(new TypeLiteral<TypedConfig<WorldConfig>>() {}).toProvider(component::worldConfig);
         bind(CommandManager.class).toProvider(component::commandManager);
         bind(CutsceneRegistry.class).toProvider(component::cutsceneRegistry);
         bind(EffectManager.class).toProvider(component::effectManager);

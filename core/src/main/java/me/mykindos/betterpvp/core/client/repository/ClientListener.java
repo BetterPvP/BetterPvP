@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
+import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.events.ClientFetchExternalDataEvent;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
@@ -14,7 +15,7 @@ import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.client.properties.ClientProperty;
 import me.mykindos.betterpvp.core.client.properties.ClientPropertyUpdateEvent;
 import me.mykindos.betterpvp.core.combat.attack.MeleeCombatSettings;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarMode;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -48,27 +49,20 @@ public class ClientListener implements Listener {
     private static final String LOADING_CLIENT_FORMAT = "Loading client... {}";
     private static final String SERVER_STILL_LOADING_ERROR = "The server is still starting!";
 
-    @Inject
-    @Config(path = "server.unlimitedPlayers", defaultValue = "false")
-    public boolean unlimitedPlayers;
 
-    @Inject
-    @Config(path = "server.maxPlayers", defaultValue = "100")
-    public int maxPlayers;
 
-    @Inject
-    @Config(path = "core.pepper", defaultValue = "")
-    private String pepper;
 
     private final Core core;
     private final ClientManager clientManager;
     private final MeleeCombatSettings meleeCombatSettings;
+    private final TypedConfig<ClientConfig> clientConfig;
 
     private boolean serverLoaded;
     private final Set<UUID> usersLoading = Collections.synchronizedSet(new HashSet<>());
 
     @Inject
-    public ClientListener(Core core, ClientManager clientManager, MeleeCombatSettings meleeCombatSettings) {
+    public ClientListener(Core core, ClientManager clientManager, MeleeCombatSettings meleeCombatSettings, TypedConfig<ClientConfig> clientConfig) {
+        this.clientConfig = clientConfig;
         this.core = core;
         this.clientManager = clientManager;
         this.meleeCombatSettings = meleeCombatSettings;
@@ -187,15 +181,15 @@ public class ClientListener implements Listener {
         }
 
         if (event.getLoginResult() == AsyncPlayerPreLoginEvent.Result.ALLOWED) {
-            if (Bukkit.getOnlinePlayers().size() >= maxPlayers && !client.hasRank(Rank.TRIAL_MOD)) {
+            if (Bukkit.getOnlinePlayers().size() >= clientConfig.get().getMaxPlayers() && !client.hasRank(Rank.TRIAL_MOD)) {
                 event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_FULL, Component.text("The server is full!"));
                 return;
             }
         }
 
-        if(pepper != null && !pepper.isEmpty()) {
+        if(clientConfig.get().getPepper() != null && !clientConfig.get().getPepper().isEmpty()) {
             String hostAddress = event.getAddress().getHostAddress();
-            String hashedAddress = UtilFormat.hashWithSalt(hostAddress, pepper);
+            String hashedAddress = UtilFormat.hashWithSalt(hostAddress, clientConfig.get().getPepper());
 
             clientManager.getSqlLayer().saveClientAddress(client, hashedAddress);
         }

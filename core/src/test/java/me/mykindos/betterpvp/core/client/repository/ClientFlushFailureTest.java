@@ -1,13 +1,16 @@
 package me.mykindos.betterpvp.core.client.repository;
 
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
+import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.client.events.ClientQuitEvent;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.properties.ClientProperty;
 import me.mykindos.betterpvp.core.client.stats.StatContainer;
 import me.mykindos.betterpvp.core.client.stats.impl.IStat;
 import me.mykindos.betterpvp.core.combat.attack.MeleeCombatSettings;
-import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
+import me.mykindos.betterpvp.core.config.FixedConfig;
 import me.mykindos.betterpvp.core.database.AsyncDSLContext;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.server.Realm;
@@ -17,7 +20,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -54,10 +56,7 @@ class ClientFlushFailureTest {
         when(client.getId()).thenReturn(7L);
         when(client.getUuid()).thenReturn(id.toString());
 
-        layer = new ClientSQLLayer(database, null, null, null, null);
-        final Field stats = ClientSQLLayer.class.getDeclaredField("statsEnabled");
-        stats.setAccessible(true);
-        stats.setBoolean(layer, true);
+        layer = new ClientSQLLayer(database, null, null, null, null, FixedConfig.of(ClientConfig.read(new ExtendedYamlConfiguration())));
     }
 
     @Test
@@ -88,7 +87,8 @@ class ClientFlushFailureTest {
     @Test
     void quittingQueuesPlaytimeBeforeTheSchedulerTicks() {
         final ClientManager manager = mock(ClientManager.class);
-        final ClientListener listener = new ClientListener(mock(Core.class), manager, mock(MeleeCombatSettings.class));
+        final ClientListener listener = new ClientListener(mock(Core.class), manager, mock(MeleeCombatSettings.class),
+                FixedConfig.of(ClientConfig.read(new ExtendedYamlConfiguration())));
         final Gamer gamer = mock(Gamer.class);
         when(client.getGamer()).thenReturn(gamer);
         when(client.getProperty(ClientProperty.TIME_PLAYED)).thenReturn(Optional.of(1_000L));

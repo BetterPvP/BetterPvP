@@ -2,12 +2,12 @@ package me.mykindos.betterpvp.core.command.commands.general;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import lombok.RequiredArgsConstructor;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.command.CommandsConfig;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import net.kyori.adventure.text.Component;
@@ -15,15 +15,17 @@ import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 
-@RequiredArgsConstructor(onConstructor = @__(@Inject))
 @Singleton
 public class PingCommand extends Command {
 
-    @Inject
-    @Config(path = "ping.onlyStaffCanSeeOthers", defaultValue = "true")
-    private boolean onlyStaffCanSeeOthers;
-
     private final ClientManager clientManager;
+    private final TypedConfig<CommandsConfig> commandsConfig;
+
+    @Inject
+    PingCommand(ClientManager clientManager, TypedConfig<CommandsConfig> commandsConfig) {
+        this.clientManager = clientManager;
+        this.commandsConfig = commandsConfig;
+    }
 
     @Override
     public String getName() {
@@ -43,7 +45,7 @@ public class PingCommand extends Command {
         }
 
         if (args.length == 1) {
-            if (this.onlyStaffCanSeeOthers && !client.hasRank(Rank.MODERATOR)) {
+            if (commandsConfig.get().isOnlyStaffSeeOthersPing() && !client.hasRank(Rank.MODERATOR)) {
                 return;
             }
 

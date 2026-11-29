@@ -6,6 +6,7 @@ import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
+import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.punishments.Punishment;
@@ -16,7 +17,7 @@ import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.client.stats.StatConcurrentHashMap;
 import me.mykindos.betterpvp.core.client.stats.StatContainer;
 import me.mykindos.betterpvp.core.client.stats.impl.IStat;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.ClientsRecord;
 import me.mykindos.betterpvp.core.database.mappers.PropertyMapper;
@@ -71,17 +72,16 @@ public class ClientSQLLayer {
     @Getter
     private final PunishmentRepository punishmentRepository;
 
-    @Config(path = "stats.enabled", defaultValue = "true")
-    @Inject
-    private boolean statsEnabled;
 
     private final AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queuedPropertyUpdates;
     private final AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queuedSharedPropertyUpdates;
     private final AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queuedStatUpdates;
+    private final TypedConfig<ClientConfig> clientConfig;
     private static final ThreadLocal<Map<UUID, Client>> LOADING_CLIENTS = ThreadLocal.withInitial(HashMap::new);
 
     @Inject
-    public ClientSQLLayer(Database database, PropertyMapper propertyMapper, StatBuilder statBuilder, RealmManager realmManager, PunishmentRepository punishmentRepository) {
+    public ClientSQLLayer(Database database, PropertyMapper propertyMapper, StatBuilder statBuilder, RealmManager realmManager, PunishmentRepository punishmentRepository, TypedConfig<ClientConfig> clientConfig) {
+        this.clientConfig = clientConfig;
         this.database = database;
         this.propertyMapper = propertyMapper;
         this.statBuilder = statBuilder;
@@ -581,7 +581,7 @@ public class ClientSQLLayer {
     }
 
     private List<Query> getStatUpdates(Client client, Realm realm, Map<IStat, Long> grown) {
-        if (!statsEnabled) {
+        if (!clientConfig.get().isStatsEnabled()) {
             // Stats persistence is disabled via feature flag. In-memory values are preserved for
             // display but will not be written to the database.
             return List.of();

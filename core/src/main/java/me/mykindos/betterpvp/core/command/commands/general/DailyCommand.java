@@ -5,7 +5,8 @@ import com.google.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.command.CommandsConfig;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerParty;
@@ -19,17 +20,16 @@ import org.bukkit.entity.Player;
 @Singleton
 public class DailyCommand extends Command {
 
-    @Inject
-    @Config(path = "daily.coinsAmount", defaultValue = "5000")
-    private int coinsAmount;
 
     public static String DAILY = "Daily";
 
     private final CooldownManager cooldownManager;
+    private final TypedConfig<CommandsConfig> commandsConfig;
     private final Ledger ledger;
 
     @Inject
-    public DailyCommand(CooldownManager cooldownManager, Ledger ledger) {
+    public DailyCommand(CooldownManager cooldownManager, Ledger ledger, TypedConfig<CommandsConfig> commandsConfig) {
+        this.commandsConfig = commandsConfig;
         this.cooldownManager = cooldownManager;
         this.ledger = ledger;
     }
@@ -53,10 +53,10 @@ public class DailyCommand extends Command {
         if(cooldownManager.use(player, DAILY, 86400000, false, false)) {
             Gamer gamer = client.getGamer();
 
-            ledger.move(LedgerParty.system(LedgerAccounts.DAILY), LedgerParty.of(gamer), coinsAmount, "daily").thenAccept(receipt -> {
+            ledger.move(LedgerParty.system(LedgerAccounts.DAILY), LedgerParty.of(gamer), commandsConfig.get().getDailyCoins(), "daily").thenAccept(receipt -> {
                 if (receipt.isPosted()) {
                     UtilMessage.message(player, COMMAND_PREFIX, "core.command.daily.claimed",
-                            Component.text(UtilFormat.formatNumber(coinsAmount)).color(NamedTextColor.GREEN));
+                            Component.text(UtilFormat.formatNumber(commandsConfig.get().getDailyCoins())).color(NamedTextColor.GREEN));
                 } else {
                     UtilMessage.message(player, COMMAND_PREFIX, "core.ledger.unavailable");
                 }

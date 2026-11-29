@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.client.properties.ClientProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.SubCommand;
-import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
@@ -85,10 +84,6 @@ public class ClientCommand extends Command {
     @Singleton
     @SubCommand(ClientCommand.class)
     private static class SearchSubCommand extends Command {
-
-        @Inject
-        @Config(path = "core.salt", defaultValue = "")
-        private String salt;
 
         @Inject
         private ClientManager clientManager;

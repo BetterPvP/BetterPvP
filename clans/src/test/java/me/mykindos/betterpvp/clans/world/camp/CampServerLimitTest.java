@@ -1,6 +1,8 @@
 package me.mykindos.betterpvp.clans.world.camp;
 
 import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
+import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
 import me.mykindos.betterpvp.core.framework.net.ServerRoom;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
@@ -42,7 +44,7 @@ class CampServerLimitTest {
     /** A limit built from the defaults every setting ships with. */
     private static CampServerLimit withDefaults(ServerRole role) throws ReflectiveOperationException {
         final AgonesLifecycle agones = mock(AgonesLifecycle.class);
-        when(agones.getCampSlots()).thenReturn(defaultOf(AgonesLifecycle.class, "campSlots"));
+        when(agones.getCampSlots()).thenReturn(AgonesConfig.read(new ExtendedYamlConfiguration()).getCampSlots());
         final CampServerLimit limit = new CampServerLimit(agones, new RoleGate(role));
         setToDefault(limit, "clanSize");
         setToDefault(limit, "visitors");

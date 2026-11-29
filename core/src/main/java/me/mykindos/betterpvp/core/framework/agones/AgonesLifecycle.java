@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.core.framework.agones;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.Getter;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -25,13 +25,9 @@ import java.util.concurrent.TimeUnit;
 public class AgonesLifecycle implements Listener {
 
     private final GameServerSdk sdk;
+    private final TypedConfig<AgonesConfig> agonesConfig;
     private final RoleGate roleGate;
 
-    /** How many camps a camp server holds at once. */
-    @Getter
-    @Inject
-    @Config(path = "core.agones.campSlots", defaultValue = "6")
-    private int campSlots;
 
     private boolean ready;
     private boolean finished;
@@ -42,7 +38,8 @@ public class AgonesLifecycle implements Listener {
     private volatile boolean resend;
 
     @Inject
-    public AgonesLifecycle(GameServerSdk sdk, RoleGate roleGate) {
+    public AgonesLifecycle(GameServerSdk sdk, RoleGate roleGate, TypedConfig<AgonesConfig> agonesConfig) {
+        this.agonesConfig = agonesConfig;
         this.sdk = sdk;
         this.roleGate = roleGate;
     }
@@ -97,7 +94,7 @@ public class AgonesLifecycle implements Listener {
 
         final boolean camp = roleGate.getRole() == ServerRole.CAMP;
         final long count = camp ? campsHosted : Bukkit.getOnlinePlayers().size();
-        final long capacity = camp ? (campCapacity < 0 ? campSlots : campCapacity) : Bukkit.getMaxPlayers();
+        final long capacity = camp ? (campCapacity < 0 ? agonesConfig.get().getCampSlots() : campCapacity) : Bukkit.getMaxPlayers();
         if (!resend && count == publishedCount && capacity == publishedCapacity) {
             return;
         }
@@ -110,6 +107,10 @@ public class AgonesLifecycle implements Listener {
                 resend = true;
             }
         });
+    }
+
+    public int getCampSlots() {
+        return agonesConfig.get().getCampSlots();
     }
 
 }

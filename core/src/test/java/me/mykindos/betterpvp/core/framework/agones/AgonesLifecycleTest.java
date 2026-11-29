@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.core.framework.agones;
 
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
+import me.mykindos.betterpvp.core.config.FixedConfig;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import org.bukkit.Bukkit;
@@ -26,6 +29,8 @@ import static org.mockito.Mockito.never;
 @DisplayName("Reporting the server lifecycle to Agones")
 class AgonesLifecycleTest {
 
+    private static final TypedConfig<AgonesConfig> SETTINGS = FixedConfig.of(AgonesConfig.read(new ExtendedYamlConfiguration()));
+
     private final RecordingSdk sdk = new RecordingSdk();
     private MockedStatic<Bukkit> bukkit;
 
@@ -44,7 +49,7 @@ class AgonesLifecycleTest {
     @Test
     @DisplayName("The server goes Ready only once every plugin has loaded")
     void readyOnlyAfterPluginsLoad() {
-        final AgonesLifecycle lifecycle = new AgonesLifecycle(sdk, new RoleGate(ServerRole.RESOURCE));
+        final AgonesLifecycle lifecycle = new AgonesLifecycle(sdk, new RoleGate(ServerRole.RESOURCE), SETTINGS);
 
         lifecycle.heartbeat();
         lifecycle.onServerLoad(new ServerLoadEvent(ServerLoadEvent.LoadType.RELOAD));
@@ -60,7 +65,7 @@ class AgonesLifecycleTest {
     @Test
     @DisplayName("A camp server publishes its camp slots instead of players")
     void campPublishesCampSlots() {
-        final AgonesLifecycle lifecycle = new AgonesLifecycle(sdk, new RoleGate(ServerRole.CAMP));
+        final AgonesLifecycle lifecycle = new AgonesLifecycle(sdk, new RoleGate(ServerRole.CAMP), SETTINGS);
         lifecycle.onServerLoad(new ServerLoadEvent(ServerLoadEvent.LoadType.STARTUP));
         final List<String> startup = sdk.take();
         assertFalse(startup.stream().anyMatch(call -> call.contains("players")), startup.toString());
@@ -72,7 +77,7 @@ class AgonesLifecycleTest {
     @Test
     @DisplayName("A counter the sidecar did not take is sent again on the next heartbeat")
     void refusedCounterIsSentAgain() {
-        final AgonesLifecycle lifecycle = new AgonesLifecycle(sdk, new RoleGate(ServerRole.RESOURCE));
+        final AgonesLifecycle lifecycle = new AgonesLifecycle(sdk, new RoleGate(ServerRole.RESOURCE), SETTINGS);
         sdk.accept = false;
         lifecycle.onServerLoad(new ServerLoadEvent(ServerLoadEvent.LoadType.STARTUP));
         sdk.take();
@@ -87,7 +92,7 @@ class AgonesLifecycleTest {
     @Test
     @DisplayName("Shutdown is reported once")
     void shutdownOnce() {
-        final AgonesLifecycle lifecycle = new AgonesLifecycle(sdk, new RoleGate(ServerRole.RESOURCE));
+        final AgonesLifecycle lifecycle = new AgonesLifecycle(sdk, new RoleGate(ServerRole.RESOURCE), SETTINGS);
         lifecycle.shutdown();
         lifecycle.shutdown();
         assertEquals(List.of("shutdown"), sdk.take());
@@ -100,7 +105,7 @@ class AgonesLifecycleTest {
         assertFalse(off.isEnabled());
         assertFalse(off.ready().join());
 
-        final AgonesLifecycle lifecycle = new AgonesLifecycle(off, new RoleGate(ServerRole.ALL));
+        final AgonesLifecycle lifecycle = new AgonesLifecycle(off, new RoleGate(ServerRole.ALL), SETTINGS);
         lifecycle.onServerLoad(new ServerLoadEvent(ServerLoadEvent.LoadType.STARTUP));
         lifecycle.heartbeat();
         lifecycle.shutdown();

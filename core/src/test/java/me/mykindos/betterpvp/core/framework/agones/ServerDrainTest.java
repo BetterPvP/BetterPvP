@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.framework.agones;
 
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.config.FixedConfig;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.network.protocol.ServerKicks;
@@ -22,11 +23,11 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.MockedStatic;
 
-import java.lang.reflect.Field;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -51,6 +52,7 @@ class ServerDrainTest {
     private final PlayerTransfer transfer = mock(PlayerTransfer.class);
     private final PluginManager plugins = mock(PluginManager.class);
     private MockedStatic<Bukkit> bukkit;
+    private final AtomicReference<AgonesConfig> settings = new AtomicReference<>(new AgonesConfig(6, 30, 120));
     private ServerDrain drain;
 
     @BeforeEach
@@ -68,9 +70,7 @@ class ServerDrainTest {
         final NetworkLayer network = mock(NetworkLayer.class);
         when(network.transfer()).thenReturn(transfer);
         drain = new ServerDrain(mock(Core.class), lifecycle, AgonesSdk.at(URI.create("http://localhost:1/")), network,
-                route);
-        setField("drainSeconds", 30);
-        setField("countdownSeconds", 120);
+                route, FixedConfig.from(settings::get));
 
         for (int i = 0; i < 2; i++) {
             final Player player = mock(Player.class);
@@ -109,7 +109,7 @@ class ServerDrainTest {
     @Test
     @DisplayName("A server that cannot empty kicks whoever is left as closing, then stops")
     void timesOut() throws Exception {
-        setField("drainSeconds", 0);
+        settings.set(new AgonesConfig(6, 0, 120));
         final List<Player> left = List.copyOf(online);
         drain.drain();
         drain.checkEmpty();
@@ -206,7 +206,7 @@ class ServerDrainTest {
     @Test
     @DisplayName("With no countdown set, as with instant rollouts, players are moved at once")
     void noCountdownMovesAtOnce() throws Exception {
-        setField("countdownSeconds", 0);
+        settings.set(new AgonesConfig(6, 30, 0));
         final List<Player> players = List.copyOf(online);
         drain.drainAfterCountdown();
 
@@ -242,12 +242,6 @@ class ServerDrainTest {
         drain.closeForShutdown();
 
         online.forEach(player -> verify(player, never()).kick(any(Component.class), any(PlayerKickEvent.Cause.class)));
-    }
-
-    private void setField(String name, Object value) throws Exception {
-        final Field field = ServerDrain.class.getDeclaredField(name);
-        field.setAccessible(true);
-        field.set(drain, value);
     }
 
 

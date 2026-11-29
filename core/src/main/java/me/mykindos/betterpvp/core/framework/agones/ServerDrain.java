@@ -5,7 +5,7 @@ import com.google.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -45,14 +45,9 @@ public class ServerDrain implements Listener {
     private final GameServerSdk sdk;
     private final NetworkLayer network;
     private final DrainRoute route;
+    private final TypedConfig<AgonesConfig> agonesConfig;
 
-    @Inject
-    @Config(path = "core.agones.drainSeconds", defaultValue = "30")
-    private int drainSeconds;
 
-    @Inject
-    @Config(path = "core.agones.drainCountdownSeconds", defaultValue = "120")
-    private int countdownSeconds;
 
     /** True from the start of the countdown, so the server takes nobody new while its players wait. */
     @Getter
@@ -64,7 +59,8 @@ public class ServerDrain implements Listener {
     private BukkitTask waiting;
 
     @Inject
-    public ServerDrain(Core core, AgonesLifecycle lifecycle, GameServerSdk sdk, NetworkLayer network, DrainRoute route) {
+    public ServerDrain(Core core, AgonesLifecycle lifecycle, GameServerSdk sdk, NetworkLayer network, DrainRoute route, TypedConfig<AgonesConfig> agonesConfig) {
+        this.agonesConfig = agonesConfig;
         this.core = core;
         this.lifecycle = lifecycle;
         this.sdk = sdk;
@@ -112,14 +108,14 @@ public class ServerDrain implements Listener {
         if (draining) {
             return;
         }
-        if (countdownSeconds <= 0 || Bukkit.getOnlinePlayers().isEmpty()) {
+        if (agonesConfig.get().getDrainCountdownSeconds() <= 0 || Bukkit.getOnlinePlayers().isEmpty()) {
             drain();
             return;
         }
 
         draining = true;
-        remaining = countdownSeconds;
-        log.info("Moving {} players off in {} seconds", Bukkit.getOnlinePlayers().size(), countdownSeconds).submit();
+        remaining = agonesConfig.get().getDrainCountdownSeconds();
+        log.info("Moving {} players off in {} seconds", Bukkit.getOnlinePlayers().size(), agonesConfig.get().getDrainCountdownSeconds()).submit();
         countdown = Bukkit.getScheduler().runTaskTimer(core, this::tick, 0L, 20L);
     }
 
@@ -129,7 +125,7 @@ public class ServerDrain implements Listener {
             return;
         }
 
-        if (remaining == countdownSeconds || remaining == 60 || remaining == 30 || remaining == 10) {
+        if (remaining == agonesConfig.get().getDrainCountdownSeconds() || remaining == 60 || remaining == 30 || remaining == 10) {
             final Component left = Component.text(String.format("%d:%02d", remaining / 60, remaining % 60),
                     NamedTextColor.YELLOW);
             Bukkit.getOnlinePlayers().forEach(player -> UtilMessage.message(player, "core.prefix.server",
@@ -169,7 +165,7 @@ public class ServerDrain implements Listener {
                 .toList();
         route.sendOn(players);
 
-        deadline = System.currentTimeMillis() + drainSeconds * 1000L;
+        deadline = System.currentTimeMillis() + agonesConfig.get().getDrainSeconds() * 1000L;
         waiting = Bukkit.getScheduler().runTaskTimer(core, this::checkEmpty, 20L, 20L);
     }
 

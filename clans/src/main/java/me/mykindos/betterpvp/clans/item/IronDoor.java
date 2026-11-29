@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.FallbackItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -39,12 +39,12 @@ public class IronDoor extends BaseItem {
 
     private transient boolean registered;
 
-    public IronDoor() {
+    @Inject
+    IronDoor() {
         super(translatableName("clans.item.iron-door.name"), ItemStack.of(Material.IRON_DOOR), ItemGroup.BLOCK, ItemRarity.COMMON);
     }
 
-    @Inject
-    private void registerRecipes(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
+    void registerRecipes(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
         if (registered) return;
         registered = true;
 

@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.clans.tips;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.core.tips.Tip;

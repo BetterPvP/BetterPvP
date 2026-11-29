@@ -9,7 +9,9 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.auctionhouse.ClanAuctionsFeature;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageConfig;
 import me.mykindos.betterpvp.clans.combat.ClansCombatFeature;
+import me.mykindos.betterpvp.clans.item.ClansItemsFeature;
 import me.mykindos.betterpvp.clans.quest.ClanQuestsFeature;
+import me.mykindos.betterpvp.clans.tips.ClanTipsFeature;
 import me.mykindos.betterpvp.clans.world.aldenmark.AldenmarkFeature;
 import me.mykindos.betterpvp.clans.world.generic.DayNightConfig;
 import me.mykindos.betterpvp.clans.world.generic.WorldRulesFeature;
@@ -47,8 +49,18 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(ClanTipsFeature.class)
+    Feature clanTips(ClanTipsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ClansCombatFeature.class)
     Feature combat(ClansCombatFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ClansItemsFeature.class)
+    Feature items(ClansItemsFeature feature);
 
     @Binds
     @IntoMap

@@ -6,7 +6,6 @@ import com.google.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Setter;
-import me.mykindos.betterpvp.clans.achievements.loader.ClansAchievementLoader;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.writer.ClanBank;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
@@ -20,7 +19,6 @@ import me.mykindos.betterpvp.clans.display.ClansSidebarListener;
 import me.mykindos.betterpvp.clans.injector.ClansInjectorModule;
 import me.mykindos.betterpvp.clans.leaderboards.ClansLeaderboardLoader;
 import me.mykindos.betterpvp.clans.listener.ClansListenerLoader;
-import me.mykindos.betterpvp.clans.tips.ClansTipLoader;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.ship.ShipService;
 import me.mykindos.betterpvp.core.Core;
@@ -135,9 +133,6 @@ public class Clans extends BPvPPlugin {
             featureRegistry = new FeatureRegistry(this, clansCommandLoader, services);
             featureRegistry.enable(component.features());
 
-            var clanTipManager = injector.getInstance(ClansTipLoader.class);
-            clanTipManager.loadTips(PACKAGE);
-
             clanManager = injector.getInstance(ClanManager.class);
             clanManager.loadFromList(clanManager.getRepository().getAll());
             injector.getInstance(ClanBank.class).sync(clanManager.getObjects().values());
@@ -151,9 +146,6 @@ public class Clans extends BPvPPlugin {
 
             var leaderboardLoader = injector.getInstance(ClansLeaderboardLoader.class);
             leaderboardLoader.registerLeaderboards(PACKAGE);
-
-            var clansAchievementLoader = injector.getInstance(ClansAchievementLoader.class);
-            clansAchievementLoader.loadAll(PACKAGE);
 
             updateEventExecutor.loadPlugin(this);
 

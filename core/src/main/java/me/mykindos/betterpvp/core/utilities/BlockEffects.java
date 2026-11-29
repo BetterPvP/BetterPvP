@@ -23,7 +23,7 @@ final class BlockEffects {
     }
 
     static void broadcast(@NotNull Block block, @NotNull BlockData data) {
-        // Capture NMS state BEFORE the block is broken — it becomes air after Player#breakBlock.
+        // Capture the state before the block breaks, since it is air after Player#breakBlock
         final BlockState capturedState = ((CraftBlockData) data).getState();
         final LevelAccessor nmsWorld = ((CraftBlock) block).getLevel();
         final BlockPos position = ((CraftBlock) block).getPosition();

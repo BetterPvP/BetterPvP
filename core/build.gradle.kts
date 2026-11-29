@@ -96,6 +96,8 @@ dependencies {
     testFixturesApi(libs.bundles.test)
     testFixturesApi("org.mockito:mockito-core:5.23.0")
     testFixturesImplementation(libs.guice)
+    // CoreServices hands out services built on PacketEvents, and a proxy of it loads every type it returns
+    testFixturesImplementation(libs.packetevents)
     testFixturesImplementation(libs.jooq)
     testFixturesImplementation(libs.postgres)
     testFixturesImplementation("io.zonky.test:embedded-postgres:2.1.0")

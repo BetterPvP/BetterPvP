@@ -5,9 +5,11 @@ import org.tomlj.TomlParseResult;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.InetSocketAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Optional;
 
 public final class ProxyConfig {
 
@@ -24,6 +26,7 @@ public final class ProxyConfig {
     private final String proxyName;
     private final int natsReplicas;
     private final int drainCountdownSeconds;
+    private final String publicAddress;
     private final String motd;
     private final String maintenanceMotd;
     private final String maintenanceVersion;
@@ -42,6 +45,7 @@ public final class ProxyConfig {
             String proxyName,
             int natsReplicas,
             int drainCountdownSeconds,
+            String publicAddress,
             String motd,
             String maintenanceMotd,
             String maintenanceVersion
@@ -59,6 +63,7 @@ public final class ProxyConfig {
         this.proxyName = proxyName;
         this.natsReplicas = natsReplicas;
         this.drainCountdownSeconds = drainCountdownSeconds;
+        this.publicAddress = publicAddress;
         this.motd = motd;
         this.maintenanceMotd = maintenanceMotd;
         this.maintenanceVersion = maintenanceVersion;
@@ -91,6 +96,7 @@ public final class ProxyConfig {
                 result.getString("network.proxy_name", () -> System.getenv().getOrDefault("HOSTNAME", "proxy")),
                 Math.toIntExact(result.getLong("network.replicas", () -> 1L)),
                 Math.toIntExact(result.getLong("network.drain_countdown_seconds", () -> 120L)),
+                result.getString("network.public_address", () -> ""),
                 result.getString("server_list.motd", () -> "<gold><bold>BetterPvP</bold></gold>"),
                 result.getString("server_list.maintenance_motd", () -> "<gold><bold>BetterPvP</bold></gold><newline><red>Down for maintenance"),
                 result.getString("server_list.maintenance_version", () -> "Maintenance")
@@ -151,6 +157,31 @@ public final class ProxyConfig {
     /** How long players are warned before an outdated proxy disconnects them. */
     public int drainCountdownSeconds() {
         return drainCountdownSeconds;
+    }
+
+    /**
+     * Where players join the network, such as {@code betterpvp.net:25565}. An outdated proxy transfers its players
+     * here instead of disconnecting them. Empty when unset, and then they are disconnected as before.
+     */
+    public Optional<InetSocketAddress> publicAddress() {
+        return parseAddress(publicAddress);
+    }
+
+    static Optional<InetSocketAddress> parseAddress(String address) {
+        if (address == null || address.isBlank()) {
+            return Optional.empty();
+        }
+        final String trimmed = address.trim();
+        final int colon = trimmed.lastIndexOf(':');
+        if (colon < 0) {
+            return Optional.of(InetSocketAddress.createUnresolved(trimmed, 25565));
+        }
+        try {
+            final int port = Integer.parseInt(trimmed.substring(colon + 1));
+            return Optional.of(InetSocketAddress.createUnresolved(trimmed.substring(0, colon), port));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
     }
 
     /** MiniMessage. */

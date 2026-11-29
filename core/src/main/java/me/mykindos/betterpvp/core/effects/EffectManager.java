@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.effects;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.effects.events.EffectExpireEvent;
 import me.mykindos.betterpvp.core.effects.events.EffectReceiveEvent;
@@ -134,6 +135,10 @@ public class EffectManager extends Manager<String, ConcurrentHashMap<String, Lis
     public EffectReceiveEvent addEffect(@NotNull LivingEntity target, @Nullable LivingEntity applier, @NotNull EffectType type, @NotNull String name, int level, long length, boolean overwrite, boolean permanent, boolean showParticles, @Nullable Predicate<LivingEntity> removalPredicate) {
         Effect effect = new Effect(target.getUniqueId().toString(), applier, type, name, level, length, permanent, showParticles, removalPredicate);
         return addEffect(target, effect, overwrite);
+    }
+
+    @Inject
+    EffectManager() {
     }
 
     public EffectReceiveEvent addEffect(LivingEntity target, Effect effect) {

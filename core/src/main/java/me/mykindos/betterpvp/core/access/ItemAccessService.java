@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.access;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccessComponent;
 import net.kyori.adventure.key.Key;
@@ -27,6 +28,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class ItemAccessService {
 
     private final List<ItemAccessProvider> providers = new CopyOnWriteArrayList<>();
+
+    @Inject
+    ItemAccessService() {
+    }
 
     public void register(ItemAccessProvider provider) {
         providers.add(provider);

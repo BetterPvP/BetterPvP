@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.quest.primitive;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.quest.model.PrimitiveData;
 import org.bukkit.entity.Player;
@@ -26,6 +27,10 @@ public class QuestPrimitiveHandlers {
     private final Map<String, QuestActionHandler> actions = new HashMap<>();
     private final Map<String, QuestGatingActionHandler> gatingActions = new HashMap<>();
     private final Set<String> warned = new HashSet<>();
+
+    @Inject
+    QuestPrimitiveHandlers() {
+    }
 
     public void registerCondition(String type, QuestConditionHandler handler) {
         conditions.put(type, handler);

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.scene.interaction;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.scene.ScenePlacement;
 import org.bukkit.entity.Player;
@@ -34,6 +35,10 @@ public class SceneInteractionRegistry {
      */
     public void register(@NotNull String id, @NotNull SceneInteraction action) {
         interactions.put(id.toLowerCase(Locale.ROOT), action);
+    }
+
+    @Inject
+    SceneInteractionRegistry() {
     }
 
     @Nullable

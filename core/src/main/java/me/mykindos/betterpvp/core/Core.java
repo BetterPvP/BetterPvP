@@ -33,7 +33,9 @@ import me.mykindos.betterpvp.core.framework.adapter.PluginAdapters;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeBootstrap;
-import me.mykindos.betterpvp.core.framework.feature.CoreServices;
+import me.mykindos.betterpvp.core.framework.feature.CoreBridgeModule;
+import me.mykindos.betterpvp.core.framework.feature.CoreComponent;
+import me.mykindos.betterpvp.core.framework.feature.DaggerCoreComponent;
 import me.mykindos.betterpvp.core.framework.feature.GuiceCoreServices;
 import me.mykindos.betterpvp.core.injector.CoreInjectorModule;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
@@ -67,6 +69,7 @@ import org.reflections.scanners.Scanners;
 import java.lang.reflect.Field;
 import java.time.LocalDate;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 
 @CustomLog
 public class Core extends BPvPPlugin {
@@ -79,9 +82,8 @@ public class Core extends BPvPPlugin {
 
     private Database database;
 
-    public CoreServices getServices() {
-        return injector.getInstance(GuiceCoreServices.class);
-    }
+    @Getter
+    private CoreComponent services;
 
     private ClientManager clientManager;
 
@@ -115,9 +117,15 @@ public class Core extends BPvPPlugin {
         Reflections reflections = new Reflections(PACKAGE);
         Set<Field> fields = fieldReflections.getFieldsAnnotatedWith(Config.class);
 
+        // Dagger and Guice each ask the other for the services the other builds, so each service exists once whichever
+        // side is asked.
+        final AtomicReference<Injector> guice = new AtomicReference<>();
+        services = DaggerCoreComponent.factory().create(this, new GuiceCoreServices(guice::get));
         injector = Guice.createInjector(new CoreInjectorModule(this),
                 new ConfigInjectorModule(this, fields),
-                new SmartBlockModule());
+                new SmartBlockModule(),
+                new CoreBridgeModule(services));
+        guice.set(injector);
 
         this.database = injector.getInstance(Database.class);
         database.getConnection().runDatabaseMigrations(getClass().getClassLoader(), "classpath:core-migrations/postgres/", "global");

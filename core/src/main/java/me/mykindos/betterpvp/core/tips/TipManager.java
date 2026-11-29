@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.tips;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
@@ -10,6 +11,10 @@ import java.util.Collection;
 @CustomLog
 @Singleton
 public class TipManager extends Manager<String, Tip> {
+
+    @Inject
+    public TipManager() {
+    }
 
     public void registerTip(BPvPPlugin plugin, Tip tip) {
         addObject(tip.getName(), tip);

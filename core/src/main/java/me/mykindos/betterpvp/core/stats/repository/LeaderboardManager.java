@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.stats.repository;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
 import me.mykindos.betterpvp.core.stats.Leaderboard;
 import me.mykindos.betterpvp.core.stats.LeaderboardCategory;
@@ -11,6 +12,10 @@ import java.util.stream.Collectors;
 
 @Singleton
 public final class LeaderboardManager extends Manager<String, Leaderboard<?, ?>> {
+
+    @Inject
+    LeaderboardManager() {
+    }
 
     @Override
     public Optional<Leaderboard<?, ?>> getObject(String identifier) {

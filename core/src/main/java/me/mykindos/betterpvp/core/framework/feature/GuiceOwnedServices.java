@@ -1,0 +1,123 @@
+package me.mykindos.betterpvp.core.framework.feature;
+
+import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
+import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
+import me.mykindos.betterpvp.core.combat.health.EntityHealthService;
+import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatLeaderboard;
+import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
+import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
+import me.mykindos.betterpvp.core.cooldowns.persistent.PersistentCooldownService;
+import me.mykindos.betterpvp.core.cutscene.CutsceneManager;
+import me.mykindos.betterpvp.core.database.Database;
+import me.mykindos.betterpvp.core.database.mappers.PropertyMapper;
+import me.mykindos.betterpvp.core.energy.EnergyService;
+import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
+import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
+import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
+import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
+import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.item.impl.ability.EndlessQuiverAbility;
+import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
+import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerInteraction;
+import me.mykindos.betterpvp.core.item.model.override.ItemModelOverrideService;
+import me.mykindos.betterpvp.core.item.purity.bias.PurityReforgeBiasRegistry;
+import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
+import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
+import me.mykindos.betterpvp.core.item.temper.TemperService;
+import me.mykindos.betterpvp.core.loot.LootTableRegistry;
+import me.mykindos.betterpvp.core.loot.session.LootSessionController;
+import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
+import me.mykindos.betterpvp.core.quest.QuestManager;
+import me.mykindos.betterpvp.core.quest.conversation.ConversationManager;
+import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
+import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
+import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
+import me.mykindos.betterpvp.core.world.content.WorldContentService;
+import me.mykindos.betterpvp.core.world.content.WorldSites;
+
+/**
+ * The core services Guice builds, which {@link CoreComponent} takes from here.
+ */
+public interface GuiceOwnedServices {
+
+    AchievementManager achievementManager();
+
+    BlockTagManager blockTagManager();
+
+    CannonService cannonService();
+
+    ClientManager clientManager();
+
+    CombatFeaturesService combatFeaturesService();
+
+    ComponentLookupService componentLookupService();
+
+    ConversationManager conversationManager();
+
+    CooldownManager cooldownManager();
+
+    CraftingRecipeRegistry craftingRecipeRegistry();
+
+    CutsceneManager cutsceneManager();
+
+    DamageLogManager damageLogManager();
+
+    Database database();
+
+    EndlessQuiverAbility endlessQuiverAbility();
+
+    EnergyService energyService();
+
+    EntityHealthService entityHealthService();
+
+    GlobalBlockBreakRules globalBlockBreakRules();
+
+    GlobalCombatLeaderboard globalCombatLeaderboard();
+
+    GlobalCombatStatsRepository globalCombatStatsRepository();
+
+    GuiScreens guiScreens();
+
+    ItemFactory itemFactory();
+
+    ItemModelOverrideService itemModelOverrideService();
+
+    ItemRegistry itemRegistry();
+
+    Ledger ledger();
+
+    LootSessionController lootSessionController();
+
+    LootTableRegistry lootTableRegistry();
+
+    PersistentCooldownService persistentCooldownService();
+
+    PlayerDataFlushes playerDataFlushes();
+
+    PropertyMapper propertyMapper();
+
+    PurityReforgeBiasRegistry purityReforgeBiasRegistry();
+
+    QuestManager questManager();
+
+    RuneSlotDistributionRegistry runeSlotDistributionRegistry();
+
+    SceneObjectRegistry sceneObjectRegistry();
+
+    TemperService temperService();
+
+    TreeFellerInteraction treeFellerInteraction();
+
+    UpdateEventExecutor updateEventExecutor();
+
+    WorldBlockHandler worldBlockHandler();
+
+    WorldContentService worldContentService();
+
+    WorldSites worldSites();
+
+}

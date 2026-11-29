@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.world.zone;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import net.kyori.adventure.key.Key;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -45,6 +46,7 @@ public class ZoneManager {
     private final Map<UUID, Zone> defaultZones = new ConcurrentHashMap<>();
     private final Map<Player, Zone> playerZones = new WeakHashMap<>();
 
+    @Inject
     public ZoneManager() {
         providers.add(index);
     }

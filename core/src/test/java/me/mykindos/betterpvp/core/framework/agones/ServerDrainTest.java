@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.framework.agones;
 
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
+import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.network.protocol.ServerKicks;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -47,6 +48,7 @@ class ServerDrainTest {
     private final List<Player> online = new ArrayList<>();
     private final AgonesLifecycle lifecycle = mock(AgonesLifecycle.class);
     private final DrainRoute route = mock(DrainRoute.class);
+    private final PlayerTransfer transfer = mock(PlayerTransfer.class);
     private final PluginManager plugins = mock(PluginManager.class);
     private MockedStatic<Bukkit> bukkit;
     private ServerDrain drain;
@@ -63,8 +65,10 @@ class ServerDrainTest {
         bukkit.when(Bukkit::getPluginManager).thenReturn(plugins);
         bukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
 
-        drain = new ServerDrain(mock(Core.class), lifecycle, AgonesSdk.at(URI.create("http://localhost:1/")),
-                mock(NetworkLayer.class), route);
+        final NetworkLayer network = mock(NetworkLayer.class);
+        when(network.transfer()).thenReturn(transfer);
+        drain = new ServerDrain(mock(Core.class), lifecycle, AgonesSdk.at(URI.create("http://localhost:1/")), network,
+                route);
         setField("drainSeconds", 30);
         setField("countdownSeconds", 120);
 
@@ -218,6 +222,26 @@ class ServerDrainTest {
         drain.drain();
 
         verify(route).sendOn(any());
+    }
+
+    @Test
+    @DisplayName("A stop that skipped the drain still hands every player to the proxy as closing")
+    void stopHandsPlayersToTheProxy() {
+        when(transfer.isAvailable()).thenReturn(true);
+        drain.closeForShutdown();
+
+        for (Player player : online) {
+            verify(player).kick(argThat(reason -> reason instanceof TranslatableComponent translatable
+                    && translatable.key().equals(ServerKicks.CLOSING)), eq(PlayerKickEvent.Cause.PLUGIN));
+        }
+    }
+
+    @Test
+    @DisplayName("A server that cannot send players anywhere leaves Paper's own stop alone")
+    void loneServerStopsAsUsual() {
+        drain.closeForShutdown();
+
+        online.forEach(player -> verify(player, never()).kick(any(Component.class), any(PlayerKickEvent.Cause.class)));
     }
 
     private void setField(String name, Object value) throws Exception {

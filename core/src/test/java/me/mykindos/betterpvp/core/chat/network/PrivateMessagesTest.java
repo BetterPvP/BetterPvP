@@ -202,6 +202,7 @@ class PrivateMessagesTest {
 
         assertEquals(PrivateMessages.Outcome.DELIVERED, send("Listener").getOutcome());
         assertEquals(1, bus.requested.size());
+        assertEquals(1, bus.askedFirstReply.size(), "the sender's line waits for the first reply, not the timeout");
 
         final BusMessage asked = bus.requested.getFirst();
         assertEquals(targetClient.getUniqueId().toString(), asked.getOrDefault("target", ""));

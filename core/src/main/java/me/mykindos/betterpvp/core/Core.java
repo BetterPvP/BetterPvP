@@ -26,6 +26,7 @@ import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
 import me.mykindos.betterpvp.core.framework.CurrentMode;
 import me.mykindos.betterpvp.core.framework.adapter.Adapters;
 import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
+import me.mykindos.betterpvp.core.framework.agones.ServerDrain;
 import me.mykindos.betterpvp.core.framework.metrics.ServerMetrics;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapters;
@@ -204,6 +205,8 @@ public class Core extends BPvPPlugin {
     @Override
     public void onDisable() {
         log.info("Shutting down...").submit();
+
+        injector.getInstance(ServerDrain.class).closeForShutdown();
 
         injector.getInstance(SoundManager.class).shutdown();
         log.info("Sound manager shut down").submit();

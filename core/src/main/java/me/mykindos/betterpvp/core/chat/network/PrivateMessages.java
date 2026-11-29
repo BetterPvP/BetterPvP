@@ -144,7 +144,8 @@ public class PrivateMessages {
      * Asks the network to deliver, and treats silence as nobody having the recipient.
      * <p>
      * The reply is the only proof that anything happened, so the sender's own line waits for it rather than being
-     * shown up front and contradicted a moment later.
+     * shown up front and contradicted a moment later. Only one server holds the recipient, so the first reply is
+     * the answer and the line shows as soon as it lands.
      */
     private @NotNull CompletableFuture<Result> deliverElsewhere(@NotNull Player sender, @NotNull Client senderClient,
                                                                 @NotNull Client targetClient, @NotNull String message) {
@@ -158,8 +159,8 @@ public class PrivateMessages {
         payload.put(TARGET, targetClient.getUniqueId().toString());
         payload.put(MESSAGE, message);
 
-        return bus.request(BusMessage.of(TOPIC, payload), REACH_TIMEOUT).thenApply(replies -> {
-            if (replies.isEmpty()) {
+        return bus.ask(BusMessage.of(TOPIC, payload), REACH_TIMEOUT).thenApply(reply -> {
+            if (reply.isEmpty()) {
                 return new Result(Outcome.NOT_FOUND, targetClient.getName());
             }
 

@@ -21,6 +21,8 @@ public class RecordingMessageBus implements MessageBus {
 
     public final List<BusMessage> published = new ArrayList<>();
     public final List<BusMessage> requested = new ArrayList<>();
+    /** The requests sent with {@link #ask(BusMessage, Duration)}, which settle on the first reply. */
+    public final List<BusMessage> askedFirstReply = new ArrayList<>();
 
     private final Map<String, List<Consumer<BusMessage>>> subscribers = new HashMap<>();
     private final Map<String, List<Function<BusMessage, Optional<BusMessage>>>> responders = new HashMap<>();
@@ -40,6 +42,13 @@ public class RecordingMessageBus implements MessageBus {
                                                                @NotNull Duration timeout) {
         requested.add(message);
         return CompletableFuture.completedFuture(replies);
+    }
+
+    @Override
+    public @NotNull CompletableFuture<Optional<BusMessage>> ask(@NotNull BusMessage message,
+                                                                @NotNull Duration timeout) {
+        askedFirstReply.add(message);
+        return request(message, timeout).thenApply(answers -> answers.stream().findFirst());
     }
 
     @Override

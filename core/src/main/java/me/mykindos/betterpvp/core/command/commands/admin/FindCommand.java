@@ -15,16 +15,20 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.List;
+
 /** {@code /find <player>}: the server and proxy a player is on, anywhere on the network. */
 @Singleton
 @CustomLog
 public class FindCommand extends Command implements IConsoleCommand {
 
     private final PlayerLocator locator;
+    private final NetworkCompletions completions;
 
     @Inject
-    public FindCommand(PlayerLocator locator) {
+    public FindCommand(PlayerLocator locator, NetworkCompletions completions) {
         this.locator = locator;
+        this.completions = completions;
     }
 
     @Override
@@ -78,8 +82,13 @@ public class FindCommand extends Command implements IConsoleCommand {
     }
 
     @Override
+    public List<String> processTabComplete(CommandSender sender, String[] args) {
+        return args.length == 1 ? completions.players(args[0]) : List.of();
+    }
+
+    @Override
     public String getArgumentType(int argCount) {
-        return argCount == 1 ? ArgumentType.PLAYER.name() : ArgumentType.NONE.name();
+        return ArgumentType.NONE.name();
     }
 
     @Override

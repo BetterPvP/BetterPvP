@@ -109,6 +109,8 @@ public class BuildRepository implements IRepository<RoleBuild> {
         Skill skill = skillManager.getObjects().get(skillName);
         if (skill == null) return;
         if (!skill.isEnabled()) {
+            // Kept, so the next save writes it back and the build still has it when the skill is enabled again
+            build.holdSkill(type, skillName + "," + level, level);
             if (!build.isActive()) return;
             Player player = Bukkit.getPlayer(build.getClientUUID());
             if (player == null) return;
@@ -139,12 +141,12 @@ public class BuildRepository implements IRepository<RoleBuild> {
                     .set(CHAMPIONS_BUILDS.CLIENT, build.getClientId())
                     .set(CHAMPIONS_BUILDS.ROLE, build.getRole().getName())
                     .set(CHAMPIONS_BUILDS.ID, build.getId())
-                    .set(CHAMPIONS_BUILDS.SWORD, getSkillDatabaseValue(build.getSwordSkill()))
-                    .set(CHAMPIONS_BUILDS.AXE, getSkillDatabaseValue(build.getAxeSkill()))
-                    .set(CHAMPIONS_BUILDS.BOW, getSkillDatabaseValue(build.getBow()))
-                    .set(CHAMPIONS_BUILDS.PASSIVE_A, getSkillDatabaseValue(build.getPassiveA()))
-                    .set(CHAMPIONS_BUILDS.PASSIVE_B, getSkillDatabaseValue(build.getPassiveB()))
-                    .set(CHAMPIONS_BUILDS.GLOBAL, getSkillDatabaseValue(build.getGlobal()))
+                    .set(CHAMPIONS_BUILDS.SWORD, getSkillDatabaseValue(build, SkillType.SWORD))
+                    .set(CHAMPIONS_BUILDS.AXE, getSkillDatabaseValue(build, SkillType.AXE))
+                    .set(CHAMPIONS_BUILDS.BOW, getSkillDatabaseValue(build, SkillType.BOW))
+                    .set(CHAMPIONS_BUILDS.PASSIVE_A, getSkillDatabaseValue(build, SkillType.PASSIVE_A))
+                    .set(CHAMPIONS_BUILDS.PASSIVE_B, getSkillDatabaseValue(build, SkillType.PASSIVE_B))
+                    .set(CHAMPIONS_BUILDS.GLOBAL, getSkillDatabaseValue(build, SkillType.GLOBAL))
                     .set(CHAMPIONS_BUILDS.ACTIVE, build.isActive() ? 1 : 0)
                     .set(CHAMPIONS_BUILDS.NAME, build.getName())
                     .onConflict(CHAMPIONS_BUILDS.CLIENT, CHAMPIONS_BUILDS.ROLE, CHAMPIONS_BUILDS.ID).doNothing()
@@ -155,8 +157,13 @@ public class BuildRepository implements IRepository<RoleBuild> {
         });
     }
 
-    private String getSkillDatabaseValue(BuildSkill skill) {
-        return skill == null ? null : skill.getSkill().getName() + "," + skill.getLevel();
+    private String getSkillDatabaseValue(RoleBuild build, SkillType type) {
+        final BuildSkill skill = build.getBuildSkill(type);
+        if (skill != null) {
+            return skill.getSkill().getName() + "," + skill.getLevel();
+        }
+        final RoleBuild.HeldSkill held = build.getHeldSkill(type);
+        return held == null ? null : held.getValue();
     }
 
     public void update(RoleBuild build) {
@@ -165,22 +172,22 @@ public class BuildRepository implements IRepository<RoleBuild> {
                     .set(CHAMPIONS_BUILDS.CLIENT, build.getClientId())
                     .set(CHAMPIONS_BUILDS.ROLE, build.getRole().getName())
                     .set(CHAMPIONS_BUILDS.ID, build.getId())
-                    .set(CHAMPIONS_BUILDS.SWORD, getSkillDatabaseValue(build.getSwordSkill()))
-                    .set(CHAMPIONS_BUILDS.AXE, getSkillDatabaseValue(build.getAxeSkill()))
-                    .set(CHAMPIONS_BUILDS.BOW, getSkillDatabaseValue(build.getBow()))
-                    .set(CHAMPIONS_BUILDS.PASSIVE_A, getSkillDatabaseValue(build.getPassiveA()))
-                    .set(CHAMPIONS_BUILDS.PASSIVE_B, getSkillDatabaseValue(build.getPassiveB()))
-                    .set(CHAMPIONS_BUILDS.GLOBAL, getSkillDatabaseValue(build.getGlobal()))
+                    .set(CHAMPIONS_BUILDS.SWORD, getSkillDatabaseValue(build, SkillType.SWORD))
+                    .set(CHAMPIONS_BUILDS.AXE, getSkillDatabaseValue(build, SkillType.AXE))
+                    .set(CHAMPIONS_BUILDS.BOW, getSkillDatabaseValue(build, SkillType.BOW))
+                    .set(CHAMPIONS_BUILDS.PASSIVE_A, getSkillDatabaseValue(build, SkillType.PASSIVE_A))
+                    .set(CHAMPIONS_BUILDS.PASSIVE_B, getSkillDatabaseValue(build, SkillType.PASSIVE_B))
+                    .set(CHAMPIONS_BUILDS.GLOBAL, getSkillDatabaseValue(build, SkillType.GLOBAL))
                     .set(CHAMPIONS_BUILDS.ACTIVE, build.isActive() ? 1 : 0 )
                     .set(CHAMPIONS_BUILDS.NAME, build.getName())
                     .onConflict(CHAMPIONS_BUILDS.CLIENT, CHAMPIONS_BUILDS.ROLE, CHAMPIONS_BUILDS.ID)
                     .doUpdate()
-                    .set(CHAMPIONS_BUILDS.SWORD, getSkillDatabaseValue(build.getSwordSkill()))
-                    .set(CHAMPIONS_BUILDS.AXE, getSkillDatabaseValue(build.getAxeSkill()))
-                    .set(CHAMPIONS_BUILDS.BOW, getSkillDatabaseValue(build.getBow()))
-                    .set(CHAMPIONS_BUILDS.PASSIVE_A, getSkillDatabaseValue(build.getPassiveA()))
-                    .set(CHAMPIONS_BUILDS.PASSIVE_B, getSkillDatabaseValue(build.getPassiveB()))
-                    .set(CHAMPIONS_BUILDS.GLOBAL, getSkillDatabaseValue(build.getGlobal()))
+                    .set(CHAMPIONS_BUILDS.SWORD, getSkillDatabaseValue(build, SkillType.SWORD))
+                    .set(CHAMPIONS_BUILDS.AXE, getSkillDatabaseValue(build, SkillType.AXE))
+                    .set(CHAMPIONS_BUILDS.BOW, getSkillDatabaseValue(build, SkillType.BOW))
+                    .set(CHAMPIONS_BUILDS.PASSIVE_A, getSkillDatabaseValue(build, SkillType.PASSIVE_A))
+                    .set(CHAMPIONS_BUILDS.PASSIVE_B, getSkillDatabaseValue(build, SkillType.PASSIVE_B))
+                    .set(CHAMPIONS_BUILDS.GLOBAL, getSkillDatabaseValue(build, SkillType.GLOBAL))
                     .set(CHAMPIONS_BUILDS.ACTIVE, build.isActive() ? 1 : 0)
                     .set(CHAMPIONS_BUILDS.NAME, build.getName())
                     .execute();

@@ -34,3 +34,13 @@ dependencies {
     testImplementation("org.mockito:mockito-core:5.23.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
+
+// jooqdynamic keeps jOOQ off the runtime classpath, since core ships it, so tests that load jOOQ types add it here
+val jooqTestRuntime: Configuration = configurations.detachedConfiguration(
+    project.dependencies.create(
+        extensions.getByType<VersionCatalogsExtension>().named("libs")
+            .findLibrary("jooq").orElseThrow().get().toString()))
+
+tasks.test {
+    classpath += jooqTestRuntime
+}

@@ -56,6 +56,8 @@ public class BuildEdits {
             return false;
         }
         final RoleBuild previous = build.copy();
+        // A skill held in the slot gives way, and its points become free to spend
+        build.releaseHeldSkill(skill.getType());
         BuildSkill current = build.getBuildSkill(skill.getType());
         if (current != null && !current.getSkill().equals(skill)) {
             build.setPoints(build.getPoints() + current.getLevel());
@@ -95,8 +97,14 @@ public class BuildEdits {
         return true;
     }
 
-    /** Takes every skill out of the build and refunds its points, dequipping each so its effects stop. */
+    /**
+     * Takes every skill out of the build, held ones included, and refunds its points, dequipping each so its effects
+     * stop.
+     */
     public static void reset(Player player, RoleBuild build) {
+        for (SkillType type : SkillType.values()) {
+            build.releaseHeldSkill(type);
+        }
         for (BuildSkill slotted : List.copyOf(build.getActiveSkills())) {
             final RoleBuild previous = build.copy();
             build.setSkill(slotted.getSkill().getType(), null);

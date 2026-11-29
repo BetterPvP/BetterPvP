@@ -8,17 +8,22 @@ import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
 import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
+import me.mykindos.betterpvp.core.effects.ProtectionConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
 import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
+import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
+import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
 import me.mykindos.betterpvp.core.repair.RepairConfig;
 import me.mykindos.betterpvp.core.repair.SalvageConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
+import me.mykindos.betterpvp.core.trade.TradeConfig;
 import me.mykindos.betterpvp.core.world.WorldConfig;
 
 /**
@@ -41,11 +46,17 @@ public interface CoreComponent extends CoreServices {
 
     TypedConfig<CommandsConfig> commandsConfig();
 
+    TypedConfig<CutsceneConfig> cutsceneConfig();
+
     TypedConfig<DiscordConfig> discordConfig();
 
     TypedConfig<EnergyConfig> energyConfig();
 
     TypedConfig<MetricsConfig> metricsConfig();
+
+    TypedConfig<OverloadConfig> overloadConfig();
+
+    TypedConfig<ProtectionConfig> protectionConfig();
 
     TypedConfig<RepairConfig> repairConfig();
 
@@ -54,6 +65,10 @@ public interface CoreComponent extends CoreServices {
     TypedConfig<SalvageConfig> salvageConfig();
 
     TypedConfig<TipConfig> tipConfig();
+
+    TypedConfig<TradeConfig> tradeConfig();
+
+    TypedConfig<TreeFellerConfig> treeFellerConfig();
 
     TypedConfig<UpdaterConfig> updaterConfig();
 

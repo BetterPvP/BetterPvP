@@ -8,17 +8,22 @@ import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
 import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
+import me.mykindos.betterpvp.core.effects.ProtectionConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
 import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
+import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
+import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
 import me.mykindos.betterpvp.core.repair.RepairConfig;
 import me.mykindos.betterpvp.core.repair.SalvageConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
+import me.mykindos.betterpvp.core.trade.TradeConfig;
 import me.mykindos.betterpvp.core.world.WorldConfig;
 
 /**
@@ -65,6 +70,12 @@ interface CoreConfigModule {
 
     @Provides
     @Singleton
+    static TypedConfig<CutsceneConfig> cutsceneConfig(Core core) {
+        return TypedConfig.of(core, "config", CutsceneConfig::read);
+    }
+
+    @Provides
+    @Singleton
     static TypedConfig<DiscordConfig> discordConfig(Core core) {
         return TypedConfig.of(core, "config", DiscordConfig::read);
     }
@@ -79,6 +90,18 @@ interface CoreConfigModule {
     @Singleton
     static TypedConfig<MetricsConfig> metricsConfig(Core core) {
         return TypedConfig.of(core, "config", MetricsConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<OverloadConfig> overloadConfig(Core core) {
+        return TypedConfig.of(core, "config", OverloadConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<ProtectionConfig> protectionConfig(Core core) {
+        return TypedConfig.of(core, "config", ProtectionConfig::read);
     }
 
     @Provides
@@ -103,6 +126,18 @@ interface CoreConfigModule {
     @Singleton
     static TypedConfig<TipConfig> tipConfig(Core core) {
         return TypedConfig.of(core, "config", TipConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<TradeConfig> tradeConfig(Core core) {
+        return TypedConfig.of(core, "config", TradeConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<TreeFellerConfig> treeFellerConfig(Core core) {
+        return TypedConfig.of(core, "config", TreeFellerConfig::read);
     }
 
     @Provides

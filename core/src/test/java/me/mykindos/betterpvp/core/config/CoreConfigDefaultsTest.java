@@ -3,17 +3,22 @@ package me.mykindos.betterpvp.core.config;
 import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
+import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
+import me.mykindos.betterpvp.core.effects.ProtectionConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
 import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
+import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
+import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
 import me.mykindos.betterpvp.core.repair.RepairConfig;
 import me.mykindos.betterpvp.core.repair.SalvageConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
+import me.mykindos.betterpvp.core.trade.TradeConfig;
 import me.mykindos.betterpvp.core.world.WorldConfig;
 import org.junit.jupiter.api.Test;
 
@@ -101,6 +106,19 @@ class CoreConfigDefaultsTest {
         assertTrue(CommandsConfig.read(file).isOnlyStaffSeeOthersPing());
         assertFalse(WorldConfig.read(file).isHungerEnabled());
         assertEquals(20, WorldConfig.read(file).getExcursionGatherSeconds());
+    }
+
+    @Test
+    void cutsceneProtectionItemsAndTrade() {
+        assertEquals(65, CutsceneConfig.read(file).getLetterboxTopHeight());
+        assertEquals(6, CutsceneConfig.read(file).getLetterboxSlideTicks());
+        assertEquals(10.0, ProtectionConfig.read(file).getReserveTime());
+        assertEquals(35, TreeFellerConfig.read(file).getMaxBlocks());
+        final OverloadConfig overload = OverloadConfig.read(file);
+        assertTrue(overload.isEnabled());
+        assertEquals(3, overload.getCap());
+        assertEquals("LEGENDARY", overload.getRarityThreshold());
+        assertEquals(120, TradeConfig.read(file).getNegotiationSeconds());
     }
 
 }

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -58,7 +58,7 @@ public class BarbedArrows extends Skill implements PassiveSkill, DamageSkill {
     private double slowDuration;
 
     @Inject
-    public BarbedArrows(Champions champions, ChampionsManager championsManager) {
+    BarbedArrows(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.bow;
 
 import com.destroystokyo.paper.ParticleBuilder;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
@@ -39,7 +39,7 @@ public class SmokeArrow extends PrepareArrowSkill implements DebuffSkill {
     private int slownessStrength;
 
     @Inject
-    public SmokeArrow(Champions champions, ChampionsManager championsManager) {
+    SmokeArrow(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

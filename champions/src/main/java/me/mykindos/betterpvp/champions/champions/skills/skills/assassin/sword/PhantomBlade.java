@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -61,7 +61,7 @@ public class PhantomBlade extends Skill implements InteractSkill, CooldownSkill,
     private double cooldownReductionPerLevel;
 
     @Inject
-    public PhantomBlade(Champions champions, ChampionsManager championsManager) {
+    PhantomBlade(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

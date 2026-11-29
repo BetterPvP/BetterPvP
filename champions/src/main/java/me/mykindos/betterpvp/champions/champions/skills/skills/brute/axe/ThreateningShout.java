@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -63,7 +63,7 @@ public class ThreateningShout extends Skill implements Listener, InteractSkill, 
     private final Map<Player, ThreateningShoutData> playerDataMap;
 
     @Inject
-    public ThreateningShout(Champions champions, ChampionsManager championsManager) {
+    ThreateningShout(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
         playerDataMap = new WeakHashMap<>();
     }

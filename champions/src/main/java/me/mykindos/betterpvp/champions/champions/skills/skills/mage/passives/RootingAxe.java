@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -45,7 +45,7 @@ public class RootingAxe extends Skill implements PassiveSkill, CooldownSkill, De
     private final WorldBlockHandler blockHandler;
 
     @Inject
-    public RootingAxe(Champions champions, ChampionsManager championsManager, WorldBlockHandler blockHandler) {
+    RootingAxe(Champions champions, ChampionsManager championsManager, WorldBlockHandler blockHandler) {
         super(champions, championsManager);
         this.blockHandler = blockHandler;
     }

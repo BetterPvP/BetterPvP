@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
@@ -55,7 +55,7 @@ public class Pestilence extends ChannelSkill implements InteractSkill, CooldownS
     private double expirySeconds;
 
     @Inject
-    public Pestilence(Champions champions, ChampionsManager championsManager, EffectManager effectManager) {
+    Pestilence(Champions champions, ChampionsManager championsManager, EffectManager effectManager) {
         super(champions, championsManager);
         this.effectManager = effectManager;
     }

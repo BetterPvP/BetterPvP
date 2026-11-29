@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe;
 
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -67,7 +67,7 @@ public class Fissure extends Skill implements InteractSkill, CooldownSkill, List
     private final List<FissureCast> activeCasts = new ArrayList<>();
 
     @Inject
-    public Fissure(Champions champions, ChampionsManager championsManager, WorldBlockHandler blockHandler) {
+    Fissure(Champions champions, ChampionsManager championsManager, WorldBlockHandler blockHandler) {
         super(champions, championsManager);
         this.blockHandler = blockHandler;
     }

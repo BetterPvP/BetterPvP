@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -39,7 +39,7 @@ public class Thorns extends Skill implements PassiveSkill, Listener, DefensiveSk
     private double damageIncreasePerLevel;
 
     @Inject
-    public Thorns(Champions champions, ChampionsManager championsManager) {
+    Thorns(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
@@ -48,7 +48,7 @@ public class Immolate extends ActiveToggleSkill implements EnergySkill, Throwabl
     private int vulnerabilityStrength;
 
     @Inject
-    public Immolate(Champions champions, ChampionsManager championsManager) {
+    Immolate(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

@@ -2,8 +2,8 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passive
 
 
 import com.google.common.base.Preconditions;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -49,7 +49,7 @@ public class Recall extends Skill implements CooldownToggleSkill, Listener, Move
     private double durationIncreasePerLevel;
 
     @Inject
-    public Recall(Champions champions, ChampionsManager championsManager) {
+    Recall(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

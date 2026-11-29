@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword;
 
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
@@ -62,7 +62,7 @@ public class Inferno extends ChannelSkill implements InteractSkill, EnergyChanne
     private double immuneTime;
 
     @Inject
-    public Inferno(Champions champions, ChampionsManager championsManager) {
+    Inferno(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

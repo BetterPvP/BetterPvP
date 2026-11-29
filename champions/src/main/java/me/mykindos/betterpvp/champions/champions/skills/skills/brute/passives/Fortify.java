@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -37,7 +37,7 @@ public class Fortify extends Skill implements PassiveSkill, DefensiveSkill {
 
 
     @Inject
-    public Fortify(Champions champions, ChampionsManager championsManager) {
+    Fortify(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
         numParticles = 8;
         particleRadius = 0.5;

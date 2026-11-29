@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -63,7 +63,7 @@ public class Rupture extends Skill implements Listener, InteractSkill, CooldownS
     private int slowStrength;
 
     @Inject
-    public Rupture(Champions champions, ChampionsManager championsManager) {
+    Rupture(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

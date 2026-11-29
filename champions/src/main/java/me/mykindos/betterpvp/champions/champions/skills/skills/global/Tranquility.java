@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.global;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -31,7 +31,7 @@ public class Tranquility extends Skill implements PassiveSkill, Listener, BuffSk
     private int regenerationStrength;
 
     @Inject
-    public Tranquility(Champions champions, ChampionsManager championsManager) {
+    Tranquility(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -49,7 +49,7 @@ public class Frailty extends Skill implements PassiveSkill, OffensiveSkill {
     private double damagePercentIncreasePerLevel;
 
     @Inject
-    public Frailty(Champions champions, ChampionsManager championsManager) {
+    Frailty(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

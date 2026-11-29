@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.sword;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
@@ -53,7 +53,7 @@ public class Disengage extends ChannelSkill implements CooldownSkill, InteractSk
     private int slowStrength;
 
     @Inject
-    public Disengage(Champions champions, ChampionsManager championsManager) {
+    Disengage(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

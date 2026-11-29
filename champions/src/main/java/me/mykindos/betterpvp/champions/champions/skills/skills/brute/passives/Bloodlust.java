@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -50,7 +50,7 @@ public class Bloodlust extends Skill implements PassiveSkill, BuffSkill, HealthS
     private double health;
 
     @Inject
-    public Bloodlust(Champions champions, ChampionsManager championsManager, DamageLogManager damageLogManager) {
+    Bloodlust(Champions champions, ChampionsManager championsManager, DamageLogManager damageLogManager) {
         super(champions, championsManager);
         this.damageLogManager = damageLogManager;
     }

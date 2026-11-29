@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -36,7 +36,7 @@ public class HolyLight extends Skill implements PassiveSkill, HealthSkill, TeamS
     public double durationIncreasePerLevel;
 
     @Inject
-    public HolyLight(Champions champions, ChampionsManager championsManager) {
+    HolyLight(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

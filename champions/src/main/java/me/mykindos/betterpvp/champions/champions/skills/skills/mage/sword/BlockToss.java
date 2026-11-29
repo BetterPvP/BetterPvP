@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
@@ -72,7 +72,7 @@ public class BlockToss extends ChargeSkill implements Listener, InteractSkill, C
     private double hitBoxSize;
 
     @Inject
-    public BlockToss(Champions champions, ChampionsManager championsManager) {
+    BlockToss(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

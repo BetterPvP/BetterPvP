@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -48,7 +48,7 @@ public class Longshot extends Skill implements PassiveSkill, DamageSkill, Offens
     private double distanceDecreasePerLevel;
 
     @Inject
-    public Longshot(Champions champions, ChampionsManager championsManager) {
+    Longshot(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

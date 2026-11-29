@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -41,7 +41,7 @@ public class WhirlwindSword extends Skill implements InteractSkill, CooldownSkil
     private double damageIncreasePerLevel;
 
     @Inject
-    public WhirlwindSword(Champions champions, ChampionsManager championsManager) {
+    WhirlwindSword(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

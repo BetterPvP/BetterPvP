@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
@@ -50,7 +50,7 @@ public class Skullsplitter extends Skill implements InteractSkill, Listener, Coo
     private double projectileSpeed;
 
     @Inject
-    public Skullsplitter(Champions champions, ChampionsManager championsManager, EffectManager effectManager) {
+    Skullsplitter(Champions champions, ChampionsManager championsManager, EffectManager effectManager) {
         super(champions, championsManager);
         this.effectManager = effectManager;
     }

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
@@ -59,7 +59,7 @@ public class Blizzard extends ChannelSkill implements InteractSkill, EnergyChann
     private double verticalSpreadIncreasePerLevel;
 
     @Inject
-    public Blizzard(Champions champions, ChampionsManager championsManager) {
+    Blizzard(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

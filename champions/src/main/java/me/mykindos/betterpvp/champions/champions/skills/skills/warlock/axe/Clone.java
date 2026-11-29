@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.axe;
 
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
@@ -92,7 +92,7 @@ public class Clone extends Skill implements InteractSkill, CooldownSkill, Listen
     private int slownessLevel;
 
     @Inject
-    public Clone(Champions champions, ChampionsManager championsManager) {
+    Clone(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

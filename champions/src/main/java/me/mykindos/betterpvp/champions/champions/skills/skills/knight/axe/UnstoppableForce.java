@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
@@ -69,7 +69,7 @@ public class UnstoppableForce extends ChannelSkill implements InteractSkill, Ene
     private double hitboxExpansion;
 
     @Inject
-    public UnstoppableForce(Champions champions, ChampionsManager championsManager) {
+    UnstoppableForce(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
         this.stepHeightKey = new NamespacedKey(champions, "unstoppable_force_step_height");
     }

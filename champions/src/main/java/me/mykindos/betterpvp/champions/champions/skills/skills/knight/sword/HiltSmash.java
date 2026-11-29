@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword;
 
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -54,7 +54,7 @@ public class HiltSmash extends Skill implements CooldownSkill, Listener, Offensi
     private double hitDistance;
 
     @Inject
-    public HiltSmash(Champions champions, ChampionsManager championsManager) {
+    HiltSmash(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

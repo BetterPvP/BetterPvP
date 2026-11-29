@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -71,7 +71,7 @@ public class Takedown extends Skill implements InteractSkill, CooldownSkill, Lis
     private double fallDamageLimit;
 
     @Inject
-    public Takedown(Champions champions, ChampionsManager championsManager, TaskScheduler taskScheduler) {
+    Takedown(Champions champions, ChampionsManager championsManager, TaskScheduler taskScheduler) {
         super(champions, championsManager);
         this.taskScheduler = taskScheduler;
     }

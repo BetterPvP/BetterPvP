@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -49,7 +49,7 @@ public class Gravebind extends Skill implements CooldownToggleSkill, Listener, C
     private int caughtSpikes;
 
     @Inject
-    public Gravebind(Champions champions, ChampionsManager championsManager) {
+    Gravebind(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

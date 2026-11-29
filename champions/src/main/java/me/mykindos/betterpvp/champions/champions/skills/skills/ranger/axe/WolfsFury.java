@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.axe;
 
 import com.destroystokyo.paper.ParticleBuilder;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.event.player.PlayerArmSwingEvent;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -50,7 +50,7 @@ public class WolfsFury extends Skill implements InteractSkill, CooldownSkill, Li
     private double missedSwingsIncreasePerLevel;
 
     @Inject
-    public WolfsFury(Champions champions, ChampionsManager championsManager) {
+    WolfsFury(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

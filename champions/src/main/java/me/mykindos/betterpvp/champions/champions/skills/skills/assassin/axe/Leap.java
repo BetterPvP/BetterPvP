@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -46,7 +46,7 @@ public class Leap extends Skill implements InteractSkill, CooldownSkill, Listene
     private double fallDamageLimit;
 
     @Inject
-    public Leap(Champions champions, ChampionsManager championsManager, TaskScheduler taskScheduler) {
+    Leap(Champions champions, ChampionsManager championsManager, TaskScheduler taskScheduler) {
         super(champions, championsManager);
         this.taskScheduler = taskScheduler;
     }

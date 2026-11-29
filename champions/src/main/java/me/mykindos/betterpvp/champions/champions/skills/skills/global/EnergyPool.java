@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.global;
 
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -28,7 +28,7 @@ public class EnergyPool extends Skill implements PassiveSkill, BuffSkill {
     private double energyPoolIncreasePerLevel;
 
     @Inject
-    public EnergyPool(Champions champions, ChampionsManager championsManager) {
+    EnergyPool(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

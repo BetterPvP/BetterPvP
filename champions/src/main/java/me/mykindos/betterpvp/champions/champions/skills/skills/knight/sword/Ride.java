@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword;
 
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
@@ -47,7 +47,7 @@ public class Ride extends Skill implements InteractSkill, CooldownSkill, Listene
     private double lifespan;
 
     @Inject
-    public Ride(Champions champions, ChampionsManager championsManager) {
+    Ride(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

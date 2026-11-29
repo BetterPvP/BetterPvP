@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword;
 
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Data;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
@@ -61,7 +61,7 @@ public class Swarm extends ChannelSkill implements InteractSkill, EnergyChannelS
     private double batDamage;
 
     @Inject
-    public Swarm(Champions champions, ChampionsManager championsManager) {
+    Swarm(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
@@ -54,7 +54,7 @@ public class IcePrison extends Skill implements InteractSkill, CooldownSkill, Li
     private double variance;
 
     @Inject
-    public IcePrison(Champions champions, ChampionsManager championsManager, WorldBlockHandler blockHandler) {
+    IcePrison(Champions champions, ChampionsManager championsManager, WorldBlockHandler blockHandler) {
         super(champions, championsManager);
         this.blockHandler = blockHandler;
     }

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
@@ -38,7 +38,7 @@ public class Void extends ActiveToggleSkill implements EnergySkill, DefensiveSki
     public int slownessStrength;
 
     @Inject
-    public Void(Champions champions, ChampionsManager championsManager) {
+    Void(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

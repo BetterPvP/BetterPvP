@@ -113,7 +113,7 @@ class LeaseBookTest {
     void onlineLeavesOutPlayersOnADeadProxy() {
         book.login(player, "Steve", "proxy-1");
         now.addAndGet(5_000);
-        book.proxyHeartbeat("proxy-2");
+        book.proxyHeartbeat("proxy-2", List.of());
         assertTrue(book.online().isEmpty());
     }
 
@@ -155,5 +155,43 @@ class LeaseBookTest {
         assertTrue(book.login(player, "Player", "proxy-1"));
         now.addAndGet(30_000);
         assertFalse(book.login(player, "Player", "proxy-2"));
+    }
+
+    @Test
+    void aRestartedServiceLearnsTheAccountsAProxyAlreadyHas() {
+        final LeaseBook restarted = new LeaseBook(10_000, 5_000, now::get);
+        restarted.proxyHeartbeat("proxy-1", List.of(new PlayerWhereabouts(player, "Steve", "proxy-1", "spawn-abc")));
+
+        assertEquals(List.of(new PlayerWhereabouts(player, "Steve", "proxy-1", "spawn-abc")), restarted.online());
+        assertFalse(restarted.login(player, "Steve", "proxy-2"), "the account is bound to the proxy that has it");
+    }
+
+    @Test
+    void aProxyHeartbeatLetsGoOfAnAccountItNoLongerHas() {
+        book.login(player, "Steve", "proxy-1");
+        now.addAndGet(5_000);
+        book.proxyHeartbeat("proxy-1", List.of());
+
+        assertTrue(book.online().isEmpty());
+        assertTrue(book.login(player, "Steve", "proxy-2"));
+    }
+
+    @Test
+    void aHeartbeatOlderThanALoginOrLogoutLeavesItAlone() {
+        book.login(player, "Steve", "proxy-1");
+        book.proxyHeartbeat("proxy-1", List.of());
+        assertEquals(1, book.online().size(), "a heartbeat sent before the login does not undo it");
+
+        book.logout(player, "proxy-1");
+        book.proxyHeartbeat("proxy-1", List.of(new PlayerWhereabouts(player, "Steve", "proxy-1", null)));
+        assertTrue(book.online().isEmpty(), "a heartbeat sent before the logout does not bind them again");
+    }
+
+    @Test
+    void aProxyHeartbeatNeverTakesAnAccountAnotherLiveProxyHas() {
+        book.login(player, "Steve", "proxy-1");
+        book.proxyHeartbeat("proxy-2", List.of(new PlayerWhereabouts(player, "Steve", "proxy-2", "camp-abc")));
+
+        assertEquals(List.of(new PlayerWhereabouts(player, "Steve", "proxy-1", null)), book.online());
     }
 }

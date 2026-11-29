@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.proxy.network;
 import me.mykindos.betterpvp.sessions.ProxySessions;
 
 import java.time.Duration;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -31,7 +32,7 @@ public class ServiceSessions implements NetworkSessions {
     }
 
     @Override
-    public void heartbeat() {
-        sessions.heartbeat();
+    public void heartbeat(Map<UUID, String> names, Map<UUID, String> servers) {
+        sessions.heartbeat(names, servers);
     }
 }

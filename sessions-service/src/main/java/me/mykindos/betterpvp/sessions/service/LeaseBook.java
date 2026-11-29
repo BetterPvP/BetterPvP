@@ -6,8 +6,10 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.LongSupplier;
 
@@ -20,6 +22,10 @@ import java.util.function.LongSupplier;
  * <p>
  * Hearing from nobody for longer than a lease means this service was cut off, not that every holder died, so the
  * first message after such a silence gives every lease and proxy a fresh start before anything is decided.
+ * <p>
+ * Each proxy heartbeat lists the accounts that proxy has, so a restarted service learns them again and a lost logout
+ * is undone. A heartbeat may be older than the last login or logout it crosses, so a binding or departure younger
+ * than a proxy timeout is left as it is.
  */
 public class LeaseBook {
 
@@ -33,6 +39,8 @@ public class LeaseBook {
     private final Map<UUID, String> names = new HashMap<>();
     private final Map<UUID, String> connectedTo = new HashMap<>();
     private final Map<String, Long> proxySeen = new HashMap<>();
+    private final Map<UUID, Long> boundAt = new HashMap<>();
+    private final Map<UUID, Departure> departures = new HashMap<>();
     private long lastHeard;
 
     public LeaseBook(long leaseMillis, long proxyTimeoutMillis, @NotNull LongSupplier clock) {
@@ -85,17 +93,14 @@ public class LeaseBook {
         if (bound != null && !bound.equals(proxy) && now - proxySeen.getOrDefault(bound, 0L) < proxyTimeoutMillis) {
             return false;
         }
-        proxies.put(player, proxy);
-        names.put(player, name);
+        bind(player, name, proxy, now);
         return true;
     }
 
     public synchronized void logout(@NotNull UUID player, @NotNull String proxy) {
-        proxySeen.put(proxy, hear());
-        if (proxies.remove(player, proxy)) {
-            names.remove(player);
-            connectedTo.remove(player);
-        }
+        final long now = hear();
+        proxySeen.put(proxy, now);
+        unbind(player, proxy, now);
     }
 
     /** Records the server the proxy holding the account connected it to. */
@@ -124,8 +129,55 @@ public class LeaseBook {
         return online;
     }
 
-    public synchronized void proxyHeartbeat(@NotNull String proxy) {
-        proxySeen.put(proxy, hear());
+    /** Keeps {@code proxy} live and makes its bound accounts the ones it says it has. */
+    public synchronized void proxyHeartbeat(@NotNull String proxy, @NotNull List<PlayerWhereabouts> players) {
+        final long now = hear();
+        proxySeen.put(proxy, now);
+        departures.values().removeIf(departure -> now - departure.at >= proxyTimeoutMillis);
+
+        final Set<UUID> listed = new HashSet<>();
+        for (PlayerWhereabouts entry : players) {
+            final UUID player = entry.getPlayer();
+            listed.add(player);
+            final String bound = proxies.get(player);
+            if (bound == null) {
+                final Departure departure = departures.get(player);
+                if (departure != null && departure.proxy.equals(proxy)) {
+                    continue;
+                }
+                bind(player, entry.getName(), proxy, now);
+            } else if (!bound.equals(proxy)) {
+                continue;
+            }
+            if (entry.getServer() != null) {
+                connectedTo.put(player, entry.getServer());
+            }
+        }
+
+        final List<UUID> gone = new ArrayList<>();
+        proxies.forEach((player, bound) -> {
+            if (bound.equals(proxy) && !listed.contains(player)
+                    && now - boundAt.getOrDefault(player, 0L) >= proxyTimeoutMillis) {
+                gone.add(player);
+            }
+        });
+        gone.forEach(player -> unbind(player, proxy, now));
+    }
+
+    private void bind(@NotNull UUID player, @NotNull String name, @NotNull String proxy, long now) {
+        proxies.put(player, proxy);
+        names.put(player, name);
+        boundAt.put(player, now);
+        departures.remove(player);
+    }
+
+    private void unbind(@NotNull UUID player, @NotNull String proxy, long now) {
+        if (proxies.remove(player, proxy)) {
+            names.remove(player);
+            connectedTo.remove(player);
+            boundAt.remove(player);
+            departures.put(player, new Departure(proxy, now));
+        }
     }
 
     /** @return the time now, after restarting every lease and proxy if nothing was heard for longer than they last */
@@ -141,6 +193,12 @@ public class LeaseBook {
         }
         lastHeard = now;
         return now;
+    }
+
+    @AllArgsConstructor
+    private static final class Departure {
+        private final String proxy;
+        private final long at;
     }
 
     @AllArgsConstructor

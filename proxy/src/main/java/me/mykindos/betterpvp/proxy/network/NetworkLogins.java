@@ -2,8 +2,10 @@ package me.mykindos.betterpvp.proxy.network;
 
 import org.slf4j.Logger;
 
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -24,6 +26,7 @@ public class NetworkLogins {
     private final NetworkSessions sessions;
     private final PlayerPresence presence;
     private final Logger logger;
+    private final Map<UUID, String> servers = new ConcurrentHashMap<>();
 
     public NetworkLogins(NetworkSessions sessions, PlayerPresence presence, Logger logger) {
         this.sessions = sessions;
@@ -56,6 +59,7 @@ public class NetworkLogins {
             return CompletableFuture.completedFuture(null);
         }
         presence.offline(player);
+        servers.remove(player);
         return sessions.logout(player).exceptionally(error -> {
             logger.warn("Sessions could not be told {} left", player, error);
             return null;
@@ -65,6 +69,7 @@ public class NetworkLogins {
     /** Tells the network which server an account that came in through this proxy is now on. */
     public void connected(UUID player, String server) {
         if (presence.here().containsKey(player)) {
+            servers.put(player, server);
             sessions.connected(player, server);
         }
     }
@@ -83,7 +88,7 @@ public class NetworkLogins {
 
     /** What a proxy repeats on a timer: that it is alive, and who it has. */
     public void heartbeat() {
-        sessions.heartbeat();
+        sessions.heartbeat(presence.here(), Map.copyOf(servers));
         presence.publishRoster();
     }
 }

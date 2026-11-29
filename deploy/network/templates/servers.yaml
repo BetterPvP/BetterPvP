@@ -64,6 +64,7 @@ spec:
               plugins/Core/config.yml .core.nats.enabled true
               plugins/Core/config.yml .core.nats.url nats://nats:4222
               plugins/Core/config.yml .core.nats.replicas 3
+              plugins/Core/config.yml .core.network.sessions nats
               plugins/Core/config.yml .core.metrics.enabled true
               plugins/Core/config.yml .core.resourcepack.enabled false
               {{- range $fleet.config }}

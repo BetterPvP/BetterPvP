@@ -71,7 +71,7 @@ public class SessionEndpoint implements AutoCloseable {
             switch (request.getTopic()) {
                 case SessionProtocol.CLAIM -> {
                     final long wait = Math.min(maxWaitMillis, Long.parseLong(payload.getOrDefault(SessionProtocol.WAIT, "0")));
-                    claim(message, request, System.currentTimeMillis() + wait);
+                    claim(message, request, System.currentTimeMillis() + wait, 0);
                 }
                 case SessionProtocol.RELEASE -> {
                     final boolean released = book.release(player(payload), payload.get(SessionProtocol.SERVER),
@@ -103,7 +103,7 @@ public class SessionEndpoint implements AutoCloseable {
         }
     }
 
-    private void claim(@NotNull Message message, @NotNull NetworkEnvelope request, long deadline) {
+    private void claim(@NotNull Message message, @NotNull NetworkEnvelope request, long deadline, int attempt) {
         final Map<String, String> payload = request.getPayload();
         final Claim claim = book.claim(player(payload), payload.get(SessionProtocol.SERVER));
         if (claim.isGranted()) {
@@ -113,8 +113,18 @@ public class SessionEndpoint implements AutoCloseable {
             reply(message, request, Map.of(SessionProtocol.RESULT, SessionProtocol.HELD,
                     SessionProtocol.HOLDER, claim.getHolder()));
         } else {
-            workers.schedule(() -> claim(message, request, deadline), 100, TimeUnit.MILLISECONDS);
+            // Asked again every second, in case the holder missed it
+            if (attempt % 10 == 0) {
+                tell(SessionProtocol.WANTED, Map.of(SessionProtocol.PLAYER, payload.get(SessionProtocol.PLAYER),
+                        SessionProtocol.HOLDER, claim.getHolder(),
+                        SessionProtocol.SERVER, payload.get(SessionProtocol.SERVER)));
+            }
+            workers.schedule(() -> claim(message, request, deadline, attempt + 1), 100, TimeUnit.MILLISECONDS);
         }
+    }
+
+    private void tell(@NotNull String topic, @NotNull Map<String, String> payload) {
+        connection.publish(Subjects.bus(prefix, topic), codec.encode(new NetworkEnvelope(topic, ORIGIN, null, false, payload)));
     }
 
     private void reply(@NotNull Message message, @NotNull NetworkEnvelope request, @NotNull Map<String, String> answer) {

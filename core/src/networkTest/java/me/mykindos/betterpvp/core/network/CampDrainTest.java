@@ -99,7 +99,7 @@ class CampDrainTest {
         final Placement placement = placementOver(draining, Map.of("camp-b", next), claimed);
 
         final Plugin plugin = MockBukkit.createMockPlugin();
-        MockBukkit.getMock().getPluginManager().registerEvents(new PlayerHandoffListener(draining.getHandoff()), plugin);
+        MockBukkit.getMock().getPluginManager().registerEvents(new PlayerHandoffListener(mock(Core.class), draining.getHandoff()), plugin);
         MockBukkit.getMock().getPluginManager().registerEvents(
                 new SiteDrainHandoff(instances, directory, draining.getHosts(), placement, fallback), plugin);
         try (MockedStatic<Core> core = mockStatic(Core.class, RETURNS_DEEP_STUBS)) {

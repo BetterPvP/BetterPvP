@@ -6,7 +6,7 @@ set -euo pipefail
 file=deploy/network/image.yaml
 
 images=(server proxy)
-for service in placement-service clans-service ledger-service sessions-service; do
+for service in placement-service clans-service ledger-service sessions-service files-service; do
   [[ -f $service/build.gradle.kts ]] && images+=("$service")
 done
 pushed() {

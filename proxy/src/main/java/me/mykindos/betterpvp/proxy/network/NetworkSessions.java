@@ -16,6 +16,9 @@ public interface NetworkSessions {
     /** Frees the account for other proxies. */
     CompletableFuture<Void> logout(UUID player);
 
+    /** Says which server the account is now connected to. */
+    void connected(UUID player, String server);
+
     /** Says this proxy is still up, so the accounts bound to it stay bound. */
     void heartbeat();
 }

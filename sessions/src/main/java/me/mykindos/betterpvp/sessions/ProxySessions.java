@@ -38,6 +38,12 @@ public class ProxySessions {
                 });
     }
 
+    /** Tells the service which server the account is now connected to through this proxy. */
+    public void connected(@NotNull UUID player, @NotNull String server) {
+        calls.tell(SessionProtocol.CONNECTED, Map.of(SessionProtocol.PLAYER, player.toString(),
+                SessionProtocol.PROXY, calls.origin(), SessionProtocol.SERVER, server));
+    }
+
     public void heartbeat() {
         calls.tell(SessionProtocol.PROXY_HEARTBEAT, Map.of(SessionProtocol.PROXY, calls.origin()));
     }

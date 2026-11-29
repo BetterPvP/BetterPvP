@@ -7,6 +7,7 @@ import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.connection.LoginEvent;
 import com.velocitypowered.api.event.player.KickedFromServerEvent;
 import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent;
+import com.velocitypowered.api.event.player.ServerConnectedEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
@@ -100,7 +101,20 @@ public class NetworkListener {
     }
 
     @Subscribe
+    public void onServerConnected(ServerConnectedEvent event) {
+        logins.connected(event.getPlayer().getUniqueId(), event.getServer().getServerInfo().getName());
+    }
+
+    /**
+     * Lets the account go, unless this was a second connection Velocity turned away while the account is still
+     * connected through another one.
+     */
+    @Subscribe
     public EventTask onDisconnect(DisconnectEvent event) {
-        return EventTask.resumeWhenComplete(logins.logout(event.getPlayer().getUniqueId()));
+        final Player player = event.getPlayer();
+        if (proxy.getPlayer(player.getUniqueId()).filter(online -> online != player).isPresent()) {
+            return null;
+        }
+        return EventTask.resumeWhenComplete(logins.logout(player.getUniqueId()));
     }
 }

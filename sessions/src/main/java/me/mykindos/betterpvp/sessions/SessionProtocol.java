@@ -17,6 +17,8 @@ import me.mykindos.betterpvp.network.protocol.NetworkEnvelope;
  *     player's {@link #NAME} and answers {@link #ACCEPTED}, or {@link #REFUSED} while another live proxy has the
  *     account. A logout answers {@link #RELEASED}.</li>
  *     <li>{@link #PROXY_HEARTBEAT}: a proxy says it is still up, so its accounts stay bound to it.</li>
+ *     <li>{@link #CONNECTED}: a proxy says which {@link #SERVER} an account it has is now connected to. No
+ *     answer.</li>
  *     <li>{@link #ONLINE}: asks who is online through a live proxy. Answers {@link #PLAYERS}, written with
  *     {@link PlayerWhereabouts#encode}.</li>
  * </ul>
@@ -29,6 +31,7 @@ public final class SessionProtocol {
     public static final String LOGIN = "session.login";
     public static final String LOGOUT = "session.logout";
     public static final String PROXY_HEARTBEAT = "session.proxy-heartbeat";
+    public static final String CONNECTED = "session.connected";
     public static final String ONLINE = "session.online";
 
     public static final String PLAYER = "player";

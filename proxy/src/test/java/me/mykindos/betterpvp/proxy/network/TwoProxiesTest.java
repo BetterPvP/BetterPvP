@@ -1,5 +1,13 @@
 package me.mykindos.betterpvp.proxy.network;
 
+import com.velocitypowered.api.event.Continuation;
+import com.velocitypowered.api.event.EventTask;
+import com.velocitypowered.api.event.connection.DisconnectEvent;
+import com.velocitypowered.api.event.player.ServerConnectedEvent;
+import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.ProxyServer;
+import com.velocitypowered.api.proxy.server.RegisteredServer;
+import com.velocitypowered.api.proxy.server.ServerInfo;
 import io.nats.client.Connection;
 import io.nats.client.Nats;
 import me.mykindos.betterpvp.network.protocol.EnvelopeCodec;
@@ -7,8 +15,10 @@ import me.mykindos.betterpvp.network.protocol.NetworkEnvelope;
 import me.mykindos.betterpvp.network.protocol.PlacementMessages;
 import me.mykindos.betterpvp.network.protocol.PlayerRoster;
 import me.mykindos.betterpvp.network.protocol.Subjects;
+import me.mykindos.betterpvp.sessions.PlayerWhereabouts;
 import me.mykindos.betterpvp.sessions.ProxySessions;
 import me.mykindos.betterpvp.sessions.SessionCalls;
+import me.mykindos.betterpvp.sessions.SessionProtocol;
 import me.mykindos.betterpvp.sessions.service.LeaseBook;
 import me.mykindos.betterpvp.sessions.service.SessionEndpoint;
 import org.junit.jupiter.api.AfterAll;
@@ -25,6 +35,8 @@ import org.testcontainers.utility.DockerImageName;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.lang.reflect.InvocationHandler;
+import java.net.InetSocketAddress;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,7 +46,9 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -230,6 +244,46 @@ class TwoProxiesTest {
                 asked.get(0));
     }
 
+    @Test
+    @DisplayName("a second connection turned away for an online player leaves them on the network roster")
+    void turnedAwayConnectionKeepsPlayerOnline() throws Exception {
+        startSessions(Duration.ofSeconds(15));
+        final Proxy proxy = new Proxy("proxy-a", Duration.ofSeconds(15));
+        final UUID player = UUID.randomUUID();
+        assertEquals(NetworkLogins.Verdict.ACCEPTED, proxy.join(player));
+
+        final Player connected = player(player);
+        final AtomicReference<Player> registered = new AtomicReference<>(connected);
+        final NetworkListener listener = new NetworkListener(proxyServer(registered), proxy.logins,
+                new FirstServers(proxy.bus, LOG), LOG);
+
+        // Velocity fires a disconnect for the connection it turned away, while the first one stays registered.
+        run(listener.onDisconnect(new DisconnectEvent(player(player), DisconnectEvent.LoginStatus.CONFLICTING_LOGIN)));
+        assertEquals(List.of(player), online());
+        assertTrue(proxy.presence.here().containsKey(player));
+
+        registered.set(null);
+        run(listener.onDisconnect(new DisconnectEvent(connected, DisconnectEvent.LoginStatus.SUCCESSFUL_LOGIN)));
+        assertEquals(List.of(), online());
+    }
+
+    @Test
+    @DisplayName("the network roster names the server the proxy connected each player to")
+    void rosterNamesTheConnectedServer() throws Exception {
+        startSessions(Duration.ofSeconds(15));
+        final Proxy proxy = new Proxy("proxy-a", Duration.ofSeconds(15));
+        final UUID player = UUID.randomUUID();
+        proxy.join(player);
+        final Player connected = player(player);
+        final NetworkListener listener = new NetworkListener(proxyServer(new AtomicReference<>(connected)),
+                proxy.logins, new FirstServers(proxy.bus, LOG), LOG);
+
+        final SessionCalls staff = new SessionCalls(connect(), prefix, "staff");
+        listener.onServerConnected(new ServerConnectedEvent(connected, server("spawn-1"), null));
+        eventually(() -> whereabouts(staff)
+                .equals(List.of(new PlayerWhereabouts(player, "Player", "proxy-a", "spawn-1"))));
+    }
+
     private void startSessions(Duration proxyTimeout) throws Exception {
         final Connection connection = connect();
         sessions = new SessionEndpoint(connection, prefix,
@@ -243,6 +297,75 @@ class TwoProxiesTest {
         final Connection connection = Nats.connect(url);
         connections.add(connection);
         return connection;
+    }
+
+    private List<UUID> online() throws Exception {
+        return whereabouts(new SessionCalls(connect(), prefix, "staff")).stream()
+                .map(PlayerWhereabouts::getPlayer)
+                .toList();
+    }
+
+    private static List<PlayerWhereabouts> whereabouts(SessionCalls staff) {
+        return staff.ask(SessionProtocol.ONLINE, Map.of(), Duration.ofSeconds(5))
+                .thenApply(answer -> PlayerWhereabouts.decode(answer.getOrDefault(SessionProtocol.PLAYERS, "")))
+                .join();
+    }
+
+    private static RegisteredServer server(String name) {
+        final ServerInfo info = new ServerInfo(name, InetSocketAddress.createUnresolved(name, 25565));
+        return fake(RegisteredServer.class, (self, method, args) -> method.getName().equals("getServerInfo")
+                ? info
+                : identity(self, method.getName(), args));
+    }
+
+    private static void run(EventTask task) throws Exception {
+        if (task == null) {
+            return;
+        }
+        final CompletableFuture<Void> done = new CompletableFuture<>();
+        task.execute(new Continuation() {
+            @Override
+            public void resume() {
+                done.complete(null);
+            }
+
+            @Override
+            public void resumeWithException(Throwable exception) {
+                done.completeExceptionally(exception);
+            }
+        });
+        done.get(5, TimeUnit.SECONDS);
+    }
+
+    private static Player player(UUID id) {
+        return fake(Player.class, (self, method, args) -> switch (method.getName()) {
+            case "getUniqueId" -> id;
+            case "getUsername" -> "Player";
+            default -> identity(self, method.getName(), args);
+        });
+    }
+
+    /** A proxy server that only knows which connection is registered for an account. */
+    private static ProxyServer proxyServer(AtomicReference<Player> registered) {
+        return fake(ProxyServer.class, (self, method, args) -> method.getName().equals("getPlayer")
+                && args[0] instanceof UUID id
+                ? Optional.ofNullable(registered.get()).filter(player -> player.getUniqueId().equals(id))
+                : identity(self, method.getName(), args));
+    }
+
+    private static Object identity(Object self, String method, Object[] args) {
+        return switch (method) {
+            case "equals" -> self == args[0];
+            case "hashCode" -> System.identityHashCode(self);
+            case "toString" -> "fake";
+            default -> throw new UnsupportedOperationException(method);
+        };
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T fake(Class<T> type, InvocationHandler handler) {
+        // The inner Proxy class takes the simple name.
+        return (T) java.lang.reflect.Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, handler);
     }
 
     private static void await(CountDownLatch latch) {

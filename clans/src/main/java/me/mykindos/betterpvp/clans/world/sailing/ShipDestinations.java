@@ -2,9 +2,9 @@ package me.mykindos.betterpvp.clans.world.sailing;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.config.Config;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.menu.navigation.Destination;
 import me.mykindos.betterpvp.core.menu.navigation.DestinationProvider;
 import me.mykindos.betterpvp.core.world.site.Placement;
@@ -46,14 +46,14 @@ public class ShipDestinations implements DestinationProvider {
     private final SiteOwners owners;
     private final Cache<UUID, List<Destination>> expeditionCache;
 
-    @Inject
-    @Config(path = "clans.voyage.expeditions", defaultValue = "3")
-    private int expeditionCount;
+    private final TypedConfig<VoyageConfig> config;
 
     @Inject
-    public ShipDestinations(@NotNull SiteRegistry registry, @NotNull SiteInstances instances,
-                            @NotNull CrewService crewService, @NotNull VoyageService voyageService,
-                            @NotNull Placement placement, @NotNull SiteOwners owners) {
+    ShipDestinations(@NotNull SiteRegistry registry, @NotNull SiteInstances instances,
+                     @NotNull CrewService crewService, @NotNull VoyageService voyageService,
+                     @NotNull Placement placement, @NotNull SiteOwners owners,
+                     @NotNull TypedConfig<VoyageConfig> config) {
+        this.config = config;
         this.registry = registry;
         this.instances = instances;
         this.crewService = crewService;
@@ -113,7 +113,7 @@ public class ShipDestinations implements DestinationProvider {
 
         final List<Destination> offers = new ArrayList<>();
         for (Site site : candidates) {
-            if (offers.size() >= expeditionCount) {
+            if (offers.size() >= config.get().getExpeditions()) {
                 break;
             }
 

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.sailing;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.world.site.Residency;
@@ -36,7 +36,7 @@ public class Sailors {
     private final Set<UUID> relocating = ConcurrentHashMap.newKeySet();
 
     @Inject
-    public Sailors(@NotNull IndicatorService indicators, @NotNull Residency residency) {
+    Sailors(@NotNull IndicatorService indicators, @NotNull Residency residency) {
         this.indicators = indicators;
         this.residency = residency;
     }

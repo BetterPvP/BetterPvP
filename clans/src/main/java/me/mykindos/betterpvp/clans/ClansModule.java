@@ -26,6 +26,10 @@ import me.mykindos.betterpvp.clans.world.mine.TrainingMineConfig;
 import me.mykindos.betterpvp.clans.world.mine.TrainingMineFeature;
 import me.mykindos.betterpvp.clans.world.props.PropsFeature;
 import me.mykindos.betterpvp.clans.world.residents.ResidentsFeature;
+import me.mykindos.betterpvp.clans.world.sailing.SailingFeature;
+import me.mykindos.betterpvp.clans.world.sailing.VoyageConfig;
+import me.mykindos.betterpvp.clans.world.ship.ShipHelmsFeature;
+import me.mykindos.betterpvp.clans.world.ship.ShipsFeature;
 import me.mykindos.betterpvp.clans.world.spawn.SpawnFeature;
 import me.mykindos.betterpvp.clans.world.terrain.TerrainFeature;
 import me.mykindos.betterpvp.clans.world.terrain.TerrainZonesFeature;
@@ -106,6 +110,21 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(SailingFeature.class)
+    Feature sailing(SailingFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ShipHelmsFeature.class)
+    Feature shipHelms(ShipHelmsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ShipsFeature.class)
+    Feature ships(ShipsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(SpawnFeature.class)
     Feature spawn(SpawnFeature feature);
 
@@ -162,6 +181,12 @@ interface ClansModule {
     @Singleton
     static TypedConfig<TrainingMineConfig> trainingMineConfig(Clans plugin) {
         return TypedConfig.of(plugin, "config", TrainingMineConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<VoyageConfig> voyageConfig(Clans plugin) {
+        return TypedConfig.of(plugin, "config", VoyageConfig::read);
     }
 
 }

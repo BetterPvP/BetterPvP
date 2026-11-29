@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.sailing;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
@@ -42,7 +42,7 @@ public class VoyageCues {
     private final ClientManager clientManager;
 
     @Inject
-    public VoyageCues(@NotNull EffectManager effects, @NotNull ClientManager clientManager) {
+    VoyageCues(@NotNull EffectManager effects, @NotNull ClientManager clientManager) {
         this.effects = effects;
         this.clientManager = clientManager;
     }

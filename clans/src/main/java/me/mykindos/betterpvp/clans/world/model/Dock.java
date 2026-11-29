@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.world.model;
 import dev.brauw.mapper.region.CuboidRegion;
 import dev.brauw.mapper.region.PointRegion;
 import me.mykindos.betterpvp.clans.Clans;
+import me.mykindos.betterpvp.clans.ClansComponent;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
@@ -83,8 +84,9 @@ public class Dock implements WorldContent {
     public @NotNull List<SceneSpawn> sceneObjects(@NotNull World world, @NotNull RegionIndex regions) {
         final List<SceneSpawn> sceneObjects = new ArrayList<>();
 
-        final ShipService shipService = JavaPlugin.getPlugin(Clans.class).getInjector().getInstance(ShipService.class);
-        final ShipInteractions shipInteractions = JavaPlugin.getPlugin(Clans.class).getInjector().getInstance(ShipInteractions.class);
+        final ClansComponent component = JavaPlugin.getPlugin(Clans.class).getComponent();
+        final ShipService shipService = component.shipService();
+        final ShipInteractions shipInteractions = component.shipInteractions();
 
         for (PointRegion point : regions.find(ShipService.NAVIGATOR_POINT, PointRegion.class)) {
             // Which mooring this navigator works. Resolved when clicked, not now: the ship is moored by a region

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.ship;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import dev.brauw.mapper.Mapper;
 import dev.brauw.mapper.region.PerspectiveRegion;
 import dev.brauw.mapper.region.Region;
@@ -128,8 +128,8 @@ public class ShipService implements RegionContributor {
     private final WorldContentService contentService;
 
     @Inject
-    public ShipService(@NotNull SchematicService schematics, @NotNull SchematicRenderer renderer,
-                       @NotNull WorldContentService contentService, @NotNull Clans clans) {
+    ShipService(@NotNull SchematicService schematics, @NotNull SchematicRenderer renderer,
+                @NotNull WorldContentService contentService, @NotNull Clans clans) {
         this.schematics = schematics;
         this.renderer = renderer;
         this.contentService = contentService;

@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.clans.world.sailing;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.world.ship.Berth;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.site.TransitTiming;
 import me.mykindos.betterpvp.core.world.site.crew.Crew;
 import me.mykindos.betterpvp.core.world.site.crew.CrewService;
@@ -37,7 +36,6 @@ import java.util.concurrent.ThreadLocalRandom;
  *
  * @see TransitTiming for the arrival schedule
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class VoyageService implements Listener {
@@ -53,8 +51,8 @@ public class VoyageService implements Listener {
     private final List<Voyage> voyages = new CopyOnWriteArrayList<>();
 
     @Inject
-    public VoyageService(@NotNull Ocean ocean, @NotNull CrewService crewService, @NotNull Sailors sailors,
-                         @NotNull VoyageCues cues) {
+    VoyageService(@NotNull Ocean ocean, @NotNull CrewService crewService, @NotNull Sailors sailors,
+                  @NotNull VoyageCues cues) {
         this.ocean = ocean;
         this.crewService = crewService;
         this.sailors = sailors;

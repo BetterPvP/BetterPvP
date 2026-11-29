@@ -37,10 +37,20 @@ import me.mykindos.betterpvp.core.quest.QuestManager;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationManager;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
+import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.utilities.model.display.PlayerHeadProvider;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSites;
+import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
+import me.mykindos.betterpvp.core.world.schematic.SchematicService;
+import me.mykindos.betterpvp.core.world.site.Placement;
+import me.mykindos.betterpvp.core.world.site.Residency;
+import me.mykindos.betterpvp.core.world.site.SiteInstances;
+import me.mykindos.betterpvp.core.world.site.SiteOwners;
+import me.mykindos.betterpvp.core.world.site.SiteRegistry;
+import me.mykindos.betterpvp.core.world.site.SiteWorlds;
+import me.mykindos.betterpvp.core.world.site.crew.CrewService;
 
 import java.util.function.Supplier;
 
@@ -102,6 +112,11 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
+    public CrewService crewService() {
+        return guice().getInstance(CrewService.class);
+    }
+
+    @Override
     public CutsceneManager cutsceneManager() {
         return guice().getInstance(CutsceneManager.class);
     }
@@ -152,6 +167,11 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
+    public IndicatorService indicatorService() {
+        return guice().getInstance(IndicatorService.class);
+    }
+
+    @Override
     public ItemFactory itemFactory() {
         return guice().getInstance(ItemFactory.class);
     }
@@ -187,6 +207,11 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
+    public Placement placement() {
+        return guice().getInstance(Placement.class);
+    }
+
+    @Override
     public PlayerDataFlushes playerDataFlushes() {
         return guice().getInstance(PlayerDataFlushes.class);
     }
@@ -212,6 +237,11 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
+    public Residency residency() {
+        return guice().getInstance(Residency.class);
+    }
+
+    @Override
     public RuneSlotDistributionRegistry runeSlotDistributionRegistry() {
         return guice().getInstance(RuneSlotDistributionRegistry.class);
     }
@@ -222,8 +252,38 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
+    public SchematicRenderer schematicRenderer() {
+        return guice().getInstance(SchematicRenderer.class);
+    }
+
+    @Override
+    public SchematicService schematicService() {
+        return guice().getInstance(SchematicService.class);
+    }
+
+    @Override
     public SidebarController sidebarController() {
         return guice().getInstance(SidebarController.class);
+    }
+
+    @Override
+    public SiteInstances siteInstances() {
+        return guice().getInstance(SiteInstances.class);
+    }
+
+    @Override
+    public SiteOwners siteOwners() {
+        return guice().getInstance(SiteOwners.class);
+    }
+
+    @Override
+    public SiteRegistry siteRegistry() {
+        return guice().getInstance(SiteRegistry.class);
+    }
+
+    @Override
+    public SiteWorlds siteWorlds() {
+        return guice().getInstance(SiteWorlds.class);
     }
 
     @Override

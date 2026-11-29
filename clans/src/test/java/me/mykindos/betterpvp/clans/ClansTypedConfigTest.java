@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.clans.clans.pillage.PillageConfig;
 import me.mykindos.betterpvp.clans.clans.protection.ProtectionConfig;
 import me.mykindos.betterpvp.clans.world.generic.DayNightConfig;
 import me.mykindos.betterpvp.clans.world.mine.TrainingMineConfig;
+import me.mykindos.betterpvp.clans.world.sailing.VoyageConfig;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import org.junit.jupiter.api.Test;
@@ -66,6 +67,14 @@ class ClansTypedConfigTest {
 
         assertEquals(300, config.getPickaxeCooldownSeconds());
         assertEquals(24, config.getSetCost());
+    }
+
+    @Test
+    void voyageDefaults() {
+        final VoyageConfig config = VoyageConfig.read(new ExtendedYamlConfiguration());
+
+        assertEquals("templates/islands/ocean", config.getOceanTemplate());
+        assertEquals(3, config.getExpeditions());
     }
 
     @Test

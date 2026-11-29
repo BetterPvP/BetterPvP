@@ -16,7 +16,6 @@ import me.mykindos.betterpvp.clans.injector.ClansInjectorModule;
 import me.mykindos.betterpvp.clans.leaderboards.ClansLeaderboardLoader;
 import me.mykindos.betterpvp.clans.listener.ClansListenerLoader;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
-import me.mykindos.betterpvp.clans.world.ship.ShipService;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.config.ConfigInjectorModule;
@@ -178,7 +177,9 @@ public class Clans extends BPvPPlugin {
             injector.getInstance(ClanWriter.class).flushProperties(false);
             // Un-paste every ship before the worlds save. The hulls are drawn fresh each boot from their structures, so
             // letting them reach disk would bake a copy into the map that no longer tracks the structure it came from.
-            injector.getInstance(ShipService.class).restoreAll();
+            if (component != null) {
+                component.shipService().restoreAll();
+            }
 
             // Unload world content so each archetype's onDeactivate fires on a graceful shutdown. In-flight respawn
             // points are already persisted synchronously as they are mined, so no final flush is needed here.

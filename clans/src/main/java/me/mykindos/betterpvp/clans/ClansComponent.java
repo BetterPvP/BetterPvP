@@ -5,6 +5,8 @@ import dagger.Component;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.map.MapHandler;
+import me.mykindos.betterpvp.clans.world.ship.ShipInteractions;
+import me.mykindos.betterpvp.clans.world.ship.ShipService;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
 
@@ -20,6 +22,10 @@ public interface ClansComponent {
     Map<Class<?>, Provider<Feature>> features();
 
     MapHandler mapHandler();
+
+    ShipInteractions shipInteractions();
+
+    ShipService shipService();
 
     @Component.Factory
     interface Factory {

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.world.ship.command;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -16,6 +17,13 @@ import org.bukkit.entity.Player;
 public class ShipCommand extends Command {
 
     static final String PREFIX = "Ships";
+
+    @Inject
+    ShipCommand(ShipListSubCommand list, ShipDisableSubCommand disable, ShipEnableSubCommand enable) {
+        subCommands.add(list);
+        subCommands.add(disable);
+        subCommands.add(enable);
+    }
 
     @Override
     public String getName() {

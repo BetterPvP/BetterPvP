@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.ship;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.generator.blueprint.ModelBlueprint;
 import com.ticxo.modelengine.api.model.ActiveModel;
@@ -71,6 +71,8 @@ public class ShipHelms implements WorldContent {
     private final ShipInteractions interactions;
     private final CrewService crewService;
     private final Core core;
+    private final WorldContentService contentService;
+    private final Clans clans;
 
     /**
      * The helms that currently have a body, by {@link BerthKey}. Anything that wants to animate a wheel or bolt
@@ -79,15 +81,22 @@ public class ShipHelms implements WorldContent {
     private final Map<String, InteractiveProp> live = new ConcurrentHashMap<>();
 
     @Inject
-    public ShipHelms(@NotNull ClansSceneObjectFactory objectFactory, @NotNull ShipInteractions interactions,
-                     @NotNull CrewService crewService, @NotNull Core core,
-                     @NotNull WorldContentService contentService, @NotNull Clans clans) {
+    ShipHelms(@NotNull ClansSceneObjectFactory objectFactory, @NotNull ShipInteractions interactions,
+              @NotNull CrewService crewService, @NotNull Core core,
+              @NotNull WorldContentService contentService, @NotNull Clans clans) {
         this.objectFactory = objectFactory;
         this.interactions = interactions;
         this.crewService = crewService;
         this.core = core;
+        this.contentService = contentService;
+        this.clans = clans;
+    }
 
-        // Any world: a vessel's structure is moored wherever a dock asks for it, including in cloned island instances.
+    /**
+     * Adds the helms to every world's content. Any world, because a vessel's structure is moored wherever a dock asks
+     * for it, including in cloned island instances.
+     */
+    void register() {
         contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this)));
     }
 

@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.clans.world.ship.crew;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.world.ship.Berth;
 import me.mykindos.betterpvp.clans.world.ship.ShipService;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.world.site.crew.Crew;
@@ -32,7 +31,6 @@ import java.util.UUID;
  * Walking aboard and walking off <em>is</em> the join/leave gesture — there is no command for it. That only holds while
  * a crew is at the dock: once it sails the roster is fixed, and stepping off the deck in mid-ocean means nothing.
  */
-@BPvPListener
 @Singleton
 public class CrewListener implements Listener {
 
@@ -41,8 +39,8 @@ public class CrewListener implements Listener {
     private final ClanManager clanManager;
 
     @Inject
-    public CrewListener(@NotNull CrewService crewService, @NotNull ShipService shipService,
-                        @NotNull ClanManager clanManager) {
+    CrewListener(@NotNull CrewService crewService, @NotNull ShipService shipService,
+                 @NotNull ClanManager clanManager) {
         this.crewService = crewService;
         this.shipService = shipService;
         this.clanManager = clanManager;

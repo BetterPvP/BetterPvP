@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.world.sailing;
 
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.menu.navigation.Destination;
 import me.mykindos.betterpvp.core.world.site.Placement;
 import me.mykindos.betterpvp.core.world.site.Site;
@@ -25,7 +26,6 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import java.io.StringReader;
-import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -91,15 +91,14 @@ class ShipDestinationsTest {
     private ShipDestinations destinations;
 
     @BeforeEach
-    void setUp() throws NoSuchFieldException, IllegalAccessException {
+    @SuppressWarnings("unchecked")
+    void setUp() {
         registry = new SiteRegistry(mock(Core.class));
         registry.load(YamlConfiguration.loadConfiguration(new StringReader(CATALOGUE)));
         owners = new SiteOwners();
-        destinations = new ShipDestinations(registry, instances, crewService, voyageService, placement, owners);
-
-        final Field count = ShipDestinations.class.getDeclaredField("expeditionCount");
-        count.setAccessible(true);
-        count.setInt(destinations, 3);
+        final TypedConfig<VoyageConfig> config = mock(TypedConfig.class);
+        when(config.get()).thenReturn(new VoyageConfig("templates/islands/ocean", 3));
+        destinations = new ShipDestinations(registry, instances, crewService, voyageService, placement, owners, config);
 
         when(placement.isLocal(any(Site.class))).thenReturn(true);
         when(instances.byWorld(anyString())).thenReturn(Optional.empty());

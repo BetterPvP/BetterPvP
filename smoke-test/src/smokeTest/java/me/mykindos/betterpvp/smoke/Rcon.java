@@ -13,9 +13,6 @@ import java.nio.charset.StandardCharsets;
 /** Runs console commands over the server's RCON port, for the staff setup a test needs. */
 final class Rcon implements AutoCloseable {
 
-    private static final int LOGIN = 3;
-    private static final int COMMAND = 2;
-
     private final Socket socket;
     private final DataInputStream in;
     private final OutputStream out;
@@ -26,7 +23,7 @@ final class Rcon implements AutoCloseable {
         socket.setSoTimeout(10_000);
         in = new DataInputStream(socket.getInputStream());
         out = socket.getOutputStream();
-        if (send(LOGIN, password).getId() == -1) {
+        if (send(3, password).getId() == -1) {
             close();
             throw new IOException("RCON refused the password");
         }
@@ -34,9 +31,10 @@ final class Rcon implements AutoCloseable {
 
     /** Runs {@code command} without a leading slash and returns what the console answered. */
     String command(String command) throws IOException {
-        return send(COMMAND, command).getBody();
+        return send(2, command).getBody();
     }
 
+    // Type 3 logs in and type 2 runs a command
     private Reply send(int type, String body) throws IOException {
         final byte[] payload = body.getBytes(StandardCharsets.UTF_8);
         final ByteBuffer packet = ByteBuffer.allocate(14 + payload.length).order(ByteOrder.LITTLE_ENDIAN);

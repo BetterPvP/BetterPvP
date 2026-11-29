@@ -32,10 +32,8 @@ import java.util.function.Consumer;
  */
 public final class SmokeServer {
 
-    private static final String DB_NAME = "betterpvp";
     private static final String DB_USER = "betterpvp";
     private static final String DB_PASSWORD = "smoke";
-    private static final String RCON_PASSWORD = "smoke";
 
     private static SmokeServer instance;
 
@@ -52,7 +50,7 @@ public final class SmokeServer {
         postgres = new PostgreSQLContainer("postgres:17-alpine")
                 .withNetwork(network)
                 .withNetworkAliases("postgres")
-                .withDatabaseName(DB_NAME)
+                .withDatabaseName("betterpvp")
                 .withUsername(DB_USER)
                 .withPassword(DB_PASSWORD);
 
@@ -62,7 +60,7 @@ public final class SmokeServer {
                 .withEnv("BPVP_ROLE", "all")
                 .withEnv("BPVP_SERVER_NAME", "smoke")
                 .withEnv("BPVP_DB_HOST", "postgres:5432")
-                .withEnv("BPVP_DB_NAME", DB_NAME)
+                .withEnv("BPVP_DB_NAME", "betterpvp")
                 .withEnv("BPVP_DB_USER", DB_USER)
                 .withEnv("BPVP_DB_PASSWORD", DB_PASSWORD)
                 .withEnv("JAVA_OPTS", "-Xmx3G -XX:+UseG1GC")
@@ -98,7 +96,7 @@ public final class SmokeServer {
                 "allow-flight=true",
                 "enable-rcon=true",
                 "rcon.port=25575",
-                "rcon.password=" + RCON_PASSWORD,
+                "rcon.password=smoke",
                 "");
     }
 
@@ -130,7 +128,7 @@ public final class SmokeServer {
 
     /** Runs a console command, such as staff setup a flow needs, and returns the console's answer. */
     public String console(String command) throws IOException {
-        try (Rcon rcon = new Rcon(server.getHost(), server.getMappedPort(25575), RCON_PASSWORD)) {
+        try (Rcon rcon = new Rcon(server.getHost(), server.getMappedPort(25575), "smoke")) {
             return rcon.command(command);
         }
     }

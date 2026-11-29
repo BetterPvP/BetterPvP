@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -28,7 +27,6 @@ import org.bukkit.event.Listener;
 import java.util.WeakHashMap;
 
 @Singleton
-@BPvPListener
 public class Thorns extends Skill implements PassiveSkill, Listener, DefensiveSkill, DamageSkill {
 
     private final WeakHashMap<LivingEntity, Long> cd = new WeakHashMap<>();

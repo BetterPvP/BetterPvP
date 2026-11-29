@@ -20,7 +20,6 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.effects.listeners.effects.RootedListener;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
@@ -38,7 +37,6 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 @Singleton
-@BPvPListener
 @Getter
 public class Battlebind extends Skill implements InteractSkill, Listener, CooldownSkill, OffensiveSkill, DamageSkill, CrowdControlSkill {
 

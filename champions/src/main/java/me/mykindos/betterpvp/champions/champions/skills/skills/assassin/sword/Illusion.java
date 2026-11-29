@@ -16,7 +16,6 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -45,7 +44,6 @@ import java.util.UUID;
  * full duration costs the caster the whole time twice over.
  */
 @Singleton
-@BPvPListener
 public class Illusion extends ChannelSkill implements InteractSkill, CrowdControlSkill, DebuffSkill, UtilitySkill {
 
     private final Map<UUID, IllusionDecoy> decoys = new HashMap<>();

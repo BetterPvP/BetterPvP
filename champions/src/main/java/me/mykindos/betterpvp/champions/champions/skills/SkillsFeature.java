@@ -8,22 +8,28 @@ import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillStatListe
 import me.mykindos.betterpvp.core.framework.feature.Feature;
 import org.bukkit.event.Listener;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
 /**
- * Using skills: activation, roots, skill stats and skill previews in chat.
+ * Using skills: the skills themselves, activation, roots, skill stats and skill previews in chat.
  */
 public final class SkillsFeature implements Feature {
 
-    private final List<Listener> listeners;
+    private final List<Listener> listeners = new ArrayList<>();
 
     @Inject
-    SkillsFeature(RootedSkillListener rootedSkillListener,
+    SkillsFeature(ChampionsSkills skills,
+            RootedSkillListener rootedSkillListener,
             SkillChatListener skillChatListener,
             SkillListener skillListener,
             SkillStatListener skillStatListener) {
-        this.listeners = List.of(rootedSkillListener, skillChatListener, skillListener, skillStatListener);
+        listeners.addAll(List.of(rootedSkillListener, skillChatListener, skillListener, skillStatListener));
+        skills.getSkills().stream()
+                .filter(Listener.class::isInstance)
+                .map(Listener.class::cast)
+                .forEach(listeners::add);
     }
 
     @Override

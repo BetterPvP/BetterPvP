@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerUseSkillEvent;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
@@ -36,7 +35,6 @@ import org.bukkit.inventory.EquipmentSlot;
 import java.util.WeakHashMap;
 
 @Singleton
-@BPvPListener
 public class Sever extends Skill implements CooldownSkill, Listener, OffensiveSkill, DebuffSkill {
     private double baseDuration;
     private double durationIncreasePerLevel;

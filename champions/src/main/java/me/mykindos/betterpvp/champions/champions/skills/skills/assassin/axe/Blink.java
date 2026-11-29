@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.champions.champions.skills.types.MovementSkill;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -34,7 +33,6 @@ import org.bukkit.util.Vector;
 import java.util.WeakHashMap;
 
 @Singleton
-@BPvPListener
 public class Blink extends Skill implements InteractSkill, CooldownSkill, Listener, MovementSkill {
 
     private final WeakHashMap<Player, Location> loc = new WeakHashMap<>();

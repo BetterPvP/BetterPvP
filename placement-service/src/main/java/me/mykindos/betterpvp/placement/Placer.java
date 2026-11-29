@@ -44,6 +44,9 @@ public class Placer {
 
     private final Map<String, Object> locks = new ConcurrentHashMap<>();
 
+    /** One per role, so two decisions never both read the same free slot or both allocate a spare. */
+    private final Map<String, Object> choosing = new ConcurrentHashMap<>();
+
     /** Sites handed to a server that has not had time to count them yet, so its free slots read too high. */
     private final Map<String, Deque<Long>> promised = new ConcurrentHashMap<>();
 
@@ -156,7 +159,9 @@ public class Placer {
             if (leases.claim(siteId, ownerId, chosen.getServer(), clock.getAsLong(), current.orElse(null))) {
                 return chosen;
             }
-            // Another replica wrote first. Reading again finds its lease and answers with that host.
+            // Another replica wrote first. Reading again finds its lease and answers with that host. The slot
+            // promised here goes unused, so it is taken back and a server allocated for it is the next one filled.
+            unpromise(chosen.getServer());
         }
         return PlacementDecision.unavailable("the lease on " + siteId + " kept changing");
     }
@@ -170,6 +175,12 @@ public class Placer {
     }
 
     private PlacementDecision choose(String role, String excluded) throws IOException {
+        synchronized (choosing.computeIfAbsent(role, key -> new Object())) {
+            return chooseOne(role, excluded);
+        }
+    }
+
+    private PlacementDecision chooseOne(String role, String excluded) throws IOException {
         final List<ServerPool.Slots> servers = pool.servers(role);
         final Optional<ServerPool.Slots> roomiest = servers.stream()
                 .filter(slots -> !slots.getServer().equals(excluded))
@@ -211,6 +222,15 @@ public class Placer {
         final Deque<Long> times = promised.computeIfAbsent(server, key -> new ArrayDeque<>());
         synchronized (times) {
             times.addLast(clock.getAsLong());
+        }
+    }
+
+    private void unpromise(String server) {
+        final Deque<Long> times = promised.get(server);
+        if (times != null) {
+            synchronized (times) {
+                times.pollLast();
+            }
         }
     }
 

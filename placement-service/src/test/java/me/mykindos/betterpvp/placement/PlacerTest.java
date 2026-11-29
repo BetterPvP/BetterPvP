@@ -13,6 +13,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -71,11 +76,20 @@ class PlacerTest {
 
     private static class FakePool implements ServerPool {
         List<Slots> servers = new ArrayList<>();
-        final List<String> allocations = new ArrayList<>();
+        final List<String> allocations = new CopyOnWriteArrayList<>();
         String nextAllocation = "camp-new";
+        /** How long reading the servers takes, as a call to Kubernetes does. */
+        long readMillis;
 
         @Override
         public List<Slots> servers(String role) {
+            if (readMillis > 0) {
+                try {
+                    Thread.sleep(readMillis);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                }
+            }
             return servers;
         }
 
@@ -343,5 +357,61 @@ class PlacerTest {
 
         assertEquals(PlacementMessages.ALLOCATED, placer.allocate("camp-a").getOutcome());
         assertEquals(PlacementMessages.ALLOCATED, placer.allocate("camp-b").getOutcome());
+    }
+
+    @Test
+    @DisplayName("joins arriving at once never fill a server past its last free slot")
+    void concurrentJoinsShareOneFreeSlot() throws Exception {
+        pool.servers = List.of(new ServerPool.Slots("camp-a", 1));
+        pool.readMillis = 50;
+        final int joins = 8;
+        final CountDownLatch start = new CountDownLatch(1);
+        final ExecutorService threads = Executors.newFixedThreadPool(joins);
+        try {
+            final List<Future<PlacementDecision>> decided = new ArrayList<>();
+            for (int join = 0; join < joins; join++) {
+                decided.add(threads.submit(() -> {
+                    start.await();
+                    return placer.place("hub", 0, false);
+                }));
+            }
+            start.countDown();
+            int onA = 0;
+            for (Future<PlacementDecision> decision : decided) {
+                if ("camp-a".equals(decision.get().getServer())) {
+                    onA++;
+                }
+            }
+            assertEquals(1, onA, "camp-a had one free slot");
+        } finally {
+            threads.shutdownNow();
+        }
+    }
+
+    @Test
+    @DisplayName("a server allocated for a lease another replica won is the next one used, not left idle")
+    void aLostLeaseLeavesItsAllocationForTheNextPlacement() {
+        final Placer racing = new Placer(new MemoryLeases() {
+            private boolean lost;
+
+            @Override
+            public boolean claim(String siteId, long ownerId, String server, long placed, Lease replacing) {
+                if (!lost) {
+                    // The other replica writes first
+                    lost = true;
+                    super.claim(siteId, ownerId, "camp-other", placed, replacing);
+                    return false;
+                }
+                return super.claim(siteId, ownerId, server, placed, replacing);
+            }
+        }, pool, server -> Fullness.OPEN, site -> "camp", Duration.ofSeconds(60), now::get);
+
+        assertEquals("camp-other", racing.place("camp", 7, true).getServer());
+        assertEquals(List.of("camp-new"), pool.allocations);
+
+        // The allocated server now reports its empty slot
+        pool.servers = List.of(new ServerPool.Slots("camp-new", 1));
+        assertEquals("camp-new", racing.place("camp", 8, true).getServer());
+        assertEquals(List.of("camp-new"), pool.allocations, "a second server was allocated beside the idle one");
     }
 }

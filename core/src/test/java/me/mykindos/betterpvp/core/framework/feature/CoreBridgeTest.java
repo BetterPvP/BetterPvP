@@ -44,7 +44,6 @@ import static org.mockito.Mockito.mock;
  */
 class CoreBridgeTest {
 
-    private static final String CORE = "me.mykindos.betterpvp.core.";
     private static final Pattern IMPORT = Pattern.compile("^import ([\\w.]+)\\.(\\w+);", Pattern.MULTILINE);
     private static final Pattern PACKAGE = Pattern.compile("^package ([\\w.]+);", Pattern.MULTILINE);
     private static final Pattern INJECTED_CONSTRUCTOR = Pattern.compile("@Inject\\s+(?:public |protected |private )?\\w+\\s*\\(([^)]*)\\)");
@@ -116,7 +115,7 @@ class CoreBridgeTest {
         final Deque<Class<?>> queue = new ArrayDeque<>(movedServices());
         while (!queue.isEmpty()) {
             final Class<?> type = queue.pop();
-            if (!type.getName().startsWith(CORE) || guiceOwned.contains(type) || type == Core.class || !seen.add(type)) {
+            if (!type.getName().startsWith("me.mykindos.betterpvp.core.") || guiceOwned.contains(type) || type == Core.class || !seen.add(type)) {
                 continue;
             }
             for (Constructor<?> constructor : type.getDeclaredConstructors()) {

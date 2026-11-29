@@ -117,8 +117,8 @@ public class Core extends BPvPPlugin {
         Reflections reflections = new Reflections(PACKAGE);
         Set<Field> fields = fieldReflections.getFieldsAnnotatedWith(Config.class);
 
-        // Dagger builds the services that have moved and asks Guice for the rest, and Guice gets the moved ones from
-        // Dagger, so each service exists once whichever side asks for it.
+        // Dagger and Guice each ask the other for the services the other builds, so each service exists once whichever
+        // side is asked.
         final AtomicReference<Injector> guice = new AtomicReference<>();
         services = DaggerCoreComponent.factory().create(this, new GuiceCoreServices(guice::get));
         injector = Guice.createInjector(new CoreInjectorModule(this),

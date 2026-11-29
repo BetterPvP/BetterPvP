@@ -17,9 +17,9 @@ import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 
 /**
  * Puts the services {@link CoreComponent} builds into Guice, so a class Guice still builds gets core's one instance
- * of each instead of making its own. A service that moves to Dagger is bound here, in alphabetical order.
+ * of each instead of making its own.
  * <p>
- * Each binding asks the component when Guice first needs it, because a moved service may depend on one Guice
+ * Each binding asks the component when Guice first needs it, because a Dagger-built service may depend on one Guice
  * builds, and Guice's injector does not exist yet while this module is installed.
  */
 public final class CoreBridgeModule extends AbstractModule {

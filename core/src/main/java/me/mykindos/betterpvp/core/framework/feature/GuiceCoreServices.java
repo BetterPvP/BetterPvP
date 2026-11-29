@@ -3,9 +3,15 @@ package me.mykindos.betterpvp.core.framework.feature;
 import com.google.inject.Inject;
 import com.google.inject.Injector;
 import com.google.inject.Singleton;
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.access.ItemAccessService;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
+import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
+import me.mykindos.betterpvp.core.combat.health.EntityHealthService;
+import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatLeaderboard;
+import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableHandler;
 import me.mykindos.betterpvp.core.command.CommandManager;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
@@ -15,18 +21,24 @@ import me.mykindos.betterpvp.core.cutscene.CutsceneRegistry;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.mappers.PropertyMapper;
 import me.mykindos.betterpvp.core.effects.EffectManager;
+import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.item.impl.ability.EndlessQuiverAbility;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerInteraction;
+import me.mykindos.betterpvp.core.item.model.override.ItemModelOverrideService;
 import me.mykindos.betterpvp.core.item.purity.bias.PurityReforgeBiasRegistry;
 import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
+import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
+import me.mykindos.betterpvp.core.item.temper.TemperService;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.loot.session.LootSessionController;
+import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
 import me.mykindos.betterpvp.core.quest.QuestManager;
 import me.mykindos.betterpvp.core.quest.ScopeResolver;
@@ -78,8 +90,18 @@ public class GuiceCoreServices implements CoreServices {
     }
 
     @Override
+    public CombatFeaturesService combatFeaturesService() {
+        return injector.getInstance(CombatFeaturesService.class);
+    }
+
+    @Override
     public CommandManager commandManager() {
         return injector.getInstance(CommandManager.class);
+    }
+
+    @Override
+    public ComponentLookupService componentLookupService() {
+        return injector.getInstance(ComponentLookupService.class);
     }
 
     @Override
@@ -90,6 +112,11 @@ public class GuiceCoreServices implements CoreServices {
     @Override
     public CooldownManager cooldownManager() {
         return injector.getInstance(CooldownManager.class);
+    }
+
+    @Override
+    public Core core() {
+        return injector.getInstance(Core.class);
     }
 
     @Override
@@ -108,6 +135,11 @@ public class GuiceCoreServices implements CoreServices {
     }
 
     @Override
+    public DamageLogManager damageLogManager() {
+        return injector.getInstance(DamageLogManager.class);
+    }
+
+    @Override
     public Database database() {
         return injector.getInstance(Database.class);
     }
@@ -118,8 +150,38 @@ public class GuiceCoreServices implements CoreServices {
     }
 
     @Override
+    public EndlessQuiverAbility endlessQuiverAbility() {
+        return injector.getInstance(EndlessQuiverAbility.class);
+    }
+
+    @Override
+    public EnergyService energyService() {
+        return injector.getInstance(EnergyService.class);
+    }
+
+    @Override
+    public EntityHealthService entityHealthService() {
+        return injector.getInstance(EntityHealthService.class);
+    }
+
+    @Override
     public GlobalBlockBreakRules globalBlockBreakRules() {
         return injector.getInstance(GlobalBlockBreakRules.class);
+    }
+
+    @Override
+    public GlobalCombatLeaderboard globalCombatLeaderboard() {
+        return injector.getInstance(GlobalCombatLeaderboard.class);
+    }
+
+    @Override
+    public GlobalCombatStatsRepository globalCombatStatsRepository() {
+        return injector.getInstance(GlobalCombatStatsRepository.class);
+    }
+
+    @Override
+    public GuiScreens guiScreens() {
+        return injector.getInstance(GuiScreens.class);
     }
 
     @Override
@@ -130,6 +192,11 @@ public class GuiceCoreServices implements CoreServices {
     @Override
     public ItemFactory itemFactory() {
         return injector.getInstance(ItemFactory.class);
+    }
+
+    @Override
+    public ItemModelOverrideService itemModelOverrideService() {
+        return injector.getInstance(ItemModelOverrideService.class);
     }
 
     @Override
@@ -215,6 +282,11 @@ public class GuiceCoreServices implements CoreServices {
     @Override
     public ScopeResolver scopeResolver() {
         return injector.getInstance(ScopeResolver.class);
+    }
+
+    @Override
+    public TemperService temperService() {
+        return injector.getInstance(TemperService.class);
     }
 
     @Override

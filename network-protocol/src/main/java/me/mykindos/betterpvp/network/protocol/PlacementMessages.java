@@ -19,6 +19,10 @@ package me.mykindos.betterpvp.network.protocol;
  * answers as for {@link #PLACE} and adds the {@link #SITE} it chose, having recorded an arrival in
  * {@link DirectoryKeys#arrivals} so the server puts the player into that site.
  * <p>
+ * A request on topic {@link #PLACE_ROLE} carries {@link #ROLE} and {@link #ASKER}, sent by a draining server for players
+ * who are in no site it can hand on. Placement answers as for {@link #PLACE} with a server of that role other than the
+ * asker.
+ * <p>
  * A request on topic {@link #ALLOCATE} carries {@link #SERVER} and {@link #ASKER}, sent when staff go to that server.
  * Placement allocates it, so it is never scaled down while they are on it, and answers with outcome
  * {@link #ALLOCATED} and the {@link #SERVER}, or {@link #UNAVAILABLE} and a {@link #REASON}.
@@ -34,12 +38,14 @@ public final class PlacementMessages {
     public static final String RELEASE = "placement.release";
     public static final String JOIN = "placement.join";
     public static final String ALLOCATE = "placement.allocate";
+    public static final String PLACE_ROLE = "placement.role";
 
     public static final String SITE = "site";
     public static final String OWNER = "owner";
     public static final String OWNED = "owned";
     public static final String ASKER = "asker";
     public static final String PLAYER = "player";
+    public static final String ROLE = "role";
 
     public static final String LOAD = "placement.load";
     public static final String HEAP_USED = "heap_used";

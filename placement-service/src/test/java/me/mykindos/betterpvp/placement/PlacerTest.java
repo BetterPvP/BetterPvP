@@ -126,6 +126,18 @@ class PlacerTest {
     }
 
     @Test
+    @DisplayName("players leaving a server go to another of its role, never back to it")
+    void placeOnRoleSkipsTheAsker() {
+        pool.servers = List.of(new ServerPool.Slots("camp-a", 1), new ServerPool.Slots("camp-b", 5));
+
+        final PlacementDecision decision = placer.placeOnRole("camp", "camp-a");
+
+        assertEquals(PlacementMessages.PLACED, decision.getOutcome());
+        assertEquals("camp-b", decision.getServer());
+        assertTrue(leases.stored.isEmpty());
+    }
+
+    @Test
     @DisplayName("a live lease answers with its host")
     void liveLeaseIsHosted() {
         pool.servers = List.of(new ServerPool.Slots("camp-a", 5));

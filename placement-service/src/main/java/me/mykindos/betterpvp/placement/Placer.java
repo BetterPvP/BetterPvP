@@ -75,7 +75,7 @@ public class Placer {
     public PlacementDecision place(String siteId, long ownerId, boolean owned) {
         try {
             if (!owned) {
-                return choose(roleOf.apply(siteId));
+                return choose(roleOf.apply(siteId), "");
             }
 
             // One decision per site at a time here, so two asks never both allocate a server.
@@ -84,6 +84,16 @@ public class Placer {
             }
         } catch (IOException exception) {
             log.log(Level.WARNING, "Could not place " + siteId + " for owner " + ownerId, exception);
+            return PlacementDecision.unavailable(exception.getMessage());
+        }
+    }
+
+    /** A server of {@code role} for players leaving {@code asker}, never {@code asker} itself. */
+    public PlacementDecision placeOnRole(String role, String asker) {
+        try {
+            return choose(role, asker);
+        } catch (IOException exception) {
+            log.log(Level.WARNING, "Could not place on role " + role, exception);
             return PlacementDecision.unavailable(exception.getMessage());
         }
     }
@@ -138,7 +148,7 @@ public class Placer {
                 return PlacementDecision.of(PlacementMessages.HOSTED, host);
             }
 
-            final PlacementDecision chosen = choose(roleOf.apply(siteId));
+            final PlacementDecision chosen = choose(roleOf.apply(siteId), "");
             if (!chosen.isPlaced()) {
                 return chosen;
             }
@@ -159,9 +169,10 @@ public class Placer {
         return clock.getAsLong() - since <= leaseTtl.toMillis();
     }
 
-    private PlacementDecision choose(String role) throws IOException {
+    private PlacementDecision choose(String role, String excluded) throws IOException {
         final List<ServerPool.Slots> servers = pool.servers(role);
         final Optional<ServerPool.Slots> roomiest = servers.stream()
+                .filter(slots -> !slots.getServer().equals(excluded))
                 .filter(slots -> free(slots) > 0)
                 .filter(slots -> !isDraining(slots.getServer()))
                 .filter(slots -> loads.fullness(slots.getServer()) == Fullness.OPEN)

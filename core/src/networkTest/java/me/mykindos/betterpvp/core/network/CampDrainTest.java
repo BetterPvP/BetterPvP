@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.network;
 
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.framework.agones.DrainRoute;
 import me.mykindos.betterpvp.core.framework.agones.ServerDrainEvent;
-import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.playerstate.PlayerStateFixture;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerHandoffListener;
@@ -36,7 +36,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -94,7 +93,7 @@ class CampDrainTest {
         when(instances.handOff(instance.getId())).thenReturn(CompletableFuture.completedFuture(null));
         final SiteDirectory directory = mock(SiteDirectory.class);
         when(directory.isShared()).thenReturn(true);
-        final PlayerTransfer fallback = mock(PlayerTransfer.class);
+        final DrainRoute fallback = mock(DrainRoute.class);
         final Set<UUID> claimed = ConcurrentHashMap.newKeySet();
         final Placement placement = placementOver(draining, Map.of("camp-b", next), claimed);
 
@@ -104,7 +103,7 @@ class CampDrainTest {
                 new SiteDrainHandoff(instances, directory, draining.getHosts(), placement, fallback), plugin);
         try (MockedStatic<Core> core = mockStatic(Core.class, RETURNS_DEEP_STUBS)) {
             core.when(() -> Core.getCurrentRealm().getServer().getName()).thenReturn("camp-a");
-            MockBukkit.getMock().getPluginManager().callEvent(new ServerDrainEvent("hub-1"));
+            MockBukkit.getMock().getPluginManager().callEvent(new ServerDrainEvent());
             Network.await("camp-b to claim both campers", () -> claimed.equals(campers.keySet()));
         }
         // MockBukkit cannot answer whether the server is stopping, which the quit listener asks
@@ -119,7 +118,7 @@ class CampDrainTest {
         assertEquals(Set.of(), draining.getHandoff().owned());
         assertEquals("camp-b", next.hostOf("camp", CAMP, true), "the camp's lease did not follow it");
         assertEquals("camp-b", next.hostOf("camp", CAMP + 1, true), "a draining server was given a new camp");
-        verify(fallback, never()).transferAll(any(), anyString());
+        verify(fallback, never()).sendOn(any());
     }
 
     /**

@@ -19,6 +19,10 @@ camp = "camp"
 spawn = "spawn"
 dungeon = "dungeon"
 event = "event"
+aldenmark = "resource"
+mining = "resource"
+woodcutting = "resource"
+fishing = "resource"
 
 # The Agones fleet and counter behind each role
 [fleets.camp]
@@ -27,6 +31,10 @@ counter = "camp-slots"
 
 [fleets.spawn]
 fleet = "spawn"
+counter = "players"
+
+[fleets.resource]
+fleet = "resource"
 counter = "players"
 
 [fleets.dungeon]

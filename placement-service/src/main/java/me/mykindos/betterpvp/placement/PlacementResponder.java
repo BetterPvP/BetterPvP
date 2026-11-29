@@ -17,8 +17,8 @@ import java.util.concurrent.Executors;
 import java.util.logging.Level;
 
 /**
- * Answers {@link PlacementMessages#PLACE}, {@link PlacementMessages#RELEASE}, {@link PlacementMessages#ALLOCATE} and
- * {@link PlacementMessages#JOIN} requests on the bus with what the {@link Placer} and {@link JoinRouter} decide.
+ * Answers {@link PlacementMessages#PLACE}, {@link PlacementMessages#RELEASE}, {@link PlacementMessages#ALLOCATE},
+ * {@link PlacementMessages#PLACE_ROLE} and {@link PlacementMessages#JOIN} requests on the bus with what the {@link Placer} and {@link JoinRouter} decide.
  */
 @Log
 public class PlacementResponder implements AutoCloseable {
@@ -45,6 +45,7 @@ public class PlacementResponder implements AutoCloseable {
         dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.RELEASE), "placement");
         dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.ALLOCATE), "placement");
         dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.JOIN), "placement");
+        dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.PLACE_ROLE), "placement");
     }
 
     @Override
@@ -83,6 +84,9 @@ public class PlacementResponder implements AutoCloseable {
         final String player = asked.get(PlacementMessages.PLAYER);
         if (PlacementMessages.ALLOCATE.equals(request.getTopic())) {
             describe(reply, placer.allocate(asked.getOrDefault(PlacementMessages.SERVER, "")));
+        } else if (PlacementMessages.PLACE_ROLE.equals(request.getTopic())) {
+            describe(reply, placer.placeOnRole(asked.getOrDefault(PlacementMessages.ROLE, ""),
+                    asked.getOrDefault(PlacementMessages.ASKER, "")));
         } else if (PlacementMessages.JOIN.equals(request.getTopic())) {
             if (player == null) {
                 reply.put(PlacementMessages.OUTCOME, PlacementMessages.UNAVAILABLE);

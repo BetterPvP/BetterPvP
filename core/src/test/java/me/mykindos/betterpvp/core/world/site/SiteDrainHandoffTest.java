@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.world.site;
 
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.framework.agones.DrainRoute;
 import me.mykindos.betterpvp.core.framework.agones.ServerDrainEvent;
-import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
 import org.bukkit.Bukkit;
@@ -24,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -41,8 +40,8 @@ class SiteDrainHandoffTest {
     private final SiteDirectory directory = mock(SiteDirectory.class);
     private final SiteHosts hosts = mock(SiteHosts.class);
     private final Placement placement = mock(Placement.class);
-    private final PlayerTransfer transfers = mock(PlayerTransfer.class);
-    private final SiteDrainHandoff handoff = new SiteDrainHandoff(instances, directory, hosts, placement, transfers);
+    private final DrainRoute route = mock(DrainRoute.class);
+    private final SiteDrainHandoff handoff = new SiteDrainHandoff(instances, directory, hosts, placement, route);
 
     private MockedStatic<Core> core;
     private MockedStatic<Bukkit> bukkit;
@@ -115,11 +114,11 @@ class SiteDrainHandoffTest {
                 SiteInstance.State.READY);
         when(instances.all()).thenReturn(List.of(one, two, empty, island));
 
-        final ServerDrainEvent event = new ServerDrainEvent("hub");
+        final ServerDrainEvent event = new ServerDrainEvent();
         handoff.onDrain(event);
 
         assertTrue(event.isClaimed(first) && event.isClaimed(second) && event.isClaimed(third),
-                "camp players are moved by the hand-off, not sent to the hub");
+                "camp players are moved by the hand-off, not by the drain route");
         verify(hosts, never()).release(anyString(), anyLong(), anyString());
         verify(placement, never()).locate(any(), any());
 
@@ -134,19 +133,19 @@ class SiteDrainHandoffTest {
                 "release 2 from camp-a", "locate 2", "send 1 to camp-b",
                 "release 3 from camp-a"), steps);
         verify(instances, never()).handOff(island.getId());
-        verify(transfers, never()).transferAll(any(), eq("hub"));
+        verify(route, never()).sendOn(any());
     }
 
     @Test
-    @DisplayName("players whose camp cannot be placed anywhere go to the drain target")
-    void unplacedPlayersGoToTheDrainTarget() {
+    @DisplayName("players whose camp cannot be placed anywhere go by the drain route")
+    void unplacedPlayersGoByTheDrainRoute() {
         final Player stuck = player();
         final SiteInstance one = camp(1, CompletableFuture.completedFuture(null), stuck);
         doReturn(CompletableFuture.failedFuture(new IllegalStateException("full"))).when(placement).locate(any(), any());
-        when(transfers.transferAll(any(), eq("hub"))).thenReturn(CompletableFuture.completedFuture(true));
+        when(route.sendOn(any())).thenReturn(CompletableFuture.completedFuture(null));
 
-        assertFalse(handoff.handOff(one, List.of(stuck), "hub").join());
-        verify(transfers).transferAll(List.of(stuck), "hub");
+        assertFalse(handoff.handOff(one, List.of(stuck)).join());
+        verify(route).sendOn(List.of(stuck));
     }
 
     @Test
@@ -157,7 +156,7 @@ class SiteDrainHandoffTest {
         final SiteInstance one = camp(1, CompletableFuture.completedFuture(null), inside);
         when(instances.all()).thenReturn(List.of(one));
 
-        final ServerDrainEvent event = new ServerDrainEvent("hub");
+        final ServerDrainEvent event = new ServerDrainEvent();
         handoff.onDrain(event);
 
         assertFalse(event.isClaimed(inside));

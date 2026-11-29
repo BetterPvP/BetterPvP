@@ -8,6 +8,8 @@ import me.mykindos.betterpvp.metrics.NatsMetrics;
 import me.mykindos.betterpvp.network.protocol.Subjects;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.Duration;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 
@@ -16,8 +18,9 @@ import java.util.concurrent.Executors;
  * NATS.
  * <p>
  * Configured from the environment: {@code SESSIONS_NATS_URL}, {@code SESSIONS_NATS_TOKEN}, {@code SESSIONS_NATS_PREFIX},
- * {@code SESSIONS_LEASE_MILLIS}, {@code SESSIONS_PROXY_TIMEOUT_MILLIS}, {@code SESSIONS_MAX_WAIT_MILLIS} and
- * {@code SESSIONS_THREADS}. Metrics are served on {@code METRICS_PORT}.
+ * {@code SESSIONS_LEASE_MILLIS}, {@code SESSIONS_PROXY_TIMEOUT_MILLIS}, {@code SESSIONS_MAX_WAIT_MILLIS},
+ * {@code SESSIONS_THREADS}, {@code SESSIONS_OWNER_TTL_MILLIS} and {@code SESSIONS_OWNER_REPLICAS}. Metrics are served
+ * on {@code METRICS_PORT}.
  */
 public final class SessionsServiceApplication {
 
@@ -40,9 +43,14 @@ public final class SessionsServiceApplication {
 
         final LeaseBook book = new LeaseBook(Long.parseLong(env("SESSIONS_LEASE_MILLIS", "15000")),
                 Long.parseLong(env("SESSIONS_PROXY_TIMEOUT_MILLIS", "15000")), System::currentTimeMillis);
-        final SessionEndpoint endpoint = new SessionEndpoint(nats, env("SESSIONS_NATS_PREFIX", Subjects.DEFAULT_PREFIX),
-                book, Executors.newScheduledThreadPool(Integer.parseInt(env("SESSIONS_THREADS", "4"))),
-                Long.parseLong(env("SESSIONS_MAX_WAIT_MILLIS", "30000")));
+        final String prefix = env("SESSIONS_NATS_PREFIX", Subjects.DEFAULT_PREFIX);
+        final OwnerLease owner = OwnerLease.open(nats, prefix, env("HOSTNAME", UUID.randomUUID().toString()),
+                Duration.ofMillis(Long.parseLong(env("SESSIONS_OWNER_TTL_MILLIS", "6000"))),
+                Integer.parseInt(env("SESSIONS_OWNER_REPLICAS", "1")));
+        // A deposed instance's book is out of date, so it exits and comes back as a fresh standby
+        final SessionEndpoint endpoint = new SessionEndpoint(nats, prefix, book,
+                Executors.newScheduledThreadPool(Integer.parseInt(env("SESSIONS_THREADS", "4"))),
+                Long.parseLong(env("SESSIONS_MAX_WAIT_MILLIS", "30000")), owner, () -> System.exit(1));
         endpoint.start();
 
         final CountDownLatch stopped = new CountDownLatch(1);

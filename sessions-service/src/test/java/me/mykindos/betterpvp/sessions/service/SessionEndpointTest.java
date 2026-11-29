@@ -16,6 +16,7 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -65,8 +66,7 @@ class SessionEndpointTest {
     void setUp() throws Exception {
         prefix = "sessions" + NETWORKS.incrementAndGet();
         final Connection connection = connect();
-        endpoint = new SessionEndpoint(connection, prefix, new LeaseBook(10_000, 10_000, System::currentTimeMillis),
-                Executors.newScheduledThreadPool(2), 10_000);
+        endpoint = instance(connection, "first", () -> { });
         endpoint.start();
         connection.flush(TIMEOUT);
     }
@@ -142,10 +142,11 @@ class SessionEndpointTest {
     void aSecondInstanceNeverGrantsAPlayerTheFirstHolds() throws Exception {
         // A rollout or a stray replica: a second instance on the same NATS, with a lease book of its own
         final Connection connection = connect();
-        try (SessionEndpoint second = new SessionEndpoint(connection, prefix,
-                new LeaseBook(10_000, 10_000, System::currentTimeMillis), Executors.newScheduledThreadPool(2), 10_000)) {
+        try (SessionEndpoint second = instance(connection, "second", () -> { })) {
             second.start();
             connection.flush(TIMEOUT);
+            assertTrue(endpoint.isServing());
+            assertFalse(second.isServing());
 
             final SessionCalls source = new SessionCalls(connect(), prefix, "Source");
             final SessionCalls target = new SessionCalls(connect(), prefix, "Target");
@@ -156,6 +157,52 @@ class SessionEndpointTest {
                         "two instances granted the same player");
             }
         }
+    }
+
+    @Test
+    void aStandbyAnswersOnceTheOwnerHandsTheLeaseBack() throws Exception {
+        final Connection connection = connect();
+        try (SessionEndpoint second = instance(connection, "second", () -> { })) {
+            second.start();
+            assertFalse(second.isServing());
+
+            endpoint.close();
+            final long deadline = System.currentTimeMillis() + 5_000;
+            while (!second.isServing() && System.currentTimeMillis() < deadline) {
+                Thread.sleep(50);
+            }
+            assertTrue(second.isServing());
+            connection.flush(TIMEOUT);
+
+            final SessionCalls source = new SessionCalls(connect(), prefix, "Source");
+            assertEquals(SessionProtocol.GRANTED, claim(source, UUID.randomUUID(), 0).join().get(SessionProtocol.RESULT));
+        }
+    }
+
+    @Test
+    void anOwnerWhoseLeaseIsTakenStopsAnswering() throws Exception {
+        final AtomicInteger deposed = new AtomicInteger();
+        final Connection connection = connect();
+        try (SessionEndpoint owner = instance(connection, "owner", deposed::incrementAndGet)) {
+            endpoint.close();
+            owner.start();
+            assertTrue(owner.isServing());
+
+            // Another instance takes the key, as if this one had stalled past its TTL
+            connection.keyValue(prefix + "-sessions-owner").put("owner", "usurper".getBytes(StandardCharsets.UTF_8));
+            final long deadline = System.currentTimeMillis() + 5_000;
+            while (owner.isServing() && System.currentTimeMillis() < deadline) {
+                Thread.sleep(50);
+            }
+            assertFalse(owner.isServing());
+            assertEquals(1, deposed.get());
+        }
+    }
+
+    private SessionEndpoint instance(Connection connection, String name, Runnable onDeposed) throws Exception {
+        return new SessionEndpoint(connection, prefix, new LeaseBook(10_000, 10_000, System::currentTimeMillis),
+                Executors.newScheduledThreadPool(2), 10_000,
+                OwnerLease.open(connection, prefix, name, Duration.ofSeconds(2), 1), onDeposed);
     }
 
     private CompletableFuture<Map<String, String>> claim(SessionCalls calls, UUID player, long wait) {

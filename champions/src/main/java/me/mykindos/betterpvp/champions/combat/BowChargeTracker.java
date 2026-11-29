@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.champions.combat;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.EventHandler;
@@ -19,7 +18,6 @@ import java.util.WeakHashMap;
  * arrow's damage by its draw strength at the moment it lands rather than at the moment it is loosed.
  */
 @Singleton
-@BPvPListener
 public class BowChargeTracker implements Listener {
 
     private final Map<AbstractArrow, Float> charges = new WeakHashMap<>();

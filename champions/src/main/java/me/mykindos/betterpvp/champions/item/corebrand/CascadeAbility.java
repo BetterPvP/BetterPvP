@@ -20,7 +20,6 @@ import me.mykindos.betterpvp.core.interaction.combat.InteractionDamageModifier;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.model.override.ItemModelOverrideService;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
@@ -70,7 +69,6 @@ import java.util.UUID;
 @Getter
 @Setter
 @EqualsAndHashCode(callSuper = true)
-@BPvPListener
 public class CascadeAbility extends AbstractInteraction implements Listener, DisplayedInteraction {
 
     private static final int FUEL_BAR_LENGTH = 15;

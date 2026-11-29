@@ -19,7 +19,6 @@ import me.mykindos.betterpvp.core.client.stats.impl.champions.ChampionsSkillStat
 import me.mykindos.betterpvp.core.client.stats.listeners.TimedStatListener;
 import me.mykindos.betterpvp.core.combat.events.KillContributionEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -27,7 +26,6 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 
 import java.util.Objects;
 
-@BPvPListener
 @Singleton
 @CustomLog
 public class SkillStatListener extends TimedStatListener {

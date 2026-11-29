@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.clans.clans.listeners;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.core.EnergyItem;
@@ -14,6 +15,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.plugin.java.JavaPlugin;
+
 
 @BPvPListener
 @Singleton
@@ -27,8 +30,9 @@ public class ClansChampionsHook implements Listener {
     private int energyMaxPerKill;
 
     @Inject
-    private ClansChampionsHook(Clans clans, RoleManager roleManager, DamageLogManager damageLogManager) {
-        this.roleManager = roleManager;
+    private ClansChampionsHook(Clans clans, DamageLogManager damageLogManager) {
+        // Champions' objects live in its Dagger component, which this injector cannot see
+        this.roleManager = JavaPlugin.getPlugin(Champions.class).getComponent().roleManager();
         this.damageLogManager = damageLogManager;
         energyMinPerKill = clans.getConfig().getInt("clans.energy.energy-per-kill-min", 40);
         energyMaxPerKill = clans.getConfig().getInt("clans.energy.energy-per-kill-max", 80);

@@ -19,7 +19,6 @@ import me.mykindos.betterpvp.core.item.config.Config;
 import me.mykindos.betterpvp.core.item.impl.DurakHandle;
 import me.mykindos.betterpvp.core.item.impl.MeridianOrb;
 import me.mykindos.betterpvp.core.item.model.WeaponItem;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.recipe.RecipeIngredient;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
 import me.mykindos.betterpvp.core.recipe.crafting.ShapedCraftingRecipe;
@@ -30,7 +29,6 @@ import org.bukkit.event.Listener;
 import java.util.List;
 
 @Singleton
-@BPvPListener
 @EqualsAndHashCode(callSuper = true)
 @ItemKey("champions:meridian_scepter")
 public class MeridianScepter extends WeaponItem implements Listener, Reloadable {

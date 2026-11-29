@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.champions.listeners;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -13,7 +12,6 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 
 @Singleton
-@BPvPListener
 public class DeathListener implements Listener {
 
     @Inject

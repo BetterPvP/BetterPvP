@@ -58,7 +58,7 @@ public class PortableClassAbility extends AbstractInteraction implements Listene
         super("equip");
         this.role = role;
         this.champions = JavaPlugin.getPlugin(Champions.class);
-        this.roleManager = champions.getInjector().getInstance(RoleManager.class);
+        this.roleManager = champions.getComponent().roleManager();
         Bukkit.getPluginManager().registerEvents(this, champions);
         UtilServer.runTaskTimer(champions, this::onTick, 0L, 1L);
     }

@@ -67,7 +67,7 @@ public class HotBarLayoutManager {
         this.itemFactory = itemFactory;
         this.itemRegistry = itemRegistry;
         this.config = config;
-        this.buildManager = JavaPlugin.getPlugin(Champions.class).getInjector().getInstance(BuildManager.class);
+        this.buildManager = JavaPlugin.getPlugin(Champions.class).getComponent().buildManager();
     }
 
     /**

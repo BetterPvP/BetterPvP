@@ -5,14 +5,12 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
-import me.mykindos.betterpvp.champions.listeners.ChampionsListenerLoader;
 import me.mykindos.betterpvp.champions.stats.repository.ChampionsStatsRepository;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.IConsoleCommand;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
@@ -24,6 +22,11 @@ import org.bukkit.entity.Player;
 @Singleton
 public class ChampionsCommand extends Command implements IConsoleCommand {
 
+    @Inject
+    ChampionsCommand(ReloadCommand reloadCommand, ValidateSubCommand validateSubCommand) {
+        subCommands.add(reloadCommand);
+        subCommands.add(validateSubCommand);
+    }
 
     @Override
     public String getName() {
@@ -51,26 +54,21 @@ public class ChampionsCommand extends Command implements IConsoleCommand {
     }
 
     @Singleton
-    @SubCommand(ChampionsCommand.class)
-    private static class ReloadCommand extends Command implements IConsoleCommand {
+    static class ReloadCommand extends Command implements IConsoleCommand {
+
+        private final Champions champions;
+        private final ChampionsSkillManager skillManager;
+        private final BuildManager buildManager;
+        private final TipManager tipManager;
 
         @Inject
-        private Champions champions;
-
-        @Inject
-        private ChampionsCommandLoader commandLoader;
-
-        @Inject
-        private ChampionsListenerLoader listenerLoader;
-
-        @Inject
-        private ChampionsSkillManager skillManager;
-
-        @Inject
-        private BuildManager buildManager;
-
-        @Inject
-        private TipManager tipManager;
+        ReloadCommand(Champions champions, ChampionsSkillManager skillManager, BuildManager buildManager,
+                      TipManager tipManager) {
+            this.champions = champions;
+            this.skillManager = skillManager;
+            this.buildManager = buildManager;
+            this.tipManager = tipManager;
+        }
 
         @Override
         public String getName() {
@@ -92,7 +90,7 @@ public class ChampionsCommand extends Command implements IConsoleCommand {
             champions.reload();
             champions.getReloadables().forEach(Reloadable::reload);
 
-            commandLoader.reload(champions.getClass().getPackageName());
+            champions.reloadCommands();
             skillManager.reloadSkills();
             buildManager.reloadBuilds();
             tipManager.reloadTips(champions);
@@ -102,8 +100,7 @@ public class ChampionsCommand extends Command implements IConsoleCommand {
     }
 
     @Singleton
-    @SubCommand(ChampionsCommand.class)
-    private static class ValidateSubCommand extends Command implements IConsoleCommand {
+    static class ValidateSubCommand extends Command implements IConsoleCommand {
 
         private final ClientManager clientManager;
         private final ChampionsStatsRepository stats;

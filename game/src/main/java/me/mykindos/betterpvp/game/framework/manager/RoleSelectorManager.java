@@ -99,7 +99,7 @@ public class RoleSelectorManager {
             final HotBarLayout layout = Objects.requireNonNull(hotBarLayoutManager.getLayout(player, build));
             new HotBarEditor(role, layout, hotBarLayoutManager, itemFactory, null, saved -> {
                 inventoryProvider.refreshInventory(saved);
-                JavaPlugin.getPlugin(Champions.class).getInjector().getInstance(SkillScreens.class)
+                JavaPlugin.getPlugin(Champions.class).getComponent().skillScreens()
                         .openClass(saved, role, hotbarExtra(role, inventoryProvider, hotBarLayoutManager, itemFactory));
             }).show(player);
         });

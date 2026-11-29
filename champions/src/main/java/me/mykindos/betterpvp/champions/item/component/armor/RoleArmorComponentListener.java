@@ -5,7 +5,6 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.roles.events.RoleChangeEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.item.armor.ArmorEquipEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import org.bukkit.Sound;
@@ -20,7 +19,6 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Collections;
 import java.util.Set;
 
-@BPvPListener
 @Singleton
 public class RoleArmorComponentListener implements Listener {
 

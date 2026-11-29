@@ -46,7 +46,8 @@ public class OwnerLease {
                     management.create(KeyValueConfiguration.builder()
                             .name(name)
                             .maxHistoryPerKey(1)
-                            .storageType(StorageType.Memory)
+                            // On disk, so a NATS restart does not hand the lease to whichever instance asks first
+                            .storageType(StorageType.File)
                             .replicas(replicas)
                             .ttl(ttl)
                             .build());

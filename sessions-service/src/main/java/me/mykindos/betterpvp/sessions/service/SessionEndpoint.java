@@ -25,8 +25,9 @@ import java.util.concurrent.TimeUnit;
  * runs out, and only then answered.
  * <p>
  * Leases live in this instance's memory, so only the instance holding the {@link OwnerLease} answers, and any other
- * one waits until it can take that lease. An owner that loses the lease, or cannot renew it for two thirds of its TTL,
- * stops answering for good, since another instance may have granted players since.
+ * one waits until it can take that lease. An owner that has not renewed the lease for two thirds of its TTL drops
+ * requests until it renews again, because by the time the key expires another instance may hold it. An owner that
+ * finds another instance holding the key stops answering for good, since that instance may have granted players.
  */
 public class SessionEndpoint implements AutoCloseable {
 
@@ -47,8 +48,9 @@ public class SessionEndpoint implements AutoCloseable {
     private Dispatcher dispatcher;
     private ScheduledFuture<?> ownership;
     private volatile boolean serving;
+    private volatile long renewedAt;
     private boolean deposed;
-    private long renewedAt;
+    private boolean closed;
 
     /** @param onDeposed runs once, when this instance stops answering because it lost the lease */
     public SessionEndpoint(@NotNull Connection connection, @NotNull String prefix, @NotNull LeaseBook book,
@@ -75,8 +77,13 @@ public class SessionEndpoint implements AutoCloseable {
         return serving;
     }
 
+    /** Whether this instance holds a lease recent enough that no other instance can have taken it. */
+    private boolean answering() {
+        return serving && System.nanoTime() - renewedAt <= owner.ttl().toNanos() * 2 / 3;
+    }
+
     private synchronized void keepOwnership() {
-        if (deposed) {
+        if (deposed || closed) {
             return;
         }
         final long now = System.nanoTime();
@@ -86,19 +93,14 @@ public class SessionEndpoint implements AutoCloseable {
                     renewedAt = now;
                     serve();
                 }
-                return;
-            }
-            if (owner.renew()) {
+            } else if (owner.renew()) {
                 renewedAt = now;
-                return;
+            } else {
+                depose("another instance holds the lease");
             }
-            depose("another instance holds the lease");
-            return;
         } catch (IOException exception) {
+            // NATS is out of reach, and so is every request, so this instance keeps its book for when it comes back
             LOG.log(System.Logger.Level.WARNING, "Could not reach the owner lease", exception);
-        }
-        if (serving && now - renewedAt > owner.ttl().toNanos() * 2 / 3) {
-            depose("the lease could not be renewed before it ran out");
         }
     }
 
@@ -121,7 +123,11 @@ public class SessionEndpoint implements AutoCloseable {
     }
 
     private void handle(@NotNull Message message) {
-        if (!serving) {
+        if (!answering()) {
+            if (serving) {
+                // The first requests after an outage find the lease stale, so renew it now rather than on the timer
+                workers.execute(this::keepOwnership);
+            }
             return;
         }
         final NetworkEnvelope request;
@@ -171,7 +177,7 @@ public class SessionEndpoint implements AutoCloseable {
     }
 
     private void claim(@NotNull Message message, @NotNull NetworkEnvelope request, long deadline, int attempt) {
-        if (!serving) {
+        if (!answering()) {
             // Another instance may own this player by now, so this book must not answer
             return;
         }
@@ -212,6 +218,10 @@ public class SessionEndpoint implements AutoCloseable {
 
     @Override
     public synchronized void close() {
+        if (closed) {
+            return;
+        }
+        closed = true;
         if (ownership != null) {
             ownership.cancel(false);
         }

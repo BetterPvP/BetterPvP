@@ -1,0 +1,27 @@
+# Argo CD runs on core nodes and serves its UI over plain HTTP, reached through the port forward on 127.0.0.1.
+global:
+  nodeSelector:
+    betterpvp.net/core: "true"
+configs:
+  params:
+    server.insecure: true
+  cm:
+    # Charts that set app.kubernetes.io/instance themselves would otherwise look like they belong to another app.
+    application.resourceTrackingMethod: annotation
+    # How often Argo CD looks for new commits.
+    timeout.reconciliation: 60s
+    timeout.reconciliation.jitter: 10s
+dex:
+  enabled: false
+notifications:
+  enabled: false
+applicationSet:
+  replicas: 0
+controller:
+  resources:
+    limits:
+      memory: 1Gi
+repoServer:
+  resources:
+    limits:
+      memory: 512Mi

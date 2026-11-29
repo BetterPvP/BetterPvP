@@ -1,3 +1,4 @@
+{{- if has "sessions-service" .Values.services }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -20,8 +21,8 @@ spec:
         betterpvp.net/core: "true"
       containers:
         - name: sessions-service
-          image: __IMAGE__
-          imagePullPolicy: __PULL_POLICY__
+          image: {{ include "network.image" (list . "sessions-service") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: metrics
               containerPort: 9464
@@ -35,3 +36,4 @@ spec:
               memory: 128Mi
             limits:
               memory: 384Mi
+{{- end }}

@@ -1,0 +1,80 @@
+{{- $v := .Values -}}
+{{- if not (has $v.target (list "k3d" "k3s")) }}{{ fail "target is k3d or k3s" }}{{ end -}}
+{{- if not (has $v.postgres (list "cluster" "managed")) }}{{ fail "postgres is cluster or managed" }}{{ end -}}
+{{ include "platform.app" (dict "root" . "name" "argocd" "namespace" "argocd" "files" (list "argocd.yaml")) }}
+---
+{{ include "platform.app" (dict "root" . "name" "agones" "namespace" "agones-system"
+  "files" (list "agones.yaml" "nodes/agones.yaml")
+  "ignore" (list
+    (dict "kind" "Secret" "jsonPointers" (list "/data"))
+    (dict "group" "admissionregistration.k8s.io" "kind" "MutatingWebhookConfiguration" "jqPathExpressions" (list ".webhooks[]?.clientConfig.caBundle"))
+    (dict "group" "admissionregistration.k8s.io" "kind" "ValidatingWebhookConfiguration" "jqPathExpressions" (list ".webhooks[]?.clientConfig.caBundle"))
+    (dict "group" "apiregistration.k8s.io" "kind" "APIService" "jsonPointers" (list "/spec/caBundle")))) }}
+---
+{{ include "platform.app" (dict "root" . "name" "shulker" "namespace" "shulker-system" "files" (list "shulker.yaml" "nodes/shulker.yaml")) }}
+---
+{{ include "platform.app" (dict "root" . "name" "nats" "namespace" "bpvp" "files" (list "nats.yaml" "nodes/nats.yaml")) }}
+{{- if eq $v.postgres "cluster" }}
+---
+{{ include "platform.app" (dict "root" . "name" "cnpg" "namespace" "cnpg-system" "files" (list "cnpg.yaml" "nodes/cnpg.yaml")) }}
+{{- end }}
+{{- if eq $v.target "k3s" }}
+---
+{{ include "platform.app" (dict "root" . "name" "longhorn" "namespace" "longhorn-system" "files" (list "production/longhorn.yaml")
+  "values" (dict "persistence" (dict "defaultClassReplicaCount" ($v.storageReplicas | int)))) }}
+{{- if eq $v.loadBalancer "metallb" }}
+---
+{{ include "platform.app" (dict "root" . "name" "metallb" "namespace" "metallb-system" "files" (list "production/metallb.yaml")) }}
+{{- else if ne $v.loadBalancer "provider" }}{{ fail "loadBalancer is metallb or provider" }}
+{{- end }}
+{{- end }}
+{{- if $v.monitoring }}
+---
+{{ include "platform.app" (dict "root" . "name" "monitoring" "namespace" "monitoring" "files" (list "kube-prometheus-stack.yaml" "nodes/kube-prometheus-stack.yaml")) }}
+---
+{{ include "platform.app" (dict "root" . "name" "loki" "namespace" "monitoring" "files" (list "loki.yaml" "nodes/loki.yaml")) }}
+---
+{{ include "platform.app" (dict "root" . "name" "alloy" "namespace" "monitoring" "files" (list "alloy.yaml")) }}
+---
+{{ include "platform.app" (dict "root" . "name" "headlamp" "namespace" "monitoring" "files" (list "nodes/headlamp.yaml")) }}
+{{- end }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: network
+  namespace: argocd
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: bpvp
+  source:
+    repoURL: {{ $v.repo }}
+    targetRevision: {{ $v.revision }}
+    path: deploy/network
+    helm:
+      releaseName: network
+      valueFiles:
+        - values.yaml
+        - image.yaml
+      valuesObject:
+        {{- toYaml (merge (dict "postgres" $v.postgres "monitoring" $v.monitoring) (deepCopy $v.network)) | nindent 8 }}
+  ignoreDifferences:
+    - kind: Secret
+      name: headlamp-token
+      jsonPointers: ["/data"]
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+      - SkipDryRunOnMissingResource=true
+      - RespectIgnoreDifferences=true
+    retry:
+      limit: -1
+      backoff:
+        duration: 20s
+        factor: 2
+        maxDuration: 3m

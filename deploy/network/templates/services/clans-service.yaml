@@ -1,3 +1,4 @@
+{{- if has "clans-service" .Values.services }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -23,8 +24,8 @@ spec:
         betterpvp.net/core: "true"
       containers:
         - name: clans-service
-          image: __IMAGE__
-          imagePullPolicy: __PULL_POLICY__
+          image: {{ include "network.image" (list . "clans-service") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: metrics
               containerPort: 9464
@@ -36,27 +37,28 @@ spec:
             - name: DB_HOST
               valueFrom:
                 secretKeyRef:
-                  name: __DB_SECRET__
+                  name: {{ include "network.dbSecret" . }}
                   key: host
             - name: DB_PORT
               valueFrom:
                 secretKeyRef:
-                  name: __DB_SECRET__
+                  name: {{ include "network.dbSecret" . }}
                   key: port
             - name: DATABASE_URL
-              value: jdbc:postgresql://$(DB_HOST):$(DB_PORT)/betterpvp?__DB_PARAMS__
+              value: jdbc:postgresql://$(DB_HOST):$(DB_PORT)/betterpvp?{{ include "network.dbParams" . }}
             - name: DATABASE_USER
               valueFrom:
                 secretKeyRef:
-                  name: __DB_SECRET__
+                  name: {{ include "network.dbSecret" . }}
                   key: username
             - name: DATABASE_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: __DB_SECRET__
+                  name: {{ include "network.dbSecret" . }}
                   key: password
           resources:
             requests:
               memory: 128Mi
             limits:
               memory: 384Mi
+{{- end }}

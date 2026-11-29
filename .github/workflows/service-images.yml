@@ -126,3 +126,33 @@ jobs:
           push: true
           tags: ${{ env.TAGS }}
           build-args: REVISION=${{ env.SHA }}
+
+  roll-out:
+    name: Roll out on network/preview
+    needs: [ image, proxy ]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/network/preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      packages: read
+    # Shared with the other image workflow, so only one writes deploy/network/image.yaml at a time.
+    concurrency:
+      group: roll-out-network-preview
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: network/preview
+          fetch-depth: 0
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Point Argo CD at this commit's images
+        env:
+          BRANCH: network/preview
+        run: .github/scripts/roll-out.sh

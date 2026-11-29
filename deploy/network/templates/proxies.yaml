@@ -26,7 +26,9 @@ spec:
       version:
         channel: Velocity
         name: latest
-      config: {}
+      config:
+        # An empty config reaches Kubernetes as null in Argo CD's diff, which the schema rejects.
+        proxyProtocol: false
       podOverrides:
         image:
           name: {{ include "network.image" (list . "proxy") }}

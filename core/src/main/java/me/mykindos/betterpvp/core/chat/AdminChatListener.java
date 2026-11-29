@@ -77,9 +77,10 @@ public class AdminChatListener implements Listener {
             final String playerName = UtilFormat.spoofNameForLunar(client.getName());
             final Rank sendRank = client.getRank();
 
+            final String server = metadata.getOrDefault("label", event.getMessage().getServer());
             Component senderComponent = Component.empty();
-            if (event.getMessage().getServer() != null) {
-                senderComponent = Component.text(event.getMessage().getServer() + " ", NamedTextColor.WHITE);
+            if (server != null) {
+                senderComponent = Component.text(server + " ", NamedTextColor.WHITE);
             }
             senderComponent = senderComponent.append(Component.text(playerName, sendRank.getColor())
                     .hoverEvent(HoverEvent.showText(Component.text(sendRank.getName(), sendRank.getColor()))));

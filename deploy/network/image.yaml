@@ -1,3 +1,3 @@
 # CI writes the commit whose images it pushed last on network/preview, and Argo CD rolls it out.
 image:
-  tag: 4896d0fc6d1aa297a868918ab4311907876bd4f6
+  tag: 22ded27890912c760c5f9225eff520bf2b7f1800

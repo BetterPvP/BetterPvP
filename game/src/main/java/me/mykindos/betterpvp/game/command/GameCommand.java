@@ -74,7 +74,7 @@ public class GameCommand extends Command {
         private final TransitionHandler transitionHandler;
 
         @Inject
-        public GameStartCommand(ServerController serverController, TransitionHandler transitionHandler) {
+        GameStartCommand(ServerController serverController, TransitionHandler transitionHandler) {
             this.serverController = serverController;
             this.transitionHandler = transitionHandler;
         }
@@ -112,7 +112,7 @@ public class GameCommand extends Command {
         private final ServerController serverController;
 
         @Inject
-        public GameEndCommand(ServerController serverController) {
+        GameEndCommand(ServerController serverController) {
             this.serverController = serverController;
         }
 
@@ -147,7 +147,7 @@ public class GameCommand extends Command {
         private final MapManager mapManager;
 
         @Inject
-        public GameSetCommand(ServerController serverController, GameRegistry gameRegistry, MapManager mapManager) {
+        GameSetCommand(ServerController serverController, GameRegistry gameRegistry, MapManager mapManager) {
             this.serverController = serverController;
             this.gameRegistry = gameRegistry;
             this.mapManager = mapManager;
@@ -223,7 +223,7 @@ public class GameCommand extends Command {
         private final GameAttributeManager attributeManager;
 
         @Inject
-        public GameAttributeCommand(GameAttributeManager attributeManager) {
+        GameAttributeCommand(GameAttributeManager attributeManager) {
             this.attributeManager = attributeManager;
         }
 

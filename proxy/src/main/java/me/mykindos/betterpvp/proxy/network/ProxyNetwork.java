@@ -74,6 +74,9 @@ public final class ProxyNetwork {
                 new MaintenanceCommand(plugin, proxy, maintenanceStore, maintenance, logger));
 
         new TransferRequests(proxy, logger).listen(bus);
+        final ProxyDrain drain = new ProxyDrain(plugin, proxy, config.proxyName(), config.drainCountdownSeconds(), logger);
+        proxy.getEventManager().register(plugin, drain);
+        drain.listen(bus);
 
         final ProxyNetwork network = new ProxyNetwork(connection, bus, logins, maintenanceStore);
         proxy.getEventManager().register(plugin, new NetworkListener(proxy, logins,

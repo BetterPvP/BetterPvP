@@ -23,6 +23,7 @@ public final class ProxyConfig {
     private final String networkPrefix;
     private final String proxyName;
     private final int natsReplicas;
+    private final int drainCountdownSeconds;
     private final String motd;
     private final String maintenanceMotd;
     private final String maintenanceVersion;
@@ -40,6 +41,7 @@ public final class ProxyConfig {
             String networkPrefix,
             String proxyName,
             int natsReplicas,
+            int drainCountdownSeconds,
             String motd,
             String maintenanceMotd,
             String maintenanceVersion
@@ -56,6 +58,7 @@ public final class ProxyConfig {
         this.networkPrefix = networkPrefix;
         this.proxyName = proxyName;
         this.natsReplicas = natsReplicas;
+        this.drainCountdownSeconds = drainCountdownSeconds;
         this.motd = motd;
         this.maintenanceMotd = maintenanceMotd;
         this.maintenanceVersion = maintenanceVersion;
@@ -87,6 +90,7 @@ public final class ProxyConfig {
                 // A pod's hostname is its name, which is unique among the proxies.
                 result.getString("network.proxy_name", () -> System.getenv().getOrDefault("HOSTNAME", "proxy")),
                 Math.toIntExact(result.getLong("network.replicas", () -> 1L)),
+                Math.toIntExact(result.getLong("network.drain_countdown_seconds", () -> 120L)),
                 result.getString("server_list.motd", () -> "<gold><bold>BetterPvP</bold></gold>"),
                 result.getString("server_list.maintenance_motd", () -> "<gold><bold>BetterPvP</bold></gold><newline><red>Down for maintenance"),
                 result.getString("server_list.maintenance_version", () -> "Maintenance")
@@ -142,6 +146,11 @@ public final class ProxyConfig {
     /** How many NATS servers keep a copy of the buckets this proxy makes. */
     public int natsReplicas() {
         return natsReplicas;
+    }
+
+    /** How long players are warned before an outdated proxy disconnects them. */
+    public int drainCountdownSeconds() {
+        return drainCountdownSeconds;
     }
 
     /** MiniMessage. */

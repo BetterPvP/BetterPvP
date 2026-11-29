@@ -36,6 +36,7 @@ nats_token = "${BPVP_NATS_TOKEN:-}"
 prefix = "${BPVP_NATS_PREFIX:-bpvp}"
 proxy_name = ""
 replicas = ${BPVP_NATS_REPLICAS:-1}
+drain_countdown_seconds = ${BPVP_DRAIN_COUNTDOWN_SECONDS:-120}
 TOML
 fi
 

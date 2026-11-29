@@ -232,6 +232,38 @@ class AgonesServerPoolTest {
         assertEquals(List.of("camp-b"), pool.outdated());
     }
 
+    @Test
+    @DisplayName("two old proxies with players get a third proxy, through the ProxyFleet, before either is told to close")
+    void fullProxiesSurge() throws IOException {
+        kubernetes.addProxyFleet(2, "proxy:new");
+        kubernetes.addSet("proxy", "proxy-old", "proxy:old", "2026-11-28T10:00:00Z", 0, 2);
+        kubernetes.addSet("proxy", "proxy-new", "proxy:new", "2026-11-28T10:05:00Z", 0, 0);
+        kubernetes.addProxyIn("proxy-old", "proxy-a", "Allocated");
+        kubernetes.addProxyIn("proxy-old", "proxy-b", "Allocated");
+
+        assertEquals(List.of(), pool.outdated());
+        assertPatch(kubernetes.proxyFleetPatches, "proxy",
+                "{\"metadata\":{\"annotations\":{\"betterpvp.net/surge-from\":\"2\"}},\"spec\":{\"replicas\":3}}");
+        assertTrue(kubernetes.fleetPatches.isEmpty(), "the proxy fleet was patched, which Shulker would undo");
+    }
+
+    @Test
+    @DisplayName("once a current proxy is up, old proxies are told to close one at a time")
+    void proxiesCloseOneAtATime() throws IOException {
+        kubernetes.addProxyFleet(2, "proxy:new");
+        kubernetes.addSet("proxy", "proxy-old", "proxy:old", "2026-11-28T10:00:00Z", 0, 2);
+        kubernetes.addSet("proxy", "proxy-new", "proxy:new", "2026-11-28T10:05:00Z", 1, 0);
+        kubernetes.addProxyIn("proxy-old", "proxy-b", "Allocated");
+        kubernetes.addProxyIn("proxy-old", "proxy-a", "Allocated");
+        kubernetes.addProxyIn("proxy-new", "proxy-c", "Ready");
+
+        assertEquals(List.of("proxy-a"), pool.outdated());
+        assertEquals(List.of("proxy-a"), pool.outdated(), "the proxy told to close changed between checks");
+
+        kubernetes.gameServers.removeIf(server -> server.toString().contains("proxy-a"));
+        assertEquals(List.of("proxy-b"), pool.outdated());
+    }
+
     /** A single patch to {@code name} whose body is the same JSON as {@code body}, whatever the key order. */
     private static void assertPatch(List<String> patches, String name, String body) throws IOException {
         assertEquals(1, patches.size(), patches.toString());

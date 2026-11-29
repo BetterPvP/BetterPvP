@@ -25,6 +25,9 @@ class FakeKubernetes implements AutoCloseable {
     final List<Map<String, Object>> gameServers = new CopyOnWriteArrayList<>();
     final List<Map<String, Object>> fleets = new CopyOnWriteArrayList<>();
     final List<Map<String, Object>> autoscalers = new CopyOnWriteArrayList<>();
+    final List<Map<String, Object>> proxyFleets = new CopyOnWriteArrayList<>();
+    /** Each ProxyFleet patch as {@code <proxy fleet> <body>}. */
+    final List<String> proxyFleetPatches = new CopyOnWriteArrayList<>();
     /** Each autoscaler patch as {@code <autoscaler> <body>}. */
     final List<String> autoscalerPatches = new CopyOnWriteArrayList<>();
     final List<Map<String, Object>> gameServerSets = new CopyOnWriteArrayList<>();
@@ -49,6 +52,16 @@ class FakeKubernetes implements AutoCloseable {
                 respond(exchange, Map.of());
             } else {
                 respond(exchange, Map.of("items", autoscalers));
+            }
+        });
+        server.createContext("/apis/shulkermc.io/v1alpha1/namespaces/games/proxyfleets", exchange -> {
+            final String path = exchange.getRequestURI().getPath();
+            if ("PATCH".equals(exchange.getRequestMethod())) {
+                proxyFleetPatches.add(path.substring(path.lastIndexOf('/') + 1) + " "
+                        + new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+                respond(exchange, Map.of());
+            } else {
+                respond(exchange, Map.of("items", proxyFleets));
             }
         });
         server.createContext("/apis/agones.dev/v1/namespaces/games/gameserversets",
@@ -84,6 +97,18 @@ class FakeKubernetes implements AutoCloseable {
                 "metadata", Map.of("name", name, "labels", Map.of("betterpvp.net/role", name),
                         "annotations", Map.of(AgonesServerPool.SURGE_FROM, surgedFrom)),
                 "spec", Map.of("replicas", replicas, "template", Map.of("image", image))));
+    }
+
+    /** The proxy fleet Shulker builds from a ProxyFleet named {@code proxy}, and that ProxyFleet. */
+    void addProxyFleet(int replicas, String image) {
+        fleets.add(Map.of(
+                "metadata", Map.of("name", "proxy", "labels", Map.of("proxyfleet.shulkermc.io/name", "proxy")),
+                "spec", Map.of("replicas", replicas, "template", Map.of("image", image))));
+        proxyFleets.add(Map.of("metadata", Map.of("name", "proxy"), "spec", Map.of("replicas", replicas)));
+    }
+
+    void addProxyIn(String set, String name, String state) {
+        addServer(name, state, 0, 10, Map.of("agones.dev/fleet", "proxy", "agones.dev/gameserverset", set));
     }
 
     void addAutoscaler(String fleet, int maxReplicas) {

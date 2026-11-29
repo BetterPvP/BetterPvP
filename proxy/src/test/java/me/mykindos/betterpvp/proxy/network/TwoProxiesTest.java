@@ -8,12 +8,15 @@ import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import com.velocitypowered.api.proxy.server.ServerInfo;
+import com.velocitypowered.api.scheduler.ScheduledTask;
+import com.velocitypowered.api.scheduler.Scheduler;
 import io.nats.client.Connection;
 import io.nats.client.Nats;
 import me.mykindos.betterpvp.network.protocol.EnvelopeCodec;
 import me.mykindos.betterpvp.network.protocol.NetworkEnvelope;
 import me.mykindos.betterpvp.network.protocol.PlacementMessages;
 import me.mykindos.betterpvp.network.protocol.PlayerRoster;
+import me.mykindos.betterpvp.network.protocol.RolloutMessages;
 import me.mykindos.betterpvp.network.protocol.Subjects;
 import me.mykindos.betterpvp.sessions.PlayerWhereabouts;
 import me.mykindos.betterpvp.sessions.ProxySessions;
@@ -52,9 +55,14 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.RETURNS_SELF;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /** Two proxies sharing a real NATS server, the way two Velocity pods behind one load balancer would. */
 @DisplayName("Two proxies on one network")
@@ -282,6 +290,38 @@ class TwoProxiesTest {
         listener.onServerConnected(new ServerConnectedEvent(connected, server("spawn-1"), null));
         eventually(() -> whereabouts(staff)
                 .equals(List.of(new PlayerWhereabouts(player, "Player", "proxy-a", "spawn-1"))));
+    }
+
+    @Test
+    @DisplayName("Placement's outdated notice closes the proxy it names and leaves the other open")
+    void outdatedNoticeClosesOnlyTheNamedProxy() throws Exception {
+        final Proxy first = new Proxy("proxy-a", Duration.ofSeconds(15));
+        final Proxy second = new Proxy("proxy-b", Duration.ofSeconds(15));
+        final ProxyDrain firstDrain = new ProxyDrain(new Object(), scheduling(), "proxy-a", 120, LOG);
+        final ProxyDrain secondDrain = new ProxyDrain(new Object(), scheduling(), "proxy-b", 120, LOG);
+        firstDrain.listen(first.bus);
+        secondDrain.listen(second.bus);
+        first.bus.flush(Duration.ofSeconds(5));
+        second.bus.flush(Duration.ofSeconds(5));
+
+        final Connection placement = connect();
+        placement.publish(Subjects.bus(prefix, RolloutMessages.OUTDATED), new EnvelopeCodec().encode(new NetworkEnvelope(
+                RolloutMessages.OUTDATED, "placement", null, false, Map.of(RolloutMessages.SERVER, "proxy-a"))));
+        placement.flush(Duration.ofSeconds(5));
+
+        eventually(firstDrain::isDraining);
+        assertFalse(secondDrain.isDraining());
+    }
+
+    /** A Velocity server whose scheduler takes tasks and never runs them, so a countdown only starts. */
+    private static ProxyServer scheduling() {
+        final ProxyServer proxy = mock(ProxyServer.class);
+        final Scheduler scheduler = mock(Scheduler.class);
+        final Scheduler.TaskBuilder builder = mock(Scheduler.TaskBuilder.class, RETURNS_SELF);
+        when(builder.schedule()).thenReturn(mock(ScheduledTask.class));
+        when(scheduler.buildTask(any(), any(Runnable.class))).thenReturn(builder);
+        when(proxy.getScheduler()).thenReturn(scheduler);
+        return proxy;
     }
 
     private void startSessions(Duration proxyTimeout) throws Exception {

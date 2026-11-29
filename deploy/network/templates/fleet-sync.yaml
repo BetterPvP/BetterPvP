@@ -19,6 +19,9 @@ rules:
   - apiGroups: ["autoscaling.agones.dev"]
     resources: ["fleetautoscalers"]
     verbs: ["get", "patch"]
+  - apiGroups: ["shulkermc.io"]
+    resources: ["proxyfleets"]
+    verbs: ["get", "patch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -73,6 +76,8 @@ spec:
               value: {{ include "network.image" (list . "server") }}
             - name: BUFFER_MAX
               value: {{ .Values.bufferMax | quote }}
+            - name: PROXY_REPLICAS
+              value: {{ .Values.proxyReplicas | quote }}
           volumeMounts:
             - name: fleet-sync
               mountPath: /etc/fleet-sync

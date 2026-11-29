@@ -18,7 +18,7 @@ metadata:
 spec:
   clusterRef:
     name: bpvp
-  replicas: 2
+  replicas: {{ .Values.proxyReplicas }}
   service:
     type: LoadBalancer
   template:
@@ -43,6 +43,9 @@ spec:
             value: "false"
           - name: BPVP_NATS_REPLICAS
             value: "3"
+          # Players on an outdated proxy are warned this long before it disconnects them, see deploy/README.md.
+          - name: BPVP_DRAIN_COUNTDOWN_SECONDS
+            value: {{ if eq .Values.rollout "manual" }}"120"{{ else }}"0"{{ end }}
           # The server list. MiniMessage, without single quotes.
           - name: BPVP_MOTD
             value: "<gold><bold>BetterPvP</bold></gold>"

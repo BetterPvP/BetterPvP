@@ -21,6 +21,8 @@ prefix = "bpvp"
 proxy_name = ""
 # How many NATS servers keep a copy of the maintenance bucket
 replicas = 1
+# How many seconds players are warned before this proxy, once outdated, disconnects them to reconnect elsewhere
+drain_countdown_seconds = 120
 
 # The server list. Text is MiniMessage. Maintenance needs [network].
 [server_list]

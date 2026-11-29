@@ -255,6 +255,62 @@ class PlacementOverNatsTest {
         assertEquals("spawn-a", joined.get(PlacementMessages.SERVER));
     }
 
+    @Test
+    @DisplayName("two Placement pods running at once never both hand out a server's last slot")
+    void twoPodsNeverShareTheLastSlot() throws Exception {
+        // A rollout: the new pod is up before the old one stops, each with its own promises
+        final ServerPool oneSlot = new ServerPool() {
+            @Override
+            public List<Slots> servers(String role) {
+                return List.of(new Slots("camp-a", 1));
+            }
+
+            @Override
+            public Optional<String> allocate(String role) {
+                return Optional.empty();
+            }
+
+            @Override
+            public boolean allocateServer(String server) {
+                return false;
+            }
+        };
+        respond(placer(oneSlot, Duration.ofSeconds(60)));
+        respond(placer(oneSlot, Duration.ofSeconds(60)));
+
+        final Connection asker = connect();
+        final CountDownLatch go = new CountDownLatch(1);
+        final List<CompletableFuture<Map<String, String>>> asked = new ArrayList<>();
+        for (int join = 0; join < 6; join++) {
+            asked.add(CompletableFuture.supplyAsync(() -> {
+                await(go);
+                return placeUnowned(asker);
+            }));
+        }
+        go.countDown();
+
+        final long onA = asked.stream().map(CompletableFuture::join)
+                .filter(answer -> "camp-a".equals(answer.get(PlacementMessages.SERVER)))
+                .count();
+        assertEquals(1, onA, "camp-a had one free slot");
+    }
+
+    /** Asks Placement for a hub, which any server of its role takes. */
+    private Map<String, String> placeUnowned(Connection connection) {
+        try {
+            final NetworkEnvelope request = new NetworkEnvelope(PlacementMessages.PLACE, "Clans-1",
+                    UUID.randomUUID().toString(), false, Map.of(PlacementMessages.SITE, "hub",
+                    PlacementMessages.OWNER, "0", PlacementMessages.OWNED, "false",
+                    PlacementMessages.ASKER, "Clans-1"));
+            final Message reply = connection.request(Subjects.bus(prefix, PlacementMessages.PLACE),
+                    codec.encode(request), Duration.ofSeconds(10));
+            assertNotNull(reply, "Placement should answer");
+            return codec.decode(reply.getData()).getPayload();
+        } catch (Exception exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
     private Placer placer(ServerPool pool, Duration ttl) throws Exception {
         return new Placer(NatsLeaseStore.open(connect(), prefix, 1), pool, server -> Fullness.OPEN, site -> "camp", ttl,
                 System::currentTimeMillis);

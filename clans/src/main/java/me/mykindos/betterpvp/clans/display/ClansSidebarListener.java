@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.display;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarType;
 import me.mykindos.betterpvp.core.framework.sidebar.events.SidebarBuildEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
@@ -27,7 +26,6 @@ import org.bukkit.event.Listener;
 import static net.kyori.adventure.text.Component.empty;
 import me.mykindos.betterpvp.core.resourcepack.Glyphs;
 
-@BPvPListener
 @Singleton
 public class ClansSidebarListener implements Listener {
 
@@ -35,7 +33,7 @@ public class ClansSidebarListener implements Listener {
     private final ClanManager clanManager;
 
     @Inject
-    private ClansSidebarListener(Clans clans, ClanManager clanManager) {
+    ClansSidebarListener(Clans clans, ClanManager clanManager) {
 
         this.clans = clans;
         this.clanManager = clanManager;

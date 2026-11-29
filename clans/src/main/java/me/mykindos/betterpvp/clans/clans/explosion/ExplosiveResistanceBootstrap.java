@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.clans.clans.explosion;
 
 import com.google.common.base.Preconditions;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.item.ItemRarity;
@@ -19,7 +19,7 @@ public class ExplosiveResistanceBootstrap {
     private final ItemLoader itemLoader;
 
     @Inject
-    private ExplosiveResistanceBootstrap(Clans clans) {
+    ExplosiveResistanceBootstrap(Clans clans) {
         this.itemLoader = new ItemLoader(clans);
     }
 

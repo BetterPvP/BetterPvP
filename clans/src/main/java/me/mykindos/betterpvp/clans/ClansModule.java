@@ -7,11 +7,15 @@ import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.auctionhouse.ClanAuctionsFeature;
+import me.mykindos.betterpvp.clans.clans.explosion.ExplosionFeature;
 import me.mykindos.betterpvp.clans.clans.map.MapConfig;
 import me.mykindos.betterpvp.clans.clans.map.MapFeature;
 import me.mykindos.betterpvp.clans.clans.map.MapIconsFeature;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageConfig;
+import me.mykindos.betterpvp.clans.clans.protection.ProtectionConfig;
+import me.mykindos.betterpvp.clans.clans.protection.ProtectionFeature;
 import me.mykindos.betterpvp.clans.combat.ClansCombatFeature;
+import me.mykindos.betterpvp.clans.display.ClanDisplayFeature;
 import me.mykindos.betterpvp.clans.item.ClansItemsFeature;
 import me.mykindos.betterpvp.clans.quest.ClanQuestsFeature;
 import me.mykindos.betterpvp.clans.tips.ClanTipsFeature;
@@ -47,6 +51,11 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(ClanDisplayFeature.class)
+    Feature clanDisplay(ClanDisplayFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ClanQuestsFeature.class)
     Feature clanQuests(ClanQuestsFeature feature);
 
@@ -67,6 +76,11 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(ExplosionFeature.class)
+    Feature explosion(ExplosionFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(MapFeature.class)
     Feature map(MapFeature feature);
 
@@ -79,6 +93,11 @@ interface ClansModule {
     @IntoMap
     @ClassKey(PropsFeature.class)
     Feature props(PropsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ProtectionFeature.class)
+    Feature protection(ProtectionFeature feature);
 
     @Binds
     @IntoMap
@@ -131,6 +150,12 @@ interface ClansModule {
     @Singleton
     static TypedConfig<PillageConfig> pillageConfig(Clans plugin) {
         return TypedConfig.of(plugin, "config", PillageConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<ProtectionConfig> protectionConfig(Clans plugin) {
+        return TypedConfig.of(plugin, "config", ProtectionConfig::read);
     }
 
     @Provides

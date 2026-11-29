@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.clans.clans.explosion;
 
 import com.google.common.base.Preconditions;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -50,7 +49,6 @@ import java.util.Set;
 import java.util.UUID;
 
 @CustomLog
-@BPvPListener
 @Singleton
 public class ClansExplosionListener extends ClanListener {
 
@@ -63,7 +61,7 @@ public class ClansExplosionListener extends ClanListener {
     private final WorldBlockHandler worldBlockHandler;
 
     @Inject
-    public ClansExplosionListener(final ClanManager clanManager, final ClientManager clientManager, final WorldBlockHandler worldBlockHandler) {
+    ClansExplosionListener(final ClanManager clanManager, final ClientManager clientManager, final WorldBlockHandler worldBlockHandler) {
         super(clanManager, clientManager);
         this.worldBlockHandler = worldBlockHandler;
     }

@@ -5,7 +5,6 @@ import com.google.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.core.vault.restriction.ClanVaultRestrictions;
 import me.mykindos.betterpvp.clans.commands.ClansCommandLoader;
-import me.mykindos.betterpvp.clans.display.ClansSidebarListener;
 import me.mykindos.betterpvp.clans.listener.ClansListenerLoader;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
@@ -65,8 +64,6 @@ public class ClansCommand extends Command implements IConsoleCommand {
         @Inject
         private ClanVaultRestrictions clanVaultRestrictions;
 
-        @Inject
-        private ClansSidebarListener sidebar;
 
         @Override
         public String getName() {

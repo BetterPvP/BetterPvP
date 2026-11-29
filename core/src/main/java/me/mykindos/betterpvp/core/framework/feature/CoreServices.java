@@ -22,6 +22,7 @@ import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
+import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
@@ -48,6 +49,7 @@ import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
 import me.mykindos.betterpvp.core.tips.TipManager;
+import me.mykindos.betterpvp.core.utilities.model.display.PlayerHeadProvider;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSites;
@@ -125,6 +127,8 @@ public interface CoreServices {
 
     PlayerDataFlushes playerDataFlushes();
 
+    PlayerHeadProvider playerHeadProvider();
+
     PropertyMapper propertyMapper();
 
     PurityReforgeBiasRegistry purityReforgeBiasRegistry();
@@ -144,6 +148,8 @@ public interface CoreServices {
     SceneObjectRegistry sceneObjectRegistry();
 
     ScopeResolver scopeResolver();
+
+    SidebarController sidebarController();
 
     TemperService temperService();
 

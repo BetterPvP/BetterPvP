@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.protection;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.clans.clans.Clan;
@@ -10,11 +10,10 @@ import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
@@ -32,18 +31,17 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 @Slf4j
 @Singleton
-@BPvPListener
 public class ClansProtectionListener implements Listener {
-    @Inject
-    @Config(path = "protection.prevent-non-safe-non-own-territory-entrance", defaultValue = "false")
-    private boolean preventNonSafeNonOwnTerritoryEntrance;
     private final ClientManager clientManager;
     private final ClanManager clanManager;
     private final EffectManager effectManager;
     private final ZoneManager zoneManager;
+    private final TypedConfig<ProtectionConfig> config;
 
     @Inject
-    public ClansProtectionListener(ClientManager clientManager, ClanManager clanManager, EffectManager effectManager, ZoneManager zoneManager) {
+    ClansProtectionListener(ClientManager clientManager, ClanManager clanManager, EffectManager effectManager,
+                            ZoneManager zoneManager, TypedConfig<ProtectionConfig> config) {
+        this.config = config;
         this.clientManager = clientManager;
         this.clanManager = clanManager;
         this.effectManager = effectManager;
@@ -92,7 +90,7 @@ public class ClansProtectionListener implements Listener {
     //only allow entrance to own territory while protected
     @EventHandler(priority = EventPriority.LOWEST)
     public void onEnterTerritory(PlayerEnterZoneEvent event) {
-        if (!preventNonSafeNonOwnTerritoryEntrance) return;
+        if (!config.get().isPreventNonSafeNonOwnTerritoryEntrance()) return;
         if (!event.getZone().hasTag(ClanZones.TERRITORY)) return;
 
         final Player player = event.getPlayer();

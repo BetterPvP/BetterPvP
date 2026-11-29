@@ -12,6 +12,8 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.framework.role.RoleGate;
+import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
@@ -37,12 +39,15 @@ public class VoidWorldListener implements Listener {
     private final ClanManager clanManager;
     private final World voidWorld;
     private final RespawnHoldService respawnHoldService;
+    private final boolean travelHubOnJoin;
 
     @Inject
-    public VoidWorldListener(ClientManager clientManager, ClanManager clanManager, RespawnHoldService respawnHoldService) {
+    public VoidWorldListener(ClientManager clientManager, ClanManager clanManager, RespawnHoldService respawnHoldService, RoleGate roleGate) {
         this.clientManager = clientManager;
         this.clanManager = clanManager;
         this.respawnHoldService = respawnHoldService;
+        // The network routes joining players itself, so only the all-in-one server parks them at the travel hub.
+        this.travelHubOnJoin = roleGate.getRole() == ServerRole.ALL;
         voidWorld = new BPvPWorld(BPvPWorld.VOID_WORLD_NAME).getWorld();
     }
 
@@ -55,6 +60,10 @@ public class VoidWorldListener implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
+        if (!travelHubOnJoin) {
+            return;
+        }
+
         Player player = event.getPlayer();
         Client client = clientManager.search().online(player);
         Gamer gamer = client.getGamer();
@@ -79,7 +88,7 @@ public class VoidWorldListener implements Listener {
                     continue;
                 }
 
-                if (player.getOpenInventory().getType() == InventoryType.CRAFTING) {
+                if (travelHubOnJoin && player.getOpenInventory().getType() == InventoryType.CRAFTING) {
                     new ClanTravelHubMenu(player, clientManager.search().online(player), clanManager).show(player);
                 }
 

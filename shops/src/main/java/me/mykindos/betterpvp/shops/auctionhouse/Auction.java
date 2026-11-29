@@ -22,6 +22,8 @@ public class Auction {
     private boolean sold;
     private boolean cancelled;
     private boolean delivered;
+    /** Whether the seller has had the proceeds of the sale. True until the auction is sold. */
+    private boolean proceedsPaid = true;
     private AuctionTransaction transaction;
 
     public Auction(UUID seller, ItemStack itemStack) {

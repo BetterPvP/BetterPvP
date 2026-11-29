@@ -31,8 +31,11 @@ public class AuctionListener implements Listener {
     @UpdateEvent(delay = 10000)
     public void processAuctions() {
         for (Auction auction : List.copyOf(auctionManager.getActiveAuctions())) {
+            auctionManager.payProceeds(auction);
             if (auction.isDelivered()) {
-                auctionManager.getActiveAuctions().remove(auction);
+                if (auction.isProceedsPaid()) {
+                    auctionManager.getActiveAuctions().remove(auction);
+                }
                 continue;
             }
             // Returning it to the seller now would hand it over a second time when the buyer's payment lands
@@ -55,7 +58,7 @@ public class AuctionListener implements Listener {
 
     private void removeOnceDelivered(Auction auction, CompletableFuture<Boolean> delivery) {
         delivery.thenAccept(delivered -> {
-            if (delivered) {
+            if (delivered && auction.isProceedsPaid()) {
                 auctionManager.getActiveAuctions().remove(auction);
             }
         });

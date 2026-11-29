@@ -44,6 +44,10 @@ public final class AuctionFixture {
     public final UUID seller = UUID.randomUUID();
     public final UUID buyerId = UUID.randomUUID();
     public final List<UUID> deliveredTo = new CopyOnWriteArrayList<>();
+    /** Each seller paid proceeds, once per landed payment. */
+    public final List<UUID> proceedsPaidTo = new CopyOnWriteArrayList<>();
+    /** Whether a proceeds payment lands, as when the seller's account cannot be found. */
+    public volatile boolean proceedsLand = true;
     public final ControlledLedger ledger = new ControlledLedger();
     public final AtomicReference<String> row = new AtomicReference<>(OPEN);
     public final ClientManager clientManager = mock(ClientManager.class, RETURNS_DEEP_STUBS);
@@ -80,6 +84,10 @@ public final class AuctionFixture {
 
             @Override
             public CompletableFuture<Boolean> deliverCurrency(UUID target, int amount, String reference) {
+                if (!proceedsLand) {
+                    return CompletableFuture.completedFuture(false);
+                }
+                proceedsPaidTo.add(target);
                 return CompletableFuture.completedFuture(true);
             }
         });

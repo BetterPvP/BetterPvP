@@ -15,7 +15,10 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.inventory.ItemStack;
 import org.jooq.DSLContext;
+import org.jooq.Field;
 import org.jooq.TableField;
+import org.jooq.impl.DSL;
+import org.jooq.impl.SQLDataType;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -33,6 +36,9 @@ import static me.mykindos.betterpvp.shops.database.jooq.Tables.AUCTION_TRANSACTI
 @Singleton
 @CustomLog
 public class AuctionRepository implements IRepository<Auction> {
+
+    /** Whether the seller has been paid. The generated table classes do not have this column yet. */
+    private static final Field<Boolean> PROCEEDS_PAID = DSL.field(DSL.name("auctions", "proceeds_paid"), SQLDataType.BOOLEAN);
 
     private final Database database;
     private final ItemFactory itemFactory;
@@ -63,7 +69,9 @@ public class AuctionRepository implements IRepository<Auction> {
 
             for (var result : results) {
                 boolean delivered = result.get(AUCTIONS.DELIVERED);
-                if (delivered) continue;
+                final boolean proceedsPaid = result.get(PROCEEDS_PAID);
+                // A delivered sale stays on the books until its seller is paid
+                if (delivered && proceedsPaid) continue;
 
                 Long auctionID = result.get(AUCTIONS.ID);
                 UUID seller = UUID.fromString(result.get(CLIENTS.UUID));
@@ -78,6 +86,8 @@ public class AuctionRepository implements IRepository<Auction> {
                 auction.setExpiryTime(expiry);
                 auction.setSold(sold);
                 auction.setCancelled(cancelled);
+                auction.setDelivered(delivered);
+                auction.setProceedsPaid(proceedsPaid);
 
                 String buyer = result.get(CLIENTS.as("buyer_clients").UUID);
                 if (buyer != null) {
@@ -164,6 +174,7 @@ public class AuctionRepository implements IRepository<Auction> {
     public CompletableFuture<Void> releaseSale(Auction auction) {
         return database.getAsyncDslContext().executeAsyncVoid(ctx -> ctx.update(AUCTIONS)
                 .set(AUCTIONS.SOLD, false)
+                .set(PROCEEDS_PAID, true)
                 .where(AUCTIONS.ID.eq(auction.getAuctionID()))
                 .and(AUCTIONS.SOLD.isTrue())
                 .and(AUCTIONS.DELIVERED.isFalse())
@@ -174,8 +185,11 @@ public class AuctionRepository implements IRepository<Auction> {
     }
 
     private CompletableFuture<Boolean> claim(Auction auction, TableField<?, Boolean> state) {
+        // A sale owes the seller from the moment it is claimed, so a crash before payment still leaves it owed
+        final boolean sale = state == AUCTIONS.SOLD;
         return database.getAsyncDslContext().executeAsync(ctx -> ctx.update(AUCTIONS)
                 .set(state, true)
+                .set(PROCEEDS_PAID, !sale)
                 .where(AUCTIONS.ID.eq(auction.getAuctionID()))
                 .and(AUCTIONS.SOLD.isFalse())
                 .and(AUCTIONS.CANCELLED.isFalse())
@@ -183,6 +197,17 @@ public class AuctionRepository implements IRepository<Auction> {
                 .execute() == 1).exceptionally(throwable -> {
             log.error("Failed to claim auction {}", auction.getAuctionID(), throwable).submit();
             return false;
+        });
+    }
+
+    /** Marks the seller as paid, so the auction house stops paying them again. */
+    public void setProceedsPaid(Auction auction) {
+        database.getAsyncDslContext().executeAsyncVoid(ctx -> ctx.update(AUCTIONS)
+                .set(PROCEEDS_PAID, true)
+                .where(AUCTIONS.ID.eq(auction.getAuctionID()))
+                .execute()).exceptionally(throwable -> {
+            log.error("Failed to mark auction {} proceeds as paid", auction.getAuctionID(), throwable).submit();
+            return null;
         });
     }
 

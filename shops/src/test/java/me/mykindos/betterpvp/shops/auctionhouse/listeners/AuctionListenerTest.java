@@ -48,6 +48,21 @@ class AuctionListenerTest {
     }
 
     @Test
+    void proceedsThatDidNotLandArePaidOnALaterPassAndOnlyOnce() {
+        house.proceedsLand = false;
+        house.manager.buyAuction(house.buyer, house.auction);
+        house.ledger.answer(LedgerStatus.POSTED);
+        assertEquals(List.of(house.buyerId), house.deliveredTo);
+        assertEquals(List.of(), house.proceedsPaidTo);
+
+        house.proceedsLand = true;
+        listener.processAuctions();
+        listener.processAuctions();
+
+        assertEquals(List.of(house.seller), house.proceedsPaidTo);
+    }
+
+    @Test
     void anUnsoldListingThatExpiresGoesBackToItsSellerOnce() {
         house.auction.setExpiryTime(System.currentTimeMillis() - 1);
 

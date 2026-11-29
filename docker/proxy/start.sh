@@ -37,6 +37,7 @@ prefix = "${BPVP_NATS_PREFIX:-bpvp}"
 proxy_name = ""
 replicas = ${BPVP_NATS_REPLICAS:-1}
 drain_countdown_seconds = ${BPVP_DRAIN_COUNTDOWN_SECONDS:-120}
+public_address = "${BPVP_PUBLIC_ADDRESS:-${SHULKER_PROXY_PREFERRED_RECONNECT_ADDRESS:-}}"
 TOML
 fi
 

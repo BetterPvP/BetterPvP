@@ -74,8 +74,10 @@ public final class ProxyNetwork {
                 new MaintenanceCommand(plugin, proxy, maintenanceStore, maintenance, logger));
 
         new TransferRequests(proxy, logger).listen(bus);
-        final ProxyDrain drain = new ProxyDrain(plugin, proxy, config.proxyName(), config.drainCountdownSeconds(), logger);
+        final ProxyDrain drain = new ProxyDrain(plugin, proxy, config.proxyName(), config.drainCountdownSeconds(),
+                config.publicAddress(), ServiceExit.lockFile(ServiceExit.SHULKER_DRAIN_LOCK, logger), 35, logger);
         proxy.getEventManager().register(plugin, drain);
+        proxy.getEventManager().register(plugin, new TransferArrivals());
         drain.listen(bus);
 
         final ProxyNetwork network = new ProxyNetwork(connection, bus, logins, maintenanceStore);

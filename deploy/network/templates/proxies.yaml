@@ -21,6 +21,11 @@ spec:
   replicas: {{ .Values.proxyReplicas }}
   service:
     type: LoadBalancer
+    {{- with .Values.publicAddress }}
+    # Where an outdated proxy sends its players with a transfer packet. Shulker passes it to the proxy as
+    # SHULKER_PROXY_PREFERRED_RECONNECT_ADDRESS, since the Service's own address may not be reachable by players.
+    preferredReconnectionAddress: {{ . | quote }}
+    {{- end }}
   template:
     spec:
       version:

@@ -297,8 +297,10 @@ class TwoProxiesTest {
     void outdatedNoticeClosesOnlyTheNamedProxy() throws Exception {
         final Proxy first = new Proxy("proxy-a", Duration.ofSeconds(15));
         final Proxy second = new Proxy("proxy-b", Duration.ofSeconds(15));
-        final ProxyDrain firstDrain = new ProxyDrain(new Object(), scheduling(), "proxy-a", 120, LOG);
-        final ProxyDrain secondDrain = new ProxyDrain(new Object(), scheduling(), "proxy-b", 120, LOG);
+        final ProxyDrain firstDrain = new ProxyDrain(new Object(), scheduling(), "proxy-a", 120,
+                Optional.empty(), () -> { }, 35, LOG);
+        final ProxyDrain secondDrain = new ProxyDrain(new Object(), scheduling(), "proxy-b", 120,
+                Optional.empty(), () -> { }, 35, LOG);
         firstDrain.listen(first.bus);
         secondDrain.listen(second.bus);
         first.bus.flush(Duration.ofSeconds(5));

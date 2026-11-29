@@ -45,7 +45,7 @@ spec:
             value: "3"
           # Players on an outdated proxy are warned this long before it disconnects them, see deploy/README.md.
           - name: BPVP_DRAIN_COUNTDOWN_SECONDS
-            value: {{ if eq .Values.rollout "manual" }}"120"{{ else }}"0"{{ end }}
+            value: {{ if eq .Values.rollout "approved" }}"120"{{ else }}"0"{{ end }}
           # The server list. MiniMessage, without single quotes.
           - name: BPVP_MOTD
             value: "<gold><bold>BetterPvP</bold></gold>"

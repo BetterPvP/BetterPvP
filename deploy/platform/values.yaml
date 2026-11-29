@@ -9,9 +9,9 @@ target: k3d
 postgres: cluster
 # Prometheus, Grafana, Loki, Alloy and Headlamp.
 monitoring: true
-# auto syncs the network app on every merge and moves players off outdated servers at once. manual leaves it OutOfSync
-# until staff press Sync, then gives players a 2 minute countdown. See deploy/README.md.
-rollout: auto
+# instant syncs the network app on its own and moves players off outdated servers at once, with no warning. approved
+# leaves it OutOfSync until someone presses Sync in Argo CD, then gives players a 2 minute countdown. See deploy/README.md.
+rollout: instant
 
 # k3s only. metallb gives the proxies an address from metallbAddresses, provider leaves it to the cloud.
 loadBalancer: metallb

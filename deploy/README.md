@@ -62,7 +62,7 @@ Run it again only to change a setting below. A setting given once stays until a 
 | `TARGET` | `k3d` | `k3s` for the production cluster, see [NODES.md](NODES.md) |
 | `OBSERVABILITY` | `1` | `0` to leave out Prometheus, Grafana, Loki, Alloy and Headlamp, which take about 2 GB |
 | `POSTGRES` | `cluster` | `managed` to use a managed Postgres instead of the one in the cluster, see below |
-| `ROLLOUT` | `auto` | `manual` for production: a merge waits for staff to press Sync in Argo CD, see below |
+| `ROLLOUT` | `instant` | `approved` for production: a roll-out waits for someone to press Sync in Argo CD, see below |
 
 `up.sh` turns the logins into Kubernetes secrets. Nothing secret is in this folder.
 
@@ -81,7 +81,7 @@ Argo CD follows `network/preview` and syncs these Applications:
 
 Chart versions are in `deploy/platform/values.yaml` and their settings in `values/`. Argo CD looks for new commits every minute.
 
-After a push to `network/preview`, the `Server image` and `Service images` workflows build every image tagged with the commit. Whichever finishes last writes that commit into `deploy/network/image.yaml` and pushes it, and Argo CD rolls the new images out. A change to `deploy/` alone rolls out at once with the images already running.
+After a push to `network/preview` or `camps/main`, the `Server image` and `Service images` workflows build every image tagged with the commit. Pull requests only run the tests. Nothing rolls out on a push. Run the `Roll out network/preview` action in GitHub Actions to roll the box out. It writes the newest `network/preview` commit whose images are all pushed into `deploy/network/image.yaml` and pushes that, and Argo CD rolls the new images out once. Give it a commit to roll out an older one instead. A change to `deploy/` alone rolls out at once with the images already running.
 
 ### Outdated servers
 
@@ -89,27 +89,29 @@ A sync that changes a role's server template gives its Fleet a new GameServerSet
 
 Agones counts the older Allocated servers against the fleet, so a fleet they fill, such as `resource` at exactly 1 or a role at its `BUFFER_MAX`, would never start a new one. Placement then lets that fleet run one server more until the older ones have stopped: it raises the autoscaler's most, or the fleet's replicas when it has no autoscaler, and keeps the value it raised from in the `betterpvp.net/surge-from` annotation. Argo CD ignores an autoscaler's most, and `fleet-sync` sets it back from `fleets` and `BUFFER_MAX` on every sync.
 
-Proxies are replaced the same way. Shulker marks a proxy Allocated while players are on it, so Placement tells outdated proxies to close one at a time, and only once a current proxy is up. When old proxies fill the fleet, Placement adds one to the `ProxyFleet`'s replicas instead, and `fleet-sync` sets them back to `proxyReplicas`. A closing proxy turns away new connections. With `ROLLOUT=manual` it warns its players at 2 minutes, 1 minute, 30 seconds and 10 seconds first. Then it disconnects them with a message to reconnect, and stops. Velocity cannot move a connection to another proxy, so players reconnect through the load balancer. A reconnecting player can land on an old proxy that has not closed yet, and then has to reconnect once more.
+Proxies are replaced the same way. Shulker marks a proxy Allocated while players are on it, so Placement tells outdated proxies to close one at a time, and only once a current proxy is up. When old proxies fill the fleet, Placement adds one to the `ProxyFleet`'s replicas instead, and `fleet-sync` sets them back to `proxyReplicas`. A closing proxy turns away new connections. With `ROLLOUT=approved` it warns its players at 2 minutes, 1 minute, 30 seconds and 10 seconds first. Then it disconnects them with a message to reconnect, and stops. Velocity cannot move a connection to another proxy, so players reconnect through the load balancer. A reconnecting player can land on an old proxy that has not closed yet, and then has to reconnect once more.
 
-An outdated server, Ready or Allocated, takes no new players. With `ROLLOUT=manual` it first tells the ones on it that they move in 2 minutes, and again at 1 minute, 30 seconds and 10 seconds. With `ROLLOUT=auto` it moves them at once. Its camps reopen on a new server through the usual handover, players at Spawn or another unowned site go to that site on a server Placement picks, and the server stops. Anyone in no site goes to another server of the same role, or to a resource server from a dungeon or event server. With no such server they go where they would land joining the network. A server stopped by Kubernetes does the same, inside its 3 minute grace. So does `/stop` or `/restart` from staff or the console. Anyone still on a server as it stops is handed to the proxy, which moves them on. A server with nobody on it stops at once. The countdown is `core.agones.drainCountdownSeconds` in Core's config, set from `rollout`.
+An outdated server, Ready or Allocated, takes no new players. With `ROLLOUT=approved` it first tells the ones on it that they move in 2 minutes, and again at 1 minute, 30 seconds and 10 seconds. With `ROLLOUT=instant` it moves them at once. Its camps reopen on a new server through the usual handover, players at Spawn or another unowned site go to that site on a server Placement picks, and the server stops. Anyone in no site goes to another server of the same role, or to a resource server from a dungeon or event server. With no such server they go where they would land joining the network. A server stopped by Kubernetes does the same, inside its 3 minute grace. So does `/stop` or `/restart` from staff or the console. Anyone still on a server as it stops is handed to the proxy, which moves them on. A server with nobody on it stops at once. The countdown is `core.agones.drainCountdownSeconds` in Core's config, set from `rollout`.
 
-### Auto and manual
+The old names `auto` and `manual` still work and mean `instant` and `approved`. `up.sh` warns once and stores the new name.
 
-`ROLLOUT=auto`, the default, keeps Argo CD syncing the `network` app on every merge, and every outdated server moves its players and stops straight away. Use it for testing boxes.
+### Instant and approved
 
-`ROLLOUT=manual` turns off automatic sync for the `network` app, for production:
+`ROLLOUT=instant`, the default, keeps Argo CD syncing the `network` app on its own. Every outdated server and proxy is replaced at once, with no warning. Use it for testing boxes.
+
+`ROLLOUT=approved` turns off automatic sync for the `network` app, for production:
 
 ```bash
-ROLLOUT=manual TARGET=k3s deploy/up.sh
+ROLLOUT=approved TARGET=k3s deploy/up.sh
 ```
 
-A merge then shows the `network` app as OutOfSync in Argo CD, and nothing in the cluster changes. When staff press Sync, the new images and settings go out, and each outdated server counts down for 2 minutes, moves its players and stops. The other apps keep syncing on their own.
+A roll-out then shows the `network` app as OutOfSync in Argo CD, and nothing in the cluster changes. When someone presses Sync, the new images and settings go out, and each outdated server counts down for 2 minutes, moves its players and stops. The other apps keep syncing on their own.
 
 ### Rollback
 
-With `ROLLOUT=manual`, open the `network` app in Argo CD, choose History and Rollback, and roll back to an earlier revision. That revision's `image.yaml` brings back its images, and the servers on the newer version drain the same way. The next Sync goes back to the newest commit.
+With `ROLLOUT=approved`, open the `network` app in Argo CD, choose History and Rollback, and roll back to an earlier revision. That revision's `image.yaml` brings back its images, and the servers on the newer version drain the same way. The next Sync goes back to the newest commit.
 
-With `ROLLOUT=auto`, Argo CD always follows the newest commit, so revert the merge on `network/preview` instead, or pin the images with `BPVP_TAG=<commit> deploy/up.sh` until a fix is merged.
+With `ROLLOUT=instant`, Argo CD always follows the newest commit, so run `Roll out network/preview` with an earlier commit instead, or pin the images with `BPVP_TAG=<commit> deploy/up.sh` until a fix is merged.
 
 ### From this checkout
 

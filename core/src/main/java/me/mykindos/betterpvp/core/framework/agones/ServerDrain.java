@@ -173,6 +173,19 @@ public class ServerDrain implements Listener {
         waiting = Bukkit.getScheduler().runTaskTimer(core, this::checkEmpty, 20L, 20L);
     }
 
+    /**
+     * Kicks everyone still online as closing, so the proxy moves them on rather than reading Paper's shutdown kick as
+     * deliberate and disconnecting them. Paper disables plugins before it kicks players, so call this from the plugin's
+     * disable. Does nothing on a server that cannot send players anywhere.
+     */
+    public void closeForShutdown() {
+        if (!network.transfer().isAvailable() || Bukkit.getOnlinePlayers().isEmpty()) {
+            return;
+        }
+        log.info("Stopping with {} players online, handing them to the proxy", Bukkit.getOnlinePlayers().size()).submit();
+        List.copyOf(Bukkit.getOnlinePlayers()).forEach(DrainRoute::kickAsClosing);
+    }
+
     void checkEmpty() {
         final int left = Bukkit.getOnlinePlayers().size();
         if (left > 0 && System.currentTimeMillis() < deadline) {

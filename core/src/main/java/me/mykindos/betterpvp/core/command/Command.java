@@ -89,6 +89,9 @@ public abstract class Command implements ICommand {
             case "WORLD" -> tabCompletions.addAll(Bukkit.getWorlds().stream().map(World::getName)
                     .filter(name -> name.toLowerCase().startsWith(lowercaseArg)).toList());
             case "BOOLEAN" -> tabCompletions.addAll(List.of("true", "false"));
+            default -> {
+                // Other argument types have no completions
+            }
         }
 
         return tabCompletions;

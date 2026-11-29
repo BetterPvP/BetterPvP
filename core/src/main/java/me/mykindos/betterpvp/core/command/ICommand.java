@@ -80,6 +80,9 @@ public interface ICommand {
             case "POSITION_Z" ->
                     tabCompletions.add(sender instanceof Player player ? player.getLocation().getZ() + "" : "0");
             case "BOOLEAN" -> tabCompletions.addAll(List.of("true", "false"));
+            default -> {
+                // Other argument types have no completions
+            }
         }
 
 

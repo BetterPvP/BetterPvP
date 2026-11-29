@@ -71,6 +71,7 @@ public class MessageCommand extends BrigadierCommand {
                                             case IGNORING -> UtilMessage.message(player, "core.prefix.command", "core.command.message.ignored",
                                                     Component.text(result.getTargetName(), NamedTextColor.YELLOW));
                                             case DELIVERED -> {
+                                                // PrivateMessages already showed the message to both players
                                             }
                                         }
                                     });

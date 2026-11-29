@@ -91,6 +91,11 @@ public final class LootEntryRegistry {
         PARSERS.put(type, parser);
     }
 
+    /** Removes the parser for {@code type}, so the plugin that registered it can load again. */
+    public static void unregister(@NotNull String type) {
+        PARSERS.remove(type);
+    }
+
     /**
      * Returns the parser registered for the given type, if any.
      */

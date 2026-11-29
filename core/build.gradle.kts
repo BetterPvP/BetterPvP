@@ -92,6 +92,17 @@ dependencies {
     testFixturesImplementation(libs.reflections)
     testFixturesImplementation(libs.dagger)
     testFixturesCompileOnly(libs.bundles.paper)
+    // PluginHarness, which boots a plugin's component in MockBukkit over an embedded Postgres
+    testFixturesApi(libs.bundles.test)
+    testFixturesApi("org.mockito:mockito-core:5.23.0")
+    testFixturesImplementation(libs.guice)
+    // CoreServices hands out services built on PacketEvents, and a proxy of it loads every type it returns
+    testFixturesImplementation(libs.packetevents)
+    testFixturesImplementation(libs.jooq)
+    testFixturesImplementation(libs.postgres)
+    testFixturesImplementation("io.zonky.test:embedded-postgres:2.1.0")
+    testFixturesCompileOnly(libs.lombok)
+    testFixturesAnnotationProcessor(libs.lombok)
 }
 
 // Libraries Paper downloads at startup (see CoreLoader) instead of shading them into the jar

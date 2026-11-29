@@ -77,6 +77,7 @@ public class Progression extends BPvPPlugin {
         if (featureRegistry != null) {
             featureRegistry.disable();
         }
+        LootEntryRegistry.unregister("fish");
     }
 
     @Override

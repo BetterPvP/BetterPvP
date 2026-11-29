@@ -7,6 +7,9 @@ import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.auctionhouse.ClanAuctionsFeature;
+import me.mykindos.betterpvp.clans.clans.map.MapConfig;
+import me.mykindos.betterpvp.clans.clans.map.MapFeature;
+import me.mykindos.betterpvp.clans.clans.map.MapIconsFeature;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageConfig;
 import me.mykindos.betterpvp.clans.combat.ClansCombatFeature;
 import me.mykindos.betterpvp.clans.item.ClansItemsFeature;
@@ -64,6 +67,16 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(MapFeature.class)
+    Feature map(MapFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(MapIconsFeature.class)
+    Feature mapIcons(MapIconsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(PropsFeature.class)
     Feature props(PropsFeature feature);
 
@@ -106,6 +119,12 @@ interface ClansModule {
     @Singleton
     static TypedConfig<DayNightConfig> dayNightConfig(Clans plugin) {
         return TypedConfig.of(plugin, "config", DayNightConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<MapConfig> mapConfig(Clans plugin) {
+        return TypedConfig.of(plugin, "config", MapConfig::read);
     }
 
     @Provides

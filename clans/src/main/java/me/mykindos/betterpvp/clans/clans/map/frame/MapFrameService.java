@@ -2,14 +2,15 @@ package me.mykindos.betterpvp.clans.clans.map.frame;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import lombok.Value;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.map.ClanMapService;
+import me.mykindos.betterpvp.clans.clans.map.MapConfig;
 import me.mykindos.betterpvp.clans.clans.map.MapHandler;
 import me.mykindos.betterpvp.clans.clans.map.MapZoneStyleRegistry;
 import me.mykindos.betterpvp.clans.clans.map.VanillaMapPalette;
@@ -22,7 +23,7 @@ import me.mykindos.betterpvp.clans.clans.map.data.MapSettings;
 import me.mykindos.betterpvp.clans.clans.map.data.MapZoneStyle;
 import me.mykindos.betterpvp.clans.clans.map.terrain.MapTerrainCache;
 import me.mykindos.betterpvp.clans.clans.map.terrain.MapTerrainService;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.minecraft.world.level.material.MapColor;
 import org.bukkit.Bukkit;
@@ -63,13 +64,7 @@ public class MapFrameService {
     private final ClanMapService clanMapService;
     private final MapZoneStyleRegistry styleRegistry;
 
-    @Inject
-    @Config(path = "clans.map.background", defaultValue = "CASCADE")
-    private String backgroundModeName;
-
-    @Inject
-    @Config(path = "clans.map.unknownColor", defaultValue = "#3a6a9a")
-    private String unknownColorHex;
+    private final TypedConfig<MapConfig> config;
 
     private Byte unknownColorId;
 
@@ -86,10 +81,11 @@ public class MapFrameService {
     });
 
     @Inject
-    public MapFrameService(Clans clans, MapHandler mapHandler, MapTerrainService terrainService,
-                           ClanClaimIndex claimIndex, ClanMapService clanMapService,
-                           MapZoneStyleRegistry styleRegistry) {
+    MapFrameService(Clans clans, MapHandler mapHandler, MapTerrainService terrainService,
+                    ClanClaimIndex claimIndex, ClanMapService clanMapService,
+                    MapZoneStyleRegistry styleRegistry, TypedConfig<MapConfig> config) {
         this.clans = clans;
+        this.config = config;
         this.mapHandler = mapHandler;
         this.terrainService = terrainService;
         this.claimIndex = claimIndex;
@@ -241,7 +237,7 @@ public class MapFrameService {
      * the coastline bleeds into the sea; anything still unset takes the flat background colour.
      */
     private void fillBackground(byte[] colors, boolean[] known) {
-        if (MapBackground.parse(backgroundModeName, MapBackground.CASCADE) == MapBackground.CASCADE) {
+        if (MapBackground.parse(config.get().getBackground(), MapBackground.CASCADE) == MapBackground.CASCADE) {
             final IntArrayFIFOQueue queue = new IntArrayFIFOQueue();
             for (int idx = 0; idx < colors.length; idx++) {
                 if (known[idx]) {
@@ -286,6 +282,7 @@ public class MapFrameService {
         if (unknownColorId == null) {
             Color color;
             try {
+                final String unknownColorHex = config.get().getUnknownColor();
                 color = Color.decode(unknownColorHex.startsWith("#") ? unknownColorHex : "#" + unknownColorHex);
             } catch (NumberFormatException exception) {
                 color = new Color(58, 106, 154);

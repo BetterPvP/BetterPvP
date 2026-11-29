@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.map.cursor;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -35,7 +35,7 @@ public class MapCursorService {
     private volatile List<PointOfInterest> pointsOfInterest = List.of();
 
     @Inject
-    public MapCursorService(Clans clans, ClanManager clanManager) {
+    MapCursorService(Clans clans, ClanManager clanManager) {
         this.clanManager = clanManager;
 
         UtilServer.runTaskTimer(clans, this::captureMarks, 1L, 1L);

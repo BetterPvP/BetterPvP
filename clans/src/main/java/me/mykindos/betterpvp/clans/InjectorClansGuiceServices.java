@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.clans;
 import com.google.inject.Injector;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
-import me.mykindos.betterpvp.clans.clans.map.MapZoneStyleRegistry;
 import me.mykindos.betterpvp.clans.clans.writer.ClanBank;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
 
@@ -31,11 +30,6 @@ final class InjectorClansGuiceServices implements ClansGuiceServices {
     @Override
     public ClanManager clanManager() {
         return injector.getInstance(ClanManager.class);
-    }
-
-    @Override
-    public MapZoneStyleRegistry mapZoneStyleRegistry() {
-        return injector.getInstance(MapZoneStyleRegistry.class);
     }
 
     @Override

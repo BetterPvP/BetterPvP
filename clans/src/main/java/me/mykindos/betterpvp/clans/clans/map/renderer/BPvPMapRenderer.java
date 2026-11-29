@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.map.renderer;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.map.MapHandler;
 import me.mykindos.betterpvp.clans.clans.map.cursor.MapCursorService;
 import me.mykindos.betterpvp.clans.clans.map.data.ExtraCursor;
@@ -38,7 +38,7 @@ public class BPvPMapRenderer extends MapRenderer {
     private final MapCursorService cursorService;
 
     @Inject
-    public BPvPMapRenderer(MapHandler mapHandler, MapCursorService cursorService) {
+    BPvPMapRenderer(MapHandler mapHandler, MapCursorService cursorService) {
         super(true);
         this.mapHandler = mapHandler;
         this.cursorService = cursorService;

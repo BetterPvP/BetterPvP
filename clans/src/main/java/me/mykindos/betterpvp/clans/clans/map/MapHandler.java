@@ -1,7 +1,8 @@
 package me.mykindos.betterpvp.clans.clans.map;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.clans.Clans;
@@ -11,7 +12,7 @@ import me.mykindos.betterpvp.clans.clans.map.data.MapSettings;
 import me.mykindos.betterpvp.clans.clans.map.frame.MapFrameService;
 import me.mykindos.betterpvp.clans.clans.map.renderer.BPvPMapRenderer;
 import me.mykindos.betterpvp.clans.clans.map.terrain.MapTerrainService;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import org.bukkit.Bukkit;
@@ -36,31 +37,38 @@ import java.util.concurrent.ConcurrentHashMap;
 public class MapHandler {
 
     private final Clans clans;
-
-    @Inject
-    @Config(path = "clans.map.enabled", defaultValue = "true")
-    private boolean enabled;
-
-    @Inject
-    @Config(path = "clans.map.update-interval", defaultValue = "1")
-    private int updateInterval;
+    private final TypedConfig<MapConfig> config;
+    // Providers, so the services that depend on this handler can be built after it
+    private final Provider<BPvPMapRenderer> rendererProvider;
+    private final Provider<MapCursorService> cursorService;
+    private final Provider<MapFrameService> frameService;
+    private final Provider<ClanClaimIndex> claimIndex;
+    private final Provider<MapTerrainService> terrainService;
 
     @Getter
     private final Map<UUID, MapSettings> mapSettingsMap = new ConcurrentHashMap<>();
 
     @Inject
-    public MapHandler(Clans clans) {
+    MapHandler(Clans clans, TypedConfig<MapConfig> config, Provider<BPvPMapRenderer> rendererProvider,
+               Provider<MapCursorService> cursorService, Provider<MapFrameService> frameService,
+               Provider<ClanClaimIndex> claimIndex, Provider<MapTerrainService> terrainService) {
         this.clans = clans;
+        this.config = config;
+        this.rendererProvider = rendererProvider;
+        this.cursorService = cursorService;
+        this.frameService = frameService;
+        this.claimIndex = claimIndex;
+        this.terrainService = terrainService;
         // A tick's delay so every world is loaded before the shared map view is bound and terrain begins loading.
         UtilServer.runTaskLater(clans, this::loadMap, 1L);
     }
 
     public boolean isEnabled() {
-        return enabled;
+        return config.get().isEnabled();
     }
 
     public int getUpdateInterval() {
-        return updateInterval;
+        return config.get().getUpdateInterval();
     }
 
     public @NotNull MapSettings getOrCreateMapSettings(@NotNull Player player) {
@@ -84,14 +92,13 @@ public class MapHandler {
                 for (MapRenderer renderer : map.getRenderers()) {
                     map.removeRenderer(renderer);
                 }
-                map.addRenderer(clans.getInjector().getInstance(BPvPMapRenderer.class));
+                map.addRenderer(rendererProvider.get());
             }
 
-            // Pulled from the injector rather than constructor-injected, so these services can depend on this one.
-            clans.getInjector().getInstance(MapCursorService.class);
-            clans.getInjector().getInstance(MapFrameService.class);
-            clans.getInjector().getInstance(ClanClaimIndex.class).rebuild();
-            clans.getInjector().getInstance(MapTerrainService.class).prepare(world);
+            cursorService.get();
+            frameService.get();
+            claimIndex.get().rebuild();
+            terrainService.get().prepare(world);
         } catch (Exception exception) {
             log.error("Failed to load map", exception).submit();
         }
@@ -106,7 +113,7 @@ public class MapHandler {
      * Schedules a save of every mapped world's terrain.
      */
     public void saveMapData() {
-        clans.getInjector().getInstance(MapTerrainService.class).saveAll();
+        terrainService.get().saveAll();
     }
 
     /**
@@ -114,15 +121,15 @@ public class MapHandler {
      * longer run reliably.
      */
     public void saveMapDataNow() {
-        clans.getInjector().getInstance(MapFrameService.class).shutdown();
-        clans.getInjector().getInstance(MapTerrainService.class).shutdown();
+        frameService.get().shutdown();
+        terrainService.get().shutdown();
     }
 
     /**
      * Discards a world's terrain, on disk and in memory, and forces every viewer to redraw.
      */
     public void resetMapData(@NotNull World world) {
-        clans.getInjector().getInstance(MapTerrainService.class).reset(world);
+        terrainService.get().reset(world);
         forceRedrawAll();
     }
 

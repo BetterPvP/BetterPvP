@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.clans.clans.map;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import dev.brauw.mapper.region.PointRegion;
 import dev.brauw.mapper.region.Region;
 import dev.brauw.mapper.session.event.RegionsSavedEvent;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.map.PointOfInterest;
 import me.mykindos.betterpvp.core.map.events.MapPointOfInterestEvent;
@@ -47,8 +46,7 @@ public class MapperIconProvider implements Listener {
     private final Map<String, List<PointOfInterest>> iconsByWorld = new ConcurrentHashMap<>();
 
     @Inject
-    public MapperIconProvider(Clans clans) {
-        Bukkit.getPluginManager().registerEvents(this, clans);
+    MapperIconProvider() {
     }
 
     @EventHandler

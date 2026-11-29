@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.map;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.map.data.MapFill;
@@ -38,10 +38,9 @@ public class MapZoneStyleRegistry implements Reloadable {
     private volatile int version;
 
     @Inject
-    public MapZoneStyleRegistry(Clans clans, MapColorBlender blender) {
+    MapZoneStyleRegistry(Clans clans, MapColorBlender blender) {
         this.clans = clans;
         this.blender = blender;
-        clans.getReloadables().add(this);
         load();
     }
 

@@ -1,8 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.map.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
-import lombok.RequiredArgsConstructor;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandedElsewhereEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanRelationshipEvent;
@@ -15,7 +14,6 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.display.component.TimedComponent;
 import net.kyori.adventure.text.Component;
@@ -37,9 +35,7 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
-@BPvPListener
 @Singleton
-@RequiredArgsConstructor(onConstructor = @__(@Inject))
 public class MapListener implements Listener {
 
     /** Pitch of the page turn at the closest zoom; each step out drops it by {@link #ZOOM_PITCH_STEP}. */
@@ -49,6 +45,13 @@ public class MapListener implements Listener {
     private final ClientManager clientManager;
     private final ItemFactory itemFactory;
     private final ClanMapService clanMapService;
+
+    @Inject
+    MapListener(ClientManager clientManager, ItemFactory itemFactory, ClanMapService clanMapService) {
+        this.clientManager = clientManager;
+        this.itemFactory = itemFactory;
+        this.clanMapService = clanMapService;
+    }
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerQuit(PlayerQuitEvent event) {

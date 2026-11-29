@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.terrain;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
@@ -45,10 +45,20 @@ import java.util.Locale;
 public class TerrainZoneContent implements WorldContent {
 
     private final ClientManager clientManager;
+    private final WorldContentService contentService;
+    private final Clans clans;
 
     @Inject
-    public TerrainZoneContent(@NotNull ClientManager clientManager, @NotNull WorldContentService contentService, @NotNull Clans clans) {
+    TerrainZoneContent(@NotNull ClientManager clientManager, @NotNull WorldContentService contentService, @NotNull Clans clans) {
         this.clientManager = clientManager;
+        this.contentService = contentService;
+        this.clans = clans;
+    }
+
+    /**
+     * Adds terrain zones to every world's content.
+     */
+    void register() {
         contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this)));
     }
 

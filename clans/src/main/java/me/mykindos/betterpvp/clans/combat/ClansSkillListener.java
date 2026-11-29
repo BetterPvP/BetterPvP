@@ -1,14 +1,13 @@
 package me.mykindos.betterpvp.clans.combat;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.combat.throwables.events.ThrowableHitEntityEvent;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerCanUseSkillEvent;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerUseItemEvent;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerUseSkillEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.events.EntityProperty;
 import me.mykindos.betterpvp.core.utilities.events.FetchNearbyEntityEvent;
@@ -25,13 +24,12 @@ import java.util.Optional;
  * Provide changes to certain skills from champions if loaded and necessary
  */
 @Singleton
-@BPvPListener
 public class ClansSkillListener implements Listener {
 
     private final ClanManager clanManager;
 
     @Inject
-    public ClansSkillListener(ClanManager clanManager) {
+    ClansSkillListener(ClanManager clanManager) {
         this.clanManager = clanManager;
     }
 

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.spawn;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
@@ -41,14 +41,26 @@ public class Spawn implements WorldContent {
     private final ClientManager clientManager;
     private final ClansSceneObjectFactory clansSceneFactory;
     private final HumanCannon humanCannon;
+    private final WorldContentService contentService;
+    private final Clans clans;
+    private final WorldSites sites;
 
     @Inject
-    private Spawn(@NotNull WorldContentService contentService, @NotNull Clans clans, @NotNull WorldSites sites,
-                  @NotNull ClientManager clientManager, @NotNull ClansSceneObjectFactory clansSceneFactory,
-                  @NotNull CannonService cannonService) {
+    Spawn(@NotNull WorldContentService contentService, @NotNull Clans clans, @NotNull WorldSites sites,
+          @NotNull ClientManager clientManager, @NotNull ClansSceneObjectFactory clansSceneFactory,
+          @NotNull CannonService cannonService) {
         this.clientManager = clientManager;
         this.clansSceneFactory = clansSceneFactory;
         this.humanCannon = new HumanCannon(cannonService);
+        this.contentService = contentService;
+        this.clans = clans;
+        this.sites = sites;
+    }
+
+    /**
+     * Adds Spawn's content and zones to the worlds of the spawn site.
+     */
+    void register() {
         contentService.register(clans, new WorldContentBinding(sites.selector(SITE_ID), this::content));
     }
 

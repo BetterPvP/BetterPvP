@@ -1,14 +1,13 @@
 package me.mykindos.betterpvp.clans.world.terrain;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.cause.EnvironmentalDamageCause;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
@@ -28,7 +27,6 @@ import org.bukkit.event.entity.EntityDamageEvent;
  * This is a per-tick environmental effect, not a combat rule, so it lives on the updater rather than the zone rule
  * system, mirroring how {@code VoidWorldListener} guards its world.
  */
-@BPvPListener
 @Singleton
 public class OceanDamageListener implements Listener {
 
@@ -37,7 +35,7 @@ public class OceanDamageListener implements Listener {
     private final ClientManager clientManager;
 
     @Inject
-    public OceanDamageListener(Clans clans, ZoneManager zoneManager, ClientManager clientManager) {
+    OceanDamageListener(Clans clans, ZoneManager zoneManager, ClientManager clientManager) {
         this.clans = clans;
         this.zoneManager = zoneManager;
         this.clientManager = clientManager;

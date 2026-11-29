@@ -90,12 +90,12 @@ public final class KitSelector {
         });
 
         // register
-        JavaPlugin.getPlugin(Champions.class).getInjector().getInstance(KitSelectorListener.class).selectors.put(entity, this);
+        JavaPlugin.getPlugin(Champions.class).getComponent().kitSelectorListener().selectors.put(entity, this);
     }
 
     public void remove() {
         if (entity != null && entity.isValid()) {
-            JavaPlugin.getPlugin(Champions.class).getInjector().getInstance(KitSelectorListener.class).selectors.remove(entity);
+            JavaPlugin.getPlugin(Champions.class).getComponent().kitSelectorListener().selectors.remove(entity);
             entity.remove();
             entity = null;
         }

@@ -2,25 +2,28 @@ package me.mykindos.betterpvp.game.guice;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
-import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.core.config.TypedConfig;
-import me.mykindos.betterpvp.game.framework.listener.state.GameResultsConfig;
-import me.mykindos.betterpvp.game.framework.model.setting.hotbar.HotBarLayoutConfig;
 import com.google.inject.name.Names;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.champions.Champions;
+import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.game.GamePlugin;
 import me.mykindos.betterpvp.game.framework.GameRegistry;
 import me.mykindos.betterpvp.game.framework.ServerController;
 import me.mykindos.betterpvp.game.framework.listener.state.GameMapHandler;
+import me.mykindos.betterpvp.game.framework.listener.state.GameResultsConfig;
 import me.mykindos.betterpvp.game.framework.listener.state.TransitionHandler;
 import me.mykindos.betterpvp.game.framework.listener.team.TeamBalancerHandler;
 import me.mykindos.betterpvp.game.framework.model.attribute.GlobalAttributeModule;
 import me.mykindos.betterpvp.game.framework.model.player.PlayerController;
+import me.mykindos.betterpvp.game.framework.model.setting.hotbar.HotBarLayoutConfig;
 import me.mykindos.betterpvp.game.framework.model.world.MappedWorld;
 import me.mykindos.betterpvp.game.guice.platform.DefaultPlatformProvider;
 import me.mykindos.betterpvp.game.guice.platform.PlatformProvider;
 import me.mykindos.betterpvp.game.guice.provider.CurrentMapProvider;
 import me.mykindos.betterpvp.game.guice.provider.WaitingLobbyProvider;
+import org.bukkit.plugin.java.JavaPlugin;
 
 @CustomLog
 public class GlobalInjectorModule extends AbstractModule {
@@ -71,5 +74,11 @@ public class GlobalInjectorModule extends AbstractModule {
     @Singleton
     TypedConfig<HotBarLayoutConfig> hotBarLayoutConfig(GamePlugin plugin) {
         return TypedConfig.of(plugin, "config", HotBarLayoutConfig::read);
+    }
+
+    // Champions' objects live in its Dagger component, which this injector cannot see
+    @Provides
+    RoleManager roleManager() {
+        return JavaPlugin.getPlugin(Champions.class).getComponent().roleManager();
     }
 }

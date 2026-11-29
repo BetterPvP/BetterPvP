@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.commands.menu.KitMenu;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -28,7 +27,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-@BPvPListener
 @Singleton
 public class ClassSelectorListener implements Listener {
 

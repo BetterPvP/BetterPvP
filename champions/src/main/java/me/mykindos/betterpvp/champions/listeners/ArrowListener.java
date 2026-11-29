@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.kyori.adventure.key.Key;
@@ -39,7 +38,6 @@ import org.jetbrains.annotations.Nullable;
  * crossbows. Skills layer on top of this.
  */
 @Singleton
-@BPvPListener
 public class ArrowListener implements Listener {
 
     /**

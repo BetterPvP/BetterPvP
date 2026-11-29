@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.champions.RoleStat;
 import me.mykindos.betterpvp.core.client.stats.listeners.TimedStatListener;
 import me.mykindos.betterpvp.core.components.champions.Role;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -17,7 +16,6 @@ import org.bukkit.event.EventPriority;
 import java.util.Objects;
 
 @Singleton
-@BPvPListener
 public class RoleStatListener extends TimedStatListener {
 
     private final RoleManager roleManager;

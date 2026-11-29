@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.model.WeaponItem;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
@@ -29,7 +28,6 @@ import java.util.Optional;
 
 @Singleton
 @ItemKey("core:bow")
-@BPvPListener
 @FallbackItem(value = Material.BOW, keepRecipes = true)
 public class Bow extends WeaponItem implements Listener, Reloadable {
 

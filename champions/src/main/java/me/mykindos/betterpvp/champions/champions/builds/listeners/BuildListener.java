@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.champions.champions.builds.menus.events.DeleteBuild
 import me.mykindos.betterpvp.champions.champions.builds.screen.SkillScreens;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.client.events.ClientQuitEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -23,7 +22,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Optional;
 
-@BPvPListener
 public class BuildListener implements Listener {
 
     private final Champions champions;

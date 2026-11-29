@@ -29,7 +29,6 @@ import me.mykindos.betterpvp.core.interaction.combat.InteractionDamageModifier;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -74,7 +73,6 @@ import java.util.UUID;
 @Getter
 @Setter
 @EqualsAndHashCode(callSuper = true)
-@BPvPListener
 public class SoulHarvestAbility extends AbstractInteraction implements Listener, DisplayedInteraction {
 
     private int maxSouls;

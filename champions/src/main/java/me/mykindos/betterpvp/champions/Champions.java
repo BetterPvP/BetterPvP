@@ -1,124 +1,124 @@
 package me.mykindos.betterpvp.champions;
 
 import com.google.inject.Injector;
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
+import com.google.inject.TypeLiteral;
+import lombok.CustomLog;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.SneakyThrows;
-import me.mykindos.betterpvp.champions.achievements.loader.ChampionsAchievementLoader;
-import me.mykindos.betterpvp.champions.champions.leaderboards.ChampionsLeaderboardLoader;
-import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
-import me.mykindos.betterpvp.champions.champions.skills.injector.SkillInjectorModule;
-import me.mykindos.betterpvp.champions.commands.ChampionsCommandLoader;
-import me.mykindos.betterpvp.champions.injector.ChampionsInjectorModule;
+import me.mykindos.betterpvp.champions.champions.ChampionsManager;
+import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
+import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.combat.CombatConfig;
+import me.mykindos.betterpvp.champions.effects.ChampionsEffectTypes;
 import me.mykindos.betterpvp.champions.item.component.storage.ArmorStorageComponentSerializer;
-import me.mykindos.betterpvp.champions.listeners.ChampionsListenerLoader;
-import me.mykindos.betterpvp.champions.tips.ChampionsTipLoader;
-import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.config.Config;
-import me.mykindos.betterpvp.core.config.ConfigInjectorModule;
-import me.mykindos.betterpvp.core.database.Database;
+import me.mykindos.betterpvp.core.command.loader.CommandLoader;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.ModuleLoadedEvent;
-import me.mykindos.betterpvp.core.framework.adapter.Adapters;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapters;
+import me.mykindos.betterpvp.core.framework.feature.CoreServices;
+import me.mykindos.betterpvp.core.framework.feature.FeatureRegistry;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
-import me.mykindos.betterpvp.core.locale.TranslationService;
-import me.mykindos.betterpvp.core.item.ItemKey;
-import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
+import me.mykindos.betterpvp.core.listener.BPvPListener;
+import me.mykindos.betterpvp.core.listener.loader.ListenerLoader;
+import me.mykindos.betterpvp.core.locale.TranslationService;
+import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import org.bukkit.Bukkit;
-import org.reflections.Reflections;
-import org.reflections.scanners.Scanners;
+import org.bukkit.event.Listener;
 
-import java.lang.reflect.Field;
-import java.util.Set;
-
-@Singleton
+@CustomLog
 public class Champions extends BPvPPlugin {
 
-    private final String PACKAGE = getClass().getPackageName();
+    private Core core;
 
     @Getter
-    @Setter
-    private Injector injector;
+    private ChampionsComponent component;
 
-    @Inject
-    private Database database;
-
-    @Inject
-    private UpdateEventExecutor updateEventExecutor;
-
-    private ChampionsListenerLoader championsListenerLoader;
+    private CommandLoader commandLoader;
+    private FeatureRegistry featureRegistry;
 
     @SneakyThrows
     @Override
     public void onEnable() {
         saveDefaultConfig();
 
-        var core = (Core) Bukkit.getPluginManager().getPlugin("Core");
-        if (core != null) {
+        core = (Core) Bukkit.getPluginManager().getPlugin("Core");
+        if (core == null) {
+            return;
+        }
 
-            final Adapters adapters = new Adapters(this);
-            final Reflections reflections = new Reflections(PACKAGE);
-            final Reflections fieldReflections = new Reflections(PACKAGE, Scanners.FieldsAnnotated);
-            Set<Field> fields = fieldReflections.getFieldsAnnotatedWith(Config.class);
+        final long start = System.nanoTime();
+        TranslationService.registerBundle(this, "translations.champions");
 
-            injector = core.getInjector().createChildInjector(new ChampionsInjectorModule(this),
-                    new ConfigInjectorModule(this, fields),
-                    new SkillInjectorModule(this));
-            injector.injectMembers(this);
+        final CoreServices services = core.getServices();
+        component = DaggerChampionsComponent.factory().create(this, services);
+        services.database().getConnection().runDatabaseMigrations(getClass().getClassLoader(),
+                "classpath:champions-migrations/postgres/", "champions");
 
-            database.getConnection().runDatabaseMigrations(getClass().getClassLoader(), "classpath:champions-migrations/postgres/", "champions");
+        Bukkit.getPluginManager().callEvent(new ModuleLoadedEvent("Champions"));
 
-            Bukkit.getPluginManager().callEvent(new ModuleLoadedEvent("Champions"));
+        core.getInjector().getInstance(ComponentSerializationRegistry.class)
+                .register(new ArmorStorageComponentSerializer());
 
-            final ItemLoader itemLoader = new ItemLoader(this);
-            registerSerializer();
-            itemLoader.load(adapters, reflections.getTypesAnnotatedWith(ItemKey.class));
+        // Skills come first, because achievements and build menus list them when they are built
+        loadSkills(services.updateEventExecutor());
+        commandLoader = new CommandLoader(this, services.commandManager());
+        featureRegistry = new FeatureRegistry(this, commandLoader, services);
+        featureRegistry.enable(component.features());
 
-            var championsListenerLoader = injector.getInstance(ChampionsListenerLoader.class);
-            championsListenerLoader.registerListeners(PACKAGE);
+        core.getInjector().getInstance(GuiScreens.class).load("champions", Champions.class);
+        core.getInjector().getInstance(UUIDManager.class).loadObjectsFromNamespace("champions");
+        // Effect types register themselves when the class initialises
+        Class.forName(ChampionsEffectTypes.class.getName());
+        saveConfig();
 
-            var championsCommandLoader = injector.getInstance(ChampionsCommandLoader.class);
-            championsCommandLoader.loadCommands(PACKAGE);
+        log.info("Champions enabled in {} ms", (System.nanoTime() - start) / 1_000_000).submit();
+    }
 
-            var skillManager = injector.getInstance(ChampionsSkillManager.class);
-            skillManager.loadSkills();
+    /**
+     * Builds skills through Guice, from an injector that hands them the component's objects.
+     */
+    private void loadSkills(UpdateEventExecutor updateEventExecutor) {
+        final Injector skillInjector = core.getInjector().createChildInjector(binder -> {
+            binder.bind(Champions.class).toInstance(this);
+            binder.bind(ChampionsManager.class).toInstance(component.championsManager());
+            binder.bind(RoleManager.class).toInstance(component.roleManager());
+            binder.bind(new TypeLiteral<TypedConfig<CombatConfig>>() {}).toInstance(component.combatConfig());
+        });
 
-            injector.getInstance(GuiScreens.class).load("champions", Champions.class);
+        for (Skill skill : component.skillManager().loadSkills(skillInjector)) {
+            if (skill instanceof Listener listener && skill.getClass().isAnnotationPresent(BPvPListener.class)) {
+                ListenerLoader.register(this, listener);
+                updateEventExecutor.register(skill);
+            }
+        }
+        updateEventExecutor.sort();
+    }
 
-            var championsTipManager = injector.getInstance(ChampionsTipLoader.class);
-            championsTipManager.loadTips(PACKAGE);
-
-            var leaderboardLoader = injector.getInstance(ChampionsLeaderboardLoader.class);
-            leaderboardLoader.registerLeaderboards(PACKAGE);
-
-            var championsAchievementLoader = injector.getInstance(ChampionsAchievementLoader.class);
-            championsAchievementLoader.loadAll(PACKAGE);
-
-            updateEventExecutor.loadPlugin(this);
-
-            var uuidManager = injector.getInstance(UUIDManager.class);
-            uuidManager.loadObjectsFromNamespace("champions");
-
-            adapters.loadAdapters(reflections.getTypesAnnotatedWith(PluginAdapter.class));
-            adapters.loadAdapters(reflections.getTypesAnnotatedWith(PluginAdapters.class));
-
-            // We do this to force the static initializer to run, can be removed if we import this class anywhere
-            Class.forName("me.mykindos.betterpvp.champions.effects.ChampionsEffectTypes");
-
-            // Register champions translation bundle
-            TranslationService.registerBundle(this, "translations.champions");
+    @Override
+    public void onDisable() {
+        if (featureRegistry != null) {
+            featureRegistry.disable();
         }
     }
 
-    private void registerSerializer() {
-        injector.getInstance(ComponentSerializationRegistry.class).register(new ArmorStorageComponentSerializer());
+    @Override
+    public void reload() {
+        reloadConfig();
+    }
+
+    public void reloadCommands() {
+        commandLoader.reload(getClass().getPackageName());
+    }
+
+    /**
+     * Core's injector, which fills command wrappers.
+     */
+    @Override
+    public Injector getInjector() {
+        return core.getInjector();
     }
 
 }

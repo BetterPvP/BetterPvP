@@ -6,13 +6,11 @@ import java.util.Optional;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 
 @Singleton
-@BPvPListener
 public class ChampionsPropertyListener implements Listener {
 
     private final ClientManager clientManager;

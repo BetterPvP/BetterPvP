@@ -6,7 +6,6 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.champions.champions.roles.events.RoleChangeCause;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
@@ -18,7 +17,6 @@ import org.bukkit.inventory.EquipmentSlot;
  * Keeps {@link RoleManager} in step with what entities are actually wearing.
  */
 @Singleton
-@BPvPListener
 public class RoleArmorListener implements Listener {
 
     private final Champions champions;

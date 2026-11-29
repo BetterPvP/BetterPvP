@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills;
 
+import com.google.inject.Injector;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
@@ -30,17 +31,19 @@ public class ChampionsSkillManager extends Manager<String, Skill> {
     }
 
     /**
-     * Load all skills in the classpath if theyre enabled in the config
-     * All skills are enabled by default
+     * Builds every skill on the classpath. Skills read their own settings, and all are enabled by default.
+     *
+     * @param skillInjector Builds the skills. Its Champions bindings must come from the Dagger component, so skills
+     *                      share Champions' singletons
+     * @return The skills that were loaded
      */
-    public void loadSkills(){
+    public List<Skill> loadSkills(Injector skillInjector){
         Reflections reflections = new Reflections(getClass().getPackageName());
         Set<Class<? extends Skill>> classes = reflections.getSubTypesOf(Skill.class);
         for (var clazz : classes) {
             if(clazz.isInterface() || Modifier.isAbstract(clazz.getModifiers())) continue;
             if(clazz.isAnnotationPresent(Deprecated.class)) continue;
-            Skill skill = champions.getInjector().getInstance(clazz);
-            champions.getInjector().injectMembers(skill);
+            Skill skill = skillInjector.getInstance(clazz);
 
             addObject(skill.getName(), skill);
 
@@ -52,6 +55,7 @@ public class ChampionsSkillManager extends Manager<String, Skill> {
 
         log.info("Loaded " + objects.size() + " skills").submit();
         champions.saveConfig();
+        return List.copyOf(objects.values());
     }
 
     public void reloadSkills(){

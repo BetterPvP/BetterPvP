@@ -1,8 +1,14 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.access.ItemAccessService;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
+import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
+import me.mykindos.betterpvp.core.combat.health.EntityHealthService;
+import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatLeaderboard;
+import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableHandler;
 import me.mykindos.betterpvp.core.command.CommandManager;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
@@ -12,18 +18,24 @@ import me.mykindos.betterpvp.core.cutscene.CutsceneRegistry;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.mappers.PropertyMapper;
 import me.mykindos.betterpvp.core.effects.EffectManager;
+import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.item.impl.ability.EndlessQuiverAbility;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerInteraction;
+import me.mykindos.betterpvp.core.item.model.override.ItemModelOverrideService;
 import me.mykindos.betterpvp.core.item.purity.bias.PurityReforgeBiasRegistry;
 import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
+import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
+import me.mykindos.betterpvp.core.item.temper.TemperService;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.loot.session.LootSessionController;
+import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
 import me.mykindos.betterpvp.core.quest.QuestManager;
 import me.mykindos.betterpvp.core.quest.ScopeResolver;
@@ -55,11 +67,17 @@ public interface CoreServices {
 
     ClientManager clientManager();
 
+    CombatFeaturesService combatFeaturesService();
+
     CommandManager commandManager();
+
+    ComponentLookupService componentLookupService();
 
     ConversationManager conversationManager();
 
     CooldownManager cooldownManager();
+
+    Core core();
 
     CraftingRecipeRegistry craftingRecipeRegistry();
 
@@ -67,15 +85,31 @@ public interface CoreServices {
 
     CutsceneRegistry cutsceneRegistry();
 
+    DamageLogManager damageLogManager();
+
     Database database();
 
     EffectManager effectManager();
 
+    EndlessQuiverAbility endlessQuiverAbility();
+
+    EnergyService energyService();
+
+    EntityHealthService entityHealthService();
+
     GlobalBlockBreakRules globalBlockBreakRules();
+
+    GlobalCombatLeaderboard globalCombatLeaderboard();
+
+    GlobalCombatStatsRepository globalCombatStatsRepository();
+
+    GuiScreens guiScreens();
 
     ItemAccessService itemAccessService();
 
     ItemFactory itemFactory();
+
+    ItemModelOverrideService itemModelOverrideService();
 
     ItemRegistry itemRegistry();
 
@@ -110,6 +144,8 @@ public interface CoreServices {
     SceneObjectRegistry sceneObjectRegistry();
 
     ScopeResolver scopeResolver();
+
+    TemperService temperService();
 
     ThrowableHandler throwableHandler();
 

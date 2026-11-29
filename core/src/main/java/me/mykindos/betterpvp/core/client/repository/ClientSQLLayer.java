@@ -501,80 +501,86 @@ public class ClientSQLLayer {
     }
 
 
+    /** Writes the player's queued changes. A write that fails puts its changes back and fails the future. */
     public CompletableFuture<Void> processPropertyUpdates(UUID uuid, boolean async) {
-        ConcurrentHashMap<String, Query> sharedQueries = queuedSharedPropertyUpdates.get().remove(uuid.toString());
+        final String key = uuid.toString();
+        final CompletableFuture<Void> shared = writeTaken(queuedSharedPropertyUpdates, key,
+                queuedSharedPropertyUpdates.get().remove(key), async);
+        final CompletableFuture<Void> gamer = writeTaken(queuedPropertyUpdates, key,
+                queuedPropertyUpdates.get().remove(key), async);
+        final CompletableFuture<Void> stats = writeTaken(queuedStatUpdates, key,
+                queuedStatUpdates.get().remove(key), async);
 
-        CompletableFuture<Void> sharedFuture = CompletableFuture.completedFuture(null);
-        if (sharedQueries != null && !sharedQueries.isEmpty()) {
-            List<Query> queries = new ArrayList<>(sharedQueries.values());
-            sharedFuture = executeQueriesAsTransaction(queries, async);
-        }
-
-        // Process stat updates for this UUID
-        ConcurrentHashMap<String, Query> gamerQueries = queuedPropertyUpdates.get().remove(uuid.toString());
-
-        CompletableFuture<Void> gamerFuture = CompletableFuture.completedFuture(null);
-        if (gamerQueries != null && !gamerQueries.isEmpty()) {
-            List<Query> queries = new ArrayList<>(gamerQueries.values());
-            gamerFuture = executeQueriesAsTransaction(queries, async);
-        }
-
-        ConcurrentHashMap<String, Query> statQueries = queuedStatUpdates.get().remove(uuid.toString());
-
-        CompletableFuture<Void> statFuture = CompletableFuture.completedFuture(null);
-        if (statQueries != null && !statQueries.isEmpty()) {
-            List<Query> queries = new ArrayList<>(statQueries.values());
-            statFuture = executeQueriesAsTransaction(queries, async);
-        }
-
-        return CompletableFuture.allOf(sharedFuture, gamerFuture, statFuture).thenRun(() -> {
+        return CompletableFuture.allOf(shared, gamer, stats).thenRun(() -> {
             log.info("Updated stats for {}", uuid).submit();
         });
     }
 
+    /** Writes every queued change. Each kind that fails puts its changes back and fails the future. */
     public CompletableFuture<Void> processPropertyUpdates(boolean async) {
 
         log.info("Beginning to process stat updates").submit();
 
-        // Gamer - atomically swap with empty map
-        ConcurrentHashMap<String, ConcurrentHashMap<String, Query>> gamerStatements =
-                queuedPropertyUpdates.getAndSet(new ConcurrentHashMap<>());
-
-        List<Query> statementsToRun = new ArrayList<>();
-        gamerStatements.forEach((key, value) -> statementsToRun.addAll(value.values()));
-
-        CompletableFuture<Void> gamerFuture = executeQueriesAsTransaction(statementsToRun, async);
-        gamerFuture.thenRun(() -> log.info("Updated gamer properties with {} queries", statementsToRun.size()).submit());
-
-        // Client - atomically swap with empty map
-        ConcurrentHashMap<String, ConcurrentHashMap<String, Query>> sharedStatements =
-                queuedSharedPropertyUpdates.getAndSet(new ConcurrentHashMap<>());
-
-        List<Query> sharedStatementsToRun = new ArrayList<>();
-        sharedStatements.forEach((key, value) -> sharedStatementsToRun.addAll(value.values()));
-
-        CompletableFuture<Void> sharedFuture = executeQueriesAsTransaction(sharedStatementsToRun, async);
-        sharedFuture.thenRun(() -> log.info("Updated client properties with {} queries", sharedStatementsToRun.size()).submit());
-
-        ConcurrentHashMap<String, ConcurrentHashMap<String, Query>> statStatements =
-                queuedStatUpdates.getAndSet(new ConcurrentHashMap<>());
-
-        List<Query> statStatementsToRun = new ArrayList<>();
-        statStatements.forEach((key, value) -> statStatementsToRun.addAll(value.values()));
-
-        CompletableFuture<Void> statFuture = executeQueriesAsTransaction(statStatementsToRun, async);
-        statFuture.thenRun(() -> log.info("Updated client stats with {} queries", statStatementsToRun.size()).submit());
-
+        final CompletableFuture<Void> gamerFuture = writeAllTaken(queuedPropertyUpdates, "gamer properties", async);
+        final CompletableFuture<Void> sharedFuture = writeAllTaken(queuedSharedPropertyUpdates, "client properties", async);
+        final CompletableFuture<Void> statFuture = writeAllTaken(queuedStatUpdates, "client stats", async);
         return CompletableFuture.allOf(gamerFuture, sharedFuture, statFuture);
     }
 
-    public CompletableFuture<Void> processStatUpdates(Set<Client> clients, Realm realm) {
-        List<Query> statementsToRun = clients.stream().flatMap(client -> getStatUpdates(client, realm).stream()).toList();
-        return executeQueriesAsTransaction(statementsToRun, true);
+    private CompletableFuture<Void> writeAllTaken(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queue,
+                                                  String kind, boolean async) {
+        final ConcurrentHashMap<String, ConcurrentHashMap<String, Query>> taken = queue.getAndSet(new ConcurrentHashMap<>());
+        final List<Query> queries = new ArrayList<>();
+        taken.forEach((key, value) -> queries.addAll(value.values()));
+
+        return executeQueriesAsTransaction(queries, async).whenComplete((ignored, failure) -> {
+            if (failure == null) {
+                log.info("Updated {} with {} queries", kind, queries.size()).submit();
+            } else {
+                taken.forEach((key, value) -> requeue(queue, key, value));
+            }
+        });
     }
 
-    private List<Query> getStatUpdates(Client client, Realm realm) {
-        final Map<IStat, Long> grown = client.getStatContainer().takeUnsaved();
+    private CompletableFuture<Void> writeTaken(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queue,
+                                               String key, @Nullable ConcurrentHashMap<String, Query> taken, boolean async) {
+        if (taken == null || taken.isEmpty()) {
+            return CompletableFuture.completedFuture(null);
+        }
+        return executeQueriesAsTransaction(new ArrayList<>(taken.values()), async).whenComplete((ignored, failure) -> {
+            if (failure != null) {
+                requeue(queue, key, taken);
+            }
+        });
+    }
+
+    /** Puts changes back after a failed write. A change queued since for the same property is newer, so it is kept. */
+    private static void requeue(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queue,
+                                String key, Map<String, Query> taken) {
+        queue.updateAndGet(map -> {
+            final ConcurrentHashMap<String, Query> queued = map.computeIfAbsent(key, k -> new ConcurrentHashMap<>());
+            taken.forEach(queued::putIfAbsent);
+            return map;
+        });
+    }
+
+    /** Adds each client's unsaved stat gains to the stored totals, handing them back if the write fails. */
+    public CompletableFuture<Void> processStatUpdates(Set<Client> clients, Realm realm) {
+        final Map<Client, Map<IStat, Long>> taken = new HashMap<>();
+        final List<Query> statementsToRun = new ArrayList<>();
+        for (Client client : clients) {
+            final Map<IStat, Long> grown = client.getStatContainer().takeUnsaved();
+            taken.put(client, grown);
+            statementsToRun.addAll(getStatUpdates(client, realm, grown));
+        }
+        return executeQueriesAsTransaction(statementsToRun, true).whenComplete((ignored, failure) -> {
+            if (failure != null) {
+                taken.forEach((client, grown) -> client.getStatContainer().giveBack(grown));
+            }
+        });
+    }
+
+    private List<Query> getStatUpdates(Client client, Realm realm, Map<IStat, Long> grown) {
         if (!statsEnabled) {
             // Stats persistence is disabled via feature flag. In-memory values are preserved for
             // display but will not be written to the database.
@@ -608,6 +614,7 @@ public class ClientSQLLayer {
      * Executes a list of jOOQ queries as a single transaction.
      *
      * @param queries The list of jOOQ Query objects to execute
+     * @return a future that fails when the transaction did, so the caller can keep what it did not write
      */
     private CompletableFuture<Void> executeQueriesAsTransaction(@Nullable List<Query> queries, boolean async) {
         if (queries == null || queries.isEmpty()) {
@@ -620,9 +627,10 @@ public class ClientSQLLayer {
                         DSLContext ctxl = DSL.using(config);
                         ctxl.batch(queries).execute();
                     });
-                }).exceptionally(ex -> {
-                    log.error("Error executing queries as transaction with {} queries", queries.size(), ex).submit();
-                    return null;
+                }).whenComplete((ignored, ex) -> {
+                    if (ex != null) {
+                        log.error("Error executing queries as transaction with {} queries", queries.size(), ex).submit();
+                    }
                 });
             } else {
                 database.getDslContext().transaction(config -> {
@@ -633,7 +641,7 @@ public class ClientSQLLayer {
             }
         } catch (Exception ex) {
             log.error("Error executing queries as transaction with {} queries", queries.size(), ex).submit();
-            return CompletableFuture.completedFuture(null);
+            return CompletableFuture.failedFuture(ex);
         }
     }
 

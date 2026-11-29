@@ -76,6 +76,11 @@ public class StatContainer implements Unique, IStatMapListener {
         return taken;
     }
 
+    /** Takes back gains that {@link #takeUnsaved} handed over and that could not be written. */
+    public synchronized void giveBack(Map<IStat, Long> grown) {
+        grown.forEach((stat, amount) -> unsaved.merge(stat, amount, Long::sum));
+    }
+
     /** Takes stored totals read again from the database, keeping what this server has added and not saved. */
     public synchronized void refresh(StatConcurrentHashMap stored) {
         stats.copyFrom(stored);

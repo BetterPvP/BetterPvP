@@ -119,7 +119,8 @@ public class ClientListener implements Listener {
             event.quitMessage(quitEvent.getQuitMessage());
             client.setOnline(false);
 
-            clientManager.flush(client.getUniqueId()).thenRun(() -> this.clientManager.unload(client));
+            // A write that failed stays queued for the next batch, so the cached copy goes either way
+            clientManager.flush(client.getUniqueId()).whenComplete((ignored, failure) -> this.clientManager.unload(client));
 
         });
     }
@@ -225,12 +226,19 @@ public class ClientListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onClientQuit(ClientQuitEvent event) {
         Client client = event.getClient();
-        client.putProperty(ClientProperty.TIME_PLAYED, (long) client.getProperty(ClientProperty.TIME_PLAYED).orElse(0L)
-                + (System.currentTimeMillis() - client.getConnectionTime()));
-        client.getGamer().putProperty(GamerProperty.TIME_PLAYED, (long) client.getGamer().getProperty(GamerProperty.TIME_PLAYED).orElse(0L)
-                + (System.currentTimeMillis() - client.getConnectionTime()));
-        client.putProperty(ClientProperty.LAST_LOGIN, System.currentTimeMillis());
-        client.setConnectionTime(System.currentTimeMillis());
+        final long now = System.currentTimeMillis();
+        final long played = now - client.getConnectionTime();
+        final long clientPlayed = (long) client.getProperty(ClientProperty.TIME_PLAYED).orElse(0L) + played;
+        final long gamerPlayed = (long) client.getGamer().getProperty(GamerProperty.TIME_PLAYED).orElse(0L) + played;
+
+        // Queued here, not through the deferred update event, so the flush at quit writes them
+        client.putProperty(ClientProperty.TIME_PLAYED.name(), clientPlayed, true);
+        client.putProperty(ClientProperty.LAST_LOGIN.name(), now, true);
+        client.getGamer().putProperty(GamerProperty.TIME_PLAYED.name(), gamerPlayed, true);
+        clientManager.saveProperty(client, ClientProperty.TIME_PLAYED.name(), clientPlayed);
+        clientManager.saveProperty(client, ClientProperty.LAST_LOGIN.name(), now);
+        clientManager.saveGamerProperty(client.getGamer(), GamerProperty.TIME_PLAYED.name(), gamerPlayed);
+        client.setConnectionTime(now);
         log.info("{} ({}) quit", event.getPlayer().getName(), event.getPlayer().getUniqueId()).submit();
     }
 

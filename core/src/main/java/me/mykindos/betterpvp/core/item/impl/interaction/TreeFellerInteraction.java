@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
@@ -59,6 +59,7 @@ public class TreeFellerInteraction extends CooldownInteraction implements Displa
     private final BlockTagManager blockTagManager;
     private final EffectManager effectManager;
     private final ItemFactory itemFactory;
+    private final TypedConfig<TreeFellerConfig> treeFellerConfig;
 
     private final Set<Location> blocksBeingFelled = new HashSet<>();
 
@@ -70,20 +71,14 @@ public class TreeFellerInteraction extends CooldownInteraction implements Displa
     private TreeFellerCooldownModifier cooldownModifier;
 
     @Inject
-    @Config(path = "items.treeFeller.cooldown", defaultValue = "20.0")
-    private double cooldown;
-
-    @Inject
-    @Config(path = "items.treeFeller.maxBlocks", defaultValue = "35")
-    private int maxBlocks;
-
-    @Inject
     public TreeFellerInteraction(BlockTagManager blockTagManager, EffectManager effectManager,
-                                  CooldownManager cooldownManager, ItemFactory itemFactory) {
+                                  CooldownManager cooldownManager, ItemFactory itemFactory,
+                                  TypedConfig<TreeFellerConfig> treeFellerConfig) {
         super("Tree Feller", cooldownManager);
         this.blockTagManager = blockTagManager;
         this.effectManager = effectManager;
         this.itemFactory = itemFactory;
+        this.treeFellerConfig = treeFellerConfig;
 
         // Suppress re-entry: when our own scheduled UtilBlock.breakBlock fires a BlockBreakEvent,
         // the broken block's location will be in blocksBeingFelled, so we silently no-op.
@@ -102,12 +97,13 @@ public class TreeFellerInteraction extends CooldownInteraction implements Displa
 
     @Override
     public double getCooldown(InteractionActor actor) {
+        final TreeFellerConfig settings = treeFellerConfig.get();
         if (actor instanceof PlayerInteractionActor playerActor) {
             return Optional.ofNullable(cooldownModifier)
-                    .map(m -> m.getEffectiveCooldown(playerActor.getPlayer(), cooldown))
-                    .orElse(cooldown);
+                    .map(m -> m.getEffectiveCooldown(playerActor.getPlayer(), settings.getCooldown()))
+                    .orElse(settings.getCooldown());
         }
-        return cooldown;
+        return settings.getCooldown();
     }
 
     @Override
@@ -190,6 +186,7 @@ public class TreeFellerInteraction extends CooldownInteraction implements Displa
         queue.add(block);
         visited.add(block.getLocation());
 
+        final int maxBlocks = treeFellerConfig.get().getMaxBlocks();
         while (!queue.isEmpty() && blocksToFell.size() < maxBlocks) {
             Block current = queue.poll();
 

@@ -7,7 +7,7 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.effects.types.negative.OverloadedEffect;
@@ -64,59 +64,18 @@ public class OverloadListener implements Listener {
     private final Core core;
     private final ItemFactory itemFactory;
     private final EffectManager effectManager;
+    private final TypedConfig<OverloadConfig> overloadConfig;
     private final ClientManager clientManager;
     private final Map<UUID, OverloadData> data = new HashMap<>();
 
     @Inject
-    @Config(path = "core.overload.enabled", defaultValue = "true")
-    private boolean enabled;
-
-    @Inject
-    @Config(path = "core.overload.cap", defaultValue = "3")
-    private int cap;
-
-    @Inject
-    @Config(path = "core.overload.speed-reduction-per-level", defaultValue = "0.10")
-    private double speedReductionPerLevel;
-
-    @Inject
-    @Config(path = "core.overload.max-level", defaultValue = "6")
-    private int maxLevel;
-
-    @Inject
-    @Config(path = "core.overload.rise-seconds-per-level", defaultValue = "1.0")
-    private double riseSecondsPerLevel;
-
-    @Inject
-    @Config(path = "core.overload.fall-seconds-per-level", defaultValue = "0.0")
-    private double fallSecondsPerLevel;
-
-    @Inject
-    @Config(path = "core.overload.rarity-threshold", defaultValue = "LEGENDARY")
-    private String rarityThreshold;
-
-    @Inject
-    @Config(path = "core.overload.count-armor", defaultValue = "false")
-    private boolean countArmor;
-
-    @Inject
-    @Config(path = "core.overload.count-inventory", defaultValue = "false")
-    private boolean countInventory;
-
-    @Inject
-    @Config(path = "core.overload.warn-message", defaultValue = "true")
-    private boolean warnMessage;
-
-    @Inject
-    @Config(path = "core.overload.actionbar", defaultValue = "true")
-    private boolean actionBar;
-
-    @Inject
-    private OverloadListener(Core core, ItemFactory itemFactory, EffectManager effectManager, ClientManager clientManager) {
+    OverloadListener(Core core, ItemFactory itemFactory, EffectManager effectManager, ClientManager clientManager,
+                     TypedConfig<OverloadConfig> overloadConfig) {
         this.core = core;
         this.itemFactory = itemFactory;
         this.effectManager = effectManager;
         this.clientManager = clientManager;
+        this.overloadConfig = overloadConfig;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -159,7 +118,8 @@ public class OverloadListener implements Listener {
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPickup(EntityPickupItemEvent event) {
-        if (!enabled || countInventory) {
+        final OverloadConfig settings = overloadConfig.get();
+        if (!settings.isEnabled() || settings.isCountInventory()) {
             return; // With the whole inventory counted there is nowhere to reroute to
         }
 
@@ -168,7 +128,7 @@ public class OverloadListener implements Listener {
         }
 
         final ItemStack stack = event.getItem().getItemStack();
-        if (!counts(stack) || countWeapons(player) < cap) {
+        if (!counts(stack, settings) || countWeapons(player, settings) < settings.getCap()) {
             return;
         }
 
@@ -191,11 +151,12 @@ public class OverloadListener implements Listener {
 
     @UpdateEvent(delay = TICK_MILLIS)
     public void onUpdate() {
-        OverloadedEffect.setSpeedReductionPerLevel(speedReductionPerLevel);
+        final OverloadConfig settings = overloadConfig.get();
+        OverloadedEffect.setSpeedReductionPerLevel(settings.getSpeedReductionPerLevel());
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             final OverloadData playerData = data.computeIfAbsent(player.getUniqueId(), uuid -> new OverloadData());
-            if (!enabled) {
+            if (!settings.isEnabled()) {
                 clear(player, playerData);
                 continue;
             }
@@ -205,27 +166,28 @@ public class OverloadListener implements Listener {
     }
 
     private void tick(Player player, OverloadData playerData) {
+        final OverloadConfig settings = overloadConfig.get();
         if (playerData.dirty) {
             playerData.dirty = false;
-            final int count = countWeapons(player);
-            playerData.target = Math.min(maxLevel, Math.max(0, count - cap));
+            final int count = countWeapons(player, settings);
+            playerData.target = Math.min(settings.getMaxLevel(), Math.max(0, count - settings.getCap()));
 
             if (playerData.snap) {
                 playerData.snap = false;
                 playerData.meter = playerData.target;
-            } else if (count > playerData.lastCount && count > cap) {
+            } else if (count > playerData.lastCount && count > settings.getCap()) {
                 // Only when the hotbar gains one, so moving a weapon out never warns
-                warn(player, count - cap);
+                warn(player, count - settings.getCap());
             }
 
             playerData.lastCount = count;
         }
 
         if (playerData.meter < playerData.target) {
-            final double step = riseSecondsPerLevel <= 0 ? playerData.target : (TICK_MILLIS / 1000d) / riseSecondsPerLevel;
+            final double step = settings.getRiseSecondsPerLevel() <= 0 ? playerData.target : (TICK_MILLIS / 1000d) / settings.getRiseSecondsPerLevel();
             playerData.meter = Math.min(playerData.target, playerData.meter + step);
         } else if (playerData.meter > playerData.target) {
-            final double step = fallSecondsPerLevel <= 0 ? playerData.meter : (TICK_MILLIS / 1000d) / fallSecondsPerLevel;
+            final double step = settings.getFallSecondsPerLevel() <= 0 ? playerData.meter : (TICK_MILLIS / 1000d) / settings.getFallSecondsPerLevel();
             playerData.meter = Math.max(playerData.target, playerData.meter - step);
         }
 
@@ -252,7 +214,7 @@ public class OverloadListener implements Listener {
     }
 
     private void updateActionBar(Player player, OverloadData playerData) {
-        final boolean show = actionBar && (playerData.target > 0 || playerData.meter > 0);
+        final boolean show = overloadConfig.get().isActionBar() && (playerData.target > 0 || playerData.meter > 0);
         if (show == (playerData.actionBarComponent != null)) {
             return;
         }
@@ -285,7 +247,7 @@ public class OverloadListener implements Listener {
     }
 
     private void warn(Player player, int over) {
-        if (!warnMessage) {
+        if (!overloadConfig.get().isWarnMessage()) {
             return;
         }
 
@@ -301,20 +263,20 @@ public class OverloadListener implements Listener {
         updateActionBar(player, playerData);
     }
 
-    private int countWeapons(Player player) {
+    private int countWeapons(Player player, OverloadConfig settings) {
         final PlayerInventory inventory = player.getInventory();
-        final int limit = countInventory ? STORAGE_SLOTS : HOTBAR_SLOTS;
+        final int limit = settings.isCountInventory() ? STORAGE_SLOTS : HOTBAR_SLOTS;
 
         int count = 0;
         for (int slot = 0; slot < limit; slot++) {
-            if (counts(inventory.getItem(slot))) {
+            if (counts(inventory.getItem(slot), settings)) {
                 count++;
             }
         }
 
-        if (countArmor) {
+        if (settings.isCountArmor()) {
             for (ItemStack armour : inventory.getArmorContents()) {
-                if (counts(armour)) {
+                if (counts(armour, settings)) {
                     count++;
                 }
             }
@@ -323,21 +285,21 @@ public class OverloadListener implements Listener {
         return count;
     }
 
-    private boolean counts(ItemStack itemStack) {
+    private boolean counts(ItemStack itemStack, OverloadConfig settings) {
         if (itemStack == null || itemStack.getType().isAir()) {
             return false;
         }
 
         return itemFactory.fromItemStack(itemStack)
-                .filter(instance -> instance.getRarity().isAtLeast(getThreshold()))
+                .filter(instance -> instance.getRarity().isAtLeast(getThreshold(settings)))
                 .filter(instance -> instance.getItemGroup() == ItemGroup.WEAPON
-                        || (countArmor && instance.getItemGroup() == ItemGroup.ARMOR))
+                        || (settings.isCountArmor() && instance.getItemGroup() == ItemGroup.ARMOR))
                 .isPresent();
     }
 
-    private ItemRarity getThreshold() {
+    private ItemRarity getThreshold(OverloadConfig settings) {
         try {
-            return ItemRarity.valueOf(rarityThreshold.toUpperCase());
+            return ItemRarity.valueOf(settings.getRarityThreshold().toUpperCase());
         } catch (IllegalArgumentException exception) {
             return ItemRarity.LEGENDARY;
         }

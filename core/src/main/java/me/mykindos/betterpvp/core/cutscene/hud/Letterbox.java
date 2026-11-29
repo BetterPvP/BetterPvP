@@ -2,7 +2,8 @@ package me.mykindos.betterpvp.core.cutscene.hud;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
 import me.mykindos.betterpvp.core.utilities.Resources;
 import me.mykindos.betterpvp.core.utilities.model.display.FontCanvas;
 import net.kyori.adventure.text.Component;
@@ -39,18 +40,12 @@ public class Letterbox {
     private static final int TILE_WIDTH = 256;
     private static final int TILES = 12;
 
-    @Inject
-    @Config(path = "cutscene.letterbox.topHeight", defaultValue = "65")
-    private int topHeight;
+    private final TypedConfig<CutsceneConfig> cutsceneConfig;
 
     @Inject
-    @Config(path = "cutscene.letterbox.bottomHeight", defaultValue = "56")
-    private int bottomHeight;
-
-    /** How long the bars take to slide in. Zero snaps them on instantly. */
-    @Inject
-    @Config(path = "cutscene.letterbox.slideTicks", defaultValue = "6")
-    private int slideTicks;
+    Letterbox(TypedConfig<CutsceneConfig> cutsceneConfig) {
+        this.cutsceneConfig = cutsceneConfig;
+    }
 
     /**
      * The top bar as it looks {@code ticksElapsed} ticks into a cutscene.
@@ -58,26 +53,28 @@ public class Letterbox {
      * @param ticksElapsed ticks since the cutscene started, which drives the slide
      */
     public @NotNull Component top(int ticksElapsed) {
-        return band(TOP_BASE, step(topHeight, ticksElapsed));
+        return band(TOP_BASE, step(cutsceneConfig.get().getLetterboxTopHeight(), ticksElapsed));
     }
 
     /** @see #top(int) */
     public @NotNull Component bottom(int ticksElapsed) {
-        return band(BOTTOM_BASE, step(bottomHeight, ticksElapsed));
+        return band(BOTTOM_BASE, step(cutsceneConfig.get().getLetterboxBottomHeight(), ticksElapsed));
     }
 
     /** Whether a bar is drawn at all at this thickness - a height of zero means the cutscene wants no letterbox. */
     public boolean hasBars() {
-        return topHeight > 0 || bottomHeight > 0;
+        final CutsceneConfig settings = cutsceneConfig.get();
+        return settings.getLetterboxTopHeight() > 0 || settings.getLetterboxBottomHeight() > 0;
     }
 
     /** How far up the ascent ladder this bar has climbed, given its target height and how long it has been sliding. */
     private int step(int height, int ticksElapsed) {
+        final CutsceneConfig settings = cutsceneConfig.get();
         final int target = Math.clamp(height / PIXELS_PER_STEP, 0, STEPS - 1);
-        if (slideTicks <= 0 || ticksElapsed >= slideTicks) {
+        if (settings.getLetterboxSlideTicks() <= 0 || ticksElapsed >= settings.getLetterboxSlideTicks()) {
             return target;
         }
-        return (int) Math.round(target * (double) ticksElapsed / slideTicks);
+        return (int) Math.round(target * (double) ticksElapsed / settings.getLetterboxSlideTicks());
     }
 
     /**

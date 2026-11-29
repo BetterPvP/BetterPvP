@@ -5,7 +5,7 @@ import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.trade.event.TradeCancelledEvent;
@@ -53,18 +53,7 @@ public class TradeManager {
     private final TradeSettlement settlement;
     private final ClientManager clientManager;
     private final TradeCurrencyRegistry currencyRegistry;
-
-    @Inject
-    @Config(path = "trade.negotiation-seconds", defaultValue = "120")
-    private int negotiationSeconds;
-
-    @Inject
-    @Config(path = "trade.acknowledge-seconds", defaultValue = "5")
-    private int acknowledgeSeconds;
-
-    @Inject
-    @Config(path = "trade.request-seconds", defaultValue = "60")
-    private int requestSeconds;
+    private final TypedConfig<TradeConfig> tradeConfig;
 
     /** Everyone with the broker list open, and the callback that redraws it for them. */
     private final Map<UUID, Runnable> browsers = new HashMap<>();
@@ -87,10 +76,11 @@ public class TradeManager {
 
     @Inject
     public TradeManager(TradeSettlement settlement, ClientManager clientManager, TradeCurrencyRegistry currencyRegistry,
-                        SceneInteractionRegistry sceneInteractions) {
+                        SceneInteractionRegistry sceneInteractions, TypedConfig<TradeConfig> tradeConfig) {
         this.settlement = settlement;
         this.clientManager = clientManager;
         this.currencyRegistry = currencyRegistry;
+        this.tradeConfig = tradeConfig;
 
         // Anything tagged interact:trade is a broker. Trading claims the name; the map decides who wears it.
         sceneInteractions.register("trade", (player, placement) -> openBroker(player));
@@ -219,8 +209,9 @@ public class TradeManager {
                 || request.getRequester().equals(target.getUniqueId()) || request.getTarget().equals(target.getUniqueId()));
         removeWaiter(requesterId);
 
+        final TradeConfig settings = tradeConfig.get();
         final TradeSession session = new TradeSession(requesterId, target.getUniqueId(),
-                negotiationSeconds * 1000L, acknowledgeSeconds * 1000L);
+                settings.getNegotiationSeconds() * 1000L, settings.getAcknowledgeSeconds() * 1000L);
         sessions.put(requesterId, session);
         sessions.put(target.getUniqueId(), session);
         browsersDirty = true;
@@ -325,8 +316,9 @@ public class TradeManager {
      */
     public void tick() {
         final List<TradeRequest> dead = new ArrayList<>();
+        final long requestMillis = tradeConfig.get().getRequestSeconds() * 1000L;
         requests.removeIf(request -> {
-            final boolean gone = request.hasExpired(requestSeconds * 1000L)
+            final boolean gone = request.hasExpired(requestMillis)
                     || Bukkit.getPlayer(request.getRequester()) == null
                     || Bukkit.getPlayer(request.getTarget()) == null;
             if (gone) {

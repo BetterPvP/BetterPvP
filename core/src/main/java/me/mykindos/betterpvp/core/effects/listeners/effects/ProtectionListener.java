@@ -6,9 +6,10 @@ import me.mykindos.betterpvp.core.combat.events.CustomEntityVelocityEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.EntityCanHurtEntityEvent;
 import me.mykindos.betterpvp.core.combat.throwables.events.ThrowableHitEntityEvent;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
+import me.mykindos.betterpvp.core.effects.ProtectionConfig;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.effects.events.EffectReceiveEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -34,17 +35,16 @@ import java.lang.ref.WeakReference;
 @Singleton
 public class ProtectionListener implements Listener {
 
-    @Inject
-    @Config(path = "protection.reserve-time", defaultValue = "10.0")
-    private double reserveTime;
-
     private final EffectManager effectManager;
     private final CooldownManager cooldownManager;
+    private final TypedConfig<ProtectionConfig> protectionConfig;
 
     @Inject
-    public ProtectionListener(EffectManager effectManager, CooldownManager cooldownManager) {
+    public ProtectionListener(EffectManager effectManager, CooldownManager cooldownManager,
+                              TypedConfig<ProtectionConfig> protectionConfig) {
         this.effectManager = effectManager;
         this.cooldownManager = cooldownManager;
+        this.protectionConfig = protectionConfig;
     }
 
     // TODO reimplement
@@ -80,7 +80,7 @@ public class ProtectionListener implements Listener {
     @EventHandler
     public void onDropItem(PlayerDropItemEvent event) {
         if (!effectManager.hasEffect(event.getPlayer(), EffectTypes.PROTECTION)) return;
-        UtilItem.reserveItem(event.getItemDrop(), event.getPlayer(), reserveTime);
+        UtilItem.reserveItem(event.getItemDrop(), event.getPlayer(), protectionConfig.get().getReserveTime());
     }
 
 
@@ -89,7 +89,7 @@ public class ProtectionListener implements Listener {
         if (event.isCancelled()) return;
         if (!effectManager.hasEffect(event.getPlayer(), EffectTypes.PROTECTION)) return;
         event.getItems().forEach(item -> {
-            UtilItem.reserveItem(item, event.getPlayer(), reserveTime);
+            UtilItem.reserveItem(item, event.getPlayer(), protectionConfig.get().getReserveTime());
         });
     }
 

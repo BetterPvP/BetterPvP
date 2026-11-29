@@ -37,7 +37,7 @@ import static me.mykindos.betterpvp.shops.database.jooq.Tables.AUCTION_TRANSACTI
 @CustomLog
 public class AuctionRepository implements IRepository<Auction> {
 
-    /** Whether the seller has been paid. Added after the generated table classes, so it is named here. */
+    /** Whether the seller has been paid. The generated table classes do not have this column yet. */
     private static final Field<Boolean> PROCEEDS_PAID = DSL.field(DSL.name("auctions", "proceeds_paid"), SQLDataType.BOOLEAN);
 
     private final Database database;

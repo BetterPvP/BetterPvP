@@ -26,6 +26,7 @@ import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.manager.PlayerManager;
+import me.mykindos.betterpvp.sessions.SessionProtocol;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -72,6 +73,12 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
     private final PlayerChanges changes;
 
     private final PlayerWriteChain writes = new PlayerWriteChain();
+
+    /**
+     * The save version above every save of the lease this server last held each player under. Kept past the release,
+     * so a write queued late still carries it and loses to the next owner's fence.
+     */
+    private final Cache<UUID, Long> ceilings = Caffeine.newBuilder().expireAfterWrite(10, TimeUnit.MINUTES).build();
 
     @Inject
     public ClientManager(Core plugin, ClientSQLLayer sqlLayer, PlayerChanges changes, PlayerDataFlushes flushes) {
@@ -344,7 +351,7 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
     @Override
     public void saveProperty(Client client, String property, Object value) {
         // Does not need to be async as it doesnt actually execute any SQL queries
-        this.sqlLayer.saveProperty(client, property, value);
+        this.sqlLayer.saveProperty(client, property, value, ceilings.getIfPresent(client.getUniqueId()));
         announceIfElsewhere(client.getUniqueId());
     }
 
@@ -353,7 +360,7 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
      */
     public void saveGamerProperty(Gamer gamer, String property, Object value) {
         // Does not need to be async as it doesnt actually execute any SQL queries
-        this.sqlLayer.saveGamerProperty(gamer, property, value);
+        this.sqlLayer.saveGamerProperty(gamer, property, value, ceilings.getIfPresent(UUID.fromString(gamer.getUuid())));
     }
 
     /**
@@ -377,6 +384,17 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
     @Override
     public @NotNull CompletableFuture<Void> flush(@NotNull UUID player) {
         return writes.then(player, () -> writeQueued(player));
+    }
+
+    /**
+     * Reads the client again now that this server owns them, since the copy loaded before the claim may be older than
+     * what the last owner wrote before it released them.
+     */
+    @Override
+    public @NotNull CompletableFuture<Void> arrived(@NotNull UUID player, long epoch) {
+        ceilings.put(player, SessionProtocol.firstVersion(epoch + 1));
+        return afterFlush(player).thenAcceptAsync(ignored -> this.sqlLayer.getAndUpdate(player)
+                .ifPresent(fresh -> getStoredExact(player).ifPresent(held -> held.copy(fresh))), executor);
     }
 
     /** Completes once every write of the player's queued changes already started has landed. */

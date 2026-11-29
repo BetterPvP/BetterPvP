@@ -2,7 +2,7 @@ name: CI - Unit Tests
 
 on:
   push:
-    branches: ["master", "season-3", "camps"]
+    branches: ["master", "season-3", "camps", "camps/main", "camps/health"]
   pull_request:
   workflow_dispatch:
 
@@ -30,12 +30,17 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      # Only pushes to the long-lived branches save the cache. Pull requests read the cache of the branch they target.
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
-          cache-read-only: ${{ github.event_name != 'push' }}
+          cache-disabled: true
+
+      # This job resolves every module, so its pushes save the dependencies. Pull requests read the set saved by
+      # the branch they target.
+      - name: Restore Gradle dependencies
+        uses: ./.github/actions/gradle-dependencies
+        with:
+          save: true
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
@@ -76,8 +81,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
-          cache-read-only: true
+          cache-disabled: true
+
+      - name: Restore Gradle dependencies
+        uses: ./.github/actions/gradle-dependencies
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
@@ -120,8 +127,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
-          cache-read-only: true
+          cache-disabled: true
+
+      - name: Restore Gradle dependencies
+        uses: ./.github/actions/gradle-dependencies
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew

@@ -111,7 +111,8 @@ public class ClientListener implements Listener {
             client.setOnline(false);
 
             // A write that failed stays queued for the next batch, so the cached copy goes either way
-            clientManager.flush(client.getUniqueId()).whenComplete((ignored, failure) -> this.clientManager.unload(client));
+            final long session = clientManager.session(client.getUniqueId());
+            clientManager.flush(client.getUniqueId()).whenComplete((ignored, failure) -> this.clientManager.unload(client, session));
 
         });
     }

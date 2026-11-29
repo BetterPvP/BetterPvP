@@ -41,9 +41,10 @@ public class BukkitMaterialAdapter {
         long start = System.nanoTime();
 
         Arrays.stream(Material.values())
+                // Legacy first, since asking a legacy material whether it is an item converts it
+                .filter(material -> !material.isLegacy())
                 .filter(Material::isItem)
                 .filter(material -> !excludedMaterials.contains(material))
-                .filter(material -> !material.isLegacy())
                 .parallel()
                 .forEach(material -> {
                     final VanillaItem item = new VanillaItem(material, ItemRarity.COMMON);

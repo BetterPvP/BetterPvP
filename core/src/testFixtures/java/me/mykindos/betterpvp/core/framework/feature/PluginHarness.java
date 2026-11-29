@@ -42,6 +42,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
+import static me.mykindos.betterpvp.core.utilities.SnowflakeIdGenerator.ID_GENERATOR;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -86,6 +87,7 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
         this.services = fakeServices(supplied);
 
         this.plugin = load(builder.pluginClass);
+        TranslationService.registerGlobalTranslator();
         if (builder.translations != null) {
             TranslationService.registerBundle(plugin, builder.translations);
         }
@@ -99,12 +101,14 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
     }
 
     /**
-     * A player who joins with a loaded client, as core's login would leave them.
+     * A player who joins with a loaded client and a client row, as core's login would leave them.
      */
     public PlayerMock join(@NotNull String name) {
         final PlayerMock player = server.addPlayer(name);
         final String uuid = player.getUniqueId().toString();
-        final long id = clients.size() + 1L;
+        final long id = ID_GENERATOR.nextId();
+        // Plugin tables point at the client row
+        database.getDslContext().execute("INSERT INTO clients (id, uuid, name) VALUES (?, ?, ?)", id, uuid, name);
         clients.put(player.getUniqueId(), new Client(id, new HarnessGamer(id, uuid), uuid, name, Rank.PLAYER) {
             @Override
             public void onMapValueChanged(String key, Object newValue, Object oldValue) {

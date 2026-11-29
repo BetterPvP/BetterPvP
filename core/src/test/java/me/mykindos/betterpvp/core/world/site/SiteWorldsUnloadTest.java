@@ -57,18 +57,16 @@ class SiteWorldsUnloadTest {
     }
 
     @Test
-    void aSlimeWorldClosedOffTheMainThreadFinishesItsUnloadOnTheMainThread() throws Exception {
+    void aSlimeWorldClosedOffTheMainThreadFinishesItsUnloadOnTheMainThread() {
         final CompletableFuture<Void> closed = new CompletableFuture<>();
         when(slime.close(CAMP)).thenReturn(closed);
 
         final CompletableFuture<Void> unloaded = worlds.unload(CAMP);
         tick();
 
-        // The slime folder is written and removed on an async thread
-        final Thread async = new Thread(() -> closed.complete(null));
-        async.start();
-        async.join();
-        assertFalse(unloaded.isDone(), "the unload finished off the main thread");
+        // Slime finishes closing from its own async thread, so the unload must wait for the main thread to pick it up
+        closed.complete(null);
+        assertFalse(unloaded.isDone(), "the unload finished on the thread slime closed on");
 
         tick();
         assertTrue(unloaded.isDone());

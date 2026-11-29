@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.auctionhouse;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.zone.Zones;
 import me.mykindos.betterpvp.shops.Shops;
 import me.mykindos.betterpvp.shops.auctionhouse.AuctionManager;
@@ -31,7 +30,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Singleton
-@BPvPListener
 @PluginAdapter("Shops")
 @CustomLog
 public class ClansAuctionListener implements Listener {
@@ -41,8 +39,8 @@ public class ClansAuctionListener implements Listener {
     private final AuctionManager auctionManager;
 
     @Inject
-    public ClansAuctionListener(ClanManager clanManager, ClientManager clientManager, ItemFactory itemFactory,
-                                ClanInventories inventories, ClanBank bank) {
+    ClansAuctionListener(ClanManager clanManager, ClientManager clientManager, ItemFactory itemFactory,
+                         ClanInventories inventories, ClanBank bank) {
         this.clanManager = clanManager;
         this.clientManager = clientManager;
         this.auctionManager = JavaPlugin.getPlugin(Shops.class).getComponent().auctionManager();

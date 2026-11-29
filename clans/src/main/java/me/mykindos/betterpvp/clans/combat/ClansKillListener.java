@@ -1,32 +1,29 @@
 package me.mykindos.betterpvp.clans.combat;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanRelation;
+import me.mykindos.betterpvp.clans.clans.pillage.PillageConfig;
 import me.mykindos.betterpvp.core.combat.events.KillContributionEvent;
-import me.mykindos.betterpvp.core.config.Config;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
 import java.util.Objects;
 
-@BPvPListener
 @Singleton
 public class ClansKillListener implements Listener {
 
     private final ClanManager clanManager;
+    private final TypedConfig<PillageConfig> pillageConfig;
 
     @Inject
-    @Config(path = "clans.pillage.protection", defaultValue = "true")
-    private boolean pillageProtection;
-
-    @Inject
-    public ClansKillListener(ClanManager clanManager) {
+    ClansKillListener(ClanManager clanManager, TypedConfig<PillageConfig> pillageConfig) {
         this.clanManager = clanManager;
+        this.pillageConfig = pillageConfig;
     }
 
 
@@ -44,7 +41,7 @@ public class ClansKillListener implements Listener {
 
         if (clanManager.getRelation(killerClan, victimClan).equals(ClanRelation.ENEMY)) {
             //a null clan cannot be an enemy of a valid Clan
-            if ((!Objects.requireNonNull(killerClan).isNoDominanceCooldownActive() && !Objects.requireNonNull(victimClan).isNoDominanceCooldownActive()) || !pillageProtection) {
+            if ((!Objects.requireNonNull(killerClan).isNoDominanceCooldownActive() && !Objects.requireNonNull(victimClan).isNoDominanceCooldownActive()) || !pillageConfig.get().isProtection()) {
                 dominance = clanManager.getDominanceForKill(killerClan.getSquadCount(), Objects.requireNonNull(victimClan).getSquadCount());
             }
         }

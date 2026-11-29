@@ -9,11 +9,16 @@ import java.util.List;
 public final class ClansDaggerPackages {
 
     private static final List<String> PACKAGES = List.of(
+            "me.mykindos.betterpvp.clans.auctionhouse",
+            "me.mykindos.betterpvp.clans.combat",
             "me.mykindos.betterpvp.clans.quest",
+            "me.mykindos.betterpvp.clans.world.aldenmark",
             "me.mykindos.betterpvp.clans.world.generic",
             "me.mykindos.betterpvp.clans.world.mine",
             "me.mykindos.betterpvp.clans.world.props",
             "me.mykindos.betterpvp.clans.world.residents",
+            "me.mykindos.betterpvp.clans.world.spawn",
+            "me.mykindos.betterpvp.clans.world.terrain",
             "me.mykindos.betterpvp.clans.world.whatsnew");
 
     private ClansDaggerPackages() {

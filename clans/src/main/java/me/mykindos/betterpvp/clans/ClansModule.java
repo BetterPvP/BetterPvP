@@ -6,13 +6,20 @@ import dagger.Provides;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.clans.auctionhouse.ClanAuctionsFeature;
+import me.mykindos.betterpvp.clans.clans.pillage.PillageConfig;
+import me.mykindos.betterpvp.clans.combat.ClansCombatFeature;
 import me.mykindos.betterpvp.clans.quest.ClanQuestsFeature;
+import me.mykindos.betterpvp.clans.world.aldenmark.AldenmarkFeature;
 import me.mykindos.betterpvp.clans.world.generic.DayNightConfig;
 import me.mykindos.betterpvp.clans.world.generic.WorldRulesFeature;
 import me.mykindos.betterpvp.clans.world.mine.TrainingMineConfig;
 import me.mykindos.betterpvp.clans.world.mine.TrainingMineFeature;
 import me.mykindos.betterpvp.clans.world.props.PropsFeature;
 import me.mykindos.betterpvp.clans.world.residents.ResidentsFeature;
+import me.mykindos.betterpvp.clans.world.spawn.SpawnFeature;
+import me.mykindos.betterpvp.clans.world.terrain.TerrainFeature;
+import me.mykindos.betterpvp.clans.world.terrain.TerrainZonesFeature;
 import me.mykindos.betterpvp.clans.world.whatsnew.WhatsNewFeature;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
@@ -25,8 +32,23 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(AldenmarkFeature.class)
+    Feature aldenmark(AldenmarkFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ClanAuctionsFeature.class)
+    Feature clanAuctions(ClanAuctionsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ClanQuestsFeature.class)
     Feature clanQuests(ClanQuestsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ClansCombatFeature.class)
+    Feature combat(ClansCombatFeature feature);
 
     @Binds
     @IntoMap
@@ -37,6 +59,21 @@ interface ClansModule {
     @IntoMap
     @ClassKey(ResidentsFeature.class)
     Feature residents(ResidentsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(SpawnFeature.class)
+    Feature spawn(SpawnFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(TerrainFeature.class)
+    Feature terrain(TerrainFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(TerrainZonesFeature.class)
+    Feature terrainZones(TerrainZonesFeature feature);
 
     @Binds
     @IntoMap
@@ -57,6 +94,12 @@ interface ClansModule {
     @Singleton
     static TypedConfig<DayNightConfig> dayNightConfig(Clans plugin) {
         return TypedConfig.of(plugin, "config", DayNightConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<PillageConfig> pillageConfig(Clans plugin) {
+        return TypedConfig.of(plugin, "config", PillageConfig::read);
     }
 
     @Provides

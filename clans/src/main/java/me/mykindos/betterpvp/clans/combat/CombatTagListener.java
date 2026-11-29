@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.clans.combat;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.client.Client;
@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.combat.damagelog.DamageLog;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.model.display.title.TitleComponent;
 import net.kyori.adventure.text.Component;
@@ -22,14 +21,13 @@ import org.bukkit.event.Listener;
 
 import java.util.Random;
 
-@BPvPListener
 public class CombatTagListener implements Listener {
     private final ClientManager clientManager;
     private final EffectManager effectManager;
     private final ClanManager clanManager;
 
     @Inject
-    public CombatTagListener(ClientManager clientManager, EffectManager effectManager, ClanManager clanManager) {
+    CombatTagListener(ClientManager clientManager, EffectManager effectManager, ClanManager clanManager) {
         this.clientManager = clientManager;
         this.effectManager = effectManager;
         this.clanManager = clanManager;

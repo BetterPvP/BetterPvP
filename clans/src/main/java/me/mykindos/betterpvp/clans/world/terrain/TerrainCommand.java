@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.terrain;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import dev.brauw.mapper.export.model.RegionCollection;
 import dev.brauw.mapper.region.CuboidRegion;
 import dev.brauw.mapper.region.PointRegion;
@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.utilities.MapperHelper;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -55,6 +54,12 @@ public class TerrainCommand extends Command {
     /** Optional Mapper cuboid bounding the scan; falls back to the world border when absent. */
     private static final String SCAN_BOUNDS = "scan_bounds";
 
+    @Inject
+    TerrainCommand(ScanSubCommand scan, InfoSubCommand info) {
+        subCommands.add(scan);
+        subCommands.add(info);
+    }
+
     @Override
     public String getName() {
         return "terrain";
@@ -77,15 +82,18 @@ public class TerrainCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(TerrainCommand.class)
-    private static class ScanSubCommand extends Command {
+    static class ScanSubCommand extends Command {
+
+        private final Clans clans;
+        private final WorldContentService worldContentService;
+        private final MapZoneStyleRegistry styleRegistry;
 
         @Inject
-        private Clans clans;
-        @Inject
-        private WorldContentService worldContentService;
-        @Inject
-        private MapZoneStyleRegistry styleRegistry;
+        ScanSubCommand(Clans clans, WorldContentService worldContentService, MapZoneStyleRegistry styleRegistry) {
+            this.clans = clans;
+            this.worldContentService = worldContentService;
+            this.styleRegistry = styleRegistry;
+        }
 
         @Override
         public String getName() {
@@ -258,8 +266,11 @@ public class TerrainCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(TerrainCommand.class)
-    private static class InfoSubCommand extends Command {
+    static class InfoSubCommand extends Command {
+
+        @Inject
+        InfoSubCommand() {
+        }
 
         @Override
         public String getName() {

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.aldenmark;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
@@ -26,11 +26,23 @@ public class Aldenmark {
     private static final String SITE = "aldenmark";
 
     private final Dock dock;
+    private final WorldContentService contentService;
+    private final Clans clans;
+    private final WorldSites sites;
 
     @Inject
-    protected Aldenmark(@NotNull WorldContentService contentService, @NotNull Clans clans, @NotNull WorldSites sites,
-                        @NotNull ClientManager clientManager, @NotNull ClansSceneObjectFactory clansSceneFactory) {
+    Aldenmark(@NotNull WorldContentService contentService, @NotNull Clans clans, @NotNull WorldSites sites,
+              @NotNull ClientManager clientManager, @NotNull ClansSceneObjectFactory clansSceneFactory) {
         this.dock = new Dock(clientManager, clansSceneFactory);
+        this.contentService = contentService;
+        this.clans = clans;
+        this.sites = sites;
+    }
+
+    /**
+     * Adds Aldenmark's dock to the content of its world.
+     */
+    void register() {
         contentService.register(clans, new WorldContentBinding(sites.selector(SITE), this::content));
     }
 

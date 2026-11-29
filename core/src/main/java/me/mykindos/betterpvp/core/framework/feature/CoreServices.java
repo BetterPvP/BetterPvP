@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
 import me.mykindos.betterpvp.core.item.purity.bias.PurityReforgeBiasRegistry;
 import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
 import me.mykindos.betterpvp.core.quest.QuestManager;
@@ -25,6 +26,7 @@ import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
 import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
+import me.mykindos.betterpvp.core.world.content.WorldSites;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 
 /**
@@ -34,6 +36,8 @@ import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 public interface CoreServices {
 
     AchievementManager achievementManager();
+
+    CannonService cannonService();
 
     ClientManager clientManager();
 
@@ -82,6 +86,8 @@ public interface CoreServices {
     UpdateEventExecutor updateEventExecutor();
 
     WorldContentService worldContentService();
+
+    WorldSites worldSites();
 
     ZoneManager zoneManager();
 

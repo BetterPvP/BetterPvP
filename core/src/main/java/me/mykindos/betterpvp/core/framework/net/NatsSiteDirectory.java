@@ -271,9 +271,10 @@ public class NatsSiteDirectory implements SiteDirectory {
     }
 
     @Override
-    public void expect(@NotNull UUID player, @NotNull Arrival arrival) {
+    public @NotNull CompletableFuture<Void> expect(@NotNull UUID player, @NotNull Arrival arrival) {
         final RemoteInstance instance = arrival.getInstance();
-        run(() -> {
+        final CompletableFuture<Void> written = new CompletableFuture<>();
+        final boolean accepted = run(() -> {
             final Map<String, String> fields = new HashMap<>(Map.of(
                     "instance", instance.getId().toString(),
                     "site", instance.getSiteId(),
@@ -283,13 +284,20 @@ public class NatsSiteDirectory implements SiteDirectory {
             if (arrival.getLanding() != null) {
                 fields.put("landing", arrival.getLanding());
             }
+            fields.put("seated", String.valueOf(arrival.isSeated()));
 
             try {
                 arrivals.put(player.toString(), codec.encodeFields(fields));
+                written.complete(null);
             } catch (Exception exception) {
                 log.error("Failed to record that {} is on their way to {}", player, instance.getId(), exception).submit();
+                written.completeExceptionally(exception);
             }
         });
+        if (!accepted) {
+            written.completeExceptionally(new IllegalStateException("The directory is not taking work"));
+        }
+        return written;
     }
 
     @Override
@@ -311,7 +319,9 @@ public class NatsSiteDirectory implements SiteDirectory {
             final Map<String, String> fields = codec.decodeFields(entry.getValue());
             return Optional.of(new Arrival(new RemoteInstance(UUID.fromString(fields.get("instance")),
                     fields.get("site"), Long.parseLong(fields.getOrDefault("owner", "0")), fields.get("server"),
-                    fields.get("world"), true, 0), fields.get("landing")));
+                    fields.get("world"), true, 0), fields.get("landing"),
+                    // An arrival written before seats were recorded gave its seat back, as every arrival did
+                    !"false".equals(fields.get("seated"))));
         }, Optional.empty());
     }
 

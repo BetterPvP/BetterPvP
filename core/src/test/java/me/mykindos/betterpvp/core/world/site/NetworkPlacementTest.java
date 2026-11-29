@@ -1,6 +1,8 @@
 package me.mykindos.betterpvp.core.world.site;
 
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.client.Client;
+import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.framework.net.Arrival;
 import me.mykindos.betterpvp.core.framework.net.DirectorySiteHosts;
 import me.mykindos.betterpvp.core.framework.net.LocalSiteDirectory;
@@ -326,5 +328,52 @@ class NetworkPlacementTest {
                 return CompletableFuture.completedFuture(true);
             }
         };
+    }
+
+    @Test
+    @DisplayName("nobody is sent before the server they land on has been told why they are coming")
+    void theTransferWaitsForTheArrivalToBeWritten() {
+        final CompletableFuture<Void> written = new CompletableFuture<>();
+        final LocalSiteDirectory slow = new LocalSiteDirectory() {
+            @Override
+            public @NotNull CompletableFuture<Void> expect(@NotNull UUID player, @NotNull Arrival arrival) {
+                return written.thenCompose(unused -> super.expect(player, arrival));
+            }
+        };
+        final NetworkPlacement waiting = new NetworkPlacement(mock(Core.class), registry, instances, slow,
+                new DirectorySiteHosts(slow), transfers, mock(LocalPlacement.class));
+        final Player traveller = mock(Player.class);
+        when(traveller.getUniqueId()).thenReturn(UUID.randomUUID());
+        when(traveller.getName()).thenReturn("Tester");
+        final RemoteInstance remote = advertised("hub", THERE, 0);
+
+        final CompletableFuture<Boolean> sent = waiting.sendAll(List.of(traveller),
+                new SiteHandle(remote.getId(), SiteKey.of("hub"), THERE, remote.getWorld()));
+        assertEquals(List.of(), transfers.sent);
+
+        written.complete(null);
+        assertTrue(sent.join());
+        assertEquals(List.of("Tester -> " + THERE), transfers.sent);
+    }
+
+    @Test
+    @DisplayName("an arrival that held no seat leaves the seats other parties hold")
+    void anArrivalWithoutASeatReleasesNone() {
+        final LocalPlacement local = mock(LocalPlacement.class);
+        when(local.send(any(), any(), any())).thenReturn(CompletableFuture.completedFuture(true));
+        final NetworkPlacement landing = new NetworkPlacement(mock(Core.class), registry, instances, directory,
+                new DirectorySiteHosts(directory), transfers, local);
+        final SiteInstance here = localInstance("hub");
+        // Another party is on its way and holds both seats
+        assertTrue(directory.reserve(here.getId(), 2, 2).join());
+
+        final Player arrived = mock(Player.class);
+        when(arrived.getUniqueId()).thenReturn(UUID.randomUUID());
+        when(arrived.getName()).thenReturn("Arrived");
+        final RemoteInstance pinned = new RemoteInstance(here.getId(), "hub", SiteKey.NO_OWNER, HERE, here.getWorldName(), true, 0);
+        directory.expect(arrived.getUniqueId(), new Arrival(pinned, null, false)).join();
+        landing.onJoin(new ClientJoinEvent(mock(Client.class), arrived));
+
+        assertFalse(directory.reserve(here.getId(), 1, 2).join(), "the other party's seats were given away");
     }
 }

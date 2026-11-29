@@ -23,6 +23,22 @@ public class SiteHandle {
     @NotNull SiteKey key;
     @NotNull String server;
     @NotNull String world;
+    /** Seats the directory holds for the party on their way, which their arrival gives back. */
+    int seats;
+
+    public SiteHandle(@NotNull UUID instanceId, @NotNull SiteKey key, @NotNull String server, @NotNull String world,
+                      int seats) {
+        this.instanceId = instanceId;
+        this.key = key;
+        this.server = server;
+        this.world = world;
+        this.seats = seats;
+    }
+
+    /** A handle whose party holds no seats on the way. */
+    public SiteHandle(@NotNull UUID instanceId, @NotNull SiteKey key, @NotNull String server, @NotNull String world) {
+        this(instanceId, key, server, world, 0);
+    }
 
     public boolean isPending() {
         return PENDING.equals(instanceId);

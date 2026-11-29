@@ -57,8 +57,11 @@ public interface SiteDirectory {
     /** The servers reporting in, emptiest first, for deciding where a new instance should be made. */
     @NotNull CompletableFuture<List<String>> serversByLoad();
 
-    /** Records that a player is on their way to an instance, so the server they land on knows what to do with them. */
-    void expect(@NotNull UUID player, @NotNull Arrival arrival);
+    /**
+     * Records that a player is on their way to an instance, so the server they land on knows what to do with them.
+     * Completes once it is written, which is before they may be sent.
+     */
+    @NotNull CompletableFuture<Void> expect(@NotNull UUID player, @NotNull Arrival arrival);
 
     /** Takes the arrival a player was expected for, if there is one. Reading it consumes it. */
     @NotNull CompletableFuture<Optional<Arrival>> claimArrival(@NotNull UUID player);

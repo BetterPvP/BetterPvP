@@ -6,14 +6,18 @@ import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.scheduler.ScheduledTask;
 import com.velocitypowered.api.scheduler.Scheduler;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.TranslatableComponent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.slf4j.helpers.NOPLogger;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -59,6 +63,20 @@ class ProxyDrainTest {
     }
 
     @Test
+    @DisplayName("a two minute countdown warns at 2:00, 1:00, 0:30 and 0:10, and nowhere else")
+    void warnsAtFixedTimes() {
+        final ProxyDrain drain = new ProxyDrain(new Object(), proxy, "proxy-a", 120, NOPLogger.NOP_LOGGER);
+        drain.start();
+        for (int second = 0; second < 120; second++) {
+            drain.tick();
+        }
+
+        final ArgumentCaptor<Component> sent = ArgumentCaptor.forClass(Component.class);
+        verify(player, atLeastOnce()).sendMessage(sent.capture());
+        assertEquals(List.of("2:00", "1:00", "0:30", "0:10"), times(sent.getAllValues()));
+    }
+
+    @Test
     @DisplayName("with no countdown, as with automatic rollouts, disconnects at once with no warning")
     void noCountdownDisconnectsAtOnce() {
         final ProxyDrain drain = new ProxyDrain(new Object(), proxy, "proxy-a", 0, NOPLogger.NOP_LOGGER);
@@ -87,5 +105,22 @@ class ProxyDrainTest {
 
     private static boolean isKey(Component message, String key) {
         return message instanceof TranslatableComponent translatable && translatable.key().equals(key);
+    }
+
+    /** The countdown times a player was shown, such as {@code 2:00}, found anywhere in the messages they got. */
+    private static List<String> times(List<Component> messages) {
+        final List<String> times = new ArrayList<>();
+        messages.forEach(message -> collectTimes(message, times));
+        return times;
+    }
+
+    private static void collectTimes(Component component, List<String> times) {
+        if (component instanceof TextComponent text && text.content().matches("\\d+:\\d\\d")) {
+            times.add(text.content());
+        }
+        if (component instanceof TranslatableComponent translatable) {
+            translatable.arguments().forEach(argument -> collectTimes(argument.asComponent(), times));
+        }
+        component.children().forEach(child -> collectTimes(child, times));
     }
 }

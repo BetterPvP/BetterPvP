@@ -63,7 +63,7 @@ public class ProxyDrain {
             return;
         }
 
-        if (remaining % 60 == 0 || remaining == 30 || remaining == 10 || remaining <= 5) {
+        if (remaining == countdownSeconds || remaining == 60 || remaining == 30 || remaining == 10) {
             final Component left = Component.text(String.format("%d:%02d", remaining / 60, remaining % 60),
                     NamedTextColor.YELLOW);
             final Component warning = Component.translatable("proxy.network.closing.countdown", NamedTextColor.RED, left);

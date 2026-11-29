@@ -1,3 +1,3 @@
 # The Roll out workflow writes the commit to run here, and Argo CD rolls it out.
 image:
-  tag: 48037bd5284aa33455f7e91ab7e4b04ba95eda64
+  tag: 5d955ef68e93be41dbf45e28a66ad84b6f214e3a

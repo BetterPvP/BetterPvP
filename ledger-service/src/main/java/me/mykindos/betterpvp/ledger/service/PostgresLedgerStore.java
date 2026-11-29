@@ -48,13 +48,19 @@ public class PostgresLedgerStore implements LedgerStore {
             return LedgerReceipt.of(LedgerStatus.INVALID);
         }
         return transaction(connection -> {
-            final boolean created;
             try (PreparedStatement insert = connection.prepareStatement(
                     "INSERT INTO ledger_account (id) VALUES (?) ON CONFLICT DO NOTHING")) {
                 insert.setString(1, account);
-                created = insert.executeUpdate() == 1;
+                insert.executeUpdate();
             }
-            if (created && opening > 0) {
+            // The first open applies the opening balance, even when a posting reached the account first
+            final boolean firstOpen;
+            try (PreparedStatement open = connection.prepareStatement(
+                    "UPDATE ledger_account SET opened = TRUE WHERE id = ? AND NOT opened")) {
+                open.setString(1, account);
+                firstOpen = open.executeUpdate() == 1;
+            }
+            if (firstOpen && opening > 0) {
                 return post(connection, new LedgerPosting(
                         List.of(new LedgerEntry(LedgerAccounts.OPENING, account, opening, "opening")),
                         "open:" + account));

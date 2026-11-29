@@ -26,17 +26,15 @@ import org.bukkit.inventory.ItemStack;
 @Singleton
 public class CoinDeathListener implements Listener {
 
-
-
     private final ClientManager clientManager;
-    private final TypedConfig<CoinDropConfig> coinDropConfig;
     private final Ledger ledger;
+    private final TypedConfig<CoinDropConfig> coinDropConfig;
 
     @Inject
     public CoinDeathListener(ClientManager clientManager, Ledger ledger, TypedConfig<CoinDropConfig> coinDropConfig) {
-        this.coinDropConfig = coinDropConfig;
         this.clientManager = clientManager;
         this.ledger = ledger;
+        this.coinDropConfig = coinDropConfig;
     }
 
     public ItemStack generateDrops(int coinAmount) {
@@ -57,7 +55,8 @@ public class CoinDeathListener implements Listener {
 
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
-        if (!coinDropConfig.get().isDropCoinsOnDeath()) {
+        final CoinDropConfig settings = coinDropConfig.get();
+        if (!settings.isDropCoinsOnDeath()) {
             return;
         }
 
@@ -68,7 +67,7 @@ public class CoinDeathListener implements Listener {
         final CoinDropEvent coinDropEvent = UtilServer.callEvent(new CoinDropEvent(player, gamer.getBalance()));
 
         // Calculate the final drop amount including all bonuses
-        final int dropAmount = coinDropEvent.getTotalDropAmount(coinDropConfig.get().getPercentCoinsDroppedOnDeath());
+        final int dropAmount = coinDropEvent.getTotalDropAmount(settings.getPercentCoinsDroppedOnDeath());
         final long lost = Math.min(dropAmount, gamer.getBalance());
         if (lost <= 0) {
             return;

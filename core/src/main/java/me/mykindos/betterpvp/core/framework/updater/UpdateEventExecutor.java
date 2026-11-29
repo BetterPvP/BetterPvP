@@ -26,12 +26,10 @@ public class UpdateEventExecutor {
     public Map<Long, Integer> lastRunTimers = new HashMap<>();
     public List<UpdateEventContainer> updateEvents = new ArrayList<>();
 
-    // Depending on server performance, an update event running every tick may skip an interval. This allows the event to rollover to the next interval.
-
     @Inject
     public UpdateEventExecutor(Core core, TypedConfig<UpdaterConfig> updaterConfig) {
-        this.updaterConfig = updaterConfig;
         this.core = core;
+        this.updaterConfig = updaterConfig;
     }
 
     public void initialize() {
@@ -63,6 +61,7 @@ public class UpdateEventExecutor {
 
         var updateTimers = new HashMap<Long, Integer>();
         int currentTick = Bukkit.getCurrentTick();
+        final boolean allowRollover = updaterConfig.get().isAllowRollover();
 
         for(var entry : updateEvents) {
             var event = entry.getUpdateEvent();
@@ -72,7 +71,9 @@ public class UpdateEventExecutor {
                 if (lastRunTick <= currentTick) {
                     callUpdater(event, entry.getMethod(), entry.getInstance());
 
-                    if (updaterConfig.get().isAllowRollover()) {
+                    // Depending on server performance, an update event running every tick may skip an interval.
+                    // Rollover lets the event carry on into the next interval.
+                    if (allowRollover) {
                         updateTimers.put(event.delay(), currentTick + tickDelay);
                     } else {
                         if (!updateTimers.containsKey(event.delay())) {

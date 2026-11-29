@@ -29,14 +29,13 @@ import java.util.concurrent.ConcurrentLinkedDeque;
 @BPvPListener
 public class DamageLogListener implements Listener {
 
-
     private final DamageLogManager damageLogManager;
     private final TypedConfig<CombatConfig> combatConfig;
 
     @Inject
     public DamageLogListener(DamageLogManager damageLogManager, TypedConfig<CombatConfig> combatConfig) {
-        this.combatConfig = combatConfig;
         this.damageLogManager = damageLogManager;
+        this.combatConfig = combatConfig;
     }
 
     @UpdateEvent(delay = 100, isAsync = true)

@@ -30,21 +30,17 @@ public class HitboxHandler implements Listener {
     private static final double CREATIVE_ATTACK_REACH = 5.0D;
     private static final double SURVIVAL_ATTACK_REACH = 3.0D;
 
+    private final Core core;
+    private final CooldownManager cooldownManager;
     private final TypedConfig<CombatConfig> combatConfig;
 
     @Inject
-    private Core core;
-
-
-
-    @Inject
-    private CooldownManager cooldownManager;
-
-
-    @Inject
-    HitboxHandler(TypedConfig<CombatConfig> combatConfig) {
+    HitboxHandler(Core core, CooldownManager cooldownManager, TypedConfig<CombatConfig> combatConfig) {
+        this.core = core;
+        this.cooldownManager = cooldownManager;
         this.combatConfig = combatConfig;
     }
+
     @EventHandler
     public void onSwingBlock(PlayerInteractEvent event) {
         if (event.getAction().isLeftClick() && event.getHand() == EquipmentSlot.HAND) {

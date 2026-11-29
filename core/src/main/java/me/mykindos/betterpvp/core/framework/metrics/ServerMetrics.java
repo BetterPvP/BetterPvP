@@ -35,10 +35,8 @@ import java.lang.management.MemoryUsage;
 public class ServerMetrics implements Listener {
 
     private final ServerLabel serverLabel;
-    private final TypedConfig<MetricsConfig> metricsConfig;
     private final RoleGate roleGate;
-
-
+    private final TypedConfig<MetricsConfig> metricsConfig;
 
     private MetricsExporter exporter;
     private volatile int players;
@@ -50,9 +48,9 @@ public class ServerMetrics implements Listener {
 
     @Inject
     public ServerMetrics(ServerLabel serverLabel, RoleGate roleGate, TypedConfig<MetricsConfig> metricsConfig) {
-        this.metricsConfig = metricsConfig;
         this.serverLabel = serverLabel;
         this.roleGate = roleGate;
+        this.metricsConfig = metricsConfig;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

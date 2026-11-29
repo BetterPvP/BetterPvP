@@ -37,18 +37,16 @@ public class CombatLogListener implements Listener {
     private final CombatLogManager combatLogManager;
     private final WorldHandler worldHandler;
     private final OfflineMessagesHandler offlineMessagesHandler;
-    private final TypedConfig<CombatConfig> combatConfig;
     private final ClientManager clientManager;
-
-
+    private final TypedConfig<CombatConfig> combatConfig;
 
     @Inject
     public CombatLogListener(CombatLogManager combatLogManager, WorldHandler worldHandler, OfflineMessagesHandler offlineMessagesHandler, ClientManager clientManager, TypedConfig<CombatConfig> combatConfig) {
-        this.combatConfig = combatConfig;
         this.combatLogManager = combatLogManager;
         this.worldHandler = worldHandler;
         this.offlineMessagesHandler = offlineMessagesHandler;
         this.clientManager = clientManager;
+        this.combatConfig = combatConfig;
     }
 
     @EventHandler

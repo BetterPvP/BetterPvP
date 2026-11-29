@@ -16,7 +16,6 @@ import me.mykindos.betterpvp.core.config.TypedConfig;
 @Singleton
 public class MeleeCombatSettings {
 
-    private final TypedConfig<CombatConfig> combatConfig;
     /**
      * Attack speed, in attacks per second, of a player holding a weapon with no attack speed stat.
      * Derived from {@link DamageCause#DEFAULT_DELAY} so the client indicator fills exactly as the melee
@@ -35,16 +34,16 @@ public class MeleeCombatSettings {
      */
     public static final double STRONG_ATTACK_THRESHOLD = 0.9d;
 
-
-
-    /**
-     * The attack speed a player should have as their attribute base value under the current settings.
-     */
+    private final TypedConfig<CombatConfig> combatConfig;
 
     @Inject
     MeleeCombatSettings(TypedConfig<CombatConfig> combatConfig) {
         this.combatConfig = combatConfig;
     }
+
+    /**
+     * The attack speed a player should have as their attribute base value under the current settings.
+     */
     public double getPlayerBaseAttackSpeed() {
         return combatConfig.get().isAttackCooldownEnabled() ? BASE_ATTACK_SPEED : UNCAPPED_ATTACK_SPEED;
     }

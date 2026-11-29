@@ -46,20 +46,16 @@ import java.util.UUID;
 @Singleton
 public class DamageIndicatorAdapter implements Listener {
 
+    private final Core core;
     private final TypedConfig<CombatConfig> combatConfig;
     private final Multimap<UUID, DamageIndicator> indicators = ArrayListMultimap.create();
 
     @Inject
-    private Core core;
-
-
-
-
-
-    @Inject
-    DamageIndicatorAdapter(TypedConfig<CombatConfig> combatConfig) {
+    DamageIndicatorAdapter(Core core, TypedConfig<CombatConfig> combatConfig) {
+        this.core = core;
         this.combatConfig = combatConfig;
     }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDamage(final DamageEvent event) {
         if (!combatConfig.get().isDamageIndicatorsEnabled() || !(event.getDamager() instanceof Player player) || event.getDamagee() instanceof Player) {

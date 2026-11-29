@@ -42,18 +42,16 @@ import java.util.Optional;
 @Singleton
 public class HealthBarAdapter implements Listener {
 
+    private final Core core;
     private final TypedConfig<CombatConfig> combatConfig;
     private final Multimap<Entity, HealthBar> healthBars = ArrayListMultimap.create();
 
-
     @Inject
-    private Core core;
-
-
-    @Inject
-    HealthBarAdapter(TypedConfig<CombatConfig> combatConfig) {
+    HealthBarAdapter(Core core, TypedConfig<CombatConfig> combatConfig) {
+        this.core = core;
         this.combatConfig = combatConfig;
     }
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void onMobSpawn(final AddModelEvent event) {
         if (!combatConfig.get().isHealthBarsEnabled()) {

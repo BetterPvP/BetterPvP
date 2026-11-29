@@ -5,7 +5,6 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.net.NatsConnection;
 import me.mykindos.betterpvp.core.playerstate.session.LocalNetworkRoster;
 import me.mykindos.betterpvp.core.playerstate.session.LocalPlayerLeases;
@@ -13,6 +12,7 @@ import me.mykindos.betterpvp.core.playerstate.session.NatsNetworkRoster;
 import me.mykindos.betterpvp.core.playerstate.session.NatsPlayerLeases;
 import me.mykindos.betterpvp.core.playerstate.session.NetworkRoster;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlush;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerLeases;
 import me.mykindos.betterpvp.sessions.SessionCalls;
 
@@ -29,7 +29,7 @@ public class PlayerStateModule extends AbstractModule {
     @Override
     protected void configure() {
         bind(PlayerStateStore.class).to(DatabasePlayerStateStore.class);
-        bind(PlayerDataFlush.class).to(ClientManager.class);
+        bind(PlayerDataFlush.class).to(PlayerDataFlushes.class);
     }
 
     @Provides

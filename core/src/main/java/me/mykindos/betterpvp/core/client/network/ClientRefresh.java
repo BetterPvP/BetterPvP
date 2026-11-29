@@ -65,6 +65,7 @@ public class ClientRefresh implements Listener {
 
         switch (change) {
             case RANK -> client.setRank(stored.getRank());
+            case STATS -> client.getStatContainer().refresh(stored.getStatContainer().getStats());
             case PUNISHMENTS -> {
                 final List<Punishment> received = added(client.getPunishments(), stored.getPunishments());
                 client.getPunishments().clear();

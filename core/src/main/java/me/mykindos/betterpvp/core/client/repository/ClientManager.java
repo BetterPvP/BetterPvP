@@ -20,6 +20,8 @@ import me.mykindos.betterpvp.core.client.network.PlayerChanges;
 import me.mykindos.betterpvp.core.client.stats.impl.IStat;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlush;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerWriteChain;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -32,12 +34,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -71,14 +71,14 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
 
     private final PlayerChanges changes;
 
-    /** The write of each player's queued changes that is still on its way, so the next one waits for it. */
-    private final Map<UUID, CompletableFuture<Void>> flushing = new ConcurrentHashMap<>();
+    private final PlayerWriteChain writes = new PlayerWriteChain();
 
     @Inject
-    public ClientManager(Core plugin, ClientSQLLayer sqlLayer, PlayerChanges changes) {
+    public ClientManager(Core plugin, ClientSQLLayer sqlLayer, PlayerChanges changes, PlayerDataFlushes flushes) {
         super(plugin);
         this.sqlLayer = sqlLayer;
         this.changes = changes;
+        flushes.register(this);
         this.store = Caffeine.newBuilder()
                 .scheduler(Scheduler.systemScheduler())
                 .expireAfter(new ClientExpiry<>())
@@ -376,19 +376,12 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
 
     @Override
     public @NotNull CompletableFuture<Void> flush(@NotNull UUID player) {
-        final CompletableFuture<Void> write = flushing.compute(player, (id, previous) ->
-                afterwards(previous).thenCompose(ignored -> writeQueued(id)));
-        write.whenComplete((ignored, failure) -> flushing.remove(player, write));
-        return write;
+        return writes.then(player, () -> writeQueued(player));
     }
 
     /** Completes once every write of the player's queued changes already started has landed. */
     public @NotNull CompletableFuture<Void> afterFlush(@NotNull UUID player) {
-        return afterwards(flushing.get(player));
-    }
-
-    private static CompletableFuture<Void> afterwards(@Nullable CompletableFuture<Void> previous) {
-        return previous == null ? CompletableFuture.completedFuture(null) : previous.exceptionally(failure -> null);
+        return writes.settled(player);
     }
 
     private CompletableFuture<Void> writeQueued(UUID player) {
@@ -491,7 +484,13 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
     public void incrementStatOffline(UUID id, IStat iStat, long amount) {
         search().offline(id).thenAccept(clientOptional -> {
             UtilServer.runTask(BPvPPlugin.getPlugin(Core.class), () -> {
-                clientOptional.ifPresent(client -> client.getStatContainer().incrementStat(iStat, amount));
+                clientOptional.ifPresent(client -> {
+                    client.getStatContainer().incrementStat(iStat, amount);
+                    // The server holding the player only sees the addition once it is written
+                    if (Bukkit.getPlayer(id) == null) {
+                        flush(id).thenRun(() -> changes.announce(id, PlayerChange.STATS));
+                    }
+                });
             });
         });
     }
@@ -504,11 +503,7 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
      * @param amount the amount to increment by
      */
     public void incrementStatOffline(UUID id, IStat iStat, double amount) {
-        search().offline(id).thenAccept(clientOptional -> {
-            UtilServer.runTask(BPvPPlugin.getPlugin(Core.class), () -> {
-                clientOptional.ifPresent(client -> client.getStatContainer().incrementStat(iStat, amount));
-            });
-        });
+        incrementStatOffline(id, iStat, IStat.getLongValueOfDouble(amount));
     }
 
 

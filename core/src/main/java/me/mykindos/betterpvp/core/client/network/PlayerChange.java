@@ -4,5 +4,6 @@ package me.mykindos.betterpvp.core.client.network;
 public enum PlayerChange {
     RANK,
     PROPERTIES,
-    PUNISHMENTS
+    PUNISHMENTS,
+    STATS
 }

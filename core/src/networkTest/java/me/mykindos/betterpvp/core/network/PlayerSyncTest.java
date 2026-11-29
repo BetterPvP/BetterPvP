@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.network;
 
 import me.mykindos.betterpvp.core.client.network.PlayerChange;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -82,6 +83,30 @@ class PlayerSyncTest {
         assertFalse(claimed.isDone(), "the next server took the player before their changes were written");
 
         written.complete(null);
+        leaving.get(5, TimeUnit.SECONDS);
+        assertTrue(claimed.get(5, TimeUnit.SECONDS));
+        player.disconnect();
+    }
+
+    @Test
+    @DisplayName("waits for every feature's queued writes, not just the first to finish")
+    void handoffWaitsForEveryFeature() throws Exception {
+        final FakeServer from = network.server("sync-features-from");
+        final FakeServer to = network.server("sync-features-to");
+        final UUID id = UUID.randomUUID();
+        final PlayerMock player = from.arrive(id);
+        final CompletableFuture<Void> professions = new CompletableFuture<>();
+        final PlayerDataFlushes flushes = new PlayerDataFlushes();
+        flushes.register(leaving -> CompletableFuture.completedFuture(null));
+        flushes.register(leaving -> professions);
+        from.setFlush(flushes);
+
+        final CompletableFuture<Void> leaving = from.getHandoff().leave(player);
+        final CompletableFuture<Boolean> claimed = to.getHandoff().arrive(id, Duration.ofSeconds(20));
+        Thread.sleep(1000);
+        assertFalse(claimed.isDone(), "the next server took the player before their profession progress was written");
+
+        professions.complete(null);
         leaving.get(5, TimeUnit.SECONDS);
         assertTrue(claimed.get(5, TimeUnit.SECONDS));
         player.disconnect();

@@ -54,7 +54,7 @@ public class NatsSiteDirectory implements SiteDirectory {
     private final KeyValue arrivals;
     private final KeyValue hosts;
 
-    private NatsSiteDirectory(@NotNull Connection connection, @NotNull Supplier<String> server,
+    NatsSiteDirectory(@NotNull Connection connection, @NotNull Supplier<String> server,
                               @NotNull KeyValue instances, @NotNull KeyValue servers, @NotNull KeyValue reserved,
                               @NotNull KeyValue arrivals, @NotNull KeyValue hosts) {
         this.connection = connection;
@@ -159,10 +159,15 @@ public class NatsSiteDirectory implements SiteDirectory {
 
                 // Seats held for parties in transit count against capacity, or two servers would each fill the
                 // last place in an instance and both believe they had it.
-                final UUID id = UUID.fromString(fields.get("id"));
-                found.add(new RemoteInstance(id, fields.get("site"), Long.parseLong(fields.getOrDefault("owner", "0")),
-                        fields.get("server"), fields.get("world"), Boolean.parseBoolean(fields.get("ready")),
-                        Integer.parseInt(fields.getOrDefault("occupants", "0")) + seatsHeld(id)));
+                try {
+                    final UUID id = UUID.fromString(fields.get("id"));
+                    found.add(new RemoteInstance(id, fields.get("site"), Long.parseLong(fields.getOrDefault("owner", "0")),
+                            fields.get("server"), fields.get("world"), Boolean.parseBoolean(fields.get("ready")),
+                            Integer.parseInt(fields.getOrDefault("occupants", "0")) + seatsHeld(id)));
+                } catch (IllegalArgumentException | NullPointerException unreadable) {
+                    // One bad entry is skipped, so the instances that are there are still found
+                    log.warn("Skipped an unreadable site directory entry {}", key, unreadable).submit();
+                }
             }
             return found;
         }, List.of());
@@ -228,7 +233,8 @@ public class NatsSiteDirectory implements SiteDirectory {
     @Override
     public @NotNull CompletableFuture<String> stickyHost(@NotNull String siteId, long ownerId,
                                                          @NotNull String candidate) {
-        return async(() -> {
+        // Answering with the asker when NATS cannot say would let two servers both open the same owned world
+        return asyncOrFail(() -> {
             final String key = DirectoryKeys.site(siteId, ownerId);
             try {
                 hosts.create(key, codec.encodeFields(Map.of("server", candidate)));
@@ -237,7 +243,7 @@ public class NatsSiteDirectory implements SiteDirectory {
                 final Map<String, String> fields = read(hosts, key);
                 return fields == null ? candidate : fields.getOrDefault("server", candidate);
             }
-        }, candidate);
+        });
     }
 
     @Override
@@ -382,6 +388,22 @@ public class NatsSiteDirectory implements SiteDirectory {
         });
         if (!accepted) {
             answered.complete(fallback);
+        }
+        return answered;
+    }
+
+    /** Runs a query off the calling thread, failing the future if NATS cannot be reached. */
+    private <T> @NotNull CompletableFuture<T> asyncOrFail(@NotNull DirectoryQuery<T> query) {
+        final CompletableFuture<T> answered = new CompletableFuture<>();
+        final boolean accepted = run(() -> {
+            try {
+                answered.complete(query.run());
+            } catch (Exception exception) {
+                answered.completeExceptionally(exception);
+            }
+        });
+        if (!accepted) {
+            answered.completeExceptionally(new IllegalStateException("The site directory is closed"));
         }
         return answered;
     }

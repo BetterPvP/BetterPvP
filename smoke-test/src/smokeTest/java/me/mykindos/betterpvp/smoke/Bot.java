@@ -18,6 +18,7 @@ import org.geysermc.mcprotocollib.protocol.packet.common.clientbound.Clientbound
 import org.geysermc.mcprotocollib.protocol.packet.common.clientbound.ClientboundResourcePackPushPacket;
 import org.geysermc.mcprotocollib.protocol.packet.common.serverbound.ServerboundResourcePackPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.ClientboundLoginPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.ClientboundRespawnPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.ClientboundSystemChatPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.entity.player.ClientboundPlayerPositionPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.ServerboundChatCommandPacket;
@@ -52,6 +53,8 @@ public final class Bot implements AutoCloseable {
     private final CompletableFuture<Void> joined = new CompletableFuture<>();
     private final CompletableFuture<Component> disconnected = new CompletableFuture<>();
     private final List<String> chat = new CopyOnWriteArrayList<>();
+    // The last packets received, for failure messages
+    private final List<String> recent = new CopyOnWriteArrayList<>();
     private final Object chatLock = new Object();
 
     private volatile Vector3d position;
@@ -60,6 +63,7 @@ public final class Bot implements AutoCloseable {
     private volatile boolean loaded;
     private int ticks;
     private boolean movedThisTick;
+    private boolean respawned;
     private final Object teleports = new Object();
     private int teleportCount;
 
@@ -109,9 +113,14 @@ public final class Bot implements AutoCloseable {
     }
 
     private void handle(Packet packet) {
+        recent.add(packet.getClass().getSimpleName());
+        if (recent.size() > 40) {
+            recent.remove(0);
+        }
         switch (packet) {
             case ClientboundLoginPacket ignored -> ticker.scheduleAtFixedRate(this::tick, 50, 50, TimeUnit.MILLISECONDS);
             case ClientboundPlayerPositionPacket teleport -> ticker.execute(() -> teleport(teleport));
+            case ClientboundRespawnPacket ignored -> ticker.execute(() -> respawned = true);
             case ClientboundSystemChatPacket message when !message.isOverlay() -> {
                 synchronized (chatLock) {
                     chat.add(plain(message.getContent()));
@@ -146,8 +155,10 @@ public final class Bot implements AutoCloseable {
             teleportCount++;
             teleports.notifyAll();
         }
-        if (!loaded) {
+        // A client says it has loaded once it joins and again after every respawn or change of world
+        if (!loaded || respawned) {
             loaded = true;
+            respawned = false;
             session.send(ServerboundPlayerLoadedPacket.INSTANCE);
             joined.complete(null);
         }
@@ -181,7 +192,7 @@ public final class Bot implements AutoCloseable {
             while (teleportCount <= seen) {
                 final long left = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime());
                 if (left <= 0) {
-                    throw new TimeoutException(name + " was never teleported");
+                    throw new TimeoutException(name + " was never teleported. Last packets: " + recent);
                 }
                 teleports.wait(left);
             }

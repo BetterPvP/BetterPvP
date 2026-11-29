@@ -54,7 +54,8 @@ class JoinTest {
             bot.quit(Duration.ofSeconds(10));
         }
 
-        server.awaitLog(name + " left the game", Duration.ofSeconds(15));
+        // The quit the bot asked for, not a kick, which logs its own reason
+        server.awaitLog(name + " lost connection: Disconnected", Duration.ofSeconds(15));
         assertTrue(server.log().stream().noneMatch(line -> line.contains(name) && line.contains("Exception")),
                 "The server logged an exception for " + name);
     }

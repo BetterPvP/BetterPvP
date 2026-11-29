@@ -67,7 +67,7 @@ public class GameStartHandler implements Listener {
     });
 
     @Inject
-    public GameStartHandler(GamePlugin plugin, ClientManager clientManager, ServerController controller, MapManager mapManager, PlayerController playerController) {
+    GameStartHandler(GamePlugin plugin, ClientManager clientManager, ServerController controller, MapManager mapManager, PlayerController playerController) {
         this.plugin = plugin;
         this.clientManager = clientManager;
         this.controller = controller;

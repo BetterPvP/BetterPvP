@@ -36,7 +36,7 @@ public class PlayerInventoryListener implements Listener {
     private final InventoryProvider inventoryProvider;
 
     @Inject
-    public PlayerInventoryListener(ServerController serverController, PlayerController playerController, InventoryProvider inventoryProvider) {
+    PlayerInventoryListener(ServerController serverController, PlayerController playerController, InventoryProvider inventoryProvider) {
         this.playerController = playerController;
         this.serverController = serverController;
         this.inventoryProvider = inventoryProvider;

@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 public class RequiredPlayersAttribute extends BoundAttribute<Integer> {
 
     @Inject
-    public RequiredPlayersAttribute() {
+    RequiredPlayersAttribute() {
         super("game.required-players", 2);
     }
 

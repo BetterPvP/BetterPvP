@@ -40,7 +40,7 @@ public class GameStatListener extends TimedStatListener {
     private final PlayerController playerController;
 
     @Inject
-    public GameStatListener(ServerController serverController, PlayerController playerController, ClientManager clientManager, StatManager statManager, MapManager mapManager) {
+    GameStatListener(ServerController serverController, PlayerController playerController, ClientManager clientManager, StatManager statManager, MapManager mapManager) {
         super(clientManager);
         this.serverController = serverController;
         this.playerController = playerController;

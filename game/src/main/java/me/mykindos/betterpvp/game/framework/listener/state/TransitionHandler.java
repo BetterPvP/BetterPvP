@@ -52,7 +52,7 @@ public class TransitionHandler implements Listener {
     private long estimatedTransitionTime = 0;
 
     @Inject
-    public TransitionHandler(GamePlugin plugin, ServerController controller, PlayerController playerController,
+    TransitionHandler(GamePlugin plugin, ServerController controller, PlayerController playerController,
                              StartingCountdownAttribute startingCountdownAttribute, StartPausedAttribute startPausedAttribute) {
         this.controller = controller;
         this.plugin = plugin;

@@ -10,7 +10,7 @@ public class CurrentMapProvider implements Provider<MappedWorld> {
     private final MapManager manager;
 
     @Inject
-    public CurrentMapProvider(MapManager manager) {
+    CurrentMapProvider(MapManager manager) {
         this.manager = manager;
     }
 

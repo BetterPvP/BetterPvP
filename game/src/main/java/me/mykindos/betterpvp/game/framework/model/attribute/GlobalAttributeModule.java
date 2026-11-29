@@ -36,7 +36,7 @@ public class GlobalAttributeModule extends AbstractModule {
     public static class Initializer {
 
         @Inject
-        public Initializer(GameAttributeManager attributeManager,
+        Initializer(GameAttributeManager attributeManager,
                            StartingCountdownAttribute startingCountdownAttribute,
                            StartPausedAttribute startPausedAttribute,
                            CurrentMapAttribute mapAttribute,

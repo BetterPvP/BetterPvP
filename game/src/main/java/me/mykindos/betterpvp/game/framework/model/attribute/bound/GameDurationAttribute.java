@@ -15,7 +15,7 @@ import java.time.Duration;
 public class GameDurationAttribute extends BoundAttribute<Duration> {
 
     @Inject
-    public GameDurationAttribute() {
+    GameDurationAttribute() {
         super("game.duration", Duration.ofMinutes(10));
     }
 

@@ -16,7 +16,7 @@ public class PlayerCapabilitiesHandler implements Listener {
     private final ServerController serverController;
 
     @Inject
-    public PlayerCapabilitiesHandler(PlayerController playerController, ServerController serverController) {
+    PlayerCapabilitiesHandler(PlayerController playerController, ServerController serverController) {
         this.playerController = playerController;
         this.serverController = serverController;
         setupStateHandlers();

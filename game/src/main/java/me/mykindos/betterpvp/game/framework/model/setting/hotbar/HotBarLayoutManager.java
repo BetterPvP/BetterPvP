@@ -13,7 +13,7 @@ import me.mykindos.betterpvp.champions.champions.builds.RoleBuild;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.components.champions.Role;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -56,17 +56,17 @@ public class HotBarLayoutManager {
     private final ItemFactory itemFactory;
     private final ItemRegistry itemRegistry;
 
-    @Config(path = "hotbar-layout-tokens", defaultValue = "10")
-    @Inject
-    private int hotBarLayoutTokens;
+    private final TypedConfig<HotBarLayoutConfig> config;
 
     @Inject
-    public HotBarLayoutManager(Database database, ClientManager clientManager, RoleSelectorManager roleSelectorManager, ItemFactory itemFactory, ItemRegistry itemRegistry) {
+    HotBarLayoutManager(Database database, ClientManager clientManager, RoleSelectorManager roleSelectorManager, ItemFactory itemFactory,
+                        ItemRegistry itemRegistry, TypedConfig<HotBarLayoutConfig> config) {
         this.database = database;
         this.clientManager = clientManager;
         this.roleSelectorManager = roleSelectorManager;
         this.itemFactory = itemFactory;
         this.itemRegistry = itemRegistry;
+        this.config = config;
         this.buildManager = JavaPlugin.getPlugin(Champions.class).getInjector().getInstance(BuildManager.class);
     }
 
@@ -103,7 +103,7 @@ public class HotBarLayoutManager {
                 .filter(layout -> layout.getBuild().getId() == build.getId())
                 .findAny()
                 .orElseGet(() -> {
-                    HotBarLayout layout = getDefaultHotbarLayout(build, hotBarLayoutTokens);
+                    HotBarLayout layout = getDefaultHotbarLayout(build, config.get().getTokens());
                     hotBarLayouts.get(player.getUniqueId()).put(build.getRole(), layout);
                     return layout;
                 });
@@ -117,7 +117,7 @@ public class HotBarLayoutManager {
      */
     public HotBarLayout resetLayout(Player player, RoleBuild build) {
         HotBarLayout previousLayout = getLayout(player, build);
-        HotBarLayout defaultLayout = getDefaultHotbarLayout(build, hotBarLayoutTokens);
+        HotBarLayout defaultLayout = getDefaultHotbarLayout(build, config.get().getTokens());
         if (!previousLayout.equals(defaultLayout)) {
             previousLayout.copy(defaultLayout);
             saveLayout(player, defaultLayout);
@@ -157,7 +157,7 @@ public class HotBarLayoutManager {
                     // Get or create the layout for this role and ID
                     HotBarLayout layout = layoutMap
                             .computeIfAbsent(role, k -> new HashMap<>())
-                            .computeIfAbsent(id, buildId -> new HotBarLayout(build, hotBarLayoutTokens));
+                            .computeIfAbsent(id, buildId -> new HotBarLayout(build, config.get().getTokens()));
 
                     // Set the item in the slot
                     if (itemName != null) {

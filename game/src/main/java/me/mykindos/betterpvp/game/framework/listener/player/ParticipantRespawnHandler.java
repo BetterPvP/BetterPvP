@@ -49,7 +49,7 @@ public class ParticipantRespawnHandler implements Listener {
     private final Map<Player, BukkitTask> respawnTasks = new ConcurrentHashMap<>();
 
     @Inject
-    public ParticipantRespawnHandler(GamePlugin plugin, ClientManager clientManager, PlayerController playerController, ServerController serverController) {
+    ParticipantRespawnHandler(GamePlugin plugin, ClientManager clientManager, PlayerController playerController, ServerController serverController) {
         this.plugin = plugin;
         this.clientManager = clientManager;
         this.playerController = playerController;

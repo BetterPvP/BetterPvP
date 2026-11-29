@@ -22,7 +22,7 @@ public class StatManager {
     private final GameInfoRepository gameInfoRepository;
 
     @Inject
-    public StatManager(ServerController serverController, MapManager mapManager, ClientManager clientManager, GameInfoRepository gameInfoRepository) {
+    StatManager(ServerController serverController, MapManager mapManager, ClientManager clientManager, GameInfoRepository gameInfoRepository) {
         this.serverController = serverController;
         this.mapManager = mapManager;
         this.clientManager = clientManager;

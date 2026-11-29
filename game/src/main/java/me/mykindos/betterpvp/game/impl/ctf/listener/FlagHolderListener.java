@@ -30,7 +30,7 @@ public class FlagHolderListener implements Listener {
     private final GameController gameController;
     
     @Inject
-    public FlagHolderListener(StatManager statManager, GameController gameController) {
+    FlagHolderListener(StatManager statManager, GameController gameController) {
         this.statManager = statManager;
         this.gameController = gameController;
     }

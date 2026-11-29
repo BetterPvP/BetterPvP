@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 public class SecondsToCaptureAttribute extends BoundAttribute<Float> {
 
     @Inject
-    public SecondsToCaptureAttribute() {
+    SecondsToCaptureAttribute() {
         super("game.domination.seconds-to-capture", 10.0f);
     }
 

@@ -41,7 +41,7 @@ public class TeamBalancerHandler implements Listener {
     private BukkitTask balanceTask = null;
 
     @Inject
-    public TeamBalancerHandler(GamePlugin plugin, ServerController serverController, PlayerController playerController) {
+    TeamBalancerHandler(GamePlugin plugin, ServerController serverController, PlayerController playerController) {
         this.plugin = plugin;
         this.serverController = serverController;
         this.playerController = playerController;

@@ -25,7 +25,7 @@ public class FlagTicker implements Listener {
     private BukkitTask flagTicker;
 
     @Inject
-    public FlagTicker(GamePlugin plugin, ServerController serverController, GameController gameController) {
+    FlagTicker(GamePlugin plugin, ServerController serverController, GameController gameController) {
         this.plugin = plugin;
         this.serverController = serverController;
         this.gameController = gameController;

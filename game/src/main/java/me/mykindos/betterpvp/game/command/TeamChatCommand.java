@@ -23,7 +23,7 @@ public class TeamChatCommand extends Command {
     private final ServerController serverController;
 
     @Inject
-    public TeamChatCommand(ServerController serverController) {
+    TeamChatCommand(ServerController serverController) {
         this.serverController = serverController;
         aliases.add("tc");
     }

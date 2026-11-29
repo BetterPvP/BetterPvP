@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 public class MaxImbalanceAttribute extends BoundAttribute<Integer> {
 
     @Inject
-    public MaxImbalanceAttribute() {
+    MaxImbalanceAttribute() {
         super("game.max-imbalance", 1);
     }
 

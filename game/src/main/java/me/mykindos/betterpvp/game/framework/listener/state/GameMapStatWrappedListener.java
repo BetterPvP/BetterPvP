@@ -18,7 +18,7 @@ import org.bukkit.event.Listener;
 public class GameMapStatWrappedListener implements Listener {
     private final StatManager statManager;
     @Inject
-    public GameMapStatWrappedListener(StatManager statManager) {
+    GameMapStatWrappedListener(StatManager statManager) {
         this.statManager = statManager;
     }
 

@@ -42,7 +42,7 @@ public class FlagInteractionListener implements Listener {
     private final HotBarLayoutManager layoutManager;
 
     @Inject
-    public FlagInteractionListener(GamePlugin gamePlugin, CaptureTheFlag game, GameController gameController,
+    FlagInteractionListener(GamePlugin gamePlugin, CaptureTheFlag game, GameController gameController,
                                    PlayerController playerController, FlagInventoryCache flagHotBarCache, StatManager statManager, HotBarLayoutManager layoutManager) {
         this.plugin = gamePlugin;
         this.game = game;

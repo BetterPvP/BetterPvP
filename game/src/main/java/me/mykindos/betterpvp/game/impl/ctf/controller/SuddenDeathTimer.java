@@ -29,7 +29,7 @@ public class SuddenDeathTimer implements Runnable {
     private BukkitTask task;
 
     @Inject
-    public SuddenDeathTimer(GamePlugin plugin, ClientManager clientManager, GameController gameController, CaptureTheFlag game) {
+    SuddenDeathTimer(GamePlugin plugin, ClientManager clientManager, GameController gameController, CaptureTheFlag game) {
         this.plugin = plugin;
         this.clientManager = clientManager;
         this.gameController = gameController;

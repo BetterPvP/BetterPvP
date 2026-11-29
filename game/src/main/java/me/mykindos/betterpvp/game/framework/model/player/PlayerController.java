@@ -33,7 +33,7 @@ public class PlayerController {
     private final IChatChannel spectatorChatChannel = new SpectatorChatChannel(this);
 
     @Inject
-    public PlayerController(GamePlugin plugin, ServerController serverController) {
+    PlayerController(GamePlugin plugin, ServerController serverController) {
         this.plugin = plugin;
         this.serverController = serverController;
     }

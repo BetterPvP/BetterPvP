@@ -29,7 +29,7 @@ public class PlayerListManager implements Listener {
     private final Scoreboard scoreboard;
 
     @Inject
-    public PlayerListManager(ServerController serverController) {
+    PlayerListManager(ServerController serverController) {
         this.serverController = serverController;
         this.scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
 

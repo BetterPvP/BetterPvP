@@ -43,7 +43,7 @@ public class GameAttributeConfigLoader implements Listener {
     private final GameRegistry gameRegistry;
 
     @Inject
-    public GameAttributeConfigLoader(GamePlugin plugin, GameAttributeManager attributeManager, GameRegistry gameRegistry) {
+    GameAttributeConfigLoader(GamePlugin plugin, GameAttributeManager attributeManager, GameRegistry gameRegistry) {
         this.plugin = plugin;
         this.attributeManager = attributeManager;
         this.gameRegistry = gameRegistry;

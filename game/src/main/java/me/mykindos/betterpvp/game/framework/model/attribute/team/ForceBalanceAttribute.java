@@ -16,7 +16,7 @@ import java.util.List;
 public class ForceBalanceAttribute extends BoundAttribute<Boolean> {
 
     @Inject
-    public ForceBalanceAttribute() {
+    ForceBalanceAttribute() {
         super("game.force-balance", true);
     }
 

@@ -39,7 +39,7 @@ public class GameRegistry implements Listener {
     private final ServerController serverController;
 
     @Inject
-    public GameRegistry(GamePlugin plugin, Injector parentInjector, ServerController serverController) {
+    GameRegistry(GamePlugin plugin, Injector parentInjector, ServerController serverController) {
         this.plugin = plugin;
         this.parentInjector = parentInjector;
         this.serverController = serverController;

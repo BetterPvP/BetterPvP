@@ -41,7 +41,7 @@ public class GameController implements Lifecycled {
     private boolean suddenDeath;
     
     @Inject
-    public GameController(ServerController serverController, CaptureTheFlag game, MapManager mapManager,
+    GameController(ServerController serverController, CaptureTheFlag game, MapManager mapManager,
                           FlagInventoryCache inventoryCache, ClientManager clientManager, PacketHatController packetHatController,
                           EffectManager effectManager, StatManager statManager) {
         this.serverController = serverController;

@@ -15,7 +15,7 @@ import java.time.Duration;
 public class SuddenDeathDurationAttribute extends BoundAttribute<Duration> {
 
     @Inject
-    public SuddenDeathDurationAttribute() {
+    SuddenDeathDurationAttribute() {
         super("game.ctf.suddenDeathDuration", Duration.ofMinutes(3));
     }
 

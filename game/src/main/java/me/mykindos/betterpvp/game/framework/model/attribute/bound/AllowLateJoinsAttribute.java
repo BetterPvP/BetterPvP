@@ -16,7 +16,7 @@ import java.util.List;
 public class AllowLateJoinsAttribute extends BoundAttribute<Boolean> {
 
     @Inject
-    public AllowLateJoinsAttribute() {
+    AllowLateJoinsAttribute() {
         super("game.allow-late-joins", true);
     }
 

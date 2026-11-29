@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 public class RespawnTimerAttribute extends BoundAttribute<Double> {
 
     @Inject
-    public RespawnTimerAttribute() {
+    RespawnTimerAttribute() {
         super("game.respawn-seconds", 10.0);
     }
 

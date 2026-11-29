@@ -15,7 +15,7 @@ import java.time.Duration;
 public class StartingCountdownAttribute extends GameAttribute<Duration> {
 
     @Inject
-    public StartingCountdownAttribute() {
+    StartingCountdownAttribute() {
         super("game.start-countdown", Duration.ofSeconds(30));
     }
 

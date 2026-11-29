@@ -45,7 +45,7 @@ public class GameSidebarListener implements Listener {
     private final MapManager mapManager;
 
     @Inject
-    public GameSidebarListener(ServerController serverController, PlayerController playerController, ClientManager clientManager,
+    GameSidebarListener(ServerController serverController, PlayerController playerController, ClientManager clientManager,
                                RoleSelectorManager selectorManager, TransitionHandler transitionHandler, SidebarController sidebarController,
                                MapManager mapManager) {
         this.serverController = serverController;

@@ -29,7 +29,7 @@ public class DominationSidebarListener implements Listener {
     private final GameController controller;
 
     @Inject
-    public DominationSidebarListener(Domination game, GameController controller) {
+    DominationSidebarListener(Domination game, GameController controller) {
         this.game = game;
         this.controller = controller;
     }

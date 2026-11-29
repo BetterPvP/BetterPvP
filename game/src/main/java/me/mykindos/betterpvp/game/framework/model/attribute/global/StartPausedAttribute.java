@@ -16,7 +16,7 @@ import java.util.List;
 public class StartPausedAttribute extends GameAttribute<Boolean> {
 
     @Inject
-    public StartPausedAttribute() {
+    StartPausedAttribute() {
         super("game.start-paused", false);
     }
 

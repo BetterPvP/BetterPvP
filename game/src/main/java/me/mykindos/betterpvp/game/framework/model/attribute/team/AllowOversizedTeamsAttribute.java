@@ -16,7 +16,7 @@ import java.util.List;
 public class AllowOversizedTeamsAttribute extends BoundAttribute<Boolean> {
 
     @Inject
-    public AllowOversizedTeamsAttribute() {
+    AllowOversizedTeamsAttribute() {
         super("game.allow-oversized-teams", true);
     }
 

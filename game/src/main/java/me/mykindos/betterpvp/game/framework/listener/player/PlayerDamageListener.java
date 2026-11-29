@@ -28,7 +28,7 @@ public class PlayerDamageListener implements Listener {
     private final ServerController serverController;
 
     @Inject
-    public PlayerDamageListener(PlayerController playerController, ServerController serverController) {
+    PlayerDamageListener(PlayerController playerController, ServerController serverController) {
         this.playerController = playerController;
         this.serverController = serverController;
     }

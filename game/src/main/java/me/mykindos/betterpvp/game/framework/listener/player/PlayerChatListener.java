@@ -34,7 +34,7 @@ public class PlayerChatListener implements Listener {
     private final ClientManager clientManager;
 
     @Inject
-    public PlayerChatListener(PlayerController playerController, ServerController serverController, ClientManager clientManager) {
+    PlayerChatListener(PlayerController playerController, ServerController serverController, ClientManager clientManager) {
         this.playerController = playerController;
         this.serverController = serverController;
         this.clientManager = clientManager;

@@ -29,7 +29,7 @@ public class PlayerInteractionListener implements Listener {
     private final ServerController serverController;
 
     @Inject
-    public PlayerInteractionListener(ServerController serverController) {
+    PlayerInteractionListener(ServerController serverController) {
         this.serverController = serverController;
     }
 

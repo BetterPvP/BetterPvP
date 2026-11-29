@@ -37,7 +37,7 @@ public class FlagInventoryCache {
     private final BaseItem placeholderItem;
 
     @Inject
-    public FlagInventoryCache(GamePlugin plugin, HotBarLayoutManager hotBarLayoutManager, ItemRegistry registry, ItemFactory itemFactory) {
+    FlagInventoryCache(GamePlugin plugin, HotBarLayoutManager hotBarLayoutManager, ItemRegistry registry, ItemFactory itemFactory) {
         this.hotBarLayoutManager = hotBarLayoutManager;
         this.itemFactory = itemFactory;
         this.placeholderItem = new BaseItem("Flag Placeholder",

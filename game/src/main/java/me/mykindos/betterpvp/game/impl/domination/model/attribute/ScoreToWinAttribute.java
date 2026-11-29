@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 public class ScoreToWinAttribute extends BoundAttribute<Integer> {
 
     @Inject
-    public ScoreToWinAttribute() {
+    ScoreToWinAttribute() {
         super("game.domination.score-to-win", 15000);
     }
 

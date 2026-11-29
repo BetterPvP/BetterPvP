@@ -26,7 +26,7 @@ public class GameAttributeManager implements Listener {
     private final ServerController serverController;
 
     @Inject
-    public GameAttributeManager(ServerController serverController) {
+    GameAttributeManager(ServerController serverController) {
         this.serverController = serverController;
     }
 

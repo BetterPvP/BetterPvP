@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.repair;
 
 import com.google.inject.Inject;
-import me.mykindos.betterpvp.core.config.TypedConfig;
 import com.google.inject.Singleton;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.component.impl.durability.DurabilityComponent;

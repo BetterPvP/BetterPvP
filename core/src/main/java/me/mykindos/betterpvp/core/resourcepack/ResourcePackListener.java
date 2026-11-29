@@ -1,10 +1,10 @@
 package me.mykindos.betterpvp.core.resourcepack;
 
 import com.google.inject.Inject;
-import me.mykindos.betterpvp.core.config.TypedConfig;
 import com.google.inject.Singleton;
 import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.audience.Audience;

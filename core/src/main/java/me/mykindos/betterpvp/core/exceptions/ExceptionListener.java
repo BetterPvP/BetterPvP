@@ -1,10 +1,10 @@
 package me.mykindos.betterpvp.core.exceptions;
 
 import com.destroystokyo.paper.event.server.ServerExceptionEvent;
-import me.mykindos.betterpvp.core.discord.DiscordConfig;
-import me.mykindos.betterpvp.core.config.TypedConfig;
 import com.google.inject.Inject;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.discord.DiscordMessage;
 import me.mykindos.betterpvp.core.discord.DiscordWebhook;
 import me.mykindos.betterpvp.core.discord.embeds.EmbedObject;
@@ -31,18 +31,20 @@ public class ExceptionListener implements Listener {
 
     @EventHandler
     public void onServerError(ServerExceptionEvent event) {
-        if(discordConfig.get().getExceptionWebhook().isEmpty()) return;
+        final DiscordConfig settings = discordConfig.get();
+        if(settings.getExceptionWebhook().isEmpty()) return;
 
         UtilServer.runTask(core, true, () -> {
 
             String error = ExceptionUtils.getStackTrace(event.getException().getCause());
 
-            DiscordWebhook webhook = new DiscordWebhook(discordConfig.get().getExceptionWebhook());
+            DiscordWebhook webhook = new DiscordWebhook(settings.getExceptionWebhook());
             webhook.send(DiscordMessage.builder().username("Error")
                     .messageContent("An error has occurred on the server!")
                     .embed(EmbedObject.builder().description(error.substring(0, Math.min(800, error.length()))).color(Color.RED).build())
                     .build());
         });
+
 
     }
 

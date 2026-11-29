@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.tracking;
 
 import com.google.inject.Inject;
-import me.mykindos.betterpvp.core.config.TypedConfig;
 import com.google.inject.Singleton;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.tracking.model.GridKey;
 import me.mykindos.betterpvp.core.tracking.model.HeatCell;
 import me.mykindos.betterpvp.core.tracking.model.ZoneClassification;
@@ -57,8 +57,9 @@ public class PlayerActivityService {
      * Call periodically from the main thread.
      */
     public void decay() {
-        cells.values().forEach(cell -> cell.decay(activityConfig.get().getDecayFactor()));
-        cells.entrySet().removeIf(e -> e.getValue().getHeatValue() < activityConfig.get().getDeadCellThreshold());
+        final ActivityConfig settings = activityConfig.get();
+        cells.values().forEach(cell -> cell.decay(settings.getDecayFactor()));
+        cells.entrySet().removeIf(e -> e.getValue().getHeatValue() < settings.getDeadCellThreshold());
     }
 
     /**
@@ -117,9 +118,10 @@ public class PlayerActivityService {
     }
 
     public ZoneClassification classify(double heat) {
-        if (heat >= activityConfig.get().getHotspotThreshold()) return ZoneClassification.HOTSPOT;
-        if (heat >= activityConfig.get().getActiveThreshold()) return ZoneClassification.ACTIVE;
-        if (heat >= activityConfig.get().getQuietThreshold()) return ZoneClassification.QUIET;
+        final ActivityConfig settings = activityConfig.get();
+        if (heat >= settings.getHotspotThreshold()) return ZoneClassification.HOTSPOT;
+        if (heat >= settings.getActiveThreshold()) return ZoneClassification.ACTIVE;
+        if (heat >= settings.getQuietThreshold()) return ZoneClassification.QUIET;
         return ZoneClassification.EMPTY;
     }
 

@@ -1,14 +1,14 @@
 package me.mykindos.betterpvp.core.tracking.listeners;
 
 import com.google.inject.Inject;
-import me.mykindos.betterpvp.core.tracking.ActivityConfig;
-import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLog;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
+import me.mykindos.betterpvp.core.tracking.ActivityConfig;
 import me.mykindos.betterpvp.core.tracking.ActivitySnapshot;
 import me.mykindos.betterpvp.core.tracking.PlayerActivityService;
 import me.mykindos.betterpvp.core.tracking.model.GridKey;

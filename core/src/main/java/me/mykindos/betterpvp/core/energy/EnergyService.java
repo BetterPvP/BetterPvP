@@ -1,10 +1,10 @@
 package me.mykindos.betterpvp.core.energy;
 
 import com.google.inject.Inject;
-import me.mykindos.betterpvp.core.config.TypedConfig;
 import com.google.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.energy.events.DegenerateEnergyEvent;
 import me.mykindos.betterpvp.core.energy.events.EnergyEvent;
@@ -141,11 +141,12 @@ public class EnergyService {
                 continue;
             }
 
-            double regen = energyConfig.get().getEnergyPerSecond();
+            final EnergyConfig settings = energyConfig.get();
+            double regen = settings.getEnergyPerSecond();
 
-            if (energyConfig.get().isNerfEnergyRegen()) {
+            if (settings.isNerfEnergyRegen()) {
                 if (player.isSprinting() || UtilBlock.isInLiquid(player) || player.isGliding()) {
-                    regen = energyConfig.get().getNerfedEnergyPerSecond();
+                    regen = settings.getNerfedEnergyPerSecond();
                 }
             }
             regen = regen / 20;
@@ -161,8 +162,9 @@ public class EnergyService {
      */
     public void updateMax(Player player) {
         UtilServer.runTaskAsync(JavaPlugin.getPlugin(Core.class), () -> {
-            final UpdateMaxEnergyEvent event = new UpdateMaxEnergyEvent(player, energyConfig.get().getMaxEnergy());
-            double max = event.callEvent() ? event.getNewMax() : energyConfig.get().getMaxEnergy();
+            final double configuredMax = energyConfig.get().getMaxEnergy();
+            final UpdateMaxEnergyEvent event = new UpdateMaxEnergyEvent(player, configuredMax);
+            double max = event.callEvent() ? event.getNewMax() : configuredMax;
             energyMap.get(player.getUniqueId()).setMax(max);
         });
 
@@ -175,9 +177,10 @@ public class EnergyService {
     private void addToMap(UUID id) {
         energyMap.computeIfAbsent(id, (key) -> {
             final Player player = Bukkit.getPlayer(key);
-            if (player == null) return new Energy(energyConfig.get().getMaxEnergy(), energyConfig.get().getMaxEnergy(), 0);
-            final UpdateMaxEnergyEvent event = new UpdateMaxEnergyEvent(player, energyConfig.get().getMaxEnergy());
-            double max = event.callEvent() ? event.getNewMax() : energyConfig.get().getMaxEnergy();
+            final double configuredMax = energyConfig.get().getMaxEnergy();
+            if (player == null) return new Energy(configuredMax, configuredMax, 0);
+            final UpdateMaxEnergyEvent event = new UpdateMaxEnergyEvent(player, configuredMax);
+            double max = event.callEvent() ? event.getNewMax() : configuredMax;
             return new Energy(max, max, 0);
         });
     }

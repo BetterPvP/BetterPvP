@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.repair;
 
 import com.google.inject.Inject;
-import me.mykindos.betterpvp.core.config.TypedConfig;
 import com.google.inject.Singleton;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRarity;
@@ -110,7 +110,8 @@ public class SalvageService {
      *                           1.0 = pristine, 0.0 = broken.
      */
     private int rollYield(double durabilityFraction) {
-        return (int) Math.round(salvageConfig.get().getMinYield() + durabilityFraction * (salvageConfig.get().getMaxYield() - salvageConfig.get().getMinYield()));
+        final SalvageConfig settings = salvageConfig.get();
+        return (int) Math.round(settings.getMinYield() + durabilityFraction * (settings.getMaxYield() - settings.getMinYield()));
     }
 
     /**
@@ -134,14 +135,15 @@ public class SalvageService {
      * the {@link ItemPurity} scale and are configurable via {@code salvage.purityBonus.*}.
      */
     private int purityBonus(@NotNull ItemInstance instance) {
+        final SalvageConfig settings = salvageConfig.get();
         final PurityComponent component = instance.getComponent(PurityComponent.class).orElse(null);
         if (component == null || !component.isAttuned()) {
             return 0;
         }
         return switch (component.getPurity()) {
-            case PITIFUL, FRAGILE -> salvageConfig.get().getPurityBonusLow();
-            case MODERATE, POLISHED -> salvageConfig.get().getPurityBonusMid();
-            case PRISTINE, PERFECT -> salvageConfig.get().getPurityBonusHigh();
+            case PITIFUL, FRAGILE -> settings.getPurityBonusLow();
+            case MODERATE, POLISHED -> settings.getPurityBonusMid();
+            case PRISTINE, PERFECT -> settings.getPurityBonusHigh();
         };
     }
 

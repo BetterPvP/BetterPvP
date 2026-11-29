@@ -1,8 +1,6 @@
 package me.mykindos.betterpvp.core.chat;
 
 import com.google.inject.Inject;
-import me.mykindos.betterpvp.core.discord.DiscordConfig;
-import me.mykindos.betterpvp.core.config.TypedConfig;
 import com.google.inject.Singleton;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import lombok.CustomLog;
@@ -19,6 +17,8 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.properties.ClientProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.discord.DiscordMessage;
 import me.mykindos.betterpvp.core.discord.DiscordWebhook;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -140,6 +140,8 @@ public class ChatListener implements Listener {
     public void onChatReceived(ChatReceivedEvent event) {
         if (event.isCancelled()) return;
 
+
+
         if (event.getChannel() == ChatChannel.SERVER) {
             event.setPrefix(event.getPrefix().color(NamedTextColor.YELLOW));
             Component rankPrefix = event.getClient().getTag(true);
@@ -200,13 +202,15 @@ public class ChatListener implements Listener {
     }
 
     private void logChatToDiscord(Player player, Component message) {
-        if (!discordConfig.get().getChatWebhook().isEmpty()) {
-            DiscordWebhook webhook = new DiscordWebhook(discordConfig.get().getChatWebhook());
+        final DiscordConfig settings = discordConfig.get();
+        if (!settings.getChatWebhook().isEmpty()) {
+            DiscordWebhook webhook = new DiscordWebhook(settings.getChatWebhook());
             webhook.send(DiscordMessage.builder()
                     .username(player.getName())
                     .messageContent(PlainTextComponentSerializer.plainText().serialize(message))
                     .build());
         }
     }
+
 
 }

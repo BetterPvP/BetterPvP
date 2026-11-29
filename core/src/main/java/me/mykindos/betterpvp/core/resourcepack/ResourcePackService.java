@@ -1,11 +1,11 @@
 package me.mykindos.betterpvp.core.resourcepack;
 
 import com.google.inject.Inject;
-import me.mykindos.betterpvp.core.config.TypedConfig;
 import com.google.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 
 import java.util.Optional;
@@ -40,16 +40,17 @@ public class ResourcePackService {
     }
 
     public void reload() {
+        final ResourcePackConfig settings = resourcePackConfig.get();
         UtilServer.runTaskAsync(core, () -> {
             final Optional<PackRelease> latest;
             try {
-                latest = store.latest(resourcePackConfig.get().getChannel()).or(() -> packServer.latest(resourcePackConfig.get().getChannel()));
+                latest = store.latest(settings.getChannel()).or(() -> packServer.latest(settings.getChannel()));
             } catch (Exception ex) {
-                log.error("Could not read the {} resource pack release", resourcePackConfig.get().getChannel(), ex).submit();
+                log.error("Could not read the {} resource pack release", settings.getChannel(), ex).submit();
                 return;
             }
             if (latest.isEmpty()) {
-                log.warn("Channel {} has no resource pack release, so no packs are sent", resourcePackConfig.get().getChannel()).submit();
+                log.warn("Channel {} has no resource pack release, so no packs are sent", settings.getChannel()).submit();
                 return;
             }
             final PackRelease release = latest.get();
@@ -57,7 +58,7 @@ public class ResourcePackService {
             if (previous != null && previous.getVersion().equals(release.getVersion())) {
                 return;
             }
-            log.info("Serving resource pack release {} of {}", release.getVersion(), resourcePackConfig.get().getChannel()).submit();
+            log.info("Serving resource pack release {} of {}", release.getVersion(), settings.getChannel()).submit();
             UtilServer.runTask(core, () -> UtilServer.callEvent(new PackReleaseChangedEvent(previous, release)));
         });
     }

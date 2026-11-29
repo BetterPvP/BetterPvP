@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -38,7 +38,7 @@ public class Adrenaline extends Skill implements PassiveSkill, Listener, BuffSki
     private final Set<Player> trackedPlayers = Collections.newSetFromMap(new WeakHashMap<>());
 
     @Inject
-    public Adrenaline(Champions champions, ChampionsManager championsManager) {
+    Adrenaline(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -45,7 +45,7 @@ public class HuntersThrill extends Skill implements PassiveSkill, MovementSkill,
 
 
     @Inject
-    public HuntersThrill(Champions champions, ChampionsManager championsManager) {
+    HuntersThrill(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

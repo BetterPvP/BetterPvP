@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -58,7 +58,7 @@ public class BioticQuiver extends Skill implements PassiveSkill, CooldownSkill, 
     private final WeakHashMap<Arrow, Vector> initialVelocities = new WeakHashMap<>();
 
     @Inject
-    public BioticQuiver(Champions champions, ChampionsManager championsManager) {
+    BioticQuiver(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

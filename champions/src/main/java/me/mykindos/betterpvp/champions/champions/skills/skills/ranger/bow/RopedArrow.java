@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
 import com.destroystokyo.paper.ParticleBuilder;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
@@ -43,7 +43,7 @@ public class RopedArrow extends PrepareArrowSkill implements MovementSkill {
     private double velocityStrength;
 
     @Inject
-    public RopedArrow(Champions champions, ChampionsManager championsManager, TaskScheduler taskScheduler) {
+    RopedArrow(Champions champions, ChampionsManager championsManager, TaskScheduler taskScheduler) {
         super(champions, championsManager);
         this.taskScheduler = taskScheduler;
     }

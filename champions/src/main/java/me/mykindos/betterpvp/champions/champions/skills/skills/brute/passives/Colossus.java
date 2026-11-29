@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -30,7 +30,7 @@ public class Colossus extends Skill implements PassiveSkill, UtilitySkill {
     private double reductionPerLevel;
 
     @Inject
-    public Colossus(Champions champions, ChampionsManager championsManager) {
+    Colossus(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

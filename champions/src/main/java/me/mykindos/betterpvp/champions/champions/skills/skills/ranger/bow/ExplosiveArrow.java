@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
 import com.destroystokyo.paper.ParticleBuilder;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
@@ -64,7 +64,7 @@ public class ExplosiveArrow extends PrepareArrowSkill implements DamageSkill, Of
     private final Map<UUID, Arrow> explosiveArrows = new HashMap<>();
 
     @Inject
-    public ExplosiveArrow(Champions champions, ChampionsManager championsManager) {
+    ExplosiveArrow(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

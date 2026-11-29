@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -54,7 +54,7 @@ public class BloodCompass extends Skill implements CooldownToggleSkill, Listener
     private final Map<Player, Integer> playerTaskIdMap = new WeakHashMap<>();
 
     @Inject
-    public BloodCompass(Champions champions, ChampionsManager championsManager) {
+    BloodCompass(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

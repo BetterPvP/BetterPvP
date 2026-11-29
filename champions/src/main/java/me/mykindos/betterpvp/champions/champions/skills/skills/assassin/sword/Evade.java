@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
@@ -66,7 +66,7 @@ public class Evade extends ChannelSkill implements InteractSkill, CooldownSkill,
     private CooldownManager cooldownManager;
 
     @Inject
-    public Evade(Champions champions, ChampionsManager championsManager, DamageDelayManager damageDelayManager) {
+    Evade(Champions champions, ChampionsManager championsManager, DamageDelayManager damageDelayManager) {
         super(champions, championsManager);
         this.damageDelayManager = damageDelayManager;
     }

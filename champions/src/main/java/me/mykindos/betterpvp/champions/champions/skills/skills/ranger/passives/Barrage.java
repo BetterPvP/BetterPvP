@@ -1,8 +1,8 @@
 
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.data.ChargeData;
@@ -58,7 +58,7 @@ public class Barrage extends BowChargeSkill implements Listener, PassiveSkill, D
     private static final double FULL_CHARGE_VELOCITY = 3.0;
 
     @Inject
-    public Barrage(Champions champions, ChampionsManager championsManager) {
+    Barrage(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

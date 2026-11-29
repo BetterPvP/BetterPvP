@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
@@ -53,7 +53,7 @@ public class Battlebind extends Skill implements InteractSkill, Listener, Cooldo
     private double speed;
 
     @Inject
-    public Battlebind(Champions champions, ChampionsManager championsManager) {
+    Battlebind(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

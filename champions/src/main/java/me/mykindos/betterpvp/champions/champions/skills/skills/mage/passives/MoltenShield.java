@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -25,7 +25,7 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 public class MoltenShield extends Skill implements PassiveSkill, BuffSkill, DefensiveSkill {
 
     @Inject
-    public MoltenShield(Champions champions, ChampionsManager championsManager) {
+    MoltenShield(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

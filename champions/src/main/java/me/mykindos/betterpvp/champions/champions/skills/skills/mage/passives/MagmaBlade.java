@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -35,7 +35,7 @@ public class MagmaBlade extends Skill implements PassiveSkill, FireSkill, Damage
     private double damageIncreasePerLevel;
 
     @Inject
-    public MagmaBlade(Champions champions, ChampionsManager championsManager) {
+    MagmaBlade(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

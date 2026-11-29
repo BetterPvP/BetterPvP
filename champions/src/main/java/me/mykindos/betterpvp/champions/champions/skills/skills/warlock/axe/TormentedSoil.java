@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.axe;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Data;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
@@ -60,7 +60,7 @@ public class TormentedSoil extends Skill implements InteractSkill, CooldownSkill
     private double healthReductionDecreasePerLevel;
 
     @Inject
-    public TormentedSoil(Champions champions, ChampionsManager championsManager) {
+    TormentedSoil(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

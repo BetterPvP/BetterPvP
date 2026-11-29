@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.data.ChargeData;
@@ -58,7 +58,7 @@ public class StaticLazer extends ChargeSkill implements InteractSkill, EnergyCha
     private double explosionRadius;
 
     @Inject
-    public StaticLazer(Champions champions, ChampionsManager championsManager) {
+    StaticLazer(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

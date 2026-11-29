@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Value;
 import me.mykindos.betterpvp.champions.Champions;
@@ -64,7 +64,7 @@ public class FleshHook extends ChargeSkill implements InteractSkill, CooldownSki
     private double damageIncreasePerLevel;
 
     @Inject
-    public FleshHook(Champions champions, ChampionsManager championsManager) {
+    FleshHook(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

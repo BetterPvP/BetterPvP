@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
 import com.destroystokyo.paper.ParticleBuilder;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.champions.Champions;
@@ -85,7 +85,7 @@ public class TriShot extends PrepareArrowSkill implements OffensiveSkill {
 
 
     @Inject
-    public TriShot(Champions champions, ChampionsManager championsManager) {
+    TriShot(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

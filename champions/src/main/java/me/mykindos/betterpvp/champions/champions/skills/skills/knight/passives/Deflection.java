@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -46,7 +46,7 @@ public class Deflection extends Skill implements PassiveSkill, DefensiveSkill {
     private final HashMap<UUID, Integer> charges = new HashMap<>();
 
     @Inject
-    public Deflection(Champions champions, ChampionsManager championsManager) {
+    Deflection(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
@@ -44,7 +44,7 @@ public class BattleTaunt extends ChannelSkill implements InteractSkill, Cooldown
     private double radiusIncreasePerLevel;
 
     @Inject
-    public BattleTaunt(Champions champions, ChampionsManager championsManager) {
+    BattleTaunt(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

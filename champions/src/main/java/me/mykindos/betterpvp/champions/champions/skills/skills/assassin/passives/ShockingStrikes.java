@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -33,7 +33,7 @@ public class ShockingStrikes extends Skill implements PassiveSkill, Listener, De
     private int slownessStrength;
 
     @Inject
-    public ShockingStrikes(Champions champions, ChampionsManager championsManager) {
+    ShockingStrikes(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

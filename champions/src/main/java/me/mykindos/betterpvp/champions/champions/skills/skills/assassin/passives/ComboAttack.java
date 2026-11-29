@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives;
 
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
@@ -48,7 +48,7 @@ public class ComboAttack extends Skill implements PassiveSkill, Listener, Damage
 
 
     @Inject
-    public ComboAttack(Champions champions, ChampionsManager championsManager) {
+    ComboAttack(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

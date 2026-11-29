@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.sword;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import me.mykindos.betterpvp.champions.Champions;
@@ -63,7 +63,7 @@ public class WolfsPounce extends ChargeSkill implements InteractSkill, CooldownS
     private int slowStrength;
 
     @Inject
-    public WolfsPounce(Champions champions, ChampionsManager championsManager) {
+    WolfsPounce(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

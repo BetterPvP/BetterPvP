@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
 import com.destroystokyo.paper.ParticleBuilder;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
@@ -58,7 +58,7 @@ public class StormSphere extends PrepareArrowSkill implements AreaOfEffectSkill,
     private double burstDuration;
 
     @Inject
-    public StormSphere(Champions champions, ChampionsManager championsManager) {
+    StormSphere(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

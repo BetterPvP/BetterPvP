@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.passives;
 
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -46,7 +46,7 @@ public class Swordsmanship extends Skill implements PassiveSkill, OffensiveSkill
     private final WeakHashMap<Player, Integer> charges = new WeakHashMap<>();
 
     @Inject
-    public Swordsmanship(Champions champions, ChampionsManager championsManager) {
+    Swordsmanship(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

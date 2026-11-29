@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.sword;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
@@ -49,7 +49,7 @@ public class WindDagger extends Skill implements InteractSkill, Listener, Cooldo
     private double speed;
 
     @Inject
-    public WindDagger(Champions champions, ChampionsManager championsManager) {
+    WindDagger(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
     }
 

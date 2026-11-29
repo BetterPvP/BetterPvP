@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.tips.tips;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.tips.ClanTip;
@@ -14,7 +14,7 @@ import org.bukkit.entity.Player;
 @Singleton
 public class ClanCreateTip extends ClanTip implements ISuggestCommand {
     @Inject
-    public ClanCreateTip(Clans clans) {
+    ClanCreateTip(Clans clans) {
         super(clans, 10, 1);
         setComponent(generateComponent());
     }

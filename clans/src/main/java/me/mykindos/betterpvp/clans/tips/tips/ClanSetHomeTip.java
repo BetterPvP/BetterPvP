@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.tips.tips;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.tips.ClanTip;
@@ -15,7 +15,7 @@ import org.bukkit.entity.Player;
 public class ClanSetHomeTip extends ClanTip implements IRunCommand {
 
     @Inject
-    public ClanSetHomeTip(Clans clans) {
+    ClanSetHomeTip(Clans clans) {
         super(clans, 2, 1);
         setComponent(generateComponent());
     }

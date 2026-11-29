@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.FallbackItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -22,12 +22,12 @@ public class WaterBlock extends BaseItem {
 
     private transient boolean registered;
 
-    public WaterBlock() {
+    @Inject
+    WaterBlock() {
         super(translatableName("clans.item.water-block.name"), ItemStack.of(Material.LAPIS_BLOCK), ItemGroup.BLOCK, ItemRarity.COMMON);
     }
 
-    @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
         if (registered) return;
         registered = true;
         final BaseItem lapis = itemFactory.getFallbackItem(Material.LAPIS_LAZULI);

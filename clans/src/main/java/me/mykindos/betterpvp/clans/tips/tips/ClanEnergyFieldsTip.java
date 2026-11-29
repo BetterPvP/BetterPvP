@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.tips.tips;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
@@ -20,7 +20,7 @@ public class ClanEnergyFieldsTip extends ClanTip implements ISuggestCommand {
     private final ClanManager clanManager;
 
     @Inject
-    public ClanEnergyFieldsTip(Clans clans, ClanManager clanManager) {
+    ClanEnergyFieldsTip(Clans clans, ClanManager clanManager) {
         super(clans, 1, 2);
         this.clanManager = clanManager;
         setComponent(generateComponent());

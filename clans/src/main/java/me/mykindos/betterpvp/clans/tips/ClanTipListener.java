@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.clans.tips;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.tips.Tip;
 import me.mykindos.betterpvp.core.tips.TipEvent;
 import me.mykindos.betterpvp.core.tips.TipManager;
@@ -17,7 +16,6 @@ import org.bukkit.event.Listener;
 import java.util.Optional;
 
 @Singleton
-@BPvPListener
 public class ClanTipListener implements Listener {
 
     public final ClanManager clanManager;

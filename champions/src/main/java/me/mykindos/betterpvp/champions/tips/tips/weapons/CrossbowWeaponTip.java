@@ -3,9 +3,10 @@ package me.mykindos.betterpvp.champions.tips.tips.weapons;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
+import me.mykindos.betterpvp.champions.combat.CombatConfig;
 import me.mykindos.betterpvp.champions.tips.ChampionsTip;
 import me.mykindos.betterpvp.core.components.champions.Role;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -14,20 +15,11 @@ import org.bukkit.entity.Player;
 @Singleton
 public class CrossbowWeaponTip extends ChampionsTip {
 
-    @Inject
-    @Config(path = "combat.crossbow.disabled")
-    private boolean crossbowsDisabled;
+    private final TypedConfig<CombatConfig> combatConfig;
 
     @Inject
-    @Config(path = "combat.crossbow.cooldownEnabled")
-    private boolean crossbowCooldownEnabled;
-
-    @Inject
-    @Config(path = "combat.crossbow.cooldownDuration")
-    private double crossbowCooldownDuration;
-
-    @Inject
-    CrossbowWeaponTip(Champions champions) {
+    CrossbowWeaponTip(Champions champions, TypedConfig<CombatConfig> combatConfig) {
+        this.combatConfig = combatConfig;
         super(champions, 1, 1);
         setComponent(generateComponent());
     }
@@ -37,9 +29,9 @@ public class CrossbowWeaponTip extends ChampionsTip {
         Component component = Translations.component("champions.tip.crossbowweapontip",
                 Component.text("boost", NamedTextColor.GOLD),
                 Component.text("1", NamedTextColor.YELLOW));
-        if (crossbowCooldownEnabled) {
+        if (combatConfig.get().isCrossbowCooldownEnabled()) {
             component = component.appendSpace().append(Translations.component("champions.tip.crossbowweapontip.cooldown",
-                    Component.text(String.valueOf(crossbowCooldownDuration), NamedTextColor.YELLOW)));
+                    Component.text(String.valueOf(combatConfig.get().getCrossbowCooldownSeconds()), NamedTextColor.YELLOW)));
         }
 
         return component;
@@ -52,6 +44,6 @@ public class CrossbowWeaponTip extends ChampionsTip {
 
     @Override
     public boolean isValid(Player player, Role role) {
-        return !crossbowsDisabled;
+        return !combatConfig.get().isCrossbowsDisabled();
     }
 }

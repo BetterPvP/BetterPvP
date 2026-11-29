@@ -1,6 +1,6 @@
 # Network
 
-How the network on `network/preview` fits together. Setup and operations are in `deploy/README.md` (a local box) and `deploy/NODES.md` (production) on that branch. The diagrams are exported from [BetterPvP-network-architecture.drawio](BetterPvP-network-architecture.drawio). After editing it in draw.io, export each page to `images/` again.
+How the network on `camps/main` fits together. Setup and operations are in `deploy/README.md` (a local box) and `deploy/NODES.md` (production) on that branch. The diagrams are exported from [BetterPvP-network-architecture.drawio](BetterPvP-network-architecture.drawio). After editing it in draw.io, export each page to `images/` again.
 
 ## Runtime
 

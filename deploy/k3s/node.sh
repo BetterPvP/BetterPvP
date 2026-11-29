@@ -9,7 +9,7 @@
 set -euo pipefail
 
 K3S_VERSION=${K3S_VERSION:-v1.34.13+k3s1}
-SCRIPT_URL=${SCRIPT_URL:-https://raw.githubusercontent.com/BetterPvP/BetterPvP/network/preview/deploy/k3s/node.sh}
+SCRIPT_URL=${SCRIPT_URL:-https://raw.githubusercontent.com/BetterPvP/BetterPvP/camps/main/deploy/k3s/node.sh}
 # Agones gameservers.minPort to maxPort, from values/nodes/agones.yaml.
 GAME_PORTS=${GAME_PORTS:-7000-8000}
 PROXY_PORT=${PROXY_PORT:-25565}

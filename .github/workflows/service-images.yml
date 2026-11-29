@@ -2,7 +2,7 @@ name: Service images
 
 on:
   push:
-    branches: [ "camps/main", "network/preview" ]
+    branches: [ "camps/main" ]
   workflow_dispatch:
 
 permissions:

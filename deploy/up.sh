@@ -75,7 +75,12 @@ set_string .target "$TARGET"
 [[ -n ${SERVER_MEMORY:-} ]] && set_string .network.server.memory "$SERVER_MEMORY"
 [[ -n ${SERVER_MEMORY_REQUEST:-} ]] && set_string .network.server.memoryRequest "$SERVER_MEMORY_REQUEST"
 [[ -n ${BPVP_REPO:-} ]] && set_string .repo "$BPVP_REPO"
-[[ -n ${BPVP_REVISION:-} ]] && set_string .revision "$BPVP_REVISION"
+if [[ -n ${BPVP_REVISION:-} ]]; then
+  set_string .revision "$BPVP_REVISION"
+elif [[ $(jq -r '.revision // ""' <<<"$settings") == network/preview ]]; then
+  echo "this box followed network/preview, which deploys no longer use, so it follows camps/main now"
+  set_string .revision camps/main
+fi
 
 # BPVP_BUILD_LOCAL=1 builds every image from this checkout (deploy/build-local.sh) and imports it into the cluster.
 # BPVP_TAG pins every image to one tag, and BPVP_TAG=ci goes back to the commit CI pushed last.
@@ -160,7 +165,7 @@ fi
 repo=$(jq -r '.repo // empty' <<<"$settings")
 revision=$(jq -r '.revision // empty' <<<"$settings")
 jq -n --argjson values "$settings" --arg repo "${repo:-https://github.com/BetterPvP/BetterPvP.git}" \
-  --arg revision "${revision:-network/preview}" '{
+  --arg revision "${revision:-camps/main}" '{
   apiVersion: "argoproj.io/v1alpha1", kind: "Application",
   metadata: {name: "platform", namespace: "argocd"},
   spec: {

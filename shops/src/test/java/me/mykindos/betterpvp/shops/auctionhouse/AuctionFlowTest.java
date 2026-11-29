@@ -69,7 +69,9 @@ class AuctionFlowTest {
 
     @AfterEach
     void tearDown() {
-        harness.close();
+        if (harness != null) {
+            harness.close();
+        }
     }
 
     @Test

@@ -46,6 +46,7 @@ BetterPvP is a Minecraft network: Paper plugins for the game servers, a Velocity
 - Java 25 toolchain, Gradle wrapper. The Paper API version and every library are in `settings.gradle.kts`.
 - Build everything: `./gradlew build`. Plugin jars: `./gradlew shadowJar`.
 - Unit tests: `./gradlew test`, or one module with `./gradlew :clans:test`. They use JUnit 5 and MockBukkit.
+- To test a flow through a plugin, boot its real Dagger component with `PluginHarness` from core's test fixtures, fire a Bukkit event and assert on the service it reaches. It runs in MockBukkit over an embedded Postgres, so it needs no Docker. `ShopsHarness` and `ProgressionHarness` show the setup.
 - Cross-service tests run real NATS, Postgres and the services in Docker: `./gradlew :core:networkTest :clans:networkTest`. They live in the `networkTest` source set, not `test`.
 - CI runs both on every pull request (`.github/workflows/test.yml`), and both have to pass.
 - Run the tests for the modules you touched before opening a pull request. Add a unit test for each `[auto]` acceptance criterion.

@@ -5,11 +5,6 @@ import com.jeff_media.morepersistentdatatypes.DataType;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
-import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.block.BaseFireBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
@@ -23,9 +18,6 @@ import org.bukkit.block.data.Lightable;
 import org.bukkit.block.data.Openable;
 import org.bukkit.block.data.Powerable;
 import org.bukkit.block.data.Waterlogged;
-import org.bukkit.craftbukkit.block.CraftBlock;
-import org.bukkit.craftbukkit.block.data.CraftBlockData;
-import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -808,15 +800,7 @@ public class UtilBlock {
     }
 
     public static void playBlockEffect(@NotNull Block block, @NotNull BlockData data) {
-        // Capture NMS state BEFORE the block is broken — it becomes air after Player#breakBlock.
-        final BlockState capturedState = ((CraftBlockData) data).getState();
-        final LevelAccessor nmsWorld = ((CraftBlock) block).getLevel();
-        final BlockPos position = ((CraftBlock) block).getPosition();
-        if (capturedState.getBlock() instanceof BaseFireBlock) {
-            nmsWorld.levelEvent(1009, position, 0);
-        } else {
-            nmsWorld.levelEvent(2001, position, net.minecraft.world.level.block.Block.getId(capturedState));
-        }
+        BlockEffects.broadcast(block, data);
     }
 
     /**
@@ -832,14 +816,7 @@ public class UtilBlock {
      * @param data   the block data to shatter — captured before the change, since the block may already have moved on
      */
     public static void playBlockEffect(@NotNull Player player, @NotNull Block block, @NotNull BlockData data) {
-        final BlockState capturedState = ((CraftBlockData) data).getState();
-        final BlockPos position = ((CraftBlock) block).getPosition();
-        final int event = capturedState.getBlock() instanceof BaseFireBlock ? 1009 : 2001;
-        final int argument = capturedState.getBlock() instanceof BaseFireBlock
-                ? 0
-                : net.minecraft.world.level.block.Block.getId(capturedState);
-        ((CraftPlayer) player).getHandle().connection
-                .send(new ClientboundLevelEventPacket(event, position, argument, false));
+        BlockEffects.send(player, block, data);
     }
 
     /**

@@ -64,7 +64,7 @@ public class MushroomStew extends BaseItem implements Reloadable {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
         if (registered) return;
         registered = true;
         final Map<Integer, RecipeIngredient> ingredients = Map.of(

@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
+import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.TooltipSpriteComponent;
 import me.mykindos.betterpvp.core.item.config.Config;
 import me.mykindos.betterpvp.core.item.impl.AetherCore;
@@ -128,8 +129,10 @@ public class Corebrand extends WeaponItem implements Reloadable {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory,
-                                ReapersEdge reapersEdge, AetherCore aetherCore, DurakHandle durakHandle) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, ItemRegistry itemRegistry) {
+        final ReapersEdge reapersEdge = itemRegistry.getItemByClass(ReapersEdge.class);
+        final AetherCore aetherCore = itemRegistry.getItemByClass(AetherCore.class);
+        final DurakHandle durakHandle = itemRegistry.getItemByClass(DurakHandle.class);
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

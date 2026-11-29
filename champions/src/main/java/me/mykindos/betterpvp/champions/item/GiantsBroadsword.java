@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
+import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.TooltipSpriteComponent;
 import me.mykindos.betterpvp.core.item.component.impl.temper.TemperComponent;
 import me.mykindos.betterpvp.core.item.config.Config;
@@ -157,8 +158,10 @@ public class GiantsBroadsword extends WeaponItem implements Listener, Reloadable
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory,
-                                ColossusFragment colossusFragment, DurakHandle durakHandle, Runesteel.Billet runesteelBillet) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, ItemRegistry itemRegistry) {
+        final ColossusFragment colossusFragment = itemRegistry.getItemByClass(ColossusFragment.class);
+        final DurakHandle durakHandle = itemRegistry.getItemByClass(DurakHandle.class);
+        final Runesteel.Billet runesteelBillet = itemRegistry.getItemByClass(Runesteel.Billet.class);
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

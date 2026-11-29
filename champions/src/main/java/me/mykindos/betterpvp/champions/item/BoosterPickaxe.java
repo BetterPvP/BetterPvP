@@ -40,7 +40,7 @@ public class BoosterPickaxe extends BaseItem implements Reloadable {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
         if (registered) return;
         registered = true;
         final BaseItem goldBlock = itemFactory.getFallbackItem(Material.GOLD_BLOCK);

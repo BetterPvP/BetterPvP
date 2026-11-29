@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.combat;
 
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.entity.AbstractArrow;
@@ -22,6 +23,10 @@ import java.util.WeakHashMap;
 public class BowChargeTracker implements Listener {
 
     private final Map<AbstractArrow, Float> charges = new WeakHashMap<>();
+
+    @Inject
+    BowChargeTracker() {
+    }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onShootBow(EntityShootBowEvent event) {

@@ -18,8 +18,12 @@ import java.util.Optional;
 @Singleton
 public class RoleSoundProvider implements SoundProvider {
 
+    private final RoleManager roleManager;
+
     @Inject
-    private RoleManager roleManager;
+    RoleSoundProvider(RoleManager roleManager) {
+        this.roleManager = roleManager;
+    }
 
     @Override
     public @Nullable Sound apply(@NotNull DamageEvent event) {

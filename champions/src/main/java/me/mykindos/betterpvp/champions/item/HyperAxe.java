@@ -14,6 +14,7 @@ import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
+import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.TooltipSpriteComponent;
 import me.mykindos.betterpvp.core.item.config.Config;
 import me.mykindos.betterpvp.core.item.impl.ElderwoodCore;
@@ -86,9 +87,10 @@ public class HyperAxe extends WeaponItem implements Reloadable {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory,
-                                RazorEdge razorEdge, OverchargedCrystal overchargedCrystal,
-                                ElderwoodCore elderwoodCore) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, ItemRegistry itemRegistry) {
+        final RazorEdge razorEdge = itemRegistry.getItemByClass(RazorEdge.class);
+        final OverchargedCrystal overchargedCrystal = itemRegistry.getItemByClass(OverchargedCrystal.class);
+        final ElderwoodCore elderwoodCore = itemRegistry.getItemByClass(ElderwoodCore.class);
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

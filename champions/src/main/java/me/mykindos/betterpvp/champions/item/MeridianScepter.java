@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
+import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.TooltipSpriteComponent;
 import me.mykindos.betterpvp.core.item.config.Config;
 import me.mykindos.betterpvp.core.item.impl.DurakHandle;
@@ -89,8 +90,9 @@ public class MeridianScepter extends WeaponItem implements Listener, Reloadable 
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory,
-                                MeridianOrb orb, DurakHandle durakHandle) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, ItemRegistry itemRegistry) {
+        final MeridianOrb orb = itemRegistry.getItemByClass(MeridianOrb.class);
+        final DurakHandle durakHandle = itemRegistry.getItemByClass(DurakHandle.class);
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

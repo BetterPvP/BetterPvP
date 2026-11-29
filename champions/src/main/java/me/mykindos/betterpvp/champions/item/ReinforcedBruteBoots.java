@@ -37,7 +37,7 @@ public class ReinforcedBruteBoots extends ArmorItem {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
         if (registered) return;
         registered = true;
         final BaseItem ingot = itemFactory.getFallbackItem(Material.DIAMOND);

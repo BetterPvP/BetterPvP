@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
+import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.TooltipSpriteComponent;
 import me.mykindos.betterpvp.core.item.config.Config;
 import me.mykindos.betterpvp.core.item.impl.DurakHandle;
@@ -79,9 +80,12 @@ public class Mjolnir extends WeaponItem implements Reloadable {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory,
-                                Runesteel.BlockItem runesteelBlock, StormInABottle stormInABottle,
-                                VoidglassCore voidglassCore, Rope rope, DurakHandle durakHandle) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, ItemRegistry itemRegistry) {
+        final Runesteel.BlockItem runesteelBlock = itemRegistry.getItemByClass(Runesteel.BlockItem.class);
+        final StormInABottle stormInABottle = itemRegistry.getItemByClass(StormInABottle.class);
+        final VoidglassCore voidglassCore = itemRegistry.getItemByClass(VoidglassCore.class);
+        final Rope rope = itemRegistry.getItemByClass(Rope.class);
+        final DurakHandle durakHandle = itemRegistry.getItemByClass(DurakHandle.class);
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

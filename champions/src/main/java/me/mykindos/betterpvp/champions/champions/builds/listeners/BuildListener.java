@@ -26,14 +26,18 @@ import java.util.Optional;
 @BPvPListener
 public class BuildListener implements Listener {
 
-    @Inject
-    private Champions champions;
+    private final Champions champions;
+
+    private final BuildManager buildManager;
+
+    private final SkillScreens skillScreens;
 
     @Inject
-    private BuildManager buildManager;
-
-    @Inject
-    private SkillScreens skillScreens;
+    BuildListener(Champions champions, BuildManager buildManager, SkillScreens skillScreens) {
+        this.champions = champions;
+        this.buildManager = buildManager;
+        this.skillScreens = skillScreens;
+    }
 
     @EventHandler
     public void onClientJoin(ClientJoinEvent event) {

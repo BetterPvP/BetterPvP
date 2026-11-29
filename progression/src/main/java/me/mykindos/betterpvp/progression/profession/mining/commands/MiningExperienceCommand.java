@@ -98,6 +98,12 @@ public class MiningExperienceCommand extends Command implements IConsoleCommand 
                     return;
                 }
                 ProfessionData professionData = miningHandler.getProfessionData(target.getUniqueId());
+                if (professionData == null) {
+                    // Only the server holding the player's profile can change it
+                    UtilMessage.message(sender, "core.prefix.mining", "progression.command.exp.not-here",
+                            Component.text(target.getName(), NamedTextColor.YELLOW));
+                    return;
+                }
                 double oldExperience = professionData.getExperience();
                 professionData.setExperience(newExperience);
 

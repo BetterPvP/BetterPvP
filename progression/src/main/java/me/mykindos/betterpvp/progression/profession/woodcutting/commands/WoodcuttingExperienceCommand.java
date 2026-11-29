@@ -98,6 +98,12 @@ public class WoodcuttingExperienceCommand extends Command implements IConsoleCom
                     return;
                 }
                 ProfessionData professionData = woodcuttingHandler.getProfessionData(target.getUniqueId());
+                if (professionData == null) {
+                    // Only the server holding the player's profile can change it
+                    UtilMessage.message(sender, "core.prefix.woodcutting", "progression.command.exp.not-here",
+                            Component.text(target.getName(), NamedTextColor.YELLOW));
+                    return;
+                }
                 double oldExperience = professionData.getExperience();
                 professionData.setExperience(newExperience);
 

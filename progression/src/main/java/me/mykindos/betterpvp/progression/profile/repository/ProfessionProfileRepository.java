@@ -149,7 +149,8 @@ public class ProfessionProfileRepository implements PlayerDataFlush {
 
             });
         } catch (Exception ex) {
-            log.error("Failed to load progression experience for {}", profile.getGamerUUID(), ex).submit();
+            // Failing the whole load keeps the profile unloaded, so no gain is written over the real total
+            throw new IllegalStateException("Could not read the progression experience of " + profile.getGamerUUID(), ex);
         }
     }
 
@@ -166,7 +167,7 @@ public class ProfessionProfileRepository implements PlayerDataFlush {
 
             propertyMapper.parseProperties(result, data);
         } catch (Exception ex) {
-            log.error("Failed to load progression properties for {}", profile.getGamerUUID()).submit();
+            throw new IllegalStateException("Could not read the progression properties of " + profile.getGamerUUID(), ex);
         }
     }
 
@@ -191,7 +192,7 @@ public class ProfessionProfileRepository implements PlayerDataFlush {
                 skillManagerProvider.get().getSkill(skillName).ifPresent(skill -> build.getNodes().put(skill, level));
             });
         } catch (Exception ex) {
-            log.error("Failed to load progression builds for {}", profile.getGamerUUID()).submit();
+            throw new IllegalStateException("Could not read the progression builds of " + profile.getGamerUUID(), ex);
         }
 
     }

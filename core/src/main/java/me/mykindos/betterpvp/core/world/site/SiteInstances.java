@@ -267,7 +267,7 @@ public class SiteInstances implements Listener {
         return now - instance.getLastVacatedAt() >= policy.getDormancyGraceSeconds() * 1000L;
     }
 
-    // Deciding is one step at a time, so two callers never both see room for a new instance
+    /** Decides one caller at a time, so two callers never both see room for a new instance. */
     private synchronized @NotNull CompletableFuture<SiteInstance> locate(@NotNull SiteKey key, @NotNull Party party,
                                                                          @NotNull Set<String> visited) {
         final Optional<Site> found = registry.get(key.getSiteId());
@@ -385,8 +385,9 @@ public class SiteInstances implements Listener {
     /**
      * Creates a new instance and its world. The instance is registered before its world exists so that concurrent
      * callers count it against the site's maximum rather than racing to provision a second one.
+     *
+     * @param party who the instance is opened for, reserved at once, or null for one kept ready
      */
-    /** @param party who the instance is opened for, reserved at once, or null for one kept ready */
     private @NotNull CompletableFuture<SiteInstance> provision(@NotNull Site site, @NotNull SiteKey key,
                                                                @Nullable Party party) {
         final UUID id = UUID.randomUUID();

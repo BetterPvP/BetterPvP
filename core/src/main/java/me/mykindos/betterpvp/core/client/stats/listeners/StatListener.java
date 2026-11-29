@@ -21,14 +21,13 @@ import java.util.Set;
 @CustomLog
 public class StatListener implements Listener {
 
-
     private final ClientManager clientManager;
     private final TypedConfig<ClientConfig> clientConfig;
 
     @Inject
     public StatListener(ClientManager clientManager, TypedConfig<ClientConfig> clientConfig) {
-        this.clientConfig = clientConfig;
         this.clientManager = clientManager;
+        this.clientConfig = clientConfig;
     }
 
     /**

@@ -17,11 +17,11 @@ public class DiscordCommand extends Command {
 
     private final TypedConfig<CommandsConfig> commandsConfig;
 
-
     @Inject
     DiscordCommand(TypedConfig<CommandsConfig> commandsConfig) {
         this.commandsConfig = commandsConfig;
     }
+
     @Override
     public String getName() {
         return "discord";

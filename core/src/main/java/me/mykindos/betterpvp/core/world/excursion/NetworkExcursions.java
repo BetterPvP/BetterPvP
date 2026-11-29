@@ -51,7 +51,6 @@ public class NetworkExcursions implements Excursions, Listener {
     private final LongSupplier clock;
     private final TypedConfig<WorldConfig> worldConfig;
 
-
     /** Parties on their way here, by excursion. */
     private final Map<UUID, Gathering> expected = new ConcurrentHashMap<>();
     /** Players here on an excursion. */

@@ -38,17 +38,12 @@ public class GamerListener implements Listener {
     private final PermanentComponent header;
     private final PermanentComponent footer;
 
-
-
-
-
     private final ClientManager manager;
     private final TypedConfig<ClientConfig> clientConfig;
     private final Ledger ledger;
 
     @Inject
     public GamerListener(ServerLabel serverLabel, ClientManager manager, Ledger ledger, TypedConfig<ClientConfig> clientConfig) {
-        this.clientConfig = clientConfig;
         this.manager = manager;
         this.ledger = ledger;
 
@@ -60,6 +55,7 @@ public class GamerListener implements Listener {
         this.footer = new PermanentComponent(gamer -> Translations.component("core.tab.footer",
                         Component.text(Objects.requireNonNull(clientConfig.get().getShop(), ""), NamedTextColor.YELLOW))
                 .color(NamedTextColor.WHITE));
+        this.clientConfig = clientConfig;
     }
 
     @UpdateEvent (isAsync = true)
@@ -124,20 +120,21 @@ public class GamerListener implements Listener {
     private void checkUnsetProperties(Client client) {
         Gamer gamer = client.getGamer();
         validateExistingClientDefaults(client, gamer);
+        final ClientConfig settings = clientConfig.get();
 
         Optional<Integer> coinsOptional = gamer.getProperty(GamerProperty.BALANCE);
         if(coinsOptional.isEmpty()){
-            gamer.saveProperty(GamerProperty.BALANCE, clientConfig.get().getDefaultCoins());
+            gamer.saveProperty(GamerProperty.BALANCE, settings.getDefaultCoins());
         }
 
         Optional<Integer> fragmentsOptional = gamer.getProperty(GamerProperty.FRAGMENTS);
         if(fragmentsOptional.isEmpty()){
-            gamer.saveProperty(GamerProperty.FRAGMENTS, clientConfig.get().getDefaultFragments());
+            gamer.saveProperty(GamerProperty.FRAGMENTS, settings.getDefaultFragments());
         }
 
         Optional<Long> remainingProtectionOptional = gamer.getProperty(GamerProperty.REMAINING_PVP_PROTECTION);
-        if (remainingProtectionOptional.isEmpty() && clientConfig.get().getDefaultPvPProtection() > 0) {
-            gamer.saveProperty(GamerProperty.REMAINING_PVP_PROTECTION, (long) (clientConfig.get().getDefaultPvPProtection() * 1000L));
+        if (remainingProtectionOptional.isEmpty() && settings.getDefaultPvPProtection() > 0) {
+            gamer.saveProperty(GamerProperty.REMAINING_PVP_PROTECTION, (long) (settings.getDefaultPvPProtection() * 1000L));
         }
 
         Optional<String> preferredSpawnOptional = gamer.getProperty(GamerProperty.PREFERRED_SPAWN);

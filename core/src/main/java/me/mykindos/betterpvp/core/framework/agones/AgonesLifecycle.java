@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.core.framework.agones;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import lombok.Getter;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
@@ -28,7 +27,6 @@ public class AgonesLifecycle implements Listener {
     private final TypedConfig<AgonesConfig> agonesConfig;
     private final RoleGate roleGate;
 
-
     private boolean ready;
     private boolean finished;
     private int campsHosted;
@@ -39,9 +37,9 @@ public class AgonesLifecycle implements Listener {
 
     @Inject
     public AgonesLifecycle(GameServerSdk sdk, RoleGate roleGate, TypedConfig<AgonesConfig> agonesConfig) {
-        this.agonesConfig = agonesConfig;
         this.sdk = sdk;
         this.roleGate = roleGate;
+        this.agonesConfig = agonesConfig;
     }
 
     /**
@@ -109,6 +107,9 @@ public class AgonesLifecycle implements Listener {
         });
     }
 
+    /**
+     * How many camps a camp server holds at once.
+     */
     public int getCampSlots() {
         return agonesConfig.get().getCampSlots();
     }

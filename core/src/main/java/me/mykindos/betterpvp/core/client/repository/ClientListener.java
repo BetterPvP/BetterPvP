@@ -49,9 +49,6 @@ public class ClientListener implements Listener {
     private static final String LOADING_CLIENT_FORMAT = "Loading client... {}";
     private static final String SERVER_STILL_LOADING_ERROR = "The server is still starting!";
 
-
-
-
     private final Core core;
     private final ClientManager clientManager;
     private final MeleeCombatSettings meleeCombatSettings;
@@ -62,10 +59,10 @@ public class ClientListener implements Listener {
 
     @Inject
     public ClientListener(Core core, ClientManager clientManager, MeleeCombatSettings meleeCombatSettings, TypedConfig<ClientConfig> clientConfig) {
-        this.clientConfig = clientConfig;
         this.core = core;
         this.clientManager = clientManager;
         this.meleeCombatSettings = meleeCombatSettings;
+        this.clientConfig = clientConfig;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -187,9 +184,10 @@ public class ClientListener implements Listener {
             }
         }
 
-        if(clientConfig.get().getPepper() != null && !clientConfig.get().getPepper().isEmpty()) {
+        final String pepper = clientConfig.get().getPepper();
+        if(pepper != null && !pepper.isEmpty()) {
             String hostAddress = event.getAddress().getHostAddress();
-            String hashedAddress = UtilFormat.hashWithSalt(hostAddress, clientConfig.get().getPepper());
+            String hashedAddress = UtilFormat.hashWithSalt(hostAddress, pepper);
 
             clientManager.getSqlLayer().saveClientAddress(client, hashedAddress);
         }

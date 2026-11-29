@@ -23,16 +23,15 @@ import java.util.Set;
 @CustomLog
 public class AchievementListener implements Listener {
 
-
     private final AchievementManager achievementManager;
     private final TypedConfig<ClientConfig> clientConfig;
     private final ClientManager clientManager;
 
     @Inject
     public AchievementListener(AchievementManager achievementManager, ClientManager clientManager, TypedConfig<ClientConfig> clientConfig) {
-        this.clientConfig = clientConfig;
         this.achievementManager = achievementManager;
         this.clientManager = clientManager;
+        this.clientConfig = clientConfig;
     }
 
     @EventHandler

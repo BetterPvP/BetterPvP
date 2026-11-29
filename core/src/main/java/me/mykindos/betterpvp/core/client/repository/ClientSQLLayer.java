@@ -72,7 +72,6 @@ public class ClientSQLLayer {
     @Getter
     private final PunishmentRepository punishmentRepository;
 
-
     private final AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queuedPropertyUpdates;
     private final AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queuedSharedPropertyUpdates;
     private final AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queuedStatUpdates;
@@ -81,7 +80,6 @@ public class ClientSQLLayer {
 
     @Inject
     public ClientSQLLayer(Database database, PropertyMapper propertyMapper, StatBuilder statBuilder, RealmManager realmManager, PunishmentRepository punishmentRepository, TypedConfig<ClientConfig> clientConfig) {
-        this.clientConfig = clientConfig;
         this.database = database;
         this.propertyMapper = propertyMapper;
         this.statBuilder = statBuilder;
@@ -90,6 +88,7 @@ public class ClientSQLLayer {
         this.queuedPropertyUpdates = new AtomicReference<>(new ConcurrentHashMap<>());
         this.queuedSharedPropertyUpdates = new AtomicReference<>(new ConcurrentHashMap<>());
         this.queuedStatUpdates = new AtomicReference<>(new ConcurrentHashMap<>());
+        this.clientConfig = clientConfig;
     }
 
     public Client create(UUID uuid, String name) {

@@ -47,8 +47,6 @@ public class ServerDrain implements Listener {
     private final DrainRoute route;
     private final TypedConfig<AgonesConfig> agonesConfig;
 
-
-
     /** True from the start of the countdown, so the server takes nobody new while its players wait. */
     @Getter
     private volatile boolean draining;
@@ -60,12 +58,12 @@ public class ServerDrain implements Listener {
 
     @Inject
     public ServerDrain(Core core, AgonesLifecycle lifecycle, GameServerSdk sdk, NetworkLayer network, DrainRoute route, TypedConfig<AgonesConfig> agonesConfig) {
-        this.agonesConfig = agonesConfig;
         this.core = core;
         this.lifecycle = lifecycle;
         this.sdk = sdk;
         this.network = network;
         this.route = route;
+        this.agonesConfig = agonesConfig;
     }
 
     /**
@@ -105,17 +103,18 @@ public class ServerDrain implements Listener {
      * everyone has left. An empty server drains at once. Call on the main thread. Calling again does nothing.
      */
     public void drainAfterCountdown() {
+        final AgonesConfig settings = agonesConfig.get();
         if (draining) {
             return;
         }
-        if (agonesConfig.get().getDrainCountdownSeconds() <= 0 || Bukkit.getOnlinePlayers().isEmpty()) {
+        if (settings.getDrainCountdownSeconds() <= 0 || Bukkit.getOnlinePlayers().isEmpty()) {
             drain();
             return;
         }
 
         draining = true;
-        remaining = agonesConfig.get().getDrainCountdownSeconds();
-        log.info("Moving {} players off in {} seconds", Bukkit.getOnlinePlayers().size(), agonesConfig.get().getDrainCountdownSeconds()).submit();
+        remaining = settings.getDrainCountdownSeconds();
+        log.info("Moving {} players off in {} seconds", Bukkit.getOnlinePlayers().size(), settings.getDrainCountdownSeconds()).submit();
         countdown = Bukkit.getScheduler().runTaskTimer(core, this::tick, 0L, 20L);
     }
 

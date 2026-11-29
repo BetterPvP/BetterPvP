@@ -14,11 +14,11 @@ public class WeatherListener implements Listener {
 
     private final TypedConfig<WorldConfig> worldConfig;
 
-
     @Inject
     WeatherListener(TypedConfig<WorldConfig> worldConfig) {
         this.worldConfig = worldConfig;
     }
+
     @EventHandler
     public void onWeatherChangeEvent(WeatherChangeEvent event) {
         if((!worldConfig.get().isWeatherEnabled()) && event.toWeatherState()) {

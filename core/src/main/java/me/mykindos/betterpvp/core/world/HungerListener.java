@@ -14,14 +14,13 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 @BPvPListener
 public class HungerListener implements Listener {
 
-
     private final Core core;
     private final TypedConfig<WorldConfig> worldConfig;
 
     @Inject
     public HungerListener(Core core, TypedConfig<WorldConfig> worldConfig) {
-        this.worldConfig = worldConfig;
         this.core = core;
+        this.worldConfig = worldConfig;
     }
 
     @EventHandler

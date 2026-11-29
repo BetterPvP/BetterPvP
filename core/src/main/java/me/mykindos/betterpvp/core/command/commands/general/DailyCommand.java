@@ -20,7 +20,6 @@ import org.bukkit.entity.Player;
 @Singleton
 public class DailyCommand extends Command {
 
-
     public static String DAILY = "Daily";
 
     private final CooldownManager cooldownManager;
@@ -29,9 +28,9 @@ public class DailyCommand extends Command {
 
     @Inject
     public DailyCommand(CooldownManager cooldownManager, Ledger ledger, TypedConfig<CommandsConfig> commandsConfig) {
-        this.commandsConfig = commandsConfig;
         this.cooldownManager = cooldownManager;
         this.ledger = ledger;
+        this.commandsConfig = commandsConfig;
     }
 
     @Override
@@ -52,11 +51,12 @@ public class DailyCommand extends Command {
         }
         if(cooldownManager.use(player, DAILY, 86400000, false, false)) {
             Gamer gamer = client.getGamer();
+            final int coins = commandsConfig.get().getDailyCoins();
 
-            ledger.move(LedgerParty.system(LedgerAccounts.DAILY), LedgerParty.of(gamer), commandsConfig.get().getDailyCoins(), "daily").thenAccept(receipt -> {
+            ledger.move(LedgerParty.system(LedgerAccounts.DAILY), LedgerParty.of(gamer), coins, "daily").thenAccept(receipt -> {
                 if (receipt.isPosted()) {
                     UtilMessage.message(player, COMMAND_PREFIX, "core.command.daily.claimed",
-                            Component.text(UtilFormat.formatNumber(commandsConfig.get().getDailyCoins())).color(NamedTextColor.GREEN));
+                            Component.text(UtilFormat.formatNumber(coins)).color(NamedTextColor.GREEN));
                 } else {
                     UtilMessage.message(player, COMMAND_PREFIX, "core.ledger.unavailable");
                 }

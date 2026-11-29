@@ -3,7 +3,6 @@ name: Server image
 on:
   push:
     branches: [ "camps/main", "network/preview" ]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -11,20 +10,18 @@ permissions:
   packages: write
 
 concurrency:
-  group: server-image-${{ github.event.pull_request.number || github.ref }}
+  group: server-image-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   IMAGE: ghcr.io/betterpvp/server
-  SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-  BRANCH: ${{ github.head_ref || github.ref_name }}
+  SHA: ${{ github.sha }}
+  BRANCH: ${{ github.ref_name }}
   RESTIC_VERSION: 0.19.1
 
 jobs:
   image:
     name: Build and push the server image
-    # Pull requests from forks get no secrets, so they cannot reach the plugin store.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -35,19 +32,15 @@ jobs:
       - name: Pick the private branch
         env:
           DEPLOY_KEY: ${{ secrets.PRIVATE_DEPLOY_KEY }}
-          BASE: ${{ github.base_ref }}
         run: |
           [[ -n $DEPLOY_KEY ]] || { echo "PRIVATE_DEPLOY_KEY is not set, see docker/server/README.md"; exit 1; }
           key=$(mktemp) && printf '%s\n' "$DEPLOY_KEY" > "$key" && chmod 600 "$key"
           export GIT_SSH_COMMAND="ssh -i $key -o StrictHostKeyChecking=accept-new"
-          # The same-named branch, then the pull request's base, then the default branch.
-          for candidate in "$BRANCH" $BASE; do
-            if git ls-remote --exit-code --heads git@github.com:BetterPvP/BetterPvP-Private.git "$candidate" >/dev/null; then
-              echo "PRIVATE_BRANCH=$candidate" >> "$GITHUB_ENV"
-              echo "private branch: $candidate"
-              break
-            fi
-          done
+          # The same-named branch, or else the default branch.
+          if git ls-remote --exit-code --heads git@github.com:BetterPvP/BetterPvP-Private.git "$BRANCH" >/dev/null; then
+            echo "PRIVATE_BRANCH=$BRANCH" >> "$GITHUB_ENV"
+            echo "private branch: $BRANCH"
+          fi
           rm -f "$key"
 
       - uses: actions/checkout@v4
@@ -117,33 +110,3 @@ jobs:
       - name: Summary
         run: |
           { echo "### Server image"; echo; while read -r tag; do echo "- \`$tag\`"; done <<<"$TAGS"; } >> "$GITHUB_STEP_SUMMARY"
-
-  roll-out:
-    name: Roll out on network/preview
-    needs: [ image ]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/network/preview'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-      packages: read
-    # Shared with the other image workflow, so only one writes deploy/network/image.yaml at a time.
-    concurrency:
-      group: roll-out-network-preview
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: network/preview
-          fetch-depth: 0
-
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Point Argo CD at this commit's images
-        env:
-          BRANCH: network/preview
-        run: .github/scripts/roll-out.sh

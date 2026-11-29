@@ -200,7 +200,7 @@ class ServerDrainTest {
     }
 
     @Test
-    @DisplayName("With no countdown set, as with automatic rollouts, players are moved at once")
+    @DisplayName("With no countdown set, as with instant rollouts, players are moved at once")
     void noCountdownMovesAtOnce() throws Exception {
         setField("countdownSeconds", 0);
         final List<Player> players = List.copyOf(online);

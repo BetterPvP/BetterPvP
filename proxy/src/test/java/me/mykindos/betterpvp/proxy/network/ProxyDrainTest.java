@@ -77,7 +77,7 @@ class ProxyDrainTest {
     }
 
     @Test
-    @DisplayName("with no countdown, as with automatic rollouts, disconnects at once with no warning")
+    @DisplayName("with no countdown, as with instant rollouts, disconnects at once with no warning")
     void noCountdownDisconnectsAtOnce() {
         final ProxyDrain drain = new ProxyDrain(new Object(), proxy, "proxy-a", 0, NOPLogger.NOP_LOGGER);
         drain.start();

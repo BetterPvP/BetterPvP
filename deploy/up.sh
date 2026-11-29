@@ -96,8 +96,17 @@ fi
 jq . <<<"$settings"
 postgres=$(jq -r '.postgres // "cluster"' <<<"$settings")
 [[ $postgres == cluster || $postgres == managed ]] || { echo "POSTGRES is cluster or managed" >&2; exit 1; }
-rollout=$(jq -r '.rollout // "auto"' <<<"$settings")
-[[ $rollout == auto || $rollout == manual ]] || { echo "ROLLOUT is auto or manual" >&2; exit 1; }
+rollout=$(jq -r '.rollout // "instant"' <<<"$settings")
+case $rollout in
+  auto | manual)
+    renamed=$([[ $rollout == auto ]] && echo instant || echo approved)
+    echo "warning: ROLLOUT=$rollout is now called $renamed, storing $renamed" >&2
+    rollout=$renamed
+    set_string .rollout "$rollout"
+    ;;
+  instant | approved) ;;
+  *) echo "ROLLOUT is instant or approved" >&2; exit 1 ;;
+esac
 
 if [[ ${BPVP_BUILD_LOCAL:-} == 1 ]]; then
   step "Images"
@@ -166,18 +175,18 @@ if [[ ${FORWARDS:-1} == 1 ]] && command -v systemctl >/dev/null && [[ $EUID == 0
 fi
 
 step "Sync"
-if [[ $rollout == manual ]]; then
+if [[ $rollout == approved ]]; then
   for _ in $(seq 60); do
     kubectl -n argocd get application network >/dev/null 2>&1 && break
     sleep 5
   done
   if [[ -n $(kubectl -n argocd get application network -o jsonpath='{.status.history}' 2>/dev/null) ]]; then
-    echo "rollout is manual, so changes to the network app wait for Sync in Argo CD"
+    echo "rollout is approved, so changes to the network app wait for Sync in Argo CD"
     kubectl -n argocd get applications
     exit 0
   fi
-  # A manual app never syncs by itself, so a new box gets its first sync from here.
-  echo "rollout is manual and the network app has never synced, so syncing it once"
+  # An approved app never syncs by itself, so a new box gets its first sync from here.
+  echo "rollout is approved and the network app has never synced, so syncing it once"
   kubectl -n argocd patch application network --type merge -p '{"operation": {"initiatedBy": {"username": "up.sh"},
     "sync": {"syncStrategy": {"hook": {}}}, "retry": {"limit": -1, "backoff": {"duration": "20s", "factor": 2, "maxDuration": "3m"}}}}' >/dev/null
 fi

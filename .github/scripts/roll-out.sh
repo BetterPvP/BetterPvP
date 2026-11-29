@@ -1,20 +1,35 @@
 #!/usr/bin/env bash
-# Points deploy/network/image.yaml at SHA once every image the network runs is pushed for it, and pushes that commit.
-# Both image workflows run it, so whichever finishes last rolls the commit out. An older commit never replaces a newer one.
+# Points deploy/network/image.yaml at the newest commit on BRANCH whose images are all pushed, and pushes that commit.
+# SHA picks a commit instead. An older commit never replaces a newer one.
 set -euo pipefail
-: "${SHA:?}" "${BRANCH:?}"
+: "${BRANCH:?}"
 file=deploy/network/image.yaml
 
 images=(server proxy)
 for service in placement-service clans-service ledger-service sessions-service; do
   [[ -f $service/build.gradle.kts ]] && images+=("$service")
 done
-for image in "${images[@]}"; do
-  if ! docker manifest inspect "ghcr.io/betterpvp/$image:$SHA" >/dev/null 2>&1; then
-    echo "$image:$SHA is not pushed yet, the other workflow rolls it out"
-    exit 0
-  fi
-done
+pushed() {
+  local image
+  for image in "${images[@]}"; do
+    docker manifest inspect "ghcr.io/betterpvp/$image:$1" >/dev/null 2>&1 || return 1
+  done
+}
+
+git fetch -q origin "$BRANCH"
+if [[ -n ${SHA:-} ]]; then
+  pushed "$SHA" || { echo "not every image is pushed for $SHA" >&2; exit 1; }
+else
+  # Roll-out commits get no images of their own, so the search passes over them.
+  for candidate in $(git rev-list --first-parent -n 50 "origin/$BRANCH"); do
+    if pushed "$candidate"; then
+      SHA=$candidate
+      break
+    fi
+  done
+  [[ -n ${SHA:-} ]] || { echo "no commit among the last 50 on $BRANCH has every image pushed" >&2; exit 1; }
+fi
+echo "images are pushed for $(git log -1 --format='%h %s' "$SHA")"
 
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -30,7 +45,7 @@ for attempt in 1 2 3 4 5; do
     echo "$file has $current, which is newer than $SHA"
     exit 0
   fi
-  printf '# CI writes the commit whose images it pushed last on network/preview, and Argo CD rolls it out.\nimage:\n  tag: %s\n' "$SHA" > "$file"
+  printf '# The Roll out workflow writes the commit to run here, and Argo CD rolls it out.\nimage:\n  tag: %s\n' "$SHA" > "$file"
   git commit -q -m "Roll out ${SHA:0:12}" "$file"
   if git push -q origin "HEAD:$BRANCH"; then
     echo "rolled out $SHA"

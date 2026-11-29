@@ -4,6 +4,7 @@ import com.google.common.base.Preconditions;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.CustomLog;
+import lombok.Getter;
 import me.mykindos.betterpvp.core.item.adapter.BukkitMaterialAdapter;
 import me.mykindos.betterpvp.core.item.model.VanillaItem;
 import org.bukkit.Material;
@@ -44,10 +45,14 @@ public class ItemRegistry {
 
     private final ExecutorService executor = Executors.newWorkStealingPool();
 
+    /** Completes once every vanilla material has its fallback item. */
+    @Getter
+    private final CompletableFuture<Void> vanillaItems;
+
     @Inject
     private ItemRegistry() {
         // Kick off async registration at startup
-        CompletableFuture.runAsync(() -> {
+        vanillaItems = CompletableFuture.runAsync(() -> {
             BukkitMaterialAdapter.registerDefaults(fallbackItems, items, sortedItems);
         }, executor).whenComplete((v, ex) -> {
             if (ex != null) {

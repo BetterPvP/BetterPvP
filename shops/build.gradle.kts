@@ -30,7 +30,6 @@ dependencies {
     compileOnly(libs.lombok)
 
     testImplementation(libs.bundles.test)
-    testImplementation(libs.bundles.paper)
     testImplementation(project(":core"))
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.dagger)
@@ -43,4 +42,8 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+paperweight {
+    addServerDependencyTo = configurations.named(JavaPlugin.COMPILE_ONLY_CONFIGURATION_NAME).map { setOf(it) }
 }

@@ -43,6 +43,13 @@ public final class LostAnswerTransport implements LedgerTransport {
     @Override
     public synchronized @NotNull CompletableFuture<LedgerReceipt> ask(@NotNull String topic,
                                                                      @NotNull Map<String, String> payload) {
+        if (LedgerProtocol.OPEN.equals(topic)) {
+            // An account the service has not seen takes the balance it is opened with, as the real service does
+            final String account = LedgerProtocol.openAccount(payload);
+            balances.putIfAbsent(account, LedgerProtocol.openingBalance(payload));
+            return CompletableFuture.completedFuture(
+                    new LedgerReceipt(LedgerStatus.POSTED, Map.of(account, balances.get(account)), ++sequence));
+        }
         final LedgerReceipt receipt = land(LedgerProtocol.decodePosting(payload));
         if (loseAnswers > 0) {
             loseAnswers--;

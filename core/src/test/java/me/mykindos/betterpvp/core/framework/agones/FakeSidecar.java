@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.TimeUnit;
 
 /**
  * A local HTTP server standing in for the Agones SDK sidecar. Records each call as {@code METHOD /path body}.
@@ -35,21 +34,11 @@ final class FakeSidecar implements AutoCloseable {
         return URI.create("http://localhost:" + server.getAddress().getPort() + "/");
     }
 
-    /**
-     * Every call that arrives within the wait.
-     */
-    List<String> callsWithin(long millis) throws InterruptedException {
-        final List<String> received = new ArrayList<>();
-        final long until = System.currentTimeMillis() + millis;
-        long left = millis;
-        while (left > 0) {
-            final String call = calls.poll(left, TimeUnit.MILLISECONDS);
-            if (call != null) {
-                received.add(call);
-            }
-            left = until - System.currentTimeMillis();
-        }
-        return received;
+    /** Every call received so far. A call is recorded before it is answered, so one that completed is here. */
+    List<String> take() {
+        final List<String> taken = new ArrayList<>();
+        calls.drainTo(taken);
+        return taken;
     }
 
     @Override

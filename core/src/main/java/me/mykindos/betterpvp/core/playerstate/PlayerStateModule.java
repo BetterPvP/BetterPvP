@@ -20,8 +20,8 @@ import java.time.Duration;
 
 /**
  * Wiring for player state. {@code core.network.sessions} names how players are shared, like the other
- * {@code core.network} seams: {@code nats} shares them through the sessions service, and {@code local}, the default,
- * keeps everyone on this server.
+ * {@code core.network} seams: {@code nats} shares them through the sessions service, {@code local} keeps everyone on
+ * this server, and {@code auto}, the default, takes NATS when it is configured.
  */
 @CustomLog
 public class PlayerStateModule extends AbstractModule {
@@ -41,24 +41,28 @@ public class PlayerStateModule extends AbstractModule {
         return new NatsPlayerLeases(sessionCalls(nats), Duration.ofSeconds(5));
     }
 
+    /** Proxies report every account to the sessions service, so the roster reads it even where players stay local. */
     @Provides
     @Singleton
-    NetworkRoster roster(Core core, NatsConnection nats) {
-        if (!usesSessions(core, nats)) {
+    NetworkRoster roster(NatsConnection nats) {
+        if (!nats.isUsable()) {
             return new LocalNetworkRoster();
         }
         return new NatsNetworkRoster(sessionCalls(nats), Duration.ofSeconds(3));
     }
 
     private static boolean usesSessions(Core core, NatsConnection nats) {
-        if (!"nats".equalsIgnoreCase(core.getConfig().getOrSaveString("core.network.sessions", "local"))) {
+        final String named = core.getConfig().getOrSaveString("core.network.sessions", "auto");
+        if ("local".equalsIgnoreCase(named)) {
             return false;
         }
-        if (!nats.isUsable()) {
+        if (nats.isUsable()) {
+            return true;
+        }
+        if ("nats".equalsIgnoreCase(named)) {
             log.warn("Sessions are set to NATS but NATS is not reachable, so players are not shared").submit();
-            return false;
         }
-        return true;
+        return false;
     }
 
     private static SessionCalls sessionCalls(NatsConnection nats) {

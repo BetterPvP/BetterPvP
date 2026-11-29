@@ -73,6 +73,8 @@ public final class ProxyNetwork {
         proxy.getCommandManager().register(maintenanceCommand,
                 new MaintenanceCommand(plugin, proxy, maintenanceStore, maintenance, logger));
 
+        new TransferRequests(proxy, logger).listen(bus);
+
         final ProxyNetwork network = new ProxyNetwork(connection, bus, logins, maintenanceStore);
         proxy.getEventManager().register(plugin, new NetworkListener(proxy, logins,
                 new FirstServers(bus, logger), logger));
@@ -83,6 +85,10 @@ public final class ProxyNetwork {
 
         logger.info("Proxy {} joined the network at {}", config.proxyName(), config.natsUrl());
         return network;
+    }
+
+    public ProxyBus bus() {
+        return bus;
     }
 
     /** Lets every player go before NATS closes, so they can reconnect through another proxy straight away. */

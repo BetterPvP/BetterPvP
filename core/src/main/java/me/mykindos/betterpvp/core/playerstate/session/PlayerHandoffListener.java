@@ -3,10 +3,12 @@ package me.mykindos.betterpvp.core.playerstate.session;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.agones.ServerDrainEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -28,11 +30,34 @@ import java.util.stream.Collectors;
 @BPvPListener
 public class PlayerHandoffListener implements Listener {
 
+    private final Core core;
     private final PlayerHandoff handoff;
 
     @Inject
-    public PlayerHandoffListener(@NotNull PlayerHandoff handoff) {
+    public PlayerHandoffListener(@NotNull Core core, @NotNull PlayerHandoff handoff) {
+        this.core = core;
         this.handoff = handoff;
+        handoff.onWanted(player -> UtilServer.runTask(core, () -> wanted(player)));
+    }
+
+    /** Hands over a player the next server is claiming, and takes them back if they are still here 10 seconds later. */
+    private void wanted(@NotNull UUID id) {
+        final Player player = Bukkit.getPlayer(id);
+        if (player == null) {
+            return;
+        }
+        handoff.handOver(player);
+        UtilServer.runTaskLater(core, () -> {
+            if (!player.isOnline()) {
+                return;
+            }
+            // Outlasts the 30 seconds a server keeps a claim for a player who never arrived
+            handoff.reclaim(player, Duration.ofSeconds(35)).thenAccept(owned -> {
+                if (!owned) {
+                    UtilServer.runTask(core, () -> player.kick(Translations.component("core.session.held")));
+                }
+            });
+        }, 200L);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -65,7 +90,7 @@ public class PlayerHandoffListener implements Listener {
         if (!handoff.isActive()) {
             return;
         }
-        final var leaving = handoff.leave(event.getPlayer());
+        final var leaving = handoff.quit(event.getPlayer());
         // The process may end before an async save would, so a stopping server waits for it
         if (Bukkit.isStopping()) {
             leaving.join();

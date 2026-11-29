@@ -43,6 +43,38 @@ spec:
             value: "false"
           - name: BPVP_NATS_REPLICAS
             value: "3"
+          # The server list. MiniMessage, without single quotes.
+          - name: BPVP_MOTD
+            value: "<gold><bold>BetterPvP</bold></gold>"
+          - name: BPVP_MAINTENANCE_MOTD
+            value: "<gold><bold>BetterPvP</bold></gold><newline><red>Down for maintenance"
+          # The proxy sends the resource packs once per connection, so the servers behind it do not.
+          - name: BPVP_PACK_CHANNEL
+            value: staging
+          - name: BPVP_DB_HOST
+            valueFrom:
+              secretKeyRef:
+                name: {{ include "network.dbSecret" . }}
+                key: host
+          - name: BPVP_DB_PORT
+            valueFrom:
+              secretKeyRef:
+                name: {{ include "network.dbSecret" . }}
+                key: port
+          - name: BPVP_DB_NAME
+            value: betterpvp
+          - name: BPVP_DB_USER
+            valueFrom:
+              secretKeyRef:
+                name: {{ include "network.dbSecret" . }}
+                key: username
+          - name: BPVP_DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: {{ include "network.dbSecret" . }}
+                key: password
+          - name: BPVP_DB_PARAMS
+            value: {{ include "network.dbParams" . }}
         resources:
           requests:
             memory: 384Mi

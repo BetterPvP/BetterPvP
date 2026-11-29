@@ -5,6 +5,7 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.network.protocol.DirectoryKeys;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
@@ -15,7 +16,7 @@ import java.util.Optional;
  * Resolves each network seam once, from config, and holds what it resolved.
  * <p>
  * Every seam is chosen the same way: a name from config, looked up in {@link NetworkTransports}. The names that ship
- * are {@code proxy}, {@code nats}, {@code local}, {@code service} and {@code directory}, and anything
+ * are {@code nats}, {@code local}, {@code service} and {@code directory}, and anything
  * another network registers stands beside them on equal terms. This is the only class that chooses, so joining a
  * different network is a registration and a config
  * value, never an edit to whatever is using a seam.
@@ -24,7 +25,6 @@ import java.util.Optional;
 @CustomLog
 public class NetworkLayer {
 
-    public static final String PROXY = "proxy";
     public static final String NATS = "nats";
     public static final String LOCAL = "local";
 
@@ -37,32 +37,39 @@ public class NetworkLayer {
     private volatile PlayerTransfer transfer;
     private volatile SiteHosts hosts;
     private volatile LabelLeases labels;
+    private volatile LabelLeases duties;
 
     @Inject
     public NetworkLayer(@NotNull Core core, @NotNull NetworkTransports transports, @NotNull NatsConnection nats,
-                        @NotNull Provider<VelocityMessageBus> proxyBus,
-                        @NotNull Provider<LocalSiteDirectory> localDirectory,
-                        @NotNull Provider<ProxyPlayerTransfer> proxyTransfer) {
+                        @NotNull Provider<LocalSiteDirectory> localDirectory) {
         this.core = core;
         this.transports = transports;
         this.nats = nats;
 
         // What ships, registered the same way anything else would be. A factory answering null means that
         // implementation cannot run here, which is how NATS withdraws when it is not configured.
-        transports.registerBus(PROXY, proxyBus::get);
         transports.registerBus(NATS, () -> nats.isUsable() ? startedNatsBus() : null);
+        transports.registerBus(LOCAL, () -> new LocalMessageBus(NetworkLayer::serverName));
         transports.registerDirectory(LOCAL, localDirectory::get);
         transports.registerDirectory(NATS, () -> nats.isUsable()
                 ? NatsSiteDirectory.open(nats.getConnection(), nats.prefix(), nats.replicas(), NetworkLayer::serverName)
                 : null);
-        transports.registerTransfer(PROXY, proxyTransfer::get);
+        // The proxies listen on NATS for transfers, so a bus of any other kind reaches no proxy.
+        transports.registerTransfer(NATS, () -> nats.isUsable() ? new BusPlayerTransfer(bus()) : null);
+        transports.registerTransfer(LOCAL, LocalPlayerTransfer::new);
         // Placement runs beside NATS, so a network without NATS has no service to ask.
         transports.registerHosts("service", () -> nats.isUsable() ? new PlacementSiteHosts(bus()) : null);
         transports.registerHosts("directory", () -> new DirectorySiteHosts(directory()));
         transports.registerLabels(NATS, () -> nats.isUsable()
-                ? NatsLabelLeases.open(nats.getConnection(), nats.prefix(), nats.replicas(), Duration.ofSeconds(30))
+                ? NatsLabelLeases.open(nats.getConnection(), DirectoryKeys.labels(nats.prefix()), nats.replicas(),
+                Duration.ofSeconds(30))
                 : null);
         transports.registerLabels(LOCAL, LocalLabelLeases::new);
+        transports.registerDuties(NATS, () -> nats.isUsable()
+                ? NatsLabelLeases.open(nats.getConnection(), DirectoryKeys.duties(nats.prefix()), nats.replicas(),
+                Duration.ofSeconds(30))
+                : null);
+        transports.registerDuties(LOCAL, LocalLabelLeases::new);
     }
 
     /** How servers talk to each other. */
@@ -70,7 +77,7 @@ public class NetworkLayer {
         if (bus == null) {
             synchronized (this) {
                 if (bus == null) {
-                    bus = choose("bus", transports::bus, List.of(NATS, PROXY), "message bus");
+                    bus = choose("bus", transports::bus, List.of(NATS, LOCAL), "message bus");
                 }
             }
         }
@@ -94,7 +101,7 @@ public class NetworkLayer {
         if (transfer == null) {
             synchronized (this) {
                 if (transfer == null) {
-                    transfer = choose("transfer", transports::transfer, List.of(PROXY), "player transfer");
+                    transfer = choose("transfer", transports::transfer, List.of(NATS, LOCAL), "player transfer");
                 }
             }
         }
@@ -123,6 +130,21 @@ public class NetworkLayer {
             }
         }
         return labels;
+    }
+
+    /**
+     * Which server does each job only one server should do. A duty is held like a label, with the duty's name as
+     * label and role, so {@link LabelLeases#renew} takes it when nobody holds it.
+     */
+    public @NotNull LabelLeases duties() {
+        if (duties == null) {
+            synchronized (this) {
+                if (duties == null) {
+                    duties = choose("duties", transports::duties, List.of(NATS, LOCAL), "duty store");
+                }
+            }
+        }
+        return duties;
     }
 
     public void close() {

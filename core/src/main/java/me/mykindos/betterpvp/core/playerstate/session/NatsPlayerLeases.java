@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.OptionalLong;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 /** Leases held through the sessions service, which this server reaches over NATS. */
 public class NatsPlayerLeases implements PlayerLeases {
@@ -51,5 +52,14 @@ public class NatsPlayerLeases implements PlayerLeases {
     @Override
     public void heartbeat() {
         calls.tell(SessionProtocol.HEARTBEAT, Map.of(SessionProtocol.SERVER, calls.origin()));
+    }
+
+    @Override
+    public void onWanted(@NotNull Consumer<UUID> listener) {
+        calls.listen(SessionProtocol.WANTED, payload -> {
+            if (calls.origin().equals(payload.get(SessionProtocol.HOLDER))) {
+                listener.accept(UUID.fromString(payload.get(SessionProtocol.PLAYER)));
+            }
+        });
     }
 }

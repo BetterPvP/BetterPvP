@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 /** Sends requests to the sessions service and reads its answer, or publishes to it when no answer is wanted. */
 public class SessionCalls {
@@ -43,6 +44,17 @@ public class SessionCalls {
                         throw new UncheckedIOException(exception);
                     }
                 });
+    }
+
+    /** Hands the payload of every message on {@code topic} to {@code listener}, on a NATS thread. */
+    public void listen(@NotNull String topic, @NotNull Consumer<Map<String, String>> listener) {
+        connection.createDispatcher(message -> {
+            try {
+                listener.accept(codec.decode(message.getData()).getPayload());
+            } catch (IOException ignored) {
+                // Not a session message, so not for this listener
+            }
+        }).subscribe(Subjects.bus(prefix, topic));
     }
 
     public void tell(@NotNull String topic, @NotNull Map<String, String> payload) {

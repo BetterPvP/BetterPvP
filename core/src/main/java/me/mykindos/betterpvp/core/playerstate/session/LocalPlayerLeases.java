@@ -6,6 +6,7 @@ import java.time.Duration;
 import java.util.OptionalLong;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 /** A server that shares players with nobody, so it always owns everyone on it. */
 public class LocalPlayerLeases implements PlayerLeases {
@@ -27,5 +28,9 @@ public class LocalPlayerLeases implements PlayerLeases {
 
     @Override
     public void heartbeat() {
+    }
+
+    @Override
+    public void onWanted(@NotNull Consumer<UUID> listener) {
     }
 }

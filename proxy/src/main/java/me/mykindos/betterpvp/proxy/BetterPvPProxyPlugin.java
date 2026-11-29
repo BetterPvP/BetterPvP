@@ -9,6 +9,7 @@ import com.velocitypowered.api.proxy.ProxyServer;
 import me.mykindos.betterpvp.proxy.maintenance.MaintenanceState;
 import me.mykindos.betterpvp.proxy.network.ProxyNetwork;
 import me.mykindos.betterpvp.proxy.resourcepack.PackReleaseFeed;
+import me.mykindos.betterpvp.proxy.resourcepack.PackServerReleaseStore;
 import me.mykindos.betterpvp.proxy.resourcepack.ResourcePackSender;
 import org.slf4j.Logger;
 
@@ -42,24 +43,28 @@ public class BetterPvPProxyPlugin {
             logger.info("Loaded BetterPvP proxy config from {}", dataDirectory.resolve("config.toml"));
             ProxyTranslations.register();
             final MaintenanceState maintenance = new MaintenanceState();
-            proxyServer.getEventManager().register(this, new ServerListListener(maintenance, config, dataDirectory, logger));
+            proxyServer.getEventManager().register(this, new ServerListListener(maintenance, config));
+            final ProxyNetwork network = config.networkEnabled()
+                    ? ProxyNetwork.start(this, proxyServer, config, maintenance, logger)
+                    : null;
             if (config.packsEnabled()) {
-                startResourcePacks(config);
-            }
-            if (config.networkEnabled()) {
-                ProxyNetwork.start(this, proxyServer, config, maintenance, logger);
+                startResourcePacks(config, network);
             }
         } catch (IOException ex) {
             logger.error("Failed to start the BetterPvP proxy", ex);
         }
     }
 
-    private void startResourcePacks(ProxyConfig config) throws IOException {
+    /** Without the network the release is read once, at start. */
+    private void startResourcePacks(ProxyConfig config, ProxyNetwork network) throws IOException {
         final AtomicReference<ResourcePackSender> sender = new AtomicReference<>();
-        final PackReleaseFeed feed = new PackReleaseFeed(config, logger,
+        final PackReleaseFeed feed = new PackReleaseFeed(config, logger, new PackServerReleaseStore(config.packServer()),
                 (previous, current) -> sender.get().onReleaseChanged(previous, current));
         sender.set(new ResourcePackSender(proxyServer, logger, feed));
         proxyServer.getEventManager().register(this, sender.get());
+        if (network != null) {
+            feed.listen(network.bus());
+        }
         feed.start();
         logger.info("Sending resource packs from channel {}", config.packChannel());
     }

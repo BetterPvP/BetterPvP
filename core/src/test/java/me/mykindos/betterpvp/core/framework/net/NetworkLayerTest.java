@@ -48,17 +48,14 @@ class NetworkLayerTest {
         when(core.getConfig()).thenReturn(yaml);
 
         transports = new NetworkTransports();
-        layer = new NetworkLayer(core, transports, new NatsConnection(core),
-                () -> mock(VelocityMessageBus.class),
-                LocalSiteDirectory::new,
-                () -> mock(ProxyPlayerTransfer.class));
+        layer = new NetworkLayer(core, transports, new NatsConnection(core), LocalSiteDirectory::new);
     }
 
     @Test
     @DisplayName("with nothing configured, each seam takes the best that can run")
     void autoTakesWhatIsAvailable() {
         assertTrue(layer.directory() instanceof LocalSiteDirectory, "NATS is not configured, so the local one is left");
-        assertTrue(layer.bus() instanceof VelocityMessageBus);
+        assertTrue(layer.bus() instanceof LocalMessageBus);
     }
 
     @Test
@@ -90,7 +87,7 @@ class NetworkLayerTest {
     void anUnknownNameFallsBack() {
         config.put("core.network.bus", "nothing-registered-this");
 
-        assertTrue(layer.bus() instanceof VelocityMessageBus);
+        assertTrue(layer.bus() instanceof LocalMessageBus);
     }
 
     @Test
@@ -99,7 +96,7 @@ class NetworkLayerTest {
         transports.registerBus("theirs", () -> null);
         config.put("core.network.bus", "theirs");
 
-        assertTrue(layer.bus() instanceof VelocityMessageBus);
+        assertTrue(layer.bus() instanceof LocalMessageBus);
     }
 
     @Test
@@ -118,7 +115,7 @@ class NetworkLayerTest {
         config.put("core.network.transfer", "theirs");
 
         assertSame(theirTransfer, layer.transfer());
-        assertTrue(layer.bus() instanceof VelocityMessageBus, "the bus should be untouched");
+        assertTrue(layer.bus() instanceof LocalMessageBus, "the bus should be untouched");
         assertTrue(layer.directory() instanceof LocalSiteDirectory, "the directory should be untouched");
     }
 
@@ -137,7 +134,7 @@ class NetworkLayerTest {
         config.put("core.network.directory", "theirs");
 
         assertSame(theirs, layer.directory());
-        assertTrue(layer.bus() instanceof VelocityMessageBus);
+        assertTrue(layer.bus() instanceof LocalMessageBus);
     }
 
     @Test
@@ -157,7 +154,7 @@ class NetworkLayerTest {
             config.put("core.network.bus", "nats");
             config.put("core.network.directory", "nats");
 
-            assertTrue(layer.bus() instanceof VelocityMessageBus);
+            assertTrue(layer.bus() instanceof LocalMessageBus);
             assertTrue(layer.directory() instanceof LocalSiteDirectory);
 
             final long deadline = System.currentTimeMillis() + 2_000;
@@ -175,7 +172,7 @@ class NetworkLayerTest {
     @Test
     @DisplayName("NATS left unconfigured is passed over without trying to connect")
     void unconfiguredNatsIsPassedOver() {
-        assertTrue(layer.bus() instanceof VelocityMessageBus);
+        assertTrue(layer.bus() instanceof LocalMessageBus);
         assertTrue(layer.directory() instanceof LocalSiteDirectory);
     }
 
@@ -188,9 +185,9 @@ class NetworkLayerTest {
     @Test
     @DisplayName("a lone server without NATS runs on the local transports")
     void loneServerNeedsNoNetwork() {
-        assertTrue(layer.bus() instanceof VelocityMessageBus);
+        assertTrue(layer.bus() instanceof LocalMessageBus);
         assertTrue(layer.directory() instanceof LocalSiteDirectory);
-        assertTrue(layer.transfer() instanceof ProxyPlayerTransfer);
+        assertTrue(layer.transfer() instanceof LocalPlayerTransfer);
         assertTrue(layer.hosts() instanceof DirectorySiteHosts);
     }
 

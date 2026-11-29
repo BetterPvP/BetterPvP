@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LeaseBookTest {
@@ -88,6 +89,24 @@ class LeaseBookTest {
 
         book.logout(moving, "proxy-2");
         assertEquals(1, book.online().size());
+    }
+
+    @Test
+    void onlineFallsBackToTheServerTheProxyConnectedThemTo() {
+        book.login(player, "Steve", "proxy-1");
+        book.connected(player, "proxy-1", "spawn-abc");
+        assertEquals(List.of(new PlayerWhereabouts(player, "Steve", "proxy-1", "spawn-abc")), book.online());
+
+        final Claim lease = book.claim(player, "camp-abc");
+        assertEquals("camp-abc", book.online().get(0).getServer(), "a lease names the server first");
+
+        book.connected(player, "proxy-2", "event-abc");
+        book.release(player, "camp-abc", lease.getEpoch());
+        assertEquals("spawn-abc", book.online().get(0).getServer(), "a proxy the account is not on is not heard");
+
+        book.logout(player, "proxy-1");
+        book.login(player, "Steve", "proxy-1");
+        assertNull(book.online().get(0).getServer(), "logging out forgets the server");
     }
 
     @Test

@@ -4,14 +4,11 @@ import dagger.BindsInstance;
 import dagger.Component;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
 import me.mykindos.betterpvp.champions.champions.builds.screen.SkillScreens;
 import me.mykindos.betterpvp.champions.champions.npc.KitSelectorListener;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
-import me.mykindos.betterpvp.champions.combat.CombatConfig;
-import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
 
@@ -27,8 +24,6 @@ public interface ChampionsComponent {
 
     Map<Class<?>, Provider<Feature>> features();
 
-    ChampionsManager championsManager();
-
     ChampionsSkillManager skillManager();
 
     RoleManager roleManager();
@@ -38,8 +33,6 @@ public interface ChampionsComponent {
     SkillScreens skillScreens();
 
     KitSelectorListener kitSelectorListener();
-
-    TypedConfig<CombatConfig> combatConfig();
 
     @Component.Factory
     interface Factory {

@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -23,7 +22,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 
 @Singleton
-@BPvPListener
 public class Tranquility extends Skill implements PassiveSkill, Listener, BuffSkill {
 
     private double timeOutOfCombat;

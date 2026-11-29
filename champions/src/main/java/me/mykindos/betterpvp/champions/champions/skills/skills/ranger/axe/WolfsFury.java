@@ -18,7 +18,6 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
@@ -38,7 +37,6 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 @Singleton
-@BPvPListener
 public class WolfsFury extends Skill implements InteractSkill, CooldownSkill, Listener, OffensiveSkill, BuffSkill {
     private final WeakHashMap<Player, Long> active = new WeakHashMap<>();
     private final WeakHashMap<Player, Integer> missedSwings = new WeakHashMap<>();

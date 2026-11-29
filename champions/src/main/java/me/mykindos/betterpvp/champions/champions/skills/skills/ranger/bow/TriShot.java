@@ -17,7 +17,6 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilInventory;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -49,7 +48,6 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 @Singleton
-@BPvPListener
 public class TriShot extends PrepareArrowSkill implements OffensiveSkill {
 
     private int baseNumTridents;

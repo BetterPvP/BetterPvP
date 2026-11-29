@@ -20,7 +20,6 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.display.DisplayObject;
@@ -37,7 +36,6 @@ import me.mykindos.betterpvp.core.utilities.UtilFormat;
 
 @Slf4j
 @Singleton
-@BPvPListener
 public class Pestilence extends ChannelSkill implements InteractSkill, CooldownSkill, EnergyChannelSkill, CrowdControlSkill, OffensiveSkill, DebuffSkill {
 
     private final WeakHashMap<Player, ChargeData> charging = new WeakHashMap<>();

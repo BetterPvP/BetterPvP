@@ -20,7 +20,6 @@ import me.mykindos.betterpvp.core.combat.throwables.ThrowableListener;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import org.bukkit.Effect;
 import org.bukkit.Location;
@@ -44,7 +43,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Singleton
-@BPvPListener
 public class GlacialBlade extends Skill implements PassiveSkill, CooldownSkill, ThrowableListener, DamageSkill {
 
     private double damage;

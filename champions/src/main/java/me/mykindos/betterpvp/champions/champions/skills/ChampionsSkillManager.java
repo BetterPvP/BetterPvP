@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.champions.champions.skills;
 
-import com.google.inject.Injector;
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
@@ -11,14 +10,9 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
-import org.reflections.Reflections;
 
-import java.lang.reflect.Modifier;
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 @CustomLog
 @Singleton
@@ -37,39 +31,19 @@ public class ChampionsSkillManager extends Manager<String, Skill> {
     }
 
     /**
-     * Loads every skill. Skills read their own settings, and all are enabled by default.
-     *
-     * @param skillInjector Builds the skills that {@link ChampionsSkills} does not list. Its Champions bindings must
-     *                      come from the Dagger component, so those skills share Champions' singletons
-     * @return The skills the injector built
+     * Loads every skill {@link ChampionsSkills} lists. Skills read their own settings, and all are enabled by default.
      */
-    public List<Skill> loadSkills(Injector skillInjector){
-        skills.get().getSkills().forEach(this::register);
-        final Set<Class<?>> built = new HashSet<>();
-        objects.values().forEach(skill -> built.add(skill.getClass()));
+    public void loadSkills(){
+        for (Skill skill : skills.get().getSkills()) {
+            addObject(skill.getName(), skill);
 
-        final List<Skill> fromInjector = new ArrayList<>();
-        Reflections reflections = new Reflections(getClass().getPackageName());
-        Set<Class<? extends Skill>> classes = reflections.getSubTypesOf(Skill.class);
-        for (var clazz : classes) {
-            if(clazz.isInterface() || Modifier.isAbstract(clazz.getModifiers())) continue;
-            if(clazz.isAnnotationPresent(Deprecated.class) || built.contains(clazz)) continue;
-            Skill skill = skillInjector.getInstance(clazz);
-            register(skill);
-            fromInjector.add(skill);
+            // Register the skill's translatable display name so cooldowns (action bar + chat) localize it
+            // instead of showing the raw internal name.
+            cooldownManager.registerDisplayName(skill.getName(), skill.getDisplayName());
         }
 
         log.info("Loaded " + objects.size() + " skills").submit();
         champions.saveConfig();
-        return fromInjector;
-    }
-
-    private void register(Skill skill) {
-        addObject(skill.getName(), skill);
-
-        // Register the skill's translatable display name so cooldowns (action bar + chat) localize it
-        // instead of showing the raw internal name.
-        cooldownManager.registerDisplayName(skill.getName(), skill.getDisplayName());
     }
 
     public void reloadSkills(){

@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.champions.champions.skills.types.CooldownToggleSkil
 import me.mykindos.betterpvp.champions.champions.skills.types.DebuffSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
@@ -37,7 +36,6 @@ import java.util.Random;
 import java.util.WeakHashMap;
 
 @Singleton
-@BPvPListener
 public class BloodCompass extends Skill implements CooldownToggleSkill, Listener, DebuffSkill {
 
     private int numLines;

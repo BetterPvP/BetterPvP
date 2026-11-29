@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.energy.events.EnergyEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -28,7 +27,6 @@ import org.bukkit.event.EventPriority;
 import java.util.HashMap;
 
 @Singleton
-@BPvPListener
 public class Void extends ActiveToggleSkill implements EnergySkill, DefensiveSkill, BuffSkill {
 
     public double baseDamageReduction;

@@ -11,7 +11,6 @@ description = "Champions plugin for BetterPvP"
 dependencies {
     compileOnly(libs.bundles.paper)
     paperweight.paperDevBundle(libs.versions.paper)
-    implementation(libs.reflections)
 
     compileOnly(libs.libsdisguises)
     compileOnly(project(":core"))

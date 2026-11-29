@@ -1,10 +1,7 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
-import com.google.inject.Inject;
 import com.google.inject.Injector;
-import com.google.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.access.ItemAccessService;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
@@ -12,15 +9,11 @@ import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
 import me.mykindos.betterpvp.core.combat.health.EntityHealthService;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatLeaderboard;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
-import me.mykindos.betterpvp.core.combat.throwables.ThrowableHandler;
-import me.mykindos.betterpvp.core.command.CommandManager;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.cooldowns.persistent.PersistentCooldownService;
 import me.mykindos.betterpvp.core.cutscene.CutsceneManager;
-import me.mykindos.betterpvp.core.cutscene.CutsceneRegistry;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.mappers.PropertyMapper;
-import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
@@ -41,292 +34,228 @@ import me.mykindos.betterpvp.core.loot.session.LootSessionController;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
 import me.mykindos.betterpvp.core.quest.QuestManager;
-import me.mykindos.betterpvp.core.quest.ScopeResolver;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationManager;
-import me.mykindos.betterpvp.core.quest.primitive.QuestPrimitiveHandlers;
-import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
-import me.mykindos.betterpvp.core.scene.SceneObjectFactoryManager;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
-import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
-import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
-import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSites;
-import me.mykindos.betterpvp.core.world.zone.ZoneManager;
+
+import java.util.function.Supplier;
 
 /**
- * {@link CoreServices} answered from core's Guice injector.
+ * {@link GuiceOwnedServices} answered from core's Guice injector. Core builds this before the injector exists, so
+ * each service is looked up when it is first asked for.
  */
-@Singleton
-public class GuiceCoreServices implements CoreServices {
+public final class GuiceCoreServices implements GuiceOwnedServices {
 
-    private final Injector injector;
+    private final Supplier<Injector> injector;
 
-    @Inject
-    GuiceCoreServices(Injector injector) {
+    public GuiceCoreServices(Supplier<Injector> injector) {
         this.injector = injector;
     }
 
     @Override
     public AchievementManager achievementManager() {
-        return injector.getInstance(AchievementManager.class);
+        return guice().getInstance(AchievementManager.class);
     }
 
     @Override
     public BlockTagManager blockTagManager() {
-        return injector.getInstance(BlockTagManager.class);
+        return guice().getInstance(BlockTagManager.class);
     }
 
     @Override
     public CannonService cannonService() {
-        return injector.getInstance(CannonService.class);
+        return guice().getInstance(CannonService.class);
     }
 
     @Override
     public ClientManager clientManager() {
-        return injector.getInstance(ClientManager.class);
+        return guice().getInstance(ClientManager.class);
     }
 
     @Override
     public CombatFeaturesService combatFeaturesService() {
-        return injector.getInstance(CombatFeaturesService.class);
-    }
-
-    @Override
-    public CommandManager commandManager() {
-        return injector.getInstance(CommandManager.class);
+        return guice().getInstance(CombatFeaturesService.class);
     }
 
     @Override
     public ComponentLookupService componentLookupService() {
-        return injector.getInstance(ComponentLookupService.class);
+        return guice().getInstance(ComponentLookupService.class);
     }
 
     @Override
     public ConversationManager conversationManager() {
-        return injector.getInstance(ConversationManager.class);
+        return guice().getInstance(ConversationManager.class);
     }
 
     @Override
     public CooldownManager cooldownManager() {
-        return injector.getInstance(CooldownManager.class);
+        return guice().getInstance(CooldownManager.class);
     }
 
     @Override
     public Core core() {
-        return injector.getInstance(Core.class);
+        return guice().getInstance(Core.class);
     }
 
     @Override
     public CraftingRecipeRegistry craftingRecipeRegistry() {
-        return injector.getInstance(CraftingRecipeRegistry.class);
+        return guice().getInstance(CraftingRecipeRegistry.class);
     }
 
     @Override
     public CutsceneManager cutsceneManager() {
-        return injector.getInstance(CutsceneManager.class);
-    }
-
-    @Override
-    public CutsceneRegistry cutsceneRegistry() {
-        return injector.getInstance(CutsceneRegistry.class);
+        return guice().getInstance(CutsceneManager.class);
     }
 
     @Override
     public DamageLogManager damageLogManager() {
-        return injector.getInstance(DamageLogManager.class);
+        return guice().getInstance(DamageLogManager.class);
     }
 
     @Override
     public Database database() {
-        return injector.getInstance(Database.class);
-    }
-
-    @Override
-    public EffectManager effectManager() {
-        return injector.getInstance(EffectManager.class);
+        return guice().getInstance(Database.class);
     }
 
     @Override
     public EndlessQuiverAbility endlessQuiverAbility() {
-        return injector.getInstance(EndlessQuiverAbility.class);
+        return guice().getInstance(EndlessQuiverAbility.class);
     }
 
     @Override
     public EnergyService energyService() {
-        return injector.getInstance(EnergyService.class);
+        return guice().getInstance(EnergyService.class);
     }
 
     @Override
     public EntityHealthService entityHealthService() {
-        return injector.getInstance(EntityHealthService.class);
+        return guice().getInstance(EntityHealthService.class);
     }
 
     @Override
     public GlobalBlockBreakRules globalBlockBreakRules() {
-        return injector.getInstance(GlobalBlockBreakRules.class);
+        return guice().getInstance(GlobalBlockBreakRules.class);
     }
 
     @Override
     public GlobalCombatLeaderboard globalCombatLeaderboard() {
-        return injector.getInstance(GlobalCombatLeaderboard.class);
+        return guice().getInstance(GlobalCombatLeaderboard.class);
     }
 
     @Override
     public GlobalCombatStatsRepository globalCombatStatsRepository() {
-        return injector.getInstance(GlobalCombatStatsRepository.class);
+        return guice().getInstance(GlobalCombatStatsRepository.class);
     }
 
     @Override
     public GuiScreens guiScreens() {
-        return injector.getInstance(GuiScreens.class);
-    }
-
-    @Override
-    public ItemAccessService itemAccessService() {
-        return injector.getInstance(ItemAccessService.class);
+        return guice().getInstance(GuiScreens.class);
     }
 
     @Override
     public ItemFactory itemFactory() {
-        return injector.getInstance(ItemFactory.class);
+        return guice().getInstance(ItemFactory.class);
     }
 
     @Override
     public ItemModelOverrideService itemModelOverrideService() {
-        return injector.getInstance(ItemModelOverrideService.class);
+        return guice().getInstance(ItemModelOverrideService.class);
     }
 
     @Override
     public ItemRegistry itemRegistry() {
-        return injector.getInstance(ItemRegistry.class);
-    }
-
-    @Override
-    public LeaderboardManager leaderboardManager() {
-        return injector.getInstance(LeaderboardManager.class);
+        return guice().getInstance(ItemRegistry.class);
     }
 
     @Override
     public Ledger ledger() {
-        return injector.getInstance(Ledger.class);
+        return guice().getInstance(Ledger.class);
     }
 
     @Override
     public LootSessionController lootSessionController() {
-        return injector.getInstance(LootSessionController.class);
+        return guice().getInstance(LootSessionController.class);
     }
 
     @Override
     public LootTableRegistry lootTableRegistry() {
-        return injector.getInstance(LootTableRegistry.class);
+        return guice().getInstance(LootTableRegistry.class);
     }
 
     @Override
     public PersistentCooldownService persistentCooldownService() {
-        return injector.getInstance(PersistentCooldownService.class);
+        return guice().getInstance(PersistentCooldownService.class);
     }
 
     @Override
     public PlayerDataFlushes playerDataFlushes() {
-        return injector.getInstance(PlayerDataFlushes.class);
+        return guice().getInstance(PlayerDataFlushes.class);
     }
 
     @Override
     public PropertyMapper propertyMapper() {
-        return injector.getInstance(PropertyMapper.class);
+        return guice().getInstance(PropertyMapper.class);
     }
 
     @Override
     public PurityReforgeBiasRegistry purityReforgeBiasRegistry() {
-        return injector.getInstance(PurityReforgeBiasRegistry.class);
+        return guice().getInstance(PurityReforgeBiasRegistry.class);
     }
 
     @Override
     public QuestManager questManager() {
-        return injector.getInstance(QuestManager.class);
-    }
-
-    @Override
-    public QuestPrimitiveHandlers questPrimitiveHandlers() {
-        return injector.getInstance(QuestPrimitiveHandlers.class);
-    }
-
-    @Override
-    public RecipeRegistries recipeRegistries() {
-        return injector.getInstance(RecipeRegistries.class);
+        return guice().getInstance(QuestManager.class);
     }
 
     @Override
     public RuneSlotDistributionRegistry runeSlotDistributionRegistry() {
-        return injector.getInstance(RuneSlotDistributionRegistry.class);
-    }
-
-    @Override
-    public SceneInteractionRegistry sceneInteractionRegistry() {
-        return injector.getInstance(SceneInteractionRegistry.class);
-    }
-
-    @Override
-    public SceneObjectFactoryManager sceneObjectFactoryManager() {
-        return injector.getInstance(SceneObjectFactoryManager.class);
+        return guice().getInstance(RuneSlotDistributionRegistry.class);
     }
 
     @Override
     public SceneObjectRegistry sceneObjectRegistry() {
-        return injector.getInstance(SceneObjectRegistry.class);
-    }
-
-    @Override
-    public ScopeResolver scopeResolver() {
-        return injector.getInstance(ScopeResolver.class);
+        return guice().getInstance(SceneObjectRegistry.class);
     }
 
     @Override
     public TemperService temperService() {
-        return injector.getInstance(TemperService.class);
-    }
-
-    @Override
-    public ThrowableHandler throwableHandler() {
-        return injector.getInstance(ThrowableHandler.class);
-    }
-
-    @Override
-    public TipManager tipManager() {
-        return injector.getInstance(TipManager.class);
+        return guice().getInstance(TemperService.class);
     }
 
     @Override
     public TreeFellerInteraction treeFellerInteraction() {
-        return injector.getInstance(TreeFellerInteraction.class);
+        return guice().getInstance(TreeFellerInteraction.class);
     }
 
     @Override
     public UpdateEventExecutor updateEventExecutor() {
-        return injector.getInstance(UpdateEventExecutor.class);
+        return guice().getInstance(UpdateEventExecutor.class);
     }
 
     @Override
     public WorldBlockHandler worldBlockHandler() {
-        return injector.getInstance(WorldBlockHandler.class);
+        return guice().getInstance(WorldBlockHandler.class);
     }
 
     @Override
     public WorldContentService worldContentService() {
-        return injector.getInstance(WorldContentService.class);
+        return guice().getInstance(WorldContentService.class);
     }
 
     @Override
     public WorldSites worldSites() {
-        return injector.getInstance(WorldSites.class);
+        return guice().getInstance(WorldSites.class);
     }
 
-    @Override
-    public ZoneManager zoneManager() {
-        return injector.getInstance(ZoneManager.class);
+    private Injector guice() {
+        final Injector guice = injector.get();
+        if (guice == null) {
+            throw new IllegalStateException("A Guice-built core service was asked for before core's injector exists");
+        }
+        return guice;
     }
 
 }

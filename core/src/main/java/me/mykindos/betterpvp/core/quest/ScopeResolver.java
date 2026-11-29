@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.quest;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Setter;
 import org.bukkit.entity.Player;
 
@@ -22,6 +23,10 @@ public class ScopeResolver {
     /** Maps a player UUID to their clan id, if any. Set by the clans module. */
     @Setter
     private Function<UUID, Optional<String>> clanIdResolver = uuid -> Optional.empty();
+
+    @Inject
+    ScopeResolver() {
+    }
 
     public ScopeKey resolve(Player player, String scopeType) {
         final String uuid = player.getUniqueId().toString();

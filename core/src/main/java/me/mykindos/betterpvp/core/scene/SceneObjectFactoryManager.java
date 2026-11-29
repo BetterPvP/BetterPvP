@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.scene;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
 
 /**
@@ -12,4 +13,9 @@ import me.mykindos.betterpvp.core.framework.manager.Manager;
  */
 @Singleton
 public class SceneObjectFactoryManager extends Manager<String, SceneObjectFactory> {
+
+    @Inject
+    SceneObjectFactoryManager() {
+    }
+
 }

@@ -1,0 +1,250 @@
+package me.mykindos.betterpvp.core.framework.feature;
+
+import com.google.inject.Binding;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
+import com.google.inject.spi.Element;
+import com.google.inject.spi.Elements;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import me.mykindos.betterpvp.core.Core;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+
+/**
+ * While core is half on Dagger, every core service must exist once. These tests fail when a service Dagger builds
+ * could also be built by Guice.
+ */
+class CoreBridgeTest {
+
+    private static final String CORE = "me.mykindos.betterpvp.core.";
+    private static final Pattern IMPORT = Pattern.compile("^import ([\\w.]+)\\.(\\w+);", Pattern.MULTILINE);
+    private static final Pattern PACKAGE = Pattern.compile("^package ([\\w.]+);", Pattern.MULTILINE);
+    private static final Pattern INJECTED_CONSTRUCTOR = Pattern.compile("@Inject\\s+(?:public |protected |private )?\\w+\\s*\\(([^)]*)\\)");
+    private static final Pattern INJECTED_FIELD = Pattern.compile("@Inject\\s+(?:@[\\w.]+(?:\\([^)]*\\))?\\s+)*(?:private |protected |public )?(?:final )?([\\w.]+)(?:<[^;=]*>)?\\s+\\w+\\s*;");
+    private static final Pattern LOOKUP = Pattern.compile("getInstance\\(\\s*([\\w.]+)\\.class\\s*\\)");
+
+    @Test
+    void theBridgeBindsExactlyTheServicesThatMoved() {
+        assertEquals(names(movedServices()), names(bridged()));
+    }
+
+    @Test
+    void guiceGetsTheComponentsOneInstanceOfEachMovedService() throws Exception {
+        final CoreComponent component = DaggerCoreComponent.factory().create(mock(Core.class), mock(GuiceOwnedServices.class));
+        final Injector guice = Guice.createInjector(new CoreBridgeModule(component));
+        for (Method method : CoreServices.class.getMethods()) {
+            if (movedServices().contains(method.getReturnType())) {
+                final Object fromDagger = method.invoke(component);
+                assertSame(fromDagger, method.invoke(component), method.getName() + " is not a Dagger singleton");
+                assertSame(fromDagger, guice.getInstance(method.getReturnType()), method.getName() + " differs in Guice");
+            }
+        }
+    }
+
+    @Test
+    void noGuiceConsumerCanBuildItsOwnCopyOfADaggerService() {
+        final Set<Class<?>> daggerBuilt = daggerBuilt();
+        final Set<String> daggerNames = names(daggerBuilt);
+        final Set<String> bridged = names(bridged());
+
+        final Set<String> unbridged = new TreeSet<>();
+        for (Path source : sources()) {
+            final String text = read(source);
+            final String owner = owner(text, source);
+            if (daggerNames.contains(owner)) {
+                continue;
+            }
+            for (String type : injectedTypes(text)) {
+                if (daggerNames.contains(type) && !bridged.contains(type)) {
+                    unbridged.add(type + " in " + owner);
+                }
+            }
+        }
+        assertEquals(Set.of(), unbridged, "Dagger builds these, but Guice would build another copy for these classes");
+    }
+
+    /**
+     * The core services Dagger builds, as {@link CoreServices} lists them.
+     */
+    private static Set<Class<?>> movedServices() {
+        final Set<Class<?>> guiceOwned = Arrays.stream(GuiceOwnedServices.class.getMethods())
+                .map(Method::getReturnType)
+                .collect(Collectors.toSet());
+        return Arrays.stream(CoreServices.class.getMethods())
+                .map(Method::getReturnType)
+                .filter(type -> !guiceOwned.contains(type))
+                .collect(Collectors.toSet());
+    }
+
+    /**
+     * Everything Dagger builds for those services: the services and what their injected constructors need from
+     * core, stopping at what Guice still owns.
+     */
+    private static Set<Class<?>> daggerBuilt() {
+        final Set<Class<?>> guiceOwned = Arrays.stream(GuiceOwnedServices.class.getMethods())
+                .map(Method::getReturnType)
+                .collect(Collectors.toSet());
+        final Set<Class<?>> seen = new HashSet<>();
+        final Deque<Class<?>> queue = new ArrayDeque<>(movedServices());
+        while (!queue.isEmpty()) {
+            final Class<?> type = queue.pop();
+            if (!type.getName().startsWith(CORE) || guiceOwned.contains(type) || type == Core.class || !seen.add(type)) {
+                continue;
+            }
+            for (Constructor<?> constructor : type.getDeclaredConstructors()) {
+                if (constructor.isAnnotationPresent(Inject.class)) {
+                    Arrays.stream(constructor.getGenericParameterTypes()).map(CoreBridgeTest::provided).forEach(queue::add);
+                }
+            }
+        }
+        return seen;
+    }
+
+    private static Class<?> provided(Type type) {
+        if (type instanceof ParameterizedType parameterized && parameterized.getRawType() == Provider.class) {
+            return provided(parameterized.getActualTypeArguments()[0]);
+        }
+        if (type instanceof ParameterizedType parameterized) {
+            return (Class<?>) parameterized.getRawType();
+        }
+        return (Class<?>) type;
+    }
+
+    private static Set<Class<?>> bridged() {
+        final List<Element> elements = Elements.getElements(new CoreBridgeModule(mock(CoreComponent.class)));
+        return elements.stream()
+                .filter(Binding.class::isInstance)
+                .map(element -> ((Binding<?>) element).getKey().getTypeLiteral().getRawType())
+                .collect(Collectors.toSet());
+    }
+
+    /**
+     * Every Java source of the plugins and private modules, which is where Guice consumers live.
+     */
+    private static List<Path> sources() {
+        final Path root = Path.of("..").toAbsolutePath().normalize();
+        final List<Path> sourceRoots = new ArrayList<>();
+        try (Stream<Path> modules = Files.list(root)) {
+            modules.map(module -> module.resolve("src/main/java")).filter(Files::isDirectory).forEach(sourceRoots::add);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        final Path privateModules = root.resolve("private");
+        if (Files.isDirectory(privateModules)) {
+            try (Stream<Path> modules = Files.list(privateModules)) {
+                modules.map(module -> module.resolve("src/main/java")).filter(Files::isDirectory).forEach(sourceRoots::add);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+        assertTrue(sourceRoots.stream().anyMatch(path -> path.toString().contains("clans")), "Clans sources not found from " + root);
+
+        final List<Path> sources = new ArrayList<>();
+        for (Path sourceRoot : sourceRoots) {
+            try (Stream<Path> files = Files.walk(sourceRoot)) {
+                files.filter(path -> path.toString().endsWith(".java")).forEach(sources::add);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+        return sources;
+    }
+
+    /**
+     * The fully qualified types a source injects or looks up, as far as its imports and package resolve them.
+     */
+    private static Set<String> injectedTypes(String text) {
+        final Map<String, String> imports = new HashMap<>();
+        final Matcher importMatcher = IMPORT.matcher(text);
+        while (importMatcher.find()) {
+            imports.put(importMatcher.group(2), importMatcher.group(1) + "." + importMatcher.group(2));
+        }
+        final Matcher packageMatcher = PACKAGE.matcher(text);
+        final String pkg = packageMatcher.find() ? packageMatcher.group(1) : "";
+
+        final Set<String> simpleNames = new HashSet<>();
+        final Matcher constructors = INJECTED_CONSTRUCTOR.matcher(text);
+        while (constructors.find()) {
+            for (String parameter : constructors.group(1).split(",")) {
+                final String[] words = parameter.replaceAll("@[\\w.]+(\\([^)]*\\))?", "").trim().split("\\s+");
+                if (words.length >= 2) {
+                    simpleNames.add(unwrapProvider(words[words.length - 2]));
+                }
+            }
+        }
+        final Matcher fields = INJECTED_FIELD.matcher(text);
+        while (fields.find()) {
+            simpleNames.add(fields.group(1));
+        }
+        final Matcher lookups = LOOKUP.matcher(text);
+        while (lookups.find()) {
+            simpleNames.add(lookups.group(1));
+        }
+
+        final Set<String> resolved = new HashSet<>();
+        for (String name : simpleNames) {
+            final String raw = name.replaceAll("<.*", "");
+            if (raw.contains(".")) {
+                resolved.add(raw);
+            } else if (imports.containsKey(raw)) {
+                resolved.add(imports.get(raw));
+            } else {
+                resolved.add(pkg + "." + raw);
+            }
+        }
+        return resolved;
+    }
+
+    private static String unwrapProvider(String type) {
+        final Matcher provider = Pattern.compile("(?:Provider|Lazy)<([\\w.]+)>").matcher(type);
+        return provider.matches() ? provider.group(1) : type;
+    }
+
+    private static String owner(String text, Path source) {
+        final Matcher packageMatcher = PACKAGE.matcher(text);
+        final String pkg = packageMatcher.find() ? packageMatcher.group(1) : "";
+        final String file = source.getFileName().toString();
+        return pkg + "." + file.substring(0, file.length() - ".java".length());
+    }
+
+    private static String read(Path path) {
+        try {
+            return Files.readString(path);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static Set<String> names(Set<Class<?>> types) {
+        return types.stream().map(Class::getName).collect(Collectors.toCollection(TreeSet::new));
+    }
+
+}

@@ -63,8 +63,14 @@ dependencies {
         exclude(group = "org.lz4", module = "lz4-java")
     }
 
+    // Dagger builds the core services that have moved off Guice. Paper loads its runtime (paperLibrary below).
+    compileOnly(libs.dagger)
+    compileOnly(libs.jakarta.inject)
+    annotationProcessor(libs.dagger.compiler)
+
     annotationProcessor(libs.lombok)
     testImplementation(libs.bundles.test)
+    testImplementation(libs.dagger)
     testCompileOnly(libs.lombok)
     testAnnotationProcessor(libs.lombok)
     // Mapper is compileOnly for the plugin (it is a server dependency), but the schematic tests build real regions.

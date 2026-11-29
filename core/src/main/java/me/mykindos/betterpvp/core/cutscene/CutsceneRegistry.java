@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.cutscene;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Value;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -59,4 +60,9 @@ public class CutsceneRegistry {
         @NotNull String displayName;
         @NotNull Function<Player, Cutscene> factory;
     }
+
+    @Inject
+    CutsceneRegistry() {
+    }
+
 }

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.command;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
 
 import java.util.List;
@@ -8,6 +9,10 @@ import java.util.Optional;
 
 @Singleton
 public class CommandManager extends Manager<String, ICommand> {
+
+    @Inject
+    CommandManager() {
+    }
 
     public Optional<ICommand> getCommand(String name) {
         return objects.values().stream()

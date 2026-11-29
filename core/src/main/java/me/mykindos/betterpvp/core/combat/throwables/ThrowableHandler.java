@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.combat.throwables;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.combat.throwables.events.ThrowableHitEntityEvent;
 import me.mykindos.betterpvp.core.combat.throwables.events.ThrowableHitGroundEvent;
@@ -17,6 +18,10 @@ import java.util.Optional;
 public class ThrowableHandler {
 
     private final List<ThrowableItem> throwables = new ArrayList<>();
+
+    @Inject
+    ThrowableHandler() {
+    }
 
     public void addThrowable(ThrowableListener listener, Item item, LivingEntity entity, String name, long expire){
         addThrowable(listener, item, entity, name, expire, false);

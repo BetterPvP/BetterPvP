@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.recipe;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.recipe.resolver.RecipeResolver;
 import org.bukkit.NamespacedKey;
@@ -20,6 +21,10 @@ public class RecipeRegistries implements RecipeRegistry<Recipe<?>> {
 
     private final Map<NamespacedKey, RecipeRegistry<?>> registries = new HashMap<>();
     private final RecipeResolver<Recipe<?>> resolver = new RecipeResolver<>(this);
+
+    @Inject
+    RecipeRegistries() {
+    }
 
     public void register(NamespacedKey key, RecipeRegistry<?> registry) {
         registries.put(key, registry);

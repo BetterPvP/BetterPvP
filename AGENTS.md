@@ -57,11 +57,15 @@ BetterPvP is a Minecraft network: Paper plugins for the game servers, a Velocity
 
 - **Dependency injection is moving from Guice to Dagger, one plugin at a time.** Shops is on Dagger. Core and the other plugins are still on Guice until they move. Either way, classes are `@Singleton` and take dependencies through an `@Inject` constructor. Don't reach for static singletons.
 - **A plugin on Dagger** has:
-  - a `<Plugin>Component` that depends on `CoreServices`. It can only use the core services listed there, so add one to `CoreServices` and `GuiceCoreServices` when a plugin needs it.
+  - a `<Plugin>Component` that depends on `CoreServices`. It can only use the core services listed there. To offer one more, add it to `CoreServices` and, while Guice still builds it, to `GuiceOwnedServices` and `GuiceCoreServices`. Keep all three in alphabetical order.
   - a `<Plugin>Module` that puts each feature into the feature map with `@Binds @IntoMap @ClassKey(SomeFeature.class)`.
   - one class per feature that implements `Feature`. Its constructor takes everything the feature registers and returns it from `listeners()`, `commands()`, `tickers()`, `reloadables()` and `content()` (items, leaderboards, tips, achievements). `enable()` and `disable()` handle anything else. `FeatureRegistry` builds a feature only when its `@RunsOn` and `@PluginAdapter` allow it on this server.
   - no `@BPvPListener`, no classpath scanning, and no child injector. Write injected constructors out and keep them package-private, not Lombok-generated. Sub-commands are constructor parameters of their parent command.
   - two tests built on core's test fixtures (`testImplementation(testFixtures(project(":core")))`). A binding test asserts `FeatureChecks.unboundHandlers("<package>")` is empty. A roles test compares `featuresPerRole(featuresIn(<Plugin>Module.class))` with a table of which features run on each role. See Shops' tests.
+- **Core moves to Dagger in slices.** `CoreComponent` is the `CoreServices` plugins get. It builds the services that have moved and takes the rest from `GuiceOwnedServices`, which Guice answers. `CoreBridgeModule` binds each moved service into Guice, so a class Guice still builds gets the same instance, and `CoreBridgeTest` fails if Guice could still build its own copy of something Dagger builds. To move a service:
+  - give it jakarta `@Singleton` and an `@Inject` constructor
+  - remove it from `GuiceOwnedServices` and `GuiceCoreServices`
+  - bind it in `CoreBridgeModule`
 - **Plugins still on Guice:** listeners are annotated `@BPvPListener` and found automatically. A listener for an optional plugin also takes `@PluginAdapter("<plugin>")`.
 - **Config** for new code is a typed class per feature: a Lombok `@Value` class with a static `read(ExtendedYamlConfiguration)` that reads each value with a `getOrSave` method, so missing defaults get written to the file. Provide it as a `@Singleton` `TypedConfig<X>` from `TypedConfig.of(plugin, "<file>", X::read)`. Callers hold the `TypedConfig` and call `get()` each time they need a value, and the plugin's reload re-reads it. `FishingConfig` in Progression is the example. Older code still uses `@Config(path = "...", defaultValue = "...")` fields, which only work under Guice.
 - **Logging** uses Lombok's `@CustomLog`. Lombok is used throughout (`@Getter`, `@Builder`, and so on).

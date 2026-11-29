@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.progression.profession.skill.mining.buriedcache;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.block.Chest;
 import org.bukkit.event.EventHandler;
@@ -12,7 +11,6 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.InventoryHolder;
 
-@BPvPListener
 @Singleton
 public class BuriedCacheListener implements Listener {
 

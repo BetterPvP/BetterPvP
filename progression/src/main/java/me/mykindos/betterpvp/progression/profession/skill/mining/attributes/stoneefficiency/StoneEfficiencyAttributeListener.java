@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.framework.blockbreak.rule.BlockBreakRule;
 import me.mykindos.betterpvp.core.framework.blockbreak.rule.BlockMatcher;
 import me.mykindos.betterpvp.core.framework.blockbreak.rule.RuleLayer;
 import me.mykindos.betterpvp.core.framework.blockbreak.rule.preset.BlockGroups;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -19,7 +18,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.UUID;
 import java.util.function.Predicate;
 
-@BPvPListener
 @Singleton
 public class StoneEfficiencyAttributeListener implements Listener {
 

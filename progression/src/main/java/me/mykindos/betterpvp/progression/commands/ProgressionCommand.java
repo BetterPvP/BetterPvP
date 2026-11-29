@@ -7,11 +7,9 @@ import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.IConsoleCommand;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import me.mykindos.betterpvp.progression.Progression;
-import me.mykindos.betterpvp.progression.commands.loader.ProgressionCommandLoader;
 import me.mykindos.betterpvp.progression.profession.fishing.FishingHandler;
 import me.mykindos.betterpvp.progression.profession.mining.MiningHandler;
 import me.mykindos.betterpvp.progression.profession.skill.ProfessionNodeManager;
@@ -25,8 +23,11 @@ import java.util.UUID;
 @Singleton
 public class ProgressionCommand extends Command implements IConsoleCommand {
 
-    public ProgressionCommand() {
+    @Inject
+    ProgressionCommand(ReloadCommand reloadCommand, WipeSubCommand wipeCommand) {
         aliases.add("progression");
+        subCommands.add(reloadCommand);
+        subCommands.add(wipeCommand);
     }
 
     @Override
@@ -51,11 +52,9 @@ public class ProgressionCommand extends Command implements IConsoleCommand {
     }
 
     @Singleton
-    @SubCommand(ProgressionCommand.class)
-    private static class ReloadCommand extends Command implements IConsoleCommand {
+    static class ReloadCommand extends Command implements IConsoleCommand {
 
         private final Progression progression;
-        private final ProgressionCommandLoader commandLoader;
         private final ProfessionNodeManager professionNodeManager;
         private final FishingHandler fishingHandler;
         private final MiningHandler miningHandler;
@@ -64,12 +63,10 @@ public class ProgressionCommand extends Command implements IConsoleCommand {
         private final ClientManager clientManager;
 
         @Inject
-        ReloadCommand(Progression progression, ProgressionCommandLoader commandLoader,
-                      ProfessionNodeManager professionNodeManager, FishingHandler fishingHandler,
+        ReloadCommand(Progression progression, ProfessionNodeManager professionNodeManager, FishingHandler fishingHandler,
                       MiningHandler miningHandler, WoodcuttingHandler woodcuttingHandler,
                       ProfessionProfileManager profileManager, ClientManager clientManager) {
             this.progression = progression;
-            this.commandLoader = commandLoader;
             this.professionNodeManager = professionNodeManager;
             this.fishingHandler = fishingHandler;
             this.miningHandler = miningHandler;
@@ -98,7 +95,7 @@ public class ProgressionCommand extends Command implements IConsoleCommand {
             progression.reload();
             progression.getReloadables().forEach(Reloadable::reload);
 
-            commandLoader.reload(progression.getClass().getPackageName());
+            progression.reloadCommands();
             professionNodeManager.reload();
             fishingHandler.loadConfig();
             woodcuttingHandler.loadConfig();

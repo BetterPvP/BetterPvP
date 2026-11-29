@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.progression.profession.woodcutting.event.PlayerChopLogEvent;
 import org.bukkit.NamespacedKey;
@@ -15,7 +14,6 @@ import org.bukkit.event.Listener;
 
 import java.util.Objects;
 
-@BPvPListener
 @Singleton
 public class CompactedLogAttributeListener implements Listener {
 

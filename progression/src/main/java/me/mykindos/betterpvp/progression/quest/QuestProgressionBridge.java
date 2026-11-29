@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.progression.quest;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.content.manifest.ManifestCollectEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.quest.QuestManager;
 import me.mykindos.betterpvp.core.quest.model.PrimitiveData;
 import me.mykindos.betterpvp.core.quest.primitive.QuestPrimitiveHandlers;
@@ -23,7 +22,6 @@ import org.bukkit.event.Listener;
  * This is the leaf-module extension pattern — core stays unaware of progression.
  */
 @Singleton
-@BPvPListener
 public class QuestProgressionBridge implements Listener {
 
     private final QuestManager questManager;

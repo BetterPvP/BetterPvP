@@ -2,12 +2,10 @@ package me.mykindos.betterpvp.progression.profession.skill.woodcutting.attribute
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.progression.profession.skill.woodcutting.attributes.barkchance.BarkChanceAttributeListener.BarkDropEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
-@BPvPListener
 @Singleton
 public class BarkMultiplierAttributeListener implements Listener {
 

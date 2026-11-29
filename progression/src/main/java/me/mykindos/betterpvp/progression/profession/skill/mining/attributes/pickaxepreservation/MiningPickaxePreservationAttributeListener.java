@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.progression.profession.skill.mining.attributes.pic
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.Tag;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -10,7 +9,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.inventory.ItemStack;
 
-@BPvPListener
 @Singleton
 public class MiningPickaxePreservationAttributeListener implements Listener {
 

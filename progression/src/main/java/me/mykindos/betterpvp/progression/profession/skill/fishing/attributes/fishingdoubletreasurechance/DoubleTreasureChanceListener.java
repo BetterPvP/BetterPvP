@@ -6,7 +6,6 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.loot.LootBundle;
 import me.mykindos.betterpvp.core.loot.LootContext;
 import me.mykindos.betterpvp.core.loot.LootSource;
@@ -32,7 +31,6 @@ import org.bukkit.util.Vector;
 import java.util.Objects;
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 @CustomLog
 public class DoubleTreasureChanceListener implements Listener {

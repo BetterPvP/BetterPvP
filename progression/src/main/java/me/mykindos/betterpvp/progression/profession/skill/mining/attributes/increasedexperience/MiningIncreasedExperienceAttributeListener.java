@@ -3,12 +3,10 @@ package me.mykindos.betterpvp.progression.profession.skill.mining.attributes.inc
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.components.professions.PlayerProgressionExperienceEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
-@BPvPListener
 @Singleton
 public class MiningIncreasedExperienceAttributeListener implements Listener {
 

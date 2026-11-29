@@ -5,23 +5,20 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.progression.profile.ProfessionProfileManager;
-import me.mykindos.betterpvp.progression.profile.repository.ProfessionProfileRepository;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 
 @Singleton
-@SubCommand(ProgressionCommand.class)
 public class WipeSubCommand extends Command {
 
     private final ClientManager clientManager;
     private final ProfessionProfileManager professionProfileManager;
 
     @Inject
-    public WipeSubCommand(ClientManager clientManager, ProfessionProfileManager professionProfileManager, ProfessionProfileRepository professionProfileRepository) {
+    WipeSubCommand(ClientManager clientManager, ProfessionProfileManager professionProfileManager) {
         this.clientManager = clientManager;
         this.professionProfileManager = professionProfileManager;
     }

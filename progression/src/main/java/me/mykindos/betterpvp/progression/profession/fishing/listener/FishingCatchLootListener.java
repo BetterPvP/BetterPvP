@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.progression.profession.fishing.listener;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.loot.event.LootAwardedEvent;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
@@ -27,7 +26,6 @@ import org.bukkit.event.Listener;
  * this listener observes each awarded entry and applies item reservation, despawn lifetime,
  * and FishLoot bookkeeping.
  */
-@BPvPListener
 @Singleton
 public class FishingCatchLootListener implements Listener {
 

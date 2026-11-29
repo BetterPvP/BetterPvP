@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
 import me.mykindos.betterpvp.core.components.professions.PlayerProgressionExperienceEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -31,7 +30,6 @@ import org.bukkit.event.Listener;
 
 import java.util.function.Function;
 
-@BPvPListener
 @Singleton
 public class ProgressionListener implements Listener {
 

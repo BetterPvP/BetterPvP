@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.loot.event.LootAwardedEvent;
 import me.mykindos.betterpvp.core.loot.item.DroppedItemLoot;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
@@ -19,7 +18,6 @@ import org.bukkit.event.Listener;
  * Reserves dropped log items for the chopping player when they have the Protection effect.
  * Observes the {@link LootAwardedEvent} fired by the woodcutting log-drop replacement flow.
  */
-@BPvPListener
 @Singleton
 public class WoodcuttingLogDropLootListener implements Listener {
 

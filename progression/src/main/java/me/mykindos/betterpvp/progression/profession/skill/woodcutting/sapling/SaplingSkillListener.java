@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.progression.profession.skill.woodcutting.sapling;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -15,7 +14,6 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import java.util.EnumMap;
 import java.util.Map;
 
-@BPvPListener
 @Singleton
 public class SaplingSkillListener implements Listener {
 

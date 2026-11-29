@@ -2,14 +2,12 @@ package me.mykindos.betterpvp.progression.profession.skill.fishing.attributes.fi
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 
-@BPvPListener
 @Singleton
 public class FishingDurabilityReductionAttributeListener implements Listener {
 

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.tips;
 
 import com.google.inject.Inject;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
@@ -9,7 +10,6 @@ import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.properties.ClientProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -25,15 +25,12 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
-
 @CustomLog
 @Singleton
 @BPvPListener
 public class TipListener implements Listener {
 
-    @Inject
-    @Config(path = "core.tips.timeBetweenTips", defaultValue = "150.0")
-    public double timeBetweenTips;
+    private final TypedConfig<TipConfig> tipConfig;
 
     public final Core core;
 
@@ -42,7 +39,8 @@ public class TipListener implements Listener {
     public final ClientManager clientManager;
 
     @Inject
-    public TipListener(Core core, ClientManager clientManager, TipManager tipManager) {
+    public TipListener(Core core, ClientManager clientManager, TipManager tipManager, TypedConfig<TipConfig> tipConfig) {
+        this.tipConfig = tipConfig;
         super();
         this.core = core;
         this.clientManager = clientManager;
@@ -60,7 +58,7 @@ public class TipListener implements Listener {
             final Client client = clientManager.search().online(player);
             final Gamer gamer = client.getGamer();
             if ((boolean) client.getProperty(ClientProperty.TIPS_ENABLED).orElse(true)) {
-                if (UtilTime.elapsed(gamer.getLastTip(), (long) timeBetweenTips * 1000L)) {
+                if (UtilTime.elapsed(gamer.getLastTip(), (long) tipConfig.get().getTimeBetweenTips() * 1000L)) {
                     UtilServer.runTaskAsync(core, () -> UtilServer.callEvent(new TipEvent(player, gamer)));
                 }
             }

@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.resourcepack;
 
 import com.google.gson.Gson;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.config.Config;
 
 import java.io.IOException;
 import java.net.URI;
@@ -20,16 +20,19 @@ import java.util.Optional;
 @Singleton
 public class PackServerReleaseStore implements PackReleaseStore {
 
+    private final TypedConfig<ResourcePackConfig> resourcePackConfig;
+
+    @Inject
+    PackServerReleaseStore(TypedConfig<ResourcePackConfig> resourcePackConfig) {
+        this.resourcePackConfig = resourcePackConfig;
+    }
+
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     private final Gson gson = new Gson();
 
-    @Inject
-    @Config(path = "core.resourcepack.server", defaultValue = "https://packs.brauw.dev")
-    private String server;
-
     @Override
     public Optional<PackRelease> latest(String channel) {
-        final HttpRequest request = HttpRequest.newBuilder(URI.create(server + "/manifest/" + channel + ".json"))
+        final HttpRequest request = HttpRequest.newBuilder(URI.create(resourcePackConfig.get().getServer() + "/manifest/" + channel + ".json"))
                 .timeout(Duration.ofSeconds(10))
                 .GET()
                 .build();
@@ -37,16 +40,16 @@ public class PackServerReleaseStore implements PackReleaseStore {
         try {
             response = client.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (IOException ex) {
-            throw new IllegalStateException("Could not reach the pack server at " + server, ex);
+            throw new IllegalStateException("Could not reach the pack resourcePackConfig.get().getServer() at " + resourcePackConfig.get().getServer(), ex);
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Interrupted while reading the pack server", ex);
+            throw new IllegalStateException("Interrupted while reading the pack resourcePackConfig.get().getServer()", ex);
         }
         if (response.statusCode() == 404) {
             return Optional.empty();
         }
         if (response.statusCode() != 200) {
-            throw new IllegalStateException("Pack server answered " + response.statusCode() + " for channel " + channel);
+            throw new IllegalStateException("Pack resourcePackConfig.get().getServer() answered " + response.statusCode() + " for channel " + channel);
         }
         return Optional.ofNullable(gson.fromJson(response.body(), PackRelease.class));
     }

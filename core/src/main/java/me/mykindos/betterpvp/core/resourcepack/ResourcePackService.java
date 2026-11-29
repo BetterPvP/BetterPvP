@@ -1,11 +1,11 @@
 package me.mykindos.betterpvp.core.resourcepack;
 
 import com.google.inject.Inject;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import com.google.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 
 import java.util.Optional;
@@ -20,18 +20,16 @@ import java.util.concurrent.atomic.AtomicReference;
 @Singleton
 public class ResourcePackService {
 
+    private final TypedConfig<ResourcePackConfig> resourcePackConfig;
+
     private final Core core;
     private final PackReleaseStore store;
     private final PackServerReleaseStore packServer;
     private final AtomicReference<PackRelease> current = new AtomicReference<>();
 
-    @Getter
     @Inject
-    @Config(path = "core.resourcepack.channel", defaultValue = "staging")
-    private String channel;
-
-    @Inject
-    public ResourcePackService(Core core, PackReleaseStore store, PackServerReleaseStore packServer) {
+    public ResourcePackService(Core core, PackReleaseStore store, PackServerReleaseStore packServer, TypedConfig<ResourcePackConfig> resourcePackConfig) {
+        this.resourcePackConfig = resourcePackConfig;
         this.core = core;
         this.store = store;
         this.packServer = packServer;
@@ -45,13 +43,13 @@ public class ResourcePackService {
         UtilServer.runTaskAsync(core, () -> {
             final Optional<PackRelease> latest;
             try {
-                latest = store.latest(channel).or(() -> packServer.latest(channel));
+                latest = store.latest(resourcePackConfig.get().getChannel()).or(() -> packServer.latest(resourcePackConfig.get().getChannel()));
             } catch (Exception ex) {
-                log.error("Could not read the {} resource pack release", channel, ex).submit();
+                log.error("Could not read the {} resource pack release", resourcePackConfig.get().getChannel(), ex).submit();
                 return;
             }
             if (latest.isEmpty()) {
-                log.warn("Channel {} has no resource pack release, so no packs are sent", channel).submit();
+                log.warn("Channel {} has no resource pack release, so no packs are sent", resourcePackConfig.get().getChannel()).submit();
                 return;
             }
             final PackRelease release = latest.get();
@@ -59,9 +57,13 @@ public class ResourcePackService {
             if (previous != null && previous.getVersion().equals(release.getVersion())) {
                 return;
             }
-            log.info("Serving resource pack release {} of {}", release.getVersion(), channel).submit();
+            log.info("Serving resource pack release {} of {}", release.getVersion(), resourcePackConfig.get().getChannel()).submit();
             UtilServer.runTask(core, () -> UtilServer.callEvent(new PackReleaseChangedEvent(previous, release)));
         });
+    }
+
+    public String getChannel() {
+        return resourcePackConfig.get().getChannel();
     }
 
 }

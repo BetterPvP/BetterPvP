@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.repair;
 
 import com.google.inject.Inject;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.component.impl.durability.DurabilityComponent;
@@ -38,23 +38,12 @@ import java.util.Optional;
 @Singleton
 public class RepairService {
 
-    @Inject
-    @Config(path = "repair.requiredSwings", defaultValue = "3")
-    private int requiredSwings;
+    private final TypedConfig<RepairConfig> repairConfig;
 
     @Inject
-    @Config(path = "repair.lifetimeMultiplier", defaultValue = "3")
-    private int lifetimeMultiplier;
-
-    /** Durability restored per repair execution, as a fraction of the item's max durability. */
-    @Inject
-    @Config(path = "repair.baseFraction", defaultValue = "0.10")
-    private double baseFraction;
-
-    /** Reinforcements consumed per repair execution per purity order (level + 1). */
-    @Inject
-    @Config(path = "repair.reinforcementsPerPurityOrder", defaultValue = "3")
-    private int reinforcementsPerPurityOrder;
+    RepairService(TypedConfig<RepairConfig> repairConfig) {
+        this.repairConfig = repairConfig;
+    }
 
     /**
      * Attempts to resolve a repair from the given anvil contents.
@@ -105,9 +94,9 @@ public class RepairService {
         // Exhausted lifetime budget takes priority: the item can never be repaired again,
         // regardless of how much catalyst is present. Surface that state first so the
         // hologram never misleads the player into stockpiling reinforcements.
-        if (!repairable.isRepairable(maxDamage, lifetimeMultiplier)) {
+        if (!repairable.isRepairable(maxDamage, repairConfig.get().getLifetimeMultiplier())) {
             return Optional.of(new RepairPlan(target, durability, repairable, rarity, 0,
-                    false, RepairPlan.Status.EXHAUSTED, requiredSwings, requiredReinforcements,
+                    false, RepairPlan.Status.EXHAUSTED, repairConfig.get().getRequiredSwings(), requiredReinforcements,
                     Collections.emptyList()));
         }
 
@@ -135,12 +124,12 @@ public class RepairService {
         // never be shadowed by this informational plan.
         if (reinforcementUnits < requiredReinforcements) {
             return Optional.of(new RepairPlan(target, durability, repairable, rarity, 0,
-                    false, RepairPlan.Status.INSUFFICIENT_CATALYST, requiredSwings,
+                    false, RepairPlan.Status.INSUFFICIENT_CATALYST, repairConfig.get().getRequiredSwings(),
                     requiredReinforcements, Collections.emptyList()));
         }
 
-        final int budget = repairable.remainingBudget(maxDamage, lifetimeMultiplier);
-        final int perExecution = (int) Math.floor(maxDamage * baseFraction);
+        final int budget = repairable.remainingBudget(maxDamage, repairConfig.get().getLifetimeMultiplier());
+        final int perExecution = (int) Math.floor(maxDamage * repairConfig.get().getBaseFraction());
         final int restoreAmount = Math.min(durability.getDamage(), Math.min(budget, perExecution));
         if (restoreAmount <= 0) {
             return Optional.empty();
@@ -150,7 +139,7 @@ public class RepairService {
                 planReinforcementConsumption(reinforcements, requiredReinforcements);
 
         return Optional.of(new RepairPlan(target, durability, repairable, rarity, restoreAmount,
-                true, RepairPlan.Status.READY, requiredSwings, requiredReinforcements,
+                true, RepairPlan.Status.READY, repairConfig.get().getRequiredSwings(), requiredReinforcements,
                 consumptions));
     }
 
@@ -166,7 +155,7 @@ public class RepairService {
                 .filter(PurityComponent::isAttuned)
                 .map(PurityComponent::getPurity)
                 .orElse(ItemPurity.FRAGILE);
-        return reinforcementsPerPurityOrder * (purity.getLevel() + 1);
+        return repairConfig.get().getReinforcementsPerPurityOrder() * (purity.getLevel() + 1);
     }
 
     /**

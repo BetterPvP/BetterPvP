@@ -3,11 +3,14 @@ package me.mykindos.betterpvp.core.framework.feature;
 import com.google.inject.Binding;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import com.google.inject.Key;
 import com.google.inject.spi.Element;
 import com.google.inject.spi.Elements;
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -37,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * While core is half on Dagger, every core service must exist once. These tests fail when a service Dagger builds
@@ -52,18 +56,39 @@ class CoreBridgeTest {
 
     @Test
     void theBridgeBindsExactlyTheServicesThatMoved() {
-        assertEquals(names(movedServices()), names(bridged()));
+        final Set<Class<?>> services = bridged();
+        services.remove(TypedConfig.class);
+        assertEquals(names(movedServices()), names(services));
+    }
+
+    @Test
+    void theBridgeBindsEveryTypedConfigTheComponentProvides() {
+        final Set<Key<?>> keys = bridgedKeys();
+        for (Method method : CoreComponent.class.getDeclaredMethods()) {
+            if (method.getReturnType() == TypedConfig.class) {
+                assertTrue(keys.contains(Key.get(method.getGenericReturnType())), method.getName() + " is not bridged");
+            }
+        }
     }
 
     @Test
     void guiceGetsTheComponentsOneInstanceOfEachMovedService() throws Exception {
-        final CoreComponent component = DaggerCoreComponent.factory().create(mock(Core.class), mock(GuiceOwnedServices.class));
+        final Core core = mock(Core.class);
+        when(core.getConfig("config")).thenReturn(new ExtendedYamlConfiguration());
+        when(core.getReloadables()).thenReturn(new ArrayList<>());
+        final CoreComponent component = DaggerCoreComponent.factory().create(core, mock(GuiceOwnedServices.class));
         final Injector guice = Guice.createInjector(new CoreBridgeModule(component));
         for (Method method : CoreServices.class.getMethods()) {
             if (movedServices().contains(method.getReturnType())) {
                 final Object fromDagger = method.invoke(component);
                 assertSame(fromDagger, method.invoke(component), method.getName() + " is not a Dagger singleton");
                 assertSame(fromDagger, guice.getInstance(method.getReturnType()), method.getName() + " differs in Guice");
+            }
+        }
+        for (Method method : CoreComponent.class.getDeclaredMethods()) {
+            if (method.getReturnType() == TypedConfig.class) {
+                assertSame(method.invoke(component), guice.getInstance(Key.get(method.getGenericReturnType())),
+                        method.getName() + " differs in Guice");
             }
         }
     }
@@ -139,10 +164,16 @@ class CoreBridgeTest {
     }
 
     private static Set<Class<?>> bridged() {
+        return bridgedKeys().stream()
+                .map(key -> key.getTypeLiteral().getRawType())
+                .collect(Collectors.toCollection(HashSet::new));
+    }
+
+    private static Set<Key<?>> bridgedKeys() {
         final List<Element> elements = Elements.getElements(new CoreBridgeModule(mock(CoreComponent.class)));
         return elements.stream()
                 .filter(Binding.class::isInstance)
-                .map(element -> ((Binding<?>) element).getKey().getTypeLiteral().getRawType())
+                .map(element -> ((Binding<?>) element).getKey())
                 .collect(Collectors.toSet());
     }
 

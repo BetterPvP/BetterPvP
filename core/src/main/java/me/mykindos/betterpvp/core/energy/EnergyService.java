@@ -1,10 +1,10 @@
 package me.mykindos.betterpvp.core.energy;
 
 import com.google.inject.Inject;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import com.google.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.energy.events.DegenerateEnergyEvent;
 import me.mykindos.betterpvp.core.energy.events.EnergyEvent;
@@ -31,35 +31,15 @@ import java.util.concurrent.ConcurrentHashMap;
 @Singleton
 public class EnergyService {
 
-    @Inject
-    @Config(path = "energy.nerf-energy-regen", defaultValue = "false")
-    private boolean nerfEnergyRegen;
-
-    @Inject
-    @Config(path = "energy.consumption-regen-delay", defaultValue = "0.5")
-    private double consumptionRegenDelay;
-
-    @Getter
-    @Inject
-    @Config(path = "energy.max-energy", defaultValue = "150.0")
-    public double maxEnergy = 150.0D;
-
-    @Getter
-    @Inject
-    @Config(path = "energy.energy-per-second", defaultValue = "15.0")
-    public double energyPerSecond = 10D;
-
-    @Getter
-    @Inject
-    @Config(path = "energy.energy-per-tick-nerfed", defaultValue = "8.0")
-    public double nerfedEnergyPerSecond = 8D;
+    private final TypedConfig<EnergyConfig> energyConfig;
 
     @Getter
     private final Map<UUID, Energy> energyMap = new ConcurrentHashMap<>();
     private final CooldownManager cooldownManager;
 
     @Inject
-    public EnergyService(CooldownManager cooldownManager) {
+    public EnergyService(CooldownManager cooldownManager, TypedConfig<EnergyConfig> energyConfig) {
+        this.energyConfig = energyConfig;
         this.cooldownManager = cooldownManager;
     }
 
@@ -84,7 +64,7 @@ public class EnergyService {
 
     public boolean isOnRegenCooldown(Player player) {
         long lastUsed = energyMap.get(player.getUniqueId()).getLastUse();
-        return !UtilTime.elapsed(lastUsed, (long) (consumptionRegenDelay * 1000L));
+        return !UtilTime.elapsed(lastUsed, (long) (energyConfig.get().getConsumptionRegenDelay() * 1000L));
     }
 
     public void reduceEnergy(UUID id, double energy) {
@@ -161,11 +141,11 @@ public class EnergyService {
                 continue;
             }
 
-            double regen = energyPerSecond;
+            double regen = energyConfig.get().getEnergyPerSecond();
 
-            if (nerfEnergyRegen) {
+            if (energyConfig.get().isNerfEnergyRegen()) {
                 if (player.isSprinting() || UtilBlock.isInLiquid(player) || player.isGliding()) {
-                    regen = nerfedEnergyPerSecond;
+                    regen = energyConfig.get().getNerfedEnergyPerSecond();
                 }
             }
             regen = regen / 20;
@@ -181,8 +161,8 @@ public class EnergyService {
      */
     public void updateMax(Player player) {
         UtilServer.runTaskAsync(JavaPlugin.getPlugin(Core.class), () -> {
-            final UpdateMaxEnergyEvent event = new UpdateMaxEnergyEvent(player, maxEnergy);
-            double max = event.callEvent() ? event.getNewMax() : maxEnergy;
+            final UpdateMaxEnergyEvent event = new UpdateMaxEnergyEvent(player, energyConfig.get().getMaxEnergy());
+            double max = event.callEvent() ? event.getNewMax() : energyConfig.get().getMaxEnergy();
             energyMap.get(player.getUniqueId()).setMax(max);
         });
 
@@ -195,11 +175,23 @@ public class EnergyService {
     private void addToMap(UUID id) {
         energyMap.computeIfAbsent(id, (key) -> {
             final Player player = Bukkit.getPlayer(key);
-            if (player == null) return new Energy(maxEnergy, maxEnergy, 0);
-            final UpdateMaxEnergyEvent event = new UpdateMaxEnergyEvent(player, maxEnergy);
-            double max = event.callEvent() ? event.getNewMax() : maxEnergy;
+            if (player == null) return new Energy(energyConfig.get().getMaxEnergy(), energyConfig.get().getMaxEnergy(), 0);
+            final UpdateMaxEnergyEvent event = new UpdateMaxEnergyEvent(player, energyConfig.get().getMaxEnergy());
+            double max = event.callEvent() ? event.getNewMax() : energyConfig.get().getMaxEnergy();
             return new Energy(max, max, 0);
         });
+    }
+
+    public double getMaxEnergy() {
+        return energyConfig.get().getMaxEnergy();
+    }
+
+    public double getEnergyPerSecond() {
+        return energyConfig.get().getEnergyPerSecond();
+    }
+
+    public double getNerfedEnergyPerSecond() {
+        return energyConfig.get().getNerfedEnergyPerSecond();
     }
 
 }

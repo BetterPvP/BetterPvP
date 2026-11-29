@@ -1,11 +1,12 @@
 package me.mykindos.betterpvp.core.tracking.listeners;
 
 import com.google.inject.Inject;
+import me.mykindos.betterpvp.core.tracking.ActivityConfig;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLog;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
-import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.tracking.ActivitySnapshot;
@@ -28,9 +29,7 @@ import java.util.Map;
 @BPvPListener
 public class ActivityTrackingListener implements Listener {
 
-    @Inject
-    @Config(path = "activity.min-damage-threshold", defaultValue = "5.0")
-    private double minDamageThreshold;
+    private final TypedConfig<ActivityConfig> activityConfig;
 
     private final Core core;
     private final PlayerActivityService activityService;
@@ -39,7 +38,8 @@ public class ActivityTrackingListener implements Listener {
 
     @Inject
     public ActivityTrackingListener(Core core, PlayerActivityService activityService,
-                                    ActivitySnapshotRepository repository, DamageLogManager damageLogManager) {
+                                    ActivitySnapshotRepository repository, DamageLogManager damageLogManager, TypedConfig<ActivityConfig> activityConfig) {
+        this.activityConfig = activityConfig;
         this.core = core;
         this.activityService = activityService;
         this.repository = repository;
@@ -85,7 +85,7 @@ public class ActivityTrackingListener implements Listener {
     public void onDamage(DamageEvent event) {
         if (!(event.getDamager() instanceof Player)) return;
         if (!(event.getDamagee() instanceof Player damagee)) return;
-        if (event.getModifiedDamage() < minDamageThreshold) return;
+        if (event.getModifiedDamage() < activityConfig.get().getMinDamageThreshold()) return;
         if (!damagee.getWorld().getName().equals(BPvPWorld.MAIN_WORLD_NAME)) return;
         activityService.recordCombat(damagee.getLocation());
     }

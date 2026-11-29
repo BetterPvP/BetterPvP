@@ -104,12 +104,13 @@ public class ClansAuctionDeliveryService implements IAuctionDeliveryService {
      */
     @Override
     public CompletableFuture<Boolean> deliverCurrency(UUID target, int amount, String reference) {
-        Optional<Clan> clanOptional = clanManager.getClanByPlayer(target);
-        if (clanOptional.isEmpty()) {
-            return CompletableFuture.completedFuture(false);
-        }
-        Clan clan = clanOptional.get();
-        final Movement proceeds = new Movement(LedgerParty.system(LedgerAccounts.AUCTION_HOUSE), bank.account(clan),
+        final Optional<Clan> clanOptional = clanManager.getClanByPlayer(target);
+        // A seller with no clan, or one this server cannot see, is paid into their own account instead
+        final Clan clan = clanOptional.orElse(null);
+        final LedgerParty payee = clan == null
+                ? LedgerParty.system(LedgerAccounts.player(target))
+                : bank.account(clan);
+        final Movement proceeds = new Movement(LedgerParty.system(LedgerAccounts.AUCTION_HOUSE), payee,
                 amount, "auction.proceeds");
         return bank.post(List.of(proceeds), reference)
                 .thenCompose(receipt -> {
@@ -120,10 +121,17 @@ public class ClansAuctionDeliveryService implements IAuctionDeliveryService {
                     return PostingRetry.untilAnswered(() -> bank.post(List.of(proceeds), reference));
                 })
                 .thenApply(receipt -> {
+                    // Paid under this reference already, to the seller's clan or account as it was then
+                    if (receipt.getStatus() == LedgerStatus.DUPLICATE) {
+                        return true;
+                    }
                     if (!receipt.isPosted()) {
-                        log.error("Auction proceeds {} of ${} to clan {} did not land: {}", reference, amount,
-                                clan.getId(), receipt.getStatus()).submit();
+                        log.error("Auction proceeds {} of ${} to {} did not land: {}", reference, amount,
+                                payee.getAccount(), receipt.getStatus()).submit();
                         return false;
+                    }
+                    if (clan == null) {
+                        return true;
                     }
                     clan.messageClan("clans.auction.currency-received", new Object[]{Component.text("$" + UtilFormat.formatNumber(amount), NamedTextColor.GREEN)}, null, true);
                     clan.messageClan("clans.auction.currency-withdraw-info", null, null, true);

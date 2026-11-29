@@ -49,6 +49,8 @@ public class AuctionManager {
     private final Set<Long> buying = ConcurrentHashMap.newKeySet();
     /** Auctions whose item is being delivered, so a delivery that takes a while is not started twice. */
     private final Set<Long> delivering = ConcurrentHashMap.newKeySet();
+    /** Auctions whose proceeds are on their way to the seller. */
+    private final Set<Long> paying = ConcurrentHashMap.newKeySet();
 
     @Setter
     private IAuctionDeliveryService deliveryService = new DefaultAuctionDeliveryService();
@@ -155,6 +157,24 @@ public class AuctionManager {
         });
     }
 
+    /**
+     * Pays the seller their share of a sale that has not reached them yet. The payment is named after the auction, so
+     * paying again after it landed moves nothing.
+     */
+    public void payProceeds(Auction auction) {
+        if (auction.isProceedsPaid() || !paying.add(auction.getAuctionID())) {
+            return;
+        }
+        getDeliveryService().deliverCurrency(auction.getSeller(), (int) (auction.getSellPrice() * 0.95),
+                "auction-proceeds:" + auction.getAuctionID()).whenComplete((paid, failure) -> {
+            paying.remove(auction.getAuctionID());
+            if (failure == null && Boolean.TRUE.equals(paid)) {
+                auction.setProceedsPaid(true);
+                auctionRepository.setProceedsPaid(auction);
+            }
+        });
+    }
+
     /** Whether a purchase of the auction is waiting on the database or the ledger. */
     public boolean isBuying(Auction auction) {
         return buying.contains(auction.getAuctionID());
@@ -166,11 +186,12 @@ public class AuctionManager {
         auction.setTransaction(new AuctionTransaction(auction.getAuctionID(), player.getUniqueId()));
         getAuctionRepository().saveAuctionTransaction(player.getUniqueId(), auction);
 
-        getDeliveryService().deliverCurrency(auction.getSeller(), (int) (auction.getSellPrice() * 0.95),
-                "auction-proceeds:" + auction.getAuctionID());
+        auction.setProceedsPaid(false);
+        payProceeds(auction);
 
         deliverAuction(player.getUniqueId(), auction).thenAccept(delivered -> {
-            if (delivered) {
+            // An unpaid seller keeps the listing on the books until the next pass pays them
+            if (delivered && auction.isProceedsPaid()) {
                 getActiveAuctions().remove(auction);
             }
         });

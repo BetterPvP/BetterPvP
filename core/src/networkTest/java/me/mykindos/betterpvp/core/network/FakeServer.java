@@ -25,9 +25,11 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -47,6 +49,11 @@ public final class FakeServer implements AutoCloseable {
     private final ServiceLedger ledger;
     private final NatsSiteDirectory directory;
     private final PlayerChanges changes;
+    private final Map<UUID, PlayerMock> online = new ConcurrentHashMap<>();
+
+    /** Whether a player another server claims is handed over, as the plugin does. */
+    @Setter
+    private volatile boolean handingOver = true;
 
     /** What this server still has to write for a player before it lets them go. Nothing, unless a test says so. */
     @Setter
@@ -60,6 +67,12 @@ public final class FakeServer implements AutoCloseable {
         this.handoff = new PlayerHandoff(
                 new NatsPlayerLeases(new SessionCalls(connection, network.getPrefix(), name), Duration.ofSeconds(2)),
                 network.getFixture().getStore(), network.getFixture().getCapture(), player -> flush.flush(player));
+        handoff.onWanted(player -> {
+            final PlayerMock wanted = online.get(player);
+            if (wanted != null && handingOver) {
+                handoff.handOver(wanted);
+            }
+        });
         this.hosts = new PlacementSiteHosts(bus);
         this.ledger = new ServiceLedger(new NatsLedgerTransport(connection, network.getPrefix(), name,
                 Duration.ofSeconds(2)), Runnable::run);
@@ -77,12 +90,21 @@ public final class FakeServer implements AutoCloseable {
         final PlayerMock joined = new PlayerMock(MockBukkit.getMock(), "Mover", player);
         MockBukkit.getMock().addPlayer(joined);
         handoff.join(joined);
+        online.put(player, joined);
         return joined;
     }
 
     /** Saves and releases the player, then disconnects them, as their quit would. */
     public void leave(@NotNull PlayerMock player) {
         handoff.leave(player).join();
+        online.remove(player.getUniqueId(), player);
+        player.disconnect();
+    }
+
+    /** Disconnects the player as a quit does, which saves and releases them unless they were handed over. */
+    public void quit(@NotNull PlayerMock player) {
+        handoff.quit(player).join();
+        online.remove(player.getUniqueId(), player);
         player.disconnect();
     }
 

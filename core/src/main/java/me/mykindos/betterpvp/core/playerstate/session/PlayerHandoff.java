@@ -20,6 +20,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
 
 /**
  * Moves a player's state onto this server when they arrive and off it when they leave.
@@ -30,6 +31,10 @@ import java.util.concurrent.atomic.AtomicLong;
  * so the next server waits for it. Every save under a lease uses a
  * higher version than
  * the last, and a newer lease's versions outrank an older one's, so a stale server's save is always rejected.
+ * <p>
+ * A player is connected to the next server before they quit this one, so when the next server claims them this one
+ * hands them over: it saves and releases straight away, and their quit later does nothing. If they are still here a while
+ * after that, the move failed and they are reclaimed.
  */
 @CustomLog
 @Singleton
@@ -42,6 +47,7 @@ public class PlayerHandoff {
 
     private final Map<UUID, Ownership> owned = new ConcurrentHashMap<>();
     private final Map<UUID, PlayerState> arriving = new ConcurrentHashMap<>();
+    private final Set<UUID> handedOver = ConcurrentHashMap.newKeySet();
 
     @Inject
     public PlayerHandoff(@NotNull PlayerLeases leases, @NotNull PlayerStateStore store,
@@ -128,6 +134,58 @@ public class PlayerHandoff {
                         log.warn("{} was no longer owned by this server when released", player.getName()).submit();
                     }
                 });
+    }
+
+    /** Saves and releases the player for the server claiming them. Captures on the calling thread. */
+    public @NotNull CompletableFuture<Void> handOver(@NotNull Player player) {
+        if (!owned.containsKey(player.getUniqueId())) {
+            return CompletableFuture.completedFuture(null);
+        }
+        handedOver.add(player.getUniqueId());
+        return leave(player);
+    }
+
+    /**
+     * Saves and releases the player as they quit, unless they were handed over, which a reconnect to this same server
+     * relies on: the new connection owns them by the time the old one quits.
+     */
+    public @NotNull CompletableFuture<Void> quit(@NotNull Player player) {
+        if (handedOver.remove(player.getUniqueId())) {
+            return CompletableFuture.completedFuture(null);
+        }
+        return leave(player);
+    }
+
+    /**
+     * Owns a handed-over player again, keeping the state they have, once their move has failed and they are still here.
+     *
+     * @return whether this server owns them, false when another server kept them
+     */
+    public @NotNull CompletableFuture<Boolean> reclaim(@NotNull Player player, @NotNull Duration wait) {
+        final UUID id = player.getUniqueId();
+        if (!handedOver.contains(id)) {
+            return CompletableFuture.completedFuture(owned.containsKey(id));
+        }
+        return leases.claim(id, wait).thenCompose(epoch -> {
+            if (epoch.isEmpty()) {
+                return CompletableFuture.completedFuture(false);
+            }
+            final long fence = SessionProtocol.firstVersion(epoch.getAsLong());
+            return store.fence(id, fence).thenApply(ignored -> {
+                handedOver.remove(id);
+                owned.put(id, new Ownership(epoch.getAsLong(), new AtomicLong(fence), System.currentTimeMillis()));
+                return true;
+            }).whenComplete((ignored, failure) -> {
+                if (failure != null) {
+                    leases.release(id, epoch.getAsLong());
+                }
+            });
+        });
+    }
+
+    /** Calls {@code listener}, on any thread, with each player this server holds while another server claims them. */
+    public void onWanted(@NotNull Consumer<UUID> listener) {
+        leases.onWanted(listener);
     }
 
     /** Gives up on a write that hangs, so a stuck database cannot hold the player forever. */

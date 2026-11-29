@@ -52,6 +52,8 @@ class NatsOutageTest {
         final UUID id = UUID.randomUUID();
         final PlayerMock player = hub.arrive(id);
         player.setLevel(3);
+        // Only the lease keeps the player on the hub, so a claim below tests that it outlived the outage
+        hub.setHandingOver(false);
         final AtomicLong coins = new AtomicLong(10);
         final String account = LedgerAccounts.player(id);
         assertTrue(hub.getLedger().open(LedgerParty.held(account, PlayerJourneyTest.balance(coins))).join().isPosted());

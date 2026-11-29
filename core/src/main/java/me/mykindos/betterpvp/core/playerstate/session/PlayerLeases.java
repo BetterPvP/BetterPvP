@@ -6,6 +6,7 @@ import java.time.Duration;
 import java.util.OptionalLong;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 /** Which server owns each player. A server owns a player between a granted claim and its release. */
 public interface PlayerLeases {
@@ -25,4 +26,7 @@ public interface PlayerLeases {
 
     /** Keeps every lease this server holds alive. Called every few seconds. */
     void heartbeat();
+
+    /** Calls {@code listener}, on any thread, with each player this server holds while another server claims them. */
+    void onWanted(@NotNull Consumer<UUID> listener);
 }

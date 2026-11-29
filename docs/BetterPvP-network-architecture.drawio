@@ -1,5 +1,5 @@
 <mxfile host="app.diagrams.net" agent="Claude Code" version="24.7.17">
-  <diagram id="runtime" name="Runtime (network/preview)">
+  <diagram id="runtime" name="Runtime (camps/main)">
     <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1220" pageHeight="800" math="0" shadow="0">
       <root>
         <mxCell id="0" />
@@ -152,7 +152,7 @@
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
-        <mxCell id="merge" value="&lt;b&gt;Merge&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;into network/preview&lt;br&gt;or camps/main&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
+        <mxCell id="merge" value="&lt;b&gt;Merge&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;into camps/main&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
           <mxGeometry x="10" y="60" width="170" height="76" as="geometry" />
         </mxCell>
         <mxCell id="ci" value="&lt;b&gt;CI builds images&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;server, proxy, services&lt;br&gt;tagged with the commit&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">

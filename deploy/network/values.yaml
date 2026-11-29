@@ -2,7 +2,7 @@
 # Application, and CI sets the image tag in image.yaml.
 image:
   registry: ghcr.io/betterpvp
-  tag: network-preview
+  tag: camps-main
   pullPolicy: IfNotPresent
 
 # cluster runs CloudNativePG's Postgres. managed reads the postgres-managed secret (deploy/README.md).

@@ -2,7 +2,7 @@
 
 Production runs on k3s across several machines, see [NODES.md](NODES.md).
 
-One command sets up a box: a k3d cluster, its secrets and Argo CD. Argo CD then installs everything below from `network/preview` and keeps it in sync, so a merge there rolls out by itself.
+One command sets up a box: a k3d cluster, its secrets and Argo CD. Argo CD then installs everything below from `camps/main` and keeps it in sync, so a merge there rolls out by itself.
 
 | Piece | Version |
 |---|---|
@@ -44,7 +44,7 @@ Run it again only to change a setting below. A setting given once stays until a 
 | Variable | Default | What it is |
 |---|---|---|
 | `BPVP_TAG` | the commit CI pushed last | Pins every image to one tag CI pushed, such as a commit. `ci` follows CI again |
-| `BPVP_REVISION` | `network/preview` | The branch Argo CD follows. A pushed branch, to try its manifests |
+| `BPVP_REVISION` | `camps/main` | The branch Argo CD follows. A pushed branch, to try its manifests |
 | `BPVP_REPO` | `https://github.com/BetterPvP/BetterPvP.git` | The repository Argo CD follows |
 | `SERVICES` | `placement-service clans-service ledger-service sessions-service` | The services to run |
 | `BPVP_BUILD_LOCAL` | | `1` to build every image from this checkout and run those, see below |
@@ -69,7 +69,7 @@ Run it again only to change a setting below. A setting given once stays until a 
 
 ## Rollouts
 
-Argo CD follows `network/preview` and syncs these Applications:
+Argo CD follows `camps/main` and syncs these Applications:
 
 | Application | What it is |
 |---|---|
@@ -82,7 +82,7 @@ Argo CD follows `network/preview` and syncs these Applications:
 
 Chart versions are in `deploy/platform/values.yaml` and their settings in `values/`. Argo CD looks for new commits every minute.
 
-After a push to `network/preview` or `camps/main`, the `Server image` and `Service images` workflows build every image tagged with the commit. Pull requests only run the tests. Nothing rolls out on a push. Run the `Roll out network/preview` action in GitHub Actions to roll the box out. It writes the newest `network/preview` commit whose images are all pushed into `deploy/network/image.yaml` and pushes that, and Argo CD rolls the new images out once. Give it a commit to roll out an older one instead. A change to `deploy/` alone rolls out at once with the images already running.
+After a push to `camps/main`, the `Server image` and `Service images` workflows build every image tagged with the commit. Pull requests only run the tests. Nothing rolls out on a push. Run the `Roll out the network` action in GitHub Actions to roll the box out. It writes the newest commit on its branch, `camps/main` unless you give another, whose images are all pushed into `deploy/network/image.yaml` and pushes that, and Argo CD rolls the new images out once. Give it a commit to roll out an older one instead. A change to `deploy/` alone rolls out at once with the images already running.
 
 ### Outdated servers
 
@@ -112,7 +112,7 @@ A roll-out then shows the `network` app as OutOfSync in Argo CD, and nothing in 
 
 With `ROLLOUT=approved`, open the `network` app in Argo CD, choose History and Rollback, and roll back to an earlier revision. That revision's `image.yaml` brings back its images, and the servers on the newer version drain the same way. The next Sync goes back to the newest commit.
 
-With `ROLLOUT=instant`, Argo CD always follows the newest commit, so run `Roll out network/preview` with an earlier commit instead, or pin the images with `BPVP_TAG=<commit> deploy/up.sh` until a fix is merged.
+With `ROLLOUT=instant`, Argo CD always follows the newest commit, so run `Roll out the network` with an earlier commit instead, or pin the images with `BPVP_TAG=<commit> deploy/up.sh` until a fix is merged.
 
 ### From this checkout
 
@@ -122,7 +122,7 @@ BPVP_BUILD_LOCAL=1 PLUGIN_DIR=~/Downloads/plugins deploy/up.sh
 
 `deploy/build-local.sh` builds the suite, the proxy and every service with Gradle, then their images, and the cluster runs those under a new tag each time. It needs no registry and no secrets. `BPVP_TAG=ci` goes back to the images CI pushed.
 
-The manifests still come from git. To try a change to them, push the branch and run `BPVP_REVISION=<branch> deploy/up.sh`, then `BPVP_REVISION=network/preview deploy/up.sh` to go back.
+The manifests still come from git. To try a change to them, push the branch and run `BPVP_REVISION=<branch> deploy/up.sh`, then `BPVP_REVISION=camps/main deploy/up.sh` to go back.
 
 ### Managed Postgres
 
@@ -185,7 +185,7 @@ Maintenance is shared by every proxy through the NATS bucket `bpvp-maintenance`.
 
 ### Server list
 
-The MOTD is set in `network/templates/proxies.yaml`, as `BPVP_MOTD` and `BPVP_MAINTENANCE_MOTD` in MiniMessage. The server list shows no icon. To change the MOTD, edit those values and merge into `network/preview`. Argo CD applies the new ProxyFleet within a minute and Shulker replaces the proxies, which read the new values at start.
+The MOTD is set in `network/templates/proxies.yaml`, as `BPVP_MOTD` and `BPVP_MAINTENANCE_MOTD` in MiniMessage. The server list shows no icon. To change the MOTD, edit those values and merge into `camps/main`. Argo CD applies the new ProxyFleet within a minute and Shulker replaces the proxies, which read the new values at start.
 
 ## Services
 

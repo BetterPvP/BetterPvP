@@ -1,7 +1,7 @@
 # The Applications Argo CD keeps in sync. deploy/up.sh sets a box's own settings on top of these, in the platform
 # Application, so nothing about one box is in git.
 repo: https://github.com/BetterPvP/BetterPvP.git
-revision: network/preview
+revision: camps/main
 
 # k3d for one box, k3s for the multi-node cluster (deploy/NODES.md), which adds Longhorn and a load balancer.
 target: k3d

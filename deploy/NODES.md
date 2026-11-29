@@ -38,7 +38,7 @@ The cluster needs at least one core node and one game node, or one `all` node.
 ## First machine
 
 ```bash
-curl -sfL https://raw.githubusercontent.com/BetterPvP/BetterPvP/network/preview/deploy/k3s/node.sh | sudo bash -s -- init
+curl -sfL https://raw.githubusercontent.com/BetterPvP/BetterPvP/camps/main/deploy/k3s/node.sh | sudo bash -s -- init
 ```
 
 It installs k3s as the control plane on a core node and prints the cluster token and the command that adds a node. Save the token with the team's secrets.
@@ -50,7 +50,7 @@ Copy `/etc/rancher/k3s/k3s.yaml` from the machine to `~/.kube/config` on yours a
 On the new machine:
 
 ```bash
-curl -sfL https://raw.githubusercontent.com/BetterPvP/BetterPvP/network/preview/deploy/k3s/node.sh | sudo bash -s -- join game https://<first machine>:6443 <token>
+curl -sfL https://raw.githubusercontent.com/BetterPvP/BetterPvP/camps/main/deploy/k3s/node.sh | sudo bash -s -- join game https://<first machine>:6443 <token>
 ```
 
 Use `core`, `game` or `all` for its kind. The node joins with its label and the cluster starts using it. Game nodes take new Paper servers right away. Core nodes take new pods, and Longhorn copies volumes onto them over time.

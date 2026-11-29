@@ -1,10 +1,14 @@
-name: Roll out network/preview
+name: Roll out the network
 
-# Points deploy/network/image.yaml at the newest network/preview commit whose images are all pushed. Argo CD then
+# Points deploy/network/image.yaml at the newest commit on the branch whose images are all pushed. Argo CD then
 # rolls the box out once.
 on:
   workflow_dispatch:
     inputs:
+      branch:
+        description: The branch Argo CD follows
+        required: true
+        default: camps/main
       sha:
         description: A commit to roll out instead of the newest one with every image pushed
         required: false
@@ -14,18 +18,18 @@ permissions:
   packages: read
 
 concurrency:
-  group: roll-out-network-preview
+  group: roll-out-${{ inputs.branch }}
   cancel-in-progress: false
 
 jobs:
   roll-out:
-    name: Roll out network/preview
+    name: Roll out ${{ inputs.branch }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: network/preview
+          ref: ${{ inputs.branch }}
           fetch-depth: 0
 
       - uses: docker/login-action@v3
@@ -36,7 +40,7 @@ jobs:
 
       - name: Point Argo CD at the images
         env:
-          BRANCH: network/preview
+          BRANCH: ${{ inputs.branch }}
           SHA: ${{ inputs.sha }}
         shell: bash
         run: |

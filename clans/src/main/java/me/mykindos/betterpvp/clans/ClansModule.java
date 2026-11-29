@@ -26,6 +26,9 @@ import me.mykindos.betterpvp.clans.world.mine.TrainingMineConfig;
 import me.mykindos.betterpvp.clans.world.mine.TrainingMineFeature;
 import me.mykindos.betterpvp.clans.world.props.PropsFeature;
 import me.mykindos.betterpvp.clans.world.residents.ResidentsFeature;
+import me.mykindos.betterpvp.clans.world.resource.PersonalOreViewFeature;
+import me.mykindos.betterpvp.clans.world.resource.ResourceNodeContentFeature;
+import me.mykindos.betterpvp.clans.world.resource.ResourceNodesFeature;
 import me.mykindos.betterpvp.clans.world.sailing.SailingFeature;
 import me.mykindos.betterpvp.clans.world.sailing.VoyageConfig;
 import me.mykindos.betterpvp.clans.world.ship.ShipHelmsFeature;
@@ -95,6 +98,11 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(PersonalOreViewFeature.class)
+    Feature personalOreView(PersonalOreViewFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(PropsFeature.class)
     Feature props(PropsFeature feature);
 
@@ -107,6 +115,16 @@ interface ClansModule {
     @IntoMap
     @ClassKey(ResidentsFeature.class)
     Feature residents(ResidentsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ResourceNodeContentFeature.class)
+    Feature resourceNodeContent(ResourceNodeContentFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ResourceNodesFeature.class)
+    Feature resourceNodes(ResourceNodesFeature feature);
 
     @Binds
     @IntoMap

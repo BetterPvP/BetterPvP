@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.resource.archetype;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import dev.brauw.mapper.region.CuboidRegion;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
@@ -91,8 +91,8 @@ public class PersonalOreArchetype implements ResourceArchetype {
     private final Map<Integer, PersonalField> fields = new ConcurrentHashMap<>();
 
     @Inject
-    public PersonalOreArchetype(@NotNull Clans clans, @NotNull ResourceLoot loot, @NotNull ResourceNodeSpeed speed,
-                                @NotNull PersonalMineRepository repository, @NotNull ClientManager clientManager) {
+    PersonalOreArchetype(@NotNull Clans clans, @NotNull ResourceLoot loot, @NotNull ResourceNodeSpeed speed,
+                         @NotNull PersonalMineRepository repository, @NotNull ClientManager clientManager) {
         this.clans = clans;
         this.loot = loot;
         this.speed = speed;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.resource;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Value;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.framework.store.RecordCodec;
@@ -33,7 +33,7 @@ public class BlockReplacementStore {
     private final RecordStore<Entry> store;
 
     @Inject
-    public BlockReplacementStore(@NotNull Clans clans) {
+    BlockReplacementStore(@NotNull Clans clans) {
         this.store = new RecordStore<>(new File(clans.getDataFolder(), "scenes/cache/block-single"),
                 new EntryCodec());
     }

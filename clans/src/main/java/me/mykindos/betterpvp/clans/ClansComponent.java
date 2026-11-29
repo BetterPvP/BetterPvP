@@ -5,6 +5,7 @@ import dagger.Component;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.map.MapHandler;
+import me.mykindos.betterpvp.clans.world.resource.ResourceNodeSpeed;
 import me.mykindos.betterpvp.clans.world.ship.ShipInteractions;
 import me.mykindos.betterpvp.clans.world.ship.ShipService;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
@@ -22,6 +23,8 @@ public interface ClansComponent {
     Map<Class<?>, Provider<Feature>> features();
 
     MapHandler mapHandler();
+
+    ResourceNodeSpeed resourceNodeSpeed();
 
     ShipInteractions shipInteractions();
 

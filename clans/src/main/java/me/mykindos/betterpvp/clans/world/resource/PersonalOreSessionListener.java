@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.clans.world.resource;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.world.resource.archetype.PersonalOreArchetype;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.zone.PlayerEnterZoneEvent;
 import me.mykindos.betterpvp.core.world.zone.Zone;
@@ -28,7 +27,6 @@ import java.util.concurrent.TimeUnit;
  * into view already arrives depleted.
  */
 @Singleton
-@BPvPListener
 public class PersonalOreSessionListener implements Listener {
 
     /**
@@ -45,9 +43,9 @@ public class PersonalOreSessionListener implements Listener {
     private final PersonalMineRepository repository;
 
     @Inject
-    public PersonalOreSessionListener(@NotNull Clans clans, @NotNull ResourceNodeManager nodes,
-                                      @NotNull ZoneManager zoneManager, @NotNull PersonalOreArchetype archetype,
-                                      @NotNull PersonalMineRepository repository) {
+    PersonalOreSessionListener(@NotNull Clans clans, @NotNull ResourceNodeManager nodes,
+                               @NotNull ZoneManager zoneManager, @NotNull PersonalOreArchetype archetype,
+                               @NotNull PersonalMineRepository repository) {
         this.clans = clans;
         this.nodes = nodes;
         this.zoneManager = zoneManager;

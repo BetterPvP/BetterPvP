@@ -1,13 +1,12 @@
 package me.mykindos.betterpvp.clans.world.resource;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
 import me.mykindos.betterpvp.core.framework.blockbreak.rule.BlockBreakProperties;
 import me.mykindos.betterpvp.core.framework.blockbreak.rule.BlockBreakRule;
 import me.mykindos.betterpvp.core.framework.blockbreak.rule.RuleLayer;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.zone.PlayerEnterZoneEvent;
 import me.mykindos.betterpvp.core.world.zone.PlayerExitZoneEvent;
@@ -44,7 +43,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * one.
  */
 @Singleton
-@BPvPListener
 public class NodeBreakRuleService implements Listener {
 
     private final Clans clans;
@@ -56,8 +54,8 @@ public class NodeBreakRuleService implements Listener {
     private final Map<UUID, Map<Key, List<BlockBreakRule>>> applied = new ConcurrentHashMap<>();
 
     @Inject
-    public NodeBreakRuleService(@NotNull Clans clans, @NotNull ResourceNodeManager nodes,
-                                @NotNull ZoneManager zoneManager, @NotNull GlobalBlockBreakRules breakRules) {
+    NodeBreakRuleService(@NotNull Clans clans, @NotNull ResourceNodeManager nodes,
+                         @NotNull ZoneManager zoneManager, @NotNull GlobalBlockBreakRules breakRules) {
         this.clans = clans;
         this.nodes = nodes;
         this.zoneManager = zoneManager;

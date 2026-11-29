@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.resource.archetype;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import dev.brauw.mapper.region.CuboidRegion;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
@@ -66,8 +66,8 @@ public class OreArchetype implements ResourceArchetype {
     private final Map<Integer, OreField> fields = new ConcurrentHashMap<>();
 
     @Inject
-    public OreArchetype(@NotNull ResourceLoot loot, @NotNull ResourceNodeSpeed speed,
-                        @NotNull BlockReplacementStore progressStore) {
+    OreArchetype(@NotNull ResourceLoot loot, @NotNull ResourceNodeSpeed speed,
+                 @NotNull BlockReplacementStore progressStore) {
         this.loot = loot;
         this.speed = speed;
         this.progressStore = progressStore;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.resource;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.loot.LootContext;
 import me.mykindos.betterpvp.core.loot.LootSource;
 import me.mykindos.betterpvp.core.loot.LootTable;
@@ -28,7 +28,7 @@ public class ResourceLoot {
     private final LootTableRegistry lootTableRegistry;
 
     @Inject
-    public ResourceLoot(@NotNull LootTableRegistry lootTableRegistry) {
+    ResourceLoot(@NotNull LootTableRegistry lootTableRegistry) {
         this.lootTableRegistry = lootTableRegistry;
     }
 

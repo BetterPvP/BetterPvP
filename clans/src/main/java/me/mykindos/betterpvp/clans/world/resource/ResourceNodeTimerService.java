@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.clans.world.resource;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Value;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
@@ -63,7 +62,6 @@ import java.util.function.Predicate;
  * per second the countdown can visibly tick.
  */
 @Singleton
-@BPvPListener
 public class ResourceNodeTimerService implements Listener {
 
     /** How close a player must be for one of their own countdowns to be drawn at all. */
@@ -98,7 +96,7 @@ public class ResourceNodeTimerService implements Listener {
     private final Map<UUID, Map<Marker, TextDisplay>> personal = new HashMap<>();
 
     @Inject
-    public ResourceNodeTimerService(@NotNull Clans clans, @NotNull ResourceNodeManager nodes) {
+    ResourceNodeTimerService(@NotNull Clans clans, @NotNull ResourceNodeManager nodes) {
         this.clans = clans;
         this.nodes = nodes;
     }

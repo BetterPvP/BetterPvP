@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.resource;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.scene.SceneObject;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
@@ -17,7 +17,7 @@ import org.jetbrains.annotations.NotNull;
 public class ResourceNodeFactory extends SceneObjectFactory {
 
     @Inject
-    public ResourceNodeFactory(@NotNull SceneObjectRegistry registry) {
+    ResourceNodeFactory(@NotNull SceneObjectRegistry registry) {
         super("resourcenode", registry);
     }
 

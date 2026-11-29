@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.clans.world.resource;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -29,7 +28,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * {@code shown}). Single-label nodes are never registered here and just render normally.
  */
 @Singleton
-@BPvPListener
 public class ResourceNodeLabelService implements Listener {
 
     /** Max distance (blocks) at which a label is eligible to be the visible one. */
@@ -40,7 +38,7 @@ public class ResourceNodeLabelService implements Listener {
     private final List<LabelGroup> groups = new CopyOnWriteArrayList<>();
 
     @Inject
-    public ResourceNodeLabelService(@NotNull Core core) {
+    ResourceNodeLabelService(@NotNull Core core) {
         this.core = core;
     }
 

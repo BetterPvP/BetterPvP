@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.resource.archetype;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import dev.brauw.mapper.region.CuboidRegion;
 import dev.brauw.mapper.region.PerspectiveRegion;
 import dev.brauw.mapper.region.Region;
@@ -79,9 +79,9 @@ public class TreeArchetype implements ResourceArchetype {
     private final Map<Integer, TreeRuntime> trees = new ConcurrentHashMap<>();
 
     @Inject
-    public TreeArchetype(@NotNull Core core, @NotNull ResourceLoot loot, @NotNull SchematicService schematicService,
-                         @NotNull SchematicRenderer renderer, @NotNull BlockBatchStore frameStore,
-                         @NotNull ClientManager clientManager) {
+    TreeArchetype(@NotNull Core core, @NotNull ResourceLoot loot, @NotNull SchematicService schematicService,
+                  @NotNull SchematicRenderer renderer, @NotNull BlockBatchStore frameStore,
+                  @NotNull ClientManager clientManager) {
         this.core = core;
         this.loot = loot;
         this.schematicService = schematicService;

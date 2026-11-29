@@ -43,6 +43,7 @@ import me.mykindos.betterpvp.core.utilities.model.display.PlayerHeadProvider;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSites;
+import me.mykindos.betterpvp.core.world.schematic.BlockBatchStore;
 import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
 import me.mykindos.betterpvp.core.world.schematic.SchematicService;
 import me.mykindos.betterpvp.core.world.site.Placement;
@@ -59,6 +60,8 @@ import me.mykindos.betterpvp.core.world.site.crew.CrewService;
 public interface GuiceOwnedServices {
 
     AchievementManager achievementManager();
+
+    BlockBatchStore blockBatchStore();
 
     BlockTagManager blockTagManager();
 

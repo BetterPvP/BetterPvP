@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.resource;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import dev.brauw.mapper.Mapper;
 import dev.brauw.mapper.region.CuboidRegion;
 import dev.brauw.mapper.region.PerspectiveRegion;
@@ -85,6 +85,7 @@ public class ResourceNodeContent implements WorldContent {
     private final ResourceArchetypeRegistry archetypeRegistry;
     private final ResourceNodeManager manager;
     private final ResourceNodeLabelService labelService;
+    private final WorldContentService contentService;
 
     private static final String PARENT_KEY = "parent";
 
@@ -92,16 +93,23 @@ public class ResourceNodeContent implements WorldContent {
     private boolean tagsRegistered;
 
     @Inject
-    public ResourceNodeContent(Clans clans, ClientManager clientManager, ResourceNodeFactory factory,
-                               ResourceArchetypeRegistry archetypeRegistry, ResourceNodeManager manager,
-                               ResourceNodeLabelService labelService, WorldContentService contentService) {
+    ResourceNodeContent(Clans clans, ClientManager clientManager, ResourceNodeFactory factory,
+                        ResourceArchetypeRegistry archetypeRegistry, ResourceNodeManager manager,
+                        ResourceNodeLabelService labelService, WorldContentService contentService) {
         this.clans = clans;
         this.clientManager = clientManager;
         this.factory = factory;
         this.archetypeRegistry = archetypeRegistry;
         this.manager = manager;
         this.labelService = labelService;
-        // Dropped on a module reload so edited node files are read again. Every world load in between reuses them.
+        this.contentService = contentService;
+    }
+
+    /**
+     * Adds resource nodes to every world's content. The node files are dropped on a module reload so edited ones are
+     * read again, and every world load in between reuses them.
+     */
+    void register() {
         contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this))
                 .withOnReload(() -> definitions = null));
     }

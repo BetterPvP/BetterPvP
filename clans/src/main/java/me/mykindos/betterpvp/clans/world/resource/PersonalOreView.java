@@ -13,8 +13,8 @@ import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerBlockChange;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChunkData;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerMultiBlockChange;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import me.mykindos.betterpvp.clans.world.resource.archetype.PersonalOreArchetype;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
@@ -51,8 +51,14 @@ public class PersonalOreView implements PacketListener {
     private final Map<String, Integer> stateIds = new ConcurrentHashMap<>();
 
     @Inject
-    private PersonalOreView(@NotNull PersonalOreArchetype archetype) {
+    PersonalOreView(@NotNull PersonalOreArchetype archetype) {
         this.archetype = archetype;
+    }
+
+    /**
+     * Starts rewriting the ore packets each player sees.
+     */
+    void register() {
         PacketEvents.getAPI().getEventManager().registerListener(this, PacketListenerPriority.NORMAL);
     }
 

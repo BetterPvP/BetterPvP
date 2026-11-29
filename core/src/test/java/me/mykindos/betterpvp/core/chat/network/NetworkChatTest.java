@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.utilities.search.SearchEngineBase;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
 import me.mykindos.betterpvp.core.framework.net.RecordingMessageBus;
+import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.server.Season;
 import me.mykindos.betterpvp.core.server.Server;
@@ -112,7 +113,9 @@ class NetworkChatTest {
 
         bus = new RecordingMessageBus();
         channels = new NetworkChannels();
-        chat = new NetworkChat(bus, channels, clientManager);
+        final ServerLabel label = mock(ServerLabel.class);
+        when(label.get()).thenReturn("camp-1");
+        chat = new NetworkChat(bus, channels, clientManager, label);
     }
 
     @AfterEach
@@ -149,6 +152,49 @@ class NetworkChatTest {
         assertEquals(ChatChannel.CLAN.name(), sent.getOrDefault("channel", ""));
         assertEquals(CLAN_ID, sent.getOrDefault("key", ""));
         assertEquals(sender.getUniqueId().toString(), sent.getOrDefault("sender", ""));
+    }
+
+    @Test
+    @DisplayName("a message carries the label of the server it was said on")
+    void aMessageCarriesTheSendersLabel() {
+        chat.relay(sender, new Roster(CLAN_ID), Component.text("Speaker: "), Component.text("hello"));
+
+        assertEquals("camp-1", bus.published.getFirst().getOrDefault("label", ""));
+    }
+
+    @Test
+    @DisplayName("an arrival is shown with the label of the server it came from")
+    void anArrivalKeepsTheSendersLabel() {
+        channels.register(ChatChannel.CLAN, key -> List.of(mock(Player.class)));
+        final BusMessage incoming = arrival(THERE, ChatChannel.CLAN.name(), CLAN_ID, "hello");
+        incoming.getPayload().put("label", "resource-2");
+
+        bus.arrive(incoming);
+
+        assertEquals("resource-2", delivered.getFirst().getServer());
+    }
+
+    @Test
+    @DisplayName("an arrival with no label is shown with the server's own name")
+    void anUnlabelledArrivalFallsBackToTheOrigin() {
+        channels.register(ChatChannel.CLAN, key -> List.of(mock(Player.class)));
+
+        bus.arrive(arrival(THERE, ChatChannel.CLAN.name(), CLAN_ID, "hello"));
+
+        assertEquals(THERE, delivered.getFirst().getServer());
+    }
+
+    @Test
+    @DisplayName("an ally message reaches the audience the alliance's owner names")
+    void anAllyArrivalReachesTheAlliance() {
+        final Player ally = mock(Player.class);
+        channels.register(ChatChannel.ALLIANCE, key -> CLAN_ID.equals(key) ? List.of(ally) : List.of());
+
+        bus.arrive(arrival(THERE, ChatChannel.ALLIANCE.name(), CLAN_ID, "hello"));
+
+        assertEquals(1, delivered.size());
+        assertEquals(ally, delivered.getFirst().getTarget());
+        assertEquals(ChatChannel.ALLIANCE, delivered.getFirst().getChannel());
     }
 
     @Test

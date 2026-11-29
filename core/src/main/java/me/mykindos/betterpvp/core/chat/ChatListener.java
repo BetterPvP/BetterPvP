@@ -7,9 +7,7 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.chat.channels.ChatChannel;
 import me.mykindos.betterpvp.core.chat.channels.ServerChatChannel;
-import me.mykindos.betterpvp.core.chat.channels.StaffChatChannel;
 import me.mykindos.betterpvp.core.chat.channels.events.PlayerChangeChatChannelEvent;
-import me.mykindos.betterpvp.core.chat.network.NetworkChannels;
 import me.mykindos.betterpvp.core.chat.network.NetworkChat;
 import me.mykindos.betterpvp.core.chat.events.ChatReceivedEvent;
 import me.mykindos.betterpvp.core.chat.events.ChatSentEvent;
@@ -55,20 +53,15 @@ public class ChatListener implements Listener {
     private final IFilterService filterService;
     private final IIgnoreService ignoreService;
     private final NetworkChat networkChat;
-    private final StaffChatChannel staffChannel;
 
     @Inject
     public ChatListener(Core core, ClientManager clientManager, IFilterService filterService,
-                        IIgnoreService ignoreService, NetworkChat networkChat, NetworkChannels networkChannels) {
+                        IIgnoreService ignoreService, NetworkChat networkChat) {
         this.core = core;
         this.clientManager = clientManager;
         this.filterService = filterService;
         this.ignoreService = ignoreService;
         this.networkChat = networkChat;
-        this.staffChannel = new StaffChatChannel(clientManager);
-
-        // Staff chat needs no key: every server can pick its own staff out of the players it holds.
-        networkChannels.register(ChatChannel.STAFF, key -> staffChannel.getAudience(null));
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -120,14 +113,6 @@ public class ChatListener implements Listener {
 
     }
 
-    @EventHandler(priority = EventPriority.LOW)
-    public void onStaffChat(ChatReceivedEvent event) {
-        if (event.getChannel() != ChatChannel.STAFF) return;
-
-        event.setPrefix(Component.text(event.getClient().getName() + " ", event.getClient().getRank().getColor()));
-        event.setMessage(event.getMessage().color(NamedTextColor.LIGHT_PURPLE));
-    }
-
     @EventHandler(ignoreCancelled = true)
     public void onChatFromIgnore(ChatReceivedEvent event) {
         final Client sender = event.getClient();
@@ -168,6 +153,9 @@ public class ChatListener implements Listener {
         }
 
         Component finalMessage = event.getPrefix().append(event.getMessage());
+        if (event.getServer() != null) {
+            finalMessage = Component.text(event.getServer() + " ", NamedTextColor.WHITE).append(finalMessage);
+        }
         event.getTarget().sendMessage(finalMessage);
 
     }
@@ -177,8 +165,6 @@ public class ChatListener implements Listener {
         if (event.isCancelled()) return;
         if (event.getTargetChannel() == ChatChannel.SERVER) {
             event.setNewChannel(ServerChatChannel.getInstance());
-        } else if (event.getTargetChannel() == ChatChannel.STAFF) {
-            event.setNewChannel(staffChannel);
         }
 
     }

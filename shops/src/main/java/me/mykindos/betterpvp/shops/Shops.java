@@ -66,7 +66,7 @@ public class Shops extends BPvPPlugin {
     }
 
     /**
-     * Core's injector, for the core loaders that still fill command wrappers through Guice.
+     * Core's injector, which fills command wrappers.
      */
     @Override
     public Injector getInjector() {

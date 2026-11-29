@@ -17,7 +17,7 @@ import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 
 /**
- * {@link CoreServices} answered from core's Guice injector, for plugins on Dagger while core is still on Guice.
+ * {@link CoreServices} answered from core's Guice injector.
  */
 @Singleton
 public class GuiceCoreServices implements CoreServices {
@@ -25,7 +25,7 @@ public class GuiceCoreServices implements CoreServices {
     private final Injector injector;
 
     @Inject
-    public GuiceCoreServices(Injector injector) {
+    GuiceCoreServices(Injector injector) {
         this.injector = injector;
     }
 

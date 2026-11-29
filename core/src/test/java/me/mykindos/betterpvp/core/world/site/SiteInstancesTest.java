@@ -22,6 +22,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -77,6 +80,12 @@ class SiteInstancesTest {
               admission: open
               dormancy: UNLOAD_WHEN_EMPTY
               dormancy-grace-seconds: 0
+            solo:
+              world:
+                clone: "templates/solo"
+              lifecycle: POOLED
+              max: 1
+              admission: open
             """;
 
     @Mock
@@ -264,5 +273,58 @@ class SiteInstancesTest {
         instances.release(wreck.getId(), true).join();
         verify(worlds).destroy(wreck.getWorldName());
         assertFalse(instances.find(wreck.getId()).isPresent());
+    }
+
+    @Test
+    @DisplayName("a second party asking while the instance opens waits for that instance")
+    void aSecondLocateWhileOpeningReusesTheInstance() {
+        final CompletableFuture<World> opening = new CompletableFuture<>();
+        when(worlds.open(any(), anyString(), any())).thenReturn(opening);
+        final SiteKey key = SiteKey.of("camp", 7L);
+        final UUID first = UUID.randomUUID();
+        final UUID second = UUID.randomUUID();
+
+        final CompletableFuture<SiteInstance> a = instances.locate(key, Party.solo(first));
+        final CompletableFuture<SiteInstance> b = instances.locate(key, Party.solo(second));
+        assertEquals(1, instances.forKey(key).size());
+
+        opening.complete(mock(World.class));
+        assertSame(a.join(), b.join());
+        assertEquals(Set.of(first, second), a.join().getOccupants());
+        verify(worlds, times(1)).open(any(), anyString(), any());
+    }
+
+    @Test
+    @DisplayName("two threads asking at once for a site of one never get two instances")
+    void concurrentLocatesForASiteOfOneGiveOneInstance() throws Exception {
+        // The first caller is slow between counting the instances and registering its own
+        Mockito.doAnswer(call -> {
+            Thread.sleep(200);
+            return "worlds/solo/" + worldCounter.incrementAndGet();
+        }).when(worlds).worldNameFor(any(), any(), any());
+        final ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            final Future<SiteInstance> a = pool.submit(() -> instances.locate(SiteKey.of("solo"), Party.solo(UUID.randomUUID())).join());
+            final Future<SiteInstance> b = pool.submit(() -> instances.locate(SiteKey.of("solo"), Party.solo(UUID.randomUUID())).join());
+            assertSame(a.get(), b.get());
+        } finally {
+            pool.shutdownNow();
+        }
+        assertEquals(1, instances.forKey(SiteKey.of("solo")).size());
+    }
+
+    @Test
+    @DisplayName("a camp that cannot be put to sleep stays ready, and the next party gets it")
+    void aSleepThatFailsLeavesTheInstanceReady() {
+        final UUID owner = UUID.randomUUID();
+        final SiteInstance camp = locate("camp", Party.solo(owner));
+        instances.exit(camp, owner);
+        when(worlds.unload(camp.getWorldName())).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("still loaded")));
+
+        instances.sleep(camp.getId()).exceptionally(ignored -> null).join();
+
+        assertEquals(SiteInstance.State.READY, camp.getState());
+        assertSame(camp, locate("camp", Party.solo(owner)));
+        assertEquals(1, instances.forKey(SiteKey.of("camp")).size());
     }
 }

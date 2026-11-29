@@ -1,3 +1,4 @@
+{{- if .Values.monitoring }}
 # Prometheus scrapes the metrics port of every Paper server and network service in bpvp.
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
@@ -33,3 +34,4 @@ spec:
     - port: metrics
       path: /metrics
       interval: 15s
+{{- end }}

@@ -1,0 +1,88 @@
+{{- range $role, $fleet := .Values.fleets }}
+---
+apiVersion: shulkermc.io/v1alpha1
+kind: MinecraftServerFleet
+metadata:
+  name: {{ $role }}-template
+  namespace: bpvp
+spec:
+  clusterRef:
+    name: bpvp
+  replicas: 0
+  template:
+    spec:
+      clusterRef:
+        name: bpvp
+      version:
+        channel: Paper
+        name: "26.3"
+      config:
+        # Core reports Ready, health and drain to Agones itself. A second Ready from Shulker's agent undoes allocations.
+        skipAgentDownload: true
+        # A new server.properties has white-list=true, which turns every player away.
+        serverProperties:
+          white-list: "false"
+          # Chat goes out as server messages, so signed chat adds nothing and unsigned chat would be refused.
+          enforce-secure-profile: "false"
+      podOverrides:
+        image:
+          name: {{ include "network.image" (list $ "server") }}
+          pullPolicy: {{ $.Values.image.pullPolicy }}
+          imagePullSecrets:
+            - name: ghcr
+        env:
+          - name: BPVP_ROLE
+            value: {{ $role }}
+          - name: BPVP_DB_HOST
+            valueFrom:
+              secretKeyRef:
+                name: {{ include "network.dbSecret" $ }}
+                key: host
+          - name: BPVP_DB_PORT
+            valueFrom:
+              secretKeyRef:
+                name: {{ include "network.dbSecret" $ }}
+                key: port
+          - name: BPVP_DB_NAME
+            value: betterpvp
+          - name: BPVP_DB_USER
+            valueFrom:
+              secretKeyRef:
+                name: {{ include "network.dbSecret" $ }}
+                key: username
+          - name: BPVP_DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: {{ include "network.dbSecret" $ }}
+                key: password
+          - name: BPVP_DB_PARAMS
+            value: {{ include "network.dbParams" $ }}
+          - name: JAVA_OPTS
+            value: -XX:MaxRAMPercentage=60 -XX:+UseG1GC
+          - name: BPVP_CONFIG_SET
+            value: |
+              plugins/Core/config.yml .core.nats.enabled true
+              plugins/Core/config.yml .core.nats.url nats://nats:4222
+              plugins/Core/config.yml .core.nats.replicas 3
+              plugins/Core/config.yml .core.metrics.enabled true
+              {{- range $fleet.config }}
+              {{ . }}
+              {{- end }}
+          - name: ASSETS_BUCKET
+            valueFrom:
+              secretKeyRef: {name: assets, key: bucket, optional: true}
+          - name: ASSETS_AWS_ACCESS_KEY_ID
+            valueFrom:
+              secretKeyRef: {name: assets, key: access-key-id, optional: true}
+          - name: ASSETS_AWS_SECRET_ACCESS_KEY
+            valueFrom:
+              secretKeyRef: {name: assets, key: secret-access-key, optional: true}
+          - name: ASSETS_RESTIC_PASSWORD
+            valueFrom:
+              secretKeyRef: {name: assets, key: restic-password, optional: true}
+        resources:
+          requests:
+            memory: {{ $.Values.server.memoryRequest }}
+          limits:
+            memory: {{ $.Values.server.memory }}
+{{- end }}

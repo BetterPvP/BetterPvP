@@ -1,6 +1,6 @@
 # Production cluster
 
-Production runs on k3s across several machines. `deploy/k3s/node.sh` turns a machine into a node and `TARGET=k3s deploy/up.sh` installs the network on the cluster.
+Production runs on k3s across several machines. `deploy/k3s/node.sh` turns a machine into a node and `TARGET=k3s deploy/up.sh` installs Argo CD on the cluster, which installs the network.
 
 Every node is one of these kinds:
 
@@ -86,7 +86,7 @@ TARGET=k3s METALLB_ADDRESSES=<address> GHCR_USER=<github user> GHCR_TOKEN=<token
 TARGET=k3s deploy/check.sh
 ```
 
-It installs Longhorn and the load balancer, then everything `up.sh` installs locally. The variables in `deploy/README.md` work the same, except `BPVP_BUILD_LOCAL` and `BPVP_IMAGE_LOCAL`.
+Argo CD installs Longhorn and the load balancer, then everything it installs locally. The variables in `deploy/README.md` work the same, except `BPVP_BUILD_LOCAL`. The port forwards are only set up when `up.sh` runs as root on a machine with systemd, so from your machine use `kubectl port-forward` as in [README.md](README.md#web-uis).
 
 | Variable | Default | What it is |
 |---|---|---|

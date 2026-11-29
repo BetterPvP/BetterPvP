@@ -2,11 +2,12 @@
 
 Production runs on k3s across several machines, see [NODES.md](NODES.md).
 
-One command runs the whole network on your machine in a k3d cluster:
+One command sets up a box: a k3d cluster, its secrets and Argo CD. Argo CD then installs everything below from `network/preview` and keeps it in sync, so a merge there rolls out by itself.
 
 | Piece | Version |
 |---|---|
 | k3s | v1.34.13-k3s1 |
+| Argo CD | chart 10.20.0 |
 | Agones | 1.62.0 |
 | Shulker | v0.13.0 |
 | NATS | chart 2.15.3, 3 nodes with JetStream |
@@ -21,7 +22,7 @@ One command runs the whole network on your machine in a k3d cluster:
 
 ## Needs
 
-Docker, `k3d`, `kubectl`, `helm` 4.1.3 or newer, `git`, `jq`, and Python for `check.sh`.
+Docker, `k3d`, `kubectl`, `helm` 4.1.3 or newer, `jq`, and Python for `check.sh`.
 
 Each Paper server uses about 2.2 GB, and the rest of the cluster about 2 GB. Every role at once needs Docker to have 12 GB or more. With less, start a few roles at a time with `ROLES`:
 
@@ -36,24 +37,25 @@ ROLES="camp dungeon event" deploy/up.sh   # stops spawn and resource
 GHCR_USER=<github user> GHCR_TOKEN=<token with read:packages> deploy/up.sh
 ```
 
-It creates the cluster `bpvp`, installs everything and starts the fleets. Run it again to upgrade in place. Servers take a few minutes to start, then join at `localhost:25565`.
+It creates the cluster `bpvp`, the secrets and Argo CD, and hands the rest to Argo CD. Servers take a few minutes to start, then join at `localhost:25565`.
+
+Run it again only to change a setting below. A setting given once stays until a later run changes it, because `up.sh` keeps them in the `platform` Application in the cluster. Nothing about one box is in git.
 
 | Variable | Default | What it is |
 |---|---|---|
-| `BPVP_TAG` | `network-preview` | The tag of every image. Any tag CI pushed, such as a commit |
-| `BPVP_IMAGE` | `ghcr.io/betterpvp/server:$BPVP_TAG` | The server image, when it differs |
+| `BPVP_TAG` | the commit CI pushed last | Pins every image to one tag CI pushed, such as a commit. `ci` follows CI again |
+| `BPVP_REVISION` | `network/preview` | The branch Argo CD follows. A pushed branch, to try its manifests |
+| `BPVP_REPO` | `https://github.com/BetterPvP/BetterPvP.git` | The repository Argo CD follows |
 | `SERVICES` | `placement-service clans-service ledger-service sessions-service` | The services to run |
-| `SERVICE_TAG` | `$BPVP_TAG` | The service and proxy images' tag, when it differs |
-| `BPVP_PROXY_IMAGE` | `ghcr.io/betterpvp/proxy:$SERVICE_TAG` | The proxy image, when it differs |
-| `BPVP_BUILD_LOCAL` | | `1` to build every image from this checkout first, see below |
+| `BPVP_BUILD_LOCAL` | | `1` to build every image from this checkout and run those, see below |
 | `BPVP_SKIP_BUILD` | | `1` with `BPVP_BUILD_LOCAL` to reuse the images it built last |
 | `PLUGIN_DIR` | | With `BPVP_BUILD_LOCAL`, a folder holding the `plugins.json` jars that have no url |
-| `BPVP_IMAGE_LOCAL` | | `1` to use images already on this machine instead of pulling them |
+| `FORWARDS` | `1` | `0` to leave out the port forwards that `up.sh` sets up when it runs as root with systemd |
 | `GHCR_USER`, `GHCR_TOKEN` | | A GitHub login that can read the image. Save the token with the team's secrets |
 | `ASSETS_BUCKET`, `ASSETS_AWS_ACCESS_KEY_ID`, `ASSETS_AWS_SECRET_ACCESS_KEY`, `ASSETS_RESTIC_PASSWORD` | | Read-only build assets access. Unset, servers start without assets |
 | `SERVER_MEMORY` | `3Gi` | Memory limit of each Paper server |
 | `SERVER_MEMORY_REQUEST` | `2200Mi` | Memory the scheduler sets aside for each Paper server |
-| `NODE_MEMORY` | host RAM less 6 GB | Memory of the k3d node, for example `24g`. The node evicts pods when less than 1 GB is free. Applies only when up.sh creates the cluster |
+| `NODE_MEMORY` | host RAM less 6 GB | Memory of the k3d node, for example `24g`. The node evicts pods when less than 1 GB is free. Applies only when `up.sh` creates the cluster |
 | `ROLES` | `spawn resource camp dungeon event` | The role fleets to run. The others are stopped |
 | `BUFFER_MAX` | | The most servers any role's autoscaler may run, for a small machine |
 | `CLUSTER` | `bpvp` | The k3d cluster name |
@@ -61,7 +63,24 @@ It creates the cluster `bpvp`, installs everything and starts the fleets. Run it
 | `OBSERVABILITY` | `1` | `0` to leave out Prometheus, Grafana, Loki, Alloy and Headlamp, which take about 2 GB |
 | `POSTGRES` | `cluster` | `managed` to use a managed Postgres instead of the one in the cluster, see below |
 
-The script turns these into Kubernetes secrets in the `bpvp` namespace. Nothing secret is in this folder.
+`up.sh` turns the logins into Kubernetes secrets. Nothing secret is in this folder.
+
+## Rollouts
+
+Argo CD follows `network/preview` and syncs these Applications:
+
+| Application | What it is |
+|---|---|
+| `platform` | Made by `up.sh`. Renders `deploy/platform` into the Applications below |
+| `argocd` | Argo CD itself, with `values/argocd.yaml` |
+| `agones`, `shulker`, `nats`, `cnpg` | Their charts, with `values/` |
+| `monitoring`, `loki`, `alloy`, `headlamp` | Observability, with `values/` |
+| `longhorn`, `metallb` | Only with `TARGET=k3s` |
+| `network` | `deploy/network`: proxies, servers, fleets, services and dashboards |
+
+Chart versions are in `deploy/platform/values.yaml` and their settings in `values/`. Argo CD looks for new commits every minute.
+
+After a push to `network/preview`, the `Server image` and `Service images` workflows build every image tagged with the commit. Whichever finishes last writes that commit into `deploy/network/image.yaml` and pushes it, and Argo CD rolls the new images out. A change to `deploy/` alone rolls out at once with the images already running.
 
 ### From this checkout
 
@@ -69,7 +88,9 @@ The script turns these into Kubernetes secrets in the `bpvp` namespace. Nothing 
 BPVP_BUILD_LOCAL=1 PLUGIN_DIR=~/Downloads/plugins deploy/up.sh
 ```
 
-`deploy/build-local.sh` builds the suite, the proxy and every service with Gradle, then their images, and the cluster runs those. It needs no registry and no secrets.
+`deploy/build-local.sh` builds the suite, the proxy and every service with Gradle, then their images, and the cluster runs those under a new tag each time. It needs no registry and no secrets. `BPVP_TAG=ci` goes back to the images CI pushed.
+
+The manifests still come from git. To try a change to them, push the branch and run `BPVP_REVISION=<branch> deploy/up.sh`, then `BPVP_REVISION=network/preview deploy/up.sh` to go back.
 
 ### Managed Postgres
 
@@ -112,7 +133,7 @@ Through a transaction pool, a server does not hear published content or resource
 kubectl -n bpvp scale fleet event --replicas 1
 ```
 
-Each role has a Shulker `MinecraftServerFleet` named `<role>-template`, kept at no servers, which Shulker builds the server config from. `up.sh` copies its Agones Fleet into the role's own Fleet with the replicas, buffer and counters (`players`, `camp-slots`) from `manifests/fleets.json`, loose health, a 45 second stop grace and a console. Change replicas and buffers in `fleets.json` and server settings in `manifests/servers.yaml`, then run `up.sh` again.
+Each role has a Shulker `MinecraftServerFleet` named `<role>-template`, kept at no servers, which Shulker builds the server config from. On every sync of the `network` app, the `fleet-sync` Job copies its Agones Fleet into the role's own Fleet with the counters (`players`, `camp-slots`) from `fleets` in `network/values.yaml`, loose health, a 45 second stop grace and a console. A new Fleet starts with `replicas` from there, and a running one keeps what its autoscaler, Placement or `kubectl scale` gave it. Buffers become FleetAutoscalers. Server settings are in `network/templates/servers.yaml`.
 
 Servers stay healthy for Agones while Paper runs, so a slow start or a long tick never gets one deleted.
 
@@ -130,11 +151,11 @@ Maintenance is shared by every proxy through the NATS bucket `bpvp-maintenance`.
 
 ## Services
 
-Each runs one Deployment in `bpvp`, from `manifests/services/<name>.yaml`. The `Service images` workflow pushes `ghcr.io/betterpvp/<name>` for each one on the branch.
+Each runs one Deployment in `bpvp`, from `network/templates/services/<name>.yaml`. The `Service images` workflow pushes `ghcr.io/betterpvp/<name>` for each one on the branch.
 
 | Service | What it needs here |
 |---|---|
-| `placement-service` | Placement, on NATS. `manifests/services/placement-service.toml` is its config. Its service account may list GameServers and create GameServerAllocations in `bpvp` |
+| `placement-service` | Placement, on NATS. `network/files/placement-service.toml` is its config. Its service account may list GameServers and create GameServerAllocations in `bpvp` |
 | `clans-service` | One replica, so clan changes stay in order. NATS and the `betterpvp` database |
 | `ledger-service` | NATS and its own `ledger` database |
 | `sessions-service` | NATS |
@@ -144,7 +165,7 @@ Every server tells Placement its heap after GC and its milliseconds per tick eve
 Every service and server uses the NATS prefix `bpvp`. Change it in all of them at once.
 
 
-A new service: add `manifests/services/<name>.yaml` with `__IMAGE__` and `__PULL_POLICY__` where the image goes, add it to `SERVICES` and to the `Service images` workflow's list.
+A new service: add `network/templates/services/<name>.yaml` inside `{{- if has "<name>" .Values.services }}` with `{{ include "network.image" (list . "<name>") }}` as its image. Add it to `services` in `network/values.yaml`, to the `Service images` workflow's list and to `.github/scripts/roll-out.sh`.
 
 Paper servers run on nodes labelled `betterpvp.net/game=true` and everything else on nodes labelled `betterpvp.net/core=true`. `up.sh` gives a local node both labels unless it has one already.
 
@@ -154,7 +175,7 @@ Each server's name (`core.info.server`) is its GameServer's name, which Placemen
 
 Everything here runs in the `monitoring` namespace unless `OBSERVABILITY=0`. Metrics are kept for 7 days and logs for 7 days, both only until their pod restarts.
 
-Every Paper server serves its metrics on port 9464 (`core.metrics.enabled` and `core.metrics.port`), and every service on `METRICS_PORT` (9464). Prometheus finds them through the PodMonitors in `manifests/monitoring/podmonitors.yaml`. Alloy sends every pod's log to Loki.
+Every Paper server serves its metrics on port 9464 (`core.metrics.enabled` and `core.metrics.port`), and every service on `METRICS_PORT` (9464). Prometheus finds them through the PodMonitors in `network/templates/monitoring/podmonitors.yaml`. Alloy sends every pod's log to Loki.
 
 | Metric | What it is |
 |---|---|
@@ -167,28 +188,53 @@ Every Paper server serves its metrics on port 9464 (`core.metrics.enabled` and `
 
 Server metrics carry `server` (the label, such as `camp-1`) and `role`. Service metrics carry `service`.
 
-Grafana has the dashboard `BetterPvP network` from `manifests/monitoring/dashboards`. A new dashboard JSON in that folder is picked up on the next `up.sh`.
+Grafana has the dashboard `BetterPvP network` from `network/files/dashboards`. A new dashboard JSON in that folder rolls out like any other change. Headlamp shows the whole cluster.
+
+`OBSERVABILITY=0 deploy/up.sh` removes it all from a running cluster.
+
+## Web UIs
+
+On a box where `up.sh` ran as root, systemd keeps three port forwards on the box's `127.0.0.1`. Each starts again when its pod moves or the box reboots.
+
+| UI | Port | Unit |
+|---|---|---|
+| Argo CD | 8080 | `bpvp-forward@argocd` |
+| Grafana | 3300 | `bpvp-forward@grafana` |
+| Headlamp | 4466 | `bpvp-forward@headlamp` |
+
+`ARGOCD_PORT`, `GRAFANA_PORT` and `HEADLAMP_PORT` change the ports.
+
+One SSH connection opens all three on your machine:
 
 ```bash
-kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80
-kubectl -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-password}' | base64 -d
+ssh -N -L 8080:127.0.0.1:8080 -L 3300:127.0.0.1:3300 -L 4466:127.0.0.1:4466 root@<box>
 ```
 
-Then open `localhost:3000` and sign in as `admin` with that password.
+Or put this in `~/.ssh/config` and run `ssh -N bpvp-uis`:
 
-Headlamp shows the whole cluster:
+```
+Host bpvp-uis
+  HostName <box>
+  User root
+  LocalForward 8080 127.0.0.1:8080
+  LocalForward 3300 127.0.0.1:3300
+  LocalForward 4466 127.0.0.1:4466
+```
+
+Then open `localhost:8080`, `localhost:3300` and `localhost:4466`. `deploy/logins.sh` on the box prints every login:
+
+| UI | Login |
+|---|---|
+| Argo CD | `admin`, with the password in the secret `argocd/argocd-initial-admin-secret` |
+| Grafana | `admin`, with the password in the secret `monitoring/grafana-admin` |
+| Headlamp | The token in the secret `monitoring/headlamp-token`, which does not expire |
+
+Without the forwards, such as on your own machine:
 
 ```bash
+kubectl -n argocd port-forward svc/argocd-server 8080:80
+kubectl -n monitoring port-forward svc/monitoring-grafana 3300:80
 kubectl -n monitoring port-forward svc/headlamp 4466:80
-kubectl -n monitoring create token headlamp
-```
-
-Open `localhost:4466` and paste the token.
-
-To remove it all from a running cluster:
-
-```bash
-helm -n monitoring uninstall headlamp alloy loki monitoring
 ```
 
 Players and staff see a short label instead, such as `camp-1`. A server claims the lowest free label for its role from the `bpvp-labels` bucket at startup, frees it on shutdown, and a crashed server's label frees itself 30 seconds later. The label is on the GameServer as `agones.dev/sdk-label` and `/whereami` shows it with the GameServer name.
@@ -226,7 +272,7 @@ deploy/network-check.sh event       # event scales from 0 to 1 and back
 deploy/network-check.sh placement   # Placement fills one camp server, then allocates a second
 deploy/network-check.sh drain       # the first camp server, deleted, reports no room, stops in its grace and gets no new camps
 deploy/network-check.sh handover    # a camp opened from the console counts, is saved when its server drains and reopens on another
-deploy/network-check.sh rollout bpvp.local/server:local-2   # after up.sh with that image, every Ready server runs it
+deploy/network-check.sh rollout bpvp.local/server:local-2   # after BPVP_BUILD_LOCAL=1 BPVP_TAG=local-2 up.sh, every Ready server runs it
 ```
 
 Run `placement`, `drain` and `handover` in that order, one at a time, on a `camp` fleet allowed two servers. Allocated servers keep their image until they stop.

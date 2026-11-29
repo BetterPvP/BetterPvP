@@ -29,8 +29,8 @@ spec:
       config: {}
       podOverrides:
         image:
-          name: __PROXY_IMAGE__
-          pullPolicy: __PULL_POLICY__
+          name: {{ include "network.image" (list . "proxy") }}
+          pullPolicy: {{ .Values.image.pullPolicy }}
           imagePullSecrets:
             - name: ghcr
         nodeSelector:

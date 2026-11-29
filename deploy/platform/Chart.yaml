@@ -1,0 +1,5 @@
+apiVersion: v2
+name: platform
+description: The Argo CD Applications that make up a BetterPvP cluster.
+type: application
+version: 0.1.0

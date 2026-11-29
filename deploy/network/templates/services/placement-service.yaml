@@ -1,3 +1,13 @@
+{{- if has "placement-service" .Values.services }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: placement-service
+  namespace: bpvp
+data:
+  config.toml: |
+{{ .Files.Get "files/placement-service.toml" | indent 4 }}
+---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -49,6 +59,8 @@ spec:
       labels:
         app: placement-service
         betterpvp.net/metrics: "true"
+      annotations:
+        checksum/config: {{ .Files.Get "files/placement-service.toml" | sha256sum }}
     spec:
       serviceAccountName: placement-service
       imagePullSecrets:
@@ -57,8 +69,8 @@ spec:
         betterpvp.net/core: "true"
       containers:
         - name: placement-service
-          image: __IMAGE__
-          imagePullPolicy: __PULL_POLICY__
+          image: {{ include "network.image" (list . "placement-service") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
             - name: JAVA_OPTS
               value: -XX:MaxRAMPercentage=75 -Dplacement.config=/config/config.toml
@@ -77,3 +89,4 @@ spec:
         - name: config
           configMap:
             name: placement-service
+{{- end }}

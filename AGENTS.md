@@ -8,8 +8,7 @@ BetterPvP is a Minecraft network: Paper plugins for the game servers, a Velocity
 
 - Work is tracked on [plan.brauw.dev](https://plan.brauw.dev/betterpvp). Pick up the ticket you were given, or create one for new work, and follow its acceptance criteria.
 - Branch off `camps/main` and open the pull request back into `camps/main`, unless the ticket says otherwise.
-- Codebase-health work (CLANS-115 and its subtasks) branches off `camps/health` as `camps/CLANS-<n>-<slug>` and opens its pull request into `camps/health`. That branch reaches `camps/main` through one pull request the user reviews.
-- Name branches after the ticket: `feature/CLANS-123-short-description`. Work too small for a ticket uses `feature/short-description`.
+- Name branches with Itsaplan's template: `camps/CLANS-123-short-description`. Work without a ticket uses `camps/short-description`.
 - Never put an agent or tool name such as `claude`, `codex` or `junie` in a branch name.
 - Never attribute a commit or pull request to an AI. Leave out `Co-Authored-By` trailers that name an agent, and never add "Generated with Claude Code" or a similar line. Commits use the git identity configured on the machine.
 - Start the pull request title with the ticket key when there is one (`CLANS-123 Short summary`), then describe the outcome in plain words, not a list of files.

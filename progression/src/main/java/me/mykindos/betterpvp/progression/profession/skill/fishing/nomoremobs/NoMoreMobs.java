@@ -11,8 +11,8 @@ import org.bukkit.Material;
 public class NoMoreMobs extends ProfessionSkill {
 
     @Inject
-    public NoMoreMobs() {
-        super("No More Mobs");
+    NoMoreMobs(ProfessionSkill.Services services) {
+        super("No More Mobs", services);
     }
 
 

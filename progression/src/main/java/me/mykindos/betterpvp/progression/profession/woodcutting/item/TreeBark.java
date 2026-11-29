@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.progression.profession.woodcutting.item;
 
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
@@ -14,7 +15,8 @@ import net.kyori.adventure.text.format.NamedTextColor;
 @ItemKey("progression:tree_bark")
 public class TreeBark extends BaseItem {
 
-    public TreeBark() {
+    @Inject
+    TreeBark() {
         super(translatableName("progression.item.tree-bark.name"), Item.model("tree_bark", 64), ItemGroup.MATERIAL, ItemRarity.COMMON);
         addBaseComponent(DescriptionComponent.translatable(1, "progression.item.tree-bark.lore",
                 Component.text("Lumberjack", NamedTextColor.AQUA)));

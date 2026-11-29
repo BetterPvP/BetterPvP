@@ -4,6 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
+import lombok.Getter;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
 import me.mykindos.betterpvp.progression.Progression;
 import me.mykindos.betterpvp.progression.profession.ProfessionHandler;
@@ -29,16 +30,19 @@ public class ProfessionNodeManager extends Manager<String, ProfessionNode> {
     private final Progression progression;
     private final List<ProfessionHandler> handlers;
     private final Provider<SkillTreeAccessProvider> accessProviderProvider;
+    @Getter
+    private final ProfessionNodeFactory nodeFactory;
     private final Map<String, IProfessionSkill> skillsByNodeId = new HashMap<>();
     private final Map<String, IProfessionAttribute> attributesByNodeId = new HashMap<>();
 
     @Inject
     public ProfessionNodeManager(Progression progression, FishingHandler fishingHandler,
                                  WoodcuttingHandler woodcuttingHandler, MiningHandler miningHandler,
-                                 Provider<SkillTreeAccessProvider> accessProviderProvider) {
+                                 Provider<SkillTreeAccessProvider> accessProviderProvider, ProfessionNodeFactory nodeFactory) {
         this.progression = progression;
         this.handlers = List.of(fishingHandler, woodcuttingHandler, miningHandler);
         this.accessProviderProvider = accessProviderProvider;
+        this.nodeFactory = nodeFactory;
     }
 
     public void loadNodeRegistry() {
@@ -125,6 +129,13 @@ public class ProfessionNodeManager extends Manager<String, ProfessionNode> {
 
     public Optional<IProfessionSkill> getSkillByNodeId(String id) {
         return Optional.ofNullable(skillsByNodeId.get(id));
+    }
+
+    /**
+     * The registered skill of exactly this class, for skill trees that name skills by class.
+     */
+    public Optional<IProfessionSkill> getSkillByClass(Class<?> type) {
+        return skillsByNodeId.values().stream().filter(skill -> skill.getClass() == type).findFirst();
     }
 
     public Optional<IProfessionAttribute> getAttributeByNodeId(String id) {

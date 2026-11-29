@@ -5,6 +5,7 @@ import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -37,15 +38,12 @@ import org.jetbrains.annotations.NotNull;
 @Getter
 public class FishingHandler extends ProfessionHandler implements Reloadable {
 
-    @me.mykindos.betterpvp.core.config.Config(path = "fishing.xpPerPound", defaultValue = "0.10")
-    @Inject
-    private double xpPerPound;
-
     private final FishingRepository fishingRepository;
     private final LeaderboardManager leaderboardManager;
     private final ItemFactory itemFactory;
     private final LootTableRegistry lootTableRegistry;
     private final LootSessionController sessionController;
+    private final TypedConfig<FishingConfig> config;
 
     private LootTable lootTable;
 
@@ -53,13 +51,15 @@ public class FishingHandler extends ProfessionHandler implements Reloadable {
     protected FishingHandler(Progression progression, ItemFactory itemFactory, ClientManager clientManager,
                              ProfessionProfileManager professionProfileManager, Provider<ProfessionNodeManager> nodeManager,
                              FishingRepository fishingRepository, LeaderboardManager leaderboardManager,
-                             LootTableRegistry lootTableRegistry, LootSessionController sessionController) {
+                             LootTableRegistry lootTableRegistry, LootSessionController sessionController,
+                             TypedConfig<FishingConfig> config) {
         super(progression, clientManager, professionProfileManager, nodeManager, "Fishing");
         this.fishingRepository = fishingRepository;
         this.leaderboardManager = leaderboardManager;
         this.itemFactory = itemFactory;
         this.lootTableRegistry = lootTableRegistry;
         this.sessionController = sessionController;
+        this.config = config;
     }
 
     @Override
@@ -71,7 +71,7 @@ public class FishingHandler extends ProfessionHandler implements Reloadable {
         ProfessionData professionData = getProfessionData(player.getUniqueId());
         if (professionData == null) return;
 
-        double xp = (fish.getWeight() * xpPerPound);
+        double xp = (fish.getWeight() * config.get().getXpPerPound());
         if (xp > 0) {
             professionData.grantExperience(xp, player);
         }

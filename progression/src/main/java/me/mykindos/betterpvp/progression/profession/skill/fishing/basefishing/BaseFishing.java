@@ -11,8 +11,8 @@ import org.bukkit.Material;
 public class BaseFishing extends ProfessionSkill {
 
     @Inject
-    public BaseFishing() {
-        super("Base Fishing");
+    BaseFishing(ProfessionSkill.Services services) {
+        super("Base Fishing", services);
     }
 
     @Override

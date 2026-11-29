@@ -9,8 +9,8 @@ import org.bukkit.inventory.ItemFlag;
  */
 public abstract class SaplingSkill extends ProfessionSkill {
 
-    protected SaplingSkill(String name) {
-        super(name);
+    protected SaplingSkill(String name, ProfessionSkill.Services services) {
+        super(name, services);
     }
 
     @Override

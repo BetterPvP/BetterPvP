@@ -12,8 +12,8 @@ import org.bukkit.entity.Player;
 public class ExpertBaiter extends ProfessionSkill {
 
     @Inject
-    public ExpertBaiter() {
-        super("Expert Baiter");
+    ExpertBaiter(ProfessionSkill.Services services) {
+        super("Expert Baiter", services);
     }
 
     @Override

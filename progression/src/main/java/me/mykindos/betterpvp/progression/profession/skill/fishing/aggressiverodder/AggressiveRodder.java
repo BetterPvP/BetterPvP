@@ -11,8 +11,8 @@ import org.bukkit.Material;
 public class AggressiveRodder extends ProfessionSkill {
     
     @Inject
-    public AggressiveRodder() {
-        super("Aggressive Rodder");
+    AggressiveRodder(ProfessionSkill.Services services) {
+        super("Aggressive Rodder", services);
     }
 
     @Override

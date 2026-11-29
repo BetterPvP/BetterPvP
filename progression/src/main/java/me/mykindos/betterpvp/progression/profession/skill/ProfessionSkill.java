@@ -16,21 +16,38 @@ public abstract class ProfessionSkill implements IProfessionSkill {
 
     private final String name;
 
-    @Inject
     @Getter
-    protected Progression progression;
-
-    @Inject
-    protected ProfessionProfileManager profileManager;
-
-    @Inject
-    protected Provider<ProfessionNodeManager> nodeManager;
+    protected final Progression progression;
+    protected final ProfessionProfileManager profileManager;
+    protected final Provider<ProfessionNodeManager> nodeManager;
 
     @Getter
     protected String profession;
 
-    protected ProfessionSkill(String name) {
+    protected ProfessionSkill(String name, Services services) {
         this.name = name;
+        this.progression = services.progression;
+        this.profileManager = services.profileManager;
+        this.nodeManager = services.nodeManager;
+    }
+
+    /**
+     * What every profession skill needs, passed as one constructor parameter.
+     */
+    @Singleton
+    public static final class Services {
+
+        private final Progression progression;
+        private final ProfessionProfileManager profileManager;
+        private final Provider<ProfessionNodeManager> nodeManager;
+
+        @Inject
+        Services(Progression progression, ProfessionProfileManager profileManager, Provider<ProfessionNodeManager> nodeManager) {
+            this.progression = progression;
+            this.profileManager = profileManager;
+            this.nodeManager = nodeManager;
+        }
+
     }
 
     @Override

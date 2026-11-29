@@ -13,11 +13,14 @@ import org.bukkit.entity.Player;
 @CustomLog
 public class StatsCommand extends Command {
 
-    @Inject
-    private ProgressionsManager progressionsManager;
+    private final ProgressionsManager progressionsManager;
+    private final ClientManager clientManager;
 
     @Inject
-    private ClientManager clientManager;
+    StatsCommand(ProgressionsManager progressionsManager, ClientManager clientManager) {
+        this.progressionsManager = progressionsManager;
+        this.clientManager = clientManager;
+    }
 
     @Override
     public String getName() {

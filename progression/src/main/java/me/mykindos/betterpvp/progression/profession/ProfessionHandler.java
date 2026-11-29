@@ -63,9 +63,9 @@ public abstract class ProfessionHandler implements IProfession {
         File dir = new File(progression.getDataFolder(), "professions/" + profession.toLowerCase());
         for (String name : new String[]{"skill_tree.drawio", "skill_tree.xml"}) {
             File f = new File(dir, name);
-            if (f.exists()) return new DrawioNodeLoaderStrategy(progression, f, nodeManager.get());
+            if (f.exists()) return new DrawioNodeLoaderStrategy(f, nodeManager.get());
         }
-        return new YamlNodeLoaderStrategy();
+        return new YamlNodeLoaderStrategy(nodeManager.get());
     }
 
     public void loadConfig() {

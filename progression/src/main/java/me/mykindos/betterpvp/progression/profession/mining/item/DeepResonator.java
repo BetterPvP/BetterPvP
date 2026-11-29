@@ -51,7 +51,7 @@ public class DeepResonator extends BaseItem implements Reloadable {
     private transient boolean registered;
 
     @Inject
-    private DeepResonator(Progression progression, GlobalBlockBreakRules globalRules) {
+    DeepResonator(Progression progression, GlobalBlockBreakRules globalRules) {
         super(translatableName("progression.item.deep-resonator.name"),
                 Item.model(Material.DIAMOND_PICKAXE, "deep_resonator"),
                 ItemGroup.TOOL,
@@ -96,12 +96,11 @@ public class DeepResonator extends BaseItem implements Reloadable {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry,
-                                ItemFactory itemFactory,
-                                DivineAmulet divineAmulet,
-                                VoidSphere voidSphere,
-                                ElderwoodCore elderwoodCore,
-                                OverchargedCrystal overchargedCrystal) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
+        final DivineAmulet divineAmulet = itemFactory.getItemRegistry().getItemByClass(DivineAmulet.class);
+        final VoidSphere voidSphere = itemFactory.getItemRegistry().getItemByClass(VoidSphere.class);
+        final ElderwoodCore elderwoodCore = itemFactory.getItemRegistry().getItemByClass(ElderwoodCore.class);
+        final OverchargedCrystal overchargedCrystal = itemFactory.getItemRegistry().getItemByClass(OverchargedCrystal.class);
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

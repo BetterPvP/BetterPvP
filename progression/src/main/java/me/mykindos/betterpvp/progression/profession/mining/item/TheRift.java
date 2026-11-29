@@ -66,7 +66,7 @@ public class TheRift extends BaseItem implements Reloadable {
     private final Progression progression;
 
     @Inject
-    private TheRift(Progression progression,
+    TheRift(Progression progression,
                     BlockTagManager blockTagManager,
                     CooldownManager cooldownManager,
                     ItemFactory itemFactory) {
@@ -192,11 +192,10 @@ public class TheRift extends BaseItem implements Reloadable {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry,
-                                ItemFactory itemFactory,
-                                VoidSphere voidSphere,
-                                DurakHandle durakHandle,
-                                MeridianOrb meridianOrb) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
+        final VoidSphere voidSphere = itemFactory.getItemRegistry().getItemByClass(VoidSphere.class);
+        final DurakHandle durakHandle = itemFactory.getItemRegistry().getItemByClass(DurakHandle.class);
+        final MeridianOrb meridianOrb = itemFactory.getItemRegistry().getItemByClass(MeridianOrb.class);
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

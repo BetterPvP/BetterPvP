@@ -53,7 +53,7 @@ public class SharkbaitAuraAbility extends AbstractInteraction implements Listene
     private double radius;
 
     @Inject
-    private SharkbaitAuraAbility(Progression progression, ItemFactory itemFactory) {
+    SharkbaitAuraAbility(Progression progression, ItemFactory itemFactory) {
         super("fishing_aura");
 
         this.progression = progression;

@@ -12,8 +12,12 @@ import org.bukkit.event.block.BlockDropItemEvent;
 @Singleton
 public class GildedDiscoveryListener implements Listener {
 
+    private final GildedDiscovery skill;
+
     @Inject
-    private GildedDiscovery skill;
+    GildedDiscoveryListener(GildedDiscovery skill) {
+        this.skill = skill;
+    }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockBreak(BlockDropItemEvent event) {

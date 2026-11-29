@@ -16,8 +16,12 @@ import org.bukkit.inventory.InventoryHolder;
 @Singleton
 public class BuriedCacheListener implements Listener {
 
+    private final BuriedCache skill;
+
     @Inject
-    private BuriedCache skill;
+    BuriedCacheListener(BuriedCache skill) {
+        this.skill = skill;
+    }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {

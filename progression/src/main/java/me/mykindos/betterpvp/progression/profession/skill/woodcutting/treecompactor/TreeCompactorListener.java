@@ -13,8 +13,12 @@ import org.bukkit.event.inventory.CraftItemEvent;
 @Singleton
 public class TreeCompactorListener implements Listener {
 
+    private final TreeCompactor skill;
+
     @Inject
-    private TreeCompactor skill;
+    TreeCompactorListener(TreeCompactor skill) {
+        this.skill = skill;
+    }
 
     @EventHandler
     public void onPlaceCompactedLog(BlockPlaceEvent event) {

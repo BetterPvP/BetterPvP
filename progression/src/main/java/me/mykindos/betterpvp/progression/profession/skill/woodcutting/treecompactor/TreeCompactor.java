@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.progression.profession.skill.NodeId;
 import me.mykindos.betterpvp.progression.profession.skill.ProfessionSkill;
-import me.mykindos.betterpvp.progression.profile.ProfessionProfileManager;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -29,7 +28,6 @@ import java.util.Optional;
 @NodeId("tree_compactor")
 public class TreeCompactor extends ProfessionSkill {
 
-    private final ProfessionProfileManager profileManager;
     private final ClientManager clientManager;
     private final ItemFactory itemFactory;
     private final ItemRegistry itemRegistry;
@@ -38,10 +36,9 @@ public class TreeCompactor extends ProfessionSkill {
     private double cooldown;
 
     @Inject
-    public TreeCompactor(ProfessionProfileManager profileManager,
-                         ClientManager clientManager, ItemFactory itemFactory, ItemRegistry itemRegistry) {
-        super("Tree Compactor");
-        this.profileManager = profileManager;
+    TreeCompactor(ProfessionSkill.Services services, ClientManager clientManager, ItemFactory itemFactory,
+                  ItemRegistry itemRegistry) {
+        super("Tree Compactor", services);
         this.clientManager = clientManager;
         this.itemFactory = itemFactory;
         this.itemRegistry = itemRegistry;

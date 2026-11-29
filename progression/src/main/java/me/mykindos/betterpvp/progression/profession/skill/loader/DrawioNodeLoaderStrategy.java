@@ -29,12 +29,10 @@ import java.util.Set;
 @CustomLog
 public class DrawioNodeLoaderStrategy implements NodeLoaderStrategy {
 
-    private final Progression plugin;
     private final File drawioFile;
     private final ProfessionNodeManager nodeManager;
 
-    public DrawioNodeLoaderStrategy(Progression plugin, File drawioFile, ProfessionNodeManager nodeManager) {
-        this.plugin = plugin;
+    public DrawioNodeLoaderStrategy(File drawioFile, ProfessionNodeManager nodeManager) {
         this.drawioFile = drawioFile;
         this.nodeManager = nodeManager;
     }
@@ -102,7 +100,6 @@ public class DrawioNodeLoaderStrategy implements NodeLoaderStrategy {
 
             if (node == null) continue;
 
-            progression.getInjector().injectMembers(node);
             node.initialize(profession);
             applyNodeMetadata(node, wrapper);
             if (!label.isBlank()) {
@@ -251,7 +248,7 @@ public class DrawioNodeLoaderStrategy implements NodeLoaderStrategy {
             }
         }
 
-        return new ProfessionAttributeNode(id, maxLevel, attributeMap);
+        return nodeManager.getNodeFactory().attributeNode(id, maxLevel, attributeMap);
     }
 
     private boolean isRecipeNode(Element wrapper) {
@@ -271,7 +268,7 @@ public class DrawioNodeLoaderStrategy implements NodeLoaderStrategy {
             return null;
         }
 
-        ProfessionRecipeNode node = new ProfessionRecipeNode(id, recipes);
+        ProfessionRecipeNode node = nodeManager.getNodeFactory().recipeNode(id, recipes);
         node.setMaxLevel(parseInt(wrapper.getAttribute("max_level"), 1));
         return node;
     }
@@ -301,9 +298,8 @@ public class DrawioNodeLoaderStrategy implements NodeLoaderStrategy {
                 return null;
             }
 
-            ProfessionSkillNode node = new ProfessionSkillNode(id, skill);
+            ProfessionSkillNode node = nodeManager.getNodeFactory().skillNode(id, skill);
             node.setMaxLevel(maxLevel);
-            plugin.getInjector().injectMembers(node);
             return node;
         } catch (Exception e) {
             log.error("Error creating skill node {} (skill_id={}): {}", id, skillId, e.getMessage()).submit();

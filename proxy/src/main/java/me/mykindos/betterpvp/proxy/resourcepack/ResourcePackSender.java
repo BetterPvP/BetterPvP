@@ -48,10 +48,11 @@ public final class ResourcePackSender {
             return;
         }
         feed.current().ifPresent(release -> {
+            final ResourcePackRequest request = request(release.getPacks(), true);
             final Set<UUID> pending = ConcurrentHashMap.newKeySet();
             release.getPacks().forEach(pack -> pending.add(pack.getId()));
             pendingAtJoin.put(player.getUniqueId(), pending);
-            player.sendResourcePacks(request(release.getPacks(), true));
+            player.sendResourcePacks(request);
         });
     }
 

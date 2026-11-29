@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.progression.profession.skill.fishing.nomoremobs;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.loot.entity.EntitySpawnLoot;
 import me.mykindos.betterpvp.core.loot.event.LootAwardedEvent;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -18,7 +17,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
-@BPvPListener
 @Singleton
 public class NoMoreMobsListener implements Listener {
 

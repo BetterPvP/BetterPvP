@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTags;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerInteraction;
 import me.mykindos.betterpvp.core.item.impl.interaction.event.TreeFellerEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -39,7 +38,6 @@ import java.util.function.DoubleUnaryOperator;
  * This class's purpose is to listen for whenever a block is broken
  * and notify the WoodcuttingHandler appropriately.
  */
-@BPvPListener
 @CustomLog
 @Singleton
 public class WoodcuttingListener implements Listener {

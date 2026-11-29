@@ -45,9 +45,9 @@ public class ResourceNodeGateListener implements Listener {
     @Inject
     public ResourceNodeGateListener(ProgressionAdapter adapter, ClientManager clientManager) {
         this.clientManager = clientManager;
-        this.miningHandler = adapter.getProgression().getInjector().getInstance(MiningHandler.class);
-        this.woodcuttingHandler = adapter.getProgression().getInjector().getInstance(WoodcuttingHandler.class);
-        this.fishingHandler = adapter.getProgression().getInjector().getInstance(FishingHandler.class);
+        this.miningHandler = adapter.getProgression().getComponent().miningHandler();
+        this.woodcuttingHandler = adapter.getProgression().getComponent().woodcuttingHandler();
+        this.fishingHandler = adapter.getProgression().getComponent().fishingHandler();
     }
 
     @EventHandler

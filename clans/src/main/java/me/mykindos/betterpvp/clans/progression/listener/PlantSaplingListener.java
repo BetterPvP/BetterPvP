@@ -38,7 +38,7 @@ public class PlantSaplingListener implements Listener, ConfigAccessor {
     @Inject
     public PlantSaplingListener(ProgressionAdapter adapter, ClanManager clanManager) {
         this.clanManager = clanManager;
-        this.forestFlourisherSkill = adapter.getProgression().getInjector().getInstance(ForestFlourisher.class);
+        this.forestFlourisherSkill = adapter.getProgression().getComponent().forestFlourisher();
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

@@ -111,11 +111,13 @@ public final class FeatureChecks {
         return seen;
     }
 
-    // Abstract bases and interfaces are never registered themselves, only their subclasses are
+    // Abstract bases and interfaces are never registered themselves, only their subclasses are. Inner classes
+    // can't be injected, so the object that holds one registers it.
     private static boolean concrete(String name) {
         try {
             final Class<?> type = Class.forName(name, false, FeatureChecks.class.getClassLoader());
-            return !type.isInterface() && !Modifier.isAbstract(type.getModifiers());
+            final boolean inner = type.isMemberClass() && !Modifier.isStatic(type.getModifiers());
+            return !type.isInterface() && !Modifier.isAbstract(type.getModifiers()) && !inner;
         } catch (ClassNotFoundException e) {
             return true;
         }

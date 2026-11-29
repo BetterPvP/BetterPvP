@@ -38,8 +38,8 @@ public class AggressiveRodderListener implements Listener {
         this.clanManager = clanManager;
 
         final Progression progression = Objects.requireNonNull((Progression) Bukkit.getPluginManager().getPlugin("Progression"));
-        this.professionProfileManager = progression.getInjector().getInstance(ProfessionProfileManager.class);
-        this.progressionSkillManager = progression.getInjector().getInstance(ProfessionNodeManager.class);
+        this.professionProfileManager = progression.getComponent().professionProfileManager();
+        this.progressionSkillManager = progression.getComponent().professionNodeManager();
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)

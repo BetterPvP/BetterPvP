@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.IConsoleCommand;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.progression.profession.woodcutting.WoodcuttingHandler;
 import me.mykindos.betterpvp.progression.profile.ProfessionData;
@@ -19,7 +18,9 @@ import org.bukkit.entity.Player;
 @Singleton
 public class WoodcuttingExperienceCommand extends Command implements IConsoleCommand {
 
-    public WoodcuttingExperienceCommand() {
+    @Inject
+    WoodcuttingExperienceCommand(SetWoodcuttingExperienceCommand setCommand) {
+        subCommands.add(setCommand);
     }
 
     @Override
@@ -43,14 +44,13 @@ public class WoodcuttingExperienceCommand extends Command implements IConsoleCom
     }
 
     @Singleton
-    @SubCommand(WoodcuttingExperienceCommand.class)
-    private static class SetWoodcuttingExperienceCommand extends Command implements IConsoleCommand {
+    static class SetWoodcuttingExperienceCommand extends Command implements IConsoleCommand {
         private final ClientManager clientManager;
         private final WoodcuttingHandler woodcuttingHandler;
         private final ProfessionProfileManager professionProfileManager;
 
         @Inject
-        private SetWoodcuttingExperienceCommand(ClientManager clientManager, WoodcuttingHandler woodcuttingHandler, ProfessionProfileManager professionProfileManager) {
+        SetWoodcuttingExperienceCommand(ClientManager clientManager, WoodcuttingHandler woodcuttingHandler, ProfessionProfileManager professionProfileManager) {
             this.clientManager = clientManager;
             this.woodcuttingHandler = woodcuttingHandler;
             this.professionProfileManager = professionProfileManager;

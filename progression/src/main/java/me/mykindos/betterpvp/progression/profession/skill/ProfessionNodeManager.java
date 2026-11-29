@@ -11,9 +11,7 @@ import me.mykindos.betterpvp.progression.profession.ProfessionHandler;
 import me.mykindos.betterpvp.progression.profession.fishing.FishingHandler;
 import me.mykindos.betterpvp.progression.profession.mining.MiningHandler;
 import me.mykindos.betterpvp.progression.profession.woodcutting.WoodcuttingHandler;
-import org.reflections.Reflections;
 
-import java.lang.reflect.Modifier;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -32,60 +30,44 @@ public class ProfessionNodeManager extends Manager<String, ProfessionNode> {
     private final Provider<SkillTreeAccessProvider> accessProviderProvider;
     @Getter
     private final ProfessionNodeFactory nodeFactory;
+    private final Provider<Set<IProfessionSkill>> skills;
+    private final Provider<Set<IProfessionAttribute>> attributes;
     private final Map<String, IProfessionSkill> skillsByNodeId = new HashMap<>();
     private final Map<String, IProfessionAttribute> attributesByNodeId = new HashMap<>();
 
     @Inject
-    public ProfessionNodeManager(Progression progression, FishingHandler fishingHandler,
-                                 WoodcuttingHandler woodcuttingHandler, MiningHandler miningHandler,
-                                 Provider<SkillTreeAccessProvider> accessProviderProvider, ProfessionNodeFactory nodeFactory) {
+    ProfessionNodeManager(Progression progression, FishingHandler fishingHandler,
+                          WoodcuttingHandler woodcuttingHandler, MiningHandler miningHandler,
+                          Provider<SkillTreeAccessProvider> accessProviderProvider, ProfessionNodeFactory nodeFactory,
+                          Provider<Set<IProfessionSkill>> skills, Provider<Set<IProfessionAttribute>> attributes) {
         this.progression = progression;
         this.handlers = List.of(fishingHandler, woodcuttingHandler, miningHandler);
         this.accessProviderProvider = accessProviderProvider;
         this.nodeFactory = nodeFactory;
+        this.skills = skills;
+        this.attributes = attributes;
     }
 
     public void loadNodeRegistry() {
         skillsByNodeId.clear();
         attributesByNodeId.clear();
 
-        Reflections reflections = new Reflections("me.mykindos.betterpvp.progression");
-        Set<Class<?>> classes = reflections.getTypesAnnotatedWith(NodeId.class);
-
-        for (Class<?> clazz : classes) {
-            NodeId nodeId = clazz.getAnnotation(NodeId.class);
-            if (nodeId == null) {
-                continue;
-            }
-
-            if (IProfessionSkill.class.isAssignableFrom(clazz) && isConcrete(clazz)) {
-                @SuppressWarnings("unchecked")
-                Class<? extends IProfessionSkill> skillClass = (Class<? extends IProfessionSkill>) clazz;
-                IProfessionSkill skill = progression.getInjector().getInstance(skillClass);
-                skillsByNodeId.put(nodeId.value(), skill);
-                continue;
-            }
-
-            if (IProfessionAttribute.class.isAssignableFrom(clazz) && isConcrete(clazz)) {
-                try {
-                    Class<? extends IProfessionAttribute> attributeClass = clazz.asSubclass(IProfessionAttribute.class);
-                    IProfessionAttribute attribute = progression.getInjector().getInstance(attributeClass);
-                    attributesByNodeId.put(normalizeAttributeNodeId(nodeId.value()), attribute);
-                } catch (Exception e) {
-                    log.warn("Failed to instantiate profession attribute {} for node id {}: {}", clazz.getName(), nodeId.value(), e.getMessage()).submit();
-                }
-                continue;
-            }
-
-            log.warn("Class {} is annotated with @NodeId but is not a ProfessionSkill or IProfessionAttribute", clazz.getName()).submit();
+        for (IProfessionSkill skill : skills.get()) {
+            skillsByNodeId.put(nodeId(skill), skill);
+        }
+        for (IProfessionAttribute attribute : attributes.get()) {
+            attributesByNodeId.put(normalizeAttributeNodeId(nodeId(attribute)), attribute);
         }
 
         log.info("Loaded {} profession skills and {} profession attributes into node registry", skillsByNodeId.size(), attributesByNodeId.size()).submit();
     }
 
-    private boolean isConcrete(Class<?> clazz) {
-        int modifiers = clazz.getModifiers();
-        return !clazz.isInterface() && !Modifier.isAbstract(modifiers);
+    private static String nodeId(Object node) {
+        final NodeId nodeId = node.getClass().getAnnotation(NodeId.class);
+        if (nodeId == null) {
+            throw new IllegalStateException(node.getClass().getName() + " is bound as a profession node but has no @NodeId");
+        }
+        return nodeId.value();
     }
 
     public void loadSkills() {

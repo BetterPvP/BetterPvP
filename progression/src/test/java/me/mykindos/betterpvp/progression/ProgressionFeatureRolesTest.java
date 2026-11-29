@@ -1,0 +1,33 @@
+package me.mykindos.betterpvp.progression;
+
+import me.mykindos.betterpvp.core.framework.role.ServerRole;
+import org.junit.jupiter.api.Test;
+
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Set;
+
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresIn;
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresPerRole;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/**
+ * The servers each Progression feature runs on. Changing where a feature runs changes this table.
+ */
+class ProgressionFeatureRolesTest {
+
+    private static final Set<String> ALL = Set.of("BoostersFeature", "FishingFeature", "FishingSkillsFeature",
+            "MiningFeature", "MiningSkillsFeature", "ProgressionFeature", "WoodcuttingFeature",
+            "WoodcuttingSkillsFeature");
+
+    @Test
+    void everyFeatureRunsEverywhere() {
+        final Map<ServerRole, Set<String>> expected = new EnumMap<>(ServerRole.class);
+        for (ServerRole role : ServerRole.values()) {
+            expected.put(role, ALL);
+        }
+
+        assertEquals(expected, featuresPerRole(featuresIn(ProgressionModule.class)));
+    }
+
+}

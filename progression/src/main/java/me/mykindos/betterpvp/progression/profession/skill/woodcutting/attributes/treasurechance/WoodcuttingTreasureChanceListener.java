@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.loot.LootBundle;
 import me.mykindos.betterpvp.core.loot.LootContext;
 import me.mykindos.betterpvp.core.loot.LootSource;
@@ -30,7 +29,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 
-@BPvPListener
 @Singleton
 @CustomLog
 public class WoodcuttingTreasureChanceListener implements Listener, Reloadable {

@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.progression.profession.skill.woodcutting.attribute
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilInventory;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.progression.Progression;
@@ -17,7 +16,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Set;
 
-@BPvPListener
 @Singleton
 public class AutoReplantAttributeListener implements Listener {
 

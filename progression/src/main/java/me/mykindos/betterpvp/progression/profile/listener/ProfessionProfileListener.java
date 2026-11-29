@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.progression.Progression;
 import me.mykindos.betterpvp.progression.event.ProfessionPropertyUpdateEvent;
@@ -16,7 +15,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import java.util.UUID;
 
 @Singleton
-@BPvPListener
 public class ProfessionProfileListener implements Listener {
 
     private final Progression progression;

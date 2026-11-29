@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.Item;
@@ -16,7 +15,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.HashSet;
 
-@BPvPListener
 @Singleton
 public class FortuneAttributeListener implements Listener {
 

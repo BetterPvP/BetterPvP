@@ -4,33 +4,28 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.progression.profession.IProfession;
-import org.reflections.Reflections;
+import me.mykindos.betterpvp.progression.profession.fishing.FishingHandler;
+import me.mykindos.betterpvp.progression.profession.mining.MiningHandler;
+import me.mykindos.betterpvp.progression.profession.woodcutting.WoodcuttingHandler;
 
-import java.lang.reflect.Modifier;
+import java.util.List;
 
+/**
+ * Loads each profession's settings when the profession commands first need them.
+ */
 @Singleton
 @CustomLog
 public class ProgressionsManager {
 
-    private final Progression plugin;
-
     @Inject
-    public ProgressionsManager(Progression plugin) {
-        this.plugin = plugin;
-        initProfessions();
-    }
-
-    private void initProfessions() {
-        Reflections reflections = new Reflections(plugin.getClass().getPackageName());
-        reflections.getSubTypesOf(IProfession.class).forEach(professionHandler -> {
-            if(professionHandler.isInterface()  || Modifier.isAbstract(professionHandler.getModifiers())) return;
+    ProgressionsManager(FishingHandler fishingHandler, MiningHandler miningHandler, WoodcuttingHandler woodcuttingHandler) {
+        for (IProfession profession : List.of(fishingHandler, miningHandler, woodcuttingHandler)) {
             try {
-                var profession = plugin.getInjector().getInstance(professionHandler);
                 profession.loadConfig();
             } catch (Exception e) {
-                log.error("Failed to initialize profession handler: " + professionHandler.getSimpleName(), e).submit();
+                log.error("Failed to initialize profession handler: " + profession.getName(), e).submit();
             }
-        });
+        }
     }
 
 }

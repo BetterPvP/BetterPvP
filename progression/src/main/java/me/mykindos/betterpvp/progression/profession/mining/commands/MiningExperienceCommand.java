@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.IConsoleCommand;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.progression.profession.mining.MiningHandler;
 import me.mykindos.betterpvp.progression.profile.ProfessionData;
@@ -19,7 +18,9 @@ import org.bukkit.entity.Player;
 @Singleton
 public class MiningExperienceCommand extends Command implements IConsoleCommand {
 
-    public MiningExperienceCommand() {
+    @Inject
+    MiningExperienceCommand(SetMiningExperienceCommand setCommand) {
+        subCommands.add(setCommand);
     }
 
     @Override
@@ -43,14 +44,13 @@ public class MiningExperienceCommand extends Command implements IConsoleCommand 
     }
 
     @Singleton
-    @SubCommand(MiningExperienceCommand.class)
-    private static class SetMiningExperienceCommand extends Command implements IConsoleCommand {
+    static class SetMiningExperienceCommand extends Command implements IConsoleCommand {
         private final ClientManager clientManager;
         private final MiningHandler miningHandler;
         private final ProfessionProfileManager professionProfileManager;
 
         @Inject
-        private SetMiningExperienceCommand(ClientManager clientManager, MiningHandler miningHandler, ProfessionProfileManager professionProfileManager) {
+        SetMiningExperienceCommand(ClientManager clientManager, MiningHandler miningHandler, ProfessionProfileManager professionProfileManager) {
             this.clientManager = clientManager;
             this.miningHandler = miningHandler;
             this.professionProfileManager = professionProfileManager;

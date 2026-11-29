@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.progression.tips;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.tips.Tip;
 import me.mykindos.betterpvp.core.tips.TipEvent;
 import me.mykindos.betterpvp.core.tips.TipManager;
@@ -17,7 +16,6 @@ import org.bukkit.event.Listener;
 import java.util.Optional;
 
 @Singleton
-@BPvPListener
 public class ProgressionTipListener implements Listener {
 
     private final ProfessionProfileManager professionProfileManager;

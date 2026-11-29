@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.progression.profession.woodcutting.listener;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -23,7 +22,6 @@ import java.util.List;
 /**
  * Handles Mangrove Propagule placing and interaction
  */
-@BPvPListener
 @Singleton
 public class PropaguleListener implements Listener {
 

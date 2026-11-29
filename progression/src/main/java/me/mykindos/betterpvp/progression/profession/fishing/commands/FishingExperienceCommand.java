@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.IConsoleCommand;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.progression.profession.fishing.FishingHandler;
 import me.mykindos.betterpvp.progression.profile.ProfessionData;
@@ -19,7 +18,9 @@ import org.bukkit.entity.Player;
 @Singleton
 public class FishingExperienceCommand extends Command implements IConsoleCommand {
 
-    public FishingExperienceCommand() {
+    @Inject
+    FishingExperienceCommand(SetFishingExperienceCommand setCommand) {
+        subCommands.add(setCommand);
     }
 
     @Override
@@ -43,14 +44,13 @@ public class FishingExperienceCommand extends Command implements IConsoleCommand
     }
 
     @Singleton
-    @SubCommand(FishingExperienceCommand.class)
-    private static class SetFishingExperienceCommand extends Command implements IConsoleCommand {
+    static class SetFishingExperienceCommand extends Command implements IConsoleCommand {
         private final ClientManager clientManager;
         private final FishingHandler fishingHandler;
         private final ProfessionProfileManager professionProfileManager;
 
         @Inject
-        private SetFishingExperienceCommand(ClientManager clientManager, FishingHandler fishingHandler, ProfessionProfileManager professionProfileManager) {
+        SetFishingExperienceCommand(ClientManager clientManager, FishingHandler fishingHandler, ProfessionProfileManager professionProfileManager) {
             this.clientManager = clientManager;
             this.fishingHandler = fishingHandler;
             this.professionProfileManager = professionProfileManager;

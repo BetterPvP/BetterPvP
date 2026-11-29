@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.network;
 
 import me.mykindos.betterpvp.core.framework.net.LabelLeases;
 import me.mykindos.betterpvp.core.framework.net.NatsLabelLeases;
+import me.mykindos.betterpvp.network.protocol.DirectoryKeys;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -40,7 +41,7 @@ class ServerLabelTest {
     }
 
     private LabelLeases leases(String prefix, String name) throws Exception {
-        return NatsLabelLeases.open(network.connect(name), prefix, 1, Network.LEASE);
+        return NatsLabelLeases.open(network.connect(name), DirectoryKeys.labels(prefix), 1, Network.LEASE);
     }
 
     @Test

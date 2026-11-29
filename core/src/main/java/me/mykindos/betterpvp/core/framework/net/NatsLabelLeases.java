@@ -21,7 +21,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Labels as keys in the {@code <prefix>-labels} bucket, whose TTL is the lease. Taking a label is a create, which
+ * Labels as keys in a bucket such as {@code <prefix>-labels}, whose TTL is the lease. Taking a label is a create, which
  * NATS lets only one server win, and renewing one is an update against the revision this server last saw.
  */
 @CustomLog
@@ -41,13 +41,13 @@ public class NatsLabelLeases implements LabelLeases {
      *
      * @return the leases, or {@code null} if JetStream cannot be used here
      */
-    public static @Nullable NatsLabelLeases open(@NotNull Connection connection, @NotNull String prefix, int replicas,
+    public static @Nullable NatsLabelLeases open(@NotNull Connection connection, @NotNull String bucket, int replicas,
                                                  @NotNull Duration lease) {
         try {
             return new NatsLabelLeases(NatsSiteDirectory.bucket(connection, connection.keyValueManagement(),
-                    DirectoryKeys.labels(prefix), lease, StorageType.Memory, replicas), lease);
+                    bucket, lease, StorageType.Memory, replicas), lease);
         } catch (IOException | JetStreamApiException exception) {
-            log.warn("Could not open the NATS label bucket, is JetStream enabled?", exception).submit();
+            log.warn("Could not open the NATS bucket {}, is JetStream enabled?", bucket, exception).submit();
             return null;
         }
     }

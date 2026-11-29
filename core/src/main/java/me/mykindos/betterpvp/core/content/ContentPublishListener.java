@@ -2,10 +2,10 @@ package me.mykindos.betterpvp.core.content;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.database.Database;
-import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
+import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
+import me.mykindos.betterpvp.core.framework.net.MessageBus;
+import me.mykindos.betterpvp.core.framework.release.LastMarker;
 import me.mykindos.betterpvp.core.item.purity.bias.PurityReforgeBiasRegistry;
 import me.mykindos.betterpvp.core.item.purity.distribution.PurityDistributionRegistry;
 import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
@@ -14,51 +14,38 @@ import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.quest.QuestRegistry;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationRegistry;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
+import me.mykindos.betterpvp.network.protocol.ReleaseMessages;
+import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.postgresql.PGConnection;
-import org.postgresql.PGNotification;
-
-import javax.sql.DataSource;
-import java.sql.Connection;
-import java.sql.Statement;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Listens on Postgres NOTIFY channels so the game hot-reloads the moment the
- * admin console changes data — no restart, no polling:
- * <ul>
- *   <li>{@code content_published} → reload loot / quest / conversation / cinematic</li>
- *   <li>{@code tuning_changed} → reload purity / reforge-bias / rune-slot config</li>
- * </ul>
- * The DB is the single source of truth; these are just the change signals.
+ * Hot-reloads what the admin console publishes, no restart needed. {@link ReleaseMessages#CONTENT} reloads loot,
+ * quests and conversations, and {@link ReleaseMessages#TUNING} reloads purity, reforge bias and rune slot tuning.
+ * Both are read again from Postgres, which the notices only point at.
  */
 @Singleton
 @BPvPListener
-@CustomLog
 public class ContentPublishListener implements Listener {
 
-    private static final String CONTENT_CHANNEL = "content_published";
-    private static final String TUNING_CHANNEL = "tuning_changed";
-
     private final Core core;
-    private final Database database;
+    private final MessageBus bus;
     private final LootTableRegistry lootTableRegistry;
     private final QuestRegistry questRegistry;
     private final ConversationRegistry conversationRegistry;
     private final PurityDistributionRegistry purityDistributionRegistry;
     private final PurityReforgeBiasRegistry purityReforgeBiasRegistry;
     private final RuneSlotDistributionRegistry runeSlotDistributionRegistry;
-    private final AtomicBoolean started = new AtomicBoolean(false);
-    private volatile boolean running = true;
+    private final LastMarker content = new LastMarker();
+    private final LastMarker tuning = new LastMarker();
 
     @Inject
-    public ContentPublishListener(Core core, Database database, LootTableRegistry lootTableRegistry,
+    public ContentPublishListener(Core core, MessageBus bus, LootTableRegistry lootTableRegistry,
                                   QuestRegistry questRegistry, ConversationRegistry conversationRegistry,
                                   PurityDistributionRegistry purityDistributionRegistry,
                                   PurityReforgeBiasRegistry purityReforgeBiasRegistry,
                                   RuneSlotDistributionRegistry runeSlotDistributionRegistry) {
         this.core = core;
-        this.database = database;
+        this.bus = bus;
         this.lootTableRegistry = lootTableRegistry;
         this.questRegistry = questRegistry;
         this.conversationRegistry = conversationRegistry;
@@ -67,43 +54,18 @@ public class ContentPublishListener implements Listener {
         this.runeSlotDistributionRegistry = runeSlotDistributionRegistry;
     }
 
-    @UpdateEvent(delay = 10000)
-    public void startOnce() {
-        if (!started.compareAndSet(false, true)) {
-            return;
-        }
-        Thread thread = new Thread(this::listenLoop, "bpvp-db-listen");
-        thread.setDaemon(true);
-        thread.start();
-    }
-
-    private void listenLoop() {
-        final DataSource dataSource = database.getConnection().getDataSource();
-        while (running) {
-            try (Connection connection = dataSource.getConnection()) {
-                final PGConnection pgConnection = connection.unwrap(PGConnection.class);
-                try (Statement statement = connection.createStatement()) {
-                    statement.execute("LISTEN " + CONTENT_CHANNEL);
-                    statement.execute("LISTEN " + TUNING_CHANNEL);
-                }
-                while (running && !connection.isClosed()) {
-                    PGNotification[] notifications = pgConnection.getNotifications(5000);
-                    if (notifications == null || notifications.length == 0) continue;
-
-                    boolean content = false;
-                    boolean tuning = false;
-                    for (PGNotification notification : notifications) {
-                        if (TUNING_CHANNEL.equals(notification.getName())) tuning = true;
-                        else content = true;
-                    }
-                    if (content) onContentPublished();
-                    if (tuning) onTuningChanged();
-                }
-            } catch (Exception ex) {
-                log.warn("DB notify listener dropped; reconnecting in 5s", ex).submit();
-                sleep();
+    @EventHandler
+    public void onServerStart(ServerStartEvent event) {
+        bus.subscribe(ReleaseMessages.CONTENT, notice -> {
+            if (content.moved(notice)) {
+                onContentPublished();
             }
-        }
+        });
+        bus.subscribe(ReleaseMessages.TUNING, notice -> {
+            if (tuning.moved(notice)) {
+                onTuningChanged();
+            }
+        });
     }
 
     private void onContentPublished() {
@@ -121,14 +83,5 @@ public class ContentPublishListener implements Listener {
             purityReforgeBiasRegistry.reload();
             runeSlotDistributionRegistry.reload();
         });
-    }
-
-    private void sleep() {
-        try {
-            Thread.sleep(5000L);
-        } catch (InterruptedException ignored) {
-            Thread.currentThread().interrupt();
-            running = false;
-        }
     }
 }

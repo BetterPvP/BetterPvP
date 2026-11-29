@@ -15,6 +15,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,9 +31,15 @@ import java.util.function.Supplier;
  * A fleet whose template changed runs two versions at once: Agones replaces its Ready servers, and leaves Allocated ones
  * in the older GameServerSet until they stop. Once the current set can take players, only its servers are used, and
  * the rest are {@link #outdated()}.
+ * <p>
+ * Agones counts those Allocated servers against the fleet, so a fleet they fill starts nothing new. Placement then
+ * raises the fleet's cap above them by one, the autoscaler's most or the fleet's replicas when it has none, and puts it
+ * back once the older servers are gone. The value it raised from is kept in the {@value #SURGE_FROM} annotation.
  */
 @Log
 public class AgonesServerPool implements ServerPool {
+
+    static final String SURGE_FROM = "betterpvp.net/surge-from";
 
     private final ObjectMapper mapper = new ObjectMapper();
     private final HttpClient http;
@@ -168,7 +175,7 @@ public class AgonesServerPool implements ServerPool {
         return true;
     }
 
-    /** Reads every role fleet, the betterpvp.net/role ones fleet-sync makes, with their sets and servers. */
+    /** Reads every role fleet, the betterpvp.net/role ones fleet-sync makes, with their sets, servers and autoscalers. */
     @Override
     public List<String> outdated() throws IOException {
         final String base = "/apis/agones.dev/v1/namespaces/" + namespace;
@@ -176,13 +183,27 @@ public class AgonesServerPool implements ServerPool {
                 + URLEncoder.encode("betterpvp.net/role", StandardCharsets.UTF_8)).GET().build());
         final JsonNode sets = send(request(base + "/gameserversets").GET().build());
         final JsonNode servers = send(request(base + "/gameservers").GET().build());
+        final JsonNode autoscalers = send(request(autoscalers()).GET().build());
 
         final Map<String, String> current = new HashMap<>();
         for (JsonNode fleet : fleetList.path("items")) {
             final String name = fleet.path("metadata").path("name").asText();
             final JsonNode set = currentSet(fleet, sets.path("items"));
-            if (set != null && canTakePlayers(fleet, set, servers.path("items"))) {
-                current.put(name, set.path("metadata").path("name").asText());
+            if (set == null) {
+                continue;
+            }
+            final String setName = set.path("metadata").path("name").asText();
+            final JsonNode status = set.path("status");
+            if (status.path("readyReplicas").asInt() + status.path("allocatedReplicas").asInt() > 0) {
+                current.put(name, setName);
+            }
+
+            final JsonNode autoscaler = autoscalerOf(name, autoscalers.path("items"));
+            final int older = allocatedOutside(name, setName, servers.path("items"));
+            if (older == 0) {
+                endSurge(fleet, autoscaler);
+            } else if (!current.containsKey(name) && fleet.path("spec").path("replicas").asInt() <= older) {
+                surge(fleet, autoscaler, older + 1);
             }
         }
         currentSets = Map.copyOf(current);
@@ -195,6 +216,89 @@ public class AgonesServerPool implements ServerPool {
             }
         }
         return outdated;
+    }
+
+    /** Lets the fleet run {@code wanted} servers, so one of the current version starts beside the older ones. */
+    private void surge(JsonNode fleet, JsonNode autoscaler, int wanted) throws IOException {
+        final String name = fleet.path("metadata").path("name").asText();
+        if (autoscaler != null) {
+            final int most = autoscaler.path("spec").path("policy").path("buffer").path("maxReplicas").asInt();
+            if (most >= wanted) {
+                return;
+            }
+            patch(autoscalers() + "/" + name, surgePatch(autoscaler, most, maxReplicas(wanted)));
+        } else {
+            patch(fleetPath(name), surgePatch(fleet, fleet.path("spec").path("replicas").asInt(),
+                    Map.of("replicas", wanted)));
+        }
+        log.info("Letting fleet " + name + " run " + wanted + " servers until its older servers stop");
+    }
+
+    /** Puts back the cap a surge raised, once no older server is left. */
+    private void endSurge(JsonNode fleet, JsonNode autoscaler) throws IOException {
+        final String name = fleet.path("metadata").path("name").asText();
+        final JsonNode surged = autoscaler != null ? autoscaler : fleet;
+        final String from = surged.path("metadata").path("annotations").path(SURGE_FROM).asText("");
+        if (from.isEmpty()) {
+            return;
+        }
+
+        final int was = Integer.parseInt(from);
+        final Map<String, Object> metadata = Map.of("annotations", Collections.singletonMap(SURGE_FROM, null));
+        if (autoscaler != null) {
+            patch(autoscalers() + "/" + name, Map.of("metadata", metadata, "spec", maxReplicas(was)));
+        } else {
+            patch(fleetPath(name), Map.of("metadata", metadata, "spec", Map.of("replicas", was)));
+        }
+        log.info("Fleet " + name + " is back to " + was + " now that its older servers have stopped");
+    }
+
+    /** Raises a cap, recording what it was unless an earlier surge already did. */
+    private static Map<String, Object> surgePatch(JsonNode resource, int was, Map<String, Object> spec) {
+        final String from = resource.path("metadata").path("annotations").path(SURGE_FROM).asText("");
+        return Map.of("metadata", Map.of("annotations", Map.of(SURGE_FROM, from.isEmpty() ? String.valueOf(was) : from)),
+                "spec", spec);
+    }
+
+    private static Map<String, Object> maxReplicas(int most) {
+        return Map.of("policy", Map.of("buffer", Map.of("maxReplicas", most)));
+    }
+
+    private static JsonNode autoscalerOf(String fleet, JsonNode autoscalers) {
+        for (JsonNode autoscaler : autoscalers) {
+            if (fleet.equals(autoscaler.path("spec").path("fleetName").asText())) {
+                return autoscaler;
+            }
+        }
+        return null;
+    }
+
+    private static int allocatedOutside(String fleet, String set, JsonNode servers) {
+        int count = 0;
+        for (JsonNode server : servers) {
+            final JsonNode labels = server.path("metadata").path("labels");
+            if (fleet.equals(labels.path("agones.dev/fleet").asText())
+                    && !set.equals(labels.path("agones.dev/gameserverset").asText())
+                    && "Allocated".equals(server.path("status").path("state").asText())) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private String autoscalers() {
+        return "/apis/autoscaling.agones.dev/v1/namespaces/" + namespace + "/fleetautoscalers";
+    }
+
+    private String fleetPath(String fleet) {
+        return "/apis/agones.dev/v1/namespaces/" + namespace + "/fleets/" + fleet;
+    }
+
+    private void patch(String path, Map<String, Object> body) throws IOException {
+        send(request(path)
+                .header("Content-Type", "application/merge-patch+json")
+                .method("PATCH", HttpRequest.BodyPublishers.ofByteArray(mapper.writeValueAsBytes(body)))
+                .build());
     }
 
     private boolean isOutdated(JsonNode server) {
@@ -223,30 +327,6 @@ public class AgonesServerPool implements ServerPool {
         return newest;
     }
 
-    /**
-     * Whether the current set has a server up, or never will while the older servers run, because Agones counts
-     * Allocated servers of older sets against the fleet's replicas.
-     */
-    private static boolean canTakePlayers(JsonNode fleet, JsonNode set, JsonNode servers) {
-        final JsonNode status = set.path("status");
-        if (status.path("readyReplicas").asInt() + status.path("allocatedReplicas").asInt() > 0) {
-            return true;
-        }
-
-        final String fleetName = fleet.path("metadata").path("name").asText();
-        final String setName = set.path("metadata").path("name").asText();
-        int allocatedElsewhere = 0;
-        for (JsonNode server : servers) {
-            final JsonNode labels = server.path("metadata").path("labels");
-            if (fleetName.equals(labels.path("agones.dev/fleet").asText())
-                    && !setName.equals(labels.path("agones.dev/gameserverset").asText())
-                    && "Allocated".equals(server.path("status").path("state").asText())) {
-                allocatedElsewhere++;
-            }
-        }
-        return fleet.path("spec").path("replicas").asInt() <= allocatedElsewhere;
-    }
-
     private JsonNode find(String server) throws IOException {
         final HttpRequest request = request("/apis/agones.dev/v1/namespaces/" + namespace + "/gameservers/"
                 + URLEncoder.encode(server, StandardCharsets.UTF_8)).GET().build();
@@ -266,11 +346,7 @@ public class AgonesServerPool implements ServerPool {
     }
 
     private void scale(Fleet fleet, int replicas) throws IOException {
-        final Map<String, Object> patch = Map.of("spec", Map.of("replicas", replicas));
-        send(request("/apis/agones.dev/v1/namespaces/" + namespace + "/fleets/" + fleet.getName())
-                .header("Content-Type", "application/merge-patch+json")
-                .method("PATCH", HttpRequest.BodyPublishers.ofByteArray(mapper.writeValueAsBytes(patch)))
-                .build());
+        patch(fleetPath(fleet.getName()), Map.of("spec", Map.of("replicas", replicas)));
     }
 
     private Fleet fleet(String role) throws IOException {

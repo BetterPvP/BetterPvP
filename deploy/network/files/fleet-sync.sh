@@ -36,6 +36,13 @@ for role in $ROLES; do
           then .stdin = true | .ports = ((.ports // []) + [{name: "metrics", containerPort: 9464}] | unique_by(.name))
           else . end))
   }' <<<"$template" | kubectl apply -f -
+
+  # Argo CD leaves an autoscaler's most to this, since Placement raises it while a rollout waits for a new server.
+  most=$(jq -r --argjson cap "${BUFFER_MAX:-0}" '.buffer.maxReplicas // empty | if $cap > 0 and $cap < . then $cap else . end' <<<"$f")
+  if [[ -n $most ]] && kubectl -n "$ns" get fleetautoscaler "$role" >/dev/null 2>&1; then
+    kubectl -n "$ns" patch fleetautoscaler "$role" --type merge -p "{\"metadata\": {\"annotations\": {\"betterpvp.net/surge-from\": null}},
+      \"spec\": {\"policy\": {\"buffer\": {\"maxReplicas\": $most}}}}" >/dev/null
+  fi
 done
 
 for fleet in $(kubectl -n "$ns" get fleets -l app.kubernetes.io/managed-by=fleet-sync -o jsonpath='{.items[*].metadata.name}'); do

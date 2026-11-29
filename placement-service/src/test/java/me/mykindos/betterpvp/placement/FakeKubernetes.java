@@ -24,6 +24,9 @@ class FakeKubernetes implements AutoCloseable {
 
     final List<Map<String, Object>> gameServers = new CopyOnWriteArrayList<>();
     final List<Map<String, Object>> fleets = new CopyOnWriteArrayList<>();
+    final List<Map<String, Object>> autoscalers = new CopyOnWriteArrayList<>();
+    /** Each autoscaler patch as {@code <autoscaler> <body>}. */
+    final List<String> autoscalerPatches = new CopyOnWriteArrayList<>();
     final List<Map<String, Object>> gameServerSets = new CopyOnWriteArrayList<>();
     final List<String> allocationBodies = new CopyOnWriteArrayList<>();
     final List<String> listQueries = new CopyOnWriteArrayList<>();
@@ -38,6 +41,16 @@ class FakeKubernetes implements AutoCloseable {
         server.createContext("/apis/agones.dev/v1/namespaces/games/fleets/", this::patchFleet);
         server.createContext("/apis/agones.dev/v1/namespaces/games/fleets",
                 exchange -> respond(exchange, Map.of("items", fleets)));
+        server.createContext("/apis/autoscaling.agones.dev/v1/namespaces/games/fleetautoscalers", exchange -> {
+            final String path = exchange.getRequestURI().getPath();
+            if ("PATCH".equals(exchange.getRequestMethod())) {
+                autoscalerPatches.add(path.substring(path.lastIndexOf('/') + 1) + " "
+                        + new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+                respond(exchange, Map.of());
+            } else {
+                respond(exchange, Map.of("items", autoscalers));
+            }
+        });
         server.createContext("/apis/agones.dev/v1/namespaces/games/gameserversets",
                 exchange -> respond(exchange, Map.of("items", gameServerSets)));
         server.start();
@@ -63,6 +76,20 @@ class FakeKubernetes implements AutoCloseable {
         fleets.add(Map.of(
                 "metadata", Map.of("name", name, "labels", Map.of("betterpvp.net/role", name)),
                 "spec", Map.of("replicas", replicas, "template", Map.of("image", image))));
+    }
+
+    /** A role fleet carrying the annotation a rollout surge leaves on it. */
+    void addSurgedFleet(String name, int replicas, String image, String surgedFrom) {
+        fleets.add(Map.of(
+                "metadata", Map.of("name", name, "labels", Map.of("betterpvp.net/role", name),
+                        "annotations", Map.of(AgonesServerPool.SURGE_FROM, surgedFrom)),
+                "spec", Map.of("replicas", replicas, "template", Map.of("image", image))));
+    }
+
+    void addAutoscaler(String fleet, int maxReplicas) {
+        autoscalers.add(Map.of(
+                "metadata", Map.of("name", fleet),
+                "spec", Map.of("fleetName", fleet, "policy", Map.of("buffer", Map.of("maxReplicas", maxReplicas)))));
     }
 
     void addSet(String fleet, String name, String image, String created, int ready, int allocated) {

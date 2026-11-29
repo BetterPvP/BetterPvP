@@ -9,6 +9,11 @@ The bots use [MCProtocolLib](https://github.com/GeyserMC/MCProtocolLib), which s
 | `JoinTest.everyPluginEnables` | No plugin fails to load or enable |
 | `JoinTest.pluginEnabled` | Core, Clans, Champions, Shops and Progression enable |
 | `JoinTest.newPlayerGetsAClientAndLeavesCleanly` | A new player gets the `New>` join message and a `clients` row, stays connected for a few seconds and leaves without a server error |
+| `ClanTest.playerCreatesAClanAndClaimsLand` | `/clan create` makes the clan and its leader row, and `/clan claim` in the main world saves the chunk |
+
+New players start in the travel hub (the `void` world). A test that needs the main world moves its bot there over RCON with `SmokeServer.console`. Use the namespaced `minecraft:teleport`, because Core's `/tp` shadows the vanilla one and does nothing from the console.
+
+The server has no build assets, so it has no spawn, sites or islands. A flow that needs them has to set them up itself.
 
 ## Running them
 

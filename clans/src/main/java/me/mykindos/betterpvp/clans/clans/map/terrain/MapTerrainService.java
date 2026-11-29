@@ -1,16 +1,16 @@
 package me.mykindos.betterpvp.clans.clans.map.terrain;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.map.MapColorBlender;
+import me.mykindos.betterpvp.clans.clans.map.MapConfig;
 import me.mykindos.betterpvp.clans.clans.map.MapZoneStyleRegistry;
 import me.mykindos.betterpvp.clans.clans.map.nms.UtilMapMaterial;
-import me.mykindos.betterpvp.core.config.Config;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
@@ -74,7 +74,6 @@ import java.util.zip.InflaterInputStream;
  * a lava flow or a TNT volley costs work proportional to the columns actually touched.
  */
 @CustomLog
-@BPvPListener
 @Singleton
 public class MapTerrainService implements Listener {
 
@@ -98,13 +97,7 @@ public class MapTerrainService implements Listener {
     private final MapZoneStyleRegistry styleRegistry;
     private final MapColorBlender blender;
 
-    @Inject
-    @Config(path = "clans.map.maxMapDistance", defaultValue = "645")
-    private int maxDistance;
-
-    @Inject
-    @Config(path = "clans.map.maxProcess", defaultValue = "64")
-    private int maxProcess;
+    private final TypedConfig<MapConfig> config;
 
     private final Map<String, MapTerrainCache> caches = new ConcurrentHashMap<>();
     private final Map<String, ZoneStyleSnapshot> zoneSnapshots = new ConcurrentHashMap<>();
@@ -131,9 +124,10 @@ public class MapTerrainService implements Listener {
     private int zoneSignature;
 
     @Inject
-    public MapTerrainService(Clans clans, ZoneManager zoneManager, MapZoneStyleRegistry styleRegistry,
-                             MapColorBlender blender) {
+    MapTerrainService(Clans clans, ZoneManager zoneManager, MapZoneStyleRegistry styleRegistry,
+                      MapColorBlender blender, TypedConfig<MapConfig> config) {
         this.clans = clans;
+        this.config = config;
         this.zoneManager = zoneManager;
         this.styleRegistry = styleRegistry;
         this.blender = blender;
@@ -231,7 +225,7 @@ public class MapTerrainService implements Listener {
         if (caches.containsKey(name)) {
             return;
         }
-        final MapTerrainCache cache = new MapTerrainCache(name, maxDistance);
+        final MapTerrainCache cache = new MapTerrainCache(name, config.get().getMaxMapDistance());
         if (caches.putIfAbsent(name, cache) != null) {
             return;
         }
@@ -361,7 +355,7 @@ public class MapTerrainService implements Listener {
             final LongOpenHashSet seen = pending.get(worldName);
             final List<long[]> sampled = new ArrayList<>();
 
-            for (int processed = 0; processed < maxProcess && !queue.isEmpty(); processed++) {
+            for (int processed = 0; processed < config.get().getMaxProcess() && !queue.isEmpty(); processed++) {
                 final long key = queue.dequeueLong();
                 seen.remove(key);
 
@@ -427,6 +421,7 @@ public class MapTerrainService implements Listener {
         final ZoneStyleSnapshot snapshot = ZoneStyleSnapshot.capture(world, zoneManager, styleRegistry);
         zoneSnapshots.put(world.getName(), snapshot);
 
+        final int maxDistance = config.get().getMaxMapDistance();
         int minX = -maxDistance;
         int maxX = maxDistance;
         int minZ = -maxDistance;

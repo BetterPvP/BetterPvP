@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.map;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.map.data.MapZoneStyle;
 
 import java.awt.Color;
@@ -16,6 +17,10 @@ import java.util.concurrent.ConcurrentMap;
 public class MapColorBlender {
 
     private final ConcurrentMap<Long, Byte> cache = new ConcurrentHashMap<>();
+
+    @Inject
+    MapColorBlender() {
+    }
 
     /**
      * @param terrainPacked the shaded terrain pixel's packed map colour

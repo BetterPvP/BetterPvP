@@ -4,6 +4,7 @@ import dagger.BindsInstance;
 import dagger.Component;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.clans.clans.map.MapHandler;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
 
@@ -17,6 +18,8 @@ import java.util.Map;
 public interface ClansComponent {
 
     Map<Class<?>, Provider<Feature>> features();
+
+    MapHandler mapHandler();
 
     @Component.Factory
     interface Factory {

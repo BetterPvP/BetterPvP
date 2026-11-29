@@ -1,12 +1,13 @@
 package me.mykindos.betterpvp.clans.clans.map.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanRelation;
 import me.mykindos.betterpvp.clans.clans.map.ClanMapService;
+import me.mykindos.betterpvp.clans.clans.map.MapConfig;
 import me.mykindos.betterpvp.clans.clans.map.cursor.MapCursorService;
 import me.mykindos.betterpvp.clans.clans.map.data.ExtraCursor;
 import me.mykindos.betterpvp.clans.clans.map.data.PlayerMark;
@@ -14,8 +15,7 @@ import me.mykindos.betterpvp.clans.clans.map.events.MinimapExtraCursorEvent;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.properties.ClientProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.config.Config;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -32,7 +32,6 @@ import java.util.Objects;
  * Both are shared across viewers, so a viewer's cursor pass is arithmetic over already-captured data: no clan lookup
  * and no event dispatch per player observed, and therefore no cost that grows with the square of the player count.
  */
-@BPvPListener
 @Singleton
 public class MapCursorListener implements Listener {
 
@@ -41,14 +40,13 @@ public class MapCursorListener implements Listener {
     private final ClanMapService clanMapService;
     private final MapCursorService cursorService;
 
-    @Inject
-    @Config(path = "clans.map.player-captions", defaultValue = "true")
-    private boolean playerCaptions;
+    private final TypedConfig<MapConfig> config;
 
     @Inject
-    public MapCursorListener(ClientManager clientManager, ClanManager clanManager, ClanMapService clanMapService,
-                             MapCursorService cursorService) {
+    MapCursorListener(ClientManager clientManager, ClanManager clanManager, ClanMapService clanMapService,
+                      MapCursorService cursorService, TypedConfig<MapConfig> config) {
         this.clientManager = clientManager;
+        this.config = config;
         this.clanManager = clanManager;
         this.clanMapService = clanMapService;
         this.cursorService = cursorService;
@@ -59,7 +57,7 @@ public class MapCursorListener implements Listener {
         final Player viewer = event.getPlayer();
         final Client client = clientManager.search().online(viewer);
         final boolean administrating = client.isAdministrating();
-        final boolean captions = playerCaptions
+        final boolean captions = config.get().isPlayerCaptions()
                 && (boolean) client.getProperty(ClientProperty.MAP_PLAYER_NAMES).orElse(false);
 
         final Clan viewerClan = clanManager.getClanByPlayer(viewer).orElse(null);

@@ -9,7 +9,6 @@ import lombok.Setter;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.writer.ClanBank;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
-import me.mykindos.betterpvp.clans.clans.map.MapHandler;
 import me.mykindos.betterpvp.clans.clans.core.EnergyItem;
 import me.mykindos.betterpvp.clans.clans.explosion.ExplosiveResistanceBootstrap;
 import me.mykindos.betterpvp.clans.clans.loot.ClanEnergyLoot;
@@ -211,7 +210,9 @@ public class Clans extends BPvPPlugin {
             }
 
             // Persist the minimap cache synchronously so a restart keeps the generated map instead of re-caching it.
-            injector.getInstance(MapHandler.class).saveMapDataNow();
+            if (component != null) {
+                component.mapHandler().saveMapDataNow();
+            }
         }
     }
 }

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.map.claim;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -37,7 +37,7 @@ public class ClanClaimIndex {
     private final AtomicBoolean rebuildScheduled = new AtomicBoolean();
 
     @Inject
-    public ClanClaimIndex(Clans clans, ClanManager clanManager) {
+    ClanClaimIndex(Clans clans, ClanManager clanManager) {
         this.clans = clans;
         this.clanManager = clanManager;
     }

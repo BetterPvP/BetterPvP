@@ -1,12 +1,12 @@
 package me.mykindos.betterpvp.clans.clans.map.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Value;
+import me.mykindos.betterpvp.clans.clans.map.MapConfig;
 import me.mykindos.betterpvp.clans.clans.map.data.ExtraCursor;
 import me.mykindos.betterpvp.clans.clans.map.events.MinimapExtraCursorEvent;
-import me.mykindos.betterpvp.core.config.Config;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -25,7 +25,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * cursor pass renders it. The marker is transient navigation help: it clears once it has been up for
  * {@link #DEATH_MARKER_MILLIS}, or once the player gets within {@link #DEATH_EXPIRE_CHUNKS} chunks of it.
  */
-@BPvPListener
 @Singleton
 public class MapLandmarkListener implements Listener {
 
@@ -34,9 +33,12 @@ public class MapLandmarkListener implements Listener {
 
     private final Map<UUID, DeathMark> deaths = new ConcurrentHashMap<>();
 
+    private final TypedConfig<MapConfig> config;
+
     @Inject
-    @Config(path = "clans.map.landmarks.death", defaultValue = "true")
-    private boolean showDeath;
+    MapLandmarkListener(TypedConfig<MapConfig> config) {
+        this.config = config;
+    }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onDeath(PlayerDeathEvent event) {
@@ -51,7 +53,7 @@ public class MapLandmarkListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOW)
     public void onCursor(MinimapExtraCursorEvent event) {
-        if (!showDeath) {
+        if (!config.get().isDeathLandmarks()) {
             return;
         }
 

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.map;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import me.mykindos.betterpvp.clans.clans.Clan;
@@ -39,7 +39,7 @@ public class ClanMapService {
     private final Map<UUID, Long2ObjectMap<MapColor>> colours = new ConcurrentHashMap<>();
 
     @Inject
-    public ClanMapService(MapHandler mapHandler, ClanManager clanManager, ClanClaimIndex claimIndex) {
+    ClanMapService(MapHandler mapHandler, ClanManager clanManager, ClanClaimIndex claimIndex) {
         this.mapHandler = mapHandler;
         this.clanManager = clanManager;
         this.claimIndex = claimIndex;

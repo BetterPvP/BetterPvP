@@ -1,13 +1,12 @@
 package me.mykindos.betterpvp.clans.clans.map.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.map.ClanMapService;
 import me.mykindos.betterpvp.clans.clans.map.MapHandler;
 import me.mykindos.betterpvp.clans.clans.map.terrain.MapTerrainService;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilInventory;
@@ -26,7 +25,11 @@ public class MapCommand extends Command {
     private final ClanMapService clanMapService;
 
     @Inject
-    public MapCommand(ItemFactory itemFactory, ClanMapService clanMapService) {
+    MapCommand(ItemFactory itemFactory, ClanMapService clanMapService, SaveMapSubCommand save,
+               ResetMapSubCommand reset, RedrawMapSubCommand redraw) {
+        subCommands.add(save);
+        subCommands.add(reset);
+        subCommands.add(redraw);
         this.itemFactory = itemFactory;
         this.clanMapService = clanMapService;
     }
@@ -54,11 +57,14 @@ public class MapCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(MapCommand.class)
-    private static class SaveMapSubCommand extends Command {
+    static class SaveMapSubCommand extends Command {
+
+        private final MapHandler mapHandler;
 
         @Inject
-        private MapHandler mapHandler;
+        SaveMapSubCommand(MapHandler mapHandler) {
+            this.mapHandler = mapHandler;
+        }
 
         @Override
         public String getName() {
@@ -78,13 +84,16 @@ public class MapCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(MapCommand.class)
-    private static class ResetMapSubCommand extends Command {
+    static class ResetMapSubCommand extends Command {
+
+        private final MapHandler mapHandler;
+        private final MapTerrainService terrainService;
 
         @Inject
-        private MapHandler mapHandler;
-        @Inject
-        private MapTerrainService terrainService;
+        ResetMapSubCommand(MapHandler mapHandler, MapTerrainService terrainService) {
+            this.mapHandler = mapHandler;
+            this.terrainService = terrainService;
+        }
 
         @Override
         public String getName() {
@@ -106,11 +115,14 @@ public class MapCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(MapCommand.class)
-    private static class RedrawMapSubCommand extends Command {
+    static class RedrawMapSubCommand extends Command {
+
+        private final ClanMapService clanMapService;
 
         @Inject
-        private ClanMapService clanMapService;
+        RedrawMapSubCommand(ClanMapService clanMapService) {
+            this.clanMapService = clanMapService;
+        }
 
         @Override
         public String getName() {

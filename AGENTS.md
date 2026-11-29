@@ -1,0 +1,85 @@
+# AGENTS.md
+
+Guidance for AI agents (Claude Code, Codex, Junie and others) working in this repository. `CLAUDE.md` imports this file.
+
+BetterPvP is a Minecraft network: Paper plugins for the game servers, a Velocity plugin for the proxies, and a few small Java services. They talk to each other over NATS and run on Kubernetes. [docs/NETWORK.md](docs/NETWORK.md) shows how it all fits together.
+
+## Branches, commits and pull requests
+
+- Work is tracked on [plan.brauw.dev](https://plan.brauw.dev/betterpvp). Pick up the ticket you were given, or create one for new work, and follow its acceptance criteria.
+- Branch off `network/preview` and open the pull request back into `network/preview`, unless the ticket says otherwise.
+- Name branches after the ticket: `feature/CLANS-123-short-description`. Work too small for a ticket uses `feature/short-description`.
+- Never put an agent or tool name such as `claude`, `codex` or `junie` in a branch name.
+- Never attribute a commit or pull request to an AI. Leave out `Co-Authored-By` trailers that name an agent, and never add "Generated with Claude Code" or a similar line. Commits use the git identity configured on the machine.
+- Start the pull request title with the ticket key when there is one (`CLANS-123 Short summary`), then describe the outcome in plain words, not a list of files.
+- Fill in `.github/pull_request_template.md`. Map each acceptance criterion to the test that checks it, or say it needs a playtest.
+- Keep a pull request under 400 changed lines outside tests. Split bigger work into slices that each work end to end (see `.github/ISSUE_TEMPLATE/slice.md`).
+- Squash-merge, and write the commit message yourself so GitHub doesn't copy co-author trailers from the branch.
+- Don't merge, push to `network/preview` directly, or roll anything out unless you were asked to.
+
+## Layout
+
+| Module | What it is |
+|---|---|
+| `core` | The shared Paper plugin every server runs: clients, chat, commands, items, menus, translations, database, stats, the message bus and Agones integration |
+| `clans` | The Clans game mode: clans, camps, islands, voyages, world content |
+| `champions` | Classes, skills and builds |
+| `progression` | Professions such as mining and woodcutting |
+| `shops` | Shops, shopkeeper NPCs and the auction house |
+| `game` | Minigame framework used by Champions |
+| `proxy` | The Velocity plugin: placement on join, maintenance, resource packs, `/server` |
+| `placement-service` | Decides which server each player and camp goes to, and allocates servers through Agones |
+| `sessions-service` | Keeps the lease on which server owns each player |
+| `clans-service` | Applies clan changes in order. Runs as a single replica |
+| `ledger-service` | Balances and postings, each call all or nothing |
+| `network-protocol`, `clans-protocol`, `sessions`, `ledger` | Message types and topics shared between plugins and services |
+| `metrics` | Prometheus exporter and NATS metrics |
+| `structure-format` | Schematic capture and loading |
+| `deploy/` | Helm charts, Argo CD apps and scripts for the cluster. Read `deploy/README.md` and `deploy/NODES.md` before changing anything there |
+| `docker/` | The server and proxy images |
+| `private/` | Paid and private modules (dungeons, events, store). Only present when that repository is checked out there |
+
+`clans/shelved/` holds features that are parked. Don't build on it.
+
+## Build and test
+
+- Java 25 toolchain, Gradle wrapper. The Paper API version and every library are in `settings.gradle.kts`.
+- Build everything: `./gradlew build`. Plugin jars: `./gradlew shadowJar`.
+- Unit tests: `./gradlew test`, or one module with `./gradlew :clans:test`. They use JUnit 5 and MockBukkit.
+- Cross-service tests run real NATS, Postgres and the services in Docker: `./gradlew :core:networkTest :clans:networkTest`. They live in the `networkTest` source set, not `test`.
+- CI runs both on every pull request (`.github/workflows/test.yml`), and both have to pass.
+- Run the tests for the modules you touched before opening a pull request. Add a unit test for each `[auto]` acceptance criterion.
+- On Windows, git needs `core.longpaths` set to check out the whole tree.
+
+## Code conventions
+
+- **Dependency injection is Guice.** Classes are `@Singleton` and take dependencies through an `@Inject` constructor. Don't reach for static singletons.
+- **Listeners** are annotated `@BPvPListener` and found automatically. A listener for an optional plugin also takes `@PluginAdapter("<plugin>")`.
+- **Config** values are fields with `@Config(path = "...", defaultValue = "...")`.
+- **Logging** uses Lombok's `@CustomLog`. Lombok is used throughout (`@Getter`, `@Builder`, and so on).
+- **Database** access is Postgres through jOOQ. Schema changes are Flyway migrations under `<module>/src/main/resources/<module>-migrations/postgres/<area>/`, named `V<yyyyMMdd>_<n>__<Description>.sql`. Never edit a migration that has shipped. Add a new one.
+- **Don't block the main thread** with database or network calls. Do them async and come back to the main thread to touch the world or a player.
+- **Talking between servers** goes through `MessageBus` in `core/.../framework/net`: `publish` to tell every server something, `request` or `ask` when an answer has to come back. Handlers run off the main thread. Payloads are flat string maps. Put the topic and message keys in the matching protocol module so plugins and services share them. Tests use `LocalMessageBus` or `RecordingMessageBus`, not NATS.
+- **Anything a player could trigger repeatedly**, such as tab completion or chat, must not make a network call each time. Answer from a cache kept warm in the background, and cap the results.
+- Comments explain why, in plain sentences. Keep them short, and don't narrate what the code already says.
+
+## Player-facing text
+
+All text a player sees is translated. Never hard-code English in a message, item, menu or command reply.
+
+- Text lives in `<module>/src/main/resources/translations/<module>_<lang>.properties`. Use `Translations.component(key, args...)` for one line and `Translations.componentLines(key, args...)` for multi-line lore.
+- Keys look like `<module>.<area>.<thing>.<part>`, for example `clans.menu.camp.title`, `core.item.<id>.name` and `champions.skill.<role>.<skill>.description`.
+- Twelve locales ship: `en`, `es`, `ar`, `fr`, `nl`, `de`, `pl`, `ru`, `zh`, `ja`, `ko` and `ms`. Add every new key to all twelve files. A missing key falls back to English at runtime, but a pull request isn't done until all twelve have it.
+- Values are plain `MessageFormat`: `{0}` placeholders, apostrophes doubled (`can''t`), no MiniMessage tags. Style and colour arguments in Java with Adventure components.
+- Keep components unresolved until they're sent. Item names and lore are translated per player at the packet boundary, and menu titles through Paper's `GlobalTranslator`. Don't bake English into an item or a stored component.
+
+## Network and deployment
+
+- Every server and service runs in the `bpvp` namespace, and Argo CD syncs it from `network/preview`.
+- A merge only builds images. Nothing reaches the cluster until someone runs the "Roll out network/preview" action. The exception is a change to `deploy/` on its own, which applies as soon as it's merged.
+- Server roles are `spawn`, `resource`, `camp`, `dungeon` and `event`, set in `deploy/network/values.yaml`. Every server shares the `network` realm and the NATS prefix `bpvp`.
+- Don't run `kubectl`, `deploy/up.sh`, `deploy/down.sh` or the rollout action against a shared cluster unless you were asked to.
+
+## Secrets
+
+Nothing secret goes in the repository: no tokens, passwords, database credentials or private keys. `deploy/up.sh` turns logins into Kubernetes secrets at install time, and `.claude/settings.local.json` stays local.

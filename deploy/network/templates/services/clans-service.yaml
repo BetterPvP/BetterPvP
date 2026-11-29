@@ -1,0 +1,64 @@
+{{- if has "clans-service" .Values.services }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clans-service
+  namespace: bpvp
+spec:
+  # One writer keeps clan changes in order.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: clans-service
+  template:
+    metadata:
+      labels:
+        app: clans-service
+        betterpvp.net/metrics: "true"
+    spec:
+      imagePullSecrets:
+        - name: ghcr
+      nodeSelector:
+        betterpvp.net/core: "true"
+      containers:
+        - name: clans-service
+          image: {{ include "network.image" (list . "clans-service") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: metrics
+              containerPort: 9464
+          env:
+            - name: NATS_URL
+              value: nats://nats:4222
+            - name: NATS_PREFIX
+              value: bpvp
+            - name: DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "network.dbSecret" . }}
+                  key: host
+            - name: DB_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "network.dbSecret" . }}
+                  key: port
+            - name: DATABASE_URL
+              value: jdbc:postgresql://$(DB_HOST):$(DB_PORT)/betterpvp?{{ include "network.dbParams" . }}
+            - name: DATABASE_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "network.dbSecret" . }}
+                  key: username
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "network.dbSecret" . }}
+                  key: password
+          resources:
+            requests:
+              memory: 128Mi
+            limits:
+              memory: 384Mi
+{{- end }}

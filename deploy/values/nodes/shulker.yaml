@@ -1,0 +1,3 @@
+operator:
+  nodeSelector:
+    betterpvp.net/core: "true"

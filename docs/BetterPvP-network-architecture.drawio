@@ -1,0 +1,204 @@
+<mxfile host="app.diagrams.net" agent="Claude Code" version="24.7.17">
+  <diagram id="runtime" name="Runtime (network/preview)">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1220" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Game node region (drawn first so it sits behind) -->
+        <mxCell id="game-region" value="GAME NODES · PAPER" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#6b4fbb;dashed=1;dashPattern=5 4;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontColor=#6b4fbb;fontSize=11;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="470" y="100" width="220" height="440" as="geometry" />
+        </mxCell>
+
+        <!-- Entry path -->
+        <mxCell id="players" value="&lt;b&gt;Players&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="20" y="280" width="100" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="lb" value="&lt;b&gt;Load balancer&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;:25565&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="150" y="280" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="proxies" value="&lt;b&gt;Velocity proxies&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;fleet of 2 · proxy plugin&lt;br&gt;sends resource packs&lt;br&gt;maintenance gate&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="300" y="240" width="150" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- Control plane -->
+        <mxCell id="agones" value="&lt;b&gt;Agones + Shulker&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;fleets · GameServers · allocations&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="480" y="20" width="200" height="54" as="geometry" />
+        </mxCell>
+
+        <!-- Paper fleets -->
+        <mxCell id="spawn" value="&lt;b&gt;spawn&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;1–2 servers · 200 players&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ece7fa;strokeColor=#6b4fbb;fontSize=13;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="490" y="128" width="180" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="resource" value="&lt;b&gt;resource&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;exactly 1 · 500 players&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ece7fa;strokeColor=#6b4fbb;fontSize=13;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="490" y="206" width="180" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="camp" value="&lt;b&gt;camp&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;spare + up to 100 · 6 camps each&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ece7fa;strokeColor=#6b4fbb;fontSize=13;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="490" y="284" width="180" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="dungeon" value="&lt;b&gt;dungeon&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;spare + up to 20 · 100 players&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ece7fa;strokeColor=#6b4fbb;fontSize=13;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="490" y="362" width="180" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="event" value="&lt;b&gt;event&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;0 until an event is scheduled&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ece7fa;strokeColor=#6b4fbb;fontSize=13;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="490" y="440" width="180" height="66" as="geometry" />
+        </mxCell>
+
+        <!-- NATS -->
+        <mxCell id="nats-spine" value="NATS message bus" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5ecef;strokeColor=#0b7285;horizontal=0;fontColor=#0b7285;fontStyle=1;fontSize=12;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="720" y="110" width="44" height="490" as="geometry" />
+        </mxCell>
+        <mxCell id="nats-bus" value="&lt;b&gt;NATS · 3 nodes · JetStream · subject prefix bpvp&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;chat.private · chat.channel · player.changed · server.message · server.outdated · clan mutations&lt;br&gt;KV buckets: bpvp-maintenance · bpvp-labels&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5ecef;strokeColor=#0b7285;fontColor=#0b7285;fontSize=12;align=left;spacingLeft=14;" vertex="1" parent="1">
+          <mxGeometry x="300" y="600" width="870" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Services -->
+        <mxCell id="placement" value="&lt;font face=&quot;Courier New&quot;&gt;&lt;b&gt;placement-service&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;picks the server for each join&lt;br&gt;camps · fullness · rollouts&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="800" y="110" width="200" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="sessions" value="&lt;font face=&quot;Courier New&quot;&gt;&lt;b&gt;sessions-service&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;which server owns each player&lt;br&gt;leases · proxy heartbeats&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="800" y="210" width="200" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="clans" value="&lt;font face=&quot;Courier New&quot;&gt;&lt;b&gt;clans-service&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;one replica · mutations in order&lt;br&gt;announces each clan change&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="800" y="310" width="200" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="ledger" value="&lt;font face=&quot;Courier New&quot;&gt;&lt;b&gt;ledger-service&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;balances and postings&lt;br&gt;each call all or nothing&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="800" y="410" width="200" height="86" as="geometry" />
+        </mxCell>
+
+        <!-- Postgres -->
+        <mxCell id="postgres" value="&lt;b&gt;Postgres&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;CloudNativePG or managed&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;verticalAlign=top;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="270" width="160" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="db-betterpvp" value="betterpvp" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=7;fillColor=#f3f6f7;strokeColor=#9aaab3;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1056" y="334" width="108" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="db-ledger" value="ledger" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=7;fillColor=#f3f6f7;strokeColor=#9aaab3;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1056" y="396" width="108" height="48" as="geometry" />
+        </mxCell>
+
+        <!-- Observability and notes -->
+        <mxCell id="observability" value="&lt;b&gt;Observability&lt;/b&gt; (monitoring namespace)&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;Prometheus scrapes :9464 on every server and service · Alloy ships every pod's log to Loki · Grafana dashboard &quot;BetterPvP network&quot; · Headlamp&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#9aaab3;dashed=1;fontSize=13;align=left;spacingLeft=14;" vertex="1" parent="1">
+          <mxGeometry x="300" y="690" width="870" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="core-note" value="&lt;b&gt;CORE NODES&lt;/b&gt;&lt;br&gt;Everything outside the game-node box runs on core nodes, in the bpvp namespace.&lt;br&gt;&lt;br&gt;Paper servers also read and write the betterpvp database directly (not drawn)." style="text;whiteSpace=wrap;html=1;fontSize=11;fontColor=#56656f;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="20" y="600" width="250" height="110" as="geometry" />
+        </mxCell>
+
+        <!-- Edges: entry -->
+        <mxCell id="e-players-lb" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#16212a;" edge="1" parent="1" source="players" target="lb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-lb-proxies" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#16212a;" edge="1" parent="1" source="lb" target="proxies">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-proxies-game" value="player" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#16212a;fontSize=11;fontStyle=2;fontColor=#56656f;exitX=1;exitY=0.46;entryX=0;entryY=0.455;" edge="1" parent="1" source="proxies" target="game-region">
+          <mxGeometry relative="1" as="geometry"><mxPoint y="-14" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e-agones-game" value="starts and stops servers" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#16212a;fontSize=11;fontStyle=2;fontColor=#56656f;labelPosition=right;align=left;" edge="1" parent="1" source="agones" target="game-region">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-placement-agones" value="list GameServers · allocate" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#16212a;fontSize=11;fontStyle=2;fontColor=#56656f;exitX=0.5;exitY=0;entryX=1;entryY=0.5;rounded=0;" edge="1" parent="1" source="placement" target="agones">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-proxies-bus" value="asks Placement&lt;br&gt;where to send each join" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#0b7285;strokeWidth=1.5;fontSize=11;fontStyle=2;fontColor=#56656f;exitX=0.5;exitY=1;entryX=0.086;entryY=0;" edge="1" parent="1" source="proxies" target="nats-bus">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Edges: Paper servers to NATS -->
+        <mxCell id="e-spawn-nats" style="edgeStyle=none;html=1;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.104;strokeColor=#0b7285;strokeWidth=1.5;" edge="1" parent="1" source="spawn" target="nats-spine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-resource-nats" style="edgeStyle=none;html=1;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.263;strokeColor=#0b7285;strokeWidth=1.5;" edge="1" parent="1" source="resource" target="nats-spine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-camp-nats" style="edgeStyle=none;html=1;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.422;strokeColor=#0b7285;strokeWidth=1.5;" edge="1" parent="1" source="camp" target="nats-spine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-dungeon-nats" style="edgeStyle=none;html=1;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.582;strokeColor=#0b7285;strokeWidth=1.5;" edge="1" parent="1" source="dungeon" target="nats-spine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-event-nats" style="edgeStyle=none;html=1;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.741;strokeColor=#0b7285;strokeWidth=1.5;" edge="1" parent="1" source="event" target="nats-spine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Edges: services to NATS -->
+        <mxCell id="e-placement-nats" style="edgeStyle=none;html=1;endArrow=none;exitX=0;exitY=0.5;entryX=1;entryY=0.088;strokeColor=#0b7285;strokeWidth=1.5;" edge="1" parent="1" source="placement" target="nats-spine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-sessions-nats" style="edgeStyle=none;html=1;endArrow=none;exitX=0;exitY=0.5;entryX=1;entryY=0.292;strokeColor=#0b7285;strokeWidth=1.5;" edge="1" parent="1" source="sessions" target="nats-spine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-clans-nats" style="edgeStyle=none;html=1;endArrow=none;exitX=0;exitY=0.5;entryX=1;entryY=0.496;strokeColor=#0b7285;strokeWidth=1.5;" edge="1" parent="1" source="clans" target="nats-spine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-ledger-nats" style="edgeStyle=none;html=1;endArrow=none;exitX=0;exitY=0.5;entryX=1;entryY=0.700;strokeColor=#0b7285;strokeWidth=1.5;" edge="1" parent="1" source="ledger" target="nats-spine">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Edges: services to Postgres -->
+        <mxCell id="e-clans-db" value="SQL" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#16212a;fontSize=11;fontStyle=2;fontColor=#56656f;" edge="1" parent="1" source="clans" target="db-betterpvp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-ledger-db" value="SQL" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#16212a;fontSize=11;fontStyle=2;fontColor=#56656f;" edge="1" parent="1" source="ledger" target="db-ledger">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="rollout" name="Rollout">
+    <mxGraphModel dx="1400" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1220" pageHeight="320" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="merge" value="&lt;b&gt;Merge&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;into network/preview&lt;br&gt;or camps/main&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="10" y="60" width="170" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="ci" value="&lt;b&gt;CI builds images&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;server, proxy, services&lt;br&gt;tagged with the commit&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="210" y="60" width="170" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="action" value="&lt;b&gt;Roll out action&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;run by hand in GitHub&lt;br&gt;writes deploy/network/image.yaml&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="410" y="60" width="200" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="argocd" value="&lt;b&gt;Argo CD&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;sees the commit within a minute&lt;br&gt;network app&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="640" y="60" width="180" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="instant" value="&lt;font face=&quot;Courier New&quot;&gt;&lt;b&gt;ROLLOUT=instant&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;syncs at once&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="870" y="20" width="160" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="approved" value="&lt;font face=&quot;Courier New&quot;&gt;&lt;b&gt;ROLLOUT=approved&lt;/b&gt;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;waits for someone to press Sync&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9aaab3;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="870" y="122" width="160" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="placement-roll" value="&lt;b&gt;Placement&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#56656f&quot;&gt;server.outdated&lt;br&gt;over NATS&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5ecef;strokeColor=#0b7285;fontSize=13;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="60" width="130" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="roll-note" value="Agones gives a changed fleet a new GameServerSet. Once one new server is up, Placement stops sending players to the old ones and tells each one it is outdated.&lt;br&gt;With instant, outdated servers move their players at once. With approved, they count down from 2 minutes first. Proxies close one at a time, and players reconnect through the load balancer.&lt;br&gt;A change to deploy/ alone rolls out as soon as it is merged, with the images already running." style="text;whiteSpace=wrap;html=1;fontSize=11;fontColor=#56656f;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="10" y="200" width="1190" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r1" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#16212a;" edge="1" parent="1" source="merge" target="ci">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#16212a;" edge="1" parent="1" source="ci" target="action">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" style="edgeStyle=none;html=1;endArrow=block;endFill=1;strokeColor=#16212a;" edge="1" parent="1" source="action" target="argocd">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r4" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#16212a;rounded=0;exitX=1;exitY=0.3;" edge="1" parent="1" source="argocd" target="instant">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r5" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#16212a;dashed=1;rounded=0;exitX=1;exitY=0.7;" edge="1" parent="1" source="argocd" target="approved">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r6" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#16212a;rounded=0;entryX=0;entryY=0.3;" edge="1" parent="1" source="instant" target="placement-roll">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r7" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#16212a;dashed=1;rounded=0;entryX=0;entryY=0.7;" edge="1" parent="1" source="approved" target="placement-roll">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

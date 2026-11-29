@@ -13,10 +13,12 @@ import me.mykindos.betterpvp.core.framework.server.ServerMessage;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
@@ -26,12 +28,15 @@ public class AdminMessageCommand extends Command {
     private final Core core;
     private final ClientManager clientManager;
     private final CrossServerMessageService crossServerMessageService;
+    private final NetworkCompletions completions;
 
     @Inject
-    public AdminMessageCommand(Core core, ClientManager clientManager, CrossServerMessageService crossServerMessageService) {
+    public AdminMessageCommand(Core core, ClientManager clientManager, CrossServerMessageService crossServerMessageService,
+                               NetworkCompletions completions) {
         this.core = core;
         this.clientManager = clientManager;
         this.crossServerMessageService = crossServerMessageService;
+        this.completions = completions;
 
         aliases.add("ma");
     }
@@ -98,6 +103,11 @@ public class AdminMessageCommand extends Command {
     @Override
     public Rank getRequiredRank() {
         return Rank.HELPER;
+    }
+
+    @Override
+    public List<String> processTabComplete(CommandSender sender, String[] args) {
+        return args.length == 1 ? completions.players(args[0]) : List.of();
     }
 
     @Override

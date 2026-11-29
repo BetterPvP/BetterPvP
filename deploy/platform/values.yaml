@@ -1,0 +1,35 @@
+# The Applications Argo CD keeps in sync. deploy/up.sh sets a box's own settings on top of these, in the platform
+# Application, so nothing about one box is in git.
+repo: https://github.com/BetterPvP/BetterPvP.git
+revision: network/preview
+
+# k3d for one box, k3s for the multi-node cluster (deploy/NODES.md), which adds Longhorn and a load balancer.
+target: k3d
+# cluster or managed, see deploy/README.md.
+postgres: cluster
+# Prometheus, Grafana, Loki, Alloy and Headlamp.
+monitoring: true
+# instant syncs the network app on its own and moves players off outdated servers at once, with no warning. approved
+# leaves it OutOfSync until someone presses Sync in Argo CD, then gives players a 2 minute countdown. See deploy/README.md.
+rollout: instant
+
+# k3s only. metallb gives the proxies an address from metallbAddresses, provider leaves it to the cloud.
+loadBalancer: metallb
+metallbAddresses: ""
+storageReplicas: 2
+
+# Given to the network chart (deploy/network) over its own values.
+network: {}
+
+charts:
+  argocd: {repo: https://argoproj.github.io/argo-helm, chart: argo-cd, version: 10.20.0}
+  agones: {repo: https://agones.dev/chart/stable, chart: agones, version: 1.62.0}
+  cnpg: {repo: https://cloudnative-pg.github.io/charts, chart: cloudnative-pg, version: 0.29.2}
+  nats: {repo: https://nats-io.github.io/k8s/helm/charts/, chart: nats, version: 2.15.3}
+  shulker: {repo: https://github.com/jeremylvln/Shulker.git, path: kube/helm, version: v0.13.0}
+  longhorn: {repo: https://charts.longhorn.io, chart: longhorn, version: 1.13.0}
+  metallb: {repo: https://metallb.github.io/metallb, chart: metallb, version: 0.16.2}
+  monitoring: {repo: https://prometheus-community.github.io/helm-charts, chart: kube-prometheus-stack, version: 94.2.0}
+  loki: {repo: https://grafana.github.io/helm-charts, chart: loki, version: 7.7.0}
+  alloy: {repo: https://grafana.github.io/helm-charts, chart: alloy, version: 1.16.0}
+  headlamp: {repo: https://kubernetes-sigs.github.io/headlamp/, chart: headlamp, version: 0.46.0}

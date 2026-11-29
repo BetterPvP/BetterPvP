@@ -1,0 +1,24 @@
+{{- range $role := .Values.roles }}
+{{- $fleet := required (printf "unknown role %s in roles" $role) (index $.Values.fleets $role) }}
+{{- with $fleet.buffer }}
+---
+apiVersion: autoscaling.agones.dev/v1
+kind: FleetAutoscaler
+metadata:
+  name: {{ $role }}
+  namespace: bpvp
+spec:
+  fleetName: {{ $role }}
+  policy:
+    type: Buffer
+    buffer:
+      bufferSize: {{ .bufferSize }}
+      {{- if gt (int $.Values.bufferMax) 0 }}
+      minReplicas: {{ min .minReplicas $.Values.bufferMax }}
+      maxReplicas: {{ min .maxReplicas $.Values.bufferMax }}
+      {{- else }}
+      minReplicas: {{ .minReplicas }}
+      maxReplicas: {{ .maxReplicas }}
+      {{- end }}
+{{- end }}
+{{- end }}

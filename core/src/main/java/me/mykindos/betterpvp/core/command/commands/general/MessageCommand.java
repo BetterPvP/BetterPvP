@@ -7,9 +7,11 @@ import me.mykindos.betterpvp.core.chat.network.PrivateMessages;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentTypes;
 import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.command.commands.admin.NetworkCompletions;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.Arrays;
@@ -20,10 +22,12 @@ import java.util.List;
 public class MessageCommand extends Command {
 
     private final PrivateMessages privateMessages;
+    private final NetworkCompletions completions;
 
     @Inject
-    public MessageCommand(PrivateMessages privateMessages) {
+    public MessageCommand(PrivateMessages privateMessages, NetworkCompletions completions) {
         this.privateMessages = privateMessages;
+        this.completions = completions;
         aliases.addAll(List.of("m", "msg", "tell", "whisper", "w"));
     }
 
@@ -62,6 +66,11 @@ public class MessageCommand extends Command {
                 }
             }
         });
+    }
+
+    @Override
+    public List<String> processTabComplete(CommandSender sender, String[] args) {
+        return args.length == 1 ? completions.visiblePlayers(sender, args[0]) : List.of();
     }
 
     @Override

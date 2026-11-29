@@ -5,8 +5,10 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.network.protocol.DirectoryKeys;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,42 +16,60 @@ import java.util.Optional;
  * Resolves each network seam once, from config, and holds what it resolved.
  * <p>
  * Every seam is chosen the same way: a name from config, looked up in {@link NetworkTransports}. The names that ship
- * are {@code proxy}, {@code redis} and {@code local}, and anything another network registers stands beside them on
- * equal terms. This is the only class that chooses, so joining a different network is a registration and a config
+ * are {@code nats}, {@code local}, {@code service} and {@code directory}, and anything
+ * another network registers stands beside them on equal terms. This is the only class that chooses, so joining a
+ * different network is a registration and a config
  * value, never an edit to whatever is using a seam.
  */
 @Singleton
 @CustomLog
 public class NetworkLayer {
 
-    public static final String PROXY = "proxy";
-    public static final String REDIS = "redis";
+    public static final String NATS = "nats";
     public static final String LOCAL = "local";
 
     private final Core core;
     private final NetworkTransports transports;
-    private final RedisConnection redis;
+    private final NatsConnection nats;
 
     private volatile MessageBus bus;
     private volatile SiteDirectory directory;
     private volatile PlayerTransfer transfer;
+    private volatile SiteHosts hosts;
+    private volatile LabelLeases labels;
+    private volatile LabelLeases duties;
 
     @Inject
-    public NetworkLayer(@NotNull Core core, @NotNull NetworkTransports transports, @NotNull RedisConnection redis,
-                        @NotNull Provider<VelocityMessageBus> proxyBus,
-                        @NotNull Provider<LocalSiteDirectory> localDirectory,
-                        @NotNull Provider<ProxyPlayerTransfer> proxyTransfer) {
+    public NetworkLayer(@NotNull Core core, @NotNull NetworkTransports transports, @NotNull NatsConnection nats,
+                        @NotNull Provider<LocalSiteDirectory> localDirectory) {
         this.core = core;
         this.transports = transports;
-        this.redis = redis;
+        this.nats = nats;
 
         // What ships, registered the same way anything else would be. A factory answering null means that
-        // implementation cannot run here, which is how Redis withdraws when it is not configured.
-        transports.registerBus(PROXY, proxyBus::get);
-        transports.registerBus(REDIS, () -> redis.isUsable() ? startedRedisBus() : null);
+        // implementation cannot run here, which is how NATS withdraws when it is not configured.
+        transports.registerBus(NATS, () -> nats.isUsable() ? startedNatsBus() : null);
+        transports.registerBus(LOCAL, () -> new LocalMessageBus(NetworkLayer::serverName));
         transports.registerDirectory(LOCAL, localDirectory::get);
-        transports.registerDirectory(REDIS, () -> redis.isUsable() ? new RedisSiteDirectory(core, redis.getPool()) : null);
-        transports.registerTransfer(PROXY, proxyTransfer::get);
+        transports.registerDirectory(NATS, () -> nats.isUsable()
+                ? NatsSiteDirectory.open(nats.getConnection(), nats.prefix(), nats.replicas(), NetworkLayer::serverName)
+                : null);
+        // The proxies listen on NATS for transfers, so a bus of any other kind reaches no proxy.
+        transports.registerTransfer(NATS, () -> nats.isUsable() ? new BusPlayerTransfer(bus()) : null);
+        transports.registerTransfer(LOCAL, LocalPlayerTransfer::new);
+        // Placement runs beside NATS, so a network without NATS has no service to ask.
+        transports.registerHosts("service", () -> nats.isUsable() ? new PlacementSiteHosts(bus()) : null);
+        transports.registerHosts("directory", () -> new DirectorySiteHosts(directory()));
+        transports.registerLabels(NATS, () -> nats.isUsable()
+                ? NatsLabelLeases.open(nats.getConnection(), DirectoryKeys.labels(nats.prefix()), nats.replicas(),
+                Duration.ofSeconds(30))
+                : null);
+        transports.registerLabels(LOCAL, LocalLabelLeases::new);
+        transports.registerDuties(NATS, () -> nats.isUsable()
+                ? NatsLabelLeases.open(nats.getConnection(), DirectoryKeys.duties(nats.prefix()), nats.replicas(),
+                Duration.ofSeconds(30))
+                : null);
+        transports.registerDuties(LOCAL, LocalLabelLeases::new);
     }
 
     /** How servers talk to each other. */
@@ -57,7 +77,7 @@ public class NetworkLayer {
         if (bus == null) {
             synchronized (this) {
                 if (bus == null) {
-                    bus = choose("bus", transports::bus, List.of(REDIS, PROXY), "message bus");
+                    bus = choose("bus", transports::bus, List.of(NATS, LOCAL), "message bus");
                 }
             }
         }
@@ -69,7 +89,7 @@ public class NetworkLayer {
         if (directory == null) {
             synchronized (this) {
                 if (directory == null) {
-                    directory = choose("directory", transports::directory, List.of(REDIS, LOCAL), "site directory");
+                    directory = choose("directory", transports::directory, List.of(NATS, LOCAL), "site directory");
                 }
             }
         }
@@ -81,11 +101,50 @@ public class NetworkLayer {
         if (transfer == null) {
             synchronized (this) {
                 if (transfer == null) {
-                    transfer = choose("transfer", transports::transfer, List.of(PROXY), "player transfer");
+                    transfer = choose("transfer", transports::transfer, List.of(NATS, LOCAL), "player transfer");
                 }
             }
         }
         return transfer;
+    }
+
+    /** Which server hosts a site. */
+    public @NotNull SiteHosts hosts() {
+        if (hosts == null) {
+            synchronized (this) {
+                if (hosts == null) {
+                    hosts = choose("placement", transports::hosts, List.of("service", "directory"), "site host chooser");
+                }
+            }
+        }
+        return hosts;
+    }
+
+    /** Who holds which short server label. */
+    public @NotNull LabelLeases labels() {
+        if (labels == null) {
+            synchronized (this) {
+                if (labels == null) {
+                    labels = choose("labels", transports::labels, List.of(NATS, LOCAL), "label store");
+                }
+            }
+        }
+        return labels;
+    }
+
+    /**
+     * Which server does each job only one server should do. A duty is held like a label, with the duty's name as
+     * label and role, so {@link LabelLeases#renew} takes it when nobody holds it.
+     */
+    public @NotNull LabelLeases duties() {
+        if (duties == null) {
+            synchronized (this) {
+                if (duties == null) {
+                    duties = choose("duties", transports::duties, List.of(NATS, LOCAL), "duty store");
+                }
+            }
+        }
+        return duties;
     }
 
     public void close() {
@@ -95,7 +154,7 @@ public class NetworkLayer {
         if (directory != null) {
             directory.close();
         }
-        redis.close();
+        nats.close();
     }
 
     /**
@@ -116,7 +175,6 @@ public class NetworkLayer {
                 return chosen.get();
             }
 
-            // Said out loud, because falling back quietly is how a network runs a season on the wrong one.
             log.warn("No {} named '{}' could be used, falling back", describedAs, named).submit();
         }
 
@@ -131,10 +189,14 @@ public class NetworkLayer {
         throw new IllegalStateException("No " + describedAs + " is available, which should be impossible");
     }
 
-    private @NotNull MessageBus startedRedisBus() {
-        final RedisMessageBus redisBus = new RedisMessageBus(core, redis.getPool(), redis.channel());
-        redisBus.start();
-        return redisBus;
+    private @NotNull MessageBus startedNatsBus() {
+        final NatsMessageBus natsBus = new NatsMessageBus(nats.getConnection(), nats.prefix(), NetworkLayer::serverName);
+        natsBus.start();
+        return natsBus;
+    }
+
+    private static @NotNull String serverName() {
+        return Core.getCurrentRealm().getServer().getName();
     }
 
     @FunctionalInterface

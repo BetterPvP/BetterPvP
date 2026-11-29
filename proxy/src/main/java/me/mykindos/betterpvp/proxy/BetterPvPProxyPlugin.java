@@ -6,10 +6,10 @@ import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
-import com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier;
-import me.mykindos.betterpvp.orchestration.transport.QueuePluginChannels;
+import me.mykindos.betterpvp.proxy.maintenance.MaintenanceState;
+import me.mykindos.betterpvp.proxy.network.ProxyNetwork;
 import me.mykindos.betterpvp.proxy.resourcepack.PackReleaseFeed;
-import me.mykindos.betterpvp.proxy.resourcepack.PackTranslations;
+import me.mykindos.betterpvp.proxy.resourcepack.PackServerReleaseStore;
 import me.mykindos.betterpvp.proxy.resourcepack.ResourcePackSender;
 import org.slf4j.Logger;
 
@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicReference;
         id = "betterpvp-proxy",
         name = "BetterPvP Proxy",
         version = "1.0.0",
-        description = "Velocity admission integration for BetterPvP"
+        description = "Velocity proxy for BetterPvP"
 )
 public class BetterPvPProxyPlugin {
 
@@ -41,26 +41,30 @@ public class BetterPvPProxyPlugin {
         try {
             final ProxyConfig config = ProxyConfig.load(dataDirectory);
             logger.info("Loaded BetterPvP proxy config from {}", dataDirectory.resolve("config.toml"));
-            proxyServer.getChannelRegistrar().register(MinecraftChannelIdentifier.from(QueuePluginChannels.QUEUE_REQUEST));
-            final QueueAdmissionListener queueAdmissionListener = new QueueAdmissionListener(proxyServer, logger, config);
-            proxyServer.getEventManager().register(this, queueAdmissionListener);
-            queueAdmissionListener.startPolling(this, proxyServer);
-            logger.info("BetterPvP proxy admission listener initialized");
+            ProxyTranslations.register();
+            final MaintenanceState maintenance = new MaintenanceState();
+            proxyServer.getEventManager().register(this, new ServerListListener(maintenance, config));
+            final ProxyNetwork network = config.networkEnabled()
+                    ? ProxyNetwork.start(this, proxyServer, config, maintenance, logger)
+                    : null;
             if (config.packsEnabled()) {
-                startResourcePacks(config);
+                startResourcePacks(config, network);
             }
         } catch (IOException ex) {
-            logger.error("Failed to load BetterPvP proxy config", ex);
+            logger.error("Failed to start the BetterPvP proxy", ex);
         }
     }
 
-    private void startResourcePacks(ProxyConfig config) throws IOException {
-        PackTranslations.register();
+    /** Without the network the release is read once, at start. */
+    private void startResourcePacks(ProxyConfig config, ProxyNetwork network) throws IOException {
         final AtomicReference<ResourcePackSender> sender = new AtomicReference<>();
-        final PackReleaseFeed feed = new PackReleaseFeed(config, logger,
+        final PackReleaseFeed feed = new PackReleaseFeed(config, logger, new PackServerReleaseStore(config.packServer()),
                 (previous, current) -> sender.get().onReleaseChanged(previous, current));
         sender.set(new ResourcePackSender(proxyServer, logger, feed));
         proxyServer.getEventManager().register(this, sender.get());
+        if (network != null) {
+            feed.listen(network.bus());
+        }
         feed.start();
         logger.info("Sending resource packs from channel {}", config.packChannel());
     }

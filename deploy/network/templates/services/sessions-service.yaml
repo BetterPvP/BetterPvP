@@ -1,0 +1,39 @@
+{{- if has "sessions-service" .Values.services }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sessions-service
+  namespace: bpvp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sessions-service
+  template:
+    metadata:
+      labels:
+        app: sessions-service
+        betterpvp.net/metrics: "true"
+    spec:
+      imagePullSecrets:
+        - name: ghcr
+      nodeSelector:
+        betterpvp.net/core: "true"
+      containers:
+        - name: sessions-service
+          image: {{ include "network.image" (list . "sessions-service") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: metrics
+              containerPort: 9464
+          env:
+            - name: SESSIONS_NATS_URL
+              value: nats://nats:4222
+            - name: SESSIONS_NATS_PREFIX
+              value: bpvp
+          resources:
+            requests:
+              memory: 128Mi
+            limits:
+              memory: 384Mi
+{{- end }}

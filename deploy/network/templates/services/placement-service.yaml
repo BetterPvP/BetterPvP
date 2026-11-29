@@ -1,0 +1,101 @@
+{{- if has "placement-service" .Values.services }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: placement-service
+  namespace: bpvp
+data:
+  config.toml: |
+{{ .Files.Get "files/placement-service.toml" | indent 4 }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: placement-service
+  namespace: bpvp
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: placement-service
+  namespace: bpvp
+rules:
+  - apiGroups: ["agones.dev"]
+    resources: ["gameservers"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["agones.dev"]
+    resources: ["fleets"]
+    verbs: ["get", "list", "patch"]
+  - apiGroups: ["agones.dev"]
+    resources: ["gameserversets"]
+    verbs: ["list"]
+  - apiGroups: ["autoscaling.agones.dev"]
+    resources: ["fleetautoscalers"]
+    verbs: ["list", "patch"]
+  - apiGroups: ["shulkermc.io"]
+    resources: ["proxyfleets"]
+    verbs: ["list", "patch"]
+  - apiGroups: ["allocation.agones.dev"]
+    resources: ["gameserverallocations"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: placement-service
+  namespace: bpvp
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: placement-service
+subjects:
+  - kind: ServiceAccount
+    name: placement-service
+    namespace: bpvp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: placement-service
+  namespace: bpvp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: placement-service
+  template:
+    metadata:
+      labels:
+        app: placement-service
+        betterpvp.net/metrics: "true"
+      annotations:
+        checksum/config: {{ .Files.Get "files/placement-service.toml" | sha256sum }}
+    spec:
+      serviceAccountName: placement-service
+      imagePullSecrets:
+        - name: ghcr
+      nodeSelector:
+        betterpvp.net/core: "true"
+      containers:
+        - name: placement-service
+          image: {{ include "network.image" (list . "placement-service") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: JAVA_OPTS
+              value: -XX:MaxRAMPercentage=75 -Dplacement.config=/config/config.toml
+          ports:
+            - name: metrics
+              containerPort: 9464
+          volumeMounts:
+            - name: config
+              mountPath: /config
+          resources:
+            requests:
+              memory: 128Mi
+            limits:
+              memory: 384Mi
+      volumes:
+        - name: config
+          configMap:
+            name: placement-service
+{{- end }}

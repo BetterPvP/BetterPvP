@@ -1,0 +1,9 @@
+# The proxies' address is announced over ARP from a core node. BGP is not used.
+controller:
+  nodeSelector:
+    betterpvp.net/core: "true"
+speaker:
+  nodeSelector:
+    betterpvp.net/core: "true"
+frrk8s:
+  enabled: false

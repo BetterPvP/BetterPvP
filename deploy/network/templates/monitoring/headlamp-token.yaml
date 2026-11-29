@@ -1,0 +1,11 @@
+{{- if .Values.monitoring }}
+# A token for Headlamp's own service account that does not expire. deploy/logins.sh prints it.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: headlamp-token
+  namespace: monitoring
+  annotations:
+    kubernetes.io/service-account.name: headlamp
+type: kubernetes.io/service-account-token
+{{- end }}

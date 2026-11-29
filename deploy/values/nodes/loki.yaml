@@ -1,0 +1,3 @@
+singleBinary:
+  nodeSelector:
+    betterpvp.net/core: "true"

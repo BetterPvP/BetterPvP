@@ -2,16 +2,24 @@ package me.mykindos.betterpvp.core.framework.net;
 
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
+import me.mykindos.betterpvp.core.logging.LogAppender;
+import me.mykindos.betterpvp.core.logging.LoggerFactory;
+import me.mykindos.betterpvp.core.logging.PendingLog;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -19,6 +27,7 @@ import static org.mockito.Mockito.when;
 class NetworkLayerTest {
 
     private final Map<String, String> config = new HashMap<>();
+    private final Map<String, Object> settings = new HashMap<>();
 
     private NetworkTransports transports;
     private NetworkLayer layer;
@@ -30,25 +39,23 @@ class NetworkLayerTest {
                 .thenAnswer(call -> config.getOrDefault(call.getArgument(0, String.class),
                         call.getArgument(1, String.class)));
 
+        when(yaml.getOrSaveObject(anyString(), any(), eq(Boolean.class)))
+                .thenAnswer(call -> settings.getOrDefault(call.getArgument(0, String.class), call.getArgument(1)));
+        when(yaml.getOrSaveObject(anyString(), any(), eq(Integer.class)))
+                .thenAnswer(call -> settings.getOrDefault(call.getArgument(0, String.class), call.getArgument(1)));
+
         final Core core = mock(Core.class);
         when(core.getConfig()).thenReturn(yaml);
 
-        // Redis says it is not configured, which is the shape every unavailable implementation takes.
-        final RedisConnection redis = mock(RedisConnection.class);
-        when(redis.isUsable()).thenReturn(false);
-
         transports = new NetworkTransports();
-        layer = new NetworkLayer(core, transports, redis,
-                () -> mock(VelocityMessageBus.class),
-                LocalSiteDirectory::new,
-                () -> mock(ProxyPlayerTransfer.class));
+        layer = new NetworkLayer(core, transports, new NatsConnection(core), LocalSiteDirectory::new);
     }
 
     @Test
     @DisplayName("with nothing configured, each seam takes the best that can run")
     void autoTakesWhatIsAvailable() {
-        assertTrue(layer.directory() instanceof LocalSiteDirectory, "Redis is not usable, so the local one is left");
-        assertTrue(layer.bus() instanceof VelocityMessageBus);
+        assertTrue(layer.directory() instanceof LocalSiteDirectory, "NATS is not configured, so the local one is left");
+        assertTrue(layer.bus() instanceof LocalMessageBus);
     }
 
     @Test
@@ -80,7 +87,7 @@ class NetworkLayerTest {
     void anUnknownNameFallsBack() {
         config.put("core.network.bus", "nothing-registered-this");
 
-        assertTrue(layer.bus() instanceof VelocityMessageBus);
+        assertTrue(layer.bus() instanceof LocalMessageBus);
     }
 
     @Test
@@ -89,7 +96,7 @@ class NetworkLayerTest {
         transports.registerBus("theirs", () -> null);
         config.put("core.network.bus", "theirs");
 
-        assertTrue(layer.bus() instanceof VelocityMessageBus);
+        assertTrue(layer.bus() instanceof LocalMessageBus);
     }
 
     @Test
@@ -108,7 +115,7 @@ class NetworkLayerTest {
         config.put("core.network.transfer", "theirs");
 
         assertSame(theirTransfer, layer.transfer());
-        assertTrue(layer.bus() instanceof VelocityMessageBus, "the bus should be untouched");
+        assertTrue(layer.bus() instanceof LocalMessageBus, "the bus should be untouched");
         assertTrue(layer.directory() instanceof LocalSiteDirectory, "the directory should be untouched");
     }
 
@@ -127,6 +134,66 @@ class NetworkLayerTest {
         config.put("core.network.directory", "theirs");
 
         assertSame(theirs, layer.directory());
-        assertTrue(layer.bus() instanceof VelocityMessageBus);
+        assertTrue(layer.bus() instanceof LocalMessageBus);
+    }
+
+    @Test
+    @DisplayName("a server told to use NATS that cannot reach it warns and falls back")
+    void unreachableNatsFallsBack() throws InterruptedException {
+        final List<PendingLog> warnings = new CopyOnWriteArrayList<>();
+        final LogAppender appender = log -> {
+            if ("WARN".equalsIgnoreCase(log.getLevel())) {
+                warnings.add(log);
+            }
+        };
+        LoggerFactory.getInstance().addAppender(appender);
+
+        try {
+            settings.put("core.nats.enabled", true);
+            config.put("core.nats.url", "nats://127.0.0.1:1");
+            config.put("core.network.bus", "nats");
+            config.put("core.network.directory", "nats");
+
+            assertTrue(layer.bus() instanceof LocalMessageBus);
+            assertTrue(layer.directory() instanceof LocalSiteDirectory);
+
+            final long deadline = System.currentTimeMillis() + 2_000;
+            while (warnings.stream().noneMatch(log -> log.getMessage().contains("falling back"))
+                    && System.currentTimeMillis() < deadline) {
+                Thread.sleep(10);
+            }
+            assertTrue(warnings.stream().anyMatch(log -> log.getMessage().contains("falling back")),
+                    "the fallback should be said out loud");
+        } finally {
+            LoggerFactory.getInstance().removeAppender(appender);
+        }
+    }
+
+    @Test
+    @DisplayName("NATS left unconfigured is passed over without trying to connect")
+    void unconfiguredNatsIsPassedOver() {
+        assertTrue(layer.bus() instanceof LocalMessageBus);
+        assertTrue(layer.directory() instanceof LocalSiteDirectory);
+    }
+
+    @Test
+    @DisplayName("without NATS there is no Placement service, so hosts come from the directory as before")
+    void hostsFallBackToTheDirectory() {
+        assertTrue(layer.hosts() instanceof DirectorySiteHosts);
+    }
+
+    @Test
+    @DisplayName("a lone server without NATS runs on the local transports")
+    void loneServerNeedsNoNetwork() {
+        assertTrue(layer.bus() instanceof LocalMessageBus);
+        assertTrue(layer.directory() instanceof LocalSiteDirectory);
+        assertTrue(layer.transfer() instanceof LocalPlayerTransfer);
+        assertTrue(layer.hosts() instanceof DirectorySiteHosts);
+    }
+
+    @Test
+    @DisplayName("the suite ships no Redis client")
+    void noJedis() {
+        assertThrows(ClassNotFoundException.class, () -> Class.forName("redis.clients.jedis.Jedis"));
     }
 }

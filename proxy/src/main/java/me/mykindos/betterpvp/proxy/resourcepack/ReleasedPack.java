@@ -26,6 +26,10 @@ public final class ReleasedPack {
         return id;
     }
 
+    public String getUrl() {
+        return url;
+    }
+
     public String getSha1() {
         return sha1;
     }

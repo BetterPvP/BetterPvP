@@ -4,6 +4,5 @@ public enum SidebarType {
 
     GENERAL,
     DUNGEONS,
-    HUB,
 
 }

@@ -1,0 +1,61 @@
+# The network's defaults. A box changes them through deploy/up.sh, which keeps its own settings in the platform
+# Application, and CI sets the image tag in image.yaml.
+image:
+  registry: ghcr.io/betterpvp
+  tag: network-preview
+  pullPolicy: IfNotPresent
+
+# cluster runs CloudNativePG's Postgres. managed reads the postgres-managed secret (deploy/README.md).
+postgres: cluster
+# approved gives players a 2 minute countdown before an outdated server moves them, instant moves them at once.
+rollout: instant
+
+monitoring: true
+
+services:
+  - placement-service
+  - clans-service
+  - ledger-service
+  - sessions-service
+  - files-service
+
+server:
+  memory: 3Gi
+  # What a server really uses, so the scheduler does not put more on a node than it can hold.
+  memoryRequest: 2200Mi
+
+# The role fleets that run. Every role in fleets keeps its template, so a role can come back at once.
+roles: [spawn, resource, camp, dungeon, event]
+
+# The most servers any role's autoscaler may run, for a machine that cannot hold the spares. 0 is no cap.
+bufferMax: 0
+# Velocity proxies behind the load balancer.
+proxyReplicas: 2
+# Where players join, as host or host:port with 25565 the default port. An outdated proxy transfers its players here
+# instead of disconnecting them. Empty disconnects them with a message to reconnect. PUBLIC_ADDRESS in up.sh changes it.
+publicAddress: betterpvp.net
+
+# replicas is how many servers a new fleet starts with. A running fleet keeps what its autoscaler, Placement or
+# `kubectl scale` gave it. counters are the capacities core reports, config is added to BPVP_CONFIG_SET.
+fleets:
+  spawn:
+    replicas: 1
+    buffer: {bufferSize: 1, minReplicas: 1, maxReplicas: 2}
+    counters: {players: 200, camp-slots: 0}
+  resource:
+    replicas: 1
+    counters: {players: 500, camp-slots: 0}
+  camp:
+    replicas: 1
+    buffer: {bufferSize: 1, minReplicas: 1, maxReplicas: 100}
+    counters: {players: 200, camp-slots: 6}
+    config:
+      - plugins/Core/config.yml .core.agones.campSlots 6
+      - plugins/Clans/config.yml .clans.camp.visitors 4
+  dungeon:
+    replicas: 1
+    buffer: {bufferSize: 1, minReplicas: 1, maxReplicas: 20}
+    counters: {players: 100, camp-slots: 0}
+  event:
+    replicas: 0
+    counters: {players: 200, camp-slots: 0}

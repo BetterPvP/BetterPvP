@@ -15,8 +15,13 @@ import me.mykindos.betterpvp.core.client.events.AsyncClientLoadEvent;
 import me.mykindos.betterpvp.core.client.events.AsyncClientPreLoadEvent;
 import me.mykindos.betterpvp.core.client.events.ClientUnloadEvent;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
+import me.mykindos.betterpvp.core.client.network.PlayerChange;
+import me.mykindos.betterpvp.core.client.network.PlayerChanges;
 import me.mykindos.betterpvp.core.client.stats.impl.IStat;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlush;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerWriteChain;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -24,6 +29,7 @@ import me.mykindos.betterpvp.core.utilities.model.manager.PlayerManager;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
@@ -41,7 +47,7 @@ import java.util.stream.Collectors;
 
 @Singleton
 @CustomLog
-public class ClientManager extends PlayerManager<Client> {
+public class ClientManager extends PlayerManager<Client> implements PlayerDataFlush {
 
     public static final long TIME_TO_LIVE = TimeUnit.MINUTES.toMillis(5);
     private static final ExecutorService executor = Executors.newCachedThreadPool();
@@ -63,10 +69,16 @@ public class ClientManager extends PlayerManager<Client> {
     @Getter
     private final ClientSQLLayer sqlLayer;
 
+    private final PlayerChanges changes;
+
+    private final PlayerWriteChain writes = new PlayerWriteChain();
+
     @Inject
-    public ClientManager(Core plugin, ClientSQLLayer sqlLayer) {
+    public ClientManager(Core plugin, ClientSQLLayer sqlLayer, PlayerChanges changes, PlayerDataFlushes flushes) {
         super(plugin);
         this.sqlLayer = sqlLayer;
+        this.changes = changes;
+        flushes.register(this);
         this.store = Caffeine.newBuilder()
                 .scheduler(Scheduler.systemScheduler())
                 .expireAfter(new ClientExpiry<>())
@@ -150,8 +162,7 @@ public class ClientManager extends PlayerManager<Client> {
     }
 
     /**
-     * Unloads the given client by saving its state to a Redis layer if Redis is enabled
-     * and then invalidating the client's unique ID in the local store cache.
+     * Unloads the given client by invalidating the client's unique ID in the local store cache.
      * <p>
      * The client will only be unloaded if the player is offline.
      *
@@ -177,20 +188,23 @@ public class ClientManager extends PlayerManager<Client> {
     @Override
     protected CompletableFuture<Optional<Client>> loadOnline(final UUID uuid, final String name) {
         final Optional<Client> storedUser = this.getStoredExact(uuid);
-        if (storedUser.isPresent()) {
+        if (storedUser.isPresent() && storedUser.get().isLoaded()) {
             return CompletableFuture.completedFuture(storedUser);
         }
 
-        return CompletableFuture.supplyAsync(() -> {
-
-
+        // A copy kept from an earlier lookup may be older than what another server saved since, so it is read again
+        return afterFlush(uuid).thenApplyAsync(ignored -> {
             Optional<Client> loaded = this.sqlLayer.getAndUpdate(uuid);
 
             if (loaded.isEmpty()) {
                 loaded = Optional.of(this.sqlLayer.create(uuid, name));
             }
 
-            final Client client = loaded.get();
+            final Client fresh = loaded.get();
+            final Client client = this.getStoredExact(uuid).map(held -> {
+                held.copy(fresh);
+                return held;
+            }).orElse(fresh);
             this.storeNewClient(client, true).join();
             return Optional.of(client);
         }, executor).exceptionally(throwable -> {
@@ -242,7 +256,7 @@ public class ClientManager extends PlayerManager<Client> {
 
     /**
      * Loads an offline {@link Client} based on the specified UUID by searching in the storage
-     * and optionally using Redis and SQL as data sources. This method applies timeouts for data retrieval
+     * and then SQL. This method applies timeouts for data retrieval
      * to ensure responsiveness.
      *
      * @param uuid the unique identifier of the
@@ -331,6 +345,7 @@ public class ClientManager extends PlayerManager<Client> {
     public void saveProperty(Client client, String property, Object value) {
         // Does not need to be async as it doesnt actually execute any SQL queries
         this.sqlLayer.saveProperty(client, property, value);
+        announceIfElsewhere(client.getUniqueId());
     }
 
     /**
@@ -339,22 +354,47 @@ public class ClientManager extends PlayerManager<Client> {
     public void saveGamerProperty(Gamer gamer, String property, Object value) {
         // Does not need to be async as it doesnt actually execute any SQL queries
         this.sqlLayer.saveGamerProperty(gamer, property, value);
-
     }
 
     /**
-     * Saves the provided client instance to persistent storage layers.
-     * If the Redis
+     * A player who is not on this server is held by another one, which only sees the change once it is written, so
+     * it is written now rather than with the next batch.
+     */
+    private void announceIfElsewhere(UUID player) {
+        if (Bukkit.getPlayer(player) == null) {
+            flush(player).thenRun(() -> changes.announce(player, PlayerChange.PROPERTIES));
+        }
+    }
+
+    /**
+     * Saves the provided client instance to SQL.
      */
     @Override
     public void save(Client client) {
-        this.sqlLayer.save(client);
+        this.sqlLayer.save(client).thenRun(() -> changes.announce(client.getUniqueId(), PlayerChange.RANK));
+    }
+
+    @Override
+    public @NotNull CompletableFuture<Void> flush(@NotNull UUID player) {
+        return writes.then(player, () -> writeQueued(player));
+    }
+
+    /** Completes once every write of the player's queued changes already started has landed. */
+    public @NotNull CompletableFuture<Void> afterFlush(@NotNull UUID player) {
+        return writes.settled(player);
+    }
+
+    private CompletableFuture<Void> writeQueued(UUID player) {
+        final CompletableFuture<Void> properties = this.sqlLayer.processPropertyUpdates(player, true);
+        final CompletableFuture<Void> stats = getStoredExact(player)
+                .map(client -> this.sqlLayer.processStatUpdates(Set.of(client), Core.getCurrentRealm()))
+                .orElseGet(() -> CompletableFuture.completedFuture(null));
+        return CompletableFuture.allOf(properties, stats);
     }
 
     /**
      * Saves the target client to the ignore list of the specified client.
-     * If Redis is enabled, updates are saved to Redis. The ignore relationship is
-     * also persisted in the SQL database.
+     * The ignore relationship is persisted in the SQL database.
      *
      * @param client the client performing the ignore operation
      * @param target the client to be ignored
@@ -367,7 +407,7 @@ public class ClientManager extends PlayerManager<Client> {
     /**
      * Removes a target client from the ignore list of the specified client.
      * This operation updates both local and persistent storage layers,
-     * including Redis and SQL databases, if applicable.
+     * including the SQL database.
      *
      * @param client The client whose ignore list will be modified.
      * @
@@ -444,7 +484,13 @@ public class ClientManager extends PlayerManager<Client> {
     public void incrementStatOffline(UUID id, IStat iStat, long amount) {
         search().offline(id).thenAccept(clientOptional -> {
             UtilServer.runTask(BPvPPlugin.getPlugin(Core.class), () -> {
-                clientOptional.ifPresent(client -> client.getStatContainer().incrementStat(iStat, amount));
+                clientOptional.ifPresent(client -> {
+                    client.getStatContainer().incrementStat(iStat, amount);
+                    // The server holding the player only sees the addition once it is written
+                    if (Bukkit.getPlayer(id) == null) {
+                        flush(id).thenRun(() -> changes.announce(id, PlayerChange.STATS));
+                    }
+                });
             });
         });
     }
@@ -457,11 +503,7 @@ public class ClientManager extends PlayerManager<Client> {
      * @param amount the amount to increment by
      */
     public void incrementStatOffline(UUID id, IStat iStat, double amount) {
-        search().offline(id).thenAccept(clientOptional -> {
-            UtilServer.runTask(BPvPPlugin.getPlugin(Core.class), () -> {
-                clientOptional.ifPresent(client -> client.getStatContainer().incrementStat(iStat, amount));
-            });
-        });
+        incrementStatOffline(id, iStat, IStat.getLongValueOfDouble(amount));
     }
 
 

@@ -1,0 +1,90 @@
+{{- range .Values.roles }}
+{{- if not (hasKey $.Values.fleets .) }}{{ fail (printf "unknown role %s in roles" .) }}{{ end }}
+{{- end }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: fleet-sync
+  namespace: bpvp
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: fleet-sync
+  namespace: bpvp
+rules:
+  - apiGroups: ["agones.dev"]
+    resources: ["fleets"]
+    verbs: ["get", "list", "create", "patch", "update", "delete"]
+  - apiGroups: ["autoscaling.agones.dev"]
+    resources: ["fleetautoscalers"]
+    verbs: ["get", "patch"]
+  - apiGroups: ["shulkermc.io"]
+    resources: ["proxyfleets"]
+    verbs: ["get", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: fleet-sync
+  namespace: bpvp
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: fleet-sync
+subjects:
+  - kind: ServiceAccount
+    name: fleet-sync
+    namespace: bpvp
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fleet-sync
+  namespace: bpvp
+data:
+  fleet-sync.sh: |
+{{ .Files.Get "files/fleet-sync.sh" | indent 4 }}
+  fleets.json: {{ .Values.fleets | toJson | quote }}
+---
+# Runs on every sync, next to the manifests, so a new image or fleet setting reaches the role Fleets.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: fleet-sync
+  namespace: bpvp
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 900
+  template:
+    spec:
+      serviceAccountName: fleet-sync
+      restartPolicy: Never
+      nodeSelector:
+        betterpvp.net/core: "true"
+      containers:
+        - name: fleet-sync
+          image: alpine/k8s:1.34.13
+          command: ["bash", "/etc/fleet-sync/fleet-sync.sh"]
+          env:
+            - name: ROLES
+              value: {{ join " " .Values.roles | quote }}
+            - name: IMAGE
+              value: {{ include "network.image" (list . "server") }}
+            - name: BUFFER_MAX
+              value: {{ .Values.bufferMax | quote }}
+            - name: PROXY_REPLICAS
+              value: {{ .Values.proxyReplicas | quote }}
+          volumeMounts:
+            - name: fleet-sync
+              mountPath: /etc/fleet-sync
+          resources:
+            limits:
+              memory: 128Mi
+      volumes:
+        - name: fleet-sync
+          configMap:
+            name: fleet-sync

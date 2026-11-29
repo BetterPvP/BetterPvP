@@ -24,8 +24,7 @@ public interface IChatChannel {
      * What names this channel on another server, or empty when it does not leave this one.
      * <p>
      * A key has to be enough for the receiving server to work out its own audience without the sender being there,
-     * so it identifies the roster rather than the people in it. A clan channel is named by the clan id, and staff
-     * chat by nothing at all because every server already knows who its staff are.
+     * so it identifies the roster rather than the people in it. A clan channel is named by the clan id.
      */
     default @NotNull Optional<String> getNetworkKey(@NotNull Player sender) {
         return Optional.empty();

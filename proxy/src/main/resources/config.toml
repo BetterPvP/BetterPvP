@@ -1,12 +1,35 @@
-orchestration_base_url = "http://127.0.0.1:8085/"
-orchestration_request_timeout_ms = 3000
-
 # Resource packs. The proxy reads the newest release of a channel from the resource_pack_release table, which the
-# pack server writes, and sends its packs to every player. Backends behind this proxy set core.resourcepack.enabled
-# to false.
+# pack server writes, or from the pack server when the database has none, and sends its packs once per connection.
+# Backends behind this proxy set core.resourcepack.enabled to false.
 [resourcepack]
 enabled = false
 channel = "production"
+server = "https://packs.brauw.dev"
+# Blank reads the pack server only
 database_url = "jdbc:postgresql://127.0.0.1:5432/betterpvp"
 database_user = ""
 database_password = ""
+
+# The distributed network. Joins are routed through Placement, accounts are bound to one proxy at a time, and every
+# proxy announces who is online. Off for a single server behind one proxy.
+[network]
+enabled = false
+nats_url = "nats://127.0.0.1:4222"
+nats_token = ""
+prefix = "bpvp"
+# Blank uses the pod's hostname, which is unique per proxy
+proxy_name = ""
+# How many NATS servers keep a copy of the maintenance bucket
+replicas = 1
+# How many seconds players are warned before this proxy, once outdated, disconnects them to reconnect elsewhere
+drain_countdown_seconds = 120
+# Where players join the network, such as "betterpvp.net:25565". An outdated proxy sends 1.20.5+ players here with a
+# transfer packet instead of disconnecting them. Blank disconnects them with a message to reconnect.
+public_address = ""
+
+# The server list. Text is MiniMessage. Maintenance needs [network].
+[server_list]
+motd = "<gold><bold>BetterPvP</bold></gold>"
+maintenance_motd = "<gold><bold>BetterPvP</bold></gold><newline><red>Down for maintenance"
+# Shown in place of the player count while maintenance is on
+maintenance_version = "Maintenance"

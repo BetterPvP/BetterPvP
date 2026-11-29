@@ -20,9 +20,14 @@ import me.mykindos.betterpvp.core.coretips.CoreTipLoader;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
+import me.mykindos.betterpvp.core.framework.net.ServerLabel;
+import me.mykindos.betterpvp.core.world.site.storage.LocalSiteRecordImport;
 import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
 import me.mykindos.betterpvp.core.framework.CurrentMode;
 import me.mykindos.betterpvp.core.framework.adapter.Adapters;
+import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
+import me.mykindos.betterpvp.core.framework.agones.ServerDrain;
+import me.mykindos.betterpvp.core.framework.metrics.ServerMetrics;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapters;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
@@ -112,6 +117,8 @@ public class Core extends BPvPPlugin {
         database.getConnection().runDatabaseMigrations(getClass().getClassLoader(), "classpath:core-migrations/postgres/", "global");
 
         setupServerAndSeason();
+        injector.getInstance(ServerLabel.class).claim();
+        injector.getInstance(LocalSiteRecordImport.class).run();
         injector.injectMembers(this);
 
         final ItemLoader itemLoader = new ItemLoader(this);
@@ -189,7 +196,8 @@ public class Core extends BPvPPlugin {
         final int currentSeason = getConfig().getOrSaveInt("core.info.season", 1);
         final String seasonName = getConfig().getOrSaveString("core.info.seasonName", "Season 1");
         final Season season = database.getOrCreateSeason(currentSeason, seasonName);
-        int realmId = database.getRealmId(server.getId(), currentSeason);
+        final String realmName = getConfig().getOrSaveString("core.info.realm", serverName);
+        int realmId = database.getRealmId(database.getServerId(realmName), currentSeason);
         setCurrentRealm(new Realm(realmId, server, season));
         me.mykindos.betterpvp.core.utilities.SnowflakeIdGenerator.ID_GENERATOR.updateIds();
     }
@@ -197,6 +205,8 @@ public class Core extends BPvPPlugin {
     @Override
     public void onDisable() {
         log.info("Shutting down...").submit();
+
+        injector.getInstance(ServerDrain.class).closeForShutdown();
 
         injector.getInstance(SoundManager.class).shutdown();
         log.info("Sound manager shut down").submit();
@@ -213,11 +223,18 @@ public class Core extends BPvPPlugin {
         scoreboardLibrary.close();
         log.info("Scoreboard library closed").submit();
 
+        injector.getInstance(ServerLabel.class).release();
+        log.info("Server label released").submit();
+
         injector.getInstance(NetworkLayer.class).close();
         log.info("Network layer closed").submit();
 
         injector.getInstance(SiteStorage.class).close();
         log.info("Site storage closed").submit();
+
+        injector.getInstance(ServerMetrics.class).close();
+
+        injector.getInstance(AgonesLifecycle.class).shutdown();
 
         log.info("Closing logger factory...").submit();
         LoggerFactory.getInstance().close();

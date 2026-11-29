@@ -1,0 +1,5 @@
+apiVersion: v2
+name: network
+description: The BetterPvP network in the bpvp namespace, with its proxies, servers, services and monitoring.
+type: application
+version: 0.1.0

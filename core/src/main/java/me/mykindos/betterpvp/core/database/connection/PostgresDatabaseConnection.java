@@ -36,9 +36,11 @@ public class PostgresDatabaseConnection implements IDatabaseConnection {
         var sqlPassword = core.getConfig().getString(configPath + ".password");
         var sqlDatabaseName = core.getConfig().getString(configPath + ".databaseName");
         var maxPoolSize = core.getConfig().getInt(configPath + ".maxPoolSize");
+        var parameters = core.getConfig().getString(configPath + ".parameters", "");
 
         hikariConfig.setDriverClassName("org.postgresql.Driver");
-        hikariConfig.setJdbcUrl("jdbc:postgresql://" + sqlServer + "/" + sqlDatabaseName);
+        hikariConfig.setJdbcUrl("jdbc:postgresql://" + sqlServer + "/" + sqlDatabaseName
+                + (parameters.isBlank() ? "" : "?" + parameters));
         hikariConfig.setPoolName(Core.getCurrentRealm().getServer().getName());
         hikariConfig.setUsername(sqlUsername);
         hikariConfig.setPassword(sqlPassword);

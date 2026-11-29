@@ -6,15 +6,21 @@ rootProject.name = "BetterPvP"
 include(":clans")
 include(":core")
 include(":structure-format")
-include(":lunar")
 include(":champions")
 include(":shops")
 include(":progression")
 include(":game")
-include(":hub")
-include(":orchestration")
-include(":orchestration-service")
+include(":placement-service")
+include(":ledger")
+include(":ledger-service")
+include(":network-protocol")
+include(":sessions")
+include(":sessions-service")
+include(":files-service")
+include(":clans-protocol")
+include(":clans-service")
 include(":proxy")
+include(":metrics")
 
 if (File("./private/").exists()) {
     include(":private:events")
@@ -138,8 +144,14 @@ dependencyResolutionManagement {
             // Library - Guice
             library("guice", "com.google.inject", "guice").version("7.0.0")
 
-            // Library - Redis
-            library("jedis", "redis.clients", "jedis").version("5.2.0")
+            // Library - NATS
+            library("jnats", "io.nats", "jnats").version("2.27.0")
+            library("testcontainers", "org.testcontainers", "testcontainers").version("2.0.5")
+            library("testcontainers-postgresql", "org.testcontainers", "testcontainers-postgresql").version("2.0.5")
+            library("testcontainers-junit", "org.testcontainers", "testcontainers-junit-jupiter").version("2.0.5")
+
+            // Library - Metrics
+            library("micrometer-prometheus", "io.micrometer", "micrometer-registry-prometheus").version("1.18.0")
 
             // Bundled Libraries
             bundle("test", listOf("junit-jupiter", "mockbukkit", "paper-api-test"))

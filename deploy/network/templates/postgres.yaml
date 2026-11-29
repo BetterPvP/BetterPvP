@@ -1,0 +1,34 @@
+{{- if eq .Values.postgres "cluster" }}
+# Argo CD never deletes these, so switching to a managed Postgres keeps the data until someone removes it by hand.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres
+  namespace: bpvp
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  instances: 1
+  affinity:
+    nodeSelector:
+      betterpvp.net/core: "true"
+  storage:
+    size: 5Gi
+  bootstrap:
+    initdb:
+      database: betterpvp
+      owner: betterpvp
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: ledger
+  namespace: bpvp
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  name: ledger
+  owner: betterpvp
+  cluster:
+    name: postgres
+{{- end }}

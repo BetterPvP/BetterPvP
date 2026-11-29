@@ -1,0 +1,90 @@
+apiVersion: shulkermc.io/v1alpha1
+kind: MinecraftCluster
+metadata:
+  name: bpvp
+  namespace: bpvp
+spec:
+  redis:
+    type: Provided
+    provided:
+      host: shulker-redis
+      port: 6379
+---
+apiVersion: shulkermc.io/v1alpha1
+kind: ProxyFleet
+metadata:
+  name: proxy
+  namespace: bpvp
+spec:
+  clusterRef:
+    name: bpvp
+  replicas: {{ .Values.proxyReplicas }}
+  service:
+    type: LoadBalancer
+    {{- with .Values.publicAddress }}
+    # Where an outdated proxy sends its players with a transfer packet. Shulker passes it to the proxy as
+    # SHULKER_PROXY_PREFERRED_RECONNECT_ADDRESS, since the Service's own address may not be reachable by players.
+    preferredReconnectionAddress: {{ . | quote }}
+    {{- end }}
+  template:
+    spec:
+      version:
+        channel: Velocity
+        name: latest
+      config:
+        # An empty config reaches Kubernetes as null in Argo CD's diff, which the schema rejects.
+        proxyProtocol: false
+      podOverrides:
+        image:
+          name: {{ include "network.image" (list . "proxy") }}
+          pullPolicy: {{ .Values.image.pullPolicy }}
+          imagePullSecrets:
+            - name: ghcr
+        nodeSelector:
+          betterpvp.net/core: "true"
+        env:
+          # k3d's load balancer hides the player's address, so Mojang's IP check would reject every join.
+          - name: BPVP_PREVENT_CLIENT_PROXY_CONNECTIONS
+            value: "false"
+          - name: BPVP_NATS_REPLICAS
+            value: "3"
+          # Players on an outdated proxy are warned this long before it disconnects them, see deploy/README.md.
+          - name: BPVP_DRAIN_COUNTDOWN_SECONDS
+            value: {{ if eq .Values.rollout "approved" }}"120"{{ else }}"0"{{ end }}
+          # The server list. MiniMessage, without single quotes.
+          - name: BPVP_MOTD
+            value: "<gold><bold>BetterPvP</bold></gold>"
+          - name: BPVP_MAINTENANCE_MOTD
+            value: "<gold><bold>BetterPvP</bold></gold><newline><red>Down for maintenance"
+          # The proxy sends the resource packs once per connection, so the servers behind it do not.
+          - name: BPVP_PACK_CHANNEL
+            value: staging
+          - name: BPVP_DB_HOST
+            valueFrom:
+              secretKeyRef:
+                name: {{ include "network.dbSecret" . }}
+                key: host
+          - name: BPVP_DB_PORT
+            valueFrom:
+              secretKeyRef:
+                name: {{ include "network.dbSecret" . }}
+                key: port
+          - name: BPVP_DB_NAME
+            value: betterpvp
+          - name: BPVP_DB_USER
+            valueFrom:
+              secretKeyRef:
+                name: {{ include "network.dbSecret" . }}
+                key: username
+          - name: BPVP_DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: {{ include "network.dbSecret" . }}
+                key: password
+          - name: BPVP_DB_PARAMS
+            value: {{ include "network.dbParams" . }}
+        resources:
+          requests:
+            memory: 384Mi
+          limits:
+            memory: 768Mi

@@ -1,0 +1,25 @@
+{{- if and (eq .Values.target "k3s") (eq .Values.loadBalancer "metallb") }}
+{{- $addresses := required "metallbAddresses is needed with loadBalancer metallb" .Values.metallbAddresses }}
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: proxies
+  namespace: metallb-system
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  addresses:
+    {{- range splitList "," $addresses }}
+    - {{ trim . }}
+    {{- end }}
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: proxies
+  namespace: metallb-system
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  ipAddressPools: [proxies]
+{{- end }}

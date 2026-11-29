@@ -138,7 +138,7 @@ public class Progression extends BPvPPlugin {
     @Override
     public void onDisable() {
         injector.getInstance(FishingRepository.class).saveAllFish(false);
-        injector.getInstance(ProfessionProfileRepository.class).processStatUpdates(false);
+        injector.getInstance(ProfessionProfileRepository.class).processStatUpdates().join();
         injector.getInstance(WoodcuttingRepository.class).processQueuedChoppedLogs(false);
     }
 

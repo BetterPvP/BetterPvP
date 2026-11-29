@@ -31,7 +31,7 @@ class BalanceSetTest {
         final Gamer onSpawn = gamer(100);
         spawn.open(onSpawn).join();
 
-        // Steve earns 50 on the camp server, which spawn never hears of
+        // Another server posts 50 to Steve, and this server's copy is not told
         camp.move(LedgerParty.system(LedgerAccounts.SHOP), LedgerParty.of(gamer(100)), 50, "shop.sell").join();
         assertEquals(100, onSpawn.getBalance());
 

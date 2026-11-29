@@ -46,7 +46,6 @@ public class BalanceCommand extends Command {
         return "core.command.balance.description";
     }
 
-    /** Gives {@code gamer} {@code delta} coins, or takes them when it is negative. */
     /**
      * Moves the player's balance to {@code target}. Their copy on this server may be behind what other servers
      * posted, so it is read again from the ledger before the difference is worked out.
@@ -57,6 +56,7 @@ public class BalanceCommand extends Command {
                 : CompletableFuture.completedFuture(opened));
     }
 
+    /** Gives {@code gamer} {@code delta} coins, or takes them when it is negative. */
     private static CompletableFuture<LedgerReceipt> adjust(Ledger ledger, Gamer gamer, long delta, String reason) {
         if (delta == 0) {
             return CompletableFuture.completedFuture(LedgerReceipt.of(LedgerStatus.POSTED));

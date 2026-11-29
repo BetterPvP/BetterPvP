@@ -178,7 +178,10 @@ public class SiteWorlds {
         }
     }
 
-    /** Unloads a world, saving it and leaving its folder alone so it can be opened again later. */
+    /**
+     * Unloads a world, saving it and leaving its folder alone so it can be opened again later. Completes on the main
+     * thread.
+     */
     public @NotNull CompletableFuture<Void> unload(@NotNull String worldName) {
         final CompletableFuture<Void> future = new CompletableFuture<>();
 
@@ -191,7 +194,9 @@ public class SiteWorlds {
 
             evacuate(world);
             if (slime.isOpen(worldName)) {
-                slime.close(worldName).whenComplete((unused, ex) -> complete(future, ex));
+                // A slime close finishes on an async thread, and what follows an unload, such as a sync event, needs
+                // the main thread
+                slime.close(worldName).whenComplete((unused, ex) -> UtilServer.runTask(core, () -> complete(future, ex)));
                 return;
             }
 

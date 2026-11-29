@@ -8,12 +8,19 @@ import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.playerstate.session.NetworkRoster;
 import me.mykindos.betterpvp.sessions.PlayerWhereabouts;
+import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
+import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -60,6 +67,28 @@ public class NetworkCompletions implements Listener {
     /** Names of players online anywhere on the network starting with {@code prefix}, ignoring case. */
     public @NotNull List<String> players(@NotNull String prefix) {
         return players.matching(prefix);
+    }
+
+    /**
+     * Names a player may complete starting with {@code prefix}, at most twenty. Players on this server are listed as
+     * the sender sees them, so hidden staff stay hidden, and players elsewhere come from the last network fetch.
+     */
+    public @NotNull List<String> visiblePlayers(@NotNull CommandSender sender, @NotNull String prefix) {
+        final String lower = prefix.toLowerCase(Locale.ROOT);
+        final Set<String> here = new HashSet<>();
+        final List<String> names = new ArrayList<>();
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            here.add(online.getName().toLowerCase(Locale.ROOT));
+            final boolean listed = !(sender instanceof Player viewer) || viewer.isListed(online);
+            if (listed && !(online.isOp() && online.hasPotionEffect(PotionEffectType.INVISIBILITY))
+                    && online.getName().toLowerCase(Locale.ROOT).startsWith(lower)) {
+                names.add(online.getName());
+            }
+        }
+        players.matching(prefix).stream()
+                .filter(name -> !here.contains(name.toLowerCase(Locale.ROOT)))
+                .forEach(names::add);
+        return names.stream().sorted(String.CASE_INSENSITIVE_ORDER).limit(20).toList();
     }
 
     private static final class Snapshot {

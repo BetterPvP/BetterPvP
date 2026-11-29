@@ -1,9 +1,8 @@
 package me.mykindos.betterpvp.clans.world.resource;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.schematic.BlockBatchStore;
 import me.mykindos.betterpvp.core.world.site.SiteWorldReleasedEvent;
 import org.bukkit.event.EventHandler;
@@ -15,7 +14,6 @@ import org.jetbrains.annotations.NotNull;
  * in-flight tree frames never outlive its folder.
  */
 @CustomLog
-@BPvPListener
 @Singleton
 public class ResourceCacheReleaseListener implements Listener {
 
@@ -23,8 +21,8 @@ public class ResourceCacheReleaseListener implements Listener {
     private final BlockReplacementStore blockReplacementStore;
 
     @Inject
-    public ResourceCacheReleaseListener(@NotNull BlockBatchStore blockBatchStore,
-                                        @NotNull BlockReplacementStore blockReplacementStore) {
+    ResourceCacheReleaseListener(@NotNull BlockBatchStore blockBatchStore,
+                                 @NotNull BlockReplacementStore blockReplacementStore) {
         this.blockBatchStore = blockBatchStore;
         this.blockReplacementStore = blockReplacementStore;
     }

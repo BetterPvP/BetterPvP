@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.clans.world.resource;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.resource.event.ResourceHarvestAttemptEvent;
 import me.mykindos.betterpvp.clans.world.resource.event.ResourceHarvestEvent;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.components.clans.events.ClanAddExperienceEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneInteractEvent;
@@ -36,7 +35,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * consumed harvest, fire {@link ResourceHarvestEvent} (XP) and clan experience.
  */
 @Singleton
-@BPvPListener
 public class ResourceNodeManager implements Listener {
 
     private final ZoneManager zoneManager;
@@ -44,7 +42,7 @@ public class ResourceNodeManager implements Listener {
     private final Map<Key, ResourceNodeProp> byZoneKey = new ConcurrentHashMap<>();
 
     @Inject
-    public ResourceNodeManager(@NotNull ZoneManager zoneManager, @NotNull ClientManager clientManager) {
+    ResourceNodeManager(@NotNull ZoneManager zoneManager, @NotNull ClientManager clientManager) {
         this.zoneManager = zoneManager;
         this.clientManager = clientManager;
     }

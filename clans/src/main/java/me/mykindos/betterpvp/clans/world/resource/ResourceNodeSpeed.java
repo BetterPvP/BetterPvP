@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.world.resource;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,6 +12,10 @@ import lombok.Setter;
  */
 @Singleton
 public class ResourceNodeSpeed {
+
+    @Inject
+    ResourceNodeSpeed() {
+    }
 
     @Getter
     @Setter

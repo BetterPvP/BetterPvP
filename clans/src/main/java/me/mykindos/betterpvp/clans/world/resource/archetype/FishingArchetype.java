@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.resource.archetype;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.world.resource.ResourceArchetype;
 import me.mykindos.betterpvp.clans.world.resource.ResourceLoot;
@@ -34,7 +34,7 @@ public class FishingArchetype implements ResourceArchetype {
     private final ResourceLoot loot;
 
     @Inject
-    public FishingArchetype(@NotNull ResourceLoot loot) {
+    FishingArchetype(@NotNull ResourceLoot loot) {
         this.loot = loot;
     }
 

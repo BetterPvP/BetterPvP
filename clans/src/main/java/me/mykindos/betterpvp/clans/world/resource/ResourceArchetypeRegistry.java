@@ -1,22 +1,22 @@
 package me.mykindos.betterpvp.clans.world.resource;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.clans.Clans;
+import me.mykindos.betterpvp.clans.world.resource.archetype.FishingArchetype;
+import me.mykindos.betterpvp.clans.world.resource.archetype.OreArchetype;
+import me.mykindos.betterpvp.clans.world.resource.archetype.PersonalOreArchetype;
+import me.mykindos.betterpvp.clans.world.resource.archetype.TreeArchetype;
 import org.jetbrains.annotations.NotNull;
-import org.reflections.Reflections;
 
-import java.lang.reflect.Modifier;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
 /**
- * Discovers every concrete {@link ResourceArchetype} on the classpath (reflection over this package, mirroring how
- * {@code FieldsRepository} discovered ore types) and indexes them by {@link ResourceArchetype#id()}. Archetypes are
- * Guice-instantiated so they can inject their collaborators ({@link ResourceLoot}, schematic services, etc.).
+ * Every {@link ResourceArchetype}, indexed by {@link ResourceArchetype#id()}.
  */
 @Singleton
 @CustomLog
@@ -25,13 +25,9 @@ public class ResourceArchetypeRegistry {
     private final Map<String, ResourceArchetype> byId = new HashMap<>();
 
     @Inject
-    public ResourceArchetypeRegistry(@NotNull Clans clans) {
-        final Reflections reflections = new Reflections(getClass().getPackageName());
-        for (Class<? extends ResourceArchetype> clazz : reflections.getSubTypesOf(ResourceArchetype.class)) {
-            if (clazz.isInterface() || Modifier.isAbstract(clazz.getModifiers())) {
-                continue;
-            }
-            final ResourceArchetype archetype = clans.getInjector().getInstance(clazz);
+    ResourceArchetypeRegistry(FishingArchetype fishing, OreArchetype ore, PersonalOreArchetype personalOre,
+                              TreeArchetype tree) {
+        for (ResourceArchetype archetype : List.of(fishing, ore, personalOre, tree)) {
             byId.put(archetype.id().toLowerCase(Locale.ROOT), archetype);
         }
         log.info("Loaded {} resource archetype(s): {}", byId.size(), byId.keySet()).submit();

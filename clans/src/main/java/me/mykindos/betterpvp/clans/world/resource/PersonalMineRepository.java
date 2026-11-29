@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.resource;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Value;
 import me.mykindos.betterpvp.core.database.Database;
@@ -37,7 +37,7 @@ public class PersonalMineRepository {
     private final Database database;
 
     @Inject
-    public PersonalMineRepository(@NotNull Database database) {
+    PersonalMineRepository(@NotNull Database database) {
         this.database = database;
     }
 

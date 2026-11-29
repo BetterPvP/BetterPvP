@@ -55,6 +55,8 @@ spec:
       {{- end }}
     retry:
       limit: -1
+      # A retry takes the newest commit, so a fix pushed while an app keeps failing is picked up.
+      refresh: true
       backoff:
         duration: 20s
         factor: 2

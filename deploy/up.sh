@@ -154,7 +154,7 @@ jq -n --argjson values "$settings" --arg repo "${repo:-https://github.com/Better
     project: "default",
     destination: {server: "https://kubernetes.default.svc", namespace: "argocd"},
     source: {repoURL: $repo, targetRevision: $revision, path: "deploy/platform", helm: {valuesObject: $values}},
-    syncPolicy: {automated: {prune: true, selfHeal: true}, retry: {limit: -1, backoff: {duration: "20s", factor: 2, maxDuration: "3m"}}}
+    syncPolicy: {automated: {prune: true, selfHeal: true}, retry: {limit: -1, refresh: true, backoff: {duration: "20s", factor: 2, maxDuration: "3m"}}}
   }}' | kubectl apply -f -
 
 if [[ ${FORWARDS:-1} == 1 ]] && command -v systemctl >/dev/null && [[ $EUID == 0 ]]; then

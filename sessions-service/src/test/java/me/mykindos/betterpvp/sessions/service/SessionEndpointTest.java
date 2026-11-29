@@ -47,6 +47,7 @@ class SessionEndpointTest {
     static void startNats() {
         assumeTrue(DockerClientFactory.instance().isDockerAvailable(), "Docker is not running");
         nats = new GenericContainer<>(DockerImageName.parse("nats:2.11-alpine"))
+                .withCommand("-js")
                 .withExposedPorts(4222)
                 .waitingFor(Wait.forLogMessage(".*Server is ready.*", 1));
         nats.start();
@@ -135,6 +136,26 @@ class SessionEndpointTest {
         final Map<String, String> held = claim(target, player, 200).join();
         assertEquals(SessionProtocol.HELD, held.get(SessionProtocol.RESULT));
         assertEquals("Source", held.get(SessionProtocol.HOLDER));
+    }
+
+    @Test
+    void aSecondInstanceNeverGrantsAPlayerTheFirstHolds() throws Exception {
+        // A rollout or a stray replica: a second instance on the same NATS, with a lease book of its own
+        final Connection connection = connect();
+        try (SessionEndpoint second = new SessionEndpoint(connection, prefix,
+                new LeaseBook(10_000, 10_000, System::currentTimeMillis), Executors.newScheduledThreadPool(2), 10_000)) {
+            second.start();
+            connection.flush(TIMEOUT);
+
+            final SessionCalls source = new SessionCalls(connect(), prefix, "Source");
+            final SessionCalls target = new SessionCalls(connect(), prefix, "Target");
+            for (int i = 0; i < 20; i++) {
+                final UUID player = UUID.randomUUID();
+                assertEquals(SessionProtocol.GRANTED, claim(source, player, 0).join().get(SessionProtocol.RESULT));
+                assertEquals(SessionProtocol.HELD, claim(target, player, 0).join().get(SessionProtocol.RESULT),
+                        "two instances granted the same player");
+            }
+        }
     }
 
     private CompletableFuture<Map<String, String>> claim(SessionCalls calls, UUID player, long wait) {

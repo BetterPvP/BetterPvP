@@ -192,7 +192,7 @@ public class AuctionManager {
             itemFactory.fromItemStack(auction.getItemStack()).ifPresent(itemInstance -> {
                 itemInstance.getComponent(UUIDProperty.class).ifPresent(uuidProperty -> {
                     final UUID uuid = uuidProperty.getUniqueId();
-                    log.info("{} canceled ({}) on the auction house", player.getName(), uuid, auction.getSellPrice())
+                    log.info("{} canceled ({}) on the auction house", player.getName(), uuid)
                             .setAction("ITEM_AUCTION_CANCEL")
                             .addItemContext(itemRegistry, itemInstance)
                             .addClientContext(player).submit();

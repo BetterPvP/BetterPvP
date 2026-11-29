@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
 import com.google.inject.Injector;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
@@ -93,11 +92,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     @Override
     public CooldownManager cooldownManager() {
         return guice().getInstance(CooldownManager.class);
-    }
-
-    @Override
-    public Core core() {
-        return guice().getInstance(Core.class);
     }
 
     @Override

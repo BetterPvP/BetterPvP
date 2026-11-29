@@ -91,7 +91,8 @@ class CoreBridgeTest {
     }
 
     /**
-     * The core services Dagger builds, as {@link CoreServices} lists them.
+     * The core services Dagger builds, as {@link CoreServices} lists them. The plugin itself is handed to both
+     * Dagger and Guice, so neither builds it.
      */
     private static Set<Class<?>> movedServices() {
         final Set<Class<?>> guiceOwned = Arrays.stream(GuiceOwnedServices.class.getMethods())
@@ -99,7 +100,7 @@ class CoreBridgeTest {
                 .collect(Collectors.toSet());
         return Arrays.stream(CoreServices.class.getMethods())
                 .map(Method::getReturnType)
-                .filter(type -> !guiceOwned.contains(type))
+                .filter(type -> !guiceOwned.contains(type) && type != Core.class)
                 .collect(Collectors.toSet());
     }
 

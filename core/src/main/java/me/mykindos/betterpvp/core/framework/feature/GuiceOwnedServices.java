@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
@@ -60,8 +59,6 @@ public interface GuiceOwnedServices {
     ConversationManager conversationManager();
 
     CooldownManager cooldownManager();
-
-    Core core();
 
     CraftingRecipeRegistry craftingRecipeRegistry();
 

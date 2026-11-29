@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.builds;
 
 import lombok.Data;
+import lombok.Value;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
@@ -13,7 +14,9 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Data
@@ -43,6 +46,36 @@ public class RoleBuild {
     @Nullable
     private BuildSkill bow;
     private int points = MAX_POINTS;
+    /**
+     * Saved skills this build cannot use right now, such as disabled ones, by slot. They keep their points and are
+     * saved unchanged, so the build still has them when the skill comes back.
+     */
+    private final Map<SkillType, HeldSkill> heldSkills = new EnumMap<>(SkillType.class);
+
+    /**
+     * Keeps a saved skill in its slot without using it, and reserves its points.
+     *
+     * @param value The skill as it is saved, {@code "Name,level"}
+     */
+    public void holdSkill(SkillType type, String value, int level) {
+        heldSkills.put(type, new HeldSkill(value, level));
+        points -= level;
+    }
+
+    @Nullable
+    public HeldSkill getHeldSkill(SkillType type) {
+        return heldSkills.get(type);
+    }
+
+    /**
+     * Drops the skill held in a slot and gives its points back.
+     */
+    public void releaseHeldSkill(SkillType type) {
+        final HeldSkill held = heldSkills.remove(type);
+        if (held != null) {
+            points += held.getLevel();
+        }
+    }
 
     public void addPoint() {
         points++;
@@ -94,6 +127,8 @@ public class RoleBuild {
 
 
     public void setSkill(SkillType type, BuildSkill skill) {
+        // Choosing a skill for the slot replaces the one being held there
+        releaseHeldSkill(type);
         switch (type) {
             case SWORD -> setSwordSkill(skill);
             case AXE -> setAxeSkill(skill);
@@ -116,6 +151,7 @@ public class RoleBuild {
         passiveB = null;
         global = null;
         bow = null;
+        heldSkills.clear();
         points = MAX_POINTS;
 
     }
@@ -221,6 +257,16 @@ public class RoleBuild {
         other.setPassiveA(getPassiveA() != null ? getPassiveA().copy() : null);
         other.setPassiveB(getPassiveB() != null ? getPassiveB().copy() : null);
         other.setGlobal(getGlobal() != null ? getGlobal().copy() : null);
+        other.heldSkills.putAll(heldSkills);
         return other;
+    }
+
+    /**
+     * A saved skill a build holds without using it.
+     */
+    @Value
+    public static class HeldSkill {
+        String value;
+        int level;
     }
 }

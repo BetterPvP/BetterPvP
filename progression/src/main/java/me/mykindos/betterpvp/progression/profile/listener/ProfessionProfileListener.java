@@ -29,15 +29,16 @@ public class ProfessionProfileListener implements Listener {
     @EventHandler
     public void onClientJoin(ClientJoinEvent event) {
         final UUID id = event.getPlayer().getUniqueId();
+        final Object session = professionProfileManager.join(id);
         // A quick rejoin could otherwise read progress this server has not finished writing
         professionProfileManager.getRepository().afterFlush(id)
-                .thenRun(() -> UtilServer.runTaskAsync(progression, () -> professionProfileManager.loadProfile(id)));
+                .thenRun(() -> UtilServer.runTaskAsync(progression, () -> professionProfileManager.loadProfile(id, session)));
     }
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event){
         professionProfileManager.getRepository().flush(event.getPlayer().getUniqueId());
-        professionProfileManager.removeObject(event.getPlayer().getUniqueId().toString());
+        professionProfileManager.leave(event.getPlayer().getUniqueId());
     }
 
     @EventHandler

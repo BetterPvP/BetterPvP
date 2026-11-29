@@ -8,6 +8,10 @@ version = "1.0.0"
 group = "me.mykindos.betterpvp.progression"
 description = "Progression tree plugin for BetterPvP"
 
+// jooqdynamic strips jOOQ from the runtime classpath because Core loads it. Tests that mock a repository need it, and a
+// file collection is not touched by that exclude.
+val jooqForTests: Configuration = configurations.detachedConfiguration(dependencies.create("org.jooq:jooq:${libs.versions.jooq.get()}"))
+
 dependencies {
     compileOnly(libs.bundles.paper)
     paperweight.paperDevBundle(libs.versions.paper)
@@ -28,6 +32,8 @@ dependencies {
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.dagger)
     testImplementation(libs.reflections)
+    testImplementation("org.mockito:mockito-core:5.23.0")
+    testRuntimeOnly(files(jooqForTests))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

@@ -16,6 +16,9 @@ rules:
   - apiGroups: ["agones.dev"]
     resources: ["fleets"]
     verbs: ["get", "list", "create", "patch", "update", "delete"]
+  - apiGroups: ["autoscaling.agones.dev"]
+    resources: ["fleetautoscalers"]
+    verbs: ["get", "patch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -68,6 +71,8 @@ spec:
               value: {{ join " " .Values.roles | quote }}
             - name: IMAGE
               value: {{ include "network.image" (list . "server") }}
+            - name: BUFFER_MAX
+              value: {{ .Values.bufferMax | quote }}
           volumeMounts:
             - name: fleet-sync
               mountPath: /etc/fleet-sync

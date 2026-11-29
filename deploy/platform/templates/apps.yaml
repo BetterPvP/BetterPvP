@@ -65,6 +65,10 @@ spec:
     - kind: Secret
       name: headlamp-token
       jsonPointers: ["/data"]
+    # Placement raises it during a rollout, and fleet-sync sets it back on every sync.
+    - group: autoscaling.agones.dev
+      kind: FleetAutoscaler
+      jsonPointers: ["/spec/policy/buffer/maxReplicas", "/metadata/annotations/betterpvp.net~1surge-from"]
   syncPolicy:
     {{- if eq $v.rollout "auto" }}
     automated:

@@ -87,6 +87,8 @@ After a push to `network/preview`, the `Server image` and `Service images` workf
 
 A sync that changes a role's server template gives its Fleet a new GameServerSet. Agones replaces the Ready servers of the older set and leaves the Allocated ones. Placement checks every 10 seconds, and once the new set has a server up, it gives the older servers nothing new and tells each one over NATS that it is outdated (`server.outdated` in `RolloutMessages`).
 
+Agones counts the older Allocated servers against the fleet, so a fleet they fill, such as `resource` at exactly 1 or a role at its `BUFFER_MAX`, would never start a new one. Placement then lets that fleet run one server more until the older ones have stopped: it raises the autoscaler's most, or the fleet's replicas when it has no autoscaler, and keeps the value it raised from in the `betterpvp.net/surge-from` annotation. Argo CD ignores an autoscaler's most, and `fleet-sync` sets it back from `fleets` and `BUFFER_MAX` on every sync.
+
 An outdated server, Ready or Allocated, takes no new players. With `ROLLOUT=manual` it first tells the ones on it that they move in 2 minutes, and with `ROLLOUT=auto` it moves them at once. Its camps reopen on a new server through the usual handover, players at Spawn or another unowned site go to that site on a server Placement picks, and the server stops. A server stopped by Kubernetes does the same, inside its 3 minute grace. A server with nobody on it stops at once. The countdown is `core.agones.drainCountdownSeconds` in Core's config, set from `rollout`.
 
 ### Auto and manual

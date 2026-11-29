@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.placement;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -173,14 +174,50 @@ class AgonesServerPoolTest {
     }
 
     @Test
-    @DisplayName("a fleet whose older Allocated servers fill its replicas is outdated at once, since Agones starts nothing new")
-    void fullFleetIsOutdatedAtOnce() throws IOException {
+    @DisplayName("a fleet of exactly one held by an older Allocated server runs one more until a current one is up")
+    void fullFleetSurges() throws IOException {
         kubernetes.addFleet("camp", 1, "server:new");
         kubernetes.addSet("camp", "camp-old", "server:old", "2026-11-28T10:00:00Z", 0, 1);
         kubernetes.addSet("camp", "camp-new", "server:new", "2026-11-28T10:05:00Z", 0, 0);
         kubernetes.addServerIn("camp-old", "camp-a", "Allocated");
 
+        assertEquals(List.of(), pool.outdated(), "players were told to move with no current server to go to");
+        assertPatch(kubernetes.fleetPatches, "camp", "{\"metadata\":{\"annotations\":{\"betterpvp.net/surge-from\":\"1\"}},"
+                + "\"spec\":{\"replicas\":2}}");
+        assertEquals(List.of(new ServerPool.Slots("camp-a", 10)), pool.servers("camp"));
+    }
+
+    @Test
+    @DisplayName("an autoscaled fleet at its most gets one more allowed, rather than more replicas its autoscaler would undo")
+    void autoscaledFleetSurges() throws IOException {
+        kubernetes.addFleet("camp", 1, "server:new");
+        kubernetes.addAutoscaler("camp", 1);
+        kubernetes.addSet("camp", "camp-old", "server:old", "2026-11-28T10:00:00Z", 0, 1);
+        kubernetes.addSet("camp", "camp-new", "server:new", "2026-11-28T10:05:00Z", 0, 0);
+        kubernetes.addServerIn("camp-old", "camp-a", "Allocated");
+
+        assertEquals(List.of(), pool.outdated());
+        assertPatch(kubernetes.autoscalerPatches, "camp", "{\"metadata\":{\"annotations\":{\"betterpvp.net/surge-from\":\"1\"}},"
+                + "\"spec\":{\"policy\":{\"buffer\":{\"maxReplicas\":2}}}}");
+        assertTrue(kubernetes.fleetPatches.isEmpty());
+    }
+
+    @Test
+    @DisplayName("once the current server is up the older one is outdated, and the fleet goes back to its size after")
+    void surgeEnds() throws IOException {
+        kubernetes.addSurgedFleet("camp", 2, "server:new", "1");
+        kubernetes.addSet("camp", "camp-old", "server:old", "2026-11-28T10:00:00Z", 0, 1);
+        kubernetes.addSet("camp", "camp-new", "server:new", "2026-11-28T10:05:00Z", 1, 0);
+        kubernetes.addServerIn("camp-old", "camp-a", "Allocated");
+        kubernetes.addServerIn("camp-new", "camp-b", "Ready");
+
         assertEquals(List.of("camp-a"), pool.outdated());
+        assertTrue(kubernetes.fleetPatches.isEmpty(), "the surge ended while the older server still runs");
+
+        kubernetes.gameServers.removeIf(server -> server.toString().contains("camp-a"));
+        assertEquals(List.of(), pool.outdated());
+        assertPatch(kubernetes.fleetPatches, "camp", "{\"metadata\":{\"annotations\":{\"betterpvp.net/surge-from\":null}},"
+                + "\"spec\":{\"replicas\":1}}");
     }
 
     @Test
@@ -193,5 +230,14 @@ class AgonesServerPoolTest {
         kubernetes.addServerIn("camp-new", "camp-b", "Allocated");
 
         assertEquals(List.of("camp-b"), pool.outdated());
+    }
+
+    /** A single patch to {@code name} whose body is the same JSON as {@code body}, whatever the key order. */
+    private static void assertPatch(List<String> patches, String name, String body) throws IOException {
+        assertEquals(1, patches.size(), patches.toString());
+        final String patch = patches.get(0);
+        assertEquals(name, patch.substring(0, patch.indexOf(' ')));
+        final ObjectMapper mapper = new ObjectMapper();
+        assertEquals(mapper.readTree(body), mapper.readTree(patch.substring(patch.indexOf(' ') + 1)));
     }
 }

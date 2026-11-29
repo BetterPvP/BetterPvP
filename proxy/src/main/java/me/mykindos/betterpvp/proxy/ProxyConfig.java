@@ -13,6 +13,7 @@ public final class ProxyConfig {
 
     private final boolean packsEnabled;
     private final String packChannel;
+    private final String packServer;
     private final String packDatabaseUrl;
     private final String packDatabaseUser;
     private final String packDatabasePassword;
@@ -25,11 +26,11 @@ public final class ProxyConfig {
     private final String motd;
     private final String maintenanceMotd;
     private final String maintenanceVersion;
-    private final String icon;
 
     private ProxyConfig(
             boolean packsEnabled,
             String packChannel,
+            String packServer,
             String packDatabaseUrl,
             String packDatabaseUser,
             String packDatabasePassword,
@@ -41,11 +42,11 @@ public final class ProxyConfig {
             int natsReplicas,
             String motd,
             String maintenanceMotd,
-            String maintenanceVersion,
-            String icon
+            String maintenanceVersion
     ) {
         this.packsEnabled = packsEnabled;
         this.packChannel = packChannel;
+        this.packServer = packServer;
         this.packDatabaseUrl = packDatabaseUrl;
         this.packDatabaseUser = packDatabaseUser;
         this.packDatabasePassword = packDatabasePassword;
@@ -58,7 +59,6 @@ public final class ProxyConfig {
         this.motd = motd;
         this.maintenanceMotd = maintenanceMotd;
         this.maintenanceVersion = maintenanceVersion;
-        this.icon = icon;
     }
 
     public static ProxyConfig load(Path dataDirectory) throws IOException {
@@ -76,6 +76,7 @@ public final class ProxyConfig {
         return new ProxyConfig(
                 result.getBoolean("resourcepack.enabled", () -> false),
                 result.getString("resourcepack.channel", () -> "production"),
+                result.getString("resourcepack.server", () -> "https://packs.brauw.dev"),
                 result.getString("resourcepack.database_url", () -> "jdbc:postgresql://127.0.0.1:5432/betterpvp"),
                 result.getString("resourcepack.database_user", () -> ""),
                 result.getString("resourcepack.database_password", () -> ""),
@@ -88,8 +89,7 @@ public final class ProxyConfig {
                 Math.toIntExact(result.getLong("network.replicas", () -> 1L)),
                 result.getString("server_list.motd", () -> "<gold><bold>BetterPvP</bold></gold>"),
                 result.getString("server_list.maintenance_motd", () -> "<gold><bold>BetterPvP</bold></gold><newline><red>Down for maintenance"),
-                result.getString("server_list.maintenance_version", () -> "Maintenance"),
-                result.getString("server_list.icon", () -> "server-icon.png")
+                result.getString("server_list.maintenance_version", () -> "Maintenance")
         );
     }
 
@@ -101,6 +101,11 @@ public final class ProxyConfig {
         return packChannel;
     }
 
+    public String packServer() {
+        return packServer;
+    }
+
+    /** Blank reads the pack server only. */
     public String packDatabaseUrl() {
         return packDatabaseUrl;
     }
@@ -151,11 +156,6 @@ public final class ProxyConfig {
 
     public String maintenanceVersion() {
         return maintenanceVersion;
-    }
-
-    /** A 64x64 PNG, relative to the plugin's folder. */
-    public String icon() {
-        return icon;
     }
 
     private static void copyBundledConfig(Path path) throws IOException {

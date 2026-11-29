@@ -6,13 +6,28 @@ plugin=$dir/plugins/betterpvp-proxy
 mkdir -p "$plugin"
 cp /opt/bpvp/betterpvp-proxy.jar "$dir/plugins/betterpvp-proxy.jar"
 
-# A mounted config.toml wins. Otherwise the network settings come from the environment.
+# A mounted config.toml wins. Otherwise the settings come from the environment.
 if [[ -f ${BPVP_PROXY_CONFIG:-/config/betterpvp-proxy.toml} ]]; then
   cp "${BPVP_PROXY_CONFIG:-/config/betterpvp-proxy.toml}" "$plugin/config.toml"
 else
+  database_url=
+  if [[ -n ${BPVP_DB_HOST:-} ]]; then
+    database_url="jdbc:postgresql://$BPVP_DB_HOST${BPVP_DB_PORT:+:$BPVP_DB_PORT}/${BPVP_DB_NAME:-betterpvp}${BPVP_DB_PARAMS:+?$BPVP_DB_PARAMS}"
+  fi
+  # Literal TOML strings, so MiniMessage and passwords need no escaping.
   cat > "$plugin/config.toml" <<TOML
 [resourcepack]
-enabled = false
+enabled = ${BPVP_PACKS:-true}
+channel = '${BPVP_PACK_CHANNEL:-staging}'
+${BPVP_PACK_SERVER:+server = '$BPVP_PACK_SERVER'}
+database_url = '$database_url'
+database_user = '${BPVP_DB_USER:-}'
+database_password = '${BPVP_DB_PASSWORD:-}'
+
+[server_list]
+motd = '${BPVP_MOTD:-<gold><bold>BetterPvP</bold></gold>}'
+maintenance_motd = '${BPVP_MAINTENANCE_MOTD:-<gold><bold>BetterPvP</bold></gold><newline><red>Down for maintenance}'
+maintenance_version = '${BPVP_MAINTENANCE_VERSION:-Maintenance}'
 
 [network]
 enabled = ${BPVP_NETWORK:-true}

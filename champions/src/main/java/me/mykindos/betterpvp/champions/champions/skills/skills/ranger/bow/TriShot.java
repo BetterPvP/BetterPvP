@@ -60,8 +60,7 @@ public class TriShot extends PrepareArrowSkill implements OffensiveSkill {
     private final Map<UUID, TriShotData> dataMap = new HashMap<>();
     private final WeakHashMap<Trident, Player> tridents = new WeakHashMap<>();
 
-    @Inject
-    private CooldownManager cooldownManager;
+    private final CooldownManager cooldownManager;
 
     private final PermanentComponent actionBarComponent = new PermanentComponent(gamer -> {
         final Player player = gamer.getPlayer();
@@ -85,8 +84,9 @@ public class TriShot extends PrepareArrowSkill implements OffensiveSkill {
 
 
     @Inject
-    TriShot(Champions champions, ChampionsManager championsManager) {
+    TriShot(Champions champions, ChampionsManager championsManager, CooldownManager cooldownManager) {
         super(champions, championsManager);
+        this.cooldownManager = cooldownManager;
     }
 
     @Override

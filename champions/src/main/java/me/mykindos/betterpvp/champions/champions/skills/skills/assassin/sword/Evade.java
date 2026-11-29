@@ -62,12 +62,13 @@ public class Evade extends ChannelSkill implements InteractSkill, CooldownSkill,
     private double channelTimeCooldownMultiplier;
     private double channelTimeCooldownMultiplierDecreasePerLevel;
 
-    @Inject
-    private CooldownManager cooldownManager;
+    private final CooldownManager cooldownManager;
 
     @Inject
-    Evade(Champions champions, ChampionsManager championsManager, DamageDelayManager damageDelayManager) {
+    Evade(Champions champions, ChampionsManager championsManager, DamageDelayManager damageDelayManager,
+          CooldownManager cooldownManager) {
         super(champions, championsManager);
+        this.cooldownManager = cooldownManager;
         this.damageDelayManager = damageDelayManager;
     }
 

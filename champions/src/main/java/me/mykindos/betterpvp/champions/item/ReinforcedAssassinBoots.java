@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
+import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.impl.LeatherFabric;
 import me.mykindos.betterpvp.core.item.model.ArmorItem;
 import me.mykindos.betterpvp.core.recipe.RecipeIngredient;
@@ -38,7 +39,8 @@ public class ReinforcedAssassinBoots extends ArmorItem {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, LeatherFabric block) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, ItemRegistry itemRegistry) {
+        final LeatherFabric block = itemRegistry.getItemByClass(LeatherFabric.class);
         if (registered) return;
         registered = true;
         final BaseItem ingot = itemFactory.getFallbackItem(Material.LEATHER);

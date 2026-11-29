@@ -29,20 +29,21 @@ import java.util.concurrent.CompletableFuture;
 @CustomLog
 public class CombatCommand extends Command {
 
-    @Inject
-    private Champions champions;
+    private final Champions champions;
+    private final GlobalCombatStatsRepository globalRepository;
+    private final ChampionsStatsRepository championsRepository;
+    private final RoleManager roleManager;
+    private final ClientManager clientManager;
 
     @Inject
-    private GlobalCombatStatsRepository globalRepository;
-
-    @Inject
-    private ChampionsStatsRepository championsRepository;
-
-    @Inject
-    private RoleManager roleManager;
-
-    @Inject
-    private ClientManager clientManager;
+    CombatCommand(Champions champions, GlobalCombatStatsRepository globalRepository,
+                  ChampionsStatsRepository championsRepository, RoleManager roleManager, ClientManager clientManager) {
+        this.champions = champions;
+        this.globalRepository = globalRepository;
+        this.championsRepository = championsRepository;
+        this.roleManager = roleManager;
+        this.clientManager = clientManager;
+    }
 
     @Override
     public String getName() {

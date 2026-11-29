@@ -42,7 +42,7 @@ public class BoosterSword extends WeaponItem {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
         if (registered) return;
         registered = true;
         final BaseItem goldBlock = itemFactory.getFallbackItem(Material.GOLD_BLOCK);

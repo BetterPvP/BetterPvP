@@ -29,7 +29,7 @@ public class PowerAxe extends WeaponItem {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
         if (registered) return;
         registered = true;
         final BaseItem diamondBlock = itemFactory.getFallbackItem(Material.DIAMOND_BLOCK);

@@ -16,6 +16,7 @@ import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
+import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.TooltipSpriteComponent;
 import me.mykindos.betterpvp.core.item.component.impl.temper.TemperComponent;
 import me.mykindos.betterpvp.core.item.config.Config;
@@ -84,9 +85,10 @@ public class WindBlade extends WeaponItem implements Reloadable {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory,
-                                AetherCore aetherCore, FeatherOfZephyr featherOfZephyr,
-                                DurakHandle durakHandle) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, ItemRegistry itemRegistry) {
+        final AetherCore aetherCore = itemRegistry.getItemByClass(AetherCore.class);
+        final FeatherOfZephyr featherOfZephyr = itemRegistry.getItemByClass(FeatherOfZephyr.class);
+        final DurakHandle durakHandle = itemRegistry.getItemByClass(DurakHandle.class);
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

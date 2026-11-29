@@ -19,6 +19,7 @@ import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
+import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.TooltipSpriteComponent;
 import me.mykindos.betterpvp.core.item.config.Config;
 import me.mykindos.betterpvp.core.item.impl.BurntRemnant;
@@ -138,8 +139,10 @@ public class ScytheOfTheFallenLord extends WeaponItem implements Reloadable {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory,
-                                BurntRemnant burntRemnant, ReapersEdge reapersEdge, DurakHandle durakHandle) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, ItemRegistry itemRegistry) {
+        final BurntRemnant burntRemnant = itemRegistry.getItemByClass(BurntRemnant.class);
+        final ReapersEdge reapersEdge = itemRegistry.getItemByClass(ReapersEdge.class);
+        final DurakHandle durakHandle = itemRegistry.getItemByClass(DurakHandle.class);
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
+import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.TooltipSpriteComponent;
 import me.mykindos.betterpvp.core.item.component.impl.temper.TemperComponent;
 import me.mykindos.betterpvp.core.item.config.Config;
@@ -79,8 +80,9 @@ public class ThunderclapAegis extends WeaponItem implements Reloadable {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory,
-                                StormsteelPlate stormsteelPlate, VolticShield volticShield) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, ItemRegistry itemRegistry) {
+        final StormsteelPlate stormsteelPlate = itemRegistry.getItemByClass(StormsteelPlate.class);
+        final VolticShield volticShield = itemRegistry.getItemByClass(VolticShield.class);
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

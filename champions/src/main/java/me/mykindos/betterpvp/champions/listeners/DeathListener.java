@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.listeners;
 
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.entity.Player;
@@ -14,6 +15,10 @@ import java.util.ArrayList;
 @Singleton
 @BPvPListener
 public class DeathListener implements Listener {
+
+    @Inject
+    DeathListener() {
+    }
 
     // Slow items on death because fuck 1.20
     @EventHandler(priority = EventPriority.MONITOR)

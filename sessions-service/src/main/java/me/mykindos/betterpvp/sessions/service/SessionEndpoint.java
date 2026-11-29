@@ -17,6 +17,7 @@ import java.util.UUID;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.function.LongSupplier;
 
 /**
  * Takes session requests off NATS and answers them on each request's reply subject.
@@ -44,6 +45,7 @@ public class SessionEndpoint implements AutoCloseable {
     private final long maxWaitMillis;
     private final OwnerLease owner;
     private final Runnable onDeposed;
+    private final LongSupplier nanos;
     private final EnvelopeCodec codec = new EnvelopeCodec();
     private Dispatcher dispatcher;
     private ScheduledFuture<?> ownership;
@@ -56,6 +58,14 @@ public class SessionEndpoint implements AutoCloseable {
     public SessionEndpoint(@NotNull Connection connection, @NotNull String prefix, @NotNull LeaseBook book,
                            @NotNull ScheduledExecutorService workers, long maxWaitMillis, @NotNull OwnerLease owner,
                            @NotNull Runnable onDeposed) {
+        this(connection, prefix, book, workers, maxWaitMillis, owner, onDeposed, System::nanoTime);
+    }
+
+    /** @param nanos the clock the lease's age is measured on */
+    SessionEndpoint(@NotNull Connection connection, @NotNull String prefix, @NotNull LeaseBook book,
+                    @NotNull ScheduledExecutorService workers, long maxWaitMillis, @NotNull OwnerLease owner,
+                    @NotNull Runnable onDeposed, @NotNull LongSupplier nanos) {
+        this.nanos = nanos;
         this.connection = connection;
         this.prefix = prefix;
         this.book = book;
@@ -78,15 +88,16 @@ public class SessionEndpoint implements AutoCloseable {
     }
 
     /** Whether this instance holds a lease recent enough that no other instance can have taken it. */
-    private boolean answering() {
-        return serving && System.nanoTime() - renewedAt <= owner.ttl().toNanos() * 2 / 3;
+    boolean answering() {
+        return serving && nanos.getAsLong() - renewedAt <= owner.ttl().toNanos() * 2 / 3;
     }
 
-    private synchronized void keepOwnership() {
+    /** Takes, renews or gives up the lease. Runs on a timer every quarter of its TTL. */
+    synchronized void keepOwnership() {
         if (deposed || closed) {
             return;
         }
-        final long now = System.nanoTime();
+        final long now = nanos.getAsLong();
         try {
             if (!serving) {
                 if (owner.acquire()) {

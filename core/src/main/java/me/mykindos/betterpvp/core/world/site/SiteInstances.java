@@ -12,6 +12,7 @@ import org.bukkit.World;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -23,6 +24,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 
 /**
  * Every live instance on this server, and the one way to get one. {@link #locate(SiteKey, Party)} answers "where does
@@ -34,6 +36,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class SiteInstances implements Listener {
 
     private final Map<UUID, SiteInstance> instances = new ConcurrentHashMap<>();
+    /** The open of each instance still provisioning or waking, which a party asking meanwhile waits on. */
+    private final Map<UUID, CompletableFuture<SiteInstance>> opening = new ConcurrentHashMap<>();
     private final CompletableFuture<Void> recovered = new CompletableFuture<>();
     private final SiteRegistry registry;
     private final SiteWorlds worlds;
@@ -142,7 +146,7 @@ public class SiteInstances implements Listener {
             store.updateState(id, SiteInstance.State.DORMANT);
             UtilServer.callEvent(new SiteInstanceDormantEvent(instance));
             log.info("Site instance {} ({}) is dormant", id, instance.getKey()).submit();
-        });
+        }).whenComplete(restoreOnFailure(instance, SiteInstance.State.READY, "put to sleep"));
     }
 
     /**
@@ -156,6 +160,7 @@ public class SiteInstances implements Listener {
             return CompletableFuture.completedFuture(null);
         }
 
+        final SiteInstance.State before = instance.getState();
         instance.setState(SiteInstance.State.RELEASING);
         return worlds.unload(instance.getWorldName()).thenCompose(unused -> {
             final SiteInstanceHandoffEvent event = new SiteInstanceHandoffEvent(instance, !Bukkit.isPrimaryThread());
@@ -165,7 +170,7 @@ public class SiteInstances implements Listener {
             instances.remove(id);
             store.delete(id);
             log.info("Handed off site instance {} ({})", id, instance.getKey()).submit();
-        });
+        }).whenComplete(restoreOnFailure(instance, before, "hand off"));
     }
 
     /** Equivalent to {@link #release(UUID, boolean)} with {@code force} unset. */
@@ -188,19 +193,20 @@ public class SiteInstances implements Listener {
             return CompletableFuture.completedFuture(null);
         }
 
+        final SiteInstance.State before = instance.getState();
         instance.setState(SiteInstance.State.RELEASING);
         return worlds.destroy(instance.getWorldName()).thenRun(() -> {
             instances.remove(id);
             store.delete(id);
             log.info("Released site instance {} ({})", id, instance.getKey()).submit();
-        });
+        }).whenComplete(restoreOnFailure(instance, before, "release"));
     }
 
     /**
      * Provisions each site up to the number of instances it keeps ready ahead of demand, so a party arriving at a
      * pooled site walks into a world that already exists rather than waiting on a clone.
      */
-    public void refill() {
+    public synchronized void refill() {
         for (Site site : registry.all()) {
             final SiteKey key = site.key();
             if (key.isOwned() || site.getPolicy().getMin() <= 0) {
@@ -210,7 +216,7 @@ public class SiteInstances implements Listener {
             // provision() registers the instance before its world exists, so the count below is accurate
             // immediately and a second pass never doubles up on one that is still being cloned.
             for (int missing = site.getPolicy().getMin() - forKey(key).size(); missing > 0; missing--) {
-                provision(site, key).exceptionally(ex -> {
+                provision(site, key, null).exceptionally(ex -> {
                     log.warn("Failed to provision instance for site {}", key, ex).submit();
                     return null;
                 });
@@ -261,7 +267,9 @@ public class SiteInstances implements Listener {
         return now - instance.getLastVacatedAt() >= policy.getDormancyGraceSeconds() * 1000L;
     }
 
-    private @NotNull CompletableFuture<SiteInstance> locate(@NotNull SiteKey key, @NotNull Party party, @NotNull Set<String> visited) {
+    // Deciding is one step at a time, so two callers never both see room for a new instance
+    private synchronized @NotNull CompletableFuture<SiteInstance> locate(@NotNull SiteKey key, @NotNull Party party,
+                                                                         @NotNull Set<String> visited) {
         final Optional<Site> found = registry.get(key.getSiteId());
         if (found.isEmpty()) {
             return CompletableFuture.failedFuture(new IllegalArgumentException("No such site: " + key));
@@ -286,17 +294,31 @@ public class SiteInstances implements Listener {
             return CompletableFuture.completedFuture(reserve(ready.get(chosen), party));
         }
 
+        final Optional<SiteInstance> opened = live.stream()
+                .filter(instance -> instance.getState() == SiteInstance.State.PROVISIONING)
+                .filter(instance -> opening.containsKey(instance.getId()))
+                .filter(instance -> hasRoom(instance, policy, party))
+                .filter(instance -> policy.getAdmission().admits(key, instance.getOccupants(), party))
+                .findFirst();
+
+        if (opened.isPresent()) {
+            reserve(opened.get(), party);
+            return opening.get(opened.get().getId());
+        }
+
         final Optional<SiteInstance> dormant = live.stream()
                 .filter(instance -> instance.getState() == SiteInstance.State.DORMANT)
                 .filter(instance -> policy.getAdmission().admits(key, instance.getOccupants(), party))
                 .findFirst();
 
+        // Reserved before the world opens, so a party asking meanwhile counts them
         if (dormant.isPresent()) {
-            return wake(site, dormant.get()).thenApply(instance -> reserve(instance, party));
+            reserve(dormant.get(), party);
+            return wake(site, dormant.get());
         }
 
         if (policy.getMax() <= 0 || live.size() < policy.getMax()) {
-            return provision(site, key).thenApply(instance -> reserve(instance, party));
+            return provision(site, key, party);
         }
 
         final String fallback = policy.getFallbackSiteId();
@@ -333,25 +355,49 @@ public class SiteInstances implements Listener {
 
     private @NotNull CompletableFuture<SiteInstance> wake(@NotNull Site site, @NotNull SiteInstance instance) {
         instance.setState(SiteInstance.State.PROVISIONING);
-        return open(site, instance.getKey(), instance.getWorldName()).thenApply(world -> {
+        final CompletableFuture<SiteInstance> woken = open(site, instance.getKey(), instance.getWorldName()).thenApply(world -> {
             instance.setState(SiteInstance.State.READY);
             store.updateState(instance.getId(), SiteInstance.State.READY);
             log.info("Woke site instance {} ({}) at world '{}'", instance.getId(), instance.getKey(), world.getName()).submit();
             return instance;
-        });
+        }).whenComplete(restoreOnFailure(instance, SiteInstance.State.DORMANT, "wake"));
+        opening.put(instance.getId(), woken);
+        woken.whenComplete((unused, ex) -> opening.remove(instance.getId(), woken));
+        return woken;
+    }
+
+    /**
+     * Puts an instance back in the state it was usable in when the step that left it in between fails, so it is not
+     * stranded and a party is not sent to a second instance over the same world.
+     */
+    private <T> @NotNull BiConsumer<T, Throwable> restoreOnFailure(@NotNull SiteInstance instance,
+                                                                  @NotNull SiteInstance.State usable,
+                                                                  @NotNull String step) {
+        return (unused, ex) -> {
+            if (ex != null && instances.containsKey(instance.getId())) {
+                instance.setState(usable);
+                log.error("Could not {} site instance {} ({}), it stays {}", step, instance.getId(), instance.getKey(),
+                        usable, ex).submit();
+            }
+        };
     }
 
     /**
      * Creates a new instance and its world. The instance is registered before its world exists so that concurrent
      * callers count it against the site's maximum rather than racing to provision a second one.
      */
-    private @NotNull CompletableFuture<SiteInstance> provision(@NotNull Site site, @NotNull SiteKey key) {
+    /** @param party who the instance is opened for, reserved at once, or null for one kept ready */
+    private @NotNull CompletableFuture<SiteInstance> provision(@NotNull Site site, @NotNull SiteKey key,
+                                                               @Nullable Party party) {
         final UUID id = UUID.randomUUID();
         final String worldName = worlds.worldNameFor(site, key, id);
         final SiteInstance instance = new SiteInstance(id, key, worldName, SiteInstance.State.PROVISIONING);
         instances.put(id, instance);
+        if (party != null) {
+            reserve(instance, party);
+        }
 
-        return open(site, key, worldName).thenApply(world -> {
+        final CompletableFuture<SiteInstance> provisioned = open(site, key, worldName).thenApply(world -> {
             instance.setState(SiteInstance.State.READY);
             store.save(instance);
             log.info("Provisioned site instance {} ({}) at world '{}'", id, key, world.getName()).submit();
@@ -360,5 +406,8 @@ public class SiteInstances implements Listener {
             instances.remove(id);
             return CompletableFuture.failedFuture(ex);
         });
+        opening.put(id, provisioned);
+        provisioned.whenComplete((unused, ex) -> opening.remove(id, provisioned));
+        return provisioned;
     }
 }

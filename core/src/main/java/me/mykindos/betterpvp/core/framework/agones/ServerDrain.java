@@ -6,10 +6,13 @@ import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.framework.net.BusMessage;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
+import me.mykindos.betterpvp.network.protocol.RolloutMessages;
 import me.mykindos.betterpvp.network.protocol.ServerKicks;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -32,7 +35,8 @@ import java.util.List;
 
 /**
  * Empties the server before it stops: refuses arrivals, lets features save, moves players off, then tells Agones it
- * is done and stops. Runs on SIGTERM when an Agones sidecar is present, or when {@link #drain()} is called.
+ * is done and stops. Runs when {@link #drain()} is called, or after a countdown on SIGTERM when an Agones sidecar is
+ * present and when Placement says this server runs an older version of its fleet.
  */
 @BPvPListener
 @Singleton
@@ -52,8 +56,16 @@ public class ServerDrain implements Listener {
     @Config(path = "core.agones.drainSeconds", defaultValue = "30")
     private int drainSeconds;
 
+    @Inject
+    @Config(path = "core.agones.drainCountdownSeconds", defaultValue = "120")
+    private int countdownSeconds;
+
+    /** True from the start of the countdown, so the server takes nobody new while its players wait. */
     @Getter
     private volatile boolean draining;
+    private boolean emptying;
+    private int remaining;
+    private BukkitTask countdown;
     private long deadline;
     private BukkitTask waiting;
 
@@ -76,9 +88,16 @@ public class ServerDrain implements Listener {
         }
 
         try {
-            Signal.handle(new Signal("TERM"), signal -> UtilServer.runTask(core, this::drain));
+            Signal.handle(new Signal("TERM"), signal -> UtilServer.runTask(core, this::drainAfterCountdown));
         } catch (IllegalArgumentException exception) {
             log.warn("Could not take over SIGTERM, the server will stop without draining").submit();
+        }
+        network.bus().subscribe(RolloutMessages.OUTDATED, this::onOutdated);
+    }
+
+    private void onOutdated(@NotNull BusMessage message) {
+        if (Core.getCurrentRealm().getServer().getName().equals(message.getOrDefault(RolloutMessages.SERVER, ""))) {
+            UtilServer.runTask(core, this::drainAfterCountdown);
         }
     }
 
@@ -91,13 +110,55 @@ public class ServerDrain implements Listener {
     }
 
     /**
-     * Starts emptying the server. Call on the main thread. Calling again while draining does nothing.
+     * Tells the players online that the server is closing, and {@link #drain() drains} once the countdown runs out or
+     * everyone has left. An empty server drains at once. Call on the main thread. Calling again does nothing.
      */
-    public void drain() {
+    public void drainAfterCountdown() {
         if (draining) {
             return;
         }
+        if (countdownSeconds <= 0 || Bukkit.getOnlinePlayers().isEmpty()) {
+            drain();
+            return;
+        }
+
         draining = true;
+        remaining = countdownSeconds;
+        log.info("Moving {} players off in {} seconds", Bukkit.getOnlinePlayers().size(), countdownSeconds).submit();
+        countdown = Bukkit.getScheduler().runTaskTimer(core, this::tick, 0L, 20L);
+    }
+
+    void tick() {
+        if (remaining <= 0 || Bukkit.getOnlinePlayers().isEmpty()) {
+            drain();
+            return;
+        }
+
+        if (remaining % 60 == 0 || remaining == 30 || remaining == 10 || remaining <= 5) {
+            final Component left = Component.text(String.format("%d:%02d", remaining / 60, remaining % 60),
+                    NamedTextColor.YELLOW);
+            Bukkit.getOnlinePlayers().forEach(player -> UtilMessage.message(player, "core.prefix.server",
+                    "core.server.closing.countdown", left));
+        }
+        remaining--;
+    }
+
+    /**
+     * Starts emptying the server now, cutting short any countdown. Call on the main thread. Calling again while
+     * emptying does nothing.
+     */
+    public void drain() {
+        if (emptying) {
+            return;
+        }
+        if (countdown != null) {
+            countdown.cancel();
+            countdown = null;
+        }
+        draining = true;
+        emptying = true;
+        Bukkit.getOnlinePlayers().forEach(player -> UtilMessage.message(player, "core.prefix.server",
+                "core.server.closing.moving"));
         log.info("Draining: refusing arrivals and moving {} players to {}", Bukkit.getOnlinePlayers().size(),
                 drainTarget).submit();
 

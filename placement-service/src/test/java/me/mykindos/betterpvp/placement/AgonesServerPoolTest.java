@@ -141,4 +141,57 @@ class AgonesServerPoolTest {
         assertTrue(events.allocateServer("event-a"));
         assertEquals(List.of("event {\"spec\":{\"replicas\":0}}"), kubernetes.fleetPatches);
     }
+
+    @Test
+    @DisplayName("once the fleet's current set has a server up, servers of an older set are outdated and given nothing")
+    void olderSetIsOutdated() throws IOException {
+        kubernetes.addFleet("camp", 2, "server:new");
+        kubernetes.addSet("camp", "camp-old", "server:old", "2026-11-28T10:00:00Z", 0, 1);
+        kubernetes.addSet("camp", "camp-new", "server:new", "2026-11-28T10:05:00Z", 1, 1);
+        kubernetes.addServerIn("camp-old", "camp-a", "Allocated");
+        kubernetes.addServerIn("camp-new", "camp-b", "Ready");
+        kubernetes.addServerIn("camp-new", "camp-c", "Allocated");
+        assertEquals(2, pool.servers("camp").size());
+
+        assertEquals(List.of("camp-a"), pool.outdated());
+
+        assertEquals(List.of(new ServerPool.Slots("camp-c", 10)), pool.servers("camp"));
+        assertEquals(Optional.of("camp-b"), pool.allocate("camp"));
+        assertTrue(kubernetes.allocationBodies.get(0).contains("\"agones.dev/gameserverset\":\"camp-new\""));
+    }
+
+    @Test
+    @DisplayName("nothing is outdated while the current set is still starting its servers")
+    void waitsForTheCurrentSet() throws IOException {
+        kubernetes.addFleet("camp", 2, "server:new");
+        kubernetes.addSet("camp", "camp-old", "server:old", "2026-11-28T10:00:00Z", 0, 1);
+        kubernetes.addSet("camp", "camp-new", "server:new", "2026-11-28T10:05:00Z", 0, 0);
+        kubernetes.addServerIn("camp-old", "camp-a", "Allocated");
+
+        assertEquals(List.of(), pool.outdated());
+        assertEquals(List.of(new ServerPool.Slots("camp-a", 10)), pool.servers("camp"));
+    }
+
+    @Test
+    @DisplayName("a fleet whose older Allocated servers fill its replicas is outdated at once, since Agones starts nothing new")
+    void fullFleetIsOutdatedAtOnce() throws IOException {
+        kubernetes.addFleet("camp", 1, "server:new");
+        kubernetes.addSet("camp", "camp-old", "server:old", "2026-11-28T10:00:00Z", 0, 1);
+        kubernetes.addSet("camp", "camp-new", "server:new", "2026-11-28T10:05:00Z", 0, 0);
+        kubernetes.addServerIn("camp-old", "camp-a", "Allocated");
+
+        assertEquals(List.of("camp-a"), pool.outdated());
+    }
+
+    @Test
+    @DisplayName("after a rollback the set matching the fleet's template is current, though a newer one exists")
+    void rollbackKeepsTheMatchingSet() throws IOException {
+        kubernetes.addFleet("camp", 2, "server:old");
+        kubernetes.addSet("camp", "camp-old", "server:old", "2026-11-28T10:00:00Z", 1, 0);
+        kubernetes.addSet("camp", "camp-new", "server:new", "2026-11-28T10:05:00Z", 0, 1);
+        kubernetes.addServerIn("camp-old", "camp-a", "Ready");
+        kubernetes.addServerIn("camp-new", "camp-b", "Allocated");
+
+        assertEquals(List.of("camp-b"), pool.outdated());
+    }
 }

@@ -15,6 +15,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -25,6 +26,10 @@ import java.util.function.Supplier;
  * <p>
  * A role maps to a fleet and a counter. Allocated servers of the fleet with room on the counter are the ones taking
  * sites, with {@code capacity - count} free slots. Another server is a {@code GameServerAllocation} against the fleet.
+ * <p>
+ * A fleet whose template changed runs two versions at once: Agones replaces its Ready servers, and leaves Allocated ones
+ * in the older GameServerSet until they stop. Once the current set can take players, only its servers are used, and
+ * the rest are {@link #outdated()}.
  */
 @Log
 public class AgonesServerPool implements ServerPool {
@@ -35,6 +40,9 @@ public class AgonesServerPool implements ServerPool {
     private final String namespace;
     private final Supplier<String> token;
     private final Map<String, Fleet> fleets;
+
+    /** The current GameServerSet of each fleet whose current version can take players. */
+    private volatile Map<String, String> currentSets = Map.of();
 
     /**
      * @param token a bearer token for the API, or a supplier of {@code null} for none. Read on every call, since a
@@ -58,7 +66,7 @@ public class AgonesServerPool implements ServerPool {
 
         final List<Slots> servers = new ArrayList<>();
         for (JsonNode server : list.path("items")) {
-            if (!"Allocated".equals(server.path("status").path("state").asText())) {
+            if (!"Allocated".equals(server.path("status").path("state").asText()) || isOutdated(server)) {
                 continue;
             }
             final JsonNode counter = server.path("status").path("counters").path(fleet.getCounter());
@@ -74,11 +82,17 @@ public class AgonesServerPool implements ServerPool {
     @Override
     public Optional<String> allocate(String role) throws IOException {
         final Fleet fleet = fleet(role);
+        final Map<String, String> matchLabels = new HashMap<>();
+        matchLabels.put("agones.dev/fleet", fleet.getName());
+        final String currentSet = currentSets.get(fleet.getName());
+        if (currentSet != null) {
+            matchLabels.put("agones.dev/gameserverset", currentSet);
+        }
         final Map<String, Object> allocation = Map.of(
                 "apiVersion", "allocation.agones.dev/v1",
                 "kind", "GameServerAllocation",
                 "spec", Map.of("selectors", List.of(Map.of(
-                        "matchLabels", Map.of("agones.dev/fleet", fleet.getName()),
+                        "matchLabels", matchLabels,
                         "gameServerState", "Ready"))));
 
         final JsonNode answer = send(request("/apis/allocation.agones.dev/v1/namespaces/" + namespace
@@ -152,6 +166,85 @@ public class AgonesServerPool implements ServerPool {
             }
         }
         return true;
+    }
+
+    /** Reads every role fleet, the betterpvp.net/role ones fleet-sync makes, with their sets and servers. */
+    @Override
+    public List<String> outdated() throws IOException {
+        final String base = "/apis/agones.dev/v1/namespaces/" + namespace;
+        final JsonNode fleetList = send(request(base + "/fleets?labelSelector="
+                + URLEncoder.encode("betterpvp.net/role", StandardCharsets.UTF_8)).GET().build());
+        final JsonNode sets = send(request(base + "/gameserversets").GET().build());
+        final JsonNode servers = send(request(base + "/gameservers").GET().build());
+
+        final Map<String, String> current = new HashMap<>();
+        for (JsonNode fleet : fleetList.path("items")) {
+            final String name = fleet.path("metadata").path("name").asText();
+            final JsonNode set = currentSet(fleet, sets.path("items"));
+            if (set != null && canTakePlayers(fleet, set, servers.path("items"))) {
+                current.put(name, set.path("metadata").path("name").asText());
+            }
+        }
+        currentSets = Map.copyOf(current);
+
+        final List<String> outdated = new ArrayList<>();
+        for (JsonNode server : servers.path("items")) {
+            final String state = server.path("status").path("state").asText();
+            if (("Ready".equals(state) || "Allocated".equals(state)) && isOutdated(server)) {
+                outdated.add(server.path("metadata").path("name").asText());
+            }
+        }
+        return outdated;
+    }
+
+    private boolean isOutdated(JsonNode server) {
+        final JsonNode labels = server.path("metadata").path("labels");
+        final String current = currentSets.get(labels.path("agones.dev/fleet").asText(""));
+        return current != null && !current.equals(labels.path("agones.dev/gameserverset").asText(""));
+    }
+
+    /** The set Agones scales to the fleet: the one whose template is the fleet's, or failing that the newest. */
+    private static JsonNode currentSet(JsonNode fleet, JsonNode sets) {
+        final String name = fleet.path("metadata").path("name").asText();
+        JsonNode newest = null;
+        for (JsonNode set : sets) {
+            if (!name.equals(set.path("metadata").path("labels").path("agones.dev/fleet").asText())) {
+                continue;
+            }
+            if (set.path("spec").path("template").equals(fleet.path("spec").path("template"))) {
+                return set;
+            }
+            // RFC 3339 timestamps in UTC order as text
+            if (newest == null || set.path("metadata").path("creationTimestamp").asText()
+                    .compareTo(newest.path("metadata").path("creationTimestamp").asText()) > 0) {
+                newest = set;
+            }
+        }
+        return newest;
+    }
+
+    /**
+     * Whether the current set has a server up, or never will while the older servers run, because Agones counts
+     * Allocated servers of older sets against the fleet's replicas.
+     */
+    private static boolean canTakePlayers(JsonNode fleet, JsonNode set, JsonNode servers) {
+        final JsonNode status = set.path("status");
+        if (status.path("readyReplicas").asInt() + status.path("allocatedReplicas").asInt() > 0) {
+            return true;
+        }
+
+        final String fleetName = fleet.path("metadata").path("name").asText();
+        final String setName = set.path("metadata").path("name").asText();
+        int allocatedElsewhere = 0;
+        for (JsonNode server : servers) {
+            final JsonNode labels = server.path("metadata").path("labels");
+            if (fleetName.equals(labels.path("agones.dev/fleet").asText())
+                    && !setName.equals(labels.path("agones.dev/gameserverset").asText())
+                    && "Allocated".equals(server.path("status").path("state").asText())) {
+                allocatedElsewhere++;
+            }
+        }
+        return fleet.path("spec").path("replicas").asInt() <= allocatedElsewhere;
     }
 
     private JsonNode find(String server) throws IOException {

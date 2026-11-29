@@ -4,7 +4,7 @@
 #   deploy/network-check.sh placement             Placement fills one camp server, then allocates a second
 #   deploy/network-check.sh drain                 a deleted camp server drains, reports no room and stops cleanly
 #   deploy/network-check.sh handover              a camp opened from the console counts, and moves when its server drains
-#   deploy/network-check.sh rollout <image>       a new server image replaces every Ready server of ROLES
+#   deploy/network-check.sh rollout <image>       a new server image replaces every server of ROLES, Allocated too
 # Run deploy/check.sh first for the fleets, services and proxies.
 set -euo pipefail
 CLUSTER=${CLUSTER:-bpvp}
@@ -201,10 +201,16 @@ rollout() {
         | ($ready | length) > 0 and all($ready[]; .spec.template.spec.containers[] | select(.name == "minecraft-server") | .image == $i)' >/dev/null
     }
     wait_for 900 ready_on_new || fail "$role's Ready servers are not all on $image"
-    local old
-    old=$(servers "$role" | jq --arg i "$image" '[.items[] | select(.status.state == "Allocated")
-      | select(any(.spec.template.spec.containers[]; .name == "minecraft-server" and .image != $i))] | length')
-    ok "$role's Ready servers run $image${old:+ ($old Allocated keep the old image until they stop)}"
+    ok "$role's Ready servers run $image"
+    # Placement tells each outdated Allocated server, which counts down while players are on it, moves them and stops.
+    allocated_on_old() {
+      servers "$role" | jq --arg i "$image" '[.items[] | select(.status.state == "Allocated")
+        | select(any(.spec.template.spec.containers[]; .name == "minecraft-server" and .image != $i))] | length'
+    }
+    none_on_old() { (( $(allocated_on_old) == 0 )); }
+    wait_for 600 none_on_old ||
+      fail "$role still has $(allocated_on_old) Allocated servers on an older image"
+    ok "$role has no Allocated server left on an older image"
   done
 }
 

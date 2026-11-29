@@ -23,6 +23,8 @@ class FakeKubernetes implements AutoCloseable {
     private final HttpServer server;
 
     final List<Map<String, Object>> gameServers = new CopyOnWriteArrayList<>();
+    final List<Map<String, Object>> fleets = new CopyOnWriteArrayList<>();
+    final List<Map<String, Object>> gameServerSets = new CopyOnWriteArrayList<>();
     final List<String> allocationBodies = new CopyOnWriteArrayList<>();
     final List<String> listQueries = new CopyOnWriteArrayList<>();
     final List<String> authorizations = new CopyOnWriteArrayList<>();
@@ -34,6 +36,10 @@ class FakeKubernetes implements AutoCloseable {
         server.createContext("/apis/agones.dev/v1/namespaces/games/gameservers", this::list);
         server.createContext("/apis/allocation.agones.dev/v1/namespaces/games/gameserverallocations", this::allocate);
         server.createContext("/apis/agones.dev/v1/namespaces/games/fleets/", this::patchFleet);
+        server.createContext("/apis/agones.dev/v1/namespaces/games/fleets",
+                exchange -> respond(exchange, Map.of("items", fleets)));
+        server.createContext("/apis/agones.dev/v1/namespaces/games/gameserversets",
+                exchange -> respond(exchange, Map.of("items", gameServerSets)));
         server.start();
     }
 
@@ -50,6 +56,25 @@ class FakeKubernetes implements AutoCloseable {
                 "metadata", Map.of("name", name, "labels", labels),
                 "status", Map.of("state", state,
                         "counters", Map.of("camp-slots", Map.of("count", count, "capacity", capacity)))));
+    }
+
+    /** A role fleet as fleet-sync makes it, whose template is just an image. */
+    void addFleet(String name, int replicas, String image) {
+        fleets.add(Map.of(
+                "metadata", Map.of("name", name, "labels", Map.of("betterpvp.net/role", name)),
+                "spec", Map.of("replicas", replicas, "template", Map.of("image", image))));
+    }
+
+    void addSet(String fleet, String name, String image, String created, int ready, int allocated) {
+        gameServerSets.add(Map.of(
+                "metadata", Map.of("name", name, "creationTimestamp", created,
+                        "labels", Map.of("agones.dev/fleet", fleet)),
+                "spec", Map.of("template", Map.of("image", image)),
+                "status", Map.of("readyReplicas", ready, "allocatedReplicas", allocated)));
+    }
+
+    void addServerIn(String set, String name, String state) {
+        addServer(name, state, 0, 10, Map.of("agones.dev/fleet", "camp", "agones.dev/gameserverset", set));
     }
 
     private void list(HttpExchange exchange) throws IOException {

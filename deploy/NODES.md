@@ -82,11 +82,13 @@ Every control plane node needs the same `CLOUD_PROVIDER`.
 From your machine, with the kubeconfig above:
 
 ```bash
-TARGET=k3s METALLB_ADDRESSES=<address> GHCR_USER=<github user> GHCR_TOKEN=<token> deploy/up.sh
+TARGET=k3s ROLLOUT=manual METALLB_ADDRESSES=<address> GHCR_USER=<github user> GHCR_TOKEN=<token> deploy/up.sh
 TARGET=k3s deploy/check.sh
 ```
 
 Argo CD installs Longhorn and the load balancer, then everything it installs locally. The variables in `deploy/README.md` work the same, except `BPVP_BUILD_LOCAL`. The port forwards are only set up when `up.sh` runs as root on a machine with systemd, so from your machine use `kubectl port-forward` as in [README.md](README.md#web-uis).
+
+With `ROLLOUT=manual` a merge waits until staff press Sync on the `network` app in Argo CD, see [Rollouts](README.md#rollouts).
 
 | Variable | Default | What it is |
 |---|---|---|

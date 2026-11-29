@@ -30,7 +30,7 @@ for role in $ROLES; do
       | .template.metadata.labels["betterpvp.net/role"] = $role
       | .template.spec.counters = ($f.counters | map_values({count: 0, capacity: .}))
       | .template.spec.health = {disabled: false, initialDelaySeconds: 180, periodSeconds: 15, failureThreshold: 12}
-      | .template.spec.template.spec.terminationGracePeriodSeconds = 45
+      | .template.spec.template.spec.terminationGracePeriodSeconds = 180
       | .template.spec.template.spec.nodeSelector = ((.template.spec.template.spec.nodeSelector // {}) + {"betterpvp.net/game": "true"})
       | .template.spec.template.spec.containers |= map(if .name == "minecraft-server"
           then .stdin = true | .ports = ((.ports // []) + [{name: "metrics", containerPort: 9464}] | unique_by(.name))

@@ -63,6 +63,7 @@ list() { jq -nc --arg v "$1" '$v | split(" ") | map(select(. != ""))'; }
 
 set_string .target "$TARGET"
 [[ -n ${POSTGRES:-} ]] && set_string .postgres "$POSTGRES"
+[[ -n ${ROLLOUT:-} ]] && set_string .rollout "$ROLLOUT"
 [[ -n ${OBSERVABILITY:-} ]] && set_value .monitoring "$([[ $OBSERVABILITY == 1 ]] && echo true || echo false)"
 [[ -n ${LOAD_BALANCER:-} ]] && set_string .loadBalancer "$LOAD_BALANCER"
 [[ -n ${METALLB_ADDRESSES:-} ]] && set_string .metallbAddresses "$METALLB_ADDRESSES"
@@ -95,6 +96,8 @@ fi
 jq . <<<"$settings"
 postgres=$(jq -r '.postgres // "cluster"' <<<"$settings")
 [[ $postgres == cluster || $postgres == managed ]] || { echo "POSTGRES is cluster or managed" >&2; exit 1; }
+rollout=$(jq -r '.rollout // "auto"' <<<"$settings")
+[[ $rollout == auto || $rollout == manual ]] || { echo "ROLLOUT is auto or manual" >&2; exit 1; }
 
 if [[ ${BPVP_BUILD_LOCAL:-} == 1 ]]; then
   step "Images"
@@ -163,6 +166,21 @@ if [[ ${FORWARDS:-1} == 1 ]] && command -v systemctl >/dev/null && [[ $EUID == 0
 fi
 
 step "Sync"
+if [[ $rollout == manual ]]; then
+  for _ in $(seq 60); do
+    kubectl -n argocd get application network >/dev/null 2>&1 && break
+    sleep 5
+  done
+  if [[ -n $(kubectl -n argocd get application network -o jsonpath='{.status.history}' 2>/dev/null) ]]; then
+    echo "rollout is manual, so changes to the network app wait for Sync in Argo CD"
+    kubectl -n argocd get applications
+    exit 0
+  fi
+  # A manual app never syncs by itself, so a new box gets its first sync from here.
+  echo "rollout is manual and the network app has never synced, so syncing it once"
+  kubectl -n argocd patch application network --type merge -p '{"operation": {"initiatedBy": {"username": "up.sh"},
+    "sync": {"syncStrategy": {"hook": {}}}, "retry": {"limit": -1, "backoff": {"duration": "20s", "factor": 2, "maxDuration": "3m"}}}}' >/dev/null
+fi
 echo "Argo CD now installs the rest. Waiting up to 20 minutes for the network app."
 for _ in $(seq 120); do
   kubectl -n argocd get application network >/dev/null 2>&1 &&

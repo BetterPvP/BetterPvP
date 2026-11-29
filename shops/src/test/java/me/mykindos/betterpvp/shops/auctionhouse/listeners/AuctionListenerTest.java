@@ -20,7 +20,7 @@ class AuctionListenerTest {
 
     @Test
     void aSoldListingThatExpiresBeforeItsBuyerGetsItStillGoesToTheBuyer() {
-        // The buyer's mailbox is locked, so the first delivery fails
+        // The first delivery to the buyer fails
         final boolean[] locked = {true};
         house.manager.setDeliveryService(new IAuctionDeliveryService() {
             @Override

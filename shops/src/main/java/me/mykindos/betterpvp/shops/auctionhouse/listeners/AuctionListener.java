@@ -39,7 +39,7 @@ public class AuctionListener implements Listener {
             if (auctionManager.isBuying(auction)) {
                 continue;
             }
-            // A sold listing belongs to its buyer whether or not its time has run out since
+            // A sold listing belongs to its buyer, expired or not
             if (auction.isSold()) {
                 if (auction.getTransaction() != null) {
                     removeOnceDelivered(auction,

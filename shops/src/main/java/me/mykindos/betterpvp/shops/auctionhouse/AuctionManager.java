@@ -162,7 +162,7 @@ public class AuctionManager {
 
     private void completePurchase(Player player, Auction auction) {
         auction.setSold(true);
-        // Kept with the listing, so a delivery that fails now is handed to this buyer on a later pass
+        // The expiry pass hands a sold listing to this buyer when its first delivery fails
         auction.setTransaction(new AuctionTransaction(auction.getAuctionID(), player.getUniqueId()));
         getAuctionRepository().saveAuctionTransaction(player.getUniqueId(), auction);
 

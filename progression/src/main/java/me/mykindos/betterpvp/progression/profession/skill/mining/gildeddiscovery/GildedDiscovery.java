@@ -21,14 +21,9 @@ import org.bukkit.inventory.ItemStack;
 @NodeId("gilded_discovery")
 public class GildedDiscovery extends ProfessionSkill {
 
-    @Inject
-    private GoldenChanceAttribute goldenChance;
-
-    @Inject
-    private GoldenYieldAttribute goldenYield;
-
-    @Inject
-    private BlockTagManager blockTagManager;
+    private final GoldenChanceAttribute goldenChance;
+    private final GoldenYieldAttribute goldenYield;
+    private final BlockTagManager blockTagManager;
 
     private double baseChance;
     private double chancePerLevel;
@@ -36,8 +31,12 @@ public class GildedDiscovery extends ProfessionSkill {
     private int baseYieldMax;
 
     @Inject
-    public GildedDiscovery() {
-        super("Gilded Discovery");
+    GildedDiscovery(ProfessionSkill.Services services, GoldenChanceAttribute goldenChance,
+                    GoldenYieldAttribute goldenYield, BlockTagManager blockTagManager) {
+        super("Gilded Discovery", services);
+        this.goldenChance = goldenChance;
+        this.goldenYield = goldenYield;
+        this.blockTagManager = blockTagManager;
     }
 
     @Override

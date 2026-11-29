@@ -11,8 +11,12 @@ import org.bukkit.event.Listener;
 @Singleton
 public class SwiftnessListener implements Listener {
 
+    private final Swiftness skill;
+
     @Inject
-    private Swiftness skill;
+    SwiftnessListener(Swiftness skill) {
+        this.skill = skill;
+    }
 
     @EventHandler
     public void onStartFishing(PlayerStartFishingEvent event) {

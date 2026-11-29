@@ -3,15 +3,23 @@ package me.mykindos.betterpvp.progression.profession.skill.loader;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.progression.Progression;
+import me.mykindos.betterpvp.progression.profession.skill.IProfessionSkill;
+import me.mykindos.betterpvp.progression.profession.skill.ProfessionAttributeNode;
 import me.mykindos.betterpvp.progression.profession.skill.ProfessionNode;
+import me.mykindos.betterpvp.progression.profession.skill.ProfessionNodeManager;
 import me.mykindos.betterpvp.progression.profession.skill.ProfessionSkill;
-import me.mykindos.betterpvp.progression.profession.skill.ProfessionSkillNode;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @CustomLog
 public class YamlNodeLoaderStrategy implements NodeLoaderStrategy {
+
+    private final ProfessionNodeManager nodeManager;
+
+    public YamlNodeLoaderStrategy(ProfessionNodeManager nodeManager) {
+        this.nodeManager = nodeManager;
+    }
 
     @Override
     public List<ProfessionNode> loadNodes(Progression progression, String profession) {
@@ -41,7 +49,7 @@ public class YamlNodeLoaderStrategy implements NodeLoaderStrategy {
                 continue;
             }
 
-            ProfessionNode node = createNodeInstance(progression, nodeClass, nodeName);
+            ProfessionNode node = createNodeInstance(nodeClass, nodeName);
             if (node == null) {
                 continue;
             }
@@ -62,26 +70,21 @@ public class YamlNodeLoaderStrategy implements NodeLoaderStrategy {
         }
     }
 
-    private ProfessionNode createNodeInstance(Progression progression, Class<?> nodeClass, String nodeName) {
-        try {
-            if (ProfessionSkill.class.isAssignableFrom(nodeClass)) {
-                ProfessionSkill skill = (ProfessionSkill) progression.getInjector().getInstance(nodeClass);
-                ProfessionSkillNode node = new ProfessionSkillNode(nodeName, skill);
-                progression.getInjector().injectMembers(node);
-                return node;
-            }
-
-            if (!ProfessionNode.class.isAssignableFrom(nodeClass)) {
-                log.error("Class {} is not a ProfessionNode or ProfessionSkill", nodeClass.getName()).submit();
+    private ProfessionNode createNodeInstance(Class<?> nodeClass, String nodeName) {
+        if (ProfessionSkill.class.isAssignableFrom(nodeClass)) {
+            final IProfessionSkill skill = nodeManager.getSkillByClass(nodeClass).orElse(null);
+            if (skill == null) {
+                log.error("Skill {} for node {} has no @NodeId, so it is not registered", nodeClass.getName(), nodeName).submit();
                 return null;
             }
-
-            ProfessionNode node = (ProfessionNode) nodeClass.getDeclaredConstructor(String.class).newInstance(nodeName);
-            progression.getInjector().injectMembers(node);
-            return node;
-        } catch (Exception e) {
-            log.error("Error creating instance of {}: {}", nodeClass.getName(), e.getMessage()).submit();
-            return null;
+            return nodeManager.getNodeFactory().skillNode(nodeName, skill);
         }
+
+        if (nodeClass == ProfessionAttributeNode.class) {
+            return nodeManager.getNodeFactory().attributeNode(nodeName);
+        }
+
+        log.error("Class {} is not a profession skill or ProfessionAttributeNode", nodeClass.getName()).submit();
+        return null;
     }
 }

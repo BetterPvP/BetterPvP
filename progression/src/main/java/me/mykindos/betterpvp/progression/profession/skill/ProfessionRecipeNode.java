@@ -6,11 +6,11 @@ import me.mykindos.betterpvp.core.recipe.Recipe;
 import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.progression.Progression;
+import me.mykindos.betterpvp.progression.profile.ProfessionProfileManager;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.NamespacedKey;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,10 +21,13 @@ import java.util.Set;
 public class ProfessionRecipeNode extends ProfessionNode {
 
     private final Set<Key> recipes;
+    private final RecipeRegistries registries;
 
-    public ProfessionRecipeNode(String id, Set<Key> recipes) {
-        super(id);
+    ProfessionRecipeNode(String id, Set<Key> recipes, Progression progression, ProfessionProfileManager profileManager,
+                         RecipeRegistries registries) {
+        super(id, progression, profileManager);
         this.recipes = recipes;
+        this.registries = registries;
     }
 
     @Override
@@ -34,7 +37,6 @@ public class ProfessionRecipeNode extends ProfessionNode {
 
     @Override
     public net.kyori.adventure.text.Component[] getDescription(int level) {
-        final RecipeRegistries registries = JavaPlugin.getPlugin(Progression.class).getInjector().getInstance(RecipeRegistries.class);
         List<net.kyori.adventure.text.Component> desc = new ArrayList<>();
         desc.add(Translations.component("progression.recipe.unlock-following"));
         for (Key key : recipes) {

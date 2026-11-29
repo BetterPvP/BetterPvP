@@ -12,8 +12,12 @@ import org.bukkit.event.block.BlockPlaceEvent;
 @Singleton
 public class ForestFlourisherListener implements Listener {
 
+    private final ForestFlourisher attribute;
+
     @Inject
-    private ForestFlourisher attribute;
+    ForestFlourisherListener(ForestFlourisher attribute) {
+        this.attribute = attribute;
+    }
 
     @EventHandler
     public void onPlayerPlantSapling(BlockPlaceEvent event) {

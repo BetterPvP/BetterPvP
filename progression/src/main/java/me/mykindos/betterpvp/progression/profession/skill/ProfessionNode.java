@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.progression.profession.skill;
 
-import jakarta.inject.Inject;
 import lombok.CustomLog;
 import lombok.Data;
 import me.mykindos.betterpvp.core.skill.ISkill;
@@ -18,11 +17,8 @@ import java.util.List;
 @CustomLog
 public abstract class ProfessionNode implements ISkill {
 
-    @Inject
-    private Progression progression;
-
-    @Inject
-    protected ProfessionProfileManager professionProfileManager;
+    private final Progression progression;
+    protected final ProfessionProfileManager professionProfileManager;
 
     protected final String name;
     protected IProfessionSkill skill;
@@ -35,8 +31,10 @@ public abstract class ProfessionNode implements ISkill {
 
     protected boolean dataInitialized = false;
 
-    protected ProfessionNode(String name) {
+    protected ProfessionNode(String name, Progression progression, ProfessionProfileManager professionProfileManager) {
         this.name = name;
+        this.progression = progression;
+        this.professionProfileManager = professionProfileManager;
     }
 
     /**

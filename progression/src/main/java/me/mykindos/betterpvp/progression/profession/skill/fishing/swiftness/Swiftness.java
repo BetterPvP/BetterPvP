@@ -17,8 +17,8 @@ import org.bukkit.entity.Player;
 public class Swiftness extends ProfessionSkill {
 
     @Inject
-    public Swiftness() {
-        super("Swiftness");
+    Swiftness(ProfessionSkill.Services services) {
+        super("Swiftness", services);
     }
 
     @Override

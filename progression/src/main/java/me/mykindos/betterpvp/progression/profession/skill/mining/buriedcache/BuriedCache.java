@@ -36,17 +36,10 @@ import java.util.concurrent.TimeUnit;
 @NodeId("buried_cache")
 public class BuriedCache extends ProfessionSkill {
 
-    @Inject
-    private LootTableRegistry lootTableRegistry;
-
-    @Inject
-    private LootSessionController sessionController;
-
-    @Inject
-    private TreasureTriggerAttribute treasureTrigger;
-
-    @Inject
-    private BlockTagManager blockTagManager;
+    private final LootTableRegistry lootTableRegistry;
+    private final LootSessionController sessionController;
+    private final TreasureTriggerAttribute treasureTrigger;
+    private final BlockTagManager blockTagManager;
 
     private double baseChance;
     private double chancePerLevel;
@@ -56,8 +49,14 @@ public class BuriedCache extends ProfessionSkill {
     private Cache<Location, Block> activeCaches;
 
     @Inject
-    public BuriedCache() {
-        super("Buried Cache");
+    BuriedCache(ProfessionSkill.Services services, LootTableRegistry lootTableRegistry,
+                LootSessionController sessionController, TreasureTriggerAttribute treasureTrigger,
+                BlockTagManager blockTagManager) {
+        super("Buried Cache", services);
+        this.lootTableRegistry = lootTableRegistry;
+        this.sessionController = sessionController;
+        this.treasureTrigger = treasureTrigger;
+        this.blockTagManager = blockTagManager;
     }
 
     @Override

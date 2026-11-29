@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.progression.profession.skill;
 
-import jakarta.inject.Inject;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
+import me.mykindos.betterpvp.progression.Progression;
 import me.mykindos.betterpvp.progression.profile.ProfessionProfile;
 import me.mykindos.betterpvp.progression.profile.ProfessionProfileManager;
 import org.bukkit.Material;
@@ -20,18 +20,19 @@ public class ProfessionAttributeNode extends ProfessionNode {
     @Getter
     private final Map<IProfessionAttribute, AttributeConfig> attributes = new HashMap<>();
 
-    @Inject
-    private ProfessionProfileManager profileManager;
+    private final ProfessionNodeManager nodeManager;
 
-    @Inject
-    private ProfessionNodeManager nodeManager;
-
-    public ProfessionAttributeNode(String name) {
-        super(name);
+    ProfessionAttributeNode(String name, Progression progression, ProfessionProfileManager profileManager,
+                            ProfessionNodeManager nodeManager) {
+        super(name, progression, profileManager);
+        this.nodeManager = nodeManager;
     }
 
-    public ProfessionAttributeNode(String name, int maxLevel, Map<IProfessionAttribute, AttributeConfig> attributeData) {
-        super(name);
+    ProfessionAttributeNode(String name, int maxLevel, Map<IProfessionAttribute, AttributeConfig> attributeData,
+                            Progression progression, ProfessionProfileManager profileManager,
+                            ProfessionNodeManager nodeManager) {
+        super(name, progression, profileManager);
+        this.nodeManager = nodeManager;
         this.dataInitialized = true;
         this.setMaxLevel(maxLevel);
         this.attributes.putAll(attributeData);
@@ -107,7 +108,7 @@ public class ProfessionAttributeNode extends ProfessionNode {
      * @return The player's profession profile, or null if not found
      */
     protected ProfessionProfile getPlayerProfile(Player player) {
-        return profileManager.getObject(player.getUniqueId().toString()).orElse(null);
+        return professionProfileManager.getObject(player.getUniqueId().toString()).orElse(null);
     }
 
     /**

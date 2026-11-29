@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.progression.profession.skill.woodcutting.sapling;
 
+import me.mykindos.betterpvp.progression.profession.skill.ProfessionSkill;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.progression.profession.skill.NodeId;
@@ -10,8 +11,8 @@ import org.bukkit.Material;
 public class SpruceSaplingSkill extends SaplingSkill {
 
     @Inject
-    public SpruceSaplingSkill() {
-        super("Spruce Sapling");
+    SpruceSaplingSkill(ProfessionSkill.Services services) {
+        super("Spruce Sapling", services);
     }
 
     @Override

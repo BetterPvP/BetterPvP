@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import me.mykindos.betterpvp.progression.Progression;
 import me.mykindos.betterpvp.progression.commands.loader.ProgressionCommandLoader;
-import me.mykindos.betterpvp.progression.listener.ProgressionListenerLoader;
 import me.mykindos.betterpvp.progression.profession.fishing.FishingHandler;
 import me.mykindos.betterpvp.progression.profession.mining.MiningHandler;
 import me.mykindos.betterpvp.progression.profession.skill.ProfessionNodeManager;
@@ -55,26 +54,29 @@ public class ProgressionCommand extends Command implements IConsoleCommand {
     @SubCommand(ProgressionCommand.class)
     private static class ReloadCommand extends Command implements IConsoleCommand {
 
-        @Inject
-        private Progression progression;
+        private final Progression progression;
+        private final ProgressionCommandLoader commandLoader;
+        private final ProfessionNodeManager professionNodeManager;
+        private final FishingHandler fishingHandler;
+        private final MiningHandler miningHandler;
+        private final WoodcuttingHandler woodcuttingHandler;
+        private final ProfessionProfileManager profileManager;
+        private final ClientManager clientManager;
 
         @Inject
-        private ProgressionCommandLoader commandLoader;
-
-        @Inject
-        private ProgressionListenerLoader listenerLoader;
-
-        @Inject
-        private ProfessionNodeManager professionNodeManager;
-
-        @Inject
-        private FishingHandler fishingHandler;
-
-        @Inject
-        private MiningHandler miningHandler;
-
-        @Inject
-        private WoodcuttingHandler woodcuttingHandler;
+        ReloadCommand(Progression progression, ProgressionCommandLoader commandLoader,
+                      ProfessionNodeManager professionNodeManager, FishingHandler fishingHandler,
+                      MiningHandler miningHandler, WoodcuttingHandler woodcuttingHandler,
+                      ProfessionProfileManager profileManager, ClientManager clientManager) {
+            this.progression = progression;
+            this.commandLoader = commandLoader;
+            this.professionNodeManager = professionNodeManager;
+            this.fishingHandler = fishingHandler;
+            this.miningHandler = miningHandler;
+            this.woodcuttingHandler = woodcuttingHandler;
+            this.profileManager = profileManager;
+            this.clientManager = clientManager;
+        }
 
         @Override
         public String getName() {
@@ -102,12 +104,8 @@ public class ProgressionCommand extends Command implements IConsoleCommand {
             woodcuttingHandler.loadConfig();
             miningHandler.loadConfig();
 
-            ProfessionProfileManager professionProfileRepository = progression.getInjector().getInstance(ProfessionProfileManager.class);
-            ClientManager clientManager = progression.getInjector().getInstance(ClientManager.class);
-
-
             for (Client client : clientManager.getOnline()) {
-                professionProfileRepository.loadProfile(UUID.fromString(client.getUuid()));
+                profileManager.loadProfile(UUID.fromString(client.getUuid()));
             }
 
             UtilMessage.message(sender, "core.prefix.progression", "progression.command.progression.reload-success");

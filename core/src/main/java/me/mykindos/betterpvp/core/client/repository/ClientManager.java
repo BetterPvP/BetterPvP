@@ -35,10 +35,12 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -73,6 +75,8 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
     private final PlayerChanges changes;
 
     private final PlayerWriteChain writes = new PlayerWriteChain();
+    /** How many times each player has been loaded online, so an old quit can tell it is old. */
+    private final Map<UUID, Long> sessions = new ConcurrentHashMap<>();
 
     /**
      * The save version above every save of the lease this server last held each player under. Kept past the release,
@@ -184,6 +188,22 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
         this.store.invalidate(client.getUniqueId());
     }
 
+    /** The player's current online load. Each load for a joining player starts a new one. */
+    public long session(@NotNull UUID uuid) {
+        return sessions.getOrDefault(uuid, 0L);
+    }
+
+    /**
+     * Unloads the client a quit left behind, unless the player has been loaded again since {@code session}, as a quick
+     * relog does while the quit's writes are still landing.
+     */
+    public void unload(@NotNull Client client, long session) {
+        if (session(client.getUniqueId()) != session) {
+            return;
+        }
+        unload(client);
+    }
+
     /**
      * Loads a Client to be online and stores it if it is not already loaded.
      * After function completes, the client will be stored in the cache.
@@ -194,6 +214,7 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
      */
     @Override
     protected CompletableFuture<Optional<Client>> loadOnline(final UUID uuid, final String name) {
+        sessions.merge(uuid, 1L, Long::sum);
         final Optional<Client> storedUser = this.getStoredExact(uuid);
         if (storedUser.isPresent() && storedUser.get().isLoaded()) {
             return CompletableFuture.completedFuture(storedUser);

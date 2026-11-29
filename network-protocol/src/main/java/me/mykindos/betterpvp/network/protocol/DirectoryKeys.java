@@ -25,6 +25,8 @@ import java.util.UUID;
  *       <td>never, Placement decides when a lease has lapsed</td></tr>
  *   <tr><td>{@code <prefix>-labels}</td><td>{@code <role>-<n>}</td><td>label, server, role</td>
  *       <td>30s after the holder last renewed it</td></tr>
+ *   <tr><td>{@code <prefix>-duties}</td><td>{@code <duty>}</td><td>label, server, role</td>
+ *       <td>30s after the holder last renewed it</td></tr>
  * </table>
  */
 public final class DirectoryKeys {
@@ -60,6 +62,11 @@ public final class DirectoryKeys {
     /** Which server holds each short label such as {@code camp-1}, renewed by the holder. */
     public static String labels(String prefix) {
         return prefix + "-labels";
+    }
+
+    /** Which server does each job only one server should do, such as watching for releases. */
+    public static String duties(String prefix) {
+        return prefix + "-duties";
     }
 
     public static String instance(String siteId, long ownerId, UUID instance) {

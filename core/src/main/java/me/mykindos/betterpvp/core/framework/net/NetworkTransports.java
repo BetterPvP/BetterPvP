@@ -33,6 +33,7 @@ public class NetworkTransports {
     private final Map<String, Supplier<PlayerTransfer>> transfers = new ConcurrentHashMap<>();
     private final Map<String, Supplier<SiteHosts>> hosts = new ConcurrentHashMap<>();
     private final Map<String, Supplier<LabelLeases>> labels = new ConcurrentHashMap<>();
+    private final Map<String, Supplier<LabelLeases>> duties = new ConcurrentHashMap<>();
 
     public void registerBus(@NotNull String name, @NotNull Supplier<MessageBus> factory) {
         register(buses, "message bus", name, factory);
@@ -54,6 +55,10 @@ public class NetworkTransports {
         register(labels, "label store", name, factory);
     }
 
+    public void registerDuties(@NotNull String name, @NotNull Supplier<LabelLeases> factory) {
+        register(duties, "duty store", name, factory);
+    }
+
     public @NotNull Optional<MessageBus> bus(@NotNull String name) {
         return resolve(buses, name);
     }
@@ -72,6 +77,10 @@ public class NetworkTransports {
 
     public @NotNull Optional<LabelLeases> labels(@NotNull String name) {
         return resolve(labels, name);
+    }
+
+    public @NotNull Optional<LabelLeases> duties(@NotNull String name) {
+        return resolve(duties, name);
     }
 
     public @NotNull Set<String> busNames() {

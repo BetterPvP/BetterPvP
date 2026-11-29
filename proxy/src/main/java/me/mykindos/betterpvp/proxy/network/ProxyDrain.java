@@ -22,8 +22,9 @@ import java.util.Optional;
  * A connection can't move between proxies, so players are sent a transfer packet to the network's public address
  * and come back through a current proxy behind a loading screen. That only works once the load balancer has stopped
  * sending anyone here, or they would land on this proxy again. So the proxy first leaves the Service, waits at least
- * {@code serviceExitSeconds} for that to take effect, warns players for the countdown, then moves them. Clients too
- * old for transfers, or a box with no public address, are disconnected with a message to reconnect instead.
+ * {@code serviceExitSeconds} for that to take effect, warns players in chat while it waits, then moves them. The proxy
+ * they land on welcomes them back, see {@link TransferArrivals}. Clients too old for transfers, or a box with no public
+ * address, are disconnected with a message to reconnect instead.
  * <p>
  * Arrivals are turned away from the start. The proxy stops once everyone has gone, or after a short grace.
  */
@@ -45,6 +46,7 @@ public class ProxyDrain {
     private boolean moved;
     private boolean stopped;
     private int remaining;
+    private int warnFrom;
     private int grace;
     private ScheduledTask task;
 
@@ -78,6 +80,9 @@ public class ProxyDrain {
         serviceExit.leave();
         // Transfers need the load balancer to have let go of this proxy first, however short the countdown.
         remaining = publicAddress.isPresent() ? Math.max(countdownSeconds, serviceExitSeconds) : countdownSeconds;
+        // Players who will be moved hear about it for the whole wait, even on an instant rollout. Players who will be
+        // disconnected only get the countdown, as before.
+        warnFrom = publicAddress.isPresent() ? remaining : countdownSeconds;
         logger.info("Proxy {} runs an older version, moving its players in {} seconds", name, remaining);
         task = proxy.getScheduler().buildTask(plugin, this::tick).repeat(Duration.ofSeconds(1)).schedule();
     }
@@ -98,8 +103,8 @@ public class ProxyDrain {
             return;
         }
 
-        if (countdownSeconds > 0 && remaining <= countdownSeconds
-                && (remaining == countdownSeconds || remaining == 60 || remaining == 30 || remaining == 10)) {
+        if (warnFrom > 0 && remaining <= warnFrom
+                && (remaining == warnFrom || remaining == 60 || remaining == 30 || remaining == 10)) {
             final Component left = Component.text(String.format("%d:%02d", remaining / 60, remaining % 60),
                     NamedTextColor.YELLOW);
             proxy.getAllPlayers().forEach(player -> player.sendMessage(Component.translatable(

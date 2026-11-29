@@ -94,7 +94,30 @@ class ProxyDrainTest {
             drain.tick();
             verify(player).transferToHost(PUBLIC);
             verify(player, never()).disconnect(any());
-            verify(player, never()).sendMessage(any(Component.class));
+        }
+
+        @Test
+        @DisplayName("with no countdown, still warns in chat while it waits: at the start, 0:30 and 0:10")
+        void warnsDuringTheWait() {
+            final ProxyDrain drain = drain(0, Optional.of(PUBLIC));
+            drain.start();
+            ticks(drain, SERVICE_EXIT_SECONDS);
+
+            final ArgumentCaptor<Component> sent = ArgumentCaptor.forClass(Component.class);
+            verify(player, atLeastOnce()).sendMessage(sent.capture());
+            assertTrue(sent.getAllValues().stream().allMatch(m -> isKey(m, "proxy.network.closing.countdown-move")));
+            assertEquals(List.of("0:35", "0:30", "0:10"), times(sent.getAllValues()));
+        }
+
+        @Test
+        @DisplayName("warns old clients that they will be disconnected, since they can't be moved")
+        void warnsOldClientsOfDisconnect() {
+            when(player.getProtocolVersion()).thenReturn(ProtocolVersion.MINECRAFT_1_20_3);
+            final ProxyDrain drain = drain(0, Optional.of(PUBLIC));
+            drain.start();
+            drain.tick();
+
+            verify(player).sendMessage(argThat(message -> isKey(message, "proxy.network.closing.countdown")));
         }
 
         @Test

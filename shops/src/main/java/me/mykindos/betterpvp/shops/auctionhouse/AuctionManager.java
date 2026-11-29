@@ -101,6 +101,11 @@ public class AuctionManager {
             return;
         }
 
+        if (auction.hasExpired()) {
+            UtilMessage.message(player, "core.prefix.auction-house", "shops.auctionhouse.auction-expired");
+            return;
+        }
+
         if (auction.isSold() || !buying.add(auction.getAuctionID())) {
             UtilMessage.message(player, "core.prefix.auction-house", "shops.auctionhouse.already-sold");
             return;
@@ -157,6 +162,8 @@ public class AuctionManager {
 
     private void completePurchase(Player player, Auction auction) {
         auction.setSold(true);
+        // The expiry pass hands a sold listing to this buyer when its first delivery fails
+        auction.setTransaction(new AuctionTransaction(auction.getAuctionID(), player.getUniqueId()));
         getAuctionRepository().saveAuctionTransaction(player.getUniqueId(), auction);
 
         getDeliveryService().deliverCurrency(auction.getSeller(), (int) (auction.getSellPrice() * 0.95),
@@ -220,6 +227,14 @@ public class AuctionManager {
                 withdrawLogged(auction);
             }
         }
+    }
+
+    /**
+     * Ends a listing whose time ran out unsold and hands the item back to its seller. Claims the row the way a cancel
+     * does, so a buy on another server and the expiry cannot both win.
+     */
+    public CompletableFuture<Boolean> expire(Auction auction) {
+        return withdraw(auction);
     }
 
     /** Cancels every listing this server knows of and hands each item back to its seller. */

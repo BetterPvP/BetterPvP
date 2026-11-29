@@ -57,6 +57,10 @@ class ProgressionFeatureBindingTest {
                 .collect(Collectors.toCollection(TreeSet::new));
         final Set<String> bound = new TreeSet<>();
         for (Method method : ProfessionNodesModule.class.getDeclaredMethods()) {
+            // JaCoCo adds a synthetic method to the interface when coverage is on
+            if (method.isSynthetic()) {
+                continue;
+            }
             Arrays.stream(method.getParameterTypes()).forEach(type -> bound.add(type.getName()));
         }
         assertEquals(nodes, bound);

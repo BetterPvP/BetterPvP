@@ -8,6 +8,7 @@ BetterPvP is a Minecraft network: Paper plugins for the game servers, a Velocity
 
 - Work is tracked on [plan.brauw.dev](https://plan.brauw.dev/betterpvp). Pick up the ticket you were given, or create one for new work, and follow its acceptance criteria.
 - Branch off `camps/main` and open the pull request back into `camps/main`, unless the ticket says otherwise.
+- Codebase-health work (CLANS-115 and its subtasks) branches off `camps/health` as `camps/CLANS-<n>-<slug>` and opens its pull request into `camps/health`. That branch reaches `camps/main` through one pull request the user reviews.
 - Name branches after the ticket: `feature/CLANS-123-short-description`. Work too small for a ticket uses `feature/short-description`.
 - Never put an agent or tool name such as `claude`, `codex` or `junie` in a branch name.
 - Never attribute a commit or pull request to an AI. Leave out `Co-Authored-By` trailers that name an agent, and never add "Generated with Claude Code" or a similar line. Commits use the git identity configured on the machine.
@@ -79,6 +80,8 @@ All text a player sees is translated. Never hard-code English in a message, item
 - A merge only builds images. Nothing reaches the cluster until someone runs the "Roll out the network" action. The exception is a change to `deploy/` on its own, which applies as soon as it's merged.
 - Server roles are `spawn`, `resource`, `camp`, `dungeon` and `event`, set in `deploy/network/values.yaml`. Every server shares the `network` realm and the NATS prefix `bpvp`.
 - Don't run `kubectl`, `deploy/up.sh`, `deploy/down.sh` or the rollout action against a shared cluster unless you were asked to.
+- Staging is the `STAGING` server of the playtest service (BetterPvP/playtest). Each Itsaplan issue gets its own playtest server when it moves to the Playtest column. ClansTest-1 is retired.
+- Playtesting is done by people. Agents don't join a server or run in-game tests.
 
 ## Secrets
 

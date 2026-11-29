@@ -30,6 +30,7 @@ import me.mykindos.betterpvp.placement.ServerPool;
 import me.mykindos.betterpvp.sessions.ProxySessions;
 import me.mykindos.betterpvp.sessions.SessionCalls;
 import me.mykindos.betterpvp.sessions.service.LeaseBook;
+import me.mykindos.betterpvp.sessions.service.OwnerLease;
 import me.mykindos.betterpvp.sessions.service.SessionEndpoint;
 import org.jetbrains.annotations.NotNull;
 import org.postgresql.ds.PGSimpleDataSource;
@@ -249,7 +250,8 @@ public final class Network implements AutoCloseable {
         final Connection connection = connect("sessions");
         final SessionEndpoint endpoint = new SessionEndpoint(connection, prefix,
                 new LeaseBook(LEASE.toMillis(), LEASE.toMillis(), System::currentTimeMillis),
-                Executors.newScheduledThreadPool(4), 30_000);
+                Executors.newScheduledThreadPool(4), 30_000,
+                OwnerLease.open(connection, prefix, "sessions", Duration.ofSeconds(6), 1), () -> { });
         endpoint.start();
         connection.flush(Duration.ofSeconds(5));
         running.add(endpoint);

@@ -5,7 +5,10 @@ metadata:
   name: sessions-service
   namespace: bpvp
 spec:
+  # Leases live in memory, so the old pod stops before the new one starts. OwnerLease fences any overlap left.
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: sessions-service

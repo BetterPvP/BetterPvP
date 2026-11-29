@@ -23,6 +23,7 @@ import me.mykindos.betterpvp.sessions.ProxySessions;
 import me.mykindos.betterpvp.sessions.SessionCalls;
 import me.mykindos.betterpvp.sessions.SessionProtocol;
 import me.mykindos.betterpvp.sessions.service.LeaseBook;
+import me.mykindos.betterpvp.sessions.service.OwnerLease;
 import me.mykindos.betterpvp.sessions.service.SessionEndpoint;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -330,7 +331,8 @@ class TwoProxiesTest {
         final Connection connection = connect();
         sessions = new SessionEndpoint(connection, prefix,
                 new LeaseBook(10_000, proxyTimeout.toMillis(), System::currentTimeMillis),
-                Executors.newScheduledThreadPool(2), 10_000);
+                Executors.newScheduledThreadPool(2), 10_000,
+                OwnerLease.open(connection, prefix, "sessions", Duration.ofSeconds(6), 1), () -> { });
         sessions.start();
         connection.flush(Duration.ofSeconds(5));
     }

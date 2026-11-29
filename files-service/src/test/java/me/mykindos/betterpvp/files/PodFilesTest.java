@@ -92,23 +92,25 @@ class PodFilesTest {
 
         @Test
         void refusesToReplaceAFile() {
-            assertThrows(PodFiles.FileExists.class, () -> files.upload("p", "c", "/data", "camp.polar",
+            // ln refuses the taken name, and the file found there is reported as existing
+            final PodFiles taken = new PodFiles((pod, container, command, stdin, stdout) -> {
+                commands.add(command);
+                if (command.getFirst().equals("ln")) {
+                    throw new PodExec.ExecException("File exists");
+                }
+            });
+            assertThrows(PodFiles.FileExists.class, () -> taken.upload("p", "c", "/data", "camp.polar",
                     InputStream.nullInputStream()));
-            assertEquals(1, commands.size(), "only the check ran");
+            assertEquals(List.of("dd", "ln", "stat", "rm"), commands.stream().map(List::getFirst).toList());
         }
 
         @Test
-        void writesANewFileWithDd() throws IOException {
-            // The first command, the check for a file already there, fails, so the name is free.
-            final List<String> seen = new ArrayList<>();
-            final PodFiles fresh = new PodFiles((pod, container, command, stdin, stdout) -> {
-                seen.add(command.getFirst());
-                if (command.getFirst().equals("stat")) {
-                    throw new PodExec.ExecException("No such file or directory");
-                }
-            });
+        void writesANewFileWithDdThenLinksItIntoPlace() throws IOException {
+            final List<List<String>> seen = new ArrayList<>();
+            final PodFiles fresh = new PodFiles((pod, container, command, stdin, stdout) -> seen.add(command));
             fresh.upload("p", "c", "/data/templates", "camp.polar", InputStream.nullInputStream());
-            assertEquals(List.of("stat", "dd"), seen);
+            assertEquals(List.of("dd", "ln", "rm"), seen.stream().map(List::getFirst).toList());
+            assertEquals("/data/templates/camp.polar", seen.get(1).getLast());
         }
 
         @Test

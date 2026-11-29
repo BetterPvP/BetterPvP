@@ -11,6 +11,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
+import java.util.UUID;
 import java.util.List;
 
 /**
@@ -19,6 +20,8 @@ import java.util.List;
  * takes an absolute path as an argument, so a name can't run anything or pass for an option.
  */
 public final class PodFiles {
+
+    private static final System.Logger LOG = System.getLogger(PodFiles.class.getName());
 
     /** How much of a file {@link #tail} shows, enough for the end of a log. */
     public static final int TAIL_BYTES = 256 * 1024;
@@ -81,10 +84,24 @@ public final class PodFiles {
             throw new IllegalArgumentException("Not a file name: " + name);
         }
         final String path = normalize(folder + "/" + name);
-        if (exists(pod, container, path)) {
-            throw new FileExists(path);
+        // Written beside the target, then linked into place: ln refuses a name that is taken, so the check and the
+        // write are one step and a failed upload never leaves a partial file under the target's name
+        final String staged = normalize(folder + "/." + name + ".upload-" + UUID.randomUUID());
+        try {
+            exec.exec(pod, container, List.of("dd", "of=" + staged, "bs=65536"), in, OutputStream.nullOutputStream());
+            exec.exec(pod, container, List.of("ln", "--", staged, path), null, OutputStream.nullOutputStream());
+        } catch (PodExec.ExecException failed) {
+            if (exists(pod, container, path)) {
+                throw new FileExists(path);
+            }
+            throw failed;
+        } finally {
+            try {
+                exec.exec(pod, container, List.of("rm", "-f", "--", staged), null, OutputStream.nullOutputStream());
+            } catch (PodExec.ExecException leftBehind) {
+                LOG.log(System.Logger.Level.WARNING, "Could not remove the staged upload " + staged, leftBehind);
+            }
         }
-        exec.exec(pod, container, List.of("dd", "of=" + path, "bs=65536"), in, OutputStream.nullOutputStream());
     }
 
     private boolean exists(String pod, String container, String path) throws IOException {

@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.audience.Audience;
@@ -38,20 +38,19 @@ import java.util.stream.Collectors;
 @BPvPListener
 public class ResourcePackListener implements Listener {
 
+    private final TypedConfig<ResourcePackConfig> resourcePackConfig;
+
     private final ResourcePackService service;
 
     @Inject
-    @Config(path = "core.resourcepack.enabled", defaultValue = "true")
-    private boolean enabled;
-
-    @Inject
-    public ResourcePackListener(ResourcePackService service) {
+    public ResourcePackListener(ResourcePackService service, TypedConfig<ResourcePackConfig> resourcePackConfig) {
+        this.resourcePackConfig = resourcePackConfig;
         this.service = service;
     }
 
     @EventHandler
     public void onConfigure(AsyncPlayerConnectionConfigureEvent event) {
-        if (!enabled) {
+        if (!resourcePackConfig.get().isEnabled()) {
             return;
         }
         final PackRelease release = service.current().orElse(null);
@@ -112,7 +111,7 @@ public class ResourcePackListener implements Listener {
      */
     @EventHandler
     public void onReleaseChanged(PackReleaseChangedEvent event) {
-        if (!enabled || event.getPrevious() == null) {
+        if (!resourcePackConfig.get().isEnabled() || event.getPrevious() == null) {
             return;
         }
         final Map<UUID, ReleasedPack> before = event.getPrevious().getPacks().stream()

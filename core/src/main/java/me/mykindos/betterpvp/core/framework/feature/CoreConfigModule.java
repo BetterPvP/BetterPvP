@@ -1,0 +1,64 @@
+package me.mykindos.betterpvp.core.framework.feature;
+
+import dagger.Module;
+import dagger.Provides;
+import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.discord.DiscordConfig;
+import me.mykindos.betterpvp.core.energy.EnergyConfig;
+import me.mykindos.betterpvp.core.repair.RepairConfig;
+import me.mykindos.betterpvp.core.repair.SalvageConfig;
+import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
+import me.mykindos.betterpvp.core.tips.TipConfig;
+import me.mykindos.betterpvp.core.tracking.ActivityConfig;
+
+/**
+ * Core's typed settings, each read from {@code config.yml} and read again when core reloads.
+ */
+@Module
+interface CoreConfigModule {
+
+    @Provides
+    @Singleton
+    static TypedConfig<ActivityConfig> activityConfig(Core core) {
+        return TypedConfig.of(core, "config", ActivityConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<DiscordConfig> discordConfig(Core core) {
+        return TypedConfig.of(core, "config", DiscordConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<EnergyConfig> energyConfig(Core core) {
+        return TypedConfig.of(core, "config", EnergyConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<RepairConfig> repairConfig(Core core) {
+        return TypedConfig.of(core, "config", RepairConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<ResourcePackConfig> resourcePackConfig(Core core) {
+        return TypedConfig.of(core, "config", ResourcePackConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<SalvageConfig> salvageConfig(Core core) {
+        return TypedConfig.of(core, "config", SalvageConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<TipConfig> tipConfig(Core core) {
+        return TypedConfig.of(core, "config", TipConfig::read);
+    }
+
+}

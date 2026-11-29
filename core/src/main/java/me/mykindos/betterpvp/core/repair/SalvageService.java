@@ -2,7 +2,7 @@ package me.mykindos.betterpvp.core.repair;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRarity;
@@ -40,44 +40,16 @@ import java.util.concurrent.ThreadLocalRandom;
 @Singleton
 public class SalvageService {
 
+    private final TypedConfig<SalvageConfig> salvageConfig;
     private final ItemRegistry itemRegistry;
     private final RunicDust runicDust;
     private volatile Map<ItemRarity, BaseItem> reinforcementByTier;
 
-    /** Probability that a salvage yields the reinforcement of the next rarity tier instead of the item's own tier. */
     @Inject
-    @Config(path = "salvage.tierUpgradeChance", defaultValue = "0.20")
-    private double tierUpgradeChance;
-
-    /** Minimum yield, awarded when the item is fully broken (durability fraction = 0). */
-    @Inject
-    @Config(path = "salvage.minYield", defaultValue = "1")
-    private int minYield;
-
-    /** Maximum durability-driven yield, awarded when the item is pristine (durability fraction = 1). Purity bonuses stack on top. */
-    @Inject
-    @Config(path = "salvage.maxYield", defaultValue = "3")
-    private int maxYield;
-
-    /** Extra reinforcements awarded for an attuned item of PITIFUL or FRAGILE purity. */
-    @Inject
-    @Config(path = "salvage.purityBonus.low", defaultValue = "0")
-    private int purityBonusLow;
-
-    /** Extra reinforcements awarded for an attuned item of MODERATE or POLISHED purity. */
-    @Inject
-    @Config(path = "salvage.purityBonus.mid", defaultValue = "1")
-    private int purityBonusMid;
-
-    /** Extra reinforcements awarded for an attuned item of PRISTINE or PERFECT purity. */
-    @Inject
-    @Config(path = "salvage.purityBonus.high", defaultValue = "2")
-    private int purityBonusHigh;
-
-    @Inject
-    private SalvageService(ItemRegistry itemRegistry, RunicDust runicDust) {
+    SalvageService(ItemRegistry itemRegistry, RunicDust runicDust, TypedConfig<SalvageConfig> salvageConfig) {
         this.itemRegistry = itemRegistry;
         this.runicDust = runicDust;
+        this.salvageConfig = salvageConfig;
     }
 
     /**
@@ -117,7 +89,7 @@ public class SalvageService {
         BaseItem finalReinforcement = baseReinforcement;
         ItemRarity finalTier = rarity;
         final ItemRarity upgradedTier = nextTier(rarity);
-        if (upgradedTier != null && ThreadLocalRandom.current().nextDouble() < tierUpgradeChance) {
+        if (upgradedTier != null && ThreadLocalRandom.current().nextDouble() < salvageConfig.get().getTierUpgradeChance()) {
             final BaseItem upgraded = reinforcementFor(upgradedTier);
             if (upgraded != null) {
                 finalReinforcement = upgraded;
@@ -138,7 +110,8 @@ public class SalvageService {
      *                           1.0 = pristine, 0.0 = broken.
      */
     private int rollYield(double durabilityFraction) {
-        return (int) Math.round(minYield + durabilityFraction * (maxYield - minYield));
+        final SalvageConfig settings = salvageConfig.get();
+        return (int) Math.round(settings.getMinYield() + durabilityFraction * (settings.getMaxYield() - settings.getMinYield()));
     }
 
     /**
@@ -162,14 +135,15 @@ public class SalvageService {
      * the {@link ItemPurity} scale and are configurable via {@code salvage.purityBonus.*}.
      */
     private int purityBonus(@NotNull ItemInstance instance) {
+        final SalvageConfig settings = salvageConfig.get();
         final PurityComponent component = instance.getComponent(PurityComponent.class).orElse(null);
         if (component == null || !component.isAttuned()) {
             return 0;
         }
         return switch (component.getPurity()) {
-            case PITIFUL, FRAGILE -> purityBonusLow;
-            case MODERATE, POLISHED -> purityBonusMid;
-            case PRISTINE, PERFECT -> purityBonusHigh;
+            case PITIFUL, FRAGILE -> settings.getPurityBonusLow();
+            case MODERATE, POLISHED -> settings.getPurityBonusMid();
+            case PRISTINE, PERFECT -> settings.getPurityBonusHigh();
         };
     }
 

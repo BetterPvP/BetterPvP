@@ -17,7 +17,8 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.properties.ClientProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.discord.DiscordMessage;
 import me.mykindos.betterpvp.core.discord.DiscordWebhook;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -44,9 +45,7 @@ import java.util.Set;
 @Singleton
 public class ChatListener implements Listener {
 
-    @Inject
-    @Config(path = "discord.chatWebhook")
-    private String discordChatWebhook;
+    private final TypedConfig<DiscordConfig> discordConfig;
 
     private final Core core;
     private final ClientManager clientManager;
@@ -56,7 +55,8 @@ public class ChatListener implements Listener {
 
     @Inject
     public ChatListener(Core core, ClientManager clientManager, IFilterService filterService,
-                        IIgnoreService ignoreService, NetworkChat networkChat) {
+                        IIgnoreService ignoreService, NetworkChat networkChat, TypedConfig<DiscordConfig> discordConfig) {
+        this.discordConfig = discordConfig;
         this.core = core;
         this.clientManager = clientManager;
         this.filterService = filterService;
@@ -202,8 +202,9 @@ public class ChatListener implements Listener {
     }
 
     private void logChatToDiscord(Player player, Component message) {
-        if (!discordChatWebhook.isEmpty()) {
-            DiscordWebhook webhook = new DiscordWebhook(discordChatWebhook);
+        final DiscordConfig settings = discordConfig.get();
+        if (!settings.getChatWebhook().isEmpty()) {
+            DiscordWebhook webhook = new DiscordWebhook(settings.getChatWebhook());
             webhook.send(DiscordMessage.builder()
                     .username(player.getName())
                     .messageContent(PlainTextComponentSerializer.plainText().serialize(message))

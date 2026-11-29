@@ -2,7 +2,7 @@ package me.mykindos.betterpvp.core.tracking;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.tracking.model.GridKey;
 import me.mykindos.betterpvp.core.tracking.model.HeatCell;
 import me.mykindos.betterpvp.core.tracking.model.ZoneClassification;
@@ -23,37 +23,12 @@ import java.util.Map;
 @Singleton
 public class PlayerActivityService {
 
-    @Inject
-    @Config(path = "activity.decay.factor", defaultValue = "0.85")
-    private double decayFactor;
+    private final TypedConfig<ActivityConfig> activityConfig;
 
     @Inject
-    @Config(path = "activity.decay.dead-cell", defaultValue = "0.01")
-    private double deadCellThreshold;
-
-    @Inject
-    @Config(path = "activity.weight.presence", defaultValue = "1.0")
-    private double presenceWeight;
-
-    @Inject
-    @Config(path = "activity.weight.combat", defaultValue = "1.0")
-    private double combatWeight;
-
-    @Inject
-    @Config(path = "activity.weight.kill", defaultValue = "5.0")
-    private double killWeight;
-
-    @Inject
-    @Config(path = "activity.threshold.hotspot", defaultValue = "300.0")
-    private double hotspotThreshold;
-
-    @Inject
-    @Config(path = "activity.threshold.active", defaultValue = "150.0")
-    private double activeThreshold;
-
-    @Inject
-    @Config(path = "activity.threshold.quiet", defaultValue = "60.0")
-    private double quietThreshold;
+    PlayerActivityService(TypedConfig<ActivityConfig> activityConfig) {
+        this.activityConfig = activityConfig;
+    }
 
     // Main-thread-only grid; plain HashMap is sufficient.
     private final Map<GridKey, HeatCell> cells = new HashMap<>();
@@ -63,17 +38,17 @@ public class PlayerActivityService {
 
     public void recordPresence(Location location) {
         cells.computeIfAbsent(GridKey.of(location), k -> new HeatCell())
-                .addPresence(presenceWeight);
+                .addPresence(activityConfig.get().getPresenceWeight());
     }
 
     public void recordCombat(Location location) {
         cells.computeIfAbsent(GridKey.of(location), k -> new HeatCell())
-                .addCombat(combatWeight);
+                .addCombat(activityConfig.get().getCombatWeight());
     }
 
     public void recordKill(Location location) {
         cells.computeIfAbsent(GridKey.of(location), k -> new HeatCell())
-                .addCombat(killWeight);
+                .addCombat(activityConfig.get().getKillWeight());
     }
 
     /**
@@ -82,8 +57,9 @@ public class PlayerActivityService {
      * Call periodically from the main thread.
      */
     public void decay() {
-        cells.values().forEach(cell -> cell.decay(decayFactor));
-        cells.entrySet().removeIf(e -> e.getValue().getHeatValue() < deadCellThreshold);
+        final ActivityConfig settings = activityConfig.get();
+        cells.values().forEach(cell -> cell.decay(settings.getDecayFactor()));
+        cells.entrySet().removeIf(e -> e.getValue().getHeatValue() < settings.getDeadCellThreshold());
     }
 
     /**
@@ -142,9 +118,10 @@ public class PlayerActivityService {
     }
 
     public ZoneClassification classify(double heat) {
-        if (heat >= hotspotThreshold) return ZoneClassification.HOTSPOT;
-        if (heat >= activeThreshold) return ZoneClassification.ACTIVE;
-        if (heat >= quietThreshold) return ZoneClassification.QUIET;
+        final ActivityConfig settings = activityConfig.get();
+        if (heat >= settings.getHotspotThreshold()) return ZoneClassification.HOTSPOT;
+        if (heat >= settings.getActiveThreshold()) return ZoneClassification.ACTIVE;
+        if (heat >= settings.getQuietThreshold()) return ZoneClassification.QUIET;
         return ZoneClassification.EMPTY;
     }
 

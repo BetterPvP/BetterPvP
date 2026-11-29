@@ -1,18 +1,27 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
 import com.google.inject.AbstractModule;
+import com.google.inject.TypeLiteral;
 import me.mykindos.betterpvp.core.access.ItemAccessService;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableHandler;
 import me.mykindos.betterpvp.core.command.CommandManager;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cutscene.CutsceneRegistry;
+import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.effects.EffectManager;
+import me.mykindos.betterpvp.core.energy.EnergyConfig;
 import me.mykindos.betterpvp.core.quest.ScopeResolver;
 import me.mykindos.betterpvp.core.quest.primitive.QuestPrimitiveHandlers;
 import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
+import me.mykindos.betterpvp.core.repair.RepairConfig;
+import me.mykindos.betterpvp.core.repair.SalvageConfig;
+import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactoryManager;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
+import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tips.TipManager;
+import me.mykindos.betterpvp.core.tracking.ActivityConfig;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 
 /**
@@ -32,6 +41,13 @@ public final class CoreBridgeModule extends AbstractModule {
 
     @Override
     protected void configure() {
+        bind(new TypeLiteral<TypedConfig<ActivityConfig>>() {}).toProvider(component::activityConfig);
+        bind(new TypeLiteral<TypedConfig<DiscordConfig>>() {}).toProvider(component::discordConfig);
+        bind(new TypeLiteral<TypedConfig<EnergyConfig>>() {}).toProvider(component::energyConfig);
+        bind(new TypeLiteral<TypedConfig<RepairConfig>>() {}).toProvider(component::repairConfig);
+        bind(new TypeLiteral<TypedConfig<ResourcePackConfig>>() {}).toProvider(component::resourcePackConfig);
+        bind(new TypeLiteral<TypedConfig<SalvageConfig>>() {}).toProvider(component::salvageConfig);
+        bind(new TypeLiteral<TypedConfig<TipConfig>>() {}).toProvider(component::tipConfig);
         bind(CommandManager.class).toProvider(component::commandManager);
         bind(CutsceneRegistry.class).toProvider(component::cutsceneRegistry);
         bind(EffectManager.class).toProvider(component::effectManager);

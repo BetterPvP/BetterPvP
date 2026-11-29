@@ -232,20 +232,21 @@ Grafana has the dashboard `BetterPvP network` from `network/files/dashboards`. A
 
 ## Web UIs
 
-On a box where `up.sh` ran as root, systemd keeps three port forwards on the box's `127.0.0.1`. Each starts again when its pod moves or the box reboots.
+On a box where `up.sh` ran as root, systemd keeps four port forwards on the box's `127.0.0.1`. Each starts again when its pod moves or the box reboots.
 
 | UI | Port | Unit |
 |---|---|---|
 | Argo CD | 8080 | `bpvp-forward@argocd` |
 | Grafana | 3300 | `bpvp-forward@grafana` |
 | Headlamp | 4466 | `bpvp-forward@headlamp` |
+| Files | 4477 | `bpvp-forward@files` |
 
-`ARGOCD_PORT`, `GRAFANA_PORT` and `HEADLAMP_PORT` change the ports.
+`ARGOCD_PORT`, `GRAFANA_PORT`, `HEADLAMP_PORT` and `FILES_PORT` change the ports.
 
-One SSH connection opens all three on your machine:
+One SSH connection opens all four on your machine:
 
 ```bash
-ssh -N -L 8080:127.0.0.1:8080 -L 3300:127.0.0.1:3300 -L 4466:127.0.0.1:4466 root@<box>
+ssh -N -L 8080:127.0.0.1:8080 -L 3300:127.0.0.1:3300 -L 4466:127.0.0.1:4466 -L 4477:127.0.0.1:4477 root@<box>
 ```
 
 Or put this in `~/.ssh/config` and run `ssh -N bpvp-uis`:
@@ -257,15 +258,17 @@ Host bpvp-uis
   LocalForward 8080 127.0.0.1:8080
   LocalForward 3300 127.0.0.1:3300
   LocalForward 4466 127.0.0.1:4466
+  LocalForward 4477 127.0.0.1:4477
 ```
 
-Then open `localhost:8080`, `localhost:3300` and `localhost:4466`. `deploy/logins.sh` on the box prints every login:
+Then open `localhost:8080`, `localhost:3300`, `localhost:4466` and `localhost:4477`. `deploy/logins.sh` on the box prints every login:
 
 | UI | Login |
 |---|---|
 | Argo CD | `admin`, with the password in the secret `argocd/argocd-initial-admin-secret` |
 | Grafana | `admin`, with the password in the secret `monitoring/grafana-admin` |
 | Headlamp | The token in the secret `monitoring/headlamp-token`, which does not expire |
+| Files | None. It listens on its pod's 127.0.0.1, so a port-forward, which takes cluster credentials, is the only way in |
 
 Without the forwards, such as on your own machine:
 
@@ -273,7 +276,10 @@ Without the forwards, such as on your own machine:
 kubectl -n argocd port-forward svc/argocd-server 8080:80
 kubectl -n monitoring port-forward svc/monitoring-grafana 3300:80
 kubectl -n monitoring port-forward svc/headlamp 4466:80
+kubectl -n bpvp port-forward svc/files-service 4477:80
 ```
+
+The files page (`files-service`) lists the pods in `bpvp`. Pick a container to browse its files: download a file, the last 256 KB of a log (`tail`) or a folder as a `.tar.gz`, or upload a file into the open folder. An upload never replaces a file that is there. A pod's files go with it, so download a saved Polar world or a crash report before its server is replaced. It reads and writes through `kubectl exec`, with `find`, `stat`, `cat`, `tail`, `tar` and `dd`, which a container without them can't be browsed with.
 
 Players and staff see a short label instead, such as `camp-1`. A server claims the lowest free label for its role from the `bpvp-labels` bucket at startup, frees it on shutdown, and a crashed server's label frees itself 30 seconds later. The label is on the GameServer as `agones.dev/sdk-label` and `/whereami` shows it with the GameServer name.
 

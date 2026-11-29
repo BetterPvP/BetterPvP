@@ -1,0 +1,90 @@
+{{- if has "files-service" .Values.services }}
+# A web page to browse, download and upload files in the running pods of bpvp. It listens on the pod's 127.0.0.1, so
+# only a port-forward reaches it (deploy/README.md, Web UIs).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: files-service
+  namespace: bpvp
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: files-service
+  namespace: bpvp
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list]
+  # A WebSocket exec is a GET, which the API checks as create since Kubernetes 1.31.
+  - apiGroups: [""]
+    resources: [pods/exec]
+    verbs: [get, create]
+  - apiGroups: [agones.dev]
+    resources: [gameservers]
+    verbs: [list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: files-service
+  namespace: bpvp
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: files-service
+subjects:
+  - kind: ServiceAccount
+    name: files-service
+    namespace: bpvp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: files-service
+  namespace: bpvp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: files-service
+  template:
+    metadata:
+      labels:
+        app: files-service
+    spec:
+      serviceAccountName: files-service
+      imagePullSecrets:
+        - name: ghcr
+      nodeSelector:
+        betterpvp.net/core: "true"
+      containers:
+        - name: files-service
+          image: {{ include "network.image" (list . "files-service") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: FILES_NAMESPACE
+              value: bpvp
+          resources:
+            requests:
+              memory: 96Mi
+            limits:
+              memory: 256Mi
+---
+# For kubectl port-forward svc/files-service. Nothing reaches the pod through the Service's own address.
+apiVersion: v1
+kind: Service
+metadata:
+  name: files-service
+  namespace: bpvp
+spec:
+  selector:
+    app: files-service
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+{{- end }}

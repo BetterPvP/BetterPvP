@@ -17,6 +17,7 @@ services:
   - clans-service
   - ledger-service
   - sessions-service
+  - files-service
 
 server:
   memory: 3Gi

@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.network.protocol.ServerKicks;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.MockedStatic;
 
@@ -26,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -177,6 +180,20 @@ class ServerDrainTest {
     }
 
     @Test
+    @DisplayName("A two minute countdown warns at 2:00, 1:00, 0:30 and 0:10, and nowhere else")
+    void warnsAtFixedTimes() {
+        final Player player = online.get(0);
+        drain.drainAfterCountdown();
+        for (int second = 0; second < 120; second++) {
+            drain.tick();
+        }
+
+        final ArgumentCaptor<Component> sent = ArgumentCaptor.forClass(Component.class);
+        verify(player, atLeastOnce()).sendMessage(sent.capture());
+        assertEquals(List.of("2:00", "1:00", "0:30", "0:10"), times(sent.getAllValues()));
+    }
+
+    @Test
     @DisplayName("A countdown on an empty server drains at once")
     void emptyServerSkipsCountdown() {
         online.clear();
@@ -214,4 +231,21 @@ class ServerDrainTest {
         field.set(drain, value);
     }
 
+
+    /** The countdown times a player was shown, such as {@code 2:00}, found anywhere in the messages they got. */
+    private static List<String> times(List<Component> messages) {
+        final List<String> times = new ArrayList<>();
+        messages.forEach(message -> collectTimes(message, times));
+        return times;
+    }
+
+    private static void collectTimes(Component component, List<String> times) {
+        if (component instanceof TextComponent text && text.content().matches("\\d+:\\d\\d")) {
+            times.add(text.content());
+        }
+        if (component instanceof TranslatableComponent translatable) {
+            translatable.arguments().forEach(argument -> collectTimes(argument.asComponent(), times));
+        }
+        component.children().forEach(child -> collectTimes(child, times));
+    }
 }

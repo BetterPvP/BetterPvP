@@ -45,6 +45,12 @@ for role in $ROLES; do
   fi
 done
 
+# Likewise the proxies, which Placement adds one to while a rollout waits for a current proxy.
+if kubectl -n "$ns" get proxyfleet proxy >/dev/null 2>&1; then
+  kubectl -n "$ns" patch proxyfleet proxy --type merge -p "{\"metadata\": {\"annotations\": {\"betterpvp.net/surge-from\": null}},
+    \"spec\": {\"replicas\": ${PROXY_REPLICAS:-2}}}" >/dev/null
+fi
+
 for fleet in $(kubectl -n "$ns" get fleets -l app.kubernetes.io/managed-by=fleet-sync -o jsonpath='{.items[*].metadata.name}'); do
   [[ " $ROLES " == *" $fleet "* ]] || kubectl -n "$ns" delete fleet "$fleet"
 done

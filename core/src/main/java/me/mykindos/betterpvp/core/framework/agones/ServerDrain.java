@@ -134,7 +134,7 @@ public class ServerDrain implements Listener {
             return;
         }
 
-        if (remaining % 60 == 0 || remaining == 30 || remaining == 10 || remaining <= 5) {
+        if (remaining == countdownSeconds || remaining == 60 || remaining == 30 || remaining == 10) {
             final Component left = Component.text(String.format("%d:%02d", remaining / 60, remaining % 60),
                     NamedTextColor.YELLOW);
             Bukkit.getOnlinePlayers().forEach(player -> UtilMessage.message(player, "core.prefix.server",

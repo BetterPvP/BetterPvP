@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.mine;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
@@ -26,7 +26,7 @@ public class MineCurrency {
     private final ItemFactory itemFactory;
 
     @Inject
-    public MineCurrency(@NotNull ItemRegistry itemRegistry, @NotNull ItemFactory itemFactory) {
+    MineCurrency(@NotNull ItemRegistry itemRegistry, @NotNull ItemFactory itemFactory) {
         this.itemRegistry = itemRegistry;
         this.itemFactory = itemFactory;
     }

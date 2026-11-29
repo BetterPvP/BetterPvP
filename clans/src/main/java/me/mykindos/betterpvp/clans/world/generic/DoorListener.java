@@ -1,9 +1,8 @@
 package me.mykindos.betterpvp.clans.world.generic;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import org.bukkit.Effect;
 import org.bukkit.Material;
@@ -18,14 +17,13 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
-@BPvPListener
 public class DoorListener implements Listener {
 
     private final ClanManager clanManager;
     private final CooldownManager cooldownManager;
 
     @Inject
-    public DoorListener(ClanManager clanManager, CooldownManager cooldownManager) {
+    DoorListener(ClanManager clanManager, CooldownManager cooldownManager) {
         this.clanManager = clanManager;
         this.cooldownManager = cooldownManager;
     }

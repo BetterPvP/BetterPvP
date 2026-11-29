@@ -26,13 +26,14 @@ import me.mykindos.betterpvp.clans.world.ship.ShipService;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.config.ConfigInjectorModule;
-import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.CurrentMode;
 import me.mykindos.betterpvp.core.framework.ModuleLoadedEvent;
 import me.mykindos.betterpvp.core.framework.adapter.Adapters;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapters;
+import me.mykindos.betterpvp.core.framework.feature.CoreServices;
+import me.mykindos.betterpvp.core.framework.feature.FeatureRegistry;
 import me.mykindos.betterpvp.core.framework.sidebar.Sidebar;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarType;
@@ -58,6 +59,7 @@ import org.reflections.scanners.Scanners;
 import java.lang.reflect.Field;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 @Singleton
 @CustomLog
@@ -70,12 +72,14 @@ public class Clans extends BPvPPlugin {
     private Injector injector;
 
     @Inject
-    private Database database;
-
-    @Inject
     private UpdateEventExecutor updateEventExecutor;
 
     private ClanManager clanManager;
+
+    @Getter
+    private ClansComponent component;
+
+    private FeatureRegistry featureRegistry;
 
     @Override
     public void onLoad() {
@@ -108,14 +112,15 @@ public class Clans extends BPvPPlugin {
 
             setupVoidWorld();
 
+            // Before anything is built, since ClanManager reads its tables as it is constructed
+            core.getServices().database().getConnection().runDatabaseMigrations(getClass().getClassLoader(), "classpath:clans-migrations/postgres/", "clans");
+
             Reflections reflections = new Reflections(PACKAGE, Scanners.FieldsAnnotated);
             Set<Field> fields = reflections.getFieldsAnnotatedWith(Config.class);
 
             injector = core.getInjector().createChildInjector(new ClansInjectorModule(this),
                     new ConfigInjectorModule(this, fields));
             injector.injectMembers(this);
-
-            database.getConnection().runDatabaseMigrations(getClass().getClassLoader(), "classpath:clans-migrations/postgres/", "clans");
 
             Bukkit.getPluginManager().callEvent(new ModuleLoadedEvent("Clans"));
 
@@ -124,6 +129,11 @@ public class Clans extends BPvPPlugin {
 
             var clansCommandLoader = injector.getInstance(ClansCommandLoader.class);
             clansCommandLoader.loadCommands(PACKAGE);
+
+            final CoreServices services = core.getServices();
+            component = DaggerClansComponent.factory().create(this, services, new InjectorClansGuiceServices(injector));
+            featureRegistry = new FeatureRegistry(this, clansCommandLoader, services);
+            featureRegistry.enable(component.features());
 
             var clanTipManager = injector.getInstance(ClansTipLoader.class);
             clanTipManager.loadTips(PACKAGE);
@@ -152,13 +162,17 @@ public class Clans extends BPvPPlugin {
 
             final Adapters adapters = new Adapters(this);
             final Reflections reflectionAdapters = new Reflections(PACKAGE);
-            adapters.loadAdapters(reflectionAdapters.getTypesAnnotatedWith(PluginAdapter.class));
-            adapters.loadAdapters(reflectionAdapters.getTypesAnnotatedWith(PluginAdapters.class));
+            adapters.loadAdapters(builtByGuice(reflectionAdapters.getTypesAnnotatedWith(PluginAdapter.class)));
+            adapters.loadAdapters(builtByGuice(reflectionAdapters.getTypesAnnotatedWith(PluginAdapters.class)));
 
             final ItemLoader itemLoader = new ItemLoader(this);
-            itemLoader.load(adapters, reflectionAdapters.getTypesAnnotatedWith(ItemKey.class));
+            itemLoader.load(adapters, builtByGuice(reflectionAdapters.getTypesAnnotatedWith(ItemKey.class)));
             this.registerItems();
         }
+    }
+
+    private static Set<Class<?>> builtByGuice(Set<Class<?>> scanned) {
+        return scanned.stream().filter(type -> !ClansDaggerPackages.owns(type)).collect(Collectors.toSet());
     }
 
     private static void setupVoidWorld() {
@@ -184,6 +198,9 @@ public class Clans extends BPvPPlugin {
 
     @Override
     public void onDisable() {
+        if (featureRegistry != null) {
+            featureRegistry.disable();
+        }
         if (injector != null) {
             injector.getInstance(ClanWriter.class).flushProperties(false);
             // Un-paste every ship before the worlds save. The hulls are drawn fresh each boot from their structures, so

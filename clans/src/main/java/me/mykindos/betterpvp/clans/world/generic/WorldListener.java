@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.clans.world.generic;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.framework.ModuleLoadedEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -62,7 +61,6 @@ import java.util.Map;
 import java.util.Objects;
 
 @CustomLog
-@BPvPListener
 public class WorldListener implements Listener {
 
     private final ClientManager clientManager;
@@ -75,7 +73,7 @@ public class WorldListener implements Listener {
     private final HashMap<Item, Long> blood = new HashMap<>();
 
     @Inject
-    public WorldListener(ClientManager clientManager, ItemFactory itemFactory) {
+    WorldListener(ClientManager clientManager, ItemFactory itemFactory) {
         this.clientManager = clientManager;
         this.itemFactory = itemFactory;
     }

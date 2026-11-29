@@ -1,0 +1,36 @@
+package me.mykindos.betterpvp.clans;
+
+import java.util.List;
+
+/**
+ * The Clans packages whose classes Dagger builds. Guice's classpath scans skip them, so nothing in them is built
+ * twice.
+ */
+public final class ClansDaggerPackages {
+
+    private static final List<String> PACKAGES = List.of(
+            "me.mykindos.betterpvp.clans.quest",
+            "me.mykindos.betterpvp.clans.world.generic",
+            "me.mykindos.betterpvp.clans.world.mine",
+            "me.mykindos.betterpvp.clans.world.props",
+            "me.mykindos.betterpvp.clans.world.residents",
+            "me.mykindos.betterpvp.clans.world.whatsnew");
+
+    private ClansDaggerPackages() {
+    }
+
+    public static List<String> packages() {
+        return PACKAGES;
+    }
+
+    public static boolean owns(Class<?> type) {
+        final String name = type.getPackageName();
+        for (String moved : PACKAGES) {
+            if (name.equals(moved) || name.startsWith(moved + ".")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+}

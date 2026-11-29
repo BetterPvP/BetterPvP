@@ -25,11 +25,18 @@ dependencies {
     compileOnly(libs.packetevents)
     compileOnly(libs.modelengine)
 
+    // Core loads the Dagger runtime for every plugin
+    compileOnly(libs.dagger)
+    compileOnly(libs.jakarta.inject)
+    annotationProcessor(libs.dagger.compiler)
+
     annotationProcessor(libs.lombok)
     compileOnly(libs.lombok)
 
     testImplementation(libs.bundles.test)
     testImplementation(project(":core"))
+    testImplementation(testFixtures(project(":core")))
+    testImplementation(libs.dagger)
     testImplementation(libs.mapper)
     testImplementation(libs.modelengine)
     testImplementation("org.mockito:mockito-core:5.23.0")

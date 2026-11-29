@@ -66,6 +66,8 @@ public final class SmokeServer {
                 .withEnv("BPVP_DB_USER", DB_USER)
                 .withEnv("BPVP_DB_PASSWORD", DB_PASSWORD)
                 .withEnv("JAVA_OPTS", "-Xmx3G -XX:+UseG1GC")
+                // Bots join back to back from one address
+                .withEnv("BPVP_CONFIG_SET", "bukkit.yml .settings.connection-throttle -1")
                 .withCopyToContainer(Transferable.of(serverProperties()), "/config/server.properties")
                 .withLogConsumer(logTo(log))
                 .withLogConsumer(waiting)

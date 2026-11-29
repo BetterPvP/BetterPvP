@@ -29,9 +29,10 @@ class ClanTest {
             assertEquals("LEADER", server.awaitRow("SELECT rank FROM clan_members WHERE clan = ? AND member = ?",
                     Duration.ofSeconds(15), Long.parseLong(clanId), Bot.offlineUuid(name).toString()));
 
-            // New players start in the travel hub, and land is only claimable in the main world
+            // New players start in the travel hub, and land is only claimable in the main world. Core's /tp
+            // shadows the vanilla one, so the namespaced command it is.
             final int seen = bot.teleports();
-            final String reply = server.console("execute in minecraft:overworld run tp " + name + " 8 -60 8");
+            final String reply = server.console("execute in minecraft:overworld run minecraft:teleport " + name + " 8 -60 8");
             assertTrue(reply.startsWith("Teleported"), "The console could not teleport " + name + ": " + reply);
             bot.awaitTeleport(seen, Duration.ofSeconds(10));
             bot.command("clan claim");

@@ -6,14 +6,13 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * One feature's settings, read from a plugin config file into a record and read again when the plugin reloads.
+ * One feature's settings, read from a plugin config file into a typed class and read again when the plugin reloads.
  * <p>
  * Callers hold the {@code TypedConfig} and call {@link #get()} each time they need a value, so a reload reaches
- * them without re-injecting anything. The reader writes each default into the file the first time it is missing,
- * the way {@code @Config} fields did.
+ * them without re-injecting anything. The reader writes each missing default into the file.
  * <p>
- * It registers {@link #reload()} as a lambda rather than implementing {@code Reloadable}, because the listener
- * loaders build every {@code Reloadable} in their package through Guice.
+ * It is not a {@code Reloadable} itself, because the listener loaders build every {@code Reloadable} in their
+ * package through Guice.
  */
 public final class TypedConfig<T> implements Supplier<T> {
 

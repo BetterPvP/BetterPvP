@@ -15,8 +15,8 @@ import java.util.Collection;
 import java.util.Set;
 @CustomLog
 /**
- * Registers achievements and their categories. Plugins still on Guice subclass it to scan their package; plugins on
- * Dagger hand it built objects through a feature's content.
+ * Registers achievements and their categories, either by scanning a package in a subclass or from objects a
+ * feature has already built.
  */
 public class AchievementLoader extends Loader {
     private final AchievementManager achievementManager;

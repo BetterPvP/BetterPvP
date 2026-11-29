@@ -44,6 +44,8 @@ public class PlayerHandoffListener implements Listener {
     private void wanted(@NotNull UUID id) {
         final Player player = Bukkit.getPlayer(id);
         if (player == null) {
+            // Claimed here but still connecting, and now joining elsewhere
+            handoff.releaseUnjoined(id);
             return;
         }
         handoff.handOver(player);
@@ -115,7 +117,7 @@ public class PlayerHandoffListener implements Listener {
         }
         handoff.heartbeat();
         final Set<UUID> online = Bukkit.getOnlinePlayers().stream().map(Player::getUniqueId).collect(Collectors.toSet());
-        handoff.releaseAbandoned(online, Duration.ofSeconds(30));
+        handoff.releaseAbandoned(online);
     }
 
     @UpdateEvent(delay = 60_000)
@@ -126,7 +128,13 @@ public class PlayerHandoffListener implements Listener {
         for (UUID id : handoff.owned()) {
             final Player player = Bukkit.getPlayer(id);
             if (player != null) {
-                handoff.save(player);
+                handoff.save(player).thenAccept(saved -> {
+                    // A save the store turns down means a newer lease fenced the player, so their play here is not kept
+                    if (!saved && handoff.owned().contains(id)) {
+                        log.warn("{} lost their lease on this server, sending them back through the proxy", player.getName()).submit();
+                        UtilServer.runTask(core, () -> player.kick(Translations.component("core.session.held")));
+                    }
+                });
             }
         }
     }

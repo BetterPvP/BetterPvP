@@ -22,6 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
+import java.util.function.LongSupplier;
 
 /**
  * Moves a player's state onto this server when they arrive and off it when they leave.
@@ -45,6 +46,7 @@ public class PlayerHandoff {
     private final PlayerStateStore store;
     private final PlayerStateCapture capture;
     private final PlayerDataFlush flush;
+    private final LongSupplier clock;
 
     private final Map<UUID, Ownership> owned = new ConcurrentHashMap<>();
     private final Map<UUID, PlayerState> arriving = new ConcurrentHashMap<>();
@@ -53,6 +55,13 @@ public class PlayerHandoff {
     @Inject
     public PlayerHandoff(@NotNull PlayerLeases leases, @NotNull PlayerStateStore store,
                          @NotNull PlayerStateCapture capture, @NotNull PlayerDataFlush flush) {
+        this(leases, store, capture, flush, System::currentTimeMillis);
+    }
+
+    /** @param clock the time claims are aged by */
+    PlayerHandoff(@NotNull PlayerLeases leases, @NotNull PlayerStateStore store, @NotNull PlayerStateCapture capture,
+                  @NotNull PlayerDataFlush flush, @NotNull LongSupplier clock) {
+        this.clock = clock;
         this.leases = leases;
         this.store = store;
         this.capture = capture;
@@ -79,7 +88,7 @@ public class PlayerHandoff {
                     .thenCompose(ignored -> flush.arrived(player, epoch.getAsLong()))
                     .thenCompose(ignored -> store.load(player))
                     .thenApply(state -> {
-                        owned.put(player, new Ownership(epoch.getAsLong(), new AtomicLong(fence), System.currentTimeMillis()));
+                        owned.put(player, new Ownership(epoch.getAsLong(), new AtomicLong(fence), clock.getAsLong()));
                         state.ifPresent(loaded -> arriving.put(player, loaded));
                         return true;
                     })
@@ -175,7 +184,7 @@ public class PlayerHandoff {
             final long fence = SessionProtocol.firstVersion(epoch.getAsLong());
             return store.fence(id, fence).thenCompose(ignored -> flush.arrived(id, epoch.getAsLong())).thenApply(ignored -> {
                 handedOver.remove(id);
-                owned.put(id, new Ownership(epoch.getAsLong(), new AtomicLong(fence), System.currentTimeMillis()));
+                owned.put(id, new Ownership(epoch.getAsLong(), new AtomicLong(fence), clock.getAsLong()));
                 return true;
             }).whenComplete((ignored, failure) -> {
                 if (failure != null) {
@@ -234,13 +243,37 @@ public class PlayerHandoff {
 
     /** Releases players that were claimed but never joined within {@code grace}, without saving them. */
     public void releaseAbandoned(@NotNull Set<UUID> online, @NotNull Duration grace) {
-        final long cutoff = System.currentTimeMillis() - grace.toMillis();
+        final long cutoff = clock.getAsLong() - grace.toMillis();
         owned.forEach((id, ownership) -> {
             if (!online.contains(id) && ownership.getClaimedAt() < cutoff && owned.remove(id, ownership)) {
                 arriving.remove(id);
                 leases.release(id, ownership.getEpoch());
             }
         });
+    }
+
+    /**
+     * Releases players claimed two minutes ago who never joined. A player only counts as online once their client is
+     * configured, and a resource pack download can take longer than a minute.
+     */
+    public void releaseAbandoned(@NotNull Set<UUID> online) {
+        releaseAbandoned(online, Duration.ofMinutes(2));
+    }
+
+    /**
+     * Releases a player this server claimed and who has not joined, because another server is claiming them, so it
+     * does not wait out the claim.
+     *
+     * @return whether the player was claimed here and not yet joined
+     */
+    public boolean releaseUnjoined(@NotNull UUID id) {
+        final Ownership ownership = owned.get(id);
+        if (ownership == null || !owned.remove(id, ownership)) {
+            return false;
+        }
+        arriving.remove(id);
+        leases.release(id, ownership.getEpoch());
+        return true;
     }
 
     public @NotNull Set<UUID> owned() {

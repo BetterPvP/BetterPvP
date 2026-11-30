@@ -327,6 +327,24 @@ class ClanServiceTest {
     }
 
     @Test
+    void twoPromotionsFromTheSameRankRaiseItOnce() {
+        final Connection server = server();
+        final UUID recruit = UUID.randomUUID();
+        assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
+        assertTrue(send(server, member(ClanOp.MEMBER_ADD, 1L, recruit, "RECRUIT")).isApplied());
+
+        // Two admins on two servers both saw a recruit
+        assertTrue(send(server, member(ClanOp.MEMBER_PROMOTE, 1L, recruit, "RECRUIT")).isApplied());
+        assertFalse(send(server(), member(ClanOp.MEMBER_PROMOTE, 1L, recruit, "RECRUIT")).isApplied(),
+                "The second promotion was meant for a recruit, who is a member by now");
+
+        assertEquals("MEMBER", text("SELECT rank FROM clan_members WHERE member = '" + recruit + "'"));
+        assertFalse(send(server, member(ClanOp.MEMBER_DEMOTE, 1L, recruit, "ADMIN")).isApplied());
+        assertTrue(send(server, member(ClanOp.MEMBER_DEMOTE, 1L, recruit, "MEMBER")).isApplied());
+        assertEquals("RECRUIT", text("SELECT rank FROM clan_members WHERE member = '" + recruit + "'"));
+    }
+
+    @Test
     void aKillMovesDominanceFromWhatIsStored() {
         final Connection server = server();
         assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());

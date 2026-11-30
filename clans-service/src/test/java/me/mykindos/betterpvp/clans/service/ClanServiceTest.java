@@ -668,18 +668,30 @@ class ClanServiceTest {
 
     /** The clan tables as the plugin's migrations create them, so the test schema cannot drift from the real one. */
     private static List<String> clanTableDefinitions() throws IOException {
-        final Pattern create = Pattern.compile("CREATE TABLE IF NOT EXISTS (\\w+)\\s*\\(.*?\\);", Pattern.DOTALL);
+        final Pattern create = Pattern.compile("^(?:CREATE TABLE IF NOT EXISTS (\\w+)\\s*\\(.*?\\);"
+                + "|(?:ALTER TABLE|UPDATE|DELETE FROM) (\\w+)\\b[^;]*;"
+                + "|CREATE UNIQUE INDEX IF NOT EXISTS \\w+ ON (\\w+)\\b[^;]*;)", Pattern.DOTALL | Pattern.MULTILINE);
         final List<String> definitions = new ArrayList<>();
         try (var files = Files.list(MIGRATIONS)) {
             for (Path file : files.sorted().toList()) {
                 final Matcher matcher = create.matcher(Files.readString(file));
                 while (matcher.find()) {
-                    if (CLAN_TABLES.contains(matcher.group(1))) {
+                    if (CLAN_TABLES.contains(tableOf(matcher))) {
                         definitions.add(matcher.group());
                     }
                 }
             }
         }
         return definitions;
+    }
+
+    /** The clan table a migration statement creates, alters or writes, as the statement pattern captured it. */
+    private static String tableOf(Matcher matcher) {
+        for (int group = 1; group <= matcher.groupCount(); group++) {
+            if (matcher.group(group) != null) {
+                return matcher.group(group);
+            }
+        }
+        return "";
     }
 }

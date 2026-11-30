@@ -10,10 +10,10 @@ import me.mykindos.betterpvp.core.energy.events.DegenerateEnergyEvent;
 import me.mykindos.betterpvp.core.energy.events.EnergyEvent;
 import me.mykindos.betterpvp.core.energy.events.RegenerateEnergyEvent;
 import me.mykindos.betterpvp.core.energy.events.UpdateMaxEnergyEvent;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -145,7 +145,7 @@ public class EnergyService {
             double regen = settings.getEnergyPerSecond();
 
             if (settings.isNerfEnergyRegen()) {
-                if (player.isSprinting() || UtilBlock.isInLiquid(player) || player.isGliding()) {
+                if (player.isSprinting() || Footing.isInLiquid(player) || player.isGliding()) {
                     regen = settings.getNerfedEnergyPerSecond();
                 }
             }

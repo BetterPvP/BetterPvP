@@ -16,9 +16,9 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.model.display.DisplayObject;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -195,7 +195,7 @@ public class Barrage extends BowChargeSkill implements Listener, PassiveSkill, D
                     continue;
                 }
 
-                if (UtilBlock.isInLiquid(player)) {
+                if (Footing.isInLiquid(player)) {
                     iterator.remove();
                     continue;
                 }

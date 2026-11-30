@@ -14,12 +14,12 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
@@ -93,7 +93,7 @@ public class BattleTaunt extends ChannelSkill implements InteractSkill, Cooldown
                         activeIterator.remove();
                     } else if (!player.getInventory().getItemInMainHand().getType().name().contains("SWORD")) {
                         activeIterator.remove();
-                    } else if (UtilBlock.isInLiquid(player)) {
+                    } else if (Footing.isInLiquid(player)) {
                         activeIterator.remove();
                     } else {
 

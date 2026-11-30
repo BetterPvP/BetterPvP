@@ -4,7 +4,7 @@ import lombok.Getter;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
@@ -73,7 +73,7 @@ public class EntityInteractionActor implements InteractionActor {
 
     @Override
     public boolean isInLiquid() {
-        return UtilBlock.isInLiquid(entity);
+        return Footing.isInLiquid(entity);
     }
 
     @Override

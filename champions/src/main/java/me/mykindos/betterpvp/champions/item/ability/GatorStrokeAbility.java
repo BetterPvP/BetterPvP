@@ -13,9 +13,9 @@ import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.temper.TemperService;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Effect;
@@ -73,7 +73,7 @@ public class GatorStrokeAbility extends TemperInteraction implements DisplayedIn
             return new InteractionResult.Fail(InteractionResult.FailReason.CONDITIONS);
         }
 
-        if (!UtilBlock.isInWater(player)) {
+        if (!Footing.isInWater(player)) {
             return new InteractionResult.Fail(InteractionResult.FailReason.CONDITIONS);
         }
 

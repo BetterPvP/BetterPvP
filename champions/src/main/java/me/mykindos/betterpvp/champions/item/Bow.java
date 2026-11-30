@@ -12,8 +12,8 @@ import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.model.WeaponItem;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
@@ -52,7 +52,7 @@ public class Bow extends WeaponItem implements Listener, Reloadable {
         if (itemInstanceOptional.isPresent() && itemInstanceOptional.get().getBaseItem() != this) return;
 
         final LivingEntity livingEntity = event.getEntity();
-        if (UtilBlock.isInLiquid(livingEntity)) {
+        if (Footing.isInLiquid(livingEntity)) {
             UtilMessage.message(livingEntity, "core.prefix.bow", "champions.item.bow.liquid");
             event.setCancelled(true);
             return;

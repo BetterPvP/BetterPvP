@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.block.Footing;
 import org.bukkit.Effect;
 import org.bukkit.Material;
@@ -53,7 +52,7 @@ public class SpongeListener implements Listener {
 
         final Player player = event.getPlayer();
 
-        if (!UtilBlock.isStandingOn(event.getPlayer(), event.getClickedBlock().getType())) {
+        if (!Footing.isStandingOn(event.getPlayer(), event.getClickedBlock().getType())) {
             return;
         }
 

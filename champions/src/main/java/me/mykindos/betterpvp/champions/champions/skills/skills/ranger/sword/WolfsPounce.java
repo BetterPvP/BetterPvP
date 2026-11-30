@@ -22,7 +22,6 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
@@ -192,7 +191,7 @@ public class WolfsPounce extends ChargeSkill implements InteractSkill, CooldownS
             // Mark as grounded if they're on the ground
             // If they're grounded for more than 250ms, remove them
             final Pounce pounce = pounces.get(player);
-            if (pounce.getGroundTime() == -1 && (Footing.isGrounded(player) || UtilBlock.isInLiquid(player))) {
+            if (pounce.getGroundTime() == -1 && (Footing.isGrounded(player) || Footing.isInLiquid(player))) {
                 pounce.setGroundTime(System.currentTimeMillis());
             } else if (pounce.getGroundTime() != -1 && UtilTime.elapsed(pounce.getGroundTime(), 250)) {
                 iterator.remove();

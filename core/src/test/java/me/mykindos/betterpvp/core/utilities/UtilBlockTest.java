@@ -129,22 +129,22 @@ class UtilBlockTest {
     void footing() {
         final Player onStone = playerAt(64, Material.STONE);
         assertTrue(Footing.isGrounded(onStone));
-        assertTrue(UtilBlock.isStandingOn(onStone, Material.STONE));
-        assertFalse(UtilBlock.isStandingOn(onStone, Material.DIRT));
+        assertTrue(Footing.isStandingOn(onStone, Material.STONE));
+        assertFalse(Footing.isStandingOn(onStone, Material.DIRT));
 
         final Player falling = playerAt(80, Material.STONE);
         assertFalse(Footing.isGrounded(falling));
-        assertFalse(UtilBlock.isStandingOn(falling, Material.STONE));
+        assertFalse(Footing.isStandingOn(falling, Material.STONE));
     }
 
     @Test
     @DisplayName("standing in water or lava is being in liquid")
     void liquid() {
-        assertTrue(UtilBlock.isInWater(playerIn(Material.WATER)));
-        assertTrue(UtilBlock.isInLiquid(playerIn(Material.WATER)));
-        assertTrue(UtilBlock.isInLava(playerIn(Material.LAVA)));
-        assertTrue(UtilBlock.isInLiquid(playerIn(Material.LAVA)));
-        assertFalse(UtilBlock.isInLiquid(playerIn(Material.AIR)));
+        assertTrue(Footing.isInWater(playerIn(Material.WATER)));
+        assertTrue(Footing.isInLiquid(playerIn(Material.WATER)));
+        assertTrue(Footing.isInLava(playerIn(Material.LAVA)));
+        assertTrue(Footing.isInLiquid(playerIn(Material.LAVA)));
+        assertFalse(Footing.isInLiquid(playerIn(Material.AIR)));
     }
 
     /**

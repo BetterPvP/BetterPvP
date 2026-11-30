@@ -21,7 +21,6 @@ import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.temper.TemperService;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
@@ -110,7 +109,7 @@ public class VolticBashAbility extends TemperInteraction implements DisplayedInt
         Player player = (Player) actor.getEntity();
 
         // Check if player is in liquid
-        if (UtilBlock.isInLiquid(player)) {
+        if (Footing.isInLiquid(player)) {
             UtilMessage.message(player, "core.prefix.thunderclap-aegis", "champions.item.voltic-bash.water", Translations.component("champions.item.voltic-bash.name").color(NamedTextColor.GREEN));
             return new InteractionResult.Fail(InteractionResult.FailReason.CONDITIONS);
         }

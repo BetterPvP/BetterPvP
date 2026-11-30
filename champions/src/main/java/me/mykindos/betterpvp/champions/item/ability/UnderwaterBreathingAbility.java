@@ -13,7 +13,7 @@ import me.mykindos.betterpvp.core.interaction.InteractionResult;
 import me.mykindos.betterpvp.core.interaction.actor.InteractionActor;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -47,7 +47,7 @@ public class UnderwaterBreathingAbility extends AbstractInteraction implements D
             return new InteractionResult.Fail(InteractionResult.FailReason.CONDITIONS);
         }
 
-        if (!UtilBlock.isInWater(player)) {
+        if (!Footing.isInWater(player)) {
             return new InteractionResult.Fail(InteractionResult.FailReason.CONDITIONS);
         }
 

@@ -78,6 +78,21 @@ public class ClanMembersRecord extends UpdatableRecordImpl<ClanMembersRecord> {
         return (String) get(3);
     }
 
+    /**
+     * Setter for <code>public.clan_members.realm</code>.
+     */
+    public ClanMembersRecord setRealm(Integer value) {
+        set(4, value);
+        return this;
+    }
+
+    /**
+     * Getter for <code>public.clan_members.realm</code>.
+     */
+    public Integer getRealm() {
+        return (Integer) get(4);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -101,13 +116,14 @@ public class ClanMembersRecord extends UpdatableRecordImpl<ClanMembersRecord> {
     /**
      * Create a detached, initialised ClanMembersRecord
      */
-    public ClanMembersRecord(Integer id, Long clan, String member, String rank) {
+    public ClanMembersRecord(Integer id, Long clan, String member, String rank, Integer realm) {
         super(ClanMembers.CLAN_MEMBERS);
 
         setId(id);
         setClan(clan);
         setMember(member);
         setRank(rank);
+        setRealm(realm);
         resetChangedOnNotNull();
     }
 }

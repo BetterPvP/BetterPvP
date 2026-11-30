@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -28,7 +28,7 @@ public class RenameSubCommand extends ClanSubCommand {
     private final ClanWriter writer;
 
     @Inject
-    public RenameSubCommand(ClanManager clanManager, ClientManager clientManager, ClanWriter writer) {
+    RenameSubCommand(ClanManager clanManager, ClientManager clientManager, ClanWriter writer) {
         super(clanManager, clientManager);
         this.writer = writer;
     }

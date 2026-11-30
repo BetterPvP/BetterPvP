@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -24,7 +24,7 @@ public class LogsSubCommand extends ClanSubCommand {
     private final LogRepository logRepository;
 
     @Inject
-    public LogsSubCommand(ClanManager clanManager, ClientManager clientManager, LogRepository logRepository) {
+    LogsSubCommand(ClanManager clanManager, ClientManager clientManager, LogRepository logRepository) {
         super(clanManager, clientManager);
         this.logRepository = logRepository;
     }

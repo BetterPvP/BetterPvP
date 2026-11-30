@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import java.util.Optional;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -30,7 +30,7 @@ public class StuckSubCommand extends ClanSubCommand {
     private final ZoneManager zoneManager;
 
     @Inject
-    public StuckSubCommand(ClanManager clanManager, ClientManager clientManager, CooldownManager cooldownManager, ZoneManager zoneManager) {
+    StuckSubCommand(ClanManager clanManager, ClientManager clientManager, CooldownManager cooldownManager, ZoneManager zoneManager) {
         super(clanManager, clientManager);
         this.cooldownManager = cooldownManager;
         this.zoneManager = zoneManager;

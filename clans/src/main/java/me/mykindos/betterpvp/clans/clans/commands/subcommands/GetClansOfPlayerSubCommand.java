@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -24,7 +24,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class GetClansOfPlayerSubCommand extends ClanSubCommand {
 
     @Inject
-    public GetClansOfPlayerSubCommand(ClanManager clanManager, ClientManager clientManager) {
+    GetClansOfPlayerSubCommand(ClanManager clanManager, ClientManager clientManager) {
         super(clanManager, clientManager);
     }
 

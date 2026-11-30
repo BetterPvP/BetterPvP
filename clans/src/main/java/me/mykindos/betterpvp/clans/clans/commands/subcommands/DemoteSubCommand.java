@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -27,7 +27,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class DemoteSubCommand extends ClanSubCommand {
 
     @Inject
-    public DemoteSubCommand(ClanManager clanManager, ClientManager clientManager) {
+    DemoteSubCommand(ClanManager clanManager, ClientManager clientManager) {
         super(clanManager, clientManager);
     }
 

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
 import me.mykindos.betterpvp.clans.clans.commands.ClanSubCommand;
@@ -26,7 +26,7 @@ public class ClanHelpSubCommand extends ClanSubCommand {
 
     private final ClanCommand clanCommand;
     @Inject
-    public ClanHelpSubCommand(ClanManager clanManager, ClientManager clientManager, ClanCommand clanCommand) {
+    ClanHelpSubCommand(ClanManager clanManager, ClientManager clientManager, ClanCommand clanCommand) {
         super(clanManager, clientManager);
         aliases.addAll(List.of("?", "h"));
 

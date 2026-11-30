@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
@@ -25,7 +25,7 @@ public class JoinSubCommand extends ClanSubCommand {
     private final ZoneManager zoneManager;
 
     @Inject
-    public JoinSubCommand(ClanManager clanManager, ClientManager clientManager, ZoneManager zoneManager) {
+    JoinSubCommand(ClanManager clanManager, ClientManager clientManager, ZoneManager zoneManager) {
         super(clanManager, clientManager);
         this.zoneManager = zoneManager;
     }

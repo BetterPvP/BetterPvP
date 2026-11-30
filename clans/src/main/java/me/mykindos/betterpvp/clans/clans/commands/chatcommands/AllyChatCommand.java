@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.commands.chatcommands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -25,7 +25,7 @@ public class AllyChatCommand extends Command {
     private final ClanManager clanManager;
 
     @Inject
-    public AllyChatCommand(Clans clans, ClanManager clanManager){
+    AllyChatCommand(Clans clans, ClanManager clanManager){
         this.clans = clans;
         this.clanManager = clanManager;
 

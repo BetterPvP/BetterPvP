@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.FallbackItem;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -23,7 +23,7 @@ public class CoalItem extends BaseItem {
     }
 
     @Inject
-    private CoalItem() {
+    CoalItem() {
         super(translatableName("core.item.coal.name"), model, ItemGroup.MATERIAL, ItemRarity.COMMON);
         addBaseComponent(new FuelComponent(10_000L, 800.0f));
     }

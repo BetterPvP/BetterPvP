@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -13,7 +13,7 @@ import me.mykindos.betterpvp.core.item.ItemRarity;
 public class VoidglassCore extends BaseItem {
 
     @Inject
-    private VoidglassCore() {
+    VoidglassCore() {
         super(translatableName("core.item.voidglass-core.name"), Item.model("voidglass_core"), ItemGroup.MATERIAL, ItemRarity.MYTHICAL);
     }
 

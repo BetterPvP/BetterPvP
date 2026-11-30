@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -23,12 +23,12 @@ public class Rope extends BaseItem {
     private transient boolean registered;
 
     @Inject
-    private Rope() {
+    Rope() {
         super(translatableName("core.item.rope.name"), Item.model("rope", 64), ItemGroup.MATERIAL, ItemRarity.COMMON);
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
         if (registered) return;
         registered = true;
         final BaseItem string = itemFactory.getFallbackItem(Material.STRING);

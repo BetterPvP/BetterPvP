@@ -132,6 +132,8 @@ class PostgresOutageTest {
             }
         });
         server.getConnection().flush(Duration.ofSeconds(2));
+        // Postgres taking connections again does not mean the service's own pool has replaced the ones it lost
+        awaitClansWriting(server);
         assertTrue(server.mutate(ClanMutation.builder().op(ClanOp.CREATE).clan(clan).name("Outage").realm(1).build())
                 .isApplied());
 
@@ -141,15 +143,25 @@ class PostgresOutageTest {
         Thread.sleep(OUTAGE.toMillis());
         network.startPostgres();
         final ClanReply reply = during.join();
-        // A write that was in flight may still land once the database is back, and is then announced
-        Thread.sleep(OUTAGE.toMillis());
+        // A write that was in flight may still land once the database is back. The service applies writes in order,
+        // so once it answers a later one, that write has landed or failed for good.
+        awaitClansWriting(server);
 
-        final String stored = property(clan, "points");
-        assertEquals(reply.isApplied() || !announced.isEmpty(), "7".equals(stored),
+        final boolean stored = "7".equals(property(clan, "points"));
+        if (stored && !reply.isApplied()) {
+            Network.await("the write that landed late to be announced", () -> !announced.isEmpty());
+        }
+        assertEquals(reply.isApplied() || !announced.isEmpty(), stored,
                 "a clan write landed that no server was told about, or was announced and not stored");
         assertTrue(server.mutate(ClanMutation.builder().op(ClanOp.PROPERTIES).clan(clan)
                 .properties(Map.of("points", "8")).build()).isApplied());
         assertEquals("8", property(clan, "points"));
+    }
+
+    /** Waits until the Clans service answers a write it can only answer by reaching Postgres. */
+    private static void awaitClansWriting(FakeServer server) {
+        final ClanMutation probe = ClanMutation.builder().op(ClanOp.RENAME).clan(-1).name("probe").build();
+        Network.await("the Clans service to reach Postgres", () -> "No clan -1".equals(server.mutate(probe).getError()));
     }
 
     private static CompletableFuture<LedgerReceipt> buy(FakeServer server, String buyer, AtomicLong coins, String order) {

@@ -1,9 +1,8 @@
 package me.mykindos.betterpvp.clans.scene;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactoryManager;
 import me.mykindos.betterpvp.core.world.content.FactorySpawnPoints;
 import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
@@ -17,14 +16,27 @@ import java.util.List;
  * Spawns clans NPCs in the main world at data-points named {@code clans:<type>} (e.g. {@code clans:traveler}).
  */
 @Singleton
-@PluginAdapter("Mapper")
-@PluginAdapter("ModelEngine")
 public class ClansSceneContent {
 
+    private final Clans clans;
+    private final ClansSceneObjectFactory npcFactory;
+    private final SceneObjectFactoryManager npcFactoryManager;
+    private final WorldContentService contentService;
+
     @Inject
-    public ClansSceneContent(Clans clans, ClansSceneObjectFactory npcFactory, SceneObjectFactoryManager npcFactoryManager,
-                             WorldContentService contentService) {
-        // Registered so /npc spawn clans <type> works.
+    ClansSceneContent(Clans clans, ClansSceneObjectFactory npcFactory, SceneObjectFactoryManager npcFactoryManager,
+                      WorldContentService contentService) {
+        this.clans = clans;
+        this.npcFactory = npcFactory;
+        this.npcFactoryManager = npcFactoryManager;
+        this.contentService = contentService;
+    }
+
+    /**
+     * Registers the Clans NPC factory, so {@code /npc spawn clans <type>} works, and adds its spawn points to the main
+     * world's content.
+     */
+    void register() {
         npcFactoryManager.addObject("clans", npcFactory);
         final FactorySpawnPoints points = new FactorySpawnPoints("clans", npcFactory);
         contentService.register(clans, new WorldContentBinding(WorldSelector.named(BPvPWorld.MAIN_WORLD_NAME),

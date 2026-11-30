@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.FallbackItem;
 import me.mykindos.betterpvp.core.item.ItemKey;
@@ -22,7 +22,7 @@ public class FishingRod extends VanillaItem implements Reloadable {
     private static final int DEFAULT_DURABILITY = 64;
 
     @Inject
-    private FishingRod() {
+    FishingRod() {
         super(Material.FISHING_ROD, ItemRarity.COMMON);
         addSerializableComponent(new SocketableContainerComponent(0, 0));
         addSerializableComponent(new DurabilityComponent(DEFAULT_DURABILITY));

@@ -24,11 +24,13 @@ public final class ClansDaggerPackages {
             "me.mykindos.betterpvp.clans.clans.writer",
             "me.mykindos.betterpvp.clans.clans.zone",
             "me.mykindos.betterpvp.clans.combat",
+            "me.mykindos.betterpvp.clans.commands.commands",
             "me.mykindos.betterpvp.clans.display",
             "me.mykindos.betterpvp.clans.item",
             "me.mykindos.betterpvp.clans.listener",
             "me.mykindos.betterpvp.clans.progression",
             "me.mykindos.betterpvp.clans.quest",
+            "me.mykindos.betterpvp.clans.scene",
             "me.mykindos.betterpvp.clans.settings",
             "me.mykindos.betterpvp.clans.tips",
             "me.mykindos.betterpvp.clans.world");

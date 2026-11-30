@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.anvil.AnvilRecipe;
 import me.mykindos.betterpvp.core.anvil.AnvilRecipeRegistry;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -22,13 +22,13 @@ public class DurakHandle extends BaseItem {
     private transient boolean registered;
 
     @Inject
-    private DurakHandle() {
+    DurakHandle() {
         super(translatableName("core.item.durak-handle.name"), Item.model("durak_handle"), ItemGroup.MATERIAL, ItemRarity.LEGENDARY);
     }
 
     @Inject
-    private void registerRecipe(AnvilRecipeRegistry registry, ItemRegistry itemRegistry, ItemFactory itemFactory,
-                                Duskhide duskhide, Blackroot blackroot, MagicSeal magicSeal) {
+    void registerRecipe(AnvilRecipeRegistry registry, ItemRegistry itemRegistry, ItemFactory itemFactory,
+                        Duskhide duskhide, Blackroot blackroot, MagicSeal magicSeal) {
         if (registered) return;
         registered = true;
         final Map<BaseItem, Integer> ingredients = Map.of(

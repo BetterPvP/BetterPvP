@@ -1,0 +1,40 @@
+package me.mykindos.betterpvp.clans.clans.writer;
+
+import jakarta.inject.Provider;
+import me.mykindos.betterpvp.clans.Clans;
+import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
+import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
+import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
+import me.mykindos.betterpvp.core.framework.net.MessageBus;
+import org.jetbrains.annotations.NotNull;
+
+/**
+ * Builds this package's injected classes for tests in other packages, so their constructors stay
+ * package-private.
+ */
+public final class WriterFixtures {
+
+    private WriterFixtures() {
+    }
+
+    public static @NotNull ServiceClanBank serviceClanBank(@NotNull Clans clans, @NotNull Ledger ledger,
+                                                           @NotNull MessageBus bus,
+                                                           @NotNull ClanManager clanManager) {
+        return new ServiceClanBank(clans, ledger, bus, clanManager);
+    }
+
+    public static @NotNull ClanChangeFeed clanChangeFeed(@NotNull Clans clans, @NotNull ClanManager clanManager,
+                                                         @NotNull ClanRepository repository,
+                                                         @NotNull Provider<CampPermissions> campPermissions,
+                                                         @NotNull Provider<ClanBank> bank) {
+        return new ClanChangeFeed(clans, clanManager, repository, campPermissions, bank);
+    }
+
+    public static @NotNull ServiceClanWriter serviceClanWriter(@NotNull Clans clans, @NotNull MessageBus bus,
+                                                               @NotNull ClanChangeFeed feed,
+                                                               @NotNull ClanRepository repository) {
+        return new ServiceClanWriter(clans, bus, feed, repository);
+    }
+
+}

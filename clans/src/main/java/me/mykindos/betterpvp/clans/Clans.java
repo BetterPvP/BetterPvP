@@ -7,11 +7,9 @@ import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
-import me.mykindos.betterpvp.clans.clans.writer.ClanBank;
-import me.mykindos.betterpvp.clans.clans.writer.ClanChangeFeed;
-import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import me.mykindos.betterpvp.clans.clans.core.EnergyItem;
 import me.mykindos.betterpvp.clans.clans.loot.ClanEnergyLoot;
+import me.mykindos.betterpvp.clans.clans.writer.ClanWritingModule;
 import me.mykindos.betterpvp.clans.commands.ClansCommandLoader;
 import me.mykindos.betterpvp.clans.injector.ClansInjectorModule;
 import me.mykindos.betterpvp.clans.listener.ClansListenerLoader;
@@ -114,6 +112,11 @@ public class Clans extends BPvPPlugin {
             // Before Guice builds anything, since Guice code reaches camp permissions through the component
             final CoreServices services = core.getServices();
             component = DaggerClansComponent.factory().create(this, services, new InjectorClansGuiceServices(injector));
+            if (ClanWritingModule.networked(services.roleGate().getRole())) {
+                // Built now, so they hear clan and coin changes from the first moment
+                component.clanWriter();
+                component.clanBank();
+            }
 
             Bukkit.getPluginManager().callEvent(new ModuleLoadedEvent("Clans"));
 
@@ -126,13 +129,13 @@ public class Clans extends BPvPPlugin {
             featureRegistry = new FeatureRegistry(this, clansCommandLoader, services);
             featureRegistry.enable(component.features());
 
-            clanManager = injector.getInstance(ClanManager.class);
+            clanManager = component.clanManager();
             // Counted from before the read, so a change made while the clans load shows as missed
-            injector.getInstance(ClanChangeFeed.class).startFrom(clanManager.getRepository().getChangeSequence());
+            component.clanChangeFeed().startFrom(clanManager.getRepository().getChangeSequence());
             clanManager.loadFromList(clanManager.getRepository().getAll());
             // A pillage keeps running across a restart of this server
-            injector.getInstance(ClanChangeFeed.class).adoptPillages(clanManager.getRepository().getActivePillages());
-            injector.getInstance(ClanBank.class).sync(clanManager.getObjects().values());
+            component.clanChangeFeed().adoptPillages(clanManager.getRepository().getActivePillages());
+            component.clanBank().sync(clanManager.getObjects().values());
 
             updateEventExecutor.loadPlugin(this);
 
@@ -176,10 +179,10 @@ public class Clans extends BPvPPlugin {
             featureRegistry.disable();
         }
         if (injector != null) {
-            injector.getInstance(ClanWriter.class).flushProperties(false);
             // Un-paste every ship before the worlds save. The hulls are drawn fresh each boot from their structures, so
             // letting them reach disk would bake a copy into the map that no longer tracks the structure it came from.
             if (component != null) {
+                component.clanWriter().flushProperties(false);
                 component.shipService().restoreAll();
             }
 

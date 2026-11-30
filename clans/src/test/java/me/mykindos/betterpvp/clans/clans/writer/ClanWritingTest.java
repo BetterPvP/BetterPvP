@@ -1,14 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.writer;
 
-import com.google.inject.Binding;
-import com.google.inject.Key;
-import com.google.inject.Provider;
-import com.google.inject.spi.DefaultBindingScopingVisitor;
-import com.google.inject.spi.Element;
-import com.google.inject.spi.Elements;
-import com.google.inject.spi.LinkedKeyBinding;
+import jakarta.inject.Provider;
 import me.mykindos.betterpvp.clans.clans.Clan;
-import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
 import me.mykindos.betterpvp.clans.clans.core.storage.LocalClanInventories;
 import me.mykindos.betterpvp.clans.clans.core.storage.ServiceClanInventories;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
@@ -17,6 +10,7 @@ import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.framework.economy.ledger.InProcessLedger;
 import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerParty;
+import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.ledger.LedgerPosting;
 import me.mykindos.betterpvp.ledger.LedgerReceipt;
@@ -29,8 +23,8 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -40,14 +34,23 @@ import static org.mockito.Mockito.when;
 
 class ClanWritingTest {
 
+    private static final LocalClanWriter LOCAL_WRITER = mock(LocalClanWriter.class);
+    private static final ServiceClanWriter SERVICE_WRITER = mock(ServiceClanWriter.class);
+    private static final LocalClanBank LOCAL_BANK = mock(LocalClanBank.class);
+    private static final ServiceClanBank SERVICE_BANK = mock(ServiceClanBank.class);
+    private static final LocalClanInventories LOCAL_INVENTORIES = mock(LocalClanInventories.class);
+    private static final ServiceClanInventories SERVICE_INVENTORIES = mock(ServiceClanInventories.class);
+
     @Test
     @DisplayName("Role all writes clans and their coins on the server itself")
     void roleAllWritesInProcess() {
-        final List<Element> elements = Elements.getElements(new ClanWritingModule(ServerRole.ALL));
+        final RoleGate roles = new RoleGate(ServerRole.ALL);
 
-        assertEquals(LocalClanWriter.class, target(elements, ClanWriter.class));
-        assertEquals(LocalClanBank.class, target(elements, ClanBank.class));
-        assertEquals(LocalClanInventories.class, target(elements, ClanInventories.class));
+        assertFalse(ClanWritingModule.networked(ServerRole.ALL));
+        assertEquals(LOCAL_WRITER, ClanWritingModule.writer(roles, () -> LOCAL_WRITER, () -> SERVICE_WRITER));
+        assertEquals(LOCAL_BANK, ClanWritingModule.bank(roles, () -> LOCAL_BANK, () -> SERVICE_BANK));
+        assertEquals(LOCAL_INVENTORIES,
+                ClanWritingModule.inventories(roles, () -> LOCAL_INVENTORIES, () -> SERVICE_INVENTORIES));
     }
 
     @Test
@@ -55,12 +58,16 @@ class ClanWritingTest {
     void networkedRolesWriteThroughTheServices() {
         for (ServerRole role : List.of(ServerRole.RESOURCE, ServerRole.CAMP, ServerRole.DUNGEON, ServerRole.EVENT,
                 ServerRole.SPAWN)) {
-            final List<Element> elements = Elements.getElements(new ClanWritingModule(role));
+            final RoleGate roles = new RoleGate(role);
 
-            assertEquals(ServiceClanWriter.class, target(elements, ClanWriter.class), role.getId());
-            assertEquals(ServiceClanBank.class, target(elements, ClanBank.class), role.getId());
-            assertEquals(ServiceClanInventories.class, target(elements, ClanInventories.class), role.getId());
-            assertTrue(eager(elements, ClanWriter.class) && eager(elements, ClanBank.class), role.getId());
+            assertTrue(ClanWritingModule.networked(role), role.getId());
+            assertEquals(SERVICE_WRITER, ClanWritingModule.writer(roles, () -> LOCAL_WRITER, () -> SERVICE_WRITER),
+                    role.getId());
+            assertEquals(SERVICE_BANK, ClanWritingModule.bank(roles, () -> LOCAL_BANK, () -> SERVICE_BANK),
+                    role.getId());
+            assertEquals(SERVICE_INVENTORIES,
+                    ClanWritingModule.inventories(roles, () -> LOCAL_INVENTORIES, () -> SERVICE_INVENTORIES),
+                    role.getId());
         }
     }
 
@@ -127,37 +134,6 @@ class ClanWritingTest {
 
         assertEquals(LedgerStatus.INSUFFICIENT_FUNDS, receipt.getStatus());
         verify(clan, never()).setBalance(anyInt());
-    }
-
-    private static Class<?> target(List<Element> elements, Class<?> type) {
-        return binding(elements, type) instanceof LinkedKeyBinding<?> linked
-                ? linked.getLinkedKey().getTypeLiteral().getRawType()
-                : null;
-    }
-
-    private static boolean eager(List<Element> elements, Class<?> type) {
-        final Binding<?> binding = binding(elements, type);
-        return binding != null && binding.acceptScopingVisitor(new DefaultBindingScopingVisitor<Boolean>() {
-            @Override
-            public Boolean visitEagerSingleton() {
-                return true;
-            }
-
-            @Override
-            protected Boolean visitOther() {
-                return false;
-            }
-        });
-    }
-
-    private static Binding<?> binding(List<Element> elements, Class<?> type) {
-        final Key<?> key = Key.get(type);
-        for (Element element : elements) {
-            if (element instanceof Binding<?> binding && binding.getKey().equals(key)) {
-                return binding;
-            }
-        }
-        return fail("No binding for " + type.getSimpleName());
     }
 
     private static Clan clan(long id) {

@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.clans.clans.writer;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
@@ -26,7 +26,7 @@ public class LocalClanWriter implements ClanWriter {
     private final Provider<CampPermissions> campPermissions;
 
     @Inject
-    public LocalClanWriter(@NotNull ClanRepository repository, @NotNull Provider<CampPermissions> campPermissions) {
+    LocalClanWriter(@NotNull ClanRepository repository, @NotNull Provider<CampPermissions> campPermissions) {
         this.repository = repository;
         this.campPermissions = campPermissions;
     }

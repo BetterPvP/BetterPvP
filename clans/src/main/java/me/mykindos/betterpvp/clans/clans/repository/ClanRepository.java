@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.repository;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -82,7 +82,7 @@ public class ClanRepository implements IRepository<Clan> {
     private final ConcurrentHashMap<String, Query> queuedPropertyUpdates;
 
     @Inject
-    public ClanRepository(Database database, PropertyMapper propertyMapper, LogRepository logRepository) {
+    ClanRepository(Database database, PropertyMapper propertyMapper, LogRepository logRepository) {
         this.database = database;
         this.propertyMapper = propertyMapper;
         this.logRepository = logRepository;

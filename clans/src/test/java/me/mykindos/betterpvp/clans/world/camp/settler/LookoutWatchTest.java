@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.world.camp.settler;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.alert.AlertFixtures;
 import me.mykindos.betterpvp.clans.clans.alert.ClanAlerts;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
@@ -78,7 +79,7 @@ class LookoutWatchTest {
         });
         bukkit.when(Bukkit::getOnlinePlayers).thenAnswer(invocation -> List.of(online));
 
-        final ClanAlerts alerts = new ClanAlerts(mock(Clans.class), clanManager, mock(MessageBus.class));
+        final ClanAlerts alerts = AlertFixtures.clanAlerts(mock(Clans.class), clanManager, mock(MessageBus.class));
         watch = new LookoutWatch(camps, alerts, settlers, new CampWideTraits(ShippedSettlers.config()));
     }
 

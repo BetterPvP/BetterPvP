@@ -4,6 +4,10 @@ import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.multibindings.Multibinder;
 import me.mykindos.betterpvp.clans.Clans;
+import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.alert.ClanAlerts;
+import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
+import me.mykindos.betterpvp.clans.clans.core.storage.ClanLocks;
 import me.mykindos.betterpvp.clans.clans.fatigue.factor.DeathFrequencyFactor;
 import me.mykindos.betterpvp.clans.clans.fatigue.factor.DeathLocalityFactor;
 import me.mykindos.betterpvp.clans.clans.fatigue.factor.DistanceFromSafetyFactor;
@@ -11,10 +15,13 @@ import me.mykindos.betterpvp.clans.clans.fatigue.factor.FatigueFactor;
 import me.mykindos.betterpvp.clans.clans.fatigue.factor.PlayerDeathFactor;
 import me.mykindos.betterpvp.clans.clans.fatigue.factor.RepeatKillerFactor;
 import me.mykindos.betterpvp.clans.clans.fatigue.punishment.FatiguePunishment;
-import me.mykindos.betterpvp.clans.clans.writer.ClanWritingModule;
 import me.mykindos.betterpvp.clans.clans.fatigue.punishment.SlownessPunishment;
+import me.mykindos.betterpvp.clans.clans.listeners.ClanEnergyDrain;
+import me.mykindos.betterpvp.clans.clans.pillage.PillageHandler;
+import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
+import me.mykindos.betterpvp.clans.clans.writer.ClanBank;
+import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
-import me.mykindos.betterpvp.core.framework.role.RoleGate;
 
 public class ClansInjectorModule extends AbstractModule {
 
@@ -42,14 +49,57 @@ public class ClansInjectorModule extends AbstractModule {
         final Multibinder<FatiguePunishment> punishments = Multibinder.newSetBinder(binder(), FatiguePunishment.class);
         punishments.addBinding().to(SlownessPunishment.class);
 
-        install(new ClanWritingModule(RoleGate.current().getRole()));
-
     }
 
-    // Dagger builds camps, so the clan writer gets its permissions from there and never a second copy
+    // Dagger builds camps and the clan core, so Guice code gets them from there and never a second copy
     @Provides
     CampPermissions campPermissions() {
         return plugin.getComponent().campPermissions();
+    }
+
+    @Provides
+    ClanAlerts clanAlerts() {
+        return plugin.getComponent().clanAlerts();
+    }
+
+    @Provides
+    ClanBank clanBank() {
+        return plugin.getComponent().clanBank();
+    }
+
+    @Provides
+    ClanEnergyDrain clanEnergyDrain() {
+        return plugin.getComponent().clanEnergyDrain();
+    }
+
+    @Provides
+    ClanInventories clanInventories() {
+        return plugin.getComponent().clanInventories();
+    }
+
+    @Provides
+    ClanLocks clanLocks() {
+        return plugin.getComponent().clanLocks();
+    }
+
+    @Provides
+    ClanManager clanManager() {
+        return plugin.getComponent().clanManager();
+    }
+
+    @Provides
+    ClanRepository clanRepository() {
+        return plugin.getComponent().clanRepository();
+    }
+
+    @Provides
+    ClanWriter clanWriter() {
+        return plugin.getComponent().clanWriter();
+    }
+
+    @Provides
+    PillageHandler pillageHandler() {
+        return plugin.getComponent().pillageHandler();
     }
 
 }

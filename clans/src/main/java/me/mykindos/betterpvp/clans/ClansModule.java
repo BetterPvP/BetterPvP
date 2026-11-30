@@ -8,6 +8,7 @@ import dagger.multibindings.IntoMap;
 import dagger.multibindings.IntoSet;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.auctionhouse.ClanAuctionsFeature;
+import me.mykindos.betterpvp.clans.clans.ClanRulesConfig;
 import me.mykindos.betterpvp.clans.clans.explosion.ExplosionFeature;
 import me.mykindos.betterpvp.clans.clans.leaderboard.ClanLeaderboardFeature;
 import me.mykindos.betterpvp.clans.clans.map.MapConfig;
@@ -16,6 +17,7 @@ import me.mykindos.betterpvp.clans.clans.map.MapIconsFeature;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageConfig;
 import me.mykindos.betterpvp.clans.clans.protection.ProtectionConfig;
 import me.mykindos.betterpvp.clans.clans.protection.ProtectionFeature;
+import me.mykindos.betterpvp.clans.clans.writer.ClanWritingFeature;
 import me.mykindos.betterpvp.clans.combat.ClansCombatFeature;
 import me.mykindos.betterpvp.clans.display.ClanDisplayFeature;
 import me.mykindos.betterpvp.clans.item.ClansItemsFeature;
@@ -122,6 +124,11 @@ interface ClansModule {
     @IntoMap
     @ClassKey(ClanTipsFeature.class)
     Feature clanTips(ClanTipsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ClanWritingFeature.class)
+    Feature clanWriting(ClanWritingFeature feature);
 
     @Binds
     @IntoMap
@@ -237,6 +244,12 @@ interface ClansModule {
 
     @Binds
     CasualtyStore casualtyStore(DatabaseCasualtyStore store);
+
+    @Provides
+    @Singleton
+    static TypedConfig<ClanRulesConfig> clanRulesConfig(Clans plugin) {
+        return TypedConfig.of(plugin, "config", ClanRulesConfig::read);
+    }
 
     @Provides
     @Singleton

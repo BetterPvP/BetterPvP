@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.client.network.PlayerChanges;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentRepository;
 import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
 import me.mykindos.betterpvp.core.client.repository.ClientSQLLayer;
-import me.mykindos.betterpvp.core.client.stats.RealmManager;
 import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
@@ -68,8 +67,6 @@ public interface CoreComponent extends CoreServices {
     PunishmentRepository punishmentRepository();
 
     QuestRegistry questRegistry();
-
-    RealmManager realmManager();
 
     RuleManager ruleManager();
 

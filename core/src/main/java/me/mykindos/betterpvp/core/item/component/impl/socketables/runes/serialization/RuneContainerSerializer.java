@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Handles serialization and deserialization of RuneContainerComponent.
@@ -59,8 +60,10 @@ public class RuneContainerSerializer implements ComponentSerializer<SocketableCo
         runesContainer.set(SOCKETS_KEY, PersistentDataType.INTEGER, instance.getSockets());
         runesContainer.set(MAX_SOCKETS_KEY, PersistentDataType.INTEGER, instance.getMaxSockets());
 
-        List<String> runeKeys = instance.getSocketables().stream()
-                .map(rune -> rune.getKey().toString())
+        List<String> runeKeys = Stream.concat(
+                        instance.getSocketables().stream().map(Socketable::getKey),
+                        instance.getUnknownRunes().stream())
+                .map(NamespacedKey::toString)
                 .toList();
         runesContainer.set(LIST_KEY, PersistentDataType.LIST.strings(), runeKeys);
         container.set(KEY, PersistentDataType.TAG_CONTAINER, runesContainer);
@@ -87,6 +90,7 @@ public class RuneContainerSerializer implements ComponentSerializer<SocketableCo
         Preconditions.checkArgument(maxSockets != null, "RuneContainerComponent max slots cannot be null");
 
         List<Socketable> socketables = new ArrayList<>();
+        List<NamespacedKey> unknownRunes = new ArrayList<>();
         List<String> runeKeys = runesContainer.get(LIST_KEY, PersistentDataType.LIST.strings());
         Preconditions.checkArgument(runeKeys != null, "RuneContainerComponent rune list cannot be null");
         for (String runeKey : runeKeys) {
@@ -95,9 +99,11 @@ public class RuneContainerSerializer implements ComponentSerializer<SocketableCo
             if (runeOpt.isPresent()) {
                 socketables.add(runeOpt.get());
             } else {
-                log.warn("Rune with key {} not found in registry, skipping.", runeKey).submit();
+                // Kept, so the rune is still on the item if it comes back
+                log.warn("Rune with key {} not found in registry, keeping it unused.", runeKey).submit();
+                unknownRunes.add(key);
             }
         }
-        return new SocketableContainerComponent(sockets, maxSockets, socketables);
+        return new SocketableContainerComponent(sockets, maxSockets, socketables, unknownRunes);
     }
 } 

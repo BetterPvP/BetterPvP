@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
+import me.mykindos.betterpvp.clans.protocol.ClanRanks;
 import me.mykindos.betterpvp.clans.protocol.ClanReply;
 import me.mykindos.betterpvp.clans.protocol.ClanTopics;
 import me.mykindos.betterpvp.core.Core;
@@ -63,7 +64,7 @@ public class ServiceClanWriter implements ClanWriter {
     }
 
     @Override
-    public void create(@NotNull Clan clan) {
+    public @NotNull CompletableFuture<Boolean> create(@NotNull Clan clan) {
         final ClanMutation.ClanMutationBuilder mutation = mutation(ClanOp.CREATE, clan)
                 .name(clan.getName())
                 .realm(Core.getCurrentRealm().getId());
@@ -71,7 +72,15 @@ public class ServiceClanWriter implements ClanWriter {
                 .filter(member -> member.getRank() == ClanMember.MemberRank.LEADER)
                 .findFirst()
                 .ifPresent(leader -> mutation.member(leader.getUuid()));
-        send(mutation.build());
+        // A refused create made nothing, so there is nothing to read back and nothing was disbanded
+        return send(mutation.build(), false).thenApply(reply -> {
+            if (!reply.isApplied()) {
+                repository.forgetQueuedProperties(clan);
+                queuedProperties.remove(clan.getId());
+                feed.forgetUnmade(clan);
+            }
+            return reply.isApplied();
+        });
     }
 
     @Override
@@ -103,12 +112,20 @@ public class ServiceClanWriter implements ClanWriter {
 
     @Override
     public void promote(@NotNull Clan clan, @NotNull ClanMember member) {
-        send(mutation(ClanOp.MEMBER_PROMOTE, clan).member(member.getUuid()).build());
+        // Sent with the rank the issuer saw, so two promotions from it raise the member once
+        send(mutation(ClanOp.MEMBER_PROMOTE, clan).member(member.getUuid())
+                .rank(ClanRanks.step(member.getRank().name(), -1)).build());
     }
 
     @Override
     public void demote(@NotNull Clan clan, @NotNull ClanMember member) {
-        send(mutation(ClanOp.MEMBER_DEMOTE, clan).member(member.getUuid()).build());
+        send(mutation(ClanOp.MEMBER_DEMOTE, clan).member(member.getUuid())
+                .rank(ClanRanks.step(member.getRank().name(), 1)).build());
+    }
+
+    @Override
+    public void transferLeadership(@NotNull Clan clan, @NotNull ClanMember leader, @NotNull ClanMember heir) {
+        send(mutation(ClanOp.LEADER_TRANSFER, clan).member(heir.getUuid()).value(leader.getUuid().toString()).build());
     }
 
     @Override
@@ -278,11 +295,22 @@ public class ServiceClanWriter implements ClanWriter {
     /** Completes with the service's answer. A write it refused is undone by reading the clans it touched again. */
     private @NotNull CompletableFuture<ClanReply> send(@NotNull ClanMutation mutation) {
         return send(mutation, () -> {
-        });
+        }, true);
     }
 
     /** @param answered runs once the service answered, or did not in time, before a refused write is re-read */
     private @NotNull CompletableFuture<ClanReply> send(@NotNull ClanMutation mutation, @NotNull Runnable answered) {
+        return send(mutation, answered, true);
+    }
+
+    /** @param rereadOnRefusal whether a refused write is undone by reading the clans it touched again */
+    private @NotNull CompletableFuture<ClanReply> send(@NotNull ClanMutation mutation, boolean rereadOnRefusal) {
+        return send(mutation, () -> {
+        }, rereadOnRefusal);
+    }
+
+    private @NotNull CompletableFuture<ClanReply> send(@NotNull ClanMutation mutation, @NotNull Runnable answered,
+                                                       boolean rereadOnRefusal) {
         final List<Long> affected = mutation.getOther() == null
                 ? List.of(mutation.getClan())
                 : List.of(mutation.getClan(), mutation.getOther());
@@ -296,7 +324,9 @@ public class ServiceClanWriter implements ClanWriter {
                     if (!reply.isApplied()) {
                         log.warn("The Clans service did not apply {} to clan {}: {}", mutation.getOp(),
                                 mutation.getClan(), reply.getError()).submit();
-                        feed.refresh(affected, ClanChangeFeed.partsOf(mutation.getOp()));
+                        if (rereadOnRefusal) {
+                            feed.refresh(affected, ClanChangeFeed.partsOf(mutation.getOp()));
+                        }
                     }
                     return reply;
                 });

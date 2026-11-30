@@ -67,8 +67,10 @@ public class ClanStore {
             case MEMBER_ADD -> addMember(connection, clan, required(mutation.getMember()), required(mutation.getRank()));
             case MEMBER_REMOVE -> update(connection, "DELETE FROM clan_members WHERE clan = ? AND member = ?",
                     clan, required(mutation.getMember()).toString());
-            case MEMBER_PROMOTE -> stepRank(connection, clan, required(mutation.getMember()), 1);
-            case MEMBER_DEMOTE -> stepRank(connection, clan, required(mutation.getMember()), -1);
+            case MEMBER_PROMOTE -> stepRank(connection, clan, required(mutation.getMember()), 1, mutation.getRank());
+            case MEMBER_DEMOTE -> stepRank(connection, clan, required(mutation.getMember()), -1, mutation.getRank());
+            case LEADER_TRANSFER -> transferLeadership(connection, clan, required(mutation.getMember()),
+                    required(mutation.getValue()));
             case ALLY -> pair(connection, mutation, """
                     INSERT INTO clan_alliances (clan, ally_clan, trusted) VALUES (?, ?, 0)
                     ON CONFLICT (clan, ally_clan) DO NOTHING""");
@@ -294,19 +296,47 @@ public class ClanStore {
                 ON CONFLICT (clan, member) DO UPDATE SET rank = EXCLUDED.rank""", clan, member.toString(), rank);
     }
 
-    private void stepRank(@NotNull Connection connection, long clan, @NotNull UUID member, int steps)
+    /** @param seen the rank the issuer saw, which must still be stored, or null to step from whatever is */
+    private void stepRank(@NotNull Connection connection, long clan, @NotNull UUID member, int steps,
+                          @Nullable String seen) throws ClanRefusal, SQLException {
+        final String current = lockRank(connection, clan, member);
+        if (seen != null && !seen.equals(current)) {
+            throw new ClanRefusal(member + " is " + current + " now, not " + seen);
+        }
+        update(connection, "UPDATE clan_members SET rank = ? WHERE clan = ? AND member = ?",
+                ClanRanks.step(current, steps), clan, member.toString());
+    }
+
+    private void transferLeadership(@NotNull Connection connection, long clan, @NotNull UUID heir,
+                                    @NotNull String leader) throws ClanRefusal, SQLException {
+        final UUID current;
+        try {
+            current = UUID.fromString(leader);
+        } catch (IllegalArgumentException ex) {
+            throw new ClanRefusal("Leader " + leader + " is not a player");
+        }
+        final String top = ClanRanks.ORDER.getLast();
+        if (!top.equals(lockRank(connection, clan, current))) {
+            throw new ClanRefusal(current + " no longer leads clan " + clan);
+        }
+        lockRank(connection, clan, heir);
+        update(connection, "UPDATE clan_members SET rank = ? WHERE clan = ? AND member = ?",
+                ClanRanks.step(top, -1), clan, current.toString());
+        update(connection, "UPDATE clan_members SET rank = ? WHERE clan = ? AND member = ?",
+                top, clan, heir.toString());
+    }
+
+    /** The member's stored rank, locked until the change commits. */
+    private @NotNull String lockRank(@NotNull Connection connection, long clan, @NotNull UUID member)
             throws ClanRefusal, SQLException {
-        final String current;
         try (PreparedStatement select = prepare(connection,
                 "SELECT rank FROM clan_members WHERE clan = ? AND member = ? FOR UPDATE", clan, member.toString());
              ResultSet result = select.executeQuery()) {
             if (!result.next()) {
                 throw new ClanRefusal(member + " is not in clan " + clan);
             }
-            current = result.getString(1);
+            return result.getString(1);
         }
-        update(connection, "UPDATE clan_members SET rank = ? WHERE clan = ? AND member = ?",
-                ClanRanks.step(current, steps), clan, member.toString());
     }
 
     private void trust(@NotNull Connection connection, @NotNull ClanMutation mutation) throws ClanRefusal, SQLException {

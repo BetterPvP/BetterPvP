@@ -78,8 +78,8 @@ public class PromoteSubCommand extends ClanSubCommand {
                         if (member.getRank() == ClanMember.MemberRank.LEADER) {
                             new ConfirmationMenu(Translations.component("clans.command.clan.promote.leader-confirmation").toString(), success -> {
                                 if (success) {
-                                    UtilServer.callEvent(new MemberDemoteEvent(player, clan, member));
-                                    UtilServer.callEvent(new MemberPromoteEvent(player, clan, targetMember));
+                                    UtilServer.callEvent(new MemberDemoteEvent(player, clan, member, true));
+                                    UtilServer.callEvent(new MemberPromoteEvent(player, clan, targetMember, true));
                                 }
                             }).show(player);
                         } else {

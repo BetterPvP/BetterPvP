@@ -32,8 +32,9 @@ public class LocalClanWriter implements ClanWriter {
     }
 
     @Override
-    public void create(@NotNull Clan clan) {
+    public @NotNull CompletableFuture<Boolean> create(@NotNull Clan clan) {
         repository.save(clan);
+        return CompletableFuture.completedFuture(true);
     }
 
     @Override
@@ -64,6 +65,12 @@ public class LocalClanWriter implements ClanWriter {
     @Override
     public void demote(@NotNull Clan clan, @NotNull ClanMember member) {
         repository.updateClanMemberRank(clan, member);
+    }
+
+    @Override
+    public void transferLeadership(@NotNull Clan clan, @NotNull ClanMember leader, @NotNull ClanMember heir) {
+        repository.updateClanMemberRank(clan, leader);
+        repository.updateClanMemberRank(clan, heir);
     }
 
     @Override

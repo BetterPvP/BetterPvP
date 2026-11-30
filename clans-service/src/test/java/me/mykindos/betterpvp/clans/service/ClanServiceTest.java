@@ -327,6 +327,47 @@ class ClanServiceTest {
     }
 
     @Test
+    void twoPromotionsFromTheSameRankRaiseItOnce() {
+        final Connection server = server();
+        final UUID recruit = UUID.randomUUID();
+        assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
+        assertTrue(send(server, member(ClanOp.MEMBER_ADD, 1L, recruit, "RECRUIT")).isApplied());
+
+        // Two admins on two servers both saw a recruit
+        assertTrue(send(server, member(ClanOp.MEMBER_PROMOTE, 1L, recruit, "RECRUIT")).isApplied());
+        assertFalse(send(server(), member(ClanOp.MEMBER_PROMOTE, 1L, recruit, "RECRUIT")).isApplied(),
+                "The second promotion was meant for a recruit, who is a member by now");
+
+        assertEquals("MEMBER", text("SELECT rank FROM clan_members WHERE member = '" + recruit + "'"));
+        assertFalse(send(server, member(ClanOp.MEMBER_DEMOTE, 1L, recruit, "ADMIN")).isApplied());
+        assertTrue(send(server, member(ClanOp.MEMBER_DEMOTE, 1L, recruit, "MEMBER")).isApplied());
+        assertEquals("RECRUIT", text("SELECT rank FROM clan_members WHERE member = '" + recruit + "'"));
+    }
+
+    @Test
+    void leadershipPassesInOneChangeAndOnlyFromTheLeader() {
+        final Connection server = server();
+        final UUID leader = UUID.randomUUID();
+        final UUID heir = UUID.randomUUID();
+        final UUID other = UUID.randomUUID();
+        assertTrue(send(server, create(1L, "Alpha", leader)).isApplied());
+        assertTrue(send(server, member(ClanOp.MEMBER_ADD, 1L, heir, "ADMIN")).isApplied());
+        assertTrue(send(server, member(ClanOp.MEMBER_ADD, 1L, other, "ADMIN")).isApplied());
+
+        assertTrue(send(server, transfer(1L, heir, leader)).isApplied());
+        assertFalse(send(server(), transfer(1L, other, leader)).isApplied(),
+                "A second transfer from the same leader finds them no longer leading");
+
+        assertEquals("ADMIN", text("SELECT rank FROM clan_members WHERE member = '" + leader + "'"));
+        assertEquals("LEADER", text("SELECT rank FROM clan_members WHERE member = '" + heir + "'"));
+        assertEquals("ADMIN", text("SELECT rank FROM clan_members WHERE member = '" + other + "'"));
+        assertEquals(1, count("SELECT COUNT(*) FROM clan_members WHERE rank = 'LEADER'"));
+        assertFalse(send(server, transfer(1L, UUID.randomUUID(), heir)).isApplied(), "Only a member can lead");
+        assertFalse(send(server, ClanMutation.builder().op(ClanOp.LEADER_TRANSFER).clan(1L).member(other)
+                .value("nobody").build()).isApplied());
+    }
+
+    @Test
     void aKillMovesDominanceFromWhatIsStored() {
         final Connection server = server();
         assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
@@ -493,6 +534,11 @@ class ClanServiceTest {
 
     private static ClanMutation pillage(long pillager, long pillaged, String finish) {
         return ClanMutation.builder().op(ClanOp.PILLAGE).clan(pillager).other(pillaged).value(finish).build();
+    }
+
+    private static ClanMutation transfer(long clan, UUID heir, UUID leader) {
+        return ClanMutation.builder().op(ClanOp.LEADER_TRANSFER).clan(clan).member(heir).value(leader.toString())
+                .build();
     }
 
     private static ClanMutation member(ClanOp op, long clan, UUID member, String rank) {

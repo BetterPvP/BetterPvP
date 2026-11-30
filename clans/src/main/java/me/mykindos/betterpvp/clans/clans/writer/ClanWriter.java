@@ -22,8 +22,13 @@ import java.util.concurrent.CompletableFuture;
  */
 public interface ClanWriter {
 
-    /** Persists a new clan together with the leader already in its member list. */
-    void create(@NotNull Clan clan);
+    /**
+     * Persists a new clan together with the leader already in its member list.
+     *
+     * @return whether the clan was made. One the service refused, say for a name another server just took, has been
+     * let go of here already, as if it never existed.
+     */
+    @NotNull CompletableFuture<Boolean> create(@NotNull Clan clan);
 
     void disband(@NotNull Clan clan);
 
@@ -38,6 +43,9 @@ public interface ClanWriter {
 
     /** Persists a demotion by one rank, which the caller has already applied to {@code member}. */
     void demote(@NotNull Clan clan, @NotNull ClanMember member);
+
+    /** Persists the leader handing the clan to {@code heir} as one change, which the caller has already applied. */
+    void transferLeadership(@NotNull Clan clan, @NotNull ClanMember leader, @NotNull ClanMember heir);
 
     /** Persists both sides of a new alliance. */
     void ally(@NotNull Clan clan, @NotNull Clan other);

@@ -56,7 +56,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ClanServiceTest {
 
     private static final Set<String> CLAN_TABLES = Set.of("clans", "clan_metadata", "clan_members", "clan_alliances",
-            "clan_enemies", "clan_camp_permissions", "clan_properties", "clan_territory", "clan_energy_drains");
+            "clan_enemies", "clan_camp_permissions", "clan_properties", "clan_territory", "clan_energy_drains",
+                "clan_change_sequence");
     private static final Path MIGRATIONS = Path.of("../clans/src/main/resources/clans-migrations/postgres");
 
     @Container
@@ -274,6 +275,25 @@ class ClanServiceTest {
         assertEquals("9993", text("SELECT value FROM clan_properties WHERE clan = 1 AND property = 'ENERGY'"));
         assertEquals("9987", send(server, drain(1L, "41")).getValue());
         assertFalse(send(server, drain(1L, "soon")).isApplied());
+    }
+
+    @Test
+    void theChangeSequenceCarriesOnAfterTheServiceRestarts() throws Exception {
+        final Connection server = server();
+        final ClanReply before = send(server, create(1L, "Alpha", UUID.randomUUID()));
+        assertTrue(before.isApplied());
+
+        service.stop();
+        service = new ClanService(serviceConnection, new ClanStore(dataSource), PREFIX);
+        service.start();
+        serviceConnection.flush(Duration.ofSeconds(2));
+        final ClanReply after = send(server, create(2L, "Bravo", UUID.randomUUID()));
+        final ClanReply refused = send(server, create(3L, "Bravo", UUID.randomUUID()));
+
+        assertEquals(before.getSequence() + 1, after.getSequence(), "A restart does not start the count again");
+        assertFalse(refused.isApplied());
+        assertEquals(before.getSequence() + 2, send(server, create(3L, "Charlie", UUID.randomUUID())).getSequence(),
+                "A refused change takes no number, so it never looks like a missed one");
     }
 
     @Test

@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.writer.ClanBank;
+import me.mykindos.betterpvp.clans.clans.writer.ClanChangeFeed;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import me.mykindos.betterpvp.clans.clans.core.EnergyItem;
 import me.mykindos.betterpvp.clans.clans.loot.ClanEnergyLoot;
@@ -126,6 +127,8 @@ public class Clans extends BPvPPlugin {
             featureRegistry.enable(component.features());
 
             clanManager = injector.getInstance(ClanManager.class);
+            // Counted from before the read, so a change made while the clans load shows as missed
+            injector.getInstance(ClanChangeFeed.class).startFrom(clanManager.getRepository().getChangeSequence());
             clanManager.loadFromList(clanManager.getRepository().getAll());
             injector.getInstance(ClanBank.class).sync(clanManager.getObjects().values());
 

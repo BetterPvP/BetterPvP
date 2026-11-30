@@ -17,9 +17,7 @@ import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerUseSkillEvent;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
-import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.energy.EnergyService;
-import me.mykindos.betterpvp.core.item.ItemFactory;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -60,11 +58,11 @@ import static org.mockito.Mockito.withSettings;
 class SkillListenerTest {
 
     private final CooldownManager cooldowns = mock(CooldownManager.class);
-    private final EffectManager effects = mock(EffectManager.class);
     private final ClientManager clients = mock(ClientManager.class, RETURNS_DEEP_STUBS);
     private final CombatFeaturesService combat = mock(CombatFeaturesService.class);
     private final Player player = mock(Player.class);
     private SkillListener listener;
+    private SkillLoadoutListener loadout;
 
     @BeforeAll
     static void server() throws ReflectiveOperationException {
@@ -86,9 +84,9 @@ class SkillListenerTest {
         when(player.getLocation()).thenReturn(standing);
         when(player.isSwimming()).thenReturn(false);
         when(player.isInBubbleColumn()).thenReturn(false);
-        listener = new SkillListener(mock(BuildManager.class), mock(RoleManager.class), cooldowns,
-                mock(EnergyService.class), effects, clients, mock(ChampionsSkillManager.class),
-                mock(ItemFactory.class), combat);
+        listener = new SkillListener(cooldowns, mock(EnergyService.class), mock(ChampionsSkillManager.class),
+                new SkillUseGates(new InLiquidOnly()));
+        loadout = new SkillLoadoutListener(mock(BuildManager.class), mock(RoleManager.class), clients, combat);
     }
 
     @Test
@@ -110,12 +108,12 @@ class SkillListenerTest {
         when(player.isSwimming()).thenReturn(true);
 
         PlayerUseSkillEvent event = use(skill);
-        listener.onUseSkillInLiquid(event);
+        listener.onUseSkillWhileImpaired(event);
         assertTrue(event.isCancelled(), "in liquid");
 
         when(skill.canUseInLiquid()).thenReturn(true);
         event = use(skill);
-        listener.onUseSkillInLiquid(event);
+        listener.onUseSkillWhileImpaired(event);
         assertFalse(event.isCancelled(), "allowed in liquid");
     }
 
@@ -208,15 +206,44 @@ class SkillListenerTest {
         final Gamer gamer = clients.search().online(player).getGamer();
 
         when(combat.isActive(player)).thenReturn(false);
-        listener.onSkillEquip(new SkillEquipEvent(player, buildSkill, null, null));
+        loadout.onSkillEquip(new SkillEquipEvent(player, buildSkill, null, null));
         verify(skill, never()).trackPlayer(any(), any());
 
         when(combat.isActive(player)).thenReturn(true);
-        listener.onSkillEquip(new SkillEquipEvent(player, buildSkill, null, null));
+        loadout.onSkillEquip(new SkillEquipEvent(player, buildSkill, null, null));
         verify(skill).trackPlayer(player, gamer);
 
-        listener.onSkillDequip(new SkillDequipEvent(player, buildSkill, null, null));
+        loadout.onSkillDequip(new SkillDequipEvent(player, buildSkill, null, null));
         verify(skill).invalidatePlayer(player, gamer);
+    }
+
+    /** Answers the gates as if only swimming impairs a player. */
+    private static final class InLiquidOnly implements SkillUseGates.Conditions {
+
+        @Override
+        public boolean slowed(Player player) {
+            return false;
+        }
+
+        @Override
+        public boolean levitating(Player player) {
+            return false;
+        }
+
+        @Override
+        public boolean inLiquid(Player player) {
+            return player.isSwimming();
+        }
+
+        @Override
+        public boolean silenced(Player player) {
+            return false;
+        }
+
+        @Override
+        public boolean stunned(Player player) {
+            return false;
+        }
     }
 
     private PlayerUseSkillEvent use(IChampionsSkill skill) {

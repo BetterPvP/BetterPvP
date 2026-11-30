@@ -88,10 +88,15 @@ class CoreBridgeTest {
     }
 
     @Test
-    void everyMovedServiceIsADaggerSingleton() {
+    void everyMovedServiceIsADaggerSingletonWithAnInjectedConstructor() {
         for (Class<?> service : movedServices()) {
-            assertTrue(service.isInterface() || service.isAnnotationPresent(Singleton.class),
+            if (service.isInterface()) {
+                continue;
+            }
+            assertTrue(service.isAnnotationPresent(Singleton.class),
                     service.getSimpleName() + " needs jakarta's @Singleton, or Dagger builds a new one each time it is asked");
+            assertTrue(Arrays.stream(service.getDeclaredConstructors()).anyMatch(c -> c.isAnnotationPresent(Inject.class)),
+                    service.getSimpleName() + " needs a constructor with jakarta's @Inject for Dagger to build it");
         }
     }
 

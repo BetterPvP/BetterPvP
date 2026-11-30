@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -13,7 +13,7 @@ import me.mykindos.betterpvp.core.item.ItemRarity;
 public class ScrollOfTheUndead extends BaseItem {
 
     @Inject
-    private ScrollOfTheUndead() {
+    ScrollOfTheUndead() {
         super(translatableName("core.item.scroll-of-the-undead.name"), Item.model("scroll_of_the_undead"), ItemGroup.MATERIAL, ItemRarity.LEGENDARY);
     }
 

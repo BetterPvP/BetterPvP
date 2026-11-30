@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.FallbackItem;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -23,7 +23,7 @@ public class CharcoalItem extends BaseItem {
     }
 
     @Inject
-    private CharcoalItem() {
+    CharcoalItem() {
         super(translatableName("core.item.charcoal-item.name"), model, ItemGroup.MATERIAL, ItemRarity.COMMON);
         // Coal burns for 30 seconds (30,000ms) and can reach 800°C
         addBaseComponent(new FuelComponent(10_000L, 950.0f));

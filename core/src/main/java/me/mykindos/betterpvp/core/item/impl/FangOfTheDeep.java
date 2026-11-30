@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -13,7 +13,7 @@ import me.mykindos.betterpvp.core.item.ItemRarity;
 public class FangOfTheDeep extends BaseItem {
 
     @Inject
-    private FangOfTheDeep() {
+    FangOfTheDeep() {
         super(translatableName("core.item.fang-of-the-deep.name"), Item.model("fang_of_the_deep", 64), ItemGroup.MATERIAL, ItemRarity.EPIC);
     }
 }

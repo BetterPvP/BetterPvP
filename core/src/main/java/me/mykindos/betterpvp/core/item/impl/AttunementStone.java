@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -21,15 +21,15 @@ public class AttunementStone extends BaseItem {
     private transient boolean registered;
 
     @Inject
-    private AttunementStone() {
+    AttunementStone() {
         super(translatableName("core.item.attunement-stone.name"), Item.model("attunement_stone", 1), ItemGroup.MATERIAL, ItemRarity.RARE);
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry,
-                                ItemFactory itemFactory,
-                                MagicSeal magicSeal,
-                                RunicDust runicDust) {
+    void registerRecipe(CraftingRecipeRegistry registry,
+                        ItemFactory itemFactory,
+                        MagicSeal magicSeal,
+                        RunicDust runicDust) {
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.anvil.AnvilRecipe;
 import me.mykindos.betterpvp.core.anvil.AnvilRecipeRegistry;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -23,13 +23,13 @@ public class ElderwoodCore extends BaseItem {
     private transient boolean registered;
 
     @Inject
-    private ElderwoodCore() {
+    ElderwoodCore() {
         super(translatableName("core.item.elderwood-core.name"), Item.model("elderwood_core"), ItemGroup.MATERIAL, ItemRarity.EPIC);
     }
 
     @Inject
-    private void registerRecipe(AnvilRecipeRegistry registry, ItemRegistry itemRegistry, ItemFactory itemFactory,
-                                Blackroot blackroot) {
+    void registerRecipe(AnvilRecipeRegistry registry, ItemRegistry itemRegistry, ItemFactory itemFactory,
+                        Blackroot blackroot) {
         if (registered) return;
         registered = true;
 

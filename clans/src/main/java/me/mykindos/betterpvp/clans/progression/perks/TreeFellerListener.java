@@ -1,10 +1,8 @@
 package me.mykindos.betterpvp.clans.progression.perks;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.impl.interaction.event.TreeFellerEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.zone.ZoneInteraction;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import org.bukkit.block.Block;
@@ -17,14 +15,12 @@ import org.bukkit.event.Listener;
 import java.util.Iterator;
 
 @Singleton
-@BPvPListener
-@PluginAdapter("Progression")
 public class TreeFellerListener implements Listener {
 
     private final ZoneManager zoneManager;
 
     @Inject
-    private TreeFellerListener(ZoneManager zoneManager) {
+    TreeFellerListener(ZoneManager zoneManager) {
         this.zoneManager = zoneManager;
     }
 

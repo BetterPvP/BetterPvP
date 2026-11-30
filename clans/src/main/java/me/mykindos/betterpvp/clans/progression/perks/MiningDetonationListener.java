@@ -1,8 +1,7 @@
 package me.mykindos.betterpvp.clans.progression.perks;
 
-import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.world.zone.ZoneInteraction;
 import me.mykindos.betterpvp.core.world.zone.ZoneInteractEvent;
 import me.mykindos.betterpvp.progression.profession.mining.util.MiningDetonation;
@@ -19,9 +18,11 @@ import org.bukkit.event.Listener;
  * itself is gated on the final {@code inform} state at {@code MONITOR}.
  */
 @Singleton
-@BPvPListener
-@PluginAdapter("Progression")
 public class MiningDetonationListener implements Listener {
+
+    @Inject
+    MiningDetonationListener() {
+    }
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onZoneInteract(ZoneInteractEvent event) {

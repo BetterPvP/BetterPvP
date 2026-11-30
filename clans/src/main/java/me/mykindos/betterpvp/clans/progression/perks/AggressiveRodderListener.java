@@ -1,12 +1,10 @@
 package me.mykindos.betterpvp.clans.progression.perks;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.listeners.ClansWorldListener;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.progression.Progression;
 import me.mykindos.betterpvp.progression.profession.skill.ProfessionNode;
 import me.mykindos.betterpvp.progression.profession.skill.ProfessionNodeManager;
@@ -23,8 +21,6 @@ import java.util.Objects;
 import java.util.Optional;
 
 @Singleton
-@BPvPListener
-@PluginAdapter("Progression")
 public class AggressiveRodderListener implements Listener {
 
     private final Clans clans;
@@ -33,7 +29,7 @@ public class AggressiveRodderListener implements Listener {
     private final ProfessionNodeManager progressionSkillManager;
 
     @Inject
-    public AggressiveRodderListener(final Clans clans, final ClanManager clanManager) {
+    AggressiveRodderListener(final Clans clans, final ClanManager clanManager) {
         this.clans = clans;
         this.clanManager = clanManager;
 

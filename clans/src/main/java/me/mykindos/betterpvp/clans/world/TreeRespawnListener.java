@@ -1,9 +1,8 @@
 package me.mykindos.betterpvp.clans.world;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
@@ -36,14 +35,13 @@ import java.util.List;
  *       memory when many chunks are loaded simultaneously.</li>
  * </ul>
  */
-@BPvPListener
 @Singleton
 public class TreeRespawnListener implements Listener {
 
     private final TreeRespawnManager treeRespawnManager;
 
     @Inject
-    public TreeRespawnListener(TreeRespawnManager treeRespawnManager) {
+    TreeRespawnListener(TreeRespawnManager treeRespawnManager) {
         this.treeRespawnManager = treeRespawnManager;
     }
 

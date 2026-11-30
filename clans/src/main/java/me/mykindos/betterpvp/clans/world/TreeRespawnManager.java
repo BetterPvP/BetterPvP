@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.clans.world;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import lombok.Getter;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
@@ -50,39 +49,7 @@ public class TreeRespawnManager {
 
     private final ClanManager clanManager;
     private final ZoneManager zoneManager;
-
-    // -----------------------------------------------------------------------
-    // Config
-    // -----------------------------------------------------------------------
-
-    /**
-     * Master on/off switch.  Set to {@code false} to disable the entire system.
-     */
-    @Getter
-    @Config(path = "trees.respawn.enabled", defaultValue = "true")
-    @Inject
-    private boolean enabled;
-
-    /**
-     * Minimum number of log-column samples (out of 16 sampled positions) that must
-     * be present in a chunk before the system considers the chunk "forested enough"
-     * and skips it.  A lower value means only very barren chunks are targeted.
-     *
-     * <p>The chunk is sampled at a 4×4 grid (16 positions total).  Each position
-     * contributes +1 if any log or wood block exists within 10 blocks above the
-     * surface at that x/z.  Typical untouched-forest chunks score 6–12.
-     */
-    @Config(path = "trees.respawn.min-log-count", defaultValue = "2")
-    @Inject
-    private int minLogCount;
-
-    /**
-     * Maximum number of chunks held in the pending queue at any one time.
-     * Prevents unbounded memory growth when many chunks are loaded.
-     */
-    @Config(path = "trees.respawn.max-queue-size", defaultValue = "200")
-    @Inject
-    private int maxQueueSize;
+    private final TypedConfig<TreeRespawnConfig> config;
 
     // -----------------------------------------------------------------------
     // Queue state
@@ -112,9 +79,17 @@ public class TreeRespawnManager {
     // -----------------------------------------------------------------------
 
     @Inject
-    public TreeRespawnManager(ClanManager clanManager, ZoneManager zoneManager) {
+    TreeRespawnManager(ClanManager clanManager, ZoneManager zoneManager, TypedConfig<TreeRespawnConfig> config) {
         this.clanManager = clanManager;
         this.zoneManager = zoneManager;
+        this.config = config;
+    }
+
+    /**
+     * Whether trees respawn at all.
+     */
+    public boolean isEnabled() {
+        return config.get().isEnabled();
     }
 
 
@@ -139,8 +114,8 @@ public class TreeRespawnManager {
      * @param chunk the chunk to evaluate
      */
     public void queueChunk(Chunk chunk) {
-        if (!enabled) return;
-        if (pendingChunks.size() >= maxQueueSize) return;
+        if (!isEnabled()) return;
+        if (pendingChunks.size() >= config.get().getMaxQueueSize()) return;
 
         long key = chunkKey(chunk);
         if (queuedChunkKeys.contains(key)) return;
@@ -155,7 +130,7 @@ public class TreeRespawnManager {
      * <b>Must be called on the main server thread.</b>
      */
     public void processNext() {
-        if (!enabled) return;
+        if (!isEnabled()) return;
 
         ChunkRef entry = pendingChunks.poll();
         if (entry == null) return;
@@ -191,7 +166,7 @@ public class TreeRespawnManager {
 
         // Count existing log-columns in the chunk sample
         int logCount = countLogColumnsInChunk(chunk);
-        if (logCount >= minLogCount) return; // chunk is forested enough
+        if (logCount >= config.get().getMinLogCount()) return; // chunk is forested enough
 
         // Deterministic RNG seeded by world seed + chunk coordinates
         long seed = world.getSeed() ^ ((long) chunk.getX() << 32) ^ (chunk.getZ() & 0xFFFFFFFFL);

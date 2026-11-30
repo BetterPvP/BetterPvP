@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
+import me.mykindos.betterpvp.core.utilities.location.Facing;
 import me.mykindos.betterpvp.core.utilities.model.ProgressColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Location;
@@ -206,7 +207,7 @@ public abstract class Bait {
             final int angle = UtilMath.RANDOM.nextInt(360);
             final double dist = UtilMath.RANDOM.nextDouble() * getRadius();
 
-            Location angleLocation = UtilLocation.fromFixedAngleDistance(getLocation(), dist, angle);
+            Location angleLocation = Facing.fromFixedAngleDistance(getLocation(), dist, angle);
             Optional<Location> particleLocation = UtilLocation.getClosestSurfaceBlock(angleLocation,
                     3.0,
                     true,

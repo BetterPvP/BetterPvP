@@ -4,9 +4,9 @@ import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.skills.data.ChargeData;
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.utilities.events.EntityProperty;
+import me.mykindos.betterpvp.core.utilities.location.Geometry;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.projectile.Projectile;
 import org.bukkit.Color;
@@ -125,7 +125,7 @@ public class HealingNova extends Projectile {
 
     @Override
     protected void onImpact(Location location, RayTraceResult result) {
-        sphere = UtilLocation.getSphere(location, radius, 6);
+        sphere = Geometry.getSphere(location, radius, 6);
         chargeData = new ChargeData((float) (1 / expandSeconds));
         redirect(new Vector());
     }

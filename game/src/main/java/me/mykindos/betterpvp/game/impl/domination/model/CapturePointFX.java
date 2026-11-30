@@ -4,7 +4,7 @@ import lombok.Data;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
+import me.mykindos.betterpvp.core.utilities.location.Geometry;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.display.title.TitleComponent;
 import me.mykindos.betterpvp.game.framework.model.team.Team;
@@ -32,7 +32,7 @@ public class CapturePointFX {
 
     public void capture(Team team) {
         // Firework
-        final Location midpoint = UtilLocation.getMidpoint(point.getRegion().getMin(), point.getRegion().getMax());
+        final Location midpoint = Geometry.getMidpoint(point.getRegion().getMin(), point.getRegion().getMax());
         Firework firework = midpoint.getWorld().spawn(midpoint, Firework.class);
         final FireworkMeta meta = firework.getFireworkMeta();
         meta.clearEffects();

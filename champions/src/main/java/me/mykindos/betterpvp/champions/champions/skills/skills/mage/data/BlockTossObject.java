@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
 import me.mykindos.betterpvp.core.utilities.events.EntityProperty;
+import me.mykindos.betterpvp.core.utilities.location.Facing;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import net.kyori.adventure.text.Component;
@@ -217,7 +218,7 @@ public final class BlockTossObject {
         // Particle ring
         double particleRadius = impactTicks * radius / 5;
         for (int degree = 0; degree <= 360; degree += 15) {
-            final Location absRingPoint = UtilLocation.fromFixedAngleDistance(getCenterLocation(), particleRadius, degree);
+            final Location absRingPoint = Facing.fromFixedAngleDistance(getCenterLocation(), particleRadius, degree);
             final Optional<Location> ringPoint = UtilLocation.getClosestSurfaceBlock(absRingPoint, 3.0, true);
             if (ringPoint.isEmpty()) {
                 continue;

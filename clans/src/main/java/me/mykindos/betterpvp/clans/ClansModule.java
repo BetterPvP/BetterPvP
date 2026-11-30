@@ -9,6 +9,7 @@ import dagger.multibindings.IntoSet;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.auctionhouse.ClanAuctionsFeature;
 import me.mykindos.betterpvp.clans.clans.ClanRulesConfig;
+import me.mykindos.betterpvp.clans.clans.core.mailbox.ClanMailboxFeature;
 import me.mykindos.betterpvp.clans.clans.explosion.ExplosionFeature;
 import me.mykindos.betterpvp.clans.clans.fatigue.BattleFatigueConfig;
 import me.mykindos.betterpvp.clans.clans.fatigue.BattleFatigueFeature;
@@ -43,11 +44,15 @@ import me.mykindos.betterpvp.clans.clans.pillage.PillageConfig;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageFeature;
 import me.mykindos.betterpvp.clans.clans.protection.ProtectionConfig;
 import me.mykindos.betterpvp.clans.clans.protection.ProtectionFeature;
+import me.mykindos.betterpvp.clans.clans.transport.ClanTransportFeature;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWritingFeature;
+import me.mykindos.betterpvp.clans.clans.zone.ClanZoneContentFeature;
+import me.mykindos.betterpvp.clans.clans.zone.ClanZonesFeature;
 import me.mykindos.betterpvp.clans.combat.ClansCombatFeature;
 import me.mykindos.betterpvp.clans.display.ClanDisplayFeature;
 import me.mykindos.betterpvp.clans.item.ClansItemsFeature;
 import me.mykindos.betterpvp.clans.quest.ClanQuestsFeature;
+import me.mykindos.betterpvp.clans.settings.ClansSettingsFeature;
 import me.mykindos.betterpvp.clans.tips.ClanTipsFeature;
 import me.mykindos.betterpvp.clans.world.aldenmark.AldenmarkFeature;
 import me.mykindos.betterpvp.clans.world.camp.CampContentFeature;
@@ -133,6 +138,11 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(ChampionsRewardFeature.class)
+    Feature championsReward(ChampionsRewardFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ClaimsFeature.class)
     Feature claims(ClaimsFeature feature);
 
@@ -183,6 +193,11 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(ClanMailboxFeature.class)
+    Feature clanMailbox(ClanMailboxFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ClanQuestsFeature.class)
     Feature clanQuests(ClanQuestsFeature feature);
 
@@ -193,8 +208,23 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(ClanTransportFeature.class)
+    Feature clanTransport(ClanTransportFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ClanWritingFeature.class)
     Feature clanWriting(ClanWritingFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ClanZoneContentFeature.class)
+    Feature clanZoneContent(ClanZoneContentFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ClanZonesFeature.class)
+    Feature clanZones(ClanZonesFeature feature);
 
     @Binds
     @IntoMap
@@ -210,6 +240,11 @@ interface ClansModule {
     @IntoMap
     @ClassKey(ClansItemsFeature.class)
     Feature items(ClansItemsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ClansSettingsFeature.class)
+    Feature clansSettings(ClansSettingsFeature feature);
 
     @Binds
     @IntoMap

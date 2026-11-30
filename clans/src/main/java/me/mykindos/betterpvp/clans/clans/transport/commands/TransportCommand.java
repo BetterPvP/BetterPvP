@@ -1,18 +1,20 @@
 package me.mykindos.betterpvp.clans.clans.transport.commands;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.transport.ClanTravelHubMenu;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import org.bukkit.entity.Player;
 
+@Singleton
 public class TransportCommand extends Command {
 
     private final ClanManager clanManager;
 
     @Inject
-    public TransportCommand(ClanManager clanManager) {
+    TransportCommand(ClanManager clanManager) {
         this.clanManager = clanManager;
     }
 

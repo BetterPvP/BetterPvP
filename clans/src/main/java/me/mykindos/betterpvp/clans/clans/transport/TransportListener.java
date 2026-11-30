@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.clans.clans.transport;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.LivingEntity;
@@ -14,14 +13,13 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
 @Singleton
-@BPvPListener
 public class TransportListener implements Listener {
 
     private final ClanManager clanManager;
     private final ClientManager clientManager;
 
     @Inject
-    public TransportListener(ClanManager clanManager, ClientManager clientManager) {
+    TransportListener(ClanManager clanManager, ClientManager clientManager) {
         this.clanManager = clanManager;
         this.clientManager = clientManager;
     }

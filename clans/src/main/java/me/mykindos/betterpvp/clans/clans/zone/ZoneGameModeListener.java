@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.clans.clans.zone;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -25,7 +24,6 @@ import org.jetbrains.annotations.NotNull;
  * Left alone: creative and spectator (staff and menus), frozen players (mid-cutscene), and anyone administrating,
  * since an admin has deliberately chosen the mode they are in.
  */
-@BPvPListener
 @Singleton
 public class ZoneGameModeListener implements Listener {
 
@@ -34,8 +32,8 @@ public class ZoneGameModeListener implements Listener {
     private final EffectManager effectManager;
 
     @Inject
-    public ZoneGameModeListener(@NotNull ZoneManager zoneManager, @NotNull ClientManager clientManager,
-                                @NotNull EffectManager effectManager) {
+    ZoneGameModeListener(@NotNull ZoneManager zoneManager, @NotNull ClientManager clientManager,
+                         @NotNull EffectManager effectManager) {
         this.zoneManager = zoneManager;
         this.clientManager = clientManager;
         this.effectManager = effectManager;

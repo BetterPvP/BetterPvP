@@ -1,6 +1,8 @@
 package me.mykindos.betterpvp.clans.world.camp;
 
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.events.ClanDisbandEvent;
+import me.mykindos.betterpvp.clans.clans.events.ClanDisbandedElsewhereEvent;
 import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
@@ -8,9 +10,12 @@ import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.world.site.Admission;
 import me.mykindos.betterpvp.core.world.site.Party;
+import me.mykindos.betterpvp.core.world.site.SiteInstance;
+import me.mykindos.betterpvp.core.world.site.SiteInstanceDormantEvent;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import me.mykindos.betterpvp.core.world.site.SiteOwners;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,6 +36,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -46,6 +53,7 @@ class CampsTest {
 
     private ClanManager clanManager;
     private CampStore store;
+    private SiteInstances instances;
     private Camps camps;
 
     @BeforeEach
@@ -63,7 +71,8 @@ class CampsTest {
         store = mock(CampStore.class);
         when(store.cached(anyLong())).thenReturn(Optional.empty());
 
-        camps = new Camps(clanManager, store, mock(SiteInstances.class), new SiteOwners(), defaultServerConfig());
+        instances = mock(SiteInstances.class);
+        camps = new Camps(clanManager, store, instances, new SiteOwners(), defaultServerConfig());
     }
 
     @SuppressWarnings("unchecked")
@@ -189,5 +198,77 @@ class CampsTest {
 
         read.complete(new Camp());
         assertTrue(prepared.isDone());
+    }
+
+    @Test
+    @DisplayName("a world is a clan's camp only if it was opened for that clan's camp")
+    void aWorldIsTheCampItWasOpenedFor() {
+        final World camp = world("camp-7");
+        final World island = world("island-1");
+        final World wild = world("world");
+        when(instances.byWorld("camp-7")).thenReturn(Optional.of(instance(Camps.keyFor(OWNER))));
+        when(instances.byWorld("island-1")).thenReturn(Optional.of(instance(SiteKey.of("island", 1L))));
+        when(instances.byWorld("world")).thenReturn(Optional.empty());
+
+        assertEquals(OptionalLong.of(OWNER), camps.clanOf(camp));
+        assertEquals(OptionalLong.empty(), camps.clanOf(island));
+        assertEquals(OptionalLong.empty(), camps.clanOf(wild));
+    }
+
+    @Test
+    @DisplayName("only the owning clan's members count as members of a camp")
+    void onlyTheOwningClansMembersAreMembers() {
+        final World camp = world("camp-7");
+        when(instances.byWorld("camp-7")).thenReturn(Optional.of(instance(Camps.keyFor(OWNER))));
+        final Player own = mock(Player.class);
+        final Player ally = mock(Player.class);
+        final Player loner = mock(Player.class);
+        final Optional<Clan> owner = clanManager.getClanById(OWNER);
+        final Optional<Clan> allied = clanManager.getClanById(ALLY);
+        when(clanManager.getClanByPlayer(own)).thenReturn(owner);
+        when(clanManager.getClanByPlayer(ally)).thenReturn(allied);
+        when(clanManager.getClanByPlayer(loner)).thenReturn(Optional.empty());
+
+        assertTrue(camps.isMember(own, camp));
+        assertFalse(camps.isMember(ally, camp), "Allies may visit, but the camp isn't theirs");
+        assertFalse(camps.isMember(loner, camp));
+        assertFalse(camps.isMember(own, world("world")));
+    }
+
+    @Test
+    @DisplayName("a disbanded clan's camp record and open worlds go with it, here or elsewhere")
+    void aDisbandedClansCampGoesWithIt() {
+        final Clan owner = clanManager.getClanById(OWNER).orElseThrow();
+        final SiteInstance open = instance(Camps.keyFor(OWNER));
+        when(instances.forKey(Camps.keyFor(OWNER))).thenReturn(List.of(open));
+        when(instances.release(open.getId(), true)).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("busy")));
+
+        camps.onDisband(new ClanDisbandEvent(mock(Player.class), owner));
+        camps.onDisbandedElsewhere(new ClanDisbandedElsewhereEvent(owner));
+
+        verify(store, times(2)).delete(OWNER);
+        verify(instances, times(2)).release(open.getId(), true);
+    }
+
+    @Test
+    @DisplayName("a camp is written down when its world closes and on every periodic pass")
+    void aCampIsWrittenWhenItsWorldClosesAndPeriodically() {
+        camps.onDormant(new SiteInstanceDormantEvent(instance(Camps.keyFor(OWNER))));
+        camps.onDormant(new SiteInstanceDormantEvent(instance(SiteKey.of("island", 1L))));
+        camps.saveChanged();
+
+        verify(store).save(OWNER);
+        verify(store, never()).save(1L);
+        verify(store).flush();
+    }
+
+    private static World world(String name) {
+        final World world = mock(World.class);
+        when(world.getName()).thenReturn(name);
+        return world;
+    }
+
+    private static SiteInstance instance(SiteKey key) {
+        return new SiteInstance(UUID.randomUUID(), key, key.getSiteId() + "-" + key.getOwnerId(), SiteInstance.State.READY);
     }
 }

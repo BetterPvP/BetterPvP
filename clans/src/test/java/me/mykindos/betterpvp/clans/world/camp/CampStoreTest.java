@@ -18,6 +18,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -131,6 +133,39 @@ class CampStoreTest {
     }
 
     /** Refuses a write that names a version other than the stored one, as every store must. */
+    @Test
+    @DisplayName("a deleted camp is gone from storage and from this server, and a new one starts from nothing")
+    void aDeletedCampIsGone() {
+        final Versioned storage = new Versioned();
+        final CampStore store = new CampStore(storage);
+        store.load(CLAN).join().setSkin("shore");
+        store.save(CLAN).join();
+
+        store.delete(CLAN);
+
+        assertFalse(storage.records.containsKey(Camps.keyFor(CLAN)));
+        assertTrue(store.cached(CLAN).isEmpty());
+        assertNull(store.load(CLAN).join().getSkin(), "A clan that founds a camp again starts a fresh one");
+        store.save(CLAN).join();
+        assertEquals(1, storage.records.get(Camps.keyFor(CLAN)).getVersion(), "Written as a new record");
+    }
+
+    @Test
+    @DisplayName("a camp this server let go of is read again from storage the next time")
+    void aForgottenCampIsReadAgain() {
+        final Versioned storage = new Versioned();
+        final CampStore here = new CampStore(storage);
+        here.load(CLAN).join();
+        here.forget(CLAN);
+        assertTrue(here.cached(CLAN).isEmpty());
+
+        final CampStore elsewhere = new CampStore(storage);
+        elsewhere.load(CLAN).join().setSkin("elsewhere");
+        elsewhere.save(CLAN).join();
+
+        assertEquals("elsewhere", here.load(CLAN).join().getSkin());
+    }
+
     private static final class Versioned implements SiteStorage {
 
         private final Map<SiteKey, SiteRecord> records = new HashMap<>();

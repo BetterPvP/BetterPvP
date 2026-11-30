@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.placement;
 
 import io.nats.client.Connection;
 import io.nats.client.Message;
-import lombok.extern.java.Log;
 import me.mykindos.betterpvp.clans.protocol.ClanMembership;
 import me.mykindos.betterpvp.clans.protocol.ClanTopics;
 import me.mykindos.betterpvp.network.protocol.EnvelopeCodec;
@@ -14,10 +13,8 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.OptionalLong;
 import java.util.UUID;
-import java.util.logging.Level;
 
 /** Asks the Clans service over NATS. */
-@Log
 public class NatsMemberships implements Memberships {
 
     private final EnvelopeCodec codec = new EnvelopeCodec();
@@ -34,7 +31,7 @@ public class NatsMemberships implements Memberships {
     }
 
     @Override
-    public OptionalLong clanOf(UUID player) {
+    public OptionalLong clanOf(UUID player) throws MembershipUnknownException {
         final NetworkEnvelope request = new NetworkEnvelope(ClanTopics.MEMBERSHIP, "placement",
                 UUID.randomUUID().toString(), false,
                 Map.of(ClanMembership.PLAYER, player.toString(), ClanMembership.REALM, realm));
@@ -42,17 +39,16 @@ public class NatsMemberships implements Memberships {
             final Message reply = connection.request(Subjects.bus(prefix, ClanTopics.MEMBERSHIP),
                     codec.encode(request), timeout);
             if (reply == null) {
-                log.warning("The Clans service did not say which clan " + player + " is in");
-                return OptionalLong.empty();
+                throw new MembershipUnknownException("The Clans service did not say which clan " + player + " is in");
             }
             final String clan = codec.decode(reply.getData()).getPayload().get(ClanMembership.CLAN);
             return clan == null ? OptionalLong.empty() : OptionalLong.of(Long.parseLong(clan));
         } catch (IOException | RuntimeException exception) {
-            log.log(Level.WARNING, "Could not ask the Clans service which clan " + player + " is in", exception);
-            return OptionalLong.empty();
+            throw new MembershipUnknownException("Could not ask the Clans service which clan " + player + " is in",
+                    exception);
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
-            return OptionalLong.empty();
+            throw new MembershipUnknownException("Interrupted asking which clan " + player + " is in", interrupted);
         }
     }
 }

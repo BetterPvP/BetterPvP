@@ -7,6 +7,18 @@ import lombok.Getter;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
+import me.mykindos.betterpvp.core.world.logger.formatters.BlockBreakWorldLogFormatter;
+import me.mykindos.betterpvp.core.world.logger.formatters.BlockDropItemWorldLogFormatter;
+import me.mykindos.betterpvp.core.world.logger.formatters.BlockExplodeWorldLogFormatter;
+import me.mykindos.betterpvp.core.world.logger.formatters.BlockPlaceWorldLogFormatter;
+import me.mykindos.betterpvp.core.world.logger.formatters.ContainerDepositItemWorldLogFormatter;
+import me.mykindos.betterpvp.core.world.logger.formatters.ContainerWithdrawItemWorldLogFormatter;
+import me.mykindos.betterpvp.core.world.logger.formatters.EntityDropItemWorldLogFormatter;
+import me.mykindos.betterpvp.core.world.logger.formatters.EntityPickupItemWorldLogFormatter;
+import me.mykindos.betterpvp.core.world.logger.formatters.InventoryMoveWorldLogFormatter;
+import me.mykindos.betterpvp.core.world.logger.formatters.InventoryPickupWorldLogFormatter;
+import me.mykindos.betterpvp.core.world.logger.formatters.ItemDespawnWorldLogFormatter;
+import me.mykindos.betterpvp.core.world.logger.formatters.ItemDispensedWorldLogFormatter;
 import me.mykindos.betterpvp.core.world.logger.formatters.WorldLogFormatter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -15,9 +27,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
 import org.ocpsoft.prettytime.PrettyTime;
-import org.reflections.Reflections;
 
-import java.lang.reflect.Modifier;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -40,15 +50,26 @@ public class WorldLogHandler extends Manager<String, WorldLogSession> {
     private final List<WorldLog> pendingLogs = new ArrayList<>();
     private final HashMap<String, WorldLogFormatter> formatters = new HashMap<>();
 
+    /** Every world log formatter. {@code WorldLogHandlerTest} fails when one is missing. */
+    static final List<Class<? extends WorldLogFormatter>> FORMATTERS = List.of(
+            BlockBreakWorldLogFormatter.class,
+            BlockDropItemWorldLogFormatter.class,
+            BlockExplodeWorldLogFormatter.class,
+            BlockPlaceWorldLogFormatter.class,
+            ContainerDepositItemWorldLogFormatter.class,
+            ContainerWithdrawItemWorldLogFormatter.class,
+            EntityDropItemWorldLogFormatter.class,
+            EntityPickupItemWorldLogFormatter.class,
+            InventoryMoveWorldLogFormatter.class,
+            InventoryPickupWorldLogFormatter.class,
+            ItemDespawnWorldLogFormatter.class,
+            ItemDispensedWorldLogFormatter.class);
+
     @Inject
     public WorldLogHandler(WorldLogRepository worldLogRepository) {
         this.worldLogRepository = worldLogRepository;
 
-        Reflections reflections = new Reflections(getClass().getPackageName());
-        Set<Class<? extends WorldLogFormatter>> classes = reflections.getSubTypesOf(WorldLogFormatter.class);
-        for (var clazz : classes) {
-            if (clazz.isInterface() || Modifier.isAbstract(clazz.getModifiers()) || clazz.isEnum() || clazz.isAnnotationPresent(Deprecated.class))
-                continue;
+        for (Class<? extends WorldLogFormatter> clazz : FORMATTERS) {
             try {
                 WorldLogFormatter worldLogFormatter = clazz.getConstructor().newInstance();
                 formatters.put(worldLogFormatter.requiredAction(), worldLogFormatter);

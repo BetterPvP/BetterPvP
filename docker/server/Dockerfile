@@ -7,6 +7,8 @@ ARG RESTIC_SHA256=f415415624dcc452f2a02b8c33641791a8c6d6d3b65bbb3543fcf9a2515158
 ARG YQ_VERSION=v4.54.3
 ARG YQ_SHA256=129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973
 
+# GitHub release downloads fail now and then on CI runners, so curl retries them. Each attempt is capped, since a
+# stalled download once held a build until the job timed out.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends bsdextrautils bzip2 ca-certificates curl jq \
  && rm -rf /var/lib/apt/lists/* \

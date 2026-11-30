@@ -37,7 +37,8 @@ java {
 }
 
 repositories {
-
+    // Google's copy of Maven Central first, since Central rate-limits busy CI runners
+    maven("https://maven-central.storage-download.googleapis.com/maven2/")
     mavenLocal()
     mavenCentral()
 }
@@ -50,11 +51,10 @@ subprojects {
     }
 
     repositories {
-        // Google's copy of Maven Central first, since Central rate-limits busy CI runners
+        // Google's copy of Maven Central first, since Central rate-limits busy CI runners. Central and the plugin
+        // portal, which forwards to Central, come last, so a library from another repository never waits on them.
         maven("https://maven-central.storage-download.googleapis.com/maven2/")
-        gradlePluginPortal()
         mavenLocal()
-        mavenCentral()
         maven("https://repo.papermc.io/repository/maven-public/")
         maven("https://oss.sonatype.org/content/repositories/snapshots/")
         maven("https://mvn.lumine.io/repository/maven-public/")
@@ -75,6 +75,8 @@ subprojects {
           url =  uri("http://repo.mykindos.me:8081/repository/maven-public/")
             isAllowInsecureProtocol = true
         }
+        mavenCentral()
+        gradlePluginPortal()
     }
 
     // Set java language version

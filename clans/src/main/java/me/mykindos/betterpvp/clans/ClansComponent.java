@@ -4,7 +4,18 @@ import dagger.BindsInstance;
 import dagger.Component;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.alert.ClanAlerts;
+import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
+import me.mykindos.betterpvp.clans.clans.core.storage.ClanLocks;
+import me.mykindos.betterpvp.clans.clans.listeners.ClanEnergyDrain;
 import me.mykindos.betterpvp.clans.clans.map.MapHandler;
+import me.mykindos.betterpvp.clans.clans.pillage.PillageHandler;
+import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
+import me.mykindos.betterpvp.clans.clans.writer.ClanBank;
+import me.mykindos.betterpvp.clans.clans.writer.ClanChangeFeed;
+import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
+import me.mykindos.betterpvp.clans.clans.writer.ClanWritingModule;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.resource.ResourceNodeSpeed;
@@ -19,7 +30,8 @@ import java.util.Map;
  * Everything the Clans plugin builds with Dagger.
  */
 @Singleton
-@Component(dependencies = {CoreServices.class, ClansGuiceServices.class}, modules = ClansModule.class)
+@Component(dependencies = {CoreServices.class, ClansGuiceServices.class},
+        modules = {ClansModule.class, ClanWritingModule.class})
 public interface ClansComponent {
 
     Map<Class<?>, Provider<Feature>> features();
@@ -28,7 +40,27 @@ public interface ClansComponent {
 
     CampStore campStore();
 
+    ClanAlerts clanAlerts();
+
+    ClanBank clanBank();
+
+    ClanChangeFeed clanChangeFeed();
+
+    ClanEnergyDrain clanEnergyDrain();
+
+    ClanInventories clanInventories();
+
+    ClanLocks clanLocks();
+
+    ClanManager clanManager();
+
+    ClanRepository clanRepository();
+
+    ClanWriter clanWriter();
+
     MapHandler mapHandler();
+
+    PillageHandler pillageHandler();
 
     ResourceNodeSpeed resourceNodeSpeed();
 

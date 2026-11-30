@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.repository;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -75,6 +75,9 @@ import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENTS;
 @Singleton
 public class ClanRepository implements IRepository<Clan> {
 
+    /** Territory and member rows carry their clan's realm, which the realm-wide unique indexes need. */
+    private static final Field<Integer> REALM = DSL.field(DSL.name("realm"), Integer.class);
+
     private final Database database;
     private final PropertyMapper propertyMapper;
     private final LogRepository logRepository;
@@ -82,7 +85,7 @@ public class ClanRepository implements IRepository<Clan> {
     private final ConcurrentHashMap<String, Query> queuedPropertyUpdates;
 
     @Inject
-    public ClanRepository(Database database, PropertyMapper propertyMapper, LogRepository logRepository) {
+    ClanRepository(Database database, PropertyMapper propertyMapper, LogRepository logRepository) {
         this.database = database;
         this.propertyMapper = propertyMapper;
         this.logRepository = logRepository;
@@ -412,6 +415,7 @@ public class ClanRepository implements IRepository<Clan> {
                 .executeAsyncVoid(ctx -> ctx.insertInto(CLAN_TERRITORY)
                         .set(CLAN_TERRITORY.CLAN, clan.getId())
                         .set(CLAN_TERRITORY.CHUNK, chunk)
+                        .set(REALM, Core.getCurrentRealm().getId())
                         .execute())
                 .exceptionally(ex -> {
                     log.error("Failed to save clan territory for clan: {}", clan.getName(), ex).submit();
@@ -459,6 +463,7 @@ public class ClanRepository implements IRepository<Clan> {
                         .set(CLAN_MEMBERS.CLAN, clan.getId())
                         .set(CLAN_MEMBERS.MEMBER, member.getUuid().toString())
                         .set(CLAN_MEMBERS.RANK, member.getRank().name())
+                        .set(REALM, Core.getCurrentRealm().getId())
                         .execute())
                 .exceptionally(ex -> {
                     log.error("Failed to save clan member {} for clan {}", member.getUuid(), clan.getId(), ex).submit();

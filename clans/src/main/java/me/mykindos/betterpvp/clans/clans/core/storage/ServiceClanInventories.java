@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.core.storage;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Value;
 import me.mykindos.betterpvp.clans.Clans;
@@ -34,8 +34,8 @@ public class ServiceClanInventories implements ClanInventories {
     private final Executor mainThread;
 
     @Inject
-    public ServiceClanInventories(@NotNull Clans clans, @NotNull ClanLocks locks, @NotNull ClanWriter writer,
-                                  @NotNull ClanRepository repository) {
+    ServiceClanInventories(@NotNull Clans clans, @NotNull ClanLocks locks, @NotNull ClanWriter writer,
+                           @NotNull ClanRepository repository) {
         this(locks, writer, repository, task -> UtilServer.runTask(clans, task));
     }
 

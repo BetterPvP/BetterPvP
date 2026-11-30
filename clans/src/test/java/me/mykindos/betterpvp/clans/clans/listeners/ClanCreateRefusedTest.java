@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.clans.writer.ClanBank;
 import me.mykindos.betterpvp.clans.clans.writer.ClanChangeFeed;
 import me.mykindos.betterpvp.clans.clans.writer.ServiceClanWriter;
+import me.mykindos.betterpvp.clans.clans.writer.WriterFixtures;
 import me.mykindos.betterpvp.clans.protocol.ClanReply;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -94,9 +95,9 @@ class ClanCreateRefusedTest {
                 .addObject(any(), any());
         // Postgres never had the clan, as the service refused to make it
         when(repository.getName(any(Long.class))).thenReturn(Optional.empty());
-        final ClanChangeFeed feed = new ClanChangeFeed(clans, clanManager, repository,
+        final ClanChangeFeed feed = WriterFixtures.clanChangeFeed(clans, clanManager, repository,
                 () -> mock(CampPermissions.class), () -> mock(ClanBank.class));
-        final ServiceClanWriter writer = new ServiceClanWriter(clans, new RefusingBus(), feed, repository);
+        final ServiceClanWriter writer = WriterFixtures.serviceClanWriter(clans, new RefusingBus(), feed, repository);
 
         final CommandManager commands = mock(CommandManager.class);
         final ICommand clanCommand = mock(ICommand.class);

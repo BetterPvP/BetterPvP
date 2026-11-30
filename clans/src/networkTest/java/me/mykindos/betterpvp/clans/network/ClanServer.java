@@ -3,11 +3,14 @@ package me.mykindos.betterpvp.clans.network;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.pillage.PillageFixtures;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageHandler;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
+import me.mykindos.betterpvp.clans.clans.repository.RepositoryFixtures;
 import me.mykindos.betterpvp.clans.clans.writer.ClanChangeFeed;
 import me.mykindos.betterpvp.clans.clans.writer.ServiceClanBank;
 import me.mykindos.betterpvp.clans.clans.writer.ServiceClanWriter;
+import me.mykindos.betterpvp.clans.clans.writer.WriterFixtures;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
@@ -56,18 +59,18 @@ final class ClanServer {
     final ClanChangeFeed feed;
     final ServiceClanWriter writer;
     final ServiceClanBank bank;
-    final PillageHandler pillages = new PillageHandler(clans);
+    final PillageHandler pillages = PillageFixtures.pillageHandler(clans);
 
     ClanServer(@NotNull Network network, @NotNull String name) throws Exception {
         server = network.server(name);
-        repository = new ClanRepository(database(network.getDataSource()), mock(PropertyMapper.class),
+        repository = RepositoryFixtures.clanRepository(database(network.getDataSource()), mock(PropertyMapper.class),
                 mock(LogRepository.class));
         when(clanManager.getObjects()).thenReturn(held);
         when(clanManager.getPillageHandler()).thenReturn(pillages);
         when(clanManager.getClanById(any())).thenAnswer(ask -> Optional.ofNullable(held.get(ask.<Long>getArgument(0))));
-        bank = new ServiceClanBank(clans, server.getLedger(), server.getBus(), clanManager);
-        feed = new ClanChangeFeed(clans, clanManager, repository, () -> mock(CampPermissions.class), () -> bank);
-        writer = new ServiceClanWriter(clans, server.getBus(), feed, repository);
+        bank = WriterFixtures.serviceClanBank(clans, server.getLedger(), server.getBus(), clanManager);
+        feed = WriterFixtures.clanChangeFeed(clans, clanManager, repository, () -> mock(CampPermissions.class), () -> bank);
+        writer = WriterFixtures.serviceClanWriter(clans, server.getBus(), feed, repository);
     }
 
     /** A clan this server holds, with lists that can change and a balance that can be set. */

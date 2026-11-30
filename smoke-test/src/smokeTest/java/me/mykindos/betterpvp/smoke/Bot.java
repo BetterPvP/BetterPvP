@@ -55,6 +55,9 @@ public final class Bot implements AutoCloseable {
     private final List<String> chat = new CopyOnWriteArrayList<>();
     // The last packets received, for failure messages
     private final List<String> recent = new CopyOnWriteArrayList<>();
+    // Every packet received, for tests that wait on one
+    private final List<Packet> received = new CopyOnWriteArrayList<>();
+    private final Object receivedLock = new Object();
     private final Object chatLock = new Object();
 
     private volatile Vector3d position;
@@ -113,6 +116,13 @@ public final class Bot implements AutoCloseable {
     }
 
     private void handle(Packet packet) {
+        synchronized (receivedLock) {
+            received.add(packet);
+            if (received.size() > 2000) {
+                received.remove(0);
+            }
+            receivedLock.notifyAll();
+        }
         recent.add(packet.getClass().getSimpleName());
         if (recent.size() > 40) {
             recent.remove(0);
@@ -195,6 +205,32 @@ public final class Bot implements AutoCloseable {
                     throw new TimeoutException(name + " was never teleported. Last packets: " + recent);
                 }
                 teleports.wait(left);
+            }
+        }
+    }
+
+    /** Sends a packet as the client would. */
+    public void send(Packet packet) {
+        session.send(packet);
+    }
+
+    /** Waits for a packet of {@code type} matching {@code test}, including packets that arrived before the call. */
+    public <T extends Packet> T awaitPacket(Class<T> type, Predicate<T> test, Duration timeout)
+            throws InterruptedException, TimeoutException {
+        final long deadline = System.nanoTime() + timeout.toNanos();
+        synchronized (receivedLock) {
+            while (true) {
+                for (Packet packet : received) {
+                    if (type.isInstance(packet) && test.test(type.cast(packet))) {
+                        return type.cast(packet);
+                    }
+                }
+                final long left = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime());
+                if (left <= 0) {
+                    throw new TimeoutException(name + " never received a matching " + type.getSimpleName()
+                            + ". Last packets: " + recent);
+                }
+                receivedLock.wait(left);
             }
         }
     }

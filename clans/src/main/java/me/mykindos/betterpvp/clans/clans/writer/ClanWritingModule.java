@@ -1,8 +1,9 @@
 package me.mykindos.betterpvp.clans.clans.writer;
 
-import com.google.inject.AbstractModule;
-import com.google.inject.Provides;
-import com.google.inject.Singleton;
+import dagger.Module;
+import dagger.Provides;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
 import me.mykindos.betterpvp.clans.clans.core.storage.ClanLocks;
@@ -11,6 +12,7 @@ import me.mykindos.betterpvp.clans.clans.core.storage.LockAnswer;
 import me.mykindos.betterpvp.clans.clans.core.storage.NatsClanLocks;
 import me.mykindos.betterpvp.clans.clans.core.storage.ServiceClanInventories;
 import me.mykindos.betterpvp.core.framework.net.NatsConnection;
+import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import org.jetbrains.annotations.NotNull;
 
@@ -22,32 +24,47 @@ import java.util.concurrent.CompletableFuture;
  * itself. Every other role writes through the Clans service and the ledger service, eagerly so it is listening for
  * changes from the start, and locks clan vaults and mailboxes across every server.
  */
+/**
+ * Role ALL writes clans and their coins on the server itself. Every other role writes through the clans and ledger
+ * services, and builds its writer and bank as Clans starts so it hears changes from the first moment.
+ */
 @CustomLog
-public class ClanWritingModule extends AbstractModule {
+@Module
+public abstract class ClanWritingModule {
 
-    private final ServerRole role;
-
-    public ClanWritingModule(@NotNull ServerRole role) {
-        this.role = role;
+    private ClanWritingModule() {
     }
 
-    @Override
-    protected void configure() {
-        if (role == ServerRole.ALL) {
-            bind(ClanWriter.class).to(LocalClanWriter.class);
-            bind(ClanBank.class).to(LocalClanBank.class);
-            bind(ClanInventories.class).to(LocalClanInventories.class);
-        } else {
-            bind(ClanWriter.class).to(ServiceClanWriter.class).asEagerSingleton();
-            bind(ClanBank.class).to(ServiceClanBank.class).asEagerSingleton();
-            bind(ClanInventories.class).to(ServiceClanInventories.class);
-        }
+    /** Whether this server writes through the services rather than its own tables. */
+    public static boolean networked(@NotNull ServerRole role) {
+        return role != ServerRole.ALL;
+    }
+
+    @Provides
+    @Singleton
+    static ClanWriter writer(@NotNull RoleGate roles, @NotNull Provider<LocalClanWriter> local,
+                             @NotNull Provider<ServiceClanWriter> service) {
+        return networked(roles.getRole()) ? service.get() : local.get();
+    }
+
+    @Provides
+    @Singleton
+    static ClanBank bank(@NotNull RoleGate roles, @NotNull Provider<LocalClanBank> local,
+                         @NotNull Provider<ServiceClanBank> service) {
+        return networked(roles.getRole()) ? service.get() : local.get();
+    }
+
+    @Provides
+    @Singleton
+    static ClanInventories inventories(@NotNull RoleGate roles, @NotNull Provider<LocalClanInventories> local,
+                                       @NotNull Provider<ServiceClanInventories> service) {
+        return networked(roles.getRole()) ? service.get() : local.get();
     }
 
     /** Only asked for by a networked server. One that cannot reach NATS keeps every vault and mailbox closed. */
     @Provides
     @Singleton
-    ClanLocks locks(@NotNull NatsConnection nats) {
+    static ClanLocks locks(@NotNull NatsConnection nats) {
         final NatsClanLocks locks = nats.isUsable()
                 ? NatsClanLocks.open(nats.getConnection(), nats.prefix(), nats.replicas(), Duration.ofSeconds(30))
                 : null;

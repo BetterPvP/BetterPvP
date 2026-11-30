@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.ride;
 
 import com.destroystokyo.paper.ParticleBuilder;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.inventory.window.Window;
@@ -57,7 +57,7 @@ public class CannonRideService {
     private final Map<UUID, CannonRide> rides = new ConcurrentHashMap<>();
 
     @Inject
-    private CannonRideService(Core core, CannonConfig config, RideOriginStore originStore) {
+    CannonRideService(Core core, CannonConfig config, RideOriginStore originStore) {
         this.core = core;
         this.config = config;
         this.originStore = originStore;

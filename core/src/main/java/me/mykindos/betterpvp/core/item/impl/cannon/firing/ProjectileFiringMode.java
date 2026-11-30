@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.firing;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmo;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonProjectile;
 import me.mykindos.betterpvp.core.item.impl.cannon.event.CannonFuseEvent;
@@ -30,7 +30,7 @@ public class ProjectileFiringMode implements CannonFiringMode {
     private final Provider<CannonService> service;
 
     @Inject
-    private ProjectileFiringMode(Provider<CannonService> service) {
+    ProjectileFiringMode(Provider<CannonService> service) {
         this.service = service;
     }
 

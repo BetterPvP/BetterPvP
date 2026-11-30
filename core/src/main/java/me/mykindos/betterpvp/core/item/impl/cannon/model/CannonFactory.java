@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.model;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.scene.SceneObject;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
@@ -23,8 +23,8 @@ public class CannonFactory extends SceneObjectFactory {
     private final CannonArchetypeRegistry archetypes;
 
     @Inject
-    private CannonFactory(SceneObjectRegistry registry, SceneObjectFactoryManager factoryManager,
-                          CannonArchetypeRegistry archetypes, Provider<CannonService> service) {
+    CannonFactory(SceneObjectRegistry registry, SceneObjectFactoryManager factoryManager,
+                  CannonArchetypeRegistry archetypes, Provider<CannonService> service) {
         super("cannon", registry);
         this.archetypes = archetypes;
         this.service = service;

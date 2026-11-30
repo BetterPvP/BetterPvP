@@ -22,11 +22,11 @@ public final class BlockBreaks {
      *
      * @param player the player breaking the block
      * @param block  the block to break
-     * @return {@code true} if the block was broken; {@code false} if cancelled or already air
+     * @return {@code true} if the block was broken, {@code false} if it was cancelled or already air
      */
     public static boolean breakBlock(@NotNull Player player, @NotNull Block block) {
         if (block.getType().isAir()) return false;
-        // Capture state BEFORE the block is broken — it becomes air after Player#breakBlock.
+        // Capture the data first, since the block is air after Player#breakBlock.
         final BlockData data = block.getBlockData();
         final boolean broken = player.breakBlock(block);
         if (broken) {

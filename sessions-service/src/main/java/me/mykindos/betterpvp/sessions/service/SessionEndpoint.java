@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.sessions.service;
 
 import me.mykindos.betterpvp.service.lease.OwnerLease;
+import me.mykindos.betterpvp.service.lease.SoleOwner;
 import io.nats.client.Connection;
 import io.nats.client.Dispatcher;
 import io.nats.client.Message;
@@ -16,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongSupplier;
 
@@ -44,15 +44,10 @@ public class SessionEndpoint implements AutoCloseable {
     private final LeaseBook book;
     private final ScheduledExecutorService workers;
     private final long maxWaitMillis;
-    private final OwnerLease owner;
-    private final Runnable onDeposed;
-    private final LongSupplier nanos;
+    private final OwnerLease lease;
+    private final SoleOwner owner;
     private final EnvelopeCodec codec = new EnvelopeCodec();
     private Dispatcher dispatcher;
-    private ScheduledFuture<?> ownership;
-    private volatile boolean serving;
-    private volatile long renewedAt;
-    private boolean deposed;
     private boolean closed;
 
     /** @param onDeposed runs once, when this instance stops answering because it lost the lease */
@@ -66,80 +61,56 @@ public class SessionEndpoint implements AutoCloseable {
     SessionEndpoint(@NotNull Connection connection, @NotNull String prefix, @NotNull LeaseBook book,
                     @NotNull ScheduledExecutorService workers, long maxWaitMillis, @NotNull OwnerLease owner,
                     @NotNull Runnable onDeposed, @NotNull LongSupplier nanos) {
-        this.nanos = nanos;
         this.connection = connection;
         this.prefix = prefix;
         this.book = book;
         this.workers = workers;
         this.maxWaitMillis = maxWaitMillis;
-        this.owner = owner;
-        this.onDeposed = onDeposed;
+        this.lease = owner;
+        this.owner = new SoleOwner(owner, workers, this::serve, () -> {
+            depose();
+            onDeposed.run();
+        }, nanos);
     }
 
     /** Answers at once if this instance can take the lease, and keeps trying to take it otherwise. */
     public void start() {
         dispatcher = connection.createDispatcher(message -> workers.execute(() -> handle(message)));
-        keepOwnership();
-        final long period = Math.max(100, owner.ttl().toMillis() / 4);
-        ownership = workers.scheduleAtFixedRate(this::keepOwnership, period, period, TimeUnit.MILLISECONDS);
+        owner.start();
     }
 
     public boolean isServing() {
-        return serving;
+        return owner.isServing();
     }
 
     /** Whether this instance holds a lease recent enough that no other instance can have taken it. */
     boolean answering() {
-        return serving && nanos.getAsLong() - renewedAt <= owner.ttl().toNanos() * 2 / 3;
+        return owner.answering();
     }
 
     /** Takes, renews or gives up the lease. Runs on a timer every quarter of its TTL. */
-    synchronized void keepOwnership() {
-        if (deposed || closed) {
-            return;
-        }
-        final long now = nanos.getAsLong();
-        try {
-            if (!serving) {
-                if (owner.acquire()) {
-                    renewedAt = now;
-                    serve();
-                }
-            } else if (owner.renew()) {
-                renewedAt = now;
-            } else {
-                depose("another instance holds the lease");
-            }
-        } catch (IOException exception) {
-            // NATS is out of reach, and so is every request, so this instance keeps its book for when it comes back
-            LOG.log(System.Logger.Level.WARNING, "Could not reach the owner lease", exception);
-        }
+    void keepOwnership() {
+        owner.keep();
     }
 
     private void serve() {
-        if (owner.followsEarlierOwner()) {
+        if (lease.followsEarlierOwner()) {
             book.takeOver();
         }
         for (String topic : TOPICS) {
             dispatcher.subscribe(Subjects.bus(prefix, topic), ORIGIN);
         }
-        serving = true;
-        LOG.log(System.Logger.Level.INFO, "Instance " + owner.instance() + " holds the sessions lease and is answering");
     }
 
-    private void depose(@NotNull String reason) {
-        serving = false;
-        deposed = true;
+    private void depose() {
         for (String topic : TOPICS) {
             dispatcher.unsubscribe(Subjects.bus(prefix, topic));
         }
-        LOG.log(System.Logger.Level.ERROR, "Instance " + owner.instance() + " stopped answering, " + reason);
-        onDeposed.run();
     }
 
     private void handle(@NotNull Message message) {
         if (!answering()) {
-            if (serving) {
+            if (owner.isServing()) {
                 // The first requests after an outage find the lease stale, so renew it now rather than on the timer
                 workers.execute(this::keepOwnership);
             }
@@ -239,21 +210,10 @@ public class SessionEndpoint implements AutoCloseable {
             return;
         }
         closed = true;
-        if (ownership != null) {
-            ownership.cancel(false);
-        }
         if (dispatcher != null) {
             connection.closeDispatcher(dispatcher);
         }
-        if (serving) {
-            serving = false;
-            try {
-                owner.release();
-            } catch (IOException exception) {
-                LOG.log(System.Logger.Level.WARNING,
-                        "Could not hand back the owner lease, so the next instance waits out its TTL", exception);
-            }
-        }
+        owner.close();
         workers.shutdown();
     }
 }

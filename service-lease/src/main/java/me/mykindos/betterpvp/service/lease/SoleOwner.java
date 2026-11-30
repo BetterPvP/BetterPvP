@@ -38,8 +38,8 @@ public class SoleOwner implements AutoCloseable {
         this(lease, timer, onServe, onDeposed, System::nanoTime);
     }
 
-    /** @param nanos the clock the lease's age is measured on */
-    SoleOwner(@NotNull OwnerLease lease, @NotNull ScheduledExecutorService timer, @NotNull Runnable onServe,
+    /** @param nanos the clock the lease's age is measured on, which a test moves itself */
+    public SoleOwner(@NotNull OwnerLease lease, @NotNull ScheduledExecutorService timer, @NotNull Runnable onServe,
               @NotNull Runnable onDeposed, @NotNull LongSupplier nanos) {
         this.lease = lease;
         this.timer = timer;

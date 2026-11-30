@@ -7,8 +7,8 @@ import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.effects.events.EffectReceiveEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
@@ -82,7 +82,7 @@ public abstract class ActiveToggleSkill extends Skill implements ToggleSkill, Li
 
     @EventHandler
     public void onEnterWater(PlayerMoveEvent event) {
-        if (active.contains(event.getPlayer().getUniqueId()) && UtilBlock.isInWater(event.getPlayer()) && !canUseInLiquid()) {
+        if (active.contains(event.getPlayer().getUniqueId()) && Footing.isInWater(event.getPlayer()) && !canUseInLiquid()) {
             cancel(event.getPlayer(), "Water");
         }
     }

@@ -18,7 +18,6 @@ import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.scheduler.BPVPTask;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
 import me.mykindos.betterpvp.core.utilities.block.Footing;
@@ -167,7 +166,7 @@ public class Kinetics extends Skill implements PassiveSkill, MovementSkill {
 
             player.setFlyingFallDamage(TriState.TRUE);
 
-            if (!Footing.isGrounded(player) && hasJumped.get(player) && !UtilBlock.isInLiquid(player) && !player.getGameMode().isInvulnerable()) {
+            if (!Footing.isGrounded(player) && hasJumped.get(player) && !Footing.isInLiquid(player) && !player.getGameMode().isInvulnerable()) {
                 // Use NMS to set riptide animation
                 ItemStack trident = new ItemStack(Items.TRIDENT);
                 ServerPlayer entity = ((CraftPlayer) player).getHandle();

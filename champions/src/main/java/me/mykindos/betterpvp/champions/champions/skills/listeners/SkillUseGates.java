@@ -5,7 +5,7 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffectType;
 
@@ -51,7 +51,7 @@ public class SkillUseGates {
 
             @Override
             public boolean inLiquid(Player player) {
-                return UtilBlock.isInLiquid(player);
+                return Footing.isInLiquid(player);
             }
 
             @Override

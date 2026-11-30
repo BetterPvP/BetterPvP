@@ -20,12 +20,12 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -158,7 +158,7 @@ public class Stampede extends Skill implements PassiveSkill, MovementSkill, Dama
             if (data == null) {
                 data = new StampedeData(System.currentTimeMillis(), 0);
                 playerData.put(player, data);
-            } else if (isSprintingNow && !player.isSneaking() && !UtilBlock.isInLiquid(player)) {
+            } else if (isSprintingNow && !player.isSneaking() && !Footing.isInLiquid(player)) {
                 if (UtilTime.elapsed(data.getSprintTime(), (long) ((getDurationPerStack(level)) * 1000L))) {
                     if (data.getSprintStrength() < maxSpeedStrength) {
                         data.setSprintTime(System.currentTimeMillis());

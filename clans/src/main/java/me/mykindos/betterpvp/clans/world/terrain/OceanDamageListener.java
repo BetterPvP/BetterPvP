@@ -8,8 +8,8 @@ import me.mykindos.betterpvp.core.combat.cause.EnvironmentalDamageCause;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -54,7 +54,7 @@ public class OceanDamageListener implements Listener {
             if (clientManager.search().online(player).isAdministrating()) {
                 continue;
             }
-            if (!UtilBlock.isInWater(player) || !zoneManager.hasTagAt(player.getLocation(), TerrainZones.OCEAN)) {
+            if (!Footing.isInWater(player) || !zoneManager.hasTagAt(player.getLocation(), TerrainZones.OCEAN)) {
                 continue;
             }
 

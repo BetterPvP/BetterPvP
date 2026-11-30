@@ -8,11 +8,11 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.framework.ModuleLoadedEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import net.kyori.adventure.text.Component;
 import org.apache.commons.text.WordUtils;
 import org.bukkit.Bukkit;
@@ -130,7 +130,7 @@ public class WorldListener implements Listener {
     public void onSafeFall(EntityDamageEvent event) {
         if (event.getEntity() instanceof Player player) {
             if (event.getCause() == EntityDamageEvent.DamageCause.FALL) {
-                if (UtilBlock.isStandingOn(player, "WOOL") || UtilBlock.isStandingOn(player, "SPONGE")) {
+                if (Footing.isStandingOn(player, "WOOL") || Footing.isStandingOn(player, "SPONGE")) {
                     event.setCancelled(true);
                 }
             }

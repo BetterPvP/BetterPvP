@@ -5,8 +5,8 @@ import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.effects.events.EffectReceiveEvent;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -61,7 +61,7 @@ public abstract class ChannelSkill extends Skill implements Listener {
     public void onEnterWater(PlayerMoveEvent event) {
         if(!event.hasChangedBlock()) return;
 
-        if (UtilBlock.isInWater(event.getPlayer()) || BlockKinds.isWater(event.getTo().getBlock()) && !canUseInLiquid()) {
+        if (Footing.isInWater(event.getPlayer()) || BlockKinds.isWater(event.getTo().getBlock()) && !canUseInLiquid()) {
             cancel(event.getPlayer());
         }
     }

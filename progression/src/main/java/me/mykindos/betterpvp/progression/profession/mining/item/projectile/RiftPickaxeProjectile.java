@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.progression.profession.mining.item.projectile;
 
 import lombok.Getter;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.projectile.Projectile;
 import me.mykindos.betterpvp.progression.profession.mining.item.interaction.ExplosiveExcavationInteraction;
@@ -120,7 +120,7 @@ public class RiftPickaxeProjectile extends Projectile {
 
         // Fire explosion at interval
         long now = System.currentTimeMillis();
-        if (now - lastExplosionTime >= explosionIntervalMillis && UtilBlock.isUnderground(location)) {
+        if (now - lastExplosionTime >= explosionIntervalMillis && Footing.isUnderground(location)) {
             explosiveExcavation.detonate(caster, location, explosionRadius, oreChance, oreSupplier);
             lastExplosionTime = now;
         }

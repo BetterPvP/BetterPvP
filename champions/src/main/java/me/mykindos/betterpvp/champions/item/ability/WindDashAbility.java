@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.interaction.actor.InteractionActor;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -88,7 +87,7 @@ public class WindDashAbility extends CooldownInteraction implements DisplayedInt
             return new InteractionResult.Fail(InteractionResult.FailReason.CONDITIONS);
         }
 
-        if (UtilBlock.isInLiquid(player)) {
+        if (Footing.isInLiquid(player)) {
             UtilMessage.message(player, "core.prefix.wind-dash", "champions.item.wind-dash.liquid");
             return new InteractionResult.Fail(InteractionResult.FailReason.CONDITIONS);
         }

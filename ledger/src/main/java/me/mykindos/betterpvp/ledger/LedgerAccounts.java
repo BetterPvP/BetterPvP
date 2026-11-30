@@ -51,6 +51,15 @@ public final class LedgerAccounts {
         return Long.parseLong(account.substring(CLAN_PREFIX.length()));
     }
 
+    /**
+     * The player in a {@link #player(UUID)} account name.
+     *
+     * @throws IllegalArgumentException if the account does not name a player
+     */
+    public static @NotNull UUID playerOf(@NotNull String account) {
+        return UUID.fromString(account.substring(PLAYER_PREFIX.length()));
+    }
+
     /** Whether the account holds coins someone owns: a player's or a clan's. */
     public static boolean isHeld(@NotNull String account) {
         return isPlayer(account) || isClan(account);

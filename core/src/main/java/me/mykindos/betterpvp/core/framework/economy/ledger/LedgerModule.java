@@ -2,18 +2,25 @@ package me.mykindos.betterpvp.core.framework.economy.ledger;
 
 import dagger.Module;
 import dagger.Provides;
+import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.framework.net.MessageBus;
 import me.mykindos.betterpvp.core.framework.net.NatsConnection;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
+import me.mykindos.betterpvp.ledger.LedgerAccounts;
 import me.mykindos.betterpvp.ledger.LedgerReceipt;
 import me.mykindos.betterpvp.ledger.LedgerStatus;
 import me.mykindos.betterpvp.ledger.LedgerTransport;
 import me.mykindos.betterpvp.ledger.NatsLedgerTransport;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.Map;
@@ -37,7 +44,7 @@ public final class LedgerModule {
     @Provides
     @Singleton
     static Ledger ledger(@NotNull RoleGate roles, @NotNull DatabaseLedgerJournal journal, @NotNull NatsConnection nats,
-                         @NotNull Core core) {
+                         @NotNull Core core, @NotNull MessageBus bus, @NotNull Provider<ClientManager> clients) {
         if (roles.getRole() == ServerRole.ALL) {
             return new InProcessLedger(journal);
         }
@@ -50,7 +57,25 @@ public final class LedgerModule {
             transport = unreachable();
             log.error("NATS cannot be reached, so coins cannot move on this server").submit();
         }
-        return new ServiceLedger(transport, task -> UtilServer.runTask(core, task));
+        return new ServiceLedger(transport, task -> UtilServer.runTask(core, task), bus,
+                account -> heldHere(clients.get(), account));
+    }
+
+    /** The cached balance of a player online on this server, which follows the ledger wherever they are paid. */
+    static @Nullable LedgerBalance heldHere(@NotNull ClientManager clients, @NotNull String account) {
+        if (!LedgerAccounts.isPlayer(account)) {
+            return null;
+        }
+        final Player player;
+        try {
+            player = Bukkit.getPlayer(LedgerAccounts.playerOf(account));
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
+        if (player == null) {
+            return null;
+        }
+        return LedgerParty.of(clients.search().online(player).getGamer()).getBalance();
     }
 
     private static @NotNull LedgerTransport unreachable() {

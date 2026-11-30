@@ -151,7 +151,7 @@ subprojects {
 }
 
 tasks.register("coverageFloors") {
-    description = "Fails when a module's line coverage drops below its floor in coverage-floors.properties."
+    description = "Fails when line coverage drops below a floor in coverage-floors.properties, and shows each target."
     group = "verification"
     val modules = subprojects.filter { it.name != "private" }
     dependsOn(modules.map { "${it.path}:jacocoTestReport" })
@@ -159,11 +159,12 @@ tasks.register("coverageFloors") {
         it.name to it.layout.buildDirectory.file("reports/jacoco/jacocoTestReport.xml").get().asFile
     }
     val floorsFile = file("coverage-floors.properties")
+    val targetsFile = file("coverage-targets.properties")
     val summaryFile = layout.buildDirectory.file("reports/coverage/summary.md").get().asFile
     doLast {
-        val rows = CoverageFloors.check(reports, floorsFile, summaryFile)
+        val rows = CoverageFloors.check(reports, floorsFile, targetsFile, summaryFile)
         logger.lifecycle(summaryFile.readText())
-        val failed = rows.filter { it.failed }.map { it.module }
+        val failed = rows.filter { it.failed }.map { it.name }
         if (failed.isNotEmpty()) {
             throw GradleException("Line coverage is below the floor for: ${failed.joinToString()}")
         }

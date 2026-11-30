@@ -21,9 +21,12 @@ import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.jooq.Result;
 import org.jooq.exception.DataAccessException;
+import org.jooq.impl.DSL;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static me.mykindos.betterpvp.champions.database.jooq.Tables.CHAMPIONS_BUILDS;
@@ -53,7 +56,9 @@ public class BuildRepository implements IRepository<RoleBuild> {
             DSLContext ctx = database.getDslContext();
             Result<Record> results = ctx.select(CHAMPIONS_BUILDS.asterisk(), CLIENTS.UUID)
                     .from(CHAMPIONS_BUILDS).join(CLIENTS).on(CHAMPIONS_BUILDS.CLIENT.eq(CLIENTS.ID))
-                    .where(CHAMPIONS_BUILDS.CLIENT.eq(builds.getClient().getId())).fetch();
+                    .where(CHAMPIONS_BUILDS.CLIENT.eq(builds.getClient().getId()))
+                    .orderBy(CHAMPIONS_BUILDS.ID)
+                    .fetch();
             results.forEach(buildRecord -> {
                 long clientId = buildRecord.getValue(CHAMPIONS_BUILDS.CLIENT);
                 String clientUUID = buildRecord.getValue(CLIENTS.UUID);
@@ -61,7 +66,14 @@ public class BuildRepository implements IRepository<RoleBuild> {
                 int id = buildRecord.getValue(CHAMPIONS_BUILDS.ID);
                 RoleBuild build = new RoleBuild(clientId, UUID.fromString(clientUUID), Role.valueOf(role.toUpperCase()), id);
 
-                boolean active = buildRecord.getValue(CHAMPIONS_BUILDS.ACTIVE) == 1;
+                // One active build per role. A second active row, left by a crash or another server, loads inactive
+                // and the database is put right.
+                final boolean markedActive = Integer.valueOf(1).equals(buildRecord.getValue(CHAMPIONS_BUILDS.ACTIVE));
+                final RoleBuild alreadyActive = builds.getActiveBuilds().get(build.getRole().getName());
+                boolean active = markedActive && alreadyActive == null;
+                if (markedActive && alreadyActive != null) {
+                    activate(alreadyActive);
+                }
                 build.setActive(active);
                 build.setName(buildRecord.getValue(CHAMPIONS_BUILDS.NAME));
 
@@ -84,7 +96,7 @@ public class BuildRepository implements IRepository<RoleBuild> {
                 setSkill(build, SkillType.GLOBAL, global);
 
                 if (active) {
-                    builds.getActiveBuilds().put(role, build);
+                    builds.getActiveBuilds().put(build.getRole().getName(), build);
                 }
 
                 builds.getBuilds().add(build);
@@ -166,6 +178,9 @@ public class BuildRepository implements IRepository<RoleBuild> {
         return held == null ? null : held.getValue();
     }
 
+    /**
+     * Saves the build's skills and name. Which build is active changes only through {@link #activate(RoleBuild)}.
+     */
     public void update(RoleBuild build) {
         database.getAsyncDslContext().executeAsyncVoid(ctx -> {
             ctx.insertInto(CHAMPIONS_BUILDS)
@@ -188,7 +203,6 @@ public class BuildRepository implements IRepository<RoleBuild> {
                     .set(CHAMPIONS_BUILDS.PASSIVE_A, getSkillDatabaseValue(build, SkillType.PASSIVE_A))
                     .set(CHAMPIONS_BUILDS.PASSIVE_B, getSkillDatabaseValue(build, SkillType.PASSIVE_B))
                     .set(CHAMPIONS_BUILDS.GLOBAL, getSkillDatabaseValue(build, SkillType.GLOBAL))
-                    .set(CHAMPIONS_BUILDS.ACTIVE, build.isActive() ? 1 : 0)
                     .set(CHAMPIONS_BUILDS.NAME, build.getName())
                     .execute();
 
@@ -199,9 +213,29 @@ public class BuildRepository implements IRepository<RoleBuild> {
         });
     }
 
-    public void loadDefaultBuilds(GamerBuilds gamerBuilds) {
+    /**
+     * Makes the build its role's only active one, in a single statement, so a crash or a second server can never
+     * leave the role with no active build or two.
+     */
+    public void activate(RoleBuild build) {
+        database.getAsyncDslContext().executeAsyncVoid(ctx -> ctx.update(CHAMPIONS_BUILDS)
+                .set(CHAMPIONS_BUILDS.ACTIVE, DSL.when(CHAMPIONS_BUILDS.ID.eq(build.getId()), 1).otherwise(0))
+                .where(CHAMPIONS_BUILDS.CLIENT.eq(build.getClientId()))
+                // Older rows store the role in upper case
+                .and(CHAMPIONS_BUILDS.ROLE.equalIgnoreCase(build.getRole().getName()))
+                .execute()).exceptionally(ex -> {
+            log.error("Failed to activate build for client " + build.getClientId(), ex).submit();
+            return null;
+        });
+    }
 
-        if (!gamerBuilds.getBuilds().isEmpty()) return;
+    /**
+     * Gives the player the default builds of every role they have no builds for, such as a role added since they
+     * last played.
+     */
+    public void loadDefaultBuilds(GamerBuilds gamerBuilds) {
+        final Set<Role> withBuilds = EnumSet.noneOf(Role.class);
+        gamerBuilds.getBuilds().forEach(build -> withBuilds.add(build.getRole()));
 
         long clientId = gamerBuilds.getClient().getId();
         UUID uuid = UUID.fromString(gamerBuilds.getClient().getUuid());
@@ -250,6 +284,7 @@ public class BuildRepository implements IRepository<RoleBuild> {
 
         }
 
+        builds.removeIf(build -> withBuilds.contains(build.getRole()));
         builds.forEach(build -> {
             if (build.getId() == 1) {
                 build.setActive(true);

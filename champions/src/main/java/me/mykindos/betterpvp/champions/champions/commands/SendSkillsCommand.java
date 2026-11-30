@@ -63,7 +63,7 @@ public class SendSkillsCommand extends Command {
             GamerBuilds builds = gamerBuildsOptional.get();
 
             Role role = roleManager.getRole(player).orElse(null);
-            RoleBuild build = role == null ? null : builds.getActiveBuilds().get(role.getName());
+            RoleBuild build = role == null ? null : builds.getActiveBuild(role);
             if (build != null) {
                 Component messageComponent = Translations.component("champions.command.sendskills.my-build", role.getDisplayName()).color(NamedTextColor.WHITE).decoration(TextDecoration.UNDERLINED, true)
                         .hoverEvent(HoverEvent.showText(build.getBuildComponent()));

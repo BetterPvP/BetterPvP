@@ -234,8 +234,7 @@ public class HotBarLayoutManager {
         // Get the player's current role and build
         final RoleBuild build = Objects.requireNonNull(buildManager.getObject(player.getUniqueId())
                 .orElseThrow()
-                .getActiveBuilds()
-                .get(roleSelectorManager.getRole(player).getName()), "Player does not have an active build");
+                .getActiveBuild(roleSelectorManager.getRole(player)), "Player does not have an active build");
 
         // Get the player's layout for this build
         final HotBarLayout layout = getLayout(player, build);
@@ -268,8 +267,7 @@ public class HotBarLayoutManager {
     public ItemStack getPlayerHotBarLayoutSlot(Player player, int slot) {
         final RoleBuild build = Objects.requireNonNull(buildManager.getObject(player.getUniqueId())
                 .orElseThrow()
-                .getActiveBuilds()
-                .get(roleSelectorManager.getRole(player).getName()), "Player does not have an active build");
+                .getActiveBuild(roleSelectorManager.getRole(player)), "Player does not have an active build");
         final HotBarLayout layout = getLayout(player, build);
         final HotBarItem hotBarItem = layout.getLayout().get(slot);
         if (hotBarItem == null) return null;

@@ -13,6 +13,7 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Pattern;
 
@@ -38,7 +39,8 @@ public class BuildEdits {
         if (selected == null) {
             return false;
         }
-        final RoleBuild active = builds.getActiveBuilds().get(role.getName());
+        // The selected build is one of the role's builds, so the role always has an active one
+        final RoleBuild active = Objects.requireNonNull(builds.getActiveBuild(role));
         active.setActive(false);
         selected.setActive(true);
         builds.getActiveBuilds().put(role.getName(), selected);

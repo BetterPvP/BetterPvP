@@ -234,7 +234,7 @@ public class SkillScreens {
     }
 
     private static int activeId(GamerBuilds builds, Role role) {
-        final RoleBuild active = builds.getActiveBuilds().get(role.getName());
+        final RoleBuild active = builds.getActiveBuild(role);
         return active == null ? 1 : active.getId();
     }
 
@@ -269,7 +269,7 @@ public class SkillScreens {
             return slot;
         }).toList());
 
-        final RoleBuild active = builds.getActiveBuilds().get(role.getName());
+        final RoleBuild active = builds.getActiveBuild(role);
         state.put("builds", IntStream.rangeClosed(1, BUILDS).mapToObj(id -> builds.getBuild(role, id)).flatMap(Optional::stream)
                 .map(build -> Map.<String, Object>of(
                         "id", build.getId(),

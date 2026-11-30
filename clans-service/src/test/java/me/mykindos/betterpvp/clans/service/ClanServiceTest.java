@@ -511,6 +511,102 @@ class ClanServiceTest {
         assertEquals(Optional.empty(), clanOf(server, UUID.randomUUID()));
     }
 
+    @Test
+    void aRenameAndARemovedMemberAreStoredAndAMissingClanIsRefused() {
+        final Connection server = server();
+        final UUID member = UUID.randomUUID();
+        assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
+        assertTrue(send(server, member(ClanOp.MEMBER_ADD, 1L, member, "RECRUIT")).isApplied());
+
+        assertTrue(send(server, ClanMutation.builder().op(ClanOp.RENAME).clan(1L).name("Bravo").build()).isApplied());
+        assertTrue(send(server, member(ClanOp.MEMBER_REMOVE, 1L, member, null)).isApplied());
+
+        assertEquals("Bravo", text("SELECT name FROM clans WHERE id = 1"));
+        assertEquals(0, count("SELECT COUNT(*) FROM clan_members WHERE member = '" + member + "'"));
+        final ClanReply missing = send(server, ClanMutation.builder().op(ClanOp.RENAME).clan(9L).name("Ghost").build());
+        assertFalse(missing.isApplied());
+        assertEquals("No clan 9", missing.getError());
+    }
+
+    @Test
+    void aMutationWithoutTheFieldItsOpNeedsChangesNothing() {
+        final Connection server = server();
+        assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
+
+        final ClanReply reply = send(server, ClanMutation.builder().op(ClanOp.RENAME).clan(1L).build());
+
+        assertFalse(reply.isApplied());
+        assertEquals("The mutation is missing a field its op needs", reply.getError());
+        assertEquals("Alpha", text("SELECT name FROM clans WHERE id = 1"));
+    }
+
+    @Test
+    void onlyAlliesCanBeTrustedAndBothSidesChangeTogether() {
+        final Connection server = server();
+        assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
+        assertTrue(send(server, create(2L, "Bravo", UUID.randomUUID())).isApplied());
+        assertFalse(send(server, trust(1L, 2L, true)).isApplied(), "Clans that are not allied cannot trust");
+
+        assertTrue(send(server, ClanMutation.builder().op(ClanOp.ALLY).clan(1L).other(2L).build()).isApplied());
+        assertTrue(send(server, trust(1L, 2L, true)).isApplied());
+        assertEquals(2, count("SELECT COUNT(*) FROM clan_alliances WHERE trusted = 1"));
+
+        assertTrue(send(server, trust(2L, 1L, false)).isApplied());
+        assertEquals(2, count("SELECT COUNT(*) FROM clan_alliances WHERE trusted = 0"));
+
+        assertTrue(send(server, ClanMutation.builder().op(ClanOp.UNALLY).clan(2L).other(1L).build()).isApplied());
+        assertEquals(0, count("SELECT COUNT(*) FROM clan_alliances"));
+        assertFalse(send(server, trust(1L, 2L, true)).isApplied());
+    }
+
+    @Test
+    void endingAnEnmityRemovesItFromBothSides() {
+        final Connection server = server();
+        assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
+        assertTrue(send(server, create(2L, "Bravo", UUID.randomUUID())).isApplied());
+        assertTrue(send(server, ClanMutation.builder().op(ClanOp.ENEMY).clan(1L).other(2L).build()).isApplied());
+        assertEquals(2, count("SELECT COUNT(*) FROM clan_enemies"));
+
+        assertTrue(send(server, ClanMutation.builder().op(ClanOp.UNENEMY).clan(2L).other(1L).build()).isApplied());
+
+        assertEquals(0, count("SELECT COUNT(*) FROM clan_enemies"));
+    }
+
+    @Test
+    void theCoreAndMailboxAreStoredAndAMovedCoreCanBeCleared() {
+        final Connection server = server();
+        assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
+
+        assertTrue(send(server, ClanMutation.builder().op(ClanOp.CORE).clan(1L).value("world/1/64/2").build()).isApplied());
+        assertTrue(send(server, ClanMutation.builder().op(ClanOp.MAILBOX).clan(1L).value("letters").build()).isApplied());
+        assertEquals("world/1/64/2", text("SELECT home FROM clans WHERE id = 1"));
+        assertEquals("letters", text("SELECT mailbox FROM clan_metadata WHERE clan = 1"));
+
+        assertTrue(send(server, ClanMutation.builder().op(ClanOp.CORE).clan(1L).build()).isApplied());
+        assertEquals("", text("SELECT home FROM clans WHERE id = 1"));
+    }
+
+    @Test
+    void dominanceThatIsNotANumberIsRefusedAndChangesNothing() {
+        final Connection server = server();
+        assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
+        assertTrue(send(server, create(2L, "Bravo", UUID.randomUUID())).isApplied());
+        assertTrue(send(server, ClanMutation.builder().op(ClanOp.ENEMY).clan(1L).other(2L).build()).isApplied());
+
+        final ClanReply set = send(server, ClanMutation.builder().op(ClanOp.DOMINANCE).clan(1L).other(2L).value("lots")
+                .build());
+        final ClanReply kill = send(server, ClanMutation.builder().op(ClanOp.DOMINANCE_KILL).clan(1L).other(2L)
+                .value("lots").build());
+
+        assertEquals("Dominance lots is not a number", set.getError());
+        assertEquals("Dominance lots is not a number", kill.getError());
+        assertEquals(0, count("SELECT SUM(dominance) FROM clan_enemies"));
+    }
+
+    private static ClanMutation trust(long clan, long other, boolean trusted) {
+        return ClanMutation.builder().op(ClanOp.TRUST).clan(clan).other(other).flag(trusted).build();
+    }
+
     private CompletableFuture<List<ClanReply>> editConcurrently(Connection server, long clan, UUID shared, int count,
                                                                 CountDownLatch start) {
         return CompletableFuture.supplyAsync(() -> {

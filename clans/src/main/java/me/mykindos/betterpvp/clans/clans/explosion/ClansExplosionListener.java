@@ -14,7 +14,7 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockShapes;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.data.CustomDataType;
@@ -197,7 +197,7 @@ public class ClansExplosionListener extends ClanListener {
     }
 
     private void processBlocksInRadius(final EntityExplodeEvent event) {
-        final Set<Block> blocks = UtilBlock.getInRadius(event.getLocation(), event.getYield()).keySet();
+        final Set<Block> blocks = BlockShapes.getInRadius(event.getLocation(), event.getYield()).keySet();
         for (final Block block : blocks) {
             if (protectedBlocks.contains(block.getType())) continue;
             if (block.getType().isAir()) continue;

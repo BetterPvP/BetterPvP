@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.utilities;
 
+import me.mykindos.betterpvp.core.utilities.block.BlockShapes;
 import com.google.common.base.Preconditions;
 import com.google.common.base.Predicate;
 import lombok.AccessLevel;
@@ -58,7 +59,7 @@ public class UtilLocation {
      * {@code false} otherwise.
      */
     private static boolean wouldCollide(Block block, BoundingBox boundingBox) {
-        return !block.isPassable() && UtilBlock.doesBoundingBoxCollide(boundingBox, block);
+        return !block.isPassable() && BlockShapes.doesBoundingBoxCollide(boundingBox, block);
     }
 
     /**
@@ -420,7 +421,7 @@ public class UtilLocation {
         if (!collidingBlocks.isEmpty()) {
             // Shift the bounding box back by the difference between the player's bounding box and the block's bounding box
             for (final Block collidingBlock : collidingBlocks) {
-                final Collection<BoundingBox> boundingBoxes = UtilBlock.getBoundingBoxes(collidingBlock);
+                final Collection<BoundingBox> boundingBoxes = BlockShapes.getBoundingBoxes(collidingBlock);
                 for (final BoundingBox collidingBox : boundingBoxes) {
                     if (!collidingBox.overlaps(effectiveAABB)) {
                         continue; // Skip if the box is not colliding with the block

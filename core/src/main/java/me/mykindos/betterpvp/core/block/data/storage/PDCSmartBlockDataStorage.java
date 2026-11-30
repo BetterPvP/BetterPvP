@@ -12,7 +12,7 @@ import me.mykindos.betterpvp.core.block.data.DataHolder;
 import me.mykindos.betterpvp.core.block.data.SmartBlockData;
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataSerializationService;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKeys;
 import org.bukkit.Chunk;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
@@ -62,10 +62,10 @@ public class PDCSmartBlockDataStorage implements SmartBlockDataStorage {
         return serializationService.serialize(instance, data.get())
             .thenApply(serializedData -> {
                 try {
-                    PersistentDataContainer pdc = UtilBlock.getPersistentDataContainer(instance.getHandle());
+                    PersistentDataContainer pdc = BlockKeys.getPersistentDataContainer(instance.getHandle());
                     pdc.set(DATA_KEY, PersistentDataType.BYTE_ARRAY, serializedData);
                     pdc.set(TYPE_KEY, PersistentDataType.STRING, instance.getType().getKey());
-                    UtilBlock.setPersistentDataContainer(instance.getHandle(), pdc);
+                    BlockKeys.setPersistentDataContainer(instance.getHandle(), pdc);
                     return (Void) null;
                 } catch (Exception e) {
                     throw new RuntimeException("Failed to save SmartBlock data to PDC", e);
@@ -86,7 +86,7 @@ public class PDCSmartBlockDataStorage implements SmartBlockDataStorage {
         }
 
         final Block handle = instance.getHandle();
-        PersistentDataContainer pdc = UtilBlock.getPersistentDataContainer(handle);
+        PersistentDataContainer pdc = BlockKeys.getPersistentDataContainer(handle);
 
         // Check if we have serialized data
         if (!pdc.has(DATA_KEY, PersistentDataType.BYTE_ARRAY)) {
@@ -122,10 +122,10 @@ public class PDCSmartBlockDataStorage implements SmartBlockDataStorage {
                     return (Void) null; // Nothing to remove
                 }
                 
-                PersistentDataContainer container = UtilBlock.getPersistentDataContainer(instance.getHandle());
+                PersistentDataContainer container = BlockKeys.getPersistentDataContainer(instance.getHandle());
                 container.remove(DATA_KEY);
                 container.remove(TYPE_KEY);
-                UtilBlock.setPersistentDataContainer(instance.getHandle(), container);
+                BlockKeys.setPersistentDataContainer(instance.getHandle(), container);
                 return (Void) null;
             } catch (Exception e) {
                 throw new RuntimeException("Failed to remove SmartBlock data from PDC", e);
@@ -146,7 +146,7 @@ public class PDCSmartBlockDataStorage implements SmartBlockDataStorage {
             for (int y = chunk.getWorld().getMinHeight(); y <= chunk.getWorld().getMaxHeight(); y++) {
                 for (int z = 0; z < 16; z++) {
                     Block block = chunk.getBlock(x, y, z);
-                    PersistentDataContainer container = UtilBlock.getPersistentDataContainer(block);
+                    PersistentDataContainer container = BlockKeys.getPersistentDataContainer(block);
                     final String typeKey = container.get(TYPE_KEY, PersistentDataType.STRING);
                     if (typeKey == null) {
                         continue; // No SmartBlock data on this block
@@ -166,7 +166,7 @@ public class PDCSmartBlockDataStorage implements SmartBlockDataStorage {
                     SmartBlockData<?> smartBlockData = getSmartBlock(instance.get(), dataHolder, container, block);
                     if (smartBlockData != null) {
                         // Use block's position as the key
-                        long blockKey = UtilBlock.getBlockKey(block);
+                        long blockKey = BlockKeys.getBlockKey(block);
                         chunkData.put(blockKey, smartBlockData);
                         log.info("Loaded SmartBlock data for block at {}: {}", block.getLocation(), smartBlockData).submit();
                     }
@@ -204,7 +204,7 @@ public class PDCSmartBlockDataStorage implements SmartBlockDataStorage {
                     for (int y = chunk.getWorld().getMinHeight(); y <= chunk.getWorld().getMaxHeight(); y++) {
                         for (int z = 0; z < 16; z++) {
                             Block block = chunk.getBlock(x, y, z);
-                            PersistentDataContainer container = UtilBlock.getPersistentDataContainer(block);
+                            PersistentDataContainer container = BlockKeys.getPersistentDataContainer(block);
 
                             if (!container.has(TYPE_KEY, PersistentDataType.STRING)) {
                                 continue; // No SmartBlock data on this block
@@ -224,7 +224,7 @@ public class PDCSmartBlockDataStorage implements SmartBlockDataStorage {
                             }
 
                             // Update the block's PDC
-                            UtilBlock.setPersistentDataContainer(block, container);
+                            BlockKeys.setPersistentDataContainer(block, container);
                         }
                     }
                 }

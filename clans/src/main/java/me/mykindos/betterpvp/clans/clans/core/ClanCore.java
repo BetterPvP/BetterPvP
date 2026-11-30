@@ -11,7 +11,8 @@ import me.mykindos.betterpvp.clans.clans.core.vault.ClanVault;
 import me.mykindos.betterpvp.clans.utilities.ClansNamespacedKeys;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKeys;
+import me.mykindos.betterpvp.core.utilities.block.BlockShapes;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.ProgressBar;
@@ -70,7 +71,7 @@ public final class ClanCore {
         return true;
 
         // UNCOMMENT LATER
-        //return UtilBlock.getPersistentDataContainer(block).has(ClansNamespacedKeys.CLAN_CORE);
+        //return BlockKeys.getPersistentDataContainer(block).has(ClansNamespacedKeys.CLAN_CORE);
     }
 
     public boolean isSet() {
@@ -83,7 +84,7 @@ public final class ClanCore {
             return location; // No need to scan if the location is already safe
         }
 
-        final Optional<Block> scanned = UtilBlock.scanCube(location,
+        final Optional<Block> scanned = BlockShapes.scanCube(location,
                 1,
                 1,
                 1,
@@ -99,7 +100,7 @@ public final class ClanCore {
 
         Location teleportLocation = this.position.clone().add(0, 0.51, 0);
         if (!teleportLocation.getBlock().isPassable() || !teleportLocation.getBlock().getRelative(BlockFace.UP).isPassable()) {
-            final Optional<Block> scanned = UtilBlock.scanCube(teleportLocation,
+            final Optional<Block> scanned = BlockShapes.scanCube(teleportLocation,
                     1,
                     1,
                     1,

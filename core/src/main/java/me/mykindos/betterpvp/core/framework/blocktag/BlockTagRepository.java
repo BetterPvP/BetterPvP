@@ -5,7 +5,7 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.database.Database;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKeys;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import org.bukkit.Chunk;
 import org.bukkit.block.Block;
@@ -85,7 +85,7 @@ public class BlockTagRepository {
     }
 
     public void addBlockTag(Block block, BlockTag blockTag) {
-        long blockKey = UtilBlock.getBlockKey(block);
+        long blockKey = BlockKeys.getBlockKey(block);
 
         synchronized (pendingBlockTagUpdates) {
             pendingBlockTagUpdates.add(
@@ -112,7 +112,7 @@ public class BlockTagRepository {
                             .deleteFrom(CHUNK_BLOCK_TAGGING)
                             .where(CHUNK_BLOCK_TAGGING.REALM.eq(Core.getCurrentRealm().getId()))
                             .and(CHUNK_BLOCK_TAGGING.CHUNK.eq(UtilWorld.chunkToFile(block.getChunk())))
-                            .and(CHUNK_BLOCK_TAGGING.BLOCK_KEY.eq(UtilBlock.getBlockKey(block)))
+                            .and(CHUNK_BLOCK_TAGGING.BLOCK_KEY.eq(BlockKeys.getBlockKey(block)))
                             .and(CHUNK_BLOCK_TAGGING.TAG.eq(tag))
             );
         }

@@ -56,14 +56,17 @@ public class AuctionRepository implements IRepository<Auction> {
         try {
             DSLContext ctx = database.getDslContext();
 
-            var results = ctx.select()
+            final var buyerClients = CLIENTS.as("buyer_clients");
+            // Listed by hand: an empty select only fills in generated columns, and proceeds_paid isn't one
+            var results = ctx.select(AUCTIONS.ID, AUCTIONS.ITEM, AUCTIONS.PRICE, AUCTIONS.EXPIRY, AUCTIONS.SOLD,
+                            AUCTIONS.CANCELLED, AUCTIONS.DELIVERED, PROCEEDS_PAID, CLIENTS.UUID, buyerClients.UUID)
                     .from(AUCTIONS)
                     .innerJoin(CLIENTS)
                     .on(AUCTIONS.CLIENT.eq(CLIENTS.ID))
                     .leftJoin(AUCTION_TRANSACTION_HISTORY)
                     .on(AUCTIONS.ID.eq(AUCTION_TRANSACTION_HISTORY.AUCTION_ID))
-                    .leftJoin(CLIENTS.as("buyer_clients"))
-                    .on(AUCTION_TRANSACTION_HISTORY.BUYER.eq(CLIENTS.as("buyer_clients").ID))
+                    .leftJoin(buyerClients)
+                    .on(AUCTION_TRANSACTION_HISTORY.BUYER.eq(buyerClients.ID))
                     .where(AUCTIONS.REALM.eq(Core.getCurrentRealm().getId()))
                     .fetch();
 
@@ -89,7 +92,7 @@ public class AuctionRepository implements IRepository<Auction> {
                 auction.setDelivered(delivered);
                 auction.setProceedsPaid(proceedsPaid);
 
-                String buyer = result.get(CLIENTS.as("buyer_clients").UUID);
+                String buyer = result.get(buyerClients.UUID);
                 if (buyer != null) {
                     UUID buyerUUID = UUID.fromString(buyer);
                     auction.setTransaction(new AuctionTransaction(auctionID, buyerUUID));

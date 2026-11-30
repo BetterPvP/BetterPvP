@@ -1,6 +1,9 @@
 package me.mykindos.betterpvp.clans.world.camp;
 
+import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
+import me.mykindos.betterpvp.core.world.site.SiteOwners;
 import me.mykindos.betterpvp.core.world.site.storage.SiteRecord;
 import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
 import me.mykindos.betterpvp.core.world.site.storage.StaleSiteRecordException;
@@ -17,6 +20,8 @@ import java.util.concurrent.CompletionException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 @DisplayName("Writing camp records at the version they were read at")
 class CampStoreTest {
@@ -97,13 +102,46 @@ class CampStoreTest {
         assertSame(camp, here.load(CLAN).join());
     }
 
+    @Test
+    @DisplayName("a camp that could not be read is read again next time, not held empty")
+    void aFailedReadIsTriedAgain() {
+        final Versioned storage = new Versioned();
+        final CampStore hosting = new CampStore(storage);
+        hosting.load(CLAN).join().setSkin("built");
+        hosting.save(CLAN).join();
+
+        final CampStore here = new CampStore(storage);
+        storage.failNextRead = true;
+        assertThrows(CompletionException.class, () -> here.load(CLAN).join(), "a camp world must not open empty");
+        assertTrue(here.cached(CLAN).isEmpty());
+
+        assertEquals("built", here.load(CLAN).join().getSkin());
+    }
+
+    @Test
+    @DisplayName("a camp world does not open when its record could not be read")
+    void aFailedReadFailsPrepare() {
+        final Versioned storage = new Versioned();
+        final CampStore store = new CampStore(storage);
+        final Camps camps = new Camps(mock(ClanManager.class), store, mock(SiteInstances.class), new SiteOwners(),
+                CampsTest.defaultServerConfig());
+        storage.failNextRead = true;
+
+        assertThrows(CompletionException.class, () -> camps.prepare(Camps.keyFor(CLAN)).join());
+    }
+
     /** Refuses a write that names a version other than the stored one, as every store must. */
     private static final class Versioned implements SiteStorage {
 
         private final Map<SiteKey, SiteRecord> records = new HashMap<>();
+        private boolean failNextRead;
 
         @Override
         public @NotNull CompletableFuture<Optional<SiteRecord>> read(@NotNull SiteKey key) {
+            if (failNextRead) {
+                failNextRead = false;
+                return CompletableFuture.failedFuture(new IllegalStateException("the database blinked"));
+            }
             return CompletableFuture.completedFuture(Optional.ofNullable(records.get(key)));
         }
 

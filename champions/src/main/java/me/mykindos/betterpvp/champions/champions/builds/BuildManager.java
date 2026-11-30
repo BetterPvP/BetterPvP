@@ -40,6 +40,7 @@ public class BuildManager extends Manager<String, GamerBuilds> {
         GamerBuilds builds = new GamerBuilds(clientManager.search().online(player));
         getBuildRepository().loadBuilds(builds);
         getBuildRepository().loadDefaultBuilds(builds);
+        builds.activateMissingBuilds().forEach(getBuildRepository()::activate);
         addObject(player.getUniqueId().toString(), builds);
         UtilServer.runTask(champions, () -> {
             UtilServer.callEvent(new ChampionsBuildLoadedEvent(player, builds));

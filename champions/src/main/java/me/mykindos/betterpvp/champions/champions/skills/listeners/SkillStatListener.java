@@ -49,7 +49,7 @@ public class SkillStatListener extends TimedStatListener {
         if (event.getPrevious() == null) return;
         if (!(event.getLivingEntity() instanceof Player player)) return;
         final GamerBuilds gamerBuilds = buildManager.getObject(player.getUniqueId()).orElseThrow();
-        final RoleBuild build = gamerBuilds.getActiveBuilds().get(event.getPrevious().getName());
+        final RoleBuild build = gamerBuilds.getActiveBuild(event.getPrevious());
         earlyUpdateBuild(player, build);
     }
 
@@ -117,7 +117,7 @@ public class SkillStatListener extends TimedStatListener {
         }
 
         final GamerBuilds gamerBuilds = buildManager.getObject(client.getUniqueId()).orElseThrow();
-        final RoleBuild build = gamerBuilds.getActiveBuilds().get(role.getName());
+        final RoleBuild build = gamerBuilds.getActiveBuild(role);
         incrementBuildStats(build, client, action, value);
     }
 

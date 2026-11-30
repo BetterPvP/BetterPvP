@@ -257,7 +257,7 @@ public class SkillListener implements Listener {
         if (gamerBuildsOptional.isPresent()) {
             GamerBuilds builds = gamerBuildsOptional.get();
 
-            RoleBuild build = builds.getActiveBuilds().get(role.getName());
+            RoleBuild build = builds.getActiveBuild(role);
             if (build == null) return;
 
                 for (BuildSkill buildSkill : build.getActiveSkills()) {
@@ -291,7 +291,7 @@ public class SkillListener implements Listener {
         if (gamerBuildsOptional.isPresent()) {
             GamerBuilds builds = gamerBuildsOptional.get();
 
-            RoleBuild build = builds.getActiveBuilds().get(role.getName());
+            RoleBuild build = builds.getActiveBuild(role);
             if (build == null) return;
 
             Optional<Skill> skillOptional = build.getActiveSkills().stream()
@@ -378,7 +378,7 @@ public class SkillListener implements Listener {
         if (gamerBuildsOptional.isPresent()) {
             GamerBuilds builds = gamerBuildsOptional.get();
 
-            RoleBuild build = builds.getActiveBuilds().get(role.getName());
+            RoleBuild build = builds.getActiveBuild(role);
             if (build == null) return;
 
                 Optional<Skill> skillOptional = build.getActiveSkills().stream()
@@ -520,8 +520,7 @@ public class SkillListener implements Listener {
         GamerBuilds builds = event.getGamerBuilds();
 
         // Track new skills
-        String name = role.getName();
-        RoleBuild build = builds.getActiveBuilds().get(name);
+        RoleBuild build = builds.getActiveBuild(role);
         if (build != null) {
             final Gamer gamer = this.clientManager.search().online(player).getGamer();
             build.getActiveSkills().forEach(skill -> skill.getSkill().trackPlayer(player, gamer));
@@ -556,15 +555,13 @@ public class SkillListener implements Listener {
             final Gamer gamer = this.clientManager.search().online(player).getGamer();
 
             // Invalidate old skills
-            String name = previousRole == null ? null : previousRole.getName();
-            RoleBuild build = builds.getActiveBuilds().get(name);
+            RoleBuild build = previousRole == null ? null : builds.getActiveBuild(previousRole);
             if (build != null) {
                 build.getActiveSkills().stream().filter(Objects::nonNull).forEach(skill -> skill.getSkill().invalidatePlayer(player, gamer));
             }
 
             // Track with new skills
-            name = newRole == null ? null : newRole.getName();
-            build = builds.getActiveBuilds().get(name);
+            build = newRole == null ? null : builds.getActiveBuild(newRole);
             if (build != null) {
                 build.getActiveSkills().stream().filter(Objects::nonNull).forEach(skill -> skill.getSkill().trackPlayer(player, gamer));
             }
@@ -590,7 +587,7 @@ public class SkillListener implements Listener {
             return;
         }
 
-        final RoleBuild build = gamerBuildsOptional.get().getActiveBuilds().get(role.getName());
+        final RoleBuild build = gamerBuildsOptional.get().getActiveBuild(role);
         if (build == null) {
             return;
         }

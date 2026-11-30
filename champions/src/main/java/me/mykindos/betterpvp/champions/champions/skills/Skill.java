@@ -476,7 +476,10 @@ public abstract class Skill implements IChampionsSkill {
         }
 
         if (role == getClassType() || getClassType() == null) {
-            RoleBuild roleBuild = gamerBuilds.getActiveBuilds().get(role.getName());
+            RoleBuild roleBuild = gamerBuilds.getActiveBuild(role);
+            if (roleBuild == null) {
+                return Optional.empty();
+            }
             BuildSkill buildSkill = roleBuild.getBuildSkill(getType());
             if (buildSkill != null && buildSkill.getSkill() != null) {
                 if (buildSkill.getSkill().equals(this)) {

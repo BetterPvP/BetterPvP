@@ -80,8 +80,7 @@ public class BuildListener implements Listener {
     public void onApplyBuild(ApplyBuildEvent event) {
         Optional<GamerBuilds> gamerBuildsOptional = buildManager.getObject(event.getPlayer().getUniqueId().toString());
         if (gamerBuildsOptional.isPresent()) {
-            buildManager.getBuildRepository().update(event.getNewBuild());
-            buildManager.getBuildRepository().update(event.getOldBuild());
+            buildManager.getBuildRepository().activate(event.getNewBuild());
         }
     }
 

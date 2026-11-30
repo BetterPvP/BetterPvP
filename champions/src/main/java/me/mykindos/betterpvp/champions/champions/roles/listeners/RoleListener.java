@@ -167,7 +167,7 @@ public class RoleListener implements Listener {
         if (gamerBuildsOptional.isPresent()) {
             GamerBuilds builds = gamerBuildsOptional.get();
 
-            RoleBuild build = builds.getActiveBuilds().get(role.getName());
+            RoleBuild build = builds.getActiveBuild(role);
             if (build != null) {
                 return build.getBuildComponent();
             }

@@ -61,7 +61,8 @@ public class StatContainerSerializer implements ComponentSerializer<StatContaine
 
     @Override
     public void delete(@NotNull StatContainerComponent instance, @NotNull PersistentDataContainer container) {
-        if (container.has(KEY, PersistentDataType.TAG_CONTAINER)) {
+        // Stored as a list of containers, so any type counts
+        if (container.has(KEY)) {
             container.remove(KEY);
         }
     }

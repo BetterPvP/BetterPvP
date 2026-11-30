@@ -73,10 +73,10 @@ final class ClanServer {
         when(clanManager.getPillageHandler()).thenReturn(pillages);
         when(clanManager.getClanById(any())).thenAnswer(ask -> Optional.ofNullable(held.get(ask.<Long>getArgument(0))));
         bank = WriterFixtures.serviceClanBank(clans, server.getLedger(), server.getBus(), clanManager);
-        feed = WriterFixtures.clanChangeFeed(clans, clanManager, repository, RepositoryFixtures.clanMemberStore(database),
-                RepositoryFixtures.clanRelationStore(database), RepositoryFixtures.clanTerritoryStore(database),
-                RepositoryFixtures.clanInsuranceStore(database), pillageStore, () -> mock(CampPermissions.class),
-                () -> bank);
+        feed = WriterFixtures.clanChangeFeed(clans, clanManager, repository,
+                RepositoryFixtures.clanMemberStore(database), RepositoryFixtures.clanRelationStore(database),
+                RepositoryFixtures.clanTerritoryStore(database), RepositoryFixtures.clanInsuranceStore(database),
+                pillageStore, () -> mock(CampPermissions.class), () -> bank);
         writer = WriterFixtures.serviceClanWriter(clans, server.getBus(), feed, repository);
     }
 

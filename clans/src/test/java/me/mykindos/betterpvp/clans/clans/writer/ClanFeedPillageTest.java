@@ -66,8 +66,8 @@ class ClanFeedPillageTest {
             when(pillageStore.getActivePillages(id)).thenReturn(List.of(new StoredPillage(1L, 2L, 1L, Long.MAX_VALUE)));
         }
         feed = new ClanChangeFeed(mock(Clans.class), clanManager, repository, mock(ClanMemberStore.class),
-                mock(ClanRelationStore.class), mock(ClanTerritoryStore.class), mock(ClanInsuranceStore.class), pillageStore,
-                () -> mock(CampPermissions.class), () -> mock(ClanBank.class));
+                mock(ClanRelationStore.class), mock(ClanTerritoryStore.class), mock(ClanInsuranceStore.class),
+                pillageStore, () -> mock(CampPermissions.class), () -> mock(ClanBank.class));
     }
 
     @AfterEach

@@ -82,8 +82,8 @@ class InFlightMembershipTest {
         // Postgres does not have the join yet
         when(memberStore.getMembers(1L)).thenReturn(List.of());
         feed = new ClanChangeFeed(mock(Clans.class), clanManager, repository, memberStore, relations,
-                mock(ClanTerritoryStore.class), mock(ClanInsuranceStore.class), mock(ClanPillageStore.class), () -> mock(CampPermissions.class),
-                () -> mock(ClanBank.class));
+                mock(ClanTerritoryStore.class), mock(ClanInsuranceStore.class), mock(ClanPillageStore.class),
+                () -> mock(CampPermissions.class), () -> mock(ClanBank.class));
         writer = new ServiceClanWriter(mock(Clans.class), bus, feed, repository);
     }
 

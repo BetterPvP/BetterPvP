@@ -55,8 +55,8 @@ class ClanChangeFeedTest {
             when(repository.getName(id)).thenReturn(Optional.of("Clan" + id));
         }
         feed = new ClanChangeFeed(mock(Clans.class), clanManager, repository, mock(ClanMemberStore.class),
-                mock(ClanRelationStore.class), mock(ClanTerritoryStore.class), mock(ClanInsuranceStore.class), mock(ClanPillageStore.class),
-                () -> mock(CampPermissions.class), () -> mock(ClanBank.class));
+                mock(ClanRelationStore.class), mock(ClanTerritoryStore.class), mock(ClanInsuranceStore.class),
+                mock(ClanPillageStore.class), () -> mock(CampPermissions.class), () -> mock(ClanBank.class));
     }
 
     @AfterEach

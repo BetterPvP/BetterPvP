@@ -65,9 +65,6 @@ public class ShopListener implements Listener {
     private final ShopManager shopManager;
     private final Ledger ledger;
     private final Shops plugin;
-    /** Less than the hour between drifts, so one server's timer running a little early still finds the stock due. */
-    private static final long DRIFT_GUARD_MILLIS = TimeUnit.MINUTES.toMillis(50);
-
     /** Runs a payment sent again after the ledger's answer was lost. */
     Executor retryDelay = CompletableFuture.delayedExecutor(30, TimeUnit.SECONDS);
 
@@ -341,8 +338,9 @@ public class ShopListener implements Listener {
 
     @UpdateEvent(delay = 3_600_000) // 1 hour
     public void refreshStocks() {
-        // Every server runs this, so the shared stock drifts only where no other server drifted it this hour
-        shopManager.getShopItemRepository().driftStock(System.currentTimeMillis(), DRIFT_GUARD_MILLIS)
+        // Every server runs this, so the shared stock drifts only where no other server drifted it this hour. The
+        // guard is under an hour so a timer running a little early still finds the stock due.
+        shopManager.getShopItemRepository().driftStock(System.currentTimeMillis(), TimeUnit.MINUTES.toMillis(50))
                 .thenAccept(drifted -> UtilServer.runTask(plugin, () -> loadDrifted(drifted)))
                 .exceptionally(ex -> {
                     log.error("Failed to drift dynamic shop stock", ex).submit();

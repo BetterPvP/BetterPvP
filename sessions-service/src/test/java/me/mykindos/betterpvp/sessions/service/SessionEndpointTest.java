@@ -3,6 +3,8 @@ package me.mykindos.betterpvp.sessions.service;
 import me.mykindos.betterpvp.service.lease.OwnerLease;
 import io.nats.client.Connection;
 import io.nats.client.Nats;
+import me.mykindos.betterpvp.network.protocol.EnvelopeCodec;
+import me.mykindos.betterpvp.network.protocol.NetworkEnvelope;
 import me.mykindos.betterpvp.sessions.PlayerWhereabouts;
 import me.mykindos.betterpvp.sessions.ProxySessions;
 import me.mykindos.betterpvp.sessions.SessionCalls;
@@ -17,6 +19,7 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +28,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -204,6 +208,79 @@ class SessionEndpointTest {
             final Map<String, String> answer = claim(target, player, 300).join();
             assertEquals(SessionProtocol.HELD, answer.get(SessionProtocol.RESULT));
             assertEquals("Source", answer.get(SessionProtocol.HOLDER));
+        }
+    }
+
+    @Test
+    void aReleaseFromAServerThatNoLongerHoldsThePlayerIsStale() throws Exception {
+        final SessionCalls holder = new SessionCalls(connect(), prefix, "holder");
+        final UUID player = UUID.randomUUID();
+        final String epoch = claim(holder, player, 0).join().get(SessionProtocol.EPOCH);
+
+        assertEquals(SessionProtocol.STALE, release(new SessionCalls(connect(), prefix, "other"), player, epoch));
+        assertEquals(SessionProtocol.STALE, release(holder, player, String.valueOf(Long.parseLong(epoch) - 1)));
+        assertEquals(SessionProtocol.RELEASED, release(holder, player, epoch));
+    }
+
+    @Test
+    void aProxyHeartbeatAndAConnectionAreWhatOnlineAnswers() throws Exception {
+        final ProxySessions proxy = new ProxySessions(new SessionCalls(connect(), prefix, "proxy-1"));
+        final SessionCalls asker = new SessionCalls(connect(), prefix, "hub-abc");
+        final UUID player = UUID.randomUUID();
+
+        proxy.heartbeat(Map.of(player, "Steve"), Map.of());
+        proxy.connected(player, "camp-2");
+
+        assertEventually(() -> List.of(new PlayerWhereabouts(player, "Steve", "proxy-1", "camp-2"))
+                .equals(online(asker)));
+    }
+
+    @Test
+    void whatTheServiceCannotReadLeavesItAnswering() throws Exception {
+        final SessionCalls calls = new SessionCalls(connect(), prefix, "camp-1");
+        final Connection raw = connect();
+        final String claimSubject = prefix + ".bus." + SessionProtocol.CLAIM;
+
+        raw.publish(claimSubject, "not an envelope".getBytes(StandardCharsets.UTF_8));
+        calls.tell(SessionProtocol.CLAIM, Map.of(SessionProtocol.SERVER, "camp-1"));
+        calls.tell(SessionProtocol.RELEASE, Map.of(SessionProtocol.PLAYER, UUID.randomUUID().toString()));
+        raw.publish(claimSubject, new EnvelopeCodec().encode(new NetworkEnvelope("session.unheard-of", "camp-1", null,
+                false, Map.of())));
+        raw.flush(TIMEOUT);
+
+        assertEquals(SessionProtocol.GRANTED, claim(calls, UUID.randomUUID(), 0).join().get(SessionProtocol.RESULT));
+    }
+
+    @Test
+    void aLogoutToldWithoutWaitingStillFreesTheAccount() throws Exception {
+        final SessionCalls firstCalls = new SessionCalls(connect(), prefix, "proxy-1");
+        final ProxySessions first = new ProxySessions(firstCalls);
+        final ProxySessions second = new ProxySessions(new SessionCalls(connect(), prefix, "proxy-2"));
+        final UUID player = UUID.randomUUID();
+        assertTrue(first.login(player, "Player", TIMEOUT).join());
+
+        firstCalls.tell(SessionProtocol.LOGOUT, Map.of(SessionProtocol.PLAYER, player.toString(),
+                SessionProtocol.PROXY, "proxy-1"));
+
+        assertEventually(() -> second.login(player, "Player", TIMEOUT).join());
+    }
+
+    private String release(SessionCalls calls, UUID player, String epoch) {
+        return calls.ask(SessionProtocol.RELEASE, Map.of(SessionProtocol.PLAYER, player.toString(),
+                SessionProtocol.SERVER, calls.origin(), SessionProtocol.EPOCH, epoch), TIMEOUT).join()
+                .get(SessionProtocol.RESULT);
+    }
+
+    private List<PlayerWhereabouts> online(SessionCalls calls) {
+        return PlayerWhereabouts.decode(calls.ask(SessionProtocol.ONLINE, Map.of(), TIMEOUT).join()
+                .get(SessionProtocol.PLAYERS));
+    }
+
+    private static void assertEventually(BooleanSupplier condition) throws InterruptedException {
+        final long deadline = System.currentTimeMillis() + TIMEOUT.toMillis();
+        while (!condition.getAsBoolean()) {
+            assertTrue(System.currentTimeMillis() < deadline, "never happened");
+            Thread.sleep(50);
         }
     }
 

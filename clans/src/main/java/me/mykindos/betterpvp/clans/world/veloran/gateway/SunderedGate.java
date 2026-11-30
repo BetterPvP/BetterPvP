@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.clans.world.veloran.gateway;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
 import dev.brauw.mapper.region.CuboidRegion;
 import dev.brauw.mapper.region.PerspectiveRegion;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
@@ -63,7 +62,7 @@ public class SunderedGate implements WorldContent {
     private final ClientManager clientManager;
 
     @Inject
-    public SunderedGate(GatewayPropFactory propFactory, ClientManager clientManager) {
+    SunderedGate(GatewayPropFactory propFactory, ClientManager clientManager) {
         this.propFactory = propFactory;
         this.clientManager = clientManager;
     }

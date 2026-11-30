@@ -88,12 +88,16 @@ public class ServiceClanWriter implements ClanWriter {
 
     @Override
     public void addMember(@NotNull Clan clan, @NotNull ClanMember member) {
-        send(mutation(ClanOp.MEMBER_ADD, clan).member(member.getUuid()).rank(member.getRank().name()).build());
+        feed.expectJoin(clan.getId(), member);
+        send(mutation(ClanOp.MEMBER_ADD, clan).member(member.getUuid()).rank(member.getRank().name()).build(),
+                () -> feed.settle(clan.getId(), member.getUuid()));
     }
 
     @Override
     public void removeMember(@NotNull Clan clan, @NotNull ClanMember member) {
-        send(mutation(ClanOp.MEMBER_REMOVE, clan).member(member.getUuid()).build());
+        feed.expectLeave(clan.getId(), member.getUuid());
+        send(mutation(ClanOp.MEMBER_REMOVE, clan).member(member.getUuid()).build(),
+                () -> feed.settle(clan.getId(), member.getUuid()));
     }
 
     @Override
@@ -263,6 +267,12 @@ public class ServiceClanWriter implements ClanWriter {
 
     /** Completes with the service's answer. A write it refused is undone by reading the clans it touched again. */
     private @NotNull CompletableFuture<ClanReply> send(@NotNull ClanMutation mutation) {
+        return send(mutation, () -> {
+        });
+    }
+
+    /** @param answered runs once the service answered, or did not in time, before a refused write is re-read */
+    private @NotNull CompletableFuture<ClanReply> send(@NotNull ClanMutation mutation, @NotNull Runnable answered) {
         final List<Long> affected = mutation.getOther() == null
                 ? List.of(mutation.getClan())
                 : List.of(mutation.getClan(), mutation.getOther());
@@ -272,6 +282,7 @@ public class ServiceClanWriter implements ClanWriter {
                     final ClanReply reply = error != null || replies.isEmpty()
                             ? ClanReply.refused("The Clans service did not answer")
                             : ClanReply.fromPayload(replies.getFirst().getPayload());
+                    answered.run();
                     if (!reply.isApplied()) {
                         log.warn("The Clans service did not apply {} to clan {}: {}", mutation.getOp(),
                                 mutation.getClan(), reply.getError()).submit();

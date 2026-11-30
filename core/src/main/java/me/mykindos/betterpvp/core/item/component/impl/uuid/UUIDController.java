@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.item.component.impl.uuid;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.CustomLog;
+import lombok.Value;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
@@ -50,9 +51,9 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -117,17 +118,24 @@ public class UUIDController implements Listener {
         return Optional.empty();
     }
 
-    public Map<UUIDItem, ItemInstance> getUUIDItems(Player player) {
-        Map<UUIDItem, ItemInstance> uuidItemList = new HashMap<>();
-        player.getInventory().forEach(itemStack -> {
-            if (itemStack != null) {
-                Optional<UUIDItem> uuidItemOptional = getUUIDItem(itemStack);
-                uuidItemOptional.ifPresent(item -> {
-                    uuidItemList.put(item, itemFactory.fromItemStack(itemStack).orElseThrow());
-                });
-            }
-        });
-        return uuidItemList;
+    /**
+     * Every UUID item the player carries, including the one on their cursor. Two copies of one item are two entries.
+     */
+    public List<UUIDEntry> getUUIDItems(Player player) {
+        final List<UUIDEntry> entries = new ArrayList<>();
+        for (ItemStack itemStack : player.getInventory()) {
+            addUUIDItem(entries, itemStack);
+        }
+        addUUIDItem(entries, player.getItemOnCursor());
+        return entries;
+    }
+
+    private void addUUIDItem(List<UUIDEntry> entries, @Nullable ItemStack itemStack) {
+        if (itemStack == null) {
+            return;
+        }
+        getUUIDItem(itemStack).ifPresent(item ->
+                entries.add(new UUIDEntry(item, itemFactory.fromItemStack(itemStack).orElseThrow())));
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -185,7 +193,7 @@ public class UUIDController implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onUUIDItemUserKilled(KillContributionEvent event) {
         final Player victim = event.getVictim();
-        Map<UUIDItem, ItemInstance> uuidItemsList = getUUIDItems(victim);
+        final List<UUIDEntry> uuidItemsList = getUUIDItems(victim);
         if (uuidItemsList.isEmpty()) return;
         final Player killer = event.getKiller();
         final Map<Player, Contribution> contributions = event.getContributions();
@@ -197,15 +205,15 @@ public class UUIDController implements Listener {
             contributors.append(player.getName()).append(", ");
         }
         Location location = victim.getLocation();
-        for (UUIDItem item : uuidItemsList.keySet()) {
+        for (UUIDEntry entry : uuidItemsList) {
             log.info("{} was killed while holding ({}) by {} at ({}), contributed by {}",
-                            victim.getName(), item.getUuid(), killer.getName(), UtilWorld.locationToString(location), contributors)
+                            victim.getName(), entry.getUuidItem().getUuid(), killer.getName(), UtilWorld.locationToString(location), contributors)
                     .setAction("ITEM_DEATH_PLAYER")
                     .addLocationContext(location)
                     .addContext("Victim", victim.getName())
                     .addContext("Killer", killer.getName())
                     .addContext("Contributors", contributors.toString())
-                    .addItemContext(itemFactory.getItemRegistry(), uuidItemsList.get(item))
+                    .addItemContext(itemFactory.getItemRegistry(), entry.getInstance())
                     .submit();
         }
     }
@@ -214,14 +222,15 @@ public class UUIDController implements Listener {
     public void onUUIDItemUserDeath(PlayerDeathEvent event) {
         if (event.isCancelled()) return;
         Player player = event.getPlayer();
-        Map<UUIDItem, ItemInstance> uuidItemsList = getUUIDItems(player);
+        final List<UUIDEntry> uuidItemsList = getUUIDItems(player);
         if (uuidItemsList.isEmpty()) return;
         Location location = player.getLocation();
-        for (UUIDItem item : uuidItemsList.keySet()) {
-            log.info("{} died with ({}) at ({})", player.getName(), item.getUuid(), UtilWorld.locationToString(location))
+        for (UUIDEntry entry : uuidItemsList) {
+            log.info("{} died with ({}) at ({})", player.getName(), entry.getUuidItem().getUuid(),
+                            UtilWorld.locationToString(location))
                     .setAction("ITEM_DEATH")
                     .addClientContext(player)
-                    .addItemContext(itemFactory.getItemRegistry(), uuidItemsList.get(item))
+                    .addItemContext(itemFactory.getItemRegistry(), entry.getInstance())
                     .addLocationContext(location)
                     .submit();
         }
@@ -325,8 +334,8 @@ public class UUIDController implements Listener {
             if (lastHeldUUIDItem.containsKey(player) && lastInventory.containsKey(player)) {
                 //the player is holding an item, and the inventory has closed. This means they have the item.
                 UUIDEntry entry = lastHeldUUIDItem.get(player);
-                UUIDItem item = entry.uuidItem();
-                ItemInstance instance = entry.instance();
+                UUIDItem item = entry.getUuidItem();
+                ItemInstance instance = entry.getInstance();
 
                 Inventory inventory = lastInventory.get(player);
                 if (inventory.getType().equals(InventoryType.PLAYER)) {
@@ -355,12 +364,13 @@ public class UUIDController implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerLogin(ClientJoinEvent event) {
         Location location = event.getPlayer().getLocation();
-        getUUIDItems(event.getPlayer()).forEach((uuidItem, item) -> {
-            log.info("{} Logged in with ({}) at {}", event.getPlayer().getName(), uuidItem.getUuid(), UtilWorld.locationToString(location))
+        getUUIDItems(event.getPlayer()).forEach(entry -> {
+            log.info("{} Logged in with ({}) at {}", event.getPlayer().getName(), entry.getUuidItem().getUuid(),
+                            UtilWorld.locationToString(location))
                     .setAction("ITEM_LOGIN")
                     .addClientContext(event.getPlayer())
                     .addLocationContext(location)
-                    .addItemContext(itemFactory.getItemRegistry(), item)
+                    .addItemContext(itemFactory.getItemRegistry(), entry.getInstance())
                     .submit();
         });
     }
@@ -521,7 +531,12 @@ public class UUIDController implements Listener {
         uuidSet.clear();
         AtomicInteger duplicates = new AtomicInteger();
         for (Player player : Bukkit.getOnlinePlayers()) {
-            getUUIDItems(player).forEach((uuidItem, item) -> {
+            final List<UUIDEntry> carried = getUUIDItems(player);
+            for (ItemStack itemStack : player.getEnderChest()) {
+                addUUIDItem(carried, itemStack);
+            }
+            carried.forEach(entry -> {
+                final UUIDItem uuidItem = entry.getUuidItem();
                 if (!uuidSet.add(uuidItem.getUuid())) {
                     Component component = Translations.component("core.item.uuid.duplicate_warning",
                                     Translations.component("core.item.uuid.duplicate_warning_label").color(NamedTextColor.RED))
@@ -549,8 +564,8 @@ public class UUIDController implements Listener {
         if (lastHeldUUIDItem.containsKey(player) && lastInventory.containsKey(player)) {
             //the player is holding an item, and the inventory has closed. This means they have the item.
             UUIDEntry entry = lastHeldUUIDItem.get(player);
-            UUIDItem item = entry.uuidItem();
-            ItemInstance instance = entry.instance();
+            UUIDItem item = entry.getUuidItem();
+            ItemInstance instance = entry.getInstance();
 
             Inventory inventory = lastInventory.get(player);
             if (inventory.getType().equals(InventoryType.PLAYER)) {
@@ -574,11 +589,12 @@ public class UUIDController implements Listener {
             lastInventory.remove(player);
         }
         Location location = player.getLocation();
-        getUUIDItems(player).forEach((uuidItem, item) -> {
-            log.info("{} Logged out with ({}) at ({})", player.getName(), uuidItem.getUuid(), UtilWorld.locationToString(location))
+        getUUIDItems(player).forEach(entry -> {
+            log.info("{} Logged out with ({}) at ({})", player.getName(), entry.getUuidItem().getUuid(),
+                            UtilWorld.locationToString(location))
                     .setAction("ITEM_LOGOUT")
                     .addClientContext(player)
-                    .addItemContext(itemFactory.getItemRegistry(), item)
+                    .addItemContext(itemFactory.getItemRegistry(), entry.getInstance())
                     .addLocationContext(location)
                     .submit();
 
@@ -643,8 +659,13 @@ public class UUIDController implements Listener {
         processStoreItem(player, inventory, inventory.getItem(slot));
     }
 
-    private record UUIDEntry(UUIDItem uuidItem, ItemInstance instance) {
-
+    /**
+     * One physical UUID item stack and the item it is.
+     */
+    @Value
+    public static class UUIDEntry {
+        UUIDItem uuidItem;
+        ItemInstance instance;
     }
 
 }

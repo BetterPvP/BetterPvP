@@ -3,11 +3,9 @@ name: Smoke test
 on:
   pull_request:
     branches: [ "camps/main", "camps/health" ]
+    # edited covers a stacked pull request that GitHub moves onto one of those branches when its base merges
+    types: [ opened, synchronize, reopened, edited ]
   workflow_dispatch:
-
-concurrency:
-  group: smoke-test-${{ github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -15,6 +13,12 @@ permissions:
 jobs:
   smoke:
     name: Bots on a real server
+    # An edit runs the suite only when it changed the base, not the title or description
+    if: github.event.action != 'edited' || github.event.changes.base != null
+    # On the job, so a skipped run from an edit never cancels one in progress
+    concurrency:
+      group: smoke-test-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

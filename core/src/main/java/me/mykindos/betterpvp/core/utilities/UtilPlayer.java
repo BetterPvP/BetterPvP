@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
 import me.mykindos.betterpvp.core.utilities.events.EntityProperty;
 import me.mykindos.betterpvp.core.utilities.events.FetchNearbyEntityEvent;
+import me.mykindos.betterpvp.core.utilities.location.Nearby;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
@@ -118,7 +119,7 @@ public class UtilPlayer {
     public static List<KeyValue<Player, EntityProperty>> getNearbyPlayers(Player player, Location location, double radius, EntityProperty entityProperty) {
 
         List<KeyValue<Player, EntityProperty>> players = new ArrayList<>();
-        UtilLocation.getNearbyLivingEntities(location, radius).stream()
+        Nearby.getNearbyLivingEntities(location, radius).stream()
                 .filter(worldPlayer -> {
                     if (worldPlayer.equals(player)) return false;
                     if (!worldPlayer.getWorld().getName().equalsIgnoreCase(location.getWorld().getName())) return false;

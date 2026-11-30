@@ -13,8 +13,8 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
+import me.mykindos.betterpvp.core.utilities.location.Teleports;
 import me.mykindos.betterpvp.core.utilities.math.VectorLine;
 import me.mykindos.betterpvp.core.utilities.model.display.component.PermanentComponent;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -161,7 +161,7 @@ public class Flash extends Skill implements InteractSkill, Listener, MovementSki
     @Override
     public boolean activate(Player player, int level) {
         final Location origin = player.getLocation();
-        UtilLocation.teleportForward(player, teleportDistance, false, success -> {
+        Teleports.teleportForward(player, teleportDistance, false, success -> {
             if (!Boolean.TRUE.equals(success)) {
                 return;
             }

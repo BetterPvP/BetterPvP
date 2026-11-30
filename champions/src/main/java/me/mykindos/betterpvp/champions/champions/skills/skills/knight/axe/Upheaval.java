@@ -19,10 +19,10 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
+import me.mykindos.betterpvp.core.utilities.location.Surfaces;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import net.kyori.adventure.text.Component;
@@ -191,7 +191,7 @@ public class Upheaval extends Skill implements InteractSkill, CooldownSkill, Are
     private Optional<Location> surfaceAt(Location location, double originY) {
         final Location probe = location.clone();
         probe.setY(originY + 1);
-        final Optional<Location> surface = UtilLocation.getClosestSurfaceBelow(probe, 3.0);
+        final Optional<Location> surface = Surfaces.getClosestSurfaceBelow(probe, 3.0);
         if (surface.isEmpty()) {
             return Optional.empty();
         }

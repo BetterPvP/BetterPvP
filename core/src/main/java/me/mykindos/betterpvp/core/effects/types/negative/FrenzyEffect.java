@@ -4,7 +4,7 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.effects.Effect;
 import me.mykindos.betterpvp.core.effects.VanillaEffectType;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
+import me.mykindos.betterpvp.core.utilities.location.Teleports;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -57,7 +57,7 @@ public class FrenzyEffect extends VanillaEffectType {
 
         // Calculate where to teleport to
         Vector direction = new Vector(x, y, z).multiply(reach);
-        final Location teleportLocation = UtilLocation.gracefulRayTrace(target.getLocation(),
+        final Location teleportLocation = Teleports.gracefulRayTrace(target.getLocation(),
                 direction,
                 reach,
                 caster.getBoundingBox(),

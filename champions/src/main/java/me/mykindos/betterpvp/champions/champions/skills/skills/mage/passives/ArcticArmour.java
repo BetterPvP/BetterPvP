@@ -21,11 +21,11 @@ import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.block.BlockShapes;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.events.EntityProperty;
 import me.mykindos.betterpvp.core.utilities.location.Facing;
+import me.mykindos.betterpvp.core.utilities.location.Surfaces;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import net.kyori.adventure.text.Component;
@@ -166,7 +166,7 @@ public class ArcticArmour extends ActiveToggleSkill implements EnergySkill, Defe
         reference.setPitch(0);
 
         final Location relative = Facing.fromAngleDistance(reference, radius, angle);
-        final Optional<Location> closestSurface = UtilLocation.getClosestSurfaceBlock(relative, 3, true);
+        final Optional<Location> closestSurface = Surfaces.getClosestSurfaceBlock(relative, 3, true);
         closestSurface.ifPresent(loc -> loc.add(0, 2.2, 0));
         final Location result = closestSurface.orElse(relative.add(0, 1.2, 0));
         Particle.CLOUD.builder().speed(0).location(result).receivers(60).spawn();

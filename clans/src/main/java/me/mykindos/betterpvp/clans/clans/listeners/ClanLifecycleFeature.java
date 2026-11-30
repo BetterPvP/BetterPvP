@@ -16,14 +16,14 @@ public final class ClanLifecycleFeature implements Feature {
 
     @Inject
     ClanLifecycleFeature(ClanEventListener clanEventListener, ClanMembershipListener clanMembershipListener,
-                         ClanRelationsListener clanRelationsListener,
-                         ClanLoginListener clanLoginListener, ClanPartyListener clanPartyListener,
-                         ClanPropertyListener clanPropertyListener, ClanStatListener clanStatListener,
-                         ClanExperienceListener clanExperienceListener, ClanBannerListener clanBannerListener,
-                         ClansChatListener clansChatListener) {
+                         ClanRelationsListener clanRelationsListener, ClanTerritoryListener clanTerritoryListener,
+                         ClanCoreListener clanCoreListener, ClanLoginListener clanLoginListener,
+                         ClanPartyListener clanPartyListener, ClanPropertyListener clanPropertyListener,
+                         ClanStatListener clanStatListener, ClanExperienceListener clanExperienceListener,
+                         ClanBannerListener clanBannerListener, ClansChatListener clansChatListener) {
         this.listeners = List.of(clanEventListener, clanMembershipListener, clanRelationsListener,
-                clanLoginListener, clanPartyListener, clanPropertyListener, clanStatListener, clanExperienceListener,
-                clanBannerListener, clansChatListener);
+                clanTerritoryListener, clanCoreListener, clanLoginListener, clanPartyListener, clanPropertyListener,
+                clanStatListener, clanExperienceListener, clanBannerListener, clansChatListener);
     }
 
     @Override

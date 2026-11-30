@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.clans.clans.listeners;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
-import me.mykindos.betterpvp.clans.clans.ClanRulesConfig;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
 import me.mykindos.betterpvp.clans.clans.commands.CommandFixtures;
 import me.mykindos.betterpvp.clans.clans.events.ClanCreateEvent;
@@ -16,8 +15,6 @@ import me.mykindos.betterpvp.core.command.ICommand;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
-import me.mykindos.betterpvp.core.framework.inviting.InviteHandler;
-import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.DisplayName;
@@ -89,10 +86,8 @@ class ClanNameReservedTest {
         final CooldownManager cooldowns = mock(CooldownManager.class);
         when(cooldowns.use(any(Player.class), any(String.class), anyDouble(), anyBoolean())).thenReturn(false);
 
-        final ClanEventListener listener = new ClanEventListener(clans, clanManager, clientManager,
-                mock(InviteHandler.class), mock(WorldBlockHandler.class), commands, cooldowns,
-                mock(OfflineMessagesHandler.class), mock(ClanWriter.class),
-                fixed(ClanRulesConfig.read(new ExtendedYamlConfiguration())),
+        final ClanEventListener listener = new ClanEventListener(clans, clanManager, clientManager, commands,
+                cooldowns, mock(OfflineMessagesHandler.class), mock(ClanWriter.class),
                 fixed(ClanEventConfig.read(new ExtendedYamlConfiguration())));
         final Player creator = mock(Player.class, RETURNS_DEEP_STUBS);
         final Clan clan = mock(Clan.class, RETURNS_DEEP_STUBS);

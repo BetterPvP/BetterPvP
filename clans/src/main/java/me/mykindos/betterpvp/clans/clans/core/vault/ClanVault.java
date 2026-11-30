@@ -74,7 +74,7 @@ public final class ClanVault {
     public void show(Player player, Windowed previous) throws IllegalStateException {
         Preconditions.checkState(!isLocked(), "Clan vault is locked");
         lockedBy = player.getName();
-        final ClanInventories inventories = clans.getInjector().getInstance(ClanInventories.class);
+        final ClanInventories inventories = clans.getComponent().clanInventories();
         inventories.open(clan, ClanInventories.Inventory.VAULT, player.getName()).thenAccept(answer -> {
             if (!answer.isTaken()) {
                 lockedBy = null;

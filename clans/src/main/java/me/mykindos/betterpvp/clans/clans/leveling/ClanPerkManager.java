@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.clans.clans.leveling;
 
-import com.google.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.leveling.perk.model.ClanFarmingLevels;
 import me.mykindos.betterpvp.clans.clans.leveling.perk.model.ClanVaultLegend;
@@ -13,7 +12,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
-@Singleton
 public class ClanPerkManager extends Manager<String, ClanPerk> {
 
     private static ClanPerkManager instance;

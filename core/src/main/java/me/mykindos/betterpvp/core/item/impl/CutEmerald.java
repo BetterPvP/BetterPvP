@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -13,7 +13,7 @@ import me.mykindos.betterpvp.core.item.ItemRarity;
 public class CutEmerald extends BaseItem {
 
     @Inject
-    private CutEmerald() {
+    CutEmerald() {
         super(translatableName("core.item.cut-emerald.name"), Item.model("cut_emerald", 64), ItemGroup.MATERIAL, ItemRarity.UNCOMMON);
     }
 }

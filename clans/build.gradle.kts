@@ -1,3 +1,5 @@
+import org.gradle.kotlin.dsl.support.serviceOf
+
 project.ext["jooqPackageName"] = "me.mykindos.betterpvp.clans.database.jooq"
 project.ext["jooqOutputDir"] = "src/main/java"
 
@@ -95,4 +97,22 @@ tasks.register<Test>("networkTest") {
     classpath = networkTest.runtimeClasspath + jooqTestRuntime
     useJUnitPlatform()
     shouldRunAfter(tasks.test)
+}
+
+// The server is only compiled against. Tests need its game classes, such as the map colours ClanRelation holds, but its
+// service files would replace MockBukkit's, so the server jar is unpacked without them and put after MockBukkit.
+val serverForTests: Configuration by configurations.creating
+paperweight {
+    addServerDependencyTo = configurations.named(JavaPlugin.COMPILE_ONLY_CONFIGURATION_NAME)
+        .zip(configurations.named("serverForTests")) { compile, tests -> setOf(compile, tests) }
+}
+val serverClassesForTests = tasks.register<Sync>("serverClassesForTests") {
+    val archives = project.serviceOf<ArchiveOperations>()
+    val server = configurations.getByName("serverForTests").elements
+    from(server.map { jars -> jars.filter { it.asFile.name == "mappedServerJar.jar" }.map { archives.zipTree(it) } })
+    exclude("META-INF/**")
+    into(layout.buildDirectory.dir("server-classes-for-tests"))
+}
+tasks.test {
+    classpath += files(serverClassesForTests)
 }

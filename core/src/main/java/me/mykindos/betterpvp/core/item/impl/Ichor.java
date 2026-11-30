@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -25,16 +25,16 @@ public class Ichor extends BaseItem {
     private transient boolean registered;
 
     @Inject
-    private Ichor() {
+    Ichor() {
         super(translatableName("core.item.ichor.name"), Item.model("ichor", 64), ItemGroup.MATERIAL, ItemRarity.MYTHICAL);
         addBaseComponent(new ReinforcementComponent(ItemRarity.MYTHICAL));
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry,
-                                ItemFactory itemFactory,
-                                AnchorStone anchorStone,
-                                RunicDust runicDust) {
+    void registerRecipe(CraftingRecipeRegistry registry,
+                        ItemFactory itemFactory,
+                        AnchorStone anchorStone,
+                        RunicDust runicDust) {
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

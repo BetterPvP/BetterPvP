@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.core.vault.restriction;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.leveling.ClanPerk;
 import me.mykindos.betterpvp.clans.clans.leveling.ClanPerkManager;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -23,7 +23,7 @@ public final class RestrictionParser {
     private final ItemRegistry itemRegistry;
 
     @Inject
-    private RestrictionParser(ItemRegistry itemRegistry) {
+    RestrictionParser(ItemRegistry itemRegistry) {
         this.itemRegistry = itemRegistry;
     }
 

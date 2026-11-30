@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -13,7 +13,7 @@ import me.mykindos.betterpvp.core.item.ItemRarity;
 public class AetherCore extends BaseItem {
 
     @Inject
-    private AetherCore() {
+    AetherCore() {
         super(translatableName("core.item.aether-core.name"), Item.model("aether_core", 1), ItemGroup.MATERIAL, ItemRarity.LEGENDARY);
     }
 }

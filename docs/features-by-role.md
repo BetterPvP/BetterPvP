@@ -95,11 +95,14 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | ClanWritingFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanZoneContentFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | ClanZonesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClansAdminFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClansCannonFeature | ✓ | ✓ | ✓ | ✓ | ✓ | ModelEngine |
 | ClansChampionsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Champions |
 | ClansCombatFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClansItemsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClansSceneFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper, ModelEngine |
 | ClansSettingsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClansTextDisplayFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | ExplosionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | MapFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | MapIconsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |

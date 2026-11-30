@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.core.storage.LocalClanInventories;
 import me.mykindos.betterpvp.clans.clans.core.storage.ServiceClanInventories;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
+import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
@@ -77,7 +78,8 @@ class ClanWritingTest {
     @SuppressWarnings("unchecked")
     void theInProcessWriterStoresEveryRecord() {
         final ClanRepository repository = mock(ClanRepository.class);
-        final LocalClanWriter writer = new LocalClanWriter(repository, mock(ClanMemberStore.class),
+        final ClanRelationStore relations = mock(ClanRelationStore.class);
+        final LocalClanWriter writer = new LocalClanWriter(repository, mock(ClanMemberStore.class), relations,
                 mock(Provider.class));
         final Clan clan = clan(1L);
         final ClanEnemy enemy = new ClanEnemy(clan(2L), 40);
@@ -102,8 +104,8 @@ class ClanWritingTest {
         verify(repository).updateClanMailbox(clan);
         verify(repository).saveClanTerritory(clan, "world/ 1/ 2");
         verify(repository).deleteClanTerritory(clan, "world/ 1/ 2");
-        verify(repository, times(2)).updateDominance(clan, enemy);
-        verify(repository).updateDominance(enemy.getClan(), killedEnemy);
+        verify(relations, times(2)).updateDominance(clan, enemy);
+        verify(relations).updateDominance(enemy.getClan(), killedEnemy);
     }
 
     @Test

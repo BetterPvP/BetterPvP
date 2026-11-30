@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.pillage.StoredPillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
+import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
@@ -34,6 +35,7 @@ class LocalClanWriterTest {
     private PluginHarness<Clans, ClansComponent> harness;
     private ClanRepository repository;
     private ClanMemberStore members;
+    private ClanRelationStore relations;
     private LocalClanWriter writer;
     private Clan wolves;
     private Clan bears;
@@ -43,7 +45,8 @@ class LocalClanWriterTest {
         harness = ClansHarness.boot();
         repository = harness.getComponent().clanRepository();
         members = harness.getComponent().clanMemberStore();
-        writer = new LocalClanWriter(repository, members, harness.getComponent()::campPermissions);
+        relations = harness.getComponent().clanRelationStore();
+        writer = new LocalClanWriter(repository, members, relations, harness.getComponent()::campPermissions);
         wolves = created(1, "Wolves");
         bears = created(2, "Bears");
     }
@@ -95,33 +98,33 @@ class LocalClanWriterTest {
     @Test
     void anAllianceAndItsTrustAreWrittenForBothClans() {
         writer.ally(wolves, bears);
-        assertEquals(Map.of(2L, false), repository.getAllianceIds(1));
-        assertEquals(Map.of(1L, false), repository.getAllianceIds(2));
+        assertEquals(Map.of(2L, false), relations.getAllianceIds(1));
+        assertEquals(Map.of(1L, false), relations.getAllianceIds(2));
 
         writer.setTrust(wolves, bears, true);
-        assertEquals(Map.of(2L, true), repository.getAllianceIds(1));
-        assertEquals(Map.of(1L, true), repository.getAllianceIds(2));
+        assertEquals(Map.of(2L, true), relations.getAllianceIds(1));
+        assertEquals(Map.of(1L, true), relations.getAllianceIds(2));
 
         writer.removeAlliance(wolves, bears);
-        assertTrue(repository.getAllianceIds(1).isEmpty());
-        assertTrue(repository.getAllianceIds(2).isEmpty());
+        assertTrue(relations.getAllianceIds(1).isEmpty());
+        assertTrue(relations.getAllianceIds(2).isEmpty());
     }
 
     @Test
     void anEnmityStartsEvenAndAKillMovesBothSidesDominance() {
         writer.enemy(wolves, bears);
-        assertEquals(Map.of(2L, 0), repository.getEnemyIds(1));
-        assertEquals(Map.of(1L, 0), repository.getEnemyIds(2));
+        assertEquals(Map.of(2L, 0), relations.getEnemyIds(1));
+        assertEquals(Map.of(1L, 0), relations.getEnemyIds(2));
 
         writer.killDominance(wolves, new ClanEnemy(bears, 15), bears, new ClanEnemy(wolves, 0), 15);
-        assertEquals(Map.of(2L, 15), repository.getEnemyIds(1));
+        assertEquals(Map.of(2L, 15), relations.getEnemyIds(1));
 
         writer.setDominance(bears, new ClanEnemy(wolves, 5));
-        assertEquals(Map.of(1L, 5), repository.getEnemyIds(2));
+        assertEquals(Map.of(1L, 5), relations.getEnemyIds(2));
 
         writer.removeEnemy(wolves, bears);
-        assertTrue(repository.getEnemyIds(1).isEmpty());
-        assertTrue(repository.getEnemyIds(2).isEmpty());
+        assertTrue(relations.getEnemyIds(1).isEmpty());
+        assertTrue(relations.getEnemyIds(2).isEmpty());
     }
 
     @Test
@@ -134,8 +137,8 @@ class LocalClanWriterTest {
 
         assertTrue(writer.pillage(pillage).join());
 
-        assertTrue(repository.getEnemyIds(1).isEmpty());
-        assertTrue(repository.getEnemyIds(2).isEmpty());
+        assertTrue(relations.getEnemyIds(1).isEmpty());
+        assertTrue(relations.getEnemyIds(2).isEmpty());
         assertEquals(List.of(new StoredPillage(1, 2, now, now + 600_000)), repository.getActivePillages(1));
     }
 

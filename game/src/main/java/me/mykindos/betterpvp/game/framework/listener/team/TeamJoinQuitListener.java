@@ -53,5 +53,10 @@ public class TeamJoinQuitListener implements Listener {
         // Remove them from their team
         final Participant participant = playerController.getParticipant(event.getPlayer());
         teamGame.removePlayerFromTeam(participant);
+
+        // A team whose last player turned spectator is out of the game
+        if (controller.getCurrentState() == GameState.IN_GAME && game.attemptGracefulEnding()) {
+            controller.transitionTo(GameState.ENDING);
+        }
     }
 }

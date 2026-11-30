@@ -193,10 +193,14 @@ public abstract non-sealed class TeamGame<C extends TeamGameConfiguration> exten
 
     @Override
     public boolean attemptGracefulEnding() {
-        List<Team> teams = getTeams().values().stream()
-                .filter(team -> team.getPlayers().stream().anyMatch(OfflinePlayer::isOnline))
+        // A team is still in the game while someone on it is online and alive, or will respawn
+        final boolean respawns = getConfiguration().getRespawnsAttribute().getValue();
+        final List<Team> teams = getTeams().values().stream()
+                .filter(team -> team.getParticipants().stream()
+                        .anyMatch(participant -> participant.getPlayer().isOnline() && (respawns || participant.isAlive())))
                 .toList();
-        if (teams.size() == 1) {
+        // With no team left the game ends with no winner, rather than running empty until its timer
+        if (teams.size() <= 1) {
             setWinners(teams);
             return true;
         }

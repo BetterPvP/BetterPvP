@@ -29,8 +29,8 @@ import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
-import me.mykindos.betterpvp.core.properties.PropertyContainer;
 import me.mykindos.betterpvp.core.framework.inviting.InviteHandler;
+import me.mykindos.betterpvp.core.properties.PropertyContainer;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
@@ -45,11 +45,15 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockPistonExtendEvent;
+import org.bukkit.event.block.BlockPistonRetractEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.plugin.PluginManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -73,6 +77,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -83,8 +88,12 @@ import static org.mockito.Mockito.when;
  * Events go through {@link #fire}, which hands them to whichever listeners {@link #listeners} builds, in priority
  * order, the way Bukkit would.
  */
-@DisplayName("Clan events")
 class ClanEventPinsTest {
+
+    private static final String WOLVES = "Wolves";
+    private static final String STEVE = "Steve";
+    private static final String ALEX = "Alex";
+    private static final String WORLD = "world";
 
     private final List<Event> called = new CopyOnWriteArrayList<>();
     private final Map<Long, Clan> held = new ConcurrentHashMap<>();
@@ -147,11 +156,11 @@ class ClanEventPinsTest {
     }
 
     @Test
-    @DisplayName("claiming a chunk adds it to the clan and writes it, and a clan's first claim asks for a core")
-    void claim() {
-        final Player player = player("Steve");
-        final Clan clan = clan(1, "Wolves", player);
-        final Chunk chunk = chunk(world("world"), 2, 3);
+    @DisplayName("Claiming a chunk adds it to the clan and writes it, and a clan's first claim asks for a core")
+    void aClaimIsWrittenAndTheFirstAsksForACore() {
+        final Player player = player(STEVE);
+        final Clan clan = clan(1, WOLVES, player);
+        final Chunk chunk = chunk(world(WORLD), 2, 3);
 
         fire(new ChunkClaimEvent(player, clan, chunk));
 
@@ -160,17 +169,17 @@ class ClanEventPinsTest {
         assertTrue(called.stream().anyMatch(ClanSetCoreLocationEvent.class::isInstance));
 
         called.clear();
-        fire(new ChunkClaimEvent(player, clan, chunk(world("world"), 2, 4)));
+        fire(new ChunkClaimEvent(player, clan, chunk(world(WORLD), 2, 4)));
         assertEquals(2, clan.getTerritory().size());
         assertTrue(called.stream().noneMatch(ClanSetCoreLocationEvent.class::isInstance));
     }
 
     @Test
-    @DisplayName("unclaiming a chunk removes it from the clan and writes it")
-    void unclaim() {
-        final Player player = player("Steve");
-        final Clan clan = clan(1, "Wolves", player);
-        final Chunk chunk = chunk(world("world"), 2, 3);
+    @DisplayName("Unclaiming a chunk removes it from the clan and writes it")
+    void anUnclaimIsWritten() {
+        final Player player = player(STEVE);
+        final Clan clan = clan(1, WOLVES, player);
+        final Chunk chunk = chunk(world(WORLD), 2, 3);
         fire(new ChunkClaimEvent(player, clan, chunk));
 
         fire(new ChunkUnclaimEvent(player, clan, chunk));
@@ -180,16 +189,31 @@ class ClanEventPinsTest {
     }
 
     @Test
-    @DisplayName("pistons, explosions, breaking and clicking leave a clan core alone")
-    void coreProtection() {
+    @DisplayName("Pistons, explosions, breaking and clicking leave a clan core alone")
+    void nothingMovesOrBreaksAClanCore() {
         final Block core = block(ClanCore.CORE_BLOCK);
         final Block dirt = block(Material.DIRT);
 
-        final BlockBreakEvent breakCore = new BlockBreakEvent(core, player("Steve"));
+        final BlockPistonExtendEvent push = mock(BlockPistonExtendEvent.class);
+        when(push.getBlocks()).thenReturn(List.of(dirt, core));
+        fire(push);
+        verify(push).setCancelled(true);
+
+        final BlockPistonRetractEvent pull = mock(BlockPistonRetractEvent.class);
+        when(pull.getBlocks()).thenReturn(List.of(dirt));
+        fire(pull);
+        verify(pull, never()).setCancelled(true);
+
+        final PlayerInteractEvent click = mock(PlayerInteractEvent.class);
+        when(click.getClickedBlock()).thenReturn(core);
+        fire(click);
+        verify(click).setCancelled(true);
+
+        final BlockBreakEvent breakCore = new BlockBreakEvent(core, player(STEVE));
         fire(breakCore);
         assertTrue(breakCore.isCancelled());
 
-        final BlockBreakEvent breakDirt = new BlockBreakEvent(dirt, player("Steve"));
+        final BlockBreakEvent breakDirt = new BlockBreakEvent(dirt, player(STEVE));
         fire(breakDirt);
         assertFalse(breakDirt.isCancelled());
 
@@ -200,25 +224,25 @@ class ClanEventPinsTest {
     }
 
     @Test
-    @DisplayName("creating a clan makes its creator the leader, holds it, writes it and starts it with defaults")
-    void create() {
-        final Player player = player("Steve");
-        final Clan clan = emptyClan(7, "Wolves");
+    @DisplayName("Creating a clan makes its creator the leader, holds it, writes it and starts it with defaults")
+    void aNewClanIsLedHeldWrittenAndStartedWithDefaults() {
+        final Player player = player(STEVE);
+        final Clan clan = emptyClan(7, WOLVES);
 
         fire(new ClanCreateEvent(player, clan));
 
         assertEquals(ClanMember.MemberRank.LEADER, clan.getMemberByUUID(player.getUniqueId()).orElseThrow().getRank());
         assertTrue(held.containsKey(7L));
         verify(writer).create(clan);
-        assertTrue(clan.getEnergy() > 0);
+        assertEquals(ClanEventConfig.read(new ExtendedYamlConfiguration()).getDefaultEnergy(), clan.getEnergy());
     }
 
     @Test
-    @DisplayName("a clan isn't created while its creator is on cooldown")
-    void createOnCooldown() {
-        final Player player = player("Steve");
+    @DisplayName("A clan isn't created while its creator is on cooldown")
+    void noClanIsMadeWhileTheCreatorIsOnCooldown() {
+        final Player player = player(STEVE);
         when(cooldowns.use(any(Player.class), eq("Create Clan"), anyDouble(), anyBoolean())).thenReturn(false);
-        final Clan clan = emptyClan(7, "Wolves");
+        final Clan clan = emptyClan(7, WOLVES);
 
         fire(new ClanCreateEvent(player, clan));
 
@@ -228,10 +252,10 @@ class ClanEventPinsTest {
     }
 
     @Test
-    @DisplayName("an invited player joins as a recruit, and one who wasn't invited is turned away")
-    void join() {
-        final Clan clan = clan(1, "Wolves", player("Steve"));
-        final Player newcomer = player("Alex");
+    @DisplayName("An invited player joins as a recruit, and one who wasn't invited is turned away")
+    void onlyAnInvitedPlayerJoinsAsARecruit() {
+        final Clan clan = clan(1, WOLVES, player(STEVE));
+        final Player newcomer = player(ALEX);
 
         when(invites.isInvited(any(), eq(clan), eq("Invite"))).thenReturn(false);
         fire(new MemberJoinClanEvent(newcomer, clan));
@@ -246,12 +270,12 @@ class ClanEventPinsTest {
     }
 
     @Test
-    @DisplayName("leaving or being kicked takes the member out of the clan and writes it")
-    void leaveAndKick() {
-        final Player leader = player("Steve");
-        final Player leaver = player("Alex");
+    @DisplayName("Leaving or being kicked takes the member out of the clan and writes it")
+    void leavingOrBeingKickedRemovesTheMember() {
+        final Player leader = player(STEVE);
+        final Player leaver = player(ALEX);
         final Player kicked = player("Sam");
-        final Clan clan = clan(1, "Wolves", leader);
+        final Clan clan = clan(1, WOLVES, leader);
         final ClanMember leaving = member(clan, leaver, ClanMember.MemberRank.MEMBER);
         final ClanMember kicking = member(clan, kicked, ClanMember.MemberRank.MEMBER);
 
@@ -270,11 +294,11 @@ class ClanEventPinsTest {
     }
 
     @Test
-    @DisplayName("promoting and demoting move a member one rank and write it, within the rank range")
-    void ranks() {
-        final Player leader = player("Steve");
-        final Clan clan = clan(1, "Wolves", leader);
-        final ClanMember recruit = member(clan, player("Alex"), ClanMember.MemberRank.RECRUIT);
+    @DisplayName("Promoting and demoting move a member one rank and write it, and stop at the top and bottom ranks")
+    void promotingAndDemotingMoveOneRankWithinTheRange() {
+        final Player leader = player(STEVE);
+        final Clan clan = clan(1, WOLVES, leader);
+        final ClanMember recruit = member(clan, player(ALEX), ClanMember.MemberRank.RECRUIT);
 
         fire(new MemberPromoteEvent(leader, clan, recruit));
         assertEquals(ClanMember.MemberRank.MEMBER, recruit.getRank());
@@ -283,14 +307,38 @@ class ClanEventPinsTest {
         fire(new MemberDemoteEvent(leader, clan, recruit));
         assertEquals(ClanMember.MemberRank.RECRUIT, recruit.getRank());
         verify(writer).demote(clan, recruit);
+
+        fire(new MemberDemoteEvent(leader, clan, recruit));
+        assertEquals(ClanMember.MemberRank.RECRUIT, recruit.getRank());
+
+        final ClanMember top = clan.getMemberByUUID(leader.getUniqueId()).orElseThrow();
+        fire(new MemberPromoteEvent(leader, clan, top));
+        assertEquals(ClanMember.MemberRank.LEADER, top.getRank());
     }
 
     @Test
-    @DisplayName("allying, trusting and untrusting change both clans and write each change")
-    void alliances() {
-        final Player player = player("Steve");
-        final Clan wolves = clan(1, "Wolves", player);
-        final Clan bears = clan(2, "Bears", player("Alex"));
+    @DisplayName("Handing over leadership writes one transfer, and the old leader's step down writes nothing of its own")
+    void aLeadershipHandoverIsWrittenAsOneTransfer() {
+        final Player leader = player(STEVE);
+        final Clan clan = clan(1, WOLVES, leader);
+        final ClanMember stepping = clan.getMemberByUUID(leader.getUniqueId()).orElseThrow();
+        final ClanMember heir = member(clan, player(ALEX), ClanMember.MemberRank.ADMIN);
+
+        fire(new MemberDemoteEvent(leader, clan, stepping, true));
+        fire(new MemberPromoteEvent(leader, clan, heir, true));
+
+        assertEquals(ClanMember.MemberRank.LEADER, heir.getRank());
+        verify(writer).transferLeadership(clan, stepping, heir);
+        verify(writer, never()).demote(any(), any());
+        verify(writer, never()).promote(any(), any());
+    }
+
+    @Test
+    @DisplayName("Allying, trusting and untrusting change both clans and write each change")
+    void allianceAndTrustChangeBothClans() {
+        final Player player = player(STEVE);
+        final Clan wolves = clan(1, WOLVES, player);
+        final Clan bears = clan(2, "Bears", player(ALEX));
 
         fire(new ClanAllianceEvent(player, wolves, bears));
         assertTrue(wolves.isAllied(bears));
@@ -308,19 +356,20 @@ class ClanEventPinsTest {
     }
 
     @Test
-    @DisplayName("enemying ends an alliance first, and going neutral ends the enemy, on both sides")
-    void enemiesAndNeutral() {
-        final Player player = player("Steve");
-        final Clan wolves = clan(1, "Wolves", player);
-        final Clan bears = clan(2, "Bears", player("Alex"));
+    @DisplayName("Enemying ends an alliance first, and going neutral ends the enemy, on both sides")
+    void enemyEndsAnAllianceFirstAndNeutralEndsTheEnemy() {
+        final Player player = player(STEVE);
+        final Clan wolves = clan(1, WOLVES, player);
+        final Clan bears = clan(2, "Bears", player(ALEX));
         fire(new ClanAllianceEvent(player, wolves, bears));
 
         fire(new ClanEnemyEvent(player, wolves, bears));
         assertFalse(wolves.isAllied(bears));
         assertTrue(wolves.isEnemy(bears));
         assertTrue(bears.isEnemy(wolves));
-        verify(writer).removeAlliance(wolves, bears);
-        verify(writer).enemy(wolves, bears);
+        final InOrder order = inOrder(writer);
+        order.verify(writer).removeAlliance(wolves, bears);
+        order.verify(writer).enemy(wolves, bears);
 
         fire(new ClanNeutralEvent(player, wolves, bears));
         assertFalse(wolves.isEnemy(bears));

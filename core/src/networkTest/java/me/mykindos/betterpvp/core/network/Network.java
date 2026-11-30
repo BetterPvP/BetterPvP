@@ -335,7 +335,7 @@ public final class Network implements AutoCloseable {
     private void createClanTables() throws Exception {
         final Pattern create = Pattern.compile("CREATE TABLE IF NOT EXISTS (\\w+)\\s*\\(.*?\\);", Pattern.DOTALL);
         final Set<String> tables = Set.of("clans", "clan_metadata", "clan_members", "clan_alliances", "clan_enemies",
-                "clan_camp_permissions", "clan_properties", "clan_territory");
+                "clan_camp_permissions", "clan_properties", "clan_territory", "clan_energy_drains");
         try (var connection = dataSource.getConnection();
              Statement statement = connection.createStatement();
              var files = Files.list(Path.of("../clans/src/main/resources/clans-migrations/postgres"))) {

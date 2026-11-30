@@ -75,8 +75,13 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | CampSettlersFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | CampUpgradesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | CampsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClaimsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanAuctionsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Shops |
+| ClanBankFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClanCoreCrystalFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanDisplayFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClanEnergyFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClanFarmingFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanLeaderboardFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanLifecycleFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanQuestsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
@@ -101,6 +106,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | TerrainFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | TerrainZonesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | TrainingMineFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| VoidWorldFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | WhatsNewFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | WorldRulesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 <!-- /clans -->

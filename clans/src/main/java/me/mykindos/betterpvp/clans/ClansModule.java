@@ -11,9 +11,19 @@ import me.mykindos.betterpvp.clans.auctionhouse.ClanAuctionsFeature;
 import me.mykindos.betterpvp.clans.clans.ClanRulesConfig;
 import me.mykindos.betterpvp.clans.clans.explosion.ExplosionFeature;
 import me.mykindos.betterpvp.clans.clans.leaderboard.ClanLeaderboardFeature;
+import me.mykindos.betterpvp.clans.clans.listeners.ClaimRulesConfig;
+import me.mykindos.betterpvp.clans.clans.listeners.ClaimsFeature;
+import me.mykindos.betterpvp.clans.clans.listeners.ClanBankFeature;
+import me.mykindos.betterpvp.clans.clans.listeners.ClanCoreCrystalFeature;
+import me.mykindos.betterpvp.clans.clans.listeners.ClanEnergyConfig;
+import me.mykindos.betterpvp.clans.clans.listeners.ClanEnergyFeature;
 import me.mykindos.betterpvp.clans.clans.listeners.ClanEventConfig;
+import me.mykindos.betterpvp.clans.clans.listeners.ClanFarmingConfig;
+import me.mykindos.betterpvp.clans.clans.listeners.ClanFarmingFeature;
 import me.mykindos.betterpvp.clans.clans.listeners.ClanLifecycleFeature;
 import me.mykindos.betterpvp.clans.clans.listeners.ClansChampionsFeature;
+import me.mykindos.betterpvp.clans.clans.listeners.CoreCrystalConfig;
+import me.mykindos.betterpvp.clans.clans.listeners.VoidWorldFeature;
 import me.mykindos.betterpvp.clans.clans.map.MapConfig;
 import me.mykindos.betterpvp.clans.clans.map.MapFeature;
 import me.mykindos.betterpvp.clans.clans.map.MapIconsFeature;
@@ -105,13 +115,38 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(ClaimsFeature.class)
+    Feature claims(ClaimsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ClanAuctionsFeature.class)
     Feature clanAuctions(ClanAuctionsFeature feature);
 
     @Binds
     @IntoMap
+    @ClassKey(ClanBankFeature.class)
+    Feature clanBank(ClanBankFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ClanCoreCrystalFeature.class)
+    Feature clanCoreCrystal(ClanCoreCrystalFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ClanDisplayFeature.class)
     Feature clanDisplay(ClanDisplayFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ClanEnergyFeature.class)
+    Feature clanEnergy(ClanEnergyFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ClanFarmingFeature.class)
+    Feature clanFarming(ClanFarmingFeature feature);
 
     @Binds
     @IntoMap
@@ -235,6 +270,11 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(VoidWorldFeature.class)
+    Feature voidWorld(VoidWorldFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(WhatsNewFeature.class)
     Feature whatsNew(WhatsNewFeature feature);
 
@@ -260,8 +300,32 @@ interface ClansModule {
 
     @Provides
     @Singleton
+    static TypedConfig<ClaimRulesConfig> claimRulesConfig(Clans plugin) {
+        return TypedConfig.of(plugin, "config", ClaimRulesConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<ClanEnergyConfig> clanEnergyConfig(Clans plugin) {
+        return TypedConfig.of(plugin, "config", ClanEnergyConfig::read);
+    }
+
+    @Provides
+    @Singleton
     static TypedConfig<ClanEventConfig> clanEventConfig(Clans plugin) {
         return TypedConfig.of(plugin, "config", ClanEventConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<ClanFarmingConfig> clanFarmingConfig(Clans plugin) {
+        return TypedConfig.of(plugin, "config", ClanFarmingConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<CoreCrystalConfig> coreCrystalConfig(Clans plugin) {
+        return TypedConfig.of(plugin, "config", CoreCrystalConfig::read);
     }
 
     @Provides

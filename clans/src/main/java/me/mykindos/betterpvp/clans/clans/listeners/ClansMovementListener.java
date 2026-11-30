@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.components.clans.data.ClanTerritory;
 import me.mykindos.betterpvp.core.framework.delayedactions.events.ClanCoreTeleportEvent;
 import me.mykindos.betterpvp.core.framework.delayedactions.events.ClanStuckTeleportEvent;
 import me.mykindos.betterpvp.core.framework.events.kill.PlayerSuicideEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -39,7 +38,6 @@ import org.bukkit.event.EventHandler;
 
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 public class ClansMovementListener extends ClanListener {
 
@@ -47,7 +45,7 @@ public class ClansMovementListener extends ClanListener {
     private final ClanManager clanManager;
 
     @Inject
-    public ClansMovementListener(Clans clans, ClanManager clanManager, ClientManager clientManager) {
+    ClansMovementListener(Clans clans, ClanManager clanManager, ClientManager clientManager) {
         super(clanManager, clientManager);
         this.clans = clans;
         this.clanManager = clanManager;

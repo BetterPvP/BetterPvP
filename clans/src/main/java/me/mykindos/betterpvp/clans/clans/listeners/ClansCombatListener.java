@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.events.ClanKickMemberEvent;
@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.combat.combatlog.events.PlayerCombatLogEvent;
 import me.mykindos.betterpvp.core.combat.events.CustomEntityVelocityEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.EntityCanHurtEntityEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import me.mykindos.betterpvp.core.world.zone.Zones;
@@ -32,7 +31,6 @@ import org.bukkit.event.Listener;
 import java.util.Objects;
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 public class ClansCombatListener implements Listener {
 
@@ -41,7 +39,7 @@ public class ClansCombatListener implements Listener {
     private final ZoneManager zoneManager;
 
     @Inject
-    public ClansCombatListener(ClanManager clanManager, ClientManager clientManager, ZoneManager zoneManager) {
+    ClansCombatListener(ClanManager clanManager, ClientManager clientManager, ZoneManager zoneManager) {
         this.clanManager = clanManager;
         this.clientManager = clientManager;
         this.zoneManager = zoneManager;

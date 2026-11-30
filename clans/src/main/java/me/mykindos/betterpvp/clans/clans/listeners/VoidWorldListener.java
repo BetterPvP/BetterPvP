@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import org.bukkit.GameMode;
 import org.bukkit.World;
@@ -30,7 +29,6 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 @CustomLog
 public class VoidWorldListener implements Listener {
@@ -42,7 +40,7 @@ public class VoidWorldListener implements Listener {
     private final boolean travelHubOnJoin;
 
     @Inject
-    public VoidWorldListener(ClientManager clientManager, ClanManager clanManager, RespawnHoldService respawnHoldService, RoleGate roleGate) {
+    VoidWorldListener(ClientManager clientManager, ClanManager clanManager, RespawnHoldService respawnHoldService, RoleGate roleGate) {
         this.clientManager = clientManager;
         this.clanManager = clanManager;
         this.respawnHoldService = respawnHoldService;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -15,11 +15,10 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.StatContainer;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.loot.event.LootAwardedEvent;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -52,9 +51,10 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.Optional;
 import java.util.OptionalInt;
 
-@BPvPListener
 @Singleton
 public class ClanEnergyListener extends ClanListener {
+
+    private final TypedConfig<ClanEnergyConfig> clanEnergyConfig;
 
     private final Clans clans;
     private final BlockTagManager blockTagManager;
@@ -62,33 +62,20 @@ public class ClanEnergyListener extends ClanListener {
     private final ClanEnergyDrain drain;
 
     @Inject
-    @Config(path = "clans.energy.enabled", defaultValue = "true")
-    private boolean enabled;
-    @Inject
-    @Config(path = "clans.energy.energyWarnLevel", defaultValue = "30.0")
-    private double energyWarnLevel;
-
-    @Inject
-    @Config(path = "fields.blocks.energy.minEnergy", defaultValue = "25")
-    private int minEnergy;
-
-    @Inject
-    @Config(path = "fields.blocks.energy.maxEnergy", defaultValue = "50")
-    private int maxEnergy;
-
-    @Inject
     ClanEnergyListener(Clans clans, ClanManager clanManager, ClientManager clientManager, BlockTagManager blockTagManager,
-                       EffectManager effectManager, ClanEnergyDrain drain) {
+                       EffectManager effectManager, ClanEnergyDrain drain,
+                       TypedConfig<ClanEnergyConfig> clanEnergyConfig) {
         super(clanManager, clientManager);
         this.clans = clans;
         this.blockTagManager = blockTagManager;
         this.effectManager = effectManager;
         this.drain = drain;
+        this.clanEnergyConfig = clanEnergyConfig;
     }
 
     @UpdateEvent(delay = 300 * 1000, isAsync = true)
     public void checkEnergy() {
-        if (!enabled) return;
+        if (!clanEnergyConfig.get().isEnabled()) return;
         for (Player player : Bukkit.getOnlinePlayers()) {
             final Optional<Clan> clanOpt = this.clanManager.getClanByPlayer(player);
             if (clanOpt.isEmpty()) {
@@ -103,9 +90,9 @@ public class ClanEnergyListener extends ClanListener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEnergyCheck(EnergyCheckEvent event) {
-        if (!enabled) return;
+        if (!clanEnergyConfig.get().isEnabled()) return;
         Clan clan = event.getClan();
-        if (clan.getEnergyDuration() >= energyWarnLevel * 1000 * 60) {
+        if (clan.getEnergyDuration() >= clanEnergyConfig.get().getWarnLevel() * 1000 * 60) {
             return;
         }
 
@@ -120,7 +107,7 @@ public class ClanEnergyListener extends ClanListener {
 
     @UpdateEvent(delay = 60_000 * 5)
     public void processClanEnergy() {
-        if (!enabled) return;
+        if (!clanEnergyConfig.get().isEnabled()) return;
         drain.drain(System.currentTimeMillis());
     }
 
@@ -203,13 +190,13 @@ public class ClanEnergyListener extends ClanListener {
             if (!clanManager.isFields(event.getPlayer().getLocation())) {
                 event.setDropItems(false);
 
-                final int range = maxEnergy - minEnergy;
+                final int range = clanEnergyConfig.get().getBlockMaxEnergy() - clanEnergyConfig.get().getBlockMinEnergy();
                 // depending on the type, distribute the energy amount between the range of min and max energy
                 int amount = switch (event.getBlock().getType()) {
-                    case Material.SMALL_AMETHYST_BUD -> minEnergy + UtilMath.RANDOM.nextInt(range / 4);
-                    case Material.MEDIUM_AMETHYST_BUD -> minEnergy + UtilMath.RANDOM.nextInt(range / 3);
-                    case Material.LARGE_AMETHYST_BUD -> minEnergy + range / 3 + UtilMath.RANDOM.nextInt(range / 3);
-                    case Material.AMETHYST_CLUSTER -> minEnergy + 2 * range / 3 + UtilMath.RANDOM.nextInt(range / 3);
+                    case Material.SMALL_AMETHYST_BUD -> clanEnergyConfig.get().getBlockMinEnergy() + UtilMath.RANDOM.nextInt(range / 4);
+                    case Material.MEDIUM_AMETHYST_BUD -> clanEnergyConfig.get().getBlockMinEnergy() + UtilMath.RANDOM.nextInt(range / 3);
+                    case Material.LARGE_AMETHYST_BUD -> clanEnergyConfig.get().getBlockMinEnergy() + range / 3 + UtilMath.RANDOM.nextInt(range / 3);
+                    case Material.AMETHYST_CLUSTER -> clanEnergyConfig.get().getBlockMinEnergy() + 2 * range / 3 + UtilMath.RANDOM.nextInt(range / 3);
                     default -> 0;
                 };
 

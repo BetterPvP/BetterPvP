@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
@@ -19,7 +19,7 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.components.store.events.PlayerMountEvent;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -31,7 +31,6 @@ import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -113,9 +112,10 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 @CustomLog
-@BPvPListener
 @Singleton
 public class ClansWorldListener extends ClanListener {
+
+    private final TypedConfig<ClaimRulesConfig> claimRulesConfig;
 
     private final Clans clans;
     private final EffectManager effectManager;
@@ -129,20 +129,11 @@ public class ClansWorldListener extends ClanListener {
     public static final String AGGRESSIVE_RODDER_UNLOCKED = "aggressive_rodder_unlocked";
 
     @Inject
-    @Config(path = "clans.claims.allow-gravity-blocks", defaultValue = "true")
-    private boolean allowGravityBlocks;
-    @Inject
-    @Config(path = "clans.pillage.container-break-cooldown", defaultValue = "30.0")
-    private double containerBreakCooldown;
-    @Inject
-    @Config(path = "clans.claims.allow-bubble-columns", defaultValue = "false")
-    private boolean allowBubbleColumns;
-
-    @Inject
-    public ClansWorldListener(final ClanManager clanManager, final ClientManager clientManager, final Clans clans,
-                              final EffectManager effectManager, final EnergyService energyService, final CooldownManager cooldownManager,
-                              final WorldBlockHandler worldBlockHandler, ItemRegistry itemRegistry, ItemFactory itemFactory, BlockTagManager blockTagHandler,
-                              ZoneManager zoneManager) {
+    ClansWorldListener(final ClanManager clanManager, final ClientManager clientManager, final Clans clans,
+                       final EffectManager effectManager, final EnergyService energyService, final CooldownManager cooldownManager,
+                       final WorldBlockHandler worldBlockHandler, ItemRegistry itemRegistry, ItemFactory itemFactory, BlockTagManager blockTagHandler,
+                       ZoneManager zoneManager,
+                       TypedConfig<ClaimRulesConfig> claimRulesConfig) {
         super(clanManager, clientManager);
         this.clans = clans;
         this.effectManager = effectManager;
@@ -153,6 +144,7 @@ public class ClansWorldListener extends ClanListener {
         this.itemFactory = itemFactory;
         this.blockTagHandler = blockTagHandler;
         this.zoneManager = zoneManager;
+        this.claimRulesConfig = claimRulesConfig;
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -301,7 +293,7 @@ public class ClansWorldListener extends ClanListener {
         if (!locationClan.equals(clan)) {
             if (this.clanManager.getPillageHandler().isPillaging(clan, locationClan) && locationClan.getCore().isDead()) {
                 if (block.getState() instanceof Container
-                        && !this.cooldownManager.use(player, "Break Container", this.containerBreakCooldown, true)) {
+                        && !this.cooldownManager.use(player, "Break Container", claimRulesConfig.get().getContainerBreakCooldown(), true)) {
                     event.setResult(Event.Result.DENY);
                     return;
                 }
@@ -319,7 +311,7 @@ public class ClansWorldListener extends ClanListener {
     }
 
     private void handleTerritoryPlace(ZoneInteractEvent event, Player player, Clan clan, Clan locationClan, Block block) {
-        if (block.getType().hasGravity() && !this.allowGravityBlocks) {
+        if (block.getType().hasGravity() && !claimRulesConfig.get().isAllowGravityBlocks()) {
             event.setResult(Event.Result.DENY);
             return;
         }
@@ -827,7 +819,7 @@ public class ClansWorldListener extends ClanListener {
 
     @EventHandler
     public void onMoveBubbleColumn(final PlayerMoveEvent event) {
-        if (this.allowBubbleColumns) {
+        if (claimRulesConfig.get().isAllowBubbleColumns()) {
             return;
         }
 

@@ -9,6 +9,7 @@ description = "Standalone sessions service, which decides which server owns each
 dependencies {
     implementation(project(":metrics"))
     implementation(project(":sessions"))
+    implementation(project(":service-lease"))
     compileOnly(libs.lombok)
     annotationProcessor(libs.lombok)
     compileOnly(libs.annotations)

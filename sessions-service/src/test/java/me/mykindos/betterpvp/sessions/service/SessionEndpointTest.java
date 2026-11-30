@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.sessions.service;
 
+import me.mykindos.betterpvp.service.lease.OwnerLease;
 import io.nats.client.Connection;
 import io.nats.client.Nats;
 import me.mykindos.betterpvp.sessions.PlayerWhereabouts;
@@ -209,7 +210,7 @@ class SessionEndpointTest {
     private SessionEndpoint instance(Connection connection, String name, Runnable onDeposed) throws Exception {
         return new SessionEndpoint(connection, prefix, new LeaseBook(10_000, 10_000, System::currentTimeMillis),
                 Executors.newScheduledThreadPool(2), 10_000,
-                OwnerLease.open(connection, prefix, name, Duration.ofSeconds(2), 1), onDeposed);
+                OwnerLease.open(connection, prefix, "sessions", name, Duration.ofSeconds(2), 1), onDeposed);
     }
 
     private CompletableFuture<Map<String, String>> claim(SessionCalls calls, UUID player, long wait) {

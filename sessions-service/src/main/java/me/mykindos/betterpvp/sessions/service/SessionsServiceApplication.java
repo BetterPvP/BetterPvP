@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.sessions.service;
 
+import me.mykindos.betterpvp.service.lease.OwnerLease;
 import io.nats.client.Connection;
 import io.nats.client.Nats;
 import io.nats.client.Options;
@@ -44,7 +45,7 @@ public final class SessionsServiceApplication {
         final LeaseBook book = new LeaseBook(Long.parseLong(env("SESSIONS_LEASE_MILLIS", "15000")),
                 Long.parseLong(env("SESSIONS_PROXY_TIMEOUT_MILLIS", "15000")), System::currentTimeMillis);
         final String prefix = env("SESSIONS_NATS_PREFIX", Subjects.DEFAULT_PREFIX);
-        final OwnerLease owner = OwnerLease.open(nats, prefix, env("HOSTNAME", UUID.randomUUID().toString()),
+        final OwnerLease owner = OwnerLease.open(nats, prefix, "sessions", env("HOSTNAME", UUID.randomUUID().toString()),
                 Duration.ofMillis(Long.parseLong(env("SESSIONS_OWNER_TTL_MILLIS", "6000"))),
                 Integer.parseInt(env("SESSIONS_OWNER_REPLICAS", "1")));
         // A deposed instance's book is out of date, so it exits and comes back as a fresh standby

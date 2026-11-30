@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.sessions.service;
 
+import me.mykindos.betterpvp.service.lease.OwnerLease;
 import io.nats.client.Connection;
 import io.nats.client.Dispatcher;
 import org.jetbrains.annotations.Nullable;

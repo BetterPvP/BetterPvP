@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.network.protocol.EnvelopeCodec;
 import me.mykindos.betterpvp.network.protocol.NetworkEnvelope;
 import me.mykindos.betterpvp.network.protocol.PlacementMessages;
 import me.mykindos.betterpvp.network.protocol.Subjects;
+import me.mykindos.betterpvp.service.lease.OwnerLease;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -324,7 +325,9 @@ class PlacementOverNatsTest {
         final Connection connection = connect();
         final JoinRouter joins = new JoinRouter(placer, memberships, NatsArrivals.open(connection, prefix, 1),
                 "camp", "spawn");
-        final PlacementResponder responder = new PlacementResponder(connection, placer, joins, "placement");
+        final PlacementResponder responder = new PlacementResponder(connection, placer, joins, "placement",
+                OwnerLease.open(connection, prefix, "placement", "pod-" + responders.size(), Duration.ofSeconds(2), 1),
+                () -> { });
         responder.start(prefix);
         connection.flush(Duration.ofSeconds(10));
         responders.add(responder);

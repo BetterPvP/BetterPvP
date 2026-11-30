@@ -6,7 +6,7 @@ import me.mykindos.betterpvp.core.playerstate.session.NatsPlayerLeases;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerHandoff;
 import me.mykindos.betterpvp.sessions.SessionCalls;
 import me.mykindos.betterpvp.sessions.service.LeaseBook;
-import me.mykindos.betterpvp.sessions.service.OwnerLease;
+import me.mykindos.betterpvp.service.lease.OwnerLease;
 import me.mykindos.betterpvp.sessions.service.SessionEndpoint;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -86,7 +86,7 @@ class PlayerHandoffTest {
         endpoint = new SessionEndpoint(serviceConnection, prefix,
                 new LeaseBook(1000, 1000, System::currentTimeMillis),
                 Executors.newScheduledThreadPool(2), 10_000,
-                OwnerLease.open(serviceConnection, prefix, "sessions", Duration.ofSeconds(6), 1), () -> { });
+                OwnerLease.open(serviceConnection, prefix, "sessions", "sessions", Duration.ofSeconds(6), 1), () -> { });
         endpoint.start();
         serviceConnection.flush(Duration.ofSeconds(2));
 

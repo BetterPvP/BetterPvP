@@ -14,6 +14,7 @@ import me.mykindos.betterpvp.clans.clans.leveling.ClanPerkManager;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageHandler;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
+import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
@@ -79,6 +80,7 @@ public class ClanManager extends Manager<Long, Clan> {
     private final ClanMemberStore members;
     private final ClanRelationStore relations;
     private final ClanTerritoryStore territories;
+    private final ClanInsuranceStore insuranceStore;
 
     private final ClientManager clientManager;
     @Getter
@@ -101,13 +103,14 @@ public class ClanManager extends Manager<Long, Clan> {
 
     @Inject
     ClanManager(Clans clans, ClanRepository repository, ClanMemberStore members, ClanRelationStore relations,
-                ClanTerritoryStore territories, ClientManager clientManager, PillageHandler pillageHandler,
-                LeaderboardManager leaderboardManager, ZoneManager zoneManager, Provider<ClanWriter> writer,
-                TypedConfig<ClanRulesConfig> rules) {
+                ClanTerritoryStore territories, ClanInsuranceStore insuranceStore, ClientManager clientManager,
+                PillageHandler pillageHandler, LeaderboardManager leaderboardManager, ZoneManager zoneManager,
+                Provider<ClanWriter> writer, TypedConfig<ClanRulesConfig> rules) {
         this.clans = clans;
         this.members = members;
         this.relations = relations;
         this.territories = territories;
+        this.insuranceStore = insuranceStore;
         this.rules = rules;
         this.writer = writer;
         this.repository = repository;
@@ -958,7 +961,7 @@ public class ClanManager extends Manager<Long, Clan> {
 
         Insurance insurance = new Insurance(System.currentTimeMillis(), targetBlock.getType(), targetBlock.getBlockData().getAsString(),
                 insuranceType, targetBlock.getLocation());
-        repository.saveInsurance(clan, insurance);
+        insuranceStore.saveInsurance(clan, insurance);
         clan.getInsurance().add(insurance);
     }
 
@@ -977,7 +980,7 @@ public class ClanManager extends Manager<Long, Clan> {
     }
 
     public void deleteInsuranceForClan(Clan clan) {
-        repository.deleteInsuranceForClan(clan);
+        insuranceStore.deleteInsuranceForClan(clan);
     }
 
     /**
@@ -996,7 +999,7 @@ public class ClanManager extends Manager<Long, Clan> {
             clan.setAlliances(relations.getAlliances(this, clan));
             clan.setEnemies(relations.getEnemies(this, clan));
             clan.setMembers(members.getMembers(clan));
-            clan.setInsurance(repository.getInsurance(clan));
+            clan.setInsurance(insuranceStore.getInsurance(clan));
         });
 
         log.info("Loaded {} clans", objects.size()).submit();

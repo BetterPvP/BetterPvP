@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.clans.writer;
 import jakarta.inject.Provider;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
@@ -34,7 +35,8 @@ public final class WriterFixtures {
                                                          @NotNull Provider<CampPermissions> campPermissions,
                                                          @NotNull Provider<ClanBank> bank) {
         return new ClanChangeFeed(clans, clanManager, repository, mock(ClanMemberStore.class),
-                mock(ClanRelationStore.class), mock(ClanTerritoryStore.class), campPermissions, bank);
+                mock(ClanRelationStore.class), mock(ClanTerritoryStore.class), mock(ClanInsuranceStore.class),
+                campPermissions, bank);
     }
 
     public static @NotNull ServiceClanWriter serviceClanWriter(@NotNull Clans clans, @NotNull MessageBus bus,

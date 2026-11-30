@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.clans.insurance;
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.listeners.ClanListener;
+import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -17,12 +18,14 @@ import java.util.List;
 public class InsuranceListener extends ClanListener {
 
     private final TypedConfig<InsuranceConfig> insuranceConfig;
+    private final ClanInsuranceStore insuranceStore;
 
     @Inject
-    InsuranceListener(ClanManager clanManager, ClientManager clientManager,
+    InsuranceListener(ClanManager clanManager, ClientManager clientManager, ClanInsuranceStore insuranceStore,
                       TypedConfig<InsuranceConfig> insuranceConfig) {
         super(clanManager, clientManager);
         this.insuranceConfig = insuranceConfig;
+        this.insuranceStore = insuranceStore;
     }
 
     @UpdateEvent(delay = 38400, isAsync = true)
@@ -33,7 +36,7 @@ public class InsuranceListener extends ClanListener {
             clan.getInsurance().removeIf(insurance -> UtilTime.elapsed(insurance.getTime(), expiryTimeMs));
         });
 
-        clanManager.getRepository().deleteExpiredInsurance(expiryTimeMs);
+        insuranceStore.deleteExpiredInsurance(expiryTimeMs);
     }
 
     @UpdateEvent

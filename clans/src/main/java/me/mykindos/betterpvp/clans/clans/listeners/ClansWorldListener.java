@@ -17,20 +17,15 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.components.store.events.PlayerMountEvent;
-import me.mykindos.betterpvp.core.config.TypedConfig;
-import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.energy.EnergyService;
-import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
-import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import me.mykindos.betterpvp.core.world.zone.Zones;
 import org.bukkit.Bukkit;
@@ -73,40 +68,31 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * What players do in the clan world beyond building: logging in and out, picking up and placing items, beds,
+ * armour stands and hanging items, fishing, mounts, pressure plates and thrown projectiles.
+ */
 @CustomLog
 @Singleton
 public class ClansWorldListener extends ClanListener {
 
-    private final TypedConfig<ClaimRulesConfig> claimRulesConfig;
-
     private final Clans clans;
     private final EffectManager effectManager;
     private final EnergyService energyService;
-    private final CooldownManager cooldownManager;
-    private final WorldBlockHandler worldBlockHandler;
-    private final ItemRegistry itemRegistry;
     private final ItemFactory itemFactory;
-    private final BlockTagManager blockTagHandler;
     private final ZoneManager zoneManager;
     public static final String AGGRESSIVE_RODDER_UNLOCKED = "aggressive_rodder_unlocked";
 
     @Inject
     ClansWorldListener(final ClanManager clanManager, final ClientManager clientManager, final Clans clans,
-                       final EffectManager effectManager, final EnergyService energyService, final CooldownManager cooldownManager,
-                       final WorldBlockHandler worldBlockHandler, ItemRegistry itemRegistry, ItemFactory itemFactory, BlockTagManager blockTagHandler,
-                       ZoneManager zoneManager,
-                       TypedConfig<ClaimRulesConfig> claimRulesConfig) {
+                       final EffectManager effectManager, final EnergyService energyService,
+                       final ItemFactory itemFactory, final ZoneManager zoneManager) {
         super(clanManager, clientManager);
         this.clans = clans;
         this.effectManager = effectManager;
         this.energyService = energyService;
-        this.cooldownManager = cooldownManager;
-        this.worldBlockHandler = worldBlockHandler;
-        this.itemRegistry = itemRegistry;
         this.itemFactory = itemFactory;
-        this.blockTagHandler = blockTagHandler;
         this.zoneManager = zoneManager;
-        this.claimRulesConfig = claimRulesConfig;
     }
 
     @EventHandler(ignoreCancelled = true)

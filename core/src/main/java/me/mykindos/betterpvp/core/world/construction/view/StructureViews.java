@@ -85,10 +85,10 @@ public class StructureViews implements Listener {
 
     @Inject
     StructureViews(@NotNull ConstructionService service, @NotNull ConstructionSites sites,
-                          @NotNull StructureStatusTracker tracker, @NotNull StructureCatalogue catalogue,
-                          @NotNull SiteInstances instances, @NotNull StructureShapes shapes,
-                          @NotNull SchematicRenderer renderer, @NotNull SceneObjectRegistry registry,
-                          @NotNull ConstructionPropFactory propFactory) {
+                   @NotNull StructureStatusTracker tracker, @NotNull StructureCatalogue catalogue,
+                   @NotNull SiteInstances instances, @NotNull StructureShapes shapes,
+                   @NotNull SchematicRenderer renderer, @NotNull SceneObjectRegistry registry,
+                   @NotNull ConstructionPropFactory propFactory) {
         this.service = service;
         this.sites = sites;
         this.tracker = tracker;

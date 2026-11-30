@@ -58,9 +58,9 @@ public class CrewService implements Listener {
 
     @Inject
     CrewService(@NotNull ConstructionSites sites, @NotNull StructureStatusTracker tracker,
-                       @NotNull SettlerService settlers,
-                       @NotNull ProfessionRegistry professions, @NotNull SiteInstances instances,
-                       @NotNull CrewRule rule) {
+                @NotNull SettlerService settlers,
+                @NotNull ProfessionRegistry professions, @NotNull SiteInstances instances,
+                @NotNull CrewRule rule) {
         this.sites = sites;
         this.tracker = tracker;
         this.settlers = settlers;

@@ -76,7 +76,7 @@ public class SettlerPresence implements Listener {
 
     @Inject
     SettlerPresence(@NotNull SettlerService service, @NotNull ProfessionRegistry professions,
-                           @NotNull SiteInstances instances, @NotNull SettlerFactory factory) {
+                    @NotNull SiteInstances instances, @NotNull SettlerFactory factory) {
         this(service, professions, instances, factory, System::currentTimeMillis);
     }
 

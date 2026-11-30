@@ -47,7 +47,7 @@ public class SiteInstances implements Listener {
 
     @Inject
     SiteInstances(@NotNull SiteRegistry registry, @NotNull SiteWorlds worlds, @NotNull SiteInstanceStore store,
-                         @NotNull SiteRecovery recovery, @NotNull SiteOwners owners) {
+                  @NotNull SiteRecovery recovery, @NotNull SiteOwners owners) {
         this.registry = registry;
         this.worlds = worlds;
         this.store = store;

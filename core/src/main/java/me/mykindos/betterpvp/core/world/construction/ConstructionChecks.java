@@ -33,7 +33,7 @@ public class ConstructionChecks {
 
     @Inject
     ConstructionChecks(@NotNull ConstructionSites sites, @NotNull StructureCatalogue catalogue,
-                              @NotNull StructureShapes shapes, @NotNull FitCheck fitCheck) {
+                       @NotNull StructureShapes shapes, @NotNull FitCheck fitCheck) {
         this.sites = sites;
         this.catalogue = catalogue;
         this.shapes = shapes;

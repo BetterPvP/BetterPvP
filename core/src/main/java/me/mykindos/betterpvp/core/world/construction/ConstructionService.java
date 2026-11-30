@@ -29,7 +29,7 @@ public class ConstructionService {
 
     @Inject
     ConstructionService(@NotNull ConstructionSites sites, @NotNull ConstructionChecks checks,
-                               @NotNull StructureStatusTracker tracker, @NotNull StructureShapes shapes) {
+                        @NotNull StructureStatusTracker tracker, @NotNull StructureShapes shapes) {
         this.sites = sites;
         this.checks = checks;
         this.tracker = tracker;

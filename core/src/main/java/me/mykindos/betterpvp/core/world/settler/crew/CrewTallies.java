@@ -54,8 +54,8 @@ public class CrewTallies implements Listener {
 
     @Inject
     CrewTallies(@NotNull ConstructionSites sites, @NotNull StructureStatusTracker tracker,
-                       @NotNull SettlerService settlers,
-                       @NotNull SiteInstances instances, @NotNull CrewRule rule) {
+                @NotNull SettlerService settlers,
+                @NotNull SiteInstances instances, @NotNull CrewRule rule) {
         this.sites = sites;
         this.tracker = tracker;
         this.settlers = settlers;

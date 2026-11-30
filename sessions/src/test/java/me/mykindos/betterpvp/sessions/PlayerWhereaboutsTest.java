@@ -21,5 +21,23 @@ class PlayerWhereaboutsTest {
     @Test
     void nobodyOnlineIsAnEmptyList() {
         assertTrue(PlayerWhereabouts.decode(PlayerWhereabouts.encode(List.of())).isEmpty());
+        assertTrue(PlayerWhereabouts.decode("  ").isEmpty());
+    }
+
+    @Test
+    void aPlayerBetweenServersIsWrittenWithAnEmptyServer() {
+        final UUID player = UUID.randomUUID();
+
+        assertEquals(player + ",Steve,proxy-1,", PlayerWhereabouts.encode(List.of(
+                new PlayerWhereabouts(player, "Steve", "proxy-1", null))));
+    }
+
+    @Test
+    void playersAreWrittenOnePerSeparator() {
+        final UUID first = UUID.randomUUID();
+        final UUID second = UUID.randomUUID();
+
+        assertEquals(first + ",A,p,s1;" + second + ",B,p,s2", PlayerWhereabouts.encode(List.of(
+                new PlayerWhereabouts(first, "A", "p", "s1"), new PlayerWhereabouts(second, "B", "p", "s2"))));
     }
 }

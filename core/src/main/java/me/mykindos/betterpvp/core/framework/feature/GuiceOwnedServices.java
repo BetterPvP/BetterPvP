@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
+import me.mykindos.betterpvp.core.framework.hat.PacketHatController;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -136,6 +137,8 @@ public interface GuiceOwnedServices {
     LootTableRegistry lootTableRegistry();
 
     MoraleEngine moraleEngine();
+
+    PacketHatController packetHatController();
 
     Payroll payroll();
 

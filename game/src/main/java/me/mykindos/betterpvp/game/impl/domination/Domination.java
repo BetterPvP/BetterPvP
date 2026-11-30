@@ -1,14 +1,11 @@
 package me.mykindos.betterpvp.game.impl.domination;
 
-import me.mykindos.betterpvp.game.GamePlugin;
 import me.mykindos.betterpvp.game.framework.TeamGame;
 import me.mykindos.betterpvp.game.framework.model.player.Participant;
-import me.mykindos.betterpvp.game.framework.model.stats.StatManager;
 import me.mykindos.betterpvp.game.framework.model.team.Team;
 import me.mykindos.betterpvp.game.framework.model.team.TeamColorProvider;
 import me.mykindos.betterpvp.game.framework.model.team.TeamProperties;
 import me.mykindos.betterpvp.game.framework.model.team.TeamSpawnPointProvider;
-import me.mykindos.betterpvp.game.framework.module.powerup.PowerupManager;
 import me.mykindos.betterpvp.game.impl.domination.controller.GameController;
 import me.mykindos.betterpvp.game.impl.domination.model.DominationConfiguration;
 import me.mykindos.betterpvp.game.impl.domination.model.Gem;
@@ -19,7 +16,9 @@ import java.util.List;
 
 public class Domination extends TeamGame<DominationConfiguration> {
 
-    public Domination() {
+    private final DominationMatch.Factory matches;
+
+    public Domination(DominationMatch.Factory matches) {
         super(DominationConfiguration.builder()
                 .spawnPointProvider(new TeamSpawnPointProvider())
                 .playerColorProvider(new TeamColorProvider())
@@ -43,25 +42,35 @@ public class Domination extends TeamGame<DominationConfiguration> {
                 .autoBalanceOnDeath(false)
                 .forceBalance(true)
                 .build());
+        this.matches = matches;
+    }
+
+    @Override
+    protected DominationMatch createMatch() {
+        final DominationMatch match = matches.create(this);
+        match.inject(getConfiguration());
+        return match;
+    }
+
+    @Override
+    protected DominationMatch match() {
+        return (DominationMatch) super.match();
     }
 
     @Override
     public void setup() {
-        final GamePlugin plugin = injector.getInstance(GamePlugin.class);
-        final GameController gameController = injector.getInstance(GameController.class);
+        final DominationMatch match = match();
+        final GameController gameController = match.gameController();
         gameController.setup();
-        final PowerupManager powerupManager = injector.getInstance(PowerupManager.class);
-        final StatManager statManager = injector.getInstance(StatManager.class);
-        powerupManager.registerPowerupType("gem", region -> new Gem(region.getLocation(), plugin, gameController, this, statManager));
-        powerupManager.setup();
+        match.powerupManager().registerPowerupType("gem", region -> new Gem(region.getLocation(), match.plugin(),
+                gameController, this, match.statManager()));
+        match.powerupManager().setup();
     }
 
     @Override
     public void tearDown() {
-        final PowerupManager powerupManager = injector.getInstance(PowerupManager.class);
-        powerupManager.tearDown();
-        final GameController gameController = injector.getInstance(GameController.class);
-        gameController.tearDown();
+        match().powerupManager().tearDown();
+        match().gameController().tearDown();
     }
 
     @Override
@@ -69,7 +78,7 @@ public class Domination extends TeamGame<DominationConfiguration> {
         super.forceEnd();
 
         // Get the highest scoring team
-        final GameController gameController = injector.getInstance(GameController.class);
+        final GameController gameController = match().gameController();
         final List<Team> winners = getParticipants().stream()
                 .filter(team -> team.getParticipants().stream().anyMatch(Participant::isAlive))
                 .sorted((team1, team2) -> {

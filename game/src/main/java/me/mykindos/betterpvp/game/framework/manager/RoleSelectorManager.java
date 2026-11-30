@@ -2,11 +2,11 @@ package me.mykindos.betterpvp.game.framework.manager;
 
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import dev.brauw.mapper.region.PerspectiveRegion;
 import lombok.CustomLog;
 import lombok.Getter;
-import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.builds.screen.BuildExtra;
 import me.mykindos.betterpvp.champions.champions.builds.screen.SkillScreens;
 import me.mykindos.betterpvp.champions.champions.npc.KitSelector;
@@ -18,7 +18,6 @@ import me.mykindos.betterpvp.game.framework.model.world.MappedWorld;
 import me.mykindos.betterpvp.game.gui.hotbar.HotBarEditor;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,6 +37,12 @@ public class RoleSelectorManager {
     private final Map<UUID, Role> selectedRoles = new HashMap<>();
     @Getter
     private final Multimap<MappedWorld, KitSelector> kitSelectors = ArrayListMultimap.create();
+    private final SkillScreens skillScreens;
+
+    @Inject
+    RoleSelectorManager(SkillScreens skillScreens) {
+        this.skillScreens = skillScreens;
+    }
 
     public void selectRole(Player player, Role role) {
         if (role == null) {
@@ -99,8 +104,7 @@ public class RoleSelectorManager {
             final HotBarLayout layout = Objects.requireNonNull(hotBarLayoutManager.getLayout(player, build));
             new HotBarEditor(role, layout, hotBarLayoutManager, itemFactory, null, saved -> {
                 inventoryProvider.refreshInventory(saved);
-                JavaPlugin.getPlugin(Champions.class).getComponent().skillScreens()
-                        .openClass(saved, role, hotbarExtra(role, inventoryProvider, hotBarLayoutManager, itemFactory));
+                skillScreens.openClass(saved, role, hotbarExtra(role, inventoryProvider, hotBarLayoutManager, itemFactory));
             }).show(player);
         });
     }

@@ -5,7 +5,7 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.game.GamePlugin;
 import me.mykindos.betterpvp.game.framework.ServerController;
 import me.mykindos.betterpvp.game.framework.state.GameState;
-import me.mykindos.betterpvp.game.guice.GameScoped;
+import me.mykindos.betterpvp.game.framework.match.MatchScope;
 import me.mykindos.betterpvp.game.impl.ctf.controller.GameController;
 import me.mykindos.betterpvp.game.impl.ctf.model.Flag;
 import org.bukkit.event.Listener;
@@ -15,7 +15,7 @@ import org.bukkit.scheduler.BukkitTask;
 /**
  * Handles flag ticking
  */
-@GameScoped
+@MatchScope
 @CustomLog
 public class FlagTicker implements Listener {
 

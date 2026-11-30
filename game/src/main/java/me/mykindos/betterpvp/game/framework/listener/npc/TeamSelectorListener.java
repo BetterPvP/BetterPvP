@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.inject.Named;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.game.framework.ServerController;
@@ -34,7 +33,6 @@ import java.util.Optional;
 /**
  * Handles player interactions with team selectors
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class TeamSelectorListener implements Listener {

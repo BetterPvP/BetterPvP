@@ -10,7 +10,7 @@ import me.mykindos.betterpvp.game.framework.model.setting.hotbar.HotBarLayoutMan
 import me.mykindos.betterpvp.game.framework.model.stats.StatManager;
 import me.mykindos.betterpvp.game.framework.model.team.Team;
 import me.mykindos.betterpvp.game.framework.model.team.TeamProperties;
-import me.mykindos.betterpvp.game.guice.GameScoped;
+import me.mykindos.betterpvp.game.framework.match.MatchScope;
 import me.mykindos.betterpvp.game.impl.ctf.CaptureTheFlag;
 import me.mykindos.betterpvp.game.impl.ctf.controller.FlagInventoryCache;
 import me.mykindos.betterpvp.game.impl.ctf.controller.GameController;
@@ -30,7 +30,7 @@ import java.util.Optional;
  * Event listener for flag interactions (pickup and capture)
  */
 @CustomLog
-@GameScoped
+@MatchScope
 public class FlagInteractionListener implements Listener {
 
     private final GamePlugin plugin;

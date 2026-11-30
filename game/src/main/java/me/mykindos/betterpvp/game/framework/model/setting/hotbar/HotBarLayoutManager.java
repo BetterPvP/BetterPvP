@@ -7,7 +7,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
-import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
 import me.mykindos.betterpvp.champions.champions.builds.RoleBuild;
 import me.mykindos.betterpvp.core.client.Client;
@@ -22,7 +21,6 @@ import me.mykindos.betterpvp.game.database.jooq.tables.records.ChampionsHotbarLa
 import me.mykindos.betterpvp.game.framework.manager.RoleSelectorManager;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.Nullable;
 import org.jooq.DSLContext;
 import org.jooq.Query;
@@ -60,14 +58,14 @@ public class HotBarLayoutManager {
 
     @Inject
     HotBarLayoutManager(Database database, ClientManager clientManager, RoleSelectorManager roleSelectorManager, ItemFactory itemFactory,
-                        ItemRegistry itemRegistry, TypedConfig<HotBarLayoutConfig> config) {
+                        ItemRegistry itemRegistry, TypedConfig<HotBarLayoutConfig> config, BuildManager buildManager) {
         this.database = database;
         this.clientManager = clientManager;
         this.roleSelectorManager = roleSelectorManager;
         this.itemFactory = itemFactory;
         this.itemRegistry = itemRegistry;
         this.config = config;
-        this.buildManager = JavaPlugin.getPlugin(Champions.class).getComponent().buildManager();
+        this.buildManager = buildManager;
     }
 
     /**

@@ -10,7 +10,7 @@ import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import me.mykindos.betterpvp.game.GamePlugin;
 import me.mykindos.betterpvp.game.framework.model.setting.hotbar.HotBarLayoutManager;
-import me.mykindos.betterpvp.game.guice.GameScoped;
+import me.mykindos.betterpvp.game.framework.match.MatchScope;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -28,7 +28,7 @@ import static me.mykindos.betterpvp.core.utilities.Resources.ItemModel.INVISIBLE
  * <p>
  * Taken from <a href="https://github.com/braulio-dev/Mapper">Mapper Plugin</a>
  */
-@GameScoped
+@MatchScope
 public class FlagInventoryCache {
 
     private final Map<Player, Map<Integer, ItemStack>> itemCache = new WeakHashMap<>();

@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.core.discord.DiscordWebhook;
 import me.mykindos.betterpvp.core.discord.embeds.EmbedField;
 import me.mykindos.betterpvp.core.discord.embeds.EmbedFooter;
 import me.mykindos.betterpvp.core.discord.embeds.EmbedObject;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.display.title.TitleComponent;
@@ -42,7 +41,6 @@ import static me.mykindos.betterpvp.core.utilities.Resources.Font.SMALL_CAPS;
 /**
  * Handles slow player movement when the game is ending, cool effect
  */
-@BPvPListener
 @CustomLog
 @Singleton
 public class EndingStateHandler implements Listener {

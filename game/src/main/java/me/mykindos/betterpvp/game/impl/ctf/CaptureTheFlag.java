@@ -6,9 +6,7 @@ import me.mykindos.betterpvp.game.framework.model.team.Team;
 import me.mykindos.betterpvp.game.framework.model.team.TeamColorProvider;
 import me.mykindos.betterpvp.game.framework.model.team.TeamProperties;
 import me.mykindos.betterpvp.game.framework.model.team.TeamSpawnPointProvider;
-import me.mykindos.betterpvp.game.framework.module.powerup.PowerupManager;
 import me.mykindos.betterpvp.game.impl.ctf.controller.GameController;
-import me.mykindos.betterpvp.game.impl.ctf.controller.SuddenDeathTimer;
 import me.mykindos.betterpvp.game.impl.ctf.model.CTFConfiguration;
 import net.kyori.adventure.text.Component;
 
@@ -17,7 +15,9 @@ import java.util.List;
 
 public class CaptureTheFlag extends TeamGame<CTFConfiguration> {
 
-    public CaptureTheFlag() {
+    private final CtfMatch.Factory matches;
+
+    public CaptureTheFlag(CtfMatch.Factory matches) {
         super(CTFConfiguration.builder()
                 .spawnPointProvider(new TeamSpawnPointProvider())
                 .playerColorProvider(new TeamColorProvider())
@@ -39,26 +39,33 @@ public class CaptureTheFlag extends TeamGame<CTFConfiguration> {
                 .autoBalanceOnDeath(false)
                 .forceBalance(true)
                 .build());
+        this.matches = matches;
+    }
+
+    @Override
+    protected CtfMatch createMatch() {
+        final CtfMatch match = matches.create(this);
+        match.inject(getConfiguration());
+        return match;
+    }
+
+    @Override
+    protected CtfMatch match() {
+        return (CtfMatch) super.match();
     }
 
     @Override
     public void setup() {
-        final GameController gameController = injector.getInstance(GameController.class);
-        gameController.setup();
-        final SuddenDeathTimer suddenDeathTimer = injector.getInstance(SuddenDeathTimer.class);
-        suddenDeathTimer.run();
-        final PowerupManager powerupManager = injector.getInstance(PowerupManager.class);
-        powerupManager.setup();
+        match().gameController().setup();
+        match().suddenDeathTimer().run();
+        match().powerupManager().setup();
     }
 
     @Override
     public void tearDown() {
-        final GameController gameController = injector.getInstance(GameController.class);
-        gameController.tearDown();
-        final SuddenDeathTimer suddenDeathTimer = injector.getInstance(SuddenDeathTimer.class);
-        suddenDeathTimer.cancel();
-        final PowerupManager powerupManager = injector.getInstance(PowerupManager.class);
-        powerupManager.tearDown();
+        match().gameController().tearDown();
+        match().suddenDeathTimer().cancel();
+        match().powerupManager().tearDown();
     }
 
     @Override
@@ -67,7 +74,7 @@ public class CaptureTheFlag extends TeamGame<CTFConfiguration> {
             return true;
         }
 
-        final GameController gameController = injector.getInstance(GameController.class);
+        final GameController gameController = match().gameController();
         if (gameController.isSuddenDeath()) {
             final List<Team> winners = getParticipants().stream()
                     .filter(team -> team.getParticipants().stream().anyMatch(Participant::isAlive))
@@ -87,7 +94,7 @@ public class CaptureTheFlag extends TeamGame<CTFConfiguration> {
         super.forceEnd();
 
         // Get the highest scoring team
-        final GameController gameController = injector.getInstance(GameController.class);
+        final GameController gameController = match().gameController();
         final List<Team> winners = getParticipants().stream()
                 .filter(team -> team.getParticipants().stream().anyMatch(Participant::isAlive))
                 .sorted((team1, team2) -> {

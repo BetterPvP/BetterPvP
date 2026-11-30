@@ -3,11 +3,9 @@ package me.mykindos.betterpvp.game.framework.model.attribute;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.game.GamePlugin;
 import me.mykindos.betterpvp.game.framework.GameRegistry;
 import me.mykindos.betterpvp.game.framework.event.GameChangeEvent;
-import me.mykindos.betterpvp.game.guice.GameModule;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -35,7 +33,6 @@ import java.io.IOException;
  */
 @Singleton
 @CustomLog
-@BPvPListener
 public class GameAttributeConfigLoader implements Listener {
 
     private final GamePlugin plugin;
@@ -51,17 +48,17 @@ public class GameAttributeConfigLoader implements Listener {
 
     /**
      * Runs at NORMAL priority so that bound attributes are already registered
-     * (GameRegistry enters the game scope at LOWEST priority, which triggers
-     * GenericGameConfiguration.setAttributes() during child-injector creation).
+     * (GameRegistry builds the match at LOWEST priority, which calls
+     * GenericGameConfiguration.setAttributes()).
      */
     @EventHandler(priority = EventPriority.NORMAL)
     public void onGameChange(GameChangeEvent event) {
         if (event.getNewGame() == null) return;
 
-        GameModule module = gameRegistry.getModule(event.getNewGame());
-        if (module == null) return;
+        final String id = gameRegistry.getId(event.getNewGame());
+        if (id == null) return;
 
-        String gameId = module.getId().toLowerCase();
+        String gameId = id.toLowerCase();
         File configFile = new File(plugin.getDataFolder(), "games/" + gameId + ".yml");
 
         if (!configFile.exists()) {

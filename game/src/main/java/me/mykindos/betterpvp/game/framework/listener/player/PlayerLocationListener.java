@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.core.combat.cause.EnvironmentalDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.game.GamePlugin;
@@ -34,7 +33,6 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 
 import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.VOID;
 
-@BPvPListener
 @Singleton
 public class PlayerLocationListener implements Listener {
 

@@ -9,6 +9,9 @@ import me.mykindos.betterpvp.clans.clans.writer.ClanChangeFeed;
 import me.mykindos.betterpvp.clans.clans.writer.ServiceClanBank;
 import me.mykindos.betterpvp.clans.clans.writer.ServiceClanWriter;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
+import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
+import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
+import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.database.AsyncDSLContext;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.connection.IDatabaseConnection;
@@ -23,8 +26,10 @@ import org.jooq.impl.DSL;
 
 import javax.sql.DataSource;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -71,9 +76,19 @@ final class ClanServer {
         final AtomicInteger coins = new AtomicInteger(balance);
         when(clan.getId()).thenReturn(id);
         when(clan.getName()).thenReturn("Clan" + id);
-        when(clan.getMembers()).thenReturn(new ArrayList<>());
-        when(clan.getAlliances()).thenReturn(new ArrayList<>());
-        when(clan.getEnemies()).thenReturn(new ArrayList<>());
+        final List<ClanMember> members = new ArrayList<>();
+        final List<ClanAlliance> alliances = new ArrayList<>();
+        final List<ClanEnemy> enemies = new ArrayList<>();
+        when(clan.getMembers()).thenReturn(members);
+        when(clan.getAlliances()).thenReturn(alliances);
+        when(clan.getEnemies()).thenReturn(enemies);
+        // The change feed looks these up while folding a re-read in, as a real clan answers them
+        when(clan.getMemberByUUID(any(UUID.class))).thenAnswer(ask -> members.stream()
+                .filter(member -> member.getUuid().equals(ask.getArgument(0))).findFirst());
+        when(clan.getAlliance(any())).thenAnswer(ask -> alliances.stream()
+                .filter(alliance -> alliance.getClan().equals(ask.getArgument(0))).findFirst());
+        when(clan.getEnemy(any())).thenAnswer(ask -> enemies.stream()
+                .filter(enemy -> enemy.getClan().equals(ask.getArgument(0))).findFirst());
         when(clan.getTerritory()).thenReturn(new ArrayList<>());
         when(clan.getBalance()).thenAnswer(ask -> coins.get());
         doAnswer(ask -> {

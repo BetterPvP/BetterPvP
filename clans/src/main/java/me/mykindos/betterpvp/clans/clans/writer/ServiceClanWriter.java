@@ -62,7 +62,7 @@ public class ServiceClanWriter implements ClanWriter {
     }
 
     @Override
-    public void create(@NotNull Clan clan) {
+    public @NotNull CompletableFuture<Boolean> create(@NotNull Clan clan) {
         final ClanMutation.ClanMutationBuilder mutation = mutation(ClanOp.CREATE, clan)
                 .name(clan.getName())
                 .realm(Core.getCurrentRealm().getId());
@@ -70,7 +70,7 @@ public class ServiceClanWriter implements ClanWriter {
                 .filter(member -> member.getRank() == ClanMember.MemberRank.LEADER)
                 .findFirst()
                 .ifPresent(leader -> mutation.member(leader.getUuid()));
-        send(mutation.build());
+        return send(mutation.build()).thenApply(ClanReply::isApplied);
     }
 
     @Override

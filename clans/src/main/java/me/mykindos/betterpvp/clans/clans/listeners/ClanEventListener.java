@@ -80,6 +80,7 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.metadata.FixedMetadataValue;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -275,21 +276,38 @@ public class ClanEventListener extends ClanListener {
 
             if (subCommand.getName().equalsIgnoreCase(clan.getName()) || subCommand.getAliases().stream().anyMatch(o -> o.equalsIgnoreCase(clan.getName()))) {
                 UtilMessage.message(player, "clans.prefix", "clans.command.clan.create.invalid-name");
+                event.settle(false);
                 return;
             }
         }
 
         if (!this.cooldownManager.use(player, "Create Clan", 300, true)) {
+            event.settle(false);
             return;
         }
 
         clan.getMembers().add(new ClanMember(player.getUniqueId(), ClanMember.MemberRank.LEADER, player.getName()));
+        // Shown only once the Clans service has it, since another server may have taken the name first
+        this.writer.create(clan).exceptionally(ex -> false).thenAccept(applied -> UtilServer.runTask(this.clans, () -> {
+            if (applied) {
+                established(player, clan);
+            } else {
+                this.cooldownManager.removeCooldown(player, "Create Clan", true);
+                UtilMessage.message(player, "clans.prefix", "clans.command.clan.create.refused",
+                        Component.text(clan.getName(), NamedTextColor.AQUA));
+            }
+            event.settle(applied);
+        }));
+    }
+
+    private void established(@NotNull Player player, @NotNull Clan created) {
+        // The service's announcement may have loaded it here already
+        final Clan clan = this.clanManager.getClanById(created.getId()).orElse(created);
+        if (clan == created) {
+            this.clanManager.addObject(clan.getId(), clan);
+        }
         player.setMetadata("clan", new FixedMetadataValue(this.clans, clan.getId()));
-
-        this.clanManager.addObject(clan.getId(), clan);
-        this.writer.create(clan);
         this.clanManager.getLeaderboard().forceUpdate();
-
         final var defaultValues = this.clans.getInjector().getInstance(ClanDefaultValues.class);
         clan.saveProperty(ClanProperty.TIME_CREATED, System.currentTimeMillis());
         clan.saveProperty(ClanProperty.LAST_LOGIN, System.currentTimeMillis());

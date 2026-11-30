@@ -21,8 +21,11 @@ import java.util.concurrent.CompletableFuture;
  */
 public interface ClanWriter {
 
-    /** Persists a new clan together with the leader already in its member list. */
-    void create(@NotNull Clan clan);
+    /**
+     * Persists a new clan together with the leader already in its member list, and answers whether it was. Another
+     * server may have taken the name first, so nothing about the clan should show until this answers true.
+     */
+    @NotNull CompletableFuture<Boolean> create(@NotNull Clan clan);
 
     void disband(@NotNull Clan clan);
 

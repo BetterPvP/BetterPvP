@@ -158,13 +158,18 @@ public class PlayerName implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)
     private void onClanCreate(final ClanCreateEvent event) {
-        UtilServer.runTaskLater(clans, () -> {
-            this.broadcastChange(event.getPlayer());
-
-            for (Player onlinePlayer : event.getPlayer().getServer().getOnlinePlayers()) {
-                this.sendChange(onlinePlayer, event.getPlayer());
+        event.whenCreated().thenAccept(created -> {
+            if (!created) {
+                return;
             }
-        }, 2L);
+            UtilServer.runTaskLater(clans, () -> {
+                this.broadcastChange(event.getPlayer());
+
+                for (Player onlinePlayer : event.getPlayer().getServer().getOnlinePlayers()) {
+                    this.sendChange(onlinePlayer, event.getPlayer());
+                }
+            }, 2L);
+        });
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)

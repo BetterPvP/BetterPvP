@@ -31,8 +31,9 @@ public class LocalClanWriter implements ClanWriter {
     }
 
     @Override
-    public void create(@NotNull Clan clan) {
+    public @NotNull CompletableFuture<Boolean> create(@NotNull Clan clan) {
         repository.save(clan);
+        return CompletableFuture.completedFuture(true);
     }
 
     @Override

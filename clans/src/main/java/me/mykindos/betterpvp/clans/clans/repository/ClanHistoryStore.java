@@ -28,7 +28,8 @@ import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLANS_KILLS;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.GET_CLAN_KILL_LOGS;
 
 /**
- * What a clan has been through: the kills between clans, and which players created or joined which clans, read from the logs.
+ * What a clan has been through: the kills between clans, and which players created or joined which clans, read from
+ * the logs.
  */
 @CustomLog
 @Singleton

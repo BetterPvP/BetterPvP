@@ -37,7 +37,8 @@ class ClanMembersLoadTest {
         harness = PluginHarness.of(Clans.class)
                 .migrations("classpath:clans-migrations/postgres/", "clans")
                 .boot((plugin, core) -> core, core -> Map.of());
-        repository = RepositoryFixtures.clanRepository(harness.getDatabase(), new PropertyMapper(harness.getDatabase()));
+        repository = RepositoryFixtures.clanRepository(harness.getDatabase(),
+                new PropertyMapper(harness.getDatabase()));
         memberStore = RepositoryFixtures.clanMemberStore(harness.getDatabase());
     }
 

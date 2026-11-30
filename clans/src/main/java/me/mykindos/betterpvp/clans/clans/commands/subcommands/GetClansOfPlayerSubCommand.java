@@ -62,7 +62,8 @@ public class GetClansOfPlayerSubCommand extends ClanSubCommand {
                 return;
             }
             Client targetClient = clientOptional.get();
-            ClansOfPlayerMenu clansOfPlayerMenu = new ClansOfPlayerMenu(targetClient, clanManager, clientManager, history, null);
+            ClansOfPlayerMenu clansOfPlayerMenu = new ClansOfPlayerMenu(targetClient, clanManager, clientManager,
+                    history, null);
             UtilServer.runTask(clans, () -> {
                 clansOfPlayerMenu.show(player);
             });

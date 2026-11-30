@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** The skill listeners SkillListener was split into are each registered once, and no handler is declared twice. */
+/** Each skill listener is registered once, and no handler is declared twice. */
 @DisplayName("Registering the skill listeners")
 class SkillsFeatureWiringTest {
 
@@ -55,7 +55,7 @@ class SkillsFeatureWiringTest {
             }
         }
         assertEquals(new HashSet<>(handlers).size(), handlers.size(), "A handler is declared twice: " + handlers);
-        // SkillListener had 21; the five impaired gates are one handler now
+        // Seventeen handlers: four in SkillListener, six in SkillActivationListener and seven in SkillLoadoutListener
         assertEquals(17, handlers.size(), "Unexpected handlers: " + handlers);
     }
 }

@@ -60,6 +60,11 @@ public class MappedWorld extends BPvPWorld {
     @SneakyThrows
     @Override
     public void createWorld() {
+        // A loaded world's files are in use, so it is never deleted and extracted again underneath itself
+        if (isLoaded()) {
+            return;
+        }
+
         // Extract the world to its import folder, clearing any copy a previous game left in either place
         UtilWorld.deleteWorldFolders(getName());
         final File destination = UtilWorld.getImportFolder(getName());

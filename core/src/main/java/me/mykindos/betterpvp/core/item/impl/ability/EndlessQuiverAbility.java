@@ -18,8 +18,8 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSe
 import com.google.common.base.Preconditions;
 import com.google.common.base.Predicate;
 import com.google.common.collect.MapMaker;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
@@ -102,7 +102,7 @@ public class EndlessQuiverAbility extends AbstractInteraction implements Listene
     private Predicate<LivingEntity> useCheck;
 
     @Inject
-    private EndlessQuiverAbility(Core plugin, ItemFactory itemFactory) {
+    EndlessQuiverAbility(Core plugin, ItemFactory itemFactory) {
         super("endless_quiver");
         this.itemFactory = itemFactory;
         this.core = plugin;

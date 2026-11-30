@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl.cannon;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
@@ -26,7 +26,7 @@ public class CannonItem extends BaseItem implements Reloadable {
     private final CannonPlaceAbility cannonPlaceAbility;
 
     @Inject
-    private CannonItem(Core core, CannonPlaceAbility cannonPlaceAbility) {
+    CannonItem(Core core, CannonPlaceAbility cannonPlaceAbility) {
         super(translatableName("core.item.cannon.name"), Item.model("cannon", 64), ItemGroup.WEAPON, ItemRarity.UNCOMMON);
         this.cannonPlaceAbility = cannonPlaceAbility;
         this.cannonPlaceAbility.setConsumesItem(true);

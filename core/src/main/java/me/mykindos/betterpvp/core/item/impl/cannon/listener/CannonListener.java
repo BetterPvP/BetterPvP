@@ -1,12 +1,12 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.listener;
 
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import com.ticxo.modelengine.api.animation.BlueprintAnimation;
 import com.ticxo.modelengine.api.animation.handler.IPriorityHandler;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import io.papermc.paper.event.entity.EntityMoveEvent;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.events.CustomEntityVelocityEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
@@ -77,23 +77,27 @@ import java.util.UUID;
 @PluginAdapter("ModelEngine")
 public class CannonListener implements Listener {
 
-    @Inject
-    private Core core;
+    private final Core core;
+    private final CannonService cannonService;
+    private final CannonAmmoRegistry ammoRegistry;
+    private final CannonRideService rideService;
+    private final ItemFactory itemFactory;
+    private final ItemRegistry itemRegistry;
 
     @Inject
-    private CannonService cannonService;
-
-    @Inject
-    private CannonAmmoRegistry ammoRegistry;
-
-    @Inject
-    private CannonRideService rideService;
-
-    @Inject
-    private ItemFactory itemFactory;
-
-    @Inject
-    private ItemRegistry itemRegistry;
+    CannonListener(Core core,
+                   CannonService cannonService,
+                   CannonAmmoRegistry ammoRegistry,
+                   CannonRideService rideService,
+                   ItemFactory itemFactory,
+                   ItemRegistry itemRegistry) {
+        this.core = core;
+        this.cannonService = cannonService;
+        this.ammoRegistry = ammoRegistry;
+        this.rideService = rideService;
+        this.itemFactory = itemFactory;
+        this.itemRegistry = itemRegistry;
+    }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlace(CannonPlaceEvent event) {

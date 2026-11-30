@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.construction.blueprint;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -75,11 +75,11 @@ public class BlueprintSessions implements Listener {
     private final Map<UUID, Session> sessions = new HashMap<>();
 
     @Inject
-    public BlueprintSessions(@NotNull StructureBlueprintItem blueprint, @NotNull ItemFactory itemFactory,
-                             @NotNull StructureCatalogue catalogue, @NotNull SchematicService schematics,
-                             @NotNull ConstructionService construction, @NotNull ConstructionSites sites,
-                             @NotNull ConstructionChecks checks, @NotNull GhostPreviews previews,
-                             @NotNull ClientManager clientManager) {
+    BlueprintSessions(@NotNull StructureBlueprintItem blueprint, @NotNull ItemFactory itemFactory,
+                      @NotNull StructureCatalogue catalogue, @NotNull SchematicService schematics,
+                      @NotNull ConstructionService construction, @NotNull ConstructionSites sites,
+                      @NotNull ConstructionChecks checks, @NotNull GhostPreviews previews,
+                      @NotNull ClientManager clientManager) {
         this.blueprint = blueprint;
         this.itemFactory = itemFactory;
         this.catalogue = catalogue;

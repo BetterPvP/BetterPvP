@@ -7,8 +7,9 @@ import com.github.retrooper.packetevents.protocol.player.Equipment;
 import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEquipment;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot;
-import com.google.inject.Inject;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -19,10 +20,15 @@ import org.bukkit.event.Listener;
 import java.util.Collections;
 
 @BPvPListener
+@Singleton
 public class HatProtocol implements Listener {
 
+    private final Core plugin;
+
     @Inject
-    private Core plugin;
+    HatProtocol(Core plugin) {
+        this.plugin = plugin;
+    }
 
     public void broadcast(Player wearer, boolean others) {
         // We broadcast player's helmet because RemapperOut maps it to the hat item after

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
@@ -29,7 +29,7 @@ public class DatabaseResidencyStore implements ResidencyStore {
     private final Database database;
 
     @Inject
-    public DatabaseResidencyStore(@NotNull Database database) {
+    DatabaseResidencyStore(@NotNull Database database) {
         this.database = database;
     }
 

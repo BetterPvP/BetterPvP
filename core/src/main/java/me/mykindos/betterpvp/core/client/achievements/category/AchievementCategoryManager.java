@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.category;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
 import org.bukkit.NamespacedKey;
 
@@ -8,6 +9,10 @@ import org.bukkit.NamespacedKey;
 public class AchievementCategoryManager extends Manager<String, IAchievementCategory> {
     public void addObject(NamespacedKey identifier, IAchievementCategory object) {
         super.addObject(identifier.asString(), object);
+    }
+
+    @Inject
+    AchievementCategoryManager() {
     }
 
     @Override

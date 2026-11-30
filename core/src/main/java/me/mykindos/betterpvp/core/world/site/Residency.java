@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
@@ -56,9 +56,9 @@ public class Residency implements Listener {
     private final Map<UUID, Map<ResidencyStore.Kind, Residence>> records = new ConcurrentHashMap<>();
 
     @Inject
-    public Residency(@NotNull Core core, @NotNull ClientManager clientManager, @NotNull ResidencyStore store,
-                     @NotNull SiteRegistry registry, @NotNull SiteInstances instances, @NotNull Placement placement,
-                     @NotNull WorldHandler worldHandler) {
+    Residency(@NotNull Core core, @NotNull ClientManager clientManager, @NotNull ResidencyStore store,
+              @NotNull SiteRegistry registry, @NotNull SiteInstances instances, @NotNull Placement placement,
+              @NotNull WorldHandler worldHandler) {
         this.core = core;
         this.clientManager = clientManager;
         this.store = store;

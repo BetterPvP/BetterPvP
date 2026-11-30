@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.repository;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
@@ -47,10 +47,10 @@ public class AchievementManager extends Manager<NamespacedKey, IAchievement> imp
      */
     private final ConcurrentMap<NamespacedKey, BPvPPlugin> achievementPlugins = new ConcurrentHashMap<>();
     @Inject
-    public AchievementManager(AchievementCategoryManager achievementCategoryManager,
-                              AchievementCompletionRepository achievementCompletionRepository,
-                              Core core,
-                              ClientManager clientManager) {
+    AchievementManager(AchievementCategoryManager achievementCategoryManager,
+                       AchievementCompletionRepository achievementCompletionRepository,
+                       Core core,
+                       ClientManager clientManager) {
         this.achievementCategoryManager = achievementCategoryManager;
         this.achievementCompletionRepository = achievementCompletionRepository;
         this.clientManager = clientManager;

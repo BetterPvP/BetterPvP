@@ -1,10 +1,10 @@
 package me.mykindos.betterpvp.core.menu.dialog;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.connection.PlayerGameConnection;
 import io.papermc.paper.dialog.DialogResponseView;
 import io.papermc.paper.event.player.PlayerCustomClickEvent;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import net.kyori.adventure.key.Key;
@@ -41,11 +41,11 @@ public class DialogSessions implements Listener {
     private final Map<UUID, Session> sessions = new ConcurrentHashMap<>();
     private final AtomicInteger ids = new AtomicInteger();
 
-    @Inject
-    private Core core;
+    private final Core core;
 
     @Inject
-    public DialogSessions(DialogSender sender, DialogScheduler scheduler) {
+    public DialogSessions(Core core, DialogSender sender, DialogScheduler scheduler) {
+        this.core = core;
         this.sender = sender;
         this.scheduler = scheduler;
     }

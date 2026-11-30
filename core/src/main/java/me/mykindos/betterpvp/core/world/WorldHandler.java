@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import lombok.SneakyThrows;
@@ -30,7 +30,7 @@ public class WorldHandler {
     private final HashMap<String, Location> spawnLocations;
 
     @Inject
-    public WorldHandler(Core core) {
+    WorldHandler(Core core) {
         this.core = core;
         this.spawnLocations = new HashMap<>();
     }

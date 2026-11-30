@@ -35,7 +35,7 @@ class DialogSessionsTest {
 
     @BeforeEach
     void setUp() {
-        sessions = new DialogSessions(new DialogSender() {
+        sessions = new DialogSessions(null, new DialogSender() {
             @Override
             public void show(Player target, CompiledDialog dialog) {
                 shown.add(dialog);

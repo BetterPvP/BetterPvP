@@ -42,7 +42,7 @@ class GuiScreensTest {
         registry = new GuiRegistry();
         registry.elementType("test", "meter", (node, context) ->
                 context.art(ScreenAssets.box("meter_fill", 80, 12), 0, 0));
-        sessions = new DialogSessions(new DialogSender() {
+        sessions = new DialogSessions(null, new DialogSender() {
             @Override
             public void show(Player target, CompiledDialog dialog) {
                 shown.add(dialog);
@@ -94,7 +94,7 @@ class GuiScreensTest {
     @Test
     @DisplayName("an unregistered element type and an unknown action are reported by name")
     void problemsNamed() throws IOException {
-        final GuiScreens bare = new GuiScreens(new GuiRegistry(), new DialogSessions(null, null));
+        final GuiScreens bare = new GuiScreens(new GuiRegistry(), new DialogSessions(null, null, null));
         bare.load("golden", Map.of("gui/shop.json",
                 ScreenAssetsTest.resource("/gui-golden/shop.json").replace("\"actions\": [\"buy\"],", "")));
 

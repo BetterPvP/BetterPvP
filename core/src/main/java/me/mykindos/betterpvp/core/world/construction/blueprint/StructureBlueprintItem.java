@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.construction.blueprint;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -30,8 +30,8 @@ import java.util.Optional;
 public class StructureBlueprintItem extends BaseItem {
 
     @Inject
-    private StructureBlueprintItem(@NotNull StructureCatalogue catalogue,
-                                   @NotNull ComponentSerializationRegistry serializers) {
+    StructureBlueprintItem(@NotNull StructureCatalogue catalogue,
+                           @NotNull ComponentSerializationRegistry serializers) {
         super(Item.model("blueprint"), ItemGroup.MISC, item -> ItemRarity.COMMON, new LoreComponentRenderer(),
                 item -> name(catalogue, item));
         serializers.register(new StructureBlueprintSerializer());

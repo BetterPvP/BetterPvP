@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.recipe.crafting;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
 import me.mykindos.betterpvp.core.recipe.RecipeRegistry;
@@ -31,7 +31,7 @@ public class CraftingRecipeRegistry implements RecipeRegistry<CraftingRecipe> {
     private final Map<NamespacedKey, CraftingRecipe> craftingRecipes = new HashMap<>();
 
     @Inject
-    private CraftingRecipeRegistry(RecipeRegistries registries, MinecraftCraftingRecipeAdapter minecraftAdapter) {
+    CraftingRecipeRegistry(RecipeRegistries registries, MinecraftCraftingRecipeAdapter minecraftAdapter) {
         this.resolver = new RecipeResolver<>(this);
         this.minecraftAdapter = minecraftAdapter;
         registries.register(new NamespacedKey("betterpvp", "crafting"), this);

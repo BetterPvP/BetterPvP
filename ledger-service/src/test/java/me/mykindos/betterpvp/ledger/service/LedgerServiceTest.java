@@ -222,6 +222,11 @@ class LedgerServiceTest {
     }
 
     @Test
+    void anAccountTheLedgerHasNeverSeenHoldsNothing() {
+        assertEquals(0, balance(LedgerAccounts.player(UUID.randomUUID())));
+    }
+
+    @Test
     void openingTwiceKeepsTheFirstBalance() throws Exception {
         final String player = LedgerAccounts.player(UUID.randomUUID());
         serverA.open(player, 300);

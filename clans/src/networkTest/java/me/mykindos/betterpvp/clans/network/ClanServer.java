@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.network;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.pillage.PillageHandler;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.clans.writer.ClanChangeFeed;
 import me.mykindos.betterpvp.clans.clans.writer.ServiceClanBank;
@@ -50,12 +51,14 @@ final class ClanServer {
     final ClanChangeFeed feed;
     final ServiceClanWriter writer;
     final ServiceClanBank bank;
+    final PillageHandler pillages = new PillageHandler(clans);
 
     ClanServer(@NotNull Network network, @NotNull String name) throws Exception {
         server = network.server(name);
         repository = new ClanRepository(database(network.getDataSource()), mock(PropertyMapper.class),
                 mock(LogRepository.class));
         when(clanManager.getObjects()).thenReturn(held);
+        when(clanManager.getPillageHandler()).thenReturn(pillages);
         when(clanManager.getClanById(any())).thenAnswer(ask -> Optional.ofNullable(held.get(ask.<Long>getArgument(0))));
         bank = new ServiceClanBank(clans, server.getLedger(), server.getBus(), clanManager);
         feed = new ClanChangeFeed(clans, clanManager, repository, () -> mock(CampPermissions.class), () -> bank);

@@ -209,7 +209,7 @@ class ClanCommandFlowTest {
         clan(leader, "claim");
         assertEquals(1, wolves.getTerritory().size());
         assertEquals(wolves, manager.getClanByChunk(world.getChunkAt(2, 2)).orElseThrow());
-        assertEquals(1, harness.getComponent().clanRepository().getTerritoryChunks(wolves.getId()).size());
+        assertEquals(1, harness.getComponent().clanTerritoryStore().getTerritoryChunks(wolves.getId()).size());
 
         clan(leader, "claim");
         assertTrue(told(leader, "clans.command.clan.claim.already-owned"));
@@ -225,7 +225,7 @@ class ClanCommandFlowTest {
         clan(leader, "unclaim");
         assertTrue(wolves.getTerritory().isEmpty());
         assertTrue(manager.getClanByChunk(world.getChunkAt(2, 2)).isEmpty());
-        assertTrue(harness.getComponent().clanRepository().getTerritoryChunks(wolves.getId()).isEmpty());
+        assertTrue(harness.getComponent().clanTerritoryStore().getTerritoryChunks(wolves.getId()).isEmpty());
     }
 
     @Test

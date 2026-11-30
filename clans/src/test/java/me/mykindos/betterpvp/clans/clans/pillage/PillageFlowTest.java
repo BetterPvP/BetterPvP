@@ -27,7 +27,10 @@ import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import net.kyori.adventure.bossbar.BossBar;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.TranslatableComponent;
+import net.kyori.adventure.text.TranslationArgument;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -218,8 +221,8 @@ class PillageFlowTest {
 
         assertEquals(0.5f, pillage.getSiegedBar().progress(), 0.01f);
         assertEquals(0.5f, pillage.getSiegingBar().progress(), 0.01f);
-        assertTrue(PlainTextComponentSerializer.plainText().serialize(pillage.getSiegedBar().name()).contains("Wolves"));
-        assertTrue(PlainTextComponentSerializer.plainText().serialize(pillage.getSiegingBar().name()).contains("Bears"));
+        assertTrue(mentions(pillage.getSiegedBar().name(), "Wolves"));
+        assertTrue(mentions(pillage.getSiegingBar().name(), "Bears"));
 
         pillage.setPillageFinishTime(now - 1);
         pillage.getSiegedBar().progress(0.9f);
@@ -265,6 +268,18 @@ class PillageFlowTest {
         final DamageLogManager damageLogs = harness.getServices().damageLogManager();
         when(damageLogs.getLastDamager(victim)).thenReturn(
                 new DamageLog(killer, mock(DamageCause.class), 5, new String[0]));
+    }
+
+    /** Whether {@code text} is in the component, its children or its translation arguments. */
+    private static boolean mentions(Component component, String text) {
+        if (component instanceof TextComponent plain && plain.content().contains(text)) {
+            return true;
+        }
+        if (component instanceof TranslatableComponent translatable && translatable.arguments().stream()
+                .map(TranslationArgument::asComponent).anyMatch(argument -> mentions(argument, text))) {
+            return true;
+        }
+        return component.children().stream().anyMatch(child -> mentions(child, text));
     }
 
     private static List<Object> viewers(BossBar bar) {

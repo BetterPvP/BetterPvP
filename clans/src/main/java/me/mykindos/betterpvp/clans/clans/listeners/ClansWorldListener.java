@@ -33,6 +33,7 @@ import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -354,7 +355,7 @@ public class ClansWorldListener extends ClanListener {
                 return;
             }
 
-            if (UtilBlock.usable(block)) {
+            if (BlockKinds.usable(block)) {
                 event.setResult(Event.Result.DENY);
             }
         } else {
@@ -935,7 +936,7 @@ public class ClansWorldListener extends ClanListener {
         }
 
 
-        if (UtilBlock.isRedstone(block)) {
+        if (BlockKinds.isRedstone(block)) {
 
             // Don't run the code if the block was placed within a claim
             if (clanManager.getClanByLocation(block.getLocation()).isPresent()) {
@@ -1073,7 +1074,7 @@ public class ClansWorldListener extends ClanListener {
     public void onEntityInteract(EntityInteractEvent event) {
         if (event.getEntity() instanceof Player) return;
 
-        if (UtilBlock.isPressurePlate(event.getBlock())) {
+        if (BlockKinds.isPressurePlate(event.getBlock())) {
             event.setCancelled(true);
         }
     }
@@ -1084,7 +1085,7 @@ public class ClansWorldListener extends ClanListener {
 
         final Block clickedBlock = event.getClickedBlock();
         if (clickedBlock == null) return;
-        if (!UtilBlock.isPressurePlate(clickedBlock)) return;
+        if (!BlockKinds.isPressurePlate(clickedBlock)) return;
         final Optional<Clan> clanOptional = clanManager.getClanByLocation(clickedBlock.getLocation());
 
         if (clanOptional.isEmpty()) return;

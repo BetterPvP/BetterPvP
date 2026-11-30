@@ -21,7 +21,7 @@ import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -120,7 +120,7 @@ public class HiltSmash extends Skill implements CooldownSkill, Listener, Offensi
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
         if (event.getHand() == EquipmentSlot.OFF_HAND || !event.getAction().isRightClick()) return;
-        if (UtilBlock.usable(event.getClickedBlock())) return;
+        if (BlockKinds.usable(event.getClickedBlock())) return;
         if (!rightClicked.getOrDefault(event.getPlayer(), false)) { // This means onInteract wasn't called through onEntityInteract
             if (championsManager.getCooldowns().hasCooldown(event.getPlayer(), "DoorAccess")) return;
             onInteract(event.getPlayer(), null);

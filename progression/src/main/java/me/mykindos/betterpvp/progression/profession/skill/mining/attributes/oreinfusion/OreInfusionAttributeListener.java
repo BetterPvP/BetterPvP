@@ -5,6 +5,7 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.blockbreak.event.ScriptedBlockPlaceEvent;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -59,8 +60,8 @@ public class OreInfusionAttributeListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerMinesOre(BlockBreakEvent event) {
         Block minedBlock = event.getBlock();
-        if (!UtilBlock.isStoneBased(minedBlock)) return;
-        if (UtilBlock.isOre(minedBlock.getType())) return;
+        if (!BlockKinds.isStoneBased(minedBlock)) return;
+        if (BlockKinds.isOre(minedBlock.getType())) return;
         if (blockTagManager.isPlayerPlaced(minedBlock)) return;
 
         double chance = attribute.getChance(event.getPlayer());
@@ -130,8 +131,8 @@ public class OreInfusionAttributeListener implements Listener {
     }
 
     private boolean isReplaceable(Block block) {
-        if (!UtilBlock.isStoneBased(block)) return false;
-        if (UtilBlock.isOre(block.getType())) return false;
+        if (!BlockKinds.isStoneBased(block)) return false;
+        if (BlockKinds.isOre(block.getType())) return false;
         if (blockTagManager.isPlayerPlaced(block)) return false;
         return true;
     }

@@ -5,6 +5,7 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import me.mykindos.betterpvp.core.framework.blockbreak.event.ScriptedBlockPlaceEvent;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -140,7 +141,7 @@ public final class MiningDetonation {
                                 center.getBlockZ() + dz);
 
                         if (skipCenter && block.equals(center.getBlock())) continue;
-                        if (!UtilBlock.isStoneBased(block)) continue;
+                        if (!BlockKinds.isStoneBased(block)) continue;
                         if (blockTagManager.isPlayerPlaced(block)) continue;
 
                         final Location key = block.getLocation();
@@ -154,7 +155,7 @@ public final class MiningDetonation {
 
                         // Never reprocess existing ore — protects previousData from leaking
                         // a stale ore into the next Fields temp registration.
-                        if (UtilBlock.isOre(block.getType())) continue;
+                        if (BlockKinds.isOre(block.getType())) continue;
 
                         // Capture AFTER the break: in Fields, breakBlock can succeed via
                         // FieldsListener#onOreMine which reverts an active temp ore to stone.

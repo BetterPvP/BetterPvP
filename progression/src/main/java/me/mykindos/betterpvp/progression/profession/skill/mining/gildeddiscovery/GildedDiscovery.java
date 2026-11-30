@@ -4,7 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.framework.economy.CoinItem;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.progression.profession.skill.NodeId;
 import me.mykindos.betterpvp.progression.profession.skill.ProfessionSkill;
@@ -69,8 +69,8 @@ public class GildedDiscovery extends ProfessionSkill {
         BlockState state = event.getBlockState();
         if (blockTagManager.isPlayerPlaced(event.getBlock())) return;
 
-        if (!UtilBlock.isStoneBased(state.getType())) return;
-        if (UtilBlock.isOre(state.getType())) return;
+        if (!BlockKinds.isStoneBased(state.getType())) return;
+        if (BlockKinds.isOre(state.getType())) return;
 
         profileManager.getObject(player.getUniqueId().toString()).ifPresent(profile -> {
             int skillLevel = getSkillLevel(profile);

@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.core.framework.ModuleLoadedEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
@@ -272,7 +273,7 @@ public class WorldListener implements Listener {
     @EventHandler
     public void pistonSlimeExtend(BlockPistonExtendEvent event) {
         if (event.isCancelled()) return;
-        if (event.getBlocks().stream().anyMatch(UtilBlock::isStickyBlock)) {
+        if (event.getBlocks().stream().anyMatch(BlockKinds::isStickyBlock)) {
             event.setCancelled(true);
         }
     }
@@ -280,7 +281,7 @@ public class WorldListener implements Listener {
     @EventHandler
     public void pistonSlimeRetract(BlockPistonRetractEvent event) {
         if (event.isCancelled()) return;
-        if (event.getBlocks().stream().anyMatch(UtilBlock::isStickyBlock)) {
+        if (event.getBlocks().stream().anyMatch(BlockKinds::isStickyBlock)) {
             event.setCancelled(true);
         }
     }

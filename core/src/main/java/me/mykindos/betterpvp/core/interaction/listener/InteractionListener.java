@@ -32,7 +32,7 @@ import me.mykindos.betterpvp.core.interaction.tracker.HoldTracker;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -184,7 +184,7 @@ public class InteractionListener implements Listener, PacketListener {
         }
 
         Block block = event.getClickedBlock();
-        if (block != null && (UtilBlock.isInteractable(block) || smartBlockFactory.isSmartBlock(block))) {
+        if (block != null && (BlockKinds.isInteractable(block) || smartBlockFactory.isSmartBlock(block))) {
             return;
         }
 

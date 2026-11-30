@@ -12,7 +12,7 @@ import me.mykindos.betterpvp.core.interaction.context.InputMeta;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.progression.profession.mining.util.MiningDetonation;
 import net.kyori.adventure.text.Component;
@@ -65,7 +65,7 @@ public class ExplosiveExcavationInteraction extends AbstractInteraction implemen
         Player player = (Player) actor.getEntity();
 
         Block broken = context.get(InputMeta.BROKEN_BLOCK).orElse(null);
-        if (broken == null || !UtilBlock.isStoneBased(broken)) {
+        if (broken == null || !BlockKinds.isStoneBased(broken)) {
             return new InteractionResult.Fail(InteractionResult.FailReason.CONDITIONS);
         }
 

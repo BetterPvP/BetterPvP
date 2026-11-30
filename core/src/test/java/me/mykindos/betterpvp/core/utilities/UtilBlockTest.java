@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.utilities;
 
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.block.BlockKeys;
 import me.mykindos.betterpvp.core.utilities.block.BlockShapes;
 import org.bukkit.Location;
@@ -49,34 +50,34 @@ class UtilBlockTest {
     @Test
     @DisplayName("ores, raw ores, logs and unstripped logs")
     void oresAndLogs() {
-        assertTrue(UtilBlock.isOre(Material.IRON_ORE));
-        assertTrue(UtilBlock.isOre(Material.DEEPSLATE_DIAMOND_ORE));
-        assertTrue(UtilBlock.isOre(Material.GILDED_BLACKSTONE));
-        assertFalse(UtilBlock.isOre(Material.STONE));
-        assertFalse(UtilBlock.isOre(Material.RAW_IRON));
+        assertTrue(BlockKinds.isOre(Material.IRON_ORE));
+        assertTrue(BlockKinds.isOre(Material.DEEPSLATE_DIAMOND_ORE));
+        assertTrue(BlockKinds.isOre(Material.GILDED_BLACKSTONE));
+        assertFalse(BlockKinds.isOre(Material.STONE));
+        assertFalse(BlockKinds.isOre(Material.RAW_IRON));
 
-        assertTrue(UtilBlock.isRawOre(Material.STONE));
-        assertTrue(UtilBlock.isRawOre(Material.DEEPSLATE_GOLD_ORE));
-        assertFalse(UtilBlock.isRawOre(Material.DIAMOND_ORE));
+        assertTrue(BlockKinds.isRawOre(Material.STONE));
+        assertTrue(BlockKinds.isRawOre(Material.DEEPSLATE_GOLD_ORE));
+        assertFalse(BlockKinds.isRawOre(Material.DIAMOND_ORE));
 
-        assertTrue(UtilBlock.isLog(Material.OAK_LOG));
-        assertTrue(UtilBlock.isLog(Material.STRIPPED_SPRUCE_LOG));
-        assertFalse(UtilBlock.isLog(Material.OAK_PLANKS));
-        assertTrue(UtilBlock.isNonStrippedLog(Material.CHERRY_LOG));
-        assertFalse(UtilBlock.isNonStrippedLog(Material.STRIPPED_OAK_LOG));
-        assertFalse(UtilBlock.isNonStrippedLog(Material.PALE_OAK_LOG));
+        assertTrue(BlockKinds.isLog(Material.OAK_LOG));
+        assertTrue(BlockKinds.isLog(Material.STRIPPED_SPRUCE_LOG));
+        assertFalse(BlockKinds.isLog(Material.OAK_PLANKS));
+        assertTrue(BlockKinds.isNonStrippedLog(Material.CHERRY_LOG));
+        assertFalse(BlockKinds.isNonStrippedLog(Material.STRIPPED_OAK_LOG));
+        assertFalse(BlockKinds.isNonStrippedLog(Material.PALE_OAK_LOG));
     }
 
     @Test
     @DisplayName("seeds and cultivation")
     void farming() {
-        assertTrue(UtilBlock.isSeed(Material.WHEAT_SEEDS));
-        assertTrue(UtilBlock.isSeed(Material.BEETROOT_SEEDS));
-        assertFalse(UtilBlock.isSeed(Material.BEETROOTS));
-        assertTrue(UtilBlock.isCultivation(Material.BEETROOTS));
-        assertFalse(UtilBlock.isCultivation(Material.BEETROOT_SEEDS));
-        assertTrue(UtilBlock.isCultivation(Material.SWEET_BERRY_BUSH));
-        assertFalse(UtilBlock.isCultivation(Material.OAK_SAPLING));
+        assertTrue(BlockKinds.isSeed(Material.WHEAT_SEEDS));
+        assertTrue(BlockKinds.isSeed(Material.BEETROOT_SEEDS));
+        assertFalse(BlockKinds.isSeed(Material.BEETROOTS));
+        assertTrue(BlockKinds.isCultivation(Material.BEETROOTS));
+        assertFalse(BlockKinds.isCultivation(Material.BEETROOT_SEEDS));
+        assertTrue(BlockKinds.isCultivation(Material.SWEET_BERRY_BUSH));
+        assertFalse(BlockKinds.isCultivation(Material.OAK_SAPLING));
     }
 
     @Test
@@ -88,18 +89,18 @@ class UtilBlockTest {
         assertTrue(UtilBlock.airFoliage(Material.SHORT_GRASS));
         assertFalse(UtilBlock.airFoliage(Material.DIRT));
 
-        assertTrue(UtilBlock.isStickyBlock(Material.SLIME_BLOCK));
-        assertTrue(UtilBlock.isStickyBlock(Material.HONEY_BLOCK));
-        assertFalse(UtilBlock.isStickyBlock(Material.STONE));
+        assertTrue(BlockKinds.isStickyBlock(Material.SLIME_BLOCK));
+        assertTrue(BlockKinds.isStickyBlock(Material.HONEY_BLOCK));
+        assertFalse(BlockKinds.isStickyBlock(Material.STONE));
 
-        assertTrue(UtilBlock.isStoneBased(Material.STONE));
-        assertTrue(UtilBlock.isStoneBased(Material.DEEPSLATE));
-        assertFalse(UtilBlock.isStoneBased(Material.DIRT));
+        assertTrue(BlockKinds.isStoneBased(Material.STONE));
+        assertTrue(BlockKinds.isStoneBased(Material.DEEPSLATE));
+        assertFalse(BlockKinds.isStoneBased(Material.DIRT));
 
-        assertTrue(UtilBlock.usable(Material.OAK_STAIRS));
-        assertTrue(UtilBlock.usable(Material.OAK_FENCE));
-        assertTrue(UtilBlock.usable(Material.OAK_LOG));
-        assertFalse(UtilBlock.usable(Material.DIRT));
+        assertTrue(BlockKinds.usable(Material.OAK_STAIRS));
+        assertTrue(BlockKinds.usable(Material.OAK_FENCE));
+        assertTrue(BlockKinds.usable(Material.OAK_LOG));
+        assertFalse(BlockKinds.usable(Material.DIRT));
     }
 
     @Test

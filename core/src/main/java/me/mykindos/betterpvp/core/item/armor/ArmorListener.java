@@ -6,7 +6,7 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.item.armor.ArmorEvent.ArmorAction;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -263,7 +263,7 @@ public class ArmorListener implements Listener {
         }
 
         // disable interactable blocks
-        if (e.getClickedBlock() != null && UtilBlock.isInteractable(e.getClickedBlock())) {
+        if (e.getClickedBlock() != null && BlockKinds.isInteractable(e.getClickedBlock())) {
             e.setCancelled(true);
             return;
         }

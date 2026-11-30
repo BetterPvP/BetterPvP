@@ -5,7 +5,7 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.progression.profession.mining.MiningHandler;
 import org.bukkit.Material;
 import org.bukkit.Tag;
@@ -35,7 +35,7 @@ public class MiningListener implements Listener {
         }
 
         final Material type = event.getBlock().getType();
-        if (!UtilBlock.isOre(type) && !Tag.MINEABLE_PICKAXE.isTagged(type)) {
+        if (!BlockKinds.isOre(type) && !Tag.MINEABLE_PICKAXE.isTagged(type)) {
             return;
         }
 

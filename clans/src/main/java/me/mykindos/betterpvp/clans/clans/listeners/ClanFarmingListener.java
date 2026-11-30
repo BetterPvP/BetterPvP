@@ -9,7 +9,7 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.zone.Zones;
 import org.bukkit.Material;
@@ -53,7 +53,7 @@ public class ClanFarmingListener implements Listener {
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent event) {
         Block block = event.getBlock();
-        if (!UtilBlock.isSeed(block.getType()) && !UtilBlock.isCultivation(block.getType())) {
+        if (!BlockKinds.isSeed(block.getType()) && !BlockKinds.isCultivation(block.getType())) {
             return;
         }
 
@@ -94,7 +94,7 @@ public class ClanFarmingListener implements Listener {
             return;
         }
 
-        if (!UtilBlock.isSeed(event.getPlayer().getInventory().getItemInMainHand().getType())) {
+        if (!BlockKinds.isSeed(event.getPlayer().getInventory().getItemInMainHand().getType())) {
             return;
         }
 

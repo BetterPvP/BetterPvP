@@ -7,7 +7,7 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.LivingEntity;
@@ -64,7 +64,7 @@ public class RestoreBlockListener implements Listener {
     @EventHandler
     public void onPhysics(BlockFromToEvent event) {
         final Block block = event.getBlock();
-        if (!UtilBlock.isWater(block) && !UtilBlock.isWater(event.getToBlock())) {
+        if (!BlockKinds.isWater(block) && !BlockKinds.isWater(event.getToBlock())) {
             return; // Not water
         }
 

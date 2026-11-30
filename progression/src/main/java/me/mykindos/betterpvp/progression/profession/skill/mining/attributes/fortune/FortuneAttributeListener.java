@@ -4,7 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.Item;
 import org.bukkit.event.EventHandler;
@@ -32,7 +32,7 @@ public class FortuneAttributeListener implements Listener {
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onPlayerMinesOre(BlockDropItemEvent event) {
         BlockState block = event.getBlockState();
-        if (!UtilBlock.isOre(block.getType())) return;
+        if (!BlockKinds.isOre(block.getType())) return;
         if (blockTagManager.isPlayerPlaced(event.getBlock())) return;
 
         double chance = attribute.getChance(event.getPlayer());

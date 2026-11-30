@@ -200,14 +200,19 @@ class SessionEndpointTest {
             while (!second.isServing() && System.currentTimeMillis() < deadline) {
                 Thread.sleep(50);
             }
+            assertTrue(second.isServing());
             connection.flush(TIMEOUT);
 
             source.tell(SessionProtocol.HEARTBEAT, Map.of(SessionProtocol.SERVER, "Source",
                     SessionProtocol.LEASES, SessionProtocol.encodeLeases(Map.of(player, Long.parseLong(epoch)))));
             final SessionCalls target = new SessionCalls(connect(), prefix, "Target");
-            final Map<String, String> answer = claim(target, player, 300).join();
-            assertEquals(SessionProtocol.HELD, answer.get(SessionProtocol.RESULT));
-            assertEquals("Source", answer.get(SessionProtocol.HOLDER));
+            // The heartbeat and the claim come over different connections onto a worker pool, so the claim
+            // can be handled first. A claim that finds no known holder is held, never granted, so asking again is safe.
+            assertEventually(() -> {
+                final Map<String, String> answer = claim(target, player, 0).join();
+                assertEquals(SessionProtocol.HELD, answer.get(SessionProtocol.RESULT));
+                return "Source".equals(answer.get(SessionProtocol.HOLDER));
+            });
         }
     }
 

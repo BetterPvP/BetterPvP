@@ -3,46 +3,61 @@ package me.mykindos.betterpvp.core.client.stats;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
 import me.mykindos.betterpvp.core.client.stats.impl.IBuildableStat;
 import me.mykindos.betterpvp.core.client.stats.impl.IStat;
+import me.mykindos.betterpvp.core.client.stats.impl.champions.ChampionsSkillStat;
+import me.mykindos.betterpvp.core.client.stats.impl.champions.RoleStat;
+import me.mykindos.betterpvp.core.client.stats.impl.clans.ClanWrapperStat;
+import me.mykindos.betterpvp.core.client.stats.impl.clans.FieldsInteractableStat;
+import me.mykindos.betterpvp.core.client.stats.impl.core.DamageModifierStat;
+import me.mykindos.betterpvp.core.client.stats.impl.core.DamageStat;
+import me.mykindos.betterpvp.core.client.stats.impl.core.EffectDurationStat;
+import me.mykindos.betterpvp.core.client.stats.impl.core.LootChestStat;
+import me.mykindos.betterpvp.core.client.stats.impl.core.MinecraftStat;
+import me.mykindos.betterpvp.core.client.stats.impl.core.item.ItemStat;
+import me.mykindos.betterpvp.core.client.stats.impl.dungeons.DungeonNativeStat;
+import me.mykindos.betterpvp.core.client.stats.impl.dungeons.DungeonWrapperStat;
+import me.mykindos.betterpvp.core.client.stats.impl.events.BossStat;
+import me.mykindos.betterpvp.core.client.stats.impl.game.GameTeamMapNativeStat;
+import me.mykindos.betterpvp.core.client.stats.impl.game.GameTeamMapWrapperStat;
 import me.mykindos.betterpvp.core.client.stats.impl.utility.StatValueType;
 import me.mykindos.betterpvp.core.server.Period;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.reflections.Reflections;
 
-import java.lang.reflect.Modifier;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.List;
 
 @Singleton
 @CustomLog
 public class StatBuilder {
-    private final Set<Class<? extends IBuildableStat>> builderStats;
+    /** Every stat that can be rebuilt from its saved data. {@code StatBuilderTest} fails when one is missing. */
+    static final List<Class<? extends IBuildableStat>> BUILDABLE_STATS = List.of(
+            BossStat.class,
+            ChampionsSkillStat.class,
+            ClanWrapperStat.class,
+            DamageModifierStat.class,
+            DamageStat.class,
+            DungeonNativeStat.class,
+            DungeonWrapperStat.class,
+            EffectDurationStat.class,
+            FieldsInteractableStat.class,
+            GameTeamMapNativeStat.class,
+            GameTeamMapWrapperStat.class,
+            ItemStat.class,
+            LootChestStat.class,
+            MinecraftStat.class,
+            RoleStat.class);
 
     @Inject
     public StatBuilder() {
-        this.builderStats = load();
-    }
-
-    private Set<Class<? extends IBuildableStat>>  load() {
-        Reflections reflections = new Reflections(Core.PACKAGE);
-        Set<Class<? extends IBuildableStat>> classes = reflections.getSubTypesOf(IBuildableStat.class);
-        return classes.stream()
-                .filter(clazz -> !clazz.isInterface())
-                .filter(clazz -> !Modifier.isAbstract(clazz.getModifiers()))
-                .filter(clazz -> !clazz.isEnum())
-                .filter(clazz -> !clazz.isAnnotationPresent(Deprecated.class))
-                .collect(Collectors.toSet());
     }
 
     public IStat getStatForStatData(@NotNull String statType, JSONObject data) {
         //todo make builder stats a map based on statType
-        for (Class<? extends IBuildableStat> buildableStat : builderStats) {
+        for (Class<? extends IBuildableStat> buildableStat : BUILDABLE_STATS) {
             IBuildableStat newInstance = null;
             try {
                 newInstance = buildableStat.getConstructor().newInstance();

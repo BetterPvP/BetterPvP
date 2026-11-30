@@ -20,6 +20,8 @@ import me.mykindos.betterpvp.clans.clans.fatigue.factor.PlayerDeathFactor;
 import me.mykindos.betterpvp.clans.clans.fatigue.factor.RepeatKillerFactor;
 import me.mykindos.betterpvp.clans.clans.fatigue.punishment.FatiguePunishment;
 import me.mykindos.betterpvp.clans.clans.fatigue.punishment.SlownessPunishment;
+import me.mykindos.betterpvp.clans.clans.insurance.ClanInsuranceFeature;
+import me.mykindos.betterpvp.clans.clans.insurance.InsuranceConfig;
 import me.mykindos.betterpvp.clans.clans.leaderboard.ClanLeaderboardFeature;
 import me.mykindos.betterpvp.clans.clans.listeners.ClaimRulesConfig;
 import me.mykindos.betterpvp.clans.clans.listeners.ClaimsFeature;
@@ -38,6 +40,7 @@ import me.mykindos.betterpvp.clans.clans.map.MapConfig;
 import me.mykindos.betterpvp.clans.clans.map.MapFeature;
 import me.mykindos.betterpvp.clans.clans.map.MapIconsFeature;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageConfig;
+import me.mykindos.betterpvp.clans.clans.pillage.PillageFeature;
 import me.mykindos.betterpvp.clans.clans.protection.ProtectionConfig;
 import me.mykindos.betterpvp.clans.clans.protection.ProtectionFeature;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWritingFeature;
@@ -165,6 +168,11 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(ClanInsuranceFeature.class)
+    Feature clanInsurance(ClanInsuranceFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ClanLeaderboardFeature.class)
     Feature clanLeaderboard(ClanLeaderboardFeature feature);
 
@@ -222,6 +230,11 @@ interface ClansModule {
     @IntoMap
     @ClassKey(PersonalOreViewFeature.class)
     Feature personalOreView(PersonalOreViewFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(PillageFeature.class)
+    Feature pillage(PillageFeature feature);
 
     @Binds
     @IntoMap
@@ -372,6 +385,12 @@ interface ClansModule {
     @Singleton
     static TypedConfig<BattleFatigueConfig> battleFatigueConfig(Clans plugin) {
         return TypedConfig.of(plugin, "config", BattleFatigueConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<InsuranceConfig> insuranceConfig(Clans plugin) {
+        return TypedConfig.of(plugin, "config", InsuranceConfig::read);
     }
 
     @Provides

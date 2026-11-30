@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.pillage;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
@@ -16,10 +16,9 @@ import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessage;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLog;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.delayedactions.events.ClanCoreTeleportEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -42,20 +41,13 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 @CustomLog
 public class PillageListener implements Listener {
 
+    private final TypedConfig<PillageConfig> pillageConfig;
+
     private static final DecimalFormat df = new DecimalFormat("0.0");
-
-    @Inject
-    @Config(path = "clans.pillage.noDominanceCooldown", defaultValue = "4")
-    private int noDominanceCooldownHours;
-
-    @Inject
-    @Config(path = "clans.pillage.timeRemovedOnKill", defaultValue = "0")
-    private int timeRemoveOnKill;
 
 
     private final Clans clans;
@@ -67,8 +59,9 @@ public class PillageListener implements Listener {
     private final ClanAlerts alerts;
 
     @Inject
-    public PillageListener(Clans clans, ClanManager clanManager, PillageHandler pillageHandler, DamageLogManager damageLogManager, OfflineMessagesHandler offlineMessagesHandler, ClanAlerts alerts,
-                           ClanBank bank) {
+    PillageListener(Clans clans, ClanManager clanManager, PillageHandler pillageHandler, DamageLogManager damageLogManager, OfflineMessagesHandler offlineMessagesHandler, ClanAlerts alerts,
+                    ClanBank bank,
+                    TypedConfig<PillageConfig> pillageConfig) {
         this.bank = bank;
         this.clans = clans;
         this.clanManager = clanManager;
@@ -76,6 +69,7 @@ public class PillageListener implements Listener {
         this.damageLogManager = damageLogManager;
         this.offlineMessagesHandler = offlineMessagesHandler;
         this.alerts = alerts;
+        this.pillageConfig = pillageConfig;
     }
 
     @UpdateEvent(delay = 5000)
@@ -119,7 +113,7 @@ public class PillageListener implements Listener {
                     });
         }
 
-        pillaged.putProperty(ClanProperty.NO_DOMINANCE_COOLDOWN, (System.currentTimeMillis() + (3_600_000L * noDominanceCooldownHours)));
+        pillaged.putProperty(ClanProperty.NO_DOMINANCE_COOLDOWN, (System.currentTimeMillis() + (3_600_000L * pillageConfig.get().getNoDominanceCooldownHours())));
 
         if (pillaged.getTntRecoveryRunnable() != null) {
 
@@ -217,11 +211,11 @@ public class PillageListener implements Listener {
                 .filter(p -> p.getPillaged().equals(killerClan) && p.getPillager().equals(killedClan))
                 .findFirst().orElse(null);
 
-        if (pillage != null && timeRemoveOnKill > 0) {
-            pillage.setPillageFinishTime(pillage.getPillageFinishTime() - (timeRemoveOnKill * 1000L));
+        if (pillage != null && pillageConfig.get().getTimeRemovedOnKill() > 0) {
+            pillage.setPillageFinishTime(pillage.getPillageFinishTime() - (pillageConfig.get().getTimeRemovedOnKill() * 1000L));
 
-            killerClan.messageClan("clans.pillage.kill-reduced-attacker", new Object[]{Component.text(timeRemoveOnKill, NamedTextColor.GREEN)}, null, true);
-            killedClan.messageClan("clans.pillage.kill-reduced-defender", new Object[]{Component.text(timeRemoveOnKill, NamedTextColor.GREEN)}, null, true);
+            killerClan.messageClan("clans.pillage.kill-reduced-attacker", new Object[]{Component.text(pillageConfig.get().getTimeRemovedOnKill(), NamedTextColor.GREEN)}, null, true);
+            killedClan.messageClan("clans.pillage.kill-reduced-defender", new Object[]{Component.text(pillageConfig.get().getTimeRemovedOnKill(), NamedTextColor.GREEN)}, null, true);
             notifyPillageTime(pillage);
             checkActivePillages();
         }

@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.clans.clans.pillage;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -13,12 +12,11 @@ import org.bukkit.event.Listener;
 import java.util.concurrent.CompletableFuture;
 
 @Singleton
-@BPvPListener
 public class PillageStatsListener implements Listener {
     private final ClientManager clientManager;
 
     @Inject
-    public PillageStatsListener(ClientManager clientManager) {
+    PillageStatsListener(ClientManager clientManager) {
         this.clientManager = clientManager;
     }
 

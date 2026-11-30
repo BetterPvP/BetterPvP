@@ -83,6 +83,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | ClanDisplayFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanEnergyFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanFarmingFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClanInsuranceFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanLeaderboardFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanLifecycleFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanQuestsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
@@ -95,6 +96,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | MapFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | MapIconsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | PersonalOreViewFeature | ✓ | ✓ | ✓ | ✓ | ✓ | packetevents |
+| PillageFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | PropsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | ProtectionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ResidentsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |

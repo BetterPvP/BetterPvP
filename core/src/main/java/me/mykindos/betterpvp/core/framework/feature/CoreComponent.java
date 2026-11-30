@@ -21,6 +21,7 @@ import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.effects.ProtectionConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
+import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
 import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerModule;
@@ -74,6 +75,8 @@ public interface CoreComponent extends CoreServices {
     CutsceneViewStore cutsceneViewStore();
 
     DialogSessions dialogSessions();
+
+    GameServerSdk gameServerSdk();
 
     GlobalBlockBreakRulesImpl globalBlockBreakRulesImpl();
 

@@ -41,6 +41,8 @@ import me.mykindos.betterpvp.core.effects.ProtectionConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
 import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
+import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
+import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
@@ -183,6 +185,7 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(new TypeLiteral<TypedConfig<WorldConfig>>() {}).toProvider(component::worldConfig);
         bind(AchievementCategoryManager.class).toProvider(component::achievementCategoryManager);
         bind(AchievementManager.class).toProvider(component::achievementManager);
+        bind(AgonesLifecycle.class).toProvider(component::agonesLifecycle);
         bind(BlockBatchStore.class).toProvider(component::blockBatchStore);
         bind(BlockTagManager.class).toProvider(component::blockTagManager);
         bind(BlueprintSessions.class).toProvider(component::blueprintSessions);
@@ -214,6 +217,7 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(EnergyService.class).toProvider(component::energyService);
         bind(EntityHealthService.class).toProvider(component::entityHealthService);
         bind(FitCheck.class).toProvider(component::fitCheck);
+        bind(GameServerSdk.class).toProvider(component::gameServerSdk);
         bind(GhostPreviews.class).toProvider(component::ghostPreviews);
         bind(GlobalBlockBreakRules.class).toProvider(component::globalBlockBreakRules);
         bind(GlobalBlockBreakRulesImpl.class).toProvider(component::globalBlockBreakRulesImpl);

@@ -6,6 +6,8 @@ import dagger.Provides;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.database.connection.IDatabaseConnection;
 import me.mykindos.betterpvp.core.database.connection.PostgresDatabaseConnection;
+import me.mykindos.betterpvp.core.framework.agones.AgonesSdk;
+import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
@@ -26,7 +28,7 @@ import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
 
 /**
  * How Dagger builds the core services that have no injected constructor: each interface from its implementation,
- * and the role gate from this server's environment.
+ * and the role gate and Agones SDK from this server's environment.
  */
 @Module
 interface CoreBindingsModule {
@@ -36,6 +38,12 @@ interface CoreBindingsModule {
 
     @Binds
     DialogSender dialogSender(PaperDialogSender sender);
+
+    @Provides
+    @Singleton
+    static GameServerSdk gameServerSdk() {
+        return AgonesSdk.fromEnvironment(System.getenv());
+    }
 
     @Binds
     GlobalBlockBreakRules globalBlockBreakRules(GlobalBlockBreakRulesImpl rules);

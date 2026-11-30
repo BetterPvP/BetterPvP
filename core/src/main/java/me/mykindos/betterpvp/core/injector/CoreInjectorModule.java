@@ -1,16 +1,12 @@
 package me.mykindos.betterpvp.core.injector;
 
 import com.google.inject.AbstractModule;
-import com.google.inject.Provides;
-import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.chat.filter.impl.DatabaseFilterService;
 import me.mykindos.betterpvp.core.chat.ignore.IIgnoreService;
 import me.mykindos.betterpvp.core.chat.ignore.impl.DefaultIgnoreService;
-import me.mykindos.betterpvp.core.framework.agones.AgonesSdk;
-import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
 import me.mykindos.betterpvp.core.framework.blockbreak.packet.BlockBreakProgressService;
 import me.mykindos.betterpvp.core.framework.blockbreak.packet.BlockBreakProgressServiceImpl;
 import me.mykindos.betterpvp.core.framework.blockbreak.resolver.BlockBreakResolver;
@@ -46,11 +42,5 @@ public class CoreInjectorModule extends AbstractModule {
         bind(BlockBreakResolver.class).to(DefaultBlockBreakResolver.class);
         bind(BlockBreakProgressService.class).to(BlockBreakProgressServiceImpl.class);
         log.info("Using default integrations").submit();
-    }
-
-    @Provides
-    @Singleton
-    GameServerSdk gameServerSdk() {
-        return AgonesSdk.fromEnvironment(System.getenv());
     }
 }

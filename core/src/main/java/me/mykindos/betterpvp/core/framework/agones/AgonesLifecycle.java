@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.framework.agones;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
@@ -36,7 +36,7 @@ public class AgonesLifecycle implements Listener {
     private volatile boolean resend;
 
     @Inject
-    public AgonesLifecycle(GameServerSdk sdk, RoleGate roleGate, TypedConfig<AgonesConfig> agonesConfig) {
+    AgonesLifecycle(GameServerSdk sdk, RoleGate roleGate, TypedConfig<AgonesConfig> agonesConfig) {
         this.sdk = sdk;
         this.roleGate = roleGate;
         this.agonesConfig = agonesConfig;

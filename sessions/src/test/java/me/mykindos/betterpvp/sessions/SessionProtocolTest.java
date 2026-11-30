@@ -21,4 +21,17 @@ class SessionProtocolTest {
         final UUID player = UUID.randomUUID();
         assertEquals(Map.of(player, 7L), SessionProtocol.decodeLeases("nonsense," + player + ":7,x:y"));
     }
+
+    @Test
+    void anEntryWithoutAPlayerOrWithAnExtraFieldIsSkipped() {
+        final UUID player = UUID.randomUUID();
+        assertEquals(Map.of(player, 3L),
+                SessionProtocol.decodeLeases(":5," + player + ":3," + UUID.randomUUID() + ":4:9," + UUID.randomUUID() + ":"));
+    }
+
+    @Test
+    void aLaterEntryForTheSamePlayerWins() {
+        final UUID player = UUID.randomUUID();
+        assertEquals(Map.of(player, 9L), SessionProtocol.decodeLeases(player + ":2," + player + ":9"));
+    }
 }

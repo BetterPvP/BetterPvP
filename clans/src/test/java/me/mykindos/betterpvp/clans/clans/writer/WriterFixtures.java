@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
+import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.net.MessageBus;
@@ -33,7 +34,7 @@ public final class WriterFixtures {
                                                          @NotNull Provider<CampPermissions> campPermissions,
                                                          @NotNull Provider<ClanBank> bank) {
         return new ClanChangeFeed(clans, clanManager, repository, mock(ClanMemberStore.class),
-                mock(ClanRelationStore.class), campPermissions, bank);
+                mock(ClanRelationStore.class), mock(ClanTerritoryStore.class), campPermissions, bank);
     }
 
     public static @NotNull ServiceClanWriter serviceClanWriter(@NotNull Clans clans, @NotNull MessageBus bus,

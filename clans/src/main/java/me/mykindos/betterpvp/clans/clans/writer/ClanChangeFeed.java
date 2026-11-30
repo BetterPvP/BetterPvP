@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.clans.clans.pillage.StoredPillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
+import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanMetadataRecord;
 import me.mykindos.betterpvp.clans.protocol.ClanChange;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
@@ -86,6 +87,7 @@ public class ClanChangeFeed {
     private final ClanRepository repository;
     private final ClanMemberStore members;
     private final ClanRelationStore relations;
+    private final ClanTerritoryStore territories;
     private final Provider<CampPermissions> campPermissions;
     private final Provider<ClanBank> bank;
     private final ExecutorService reader = Executors.newSingleThreadExecutor(
@@ -105,13 +107,14 @@ public class ClanChangeFeed {
     @Inject
     ClanChangeFeed(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull ClanRepository repository,
                    @NotNull ClanMemberStore members, @NotNull ClanRelationStore relations,
-                   @NotNull Provider<CampPermissions> campPermissions,
+                   @NotNull ClanTerritoryStore territories, @NotNull Provider<CampPermissions> campPermissions,
                    @NotNull Provider<ClanBank> bank) {
         this.clans = clans;
         this.clanManager = clanManager;
         this.repository = repository;
         this.members = members;
         this.relations = relations;
+        this.territories = territories;
         this.campPermissions = campPermissions;
         this.bank = bank;
     }
@@ -262,7 +265,7 @@ public class ClanChangeFeed {
             }
         }
         if (parts.contains(Part.TERRITORY)) {
-            snapshot.territory(repository.getTerritoryChunks(id));
+            snapshot.territory(territories.getTerritoryChunks(id));
         }
         if (parts.contains(Part.PILLAGES)) {
             snapshot.pillages(repository.getActivePillages(id));
@@ -272,7 +275,7 @@ public class ClanChangeFeed {
 
     private @Nullable Clan loadNew(long id) {
         return repository.getById(id).map(clan -> {
-            clan.setTerritory(repository.getTerritory(clan));
+            clan.setTerritory(territories.getTerritory(clan));
             clan.setInsurance(repository.getInsurance(clan));
             return clan;
         }).orElse(null);

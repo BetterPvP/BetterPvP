@@ -31,9 +31,6 @@ final class InstantBreakOracle {
     /** Outcome of a main-thread instant re-check; see {@link #resolve}. */
     enum Decision { INSTANT, NOT_INSTANT, UNBREAKABLE }
 
-    /** Soft cap for {@link #verdicts}; cleared wholesale when exceeded (entries are cheap to rebuild). */
-    private static final int CACHE_MAX = 2048;
-
     /**
      * Vanilla blocks that carry custom blocks: barriers for furniture and note blocks for custom note blocks. Their
      * true break behaviour lives behind the main-thread-only smart factory, so the netty vanilla estimate
@@ -67,7 +64,8 @@ final class InstantBreakOracle {
 
     void record(Material block, Material tool, boolean instant) {
         if (block.isAir()) return;
-        if (verdicts.size() >= CACHE_MAX) verdicts.clear();
+        // A soft cap. The cache is cleared whole when it is reached, because entries are cheap to rebuild
+        if (verdicts.size() >= 2048) verdicts.clear();
         verdicts.put(key(block, tool), instant);
     }
 

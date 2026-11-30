@@ -26,12 +26,6 @@ final class BreakSessions {
     /** Synthetic entity ids for animation packets — negative to avoid colliding with real entities. */
     private static final AtomicInteger ENTITY_ID_SOURCE = new AtomicInteger(-2_000_000_000);
 
-    /**
-     * Vanilla inter-break delay: 6 ticks (300 ms) between consecutive non-instant breaks.
-     * Instant breaks (damage ≥ 1 in a single tick) bypass this entirely — see Minecraft Wiki "Breaking".
-     */
-    private static final long INTER_BREAK_COOLDOWN_MS = 300L;
-
     private final ClientBlockSync client;
 
     /** At most one session per player. Starting a dig ends the one before it. */
@@ -140,9 +134,12 @@ final class BreakSessions {
         return nextAllowedProgressMillis.getOrDefault(playerId, 0L) <= System.currentTimeMillis();
     }
 
-    /** Starts the vanilla pause before this player's next non-instant break. */
+    /**
+     * Starts the vanilla pause before this player's next non-instant break: 6 ticks, 300 ms. Instant breaks
+     * (damage of at least 1 in a single tick) never start it, see Minecraft Wiki "Breaking".
+     */
     void pause(UUID playerId) {
-        nextAllowedProgressMillis.put(playerId, System.currentTimeMillis() + INTER_BREAK_COOLDOWN_MS);
+        nextAllowedProgressMillis.put(playerId, System.currentTimeMillis() + 300L);
     }
 
     void unpause(UUID playerId) {

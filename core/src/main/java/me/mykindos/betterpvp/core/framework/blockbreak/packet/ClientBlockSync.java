@@ -28,8 +28,6 @@ import org.bukkit.entity.Player;
  */
 final class ClientBlockSync {
 
-    private static final int VIEW_RADIUS_SQ = 64 * 64;
-
     /**
      * Vanilla's {@code ServerGamePacketListenerImpl#ackBlockChangesUpTo}: records
      * the highest settled prediction sequence; the connection flushes a single
@@ -135,7 +133,7 @@ final class ClientBlockSync {
         for (Player viewer : world.getPlayers()) {
             final Location l = viewer.getLocation();
             final double dx = l.getX() - cx, dy = l.getY() - cy, dz = l.getZ() - cz;
-            if (dx * dx + dy * dy + dz * dz <= VIEW_RADIUS_SQ) {
+            if (dx * dx + dy * dy + dz * dz <= 64 * 64) { // within 64 blocks
                 PacketEvents.getAPI().getPlayerManager().getUser(viewer).sendPacket(packet);
             }
         }

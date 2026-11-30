@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.clans;
 
 import com.google.inject.Injector;
-import me.mykindos.betterpvp.clans.clans.fatigue.RespawnHoldService;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
 
 /**
@@ -13,16 +12,6 @@ final class InjectorClansGuiceServices implements ClansGuiceServices {
 
     InjectorClansGuiceServices(Injector injector) {
         this.injector = injector;
-    }
-
-
-
-
-
-
-    @Override
-    public RespawnHoldService respawnHoldService() {
-        return injector.getInstance(RespawnHoldService.class);
     }
 
     @Override

@@ -1,9 +1,10 @@
 package me.mykindos.betterpvp.clans.clans.fatigue.punishment;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.clans.clans.fatigue.BattleFatigueConfig;
 import me.mykindos.betterpvp.clans.clans.fatigue.FatigueTier;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import org.bukkit.entity.Player;
@@ -16,15 +17,15 @@ import org.bukkit.entity.Player;
 @Singleton
 public class SlownessPunishment implements FatiguePunishment {
 
+    private final TypedConfig<BattleFatigueConfig> battleFatigueConfig;
+
     private final EffectManager effectManager;
 
     @Inject
-    @Config(path = "clans.fatigue.slowness.secondsPerTier", defaultValue = "0.0")
-    private double secondsPerTier;
-
-    @Inject
-    public SlownessPunishment(EffectManager effectManager) {
+    SlownessPunishment(EffectManager effectManager,
+                       TypedConfig<BattleFatigueConfig> battleFatigueConfig) {
         this.effectManager = effectManager;
+        this.battleFatigueConfig = battleFatigueConfig;
     }
 
     @Override
@@ -36,7 +37,7 @@ public class SlownessPunishment implements FatiguePunishment {
     public void apply(Player player, FatigueTier tier) {
         // WORN -> I, WEARY -> II, EXHAUSTED -> III
         final int level = Math.max(1, tier.ordinal());
-        final long durationMillis = (long) (secondsPerTier * tier.ordinal() * 1000L);
+        final long durationMillis = (long) (battleFatigueConfig.get().getSlownessSecondsPerTier() * tier.ordinal() * 1000L);
         effectManager.addEffect(player, EffectTypes.SLOWNESS, level, durationMillis);
     }
 }

@@ -1,11 +1,12 @@
 package me.mykindos.betterpvp.clans.clans.fatigue.factor;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.fatigue.BattleFatigue;
+import me.mykindos.betterpvp.clans.clans.fatigue.BattleFatigueConfig;
 import me.mykindos.betterpvp.clans.clans.fatigue.DeathContext;
 import me.mykindos.betterpvp.clans.clans.fatigue.DeathRecord;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 
 import java.util.UUID;
 
@@ -17,13 +18,12 @@ import java.util.UUID;
 @Singleton
 public class RepeatKillerFactor implements FatigueFactor {
 
-    @Inject
-    @Config(path = "clans.fatigue.factor.repeatKiller.saturationDeaths", defaultValue = "4")
-    private int saturationDeaths;
+    private final TypedConfig<BattleFatigueConfig> battleFatigueConfig;
 
     @Inject
-    @Config(path = "clans.fatigue.factor.repeatKiller.weight", defaultValue = "15.0")
-    private double weight;
+    RepeatKillerFactor(TypedConfig<BattleFatigueConfig> battleFatigueConfig) {
+        this.battleFatigueConfig = battleFatigueConfig;
+    }
 
     @Override
     public String getName() {
@@ -32,7 +32,7 @@ public class RepeatKillerFactor implements FatigueFactor {
 
     @Override
     public double getWeight() {
-        return weight;
+        return battleFatigueConfig.get().getRepeatKillerWeight();
     }
 
     @Override
@@ -50,6 +50,6 @@ public class RepeatKillerFactor implements FatigueFactor {
         }
 
         // Saturates at 1.0 once the player has fed this killer `saturationDeaths` times.
-        return Math.min(1.0, (double) sameKiller / Math.max(1, saturationDeaths));
+        return Math.min(1.0, (double) sameKiller / Math.max(1, battleFatigueConfig.get().getRepeatKillerSaturationDeaths()));
     }
 }

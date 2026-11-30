@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.clans.clans.fatigue;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.config.Config;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.delayedactions.events.ClanCoreTeleportEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
@@ -35,18 +34,17 @@ import org.bukkit.event.Listener;
  * purely through this Bukkit event.
  */
 @Singleton
-@BPvPListener
 public class FatigueHomeCastListener implements Listener {
+
+    private final TypedConfig<BattleFatigueConfig> battleFatigueConfig;
 
     private final BattleFatigueManager fatigueManager;
 
     @Inject
-    @Config(path = "clans.fatigue.homeCast.extraSecondsPerTier", defaultValue = "8.0")
-    private double extraSecondsPerTier;
-
-    @Inject
-    public FatigueHomeCastListener(BattleFatigueManager fatigueManager) {
+    FatigueHomeCastListener(BattleFatigueManager fatigueManager,
+                            TypedConfig<BattleFatigueConfig> battleFatigueConfig) {
         this.fatigueManager = fatigueManager;
+        this.battleFatigueConfig = battleFatigueConfig;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -57,7 +55,7 @@ public class FatigueHomeCastListener implements Listener {
             return; // Rested/low fatigue — leave the normal cast untouched.
         }
 
-        final double extra = extraSecondsPerTier * tier.ordinal();
+        final double extra = battleFatigueConfig.get().getHomeCastExtraSecondsPerTier() * tier.ordinal();
         event.setDelayInSeconds(event.getDelayInSeconds() + extra);
 
         UtilMessage.message(player, "clans.fatigue.prefix", Translations.component("clans.fatigue.home-cast.slow").color(NamedTextColor.RED));

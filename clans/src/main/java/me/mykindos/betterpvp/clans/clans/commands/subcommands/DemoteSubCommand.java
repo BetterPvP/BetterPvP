@@ -19,14 +19,17 @@ import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 @Singleton
 public class DemoteSubCommand extends ClanSubCommand {
 
+    // Passed in, since it schedules back onto the main thread from the thread a player search finishes on
+    private final Clans clans;
+
     @Inject
-    DemoteSubCommand(ClanManager clanManager, ClientManager clientManager) {
+    DemoteSubCommand(ClanManager clanManager, ClientManager clientManager, Clans clans) {
         super(clanManager, clientManager);
+        this.clans = clans;
     }
 
     @Override
@@ -67,7 +70,7 @@ public class DemoteSubCommand extends ClanSubCommand {
         }
 
         clientManager.search(player).offline(targetMemberName).thenAcceptAsync(result -> {
-            UtilServer.runTask(JavaPlugin.getPlugin(Clans.class), () -> {
+            UtilServer.runTask(clans, () -> {
                 if (result.isEmpty()) {
                     UtilMessage.message(player, CLANS_PREFIX, "clans.command.clan.demote.not-found");
                     return;

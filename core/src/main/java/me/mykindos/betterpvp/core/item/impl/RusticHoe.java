@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.item.impl;
 
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -21,7 +22,8 @@ public class RusticHoe extends BaseItem implements Reloadable {
 
     private static final int DEFAULT_DURABILITY = 59;
 
-    public RusticHoe() {
+    @Inject
+    RusticHoe() {
         super(translatableName("core.item.rustic-hoe.name"), ItemStack.of(Material.WOODEN_HOE), ItemGroup.TOOL, ItemRarity.COMMON);
         addSerializableComponent(new DurabilityComponent(DEFAULT_DURABILITY));
         addSerializableComponent(new RepairableComponent());

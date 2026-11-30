@@ -40,6 +40,7 @@ import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegi
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketablesModule;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
+import me.mykindos.betterpvp.core.item.impl.ItemsModule;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoModule;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoRegistry;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonConfig;
@@ -72,7 +73,8 @@ import me.mykindos.betterpvp.core.world.site.PlacementModule;
 @Singleton
 @Component(dependencies = GuiceOwnedServices.class, modules = {
         CannonAmmoModule.class, CoreBindingsModule.class, CoreConfigModule.class, CoreFeaturesModule.class,
-        LedgerModule.class, NetModule.class, NetworkRosterModule.class, PlacementModule.class, SocketablesModule.class})
+        ItemsModule.class, LedgerModule.class, NetModule.class, NetworkRosterModule.class, PlacementModule.class,
+        SocketablesModule.class})
 public interface CoreComponent extends CoreServices {
 
     /** Core's own features, which {@code Core} enables before its classpath scans. */

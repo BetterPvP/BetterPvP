@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.settler.wage;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -44,7 +44,7 @@ public class Payroll implements Listener {
     private final LongSupplier clock;
 
     @Inject
-    public Payroll(@NotNull SettlerService settlers, @NotNull SiteInstances instances) {
+    Payroll(@NotNull SettlerService settlers, @NotNull SiteInstances instances) {
         this(settlers, instances, System::currentTimeMillis);
     }
 

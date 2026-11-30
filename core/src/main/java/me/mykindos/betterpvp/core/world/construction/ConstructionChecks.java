@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.construction;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.world.schematic.SchematicPlacement;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.Component;
@@ -32,7 +32,7 @@ public class ConstructionChecks {
     private final FitCheck fitCheck;
 
     @Inject
-    public ConstructionChecks(@NotNull ConstructionSites sites, @NotNull StructureCatalogue catalogue,
+    ConstructionChecks(@NotNull ConstructionSites sites, @NotNull StructureCatalogue catalogue,
                               @NotNull StructureShapes shapes, @NotNull FitCheck fitCheck) {
         this.sites = sites;
         this.catalogue = catalogue;

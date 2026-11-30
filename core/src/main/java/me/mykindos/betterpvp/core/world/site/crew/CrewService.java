@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.world.site.crew;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -25,6 +26,10 @@ public class CrewService {
     /** Insertion-ordered so the crews forming on a hull are offered in the order they were started. */
     private final Map<UUID, Crew> byCaptain = new LinkedHashMap<>();
     private final Map<UUID, Crew> byPlayer = new LinkedHashMap<>();
+
+    @Inject
+    CrewService() {
+    }
 
     /**
      * Makes {@code captain} the captain of a new crew, or returns the one they already have.

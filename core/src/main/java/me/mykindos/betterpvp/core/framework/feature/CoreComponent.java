@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.core.energy.EnergyConfig;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
+import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerModule;
 import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
@@ -33,7 +34,7 @@ import me.mykindos.betterpvp.core.world.WorldConfig;
  * from those {@link GuiceOwnedServices} supplies.
  */
 @Singleton
-@Component(dependencies = GuiceOwnedServices.class, modules = {CoreBindingsModule.class, CoreConfigModule.class})
+@Component(dependencies = GuiceOwnedServices.class, modules = {CoreBindingsModule.class, CoreConfigModule.class, LedgerModule.class})
 public interface CoreComponent extends CoreServices {
 
     // Only classes Guice still builds ask for these, through the bridge, so they stay out of CoreServices

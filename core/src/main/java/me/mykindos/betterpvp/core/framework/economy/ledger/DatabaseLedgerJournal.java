@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.framework.economy.ledger;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.ledger.LedgerEntry;

@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.world.settler.presence;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.model.ActiveModel;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -75,7 +75,7 @@ public class SettlerPresence implements Listener {
     private final Set<String> missingModels = new HashSet<>();
 
     @Inject
-    public SettlerPresence(@NotNull SettlerService service, @NotNull ProfessionRegistry professions,
+    SettlerPresence(@NotNull SettlerService service, @NotNull ProfessionRegistry professions,
                            @NotNull SiteInstances instances, @NotNull SettlerFactory factory) {
         this(service, professions, instances, factory, System::currentTimeMillis);
     }

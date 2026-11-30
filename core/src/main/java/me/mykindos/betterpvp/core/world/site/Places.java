@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
@@ -21,7 +21,7 @@ public class Places {
     private final ZoneManager zones;
 
     @Inject
-    public Places(@NotNull SiteInstances instances, @NotNull SiteRegistry registry, @NotNull ZoneManager zones) {
+    Places(@NotNull SiteInstances instances, @NotNull SiteRegistry registry, @NotNull ZoneManager zones) {
         this.instances = instances;
         this.registry = registry;
         this.zones = zones;

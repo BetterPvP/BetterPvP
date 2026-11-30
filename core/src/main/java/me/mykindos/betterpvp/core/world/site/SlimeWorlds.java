@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -41,7 +41,7 @@ public class SlimeWorlds {
     private final Map<String, World> open = new ConcurrentHashMap<>();
 
     @Inject
-    public SlimeWorlds(@NotNull Core core, @NotNull SlimeWorldLoader loader) {
+    SlimeWorlds(@NotNull Core core, @NotNull SlimeWorldLoader loader) {
         this(core, loader, Bukkit.getWorldContainer().toPath(), UtilWorld::getStorageFolder);
     }
 

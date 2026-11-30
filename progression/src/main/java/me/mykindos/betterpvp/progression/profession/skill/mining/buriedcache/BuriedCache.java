@@ -14,7 +14,7 @@ import me.mykindos.betterpvp.core.loot.LootTable;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.loot.session.LootSession;
 import me.mykindos.betterpvp.core.loot.session.LootSessionController;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
@@ -90,7 +90,7 @@ public class BuriedCache extends ProfessionSkill {
     public void onBlockBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
         Block block = event.getBlock();
-        if (!UtilBlock.isStoneBased(block.getType())) return;
+        if (!BlockKinds.isStoneBased(block.getType())) return;
         if (blockTagManager.isPlayerPlaced(event.getBlock())) return;
 
         profileManager.getObject(player.getUniqueId().toString()).ifPresent(profile -> {

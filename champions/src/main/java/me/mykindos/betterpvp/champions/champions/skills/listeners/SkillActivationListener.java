@@ -28,7 +28,7 @@ import me.mykindos.betterpvp.core.effects.EffectType;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.model.WeaponItem;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Material;
@@ -201,7 +201,7 @@ public class SkillActivationListener implements Listener {
         if (event.getAction() == Action.PHYSICAL) return;
         if (event.getHand() == EquipmentSlot.OFF_HAND) return;
         if (event.useItemInHand() == Event.Result.DENY) return;
-        if (UtilBlock.usable(event.getClickedBlock())) return;
+        if (BlockKinds.usable(event.getClickedBlock())) return;
         if (cooldownManager.hasCooldown(event.getPlayer(), "DoorAccess")) return;
 
 
@@ -213,7 +213,7 @@ public class SkillActivationListener implements Listener {
         final Block clickedBlock = event.getClickedBlock();
 
         if (clickedBlock != null) {
-            if (UtilItem.isAxe(mainHand) && UtilBlock.isLog(clickedBlock.getType())) {
+            if (UtilItem.isAxe(mainHand) && BlockKinds.isLog(clickedBlock.getType())) {
                 if (gamer.isInCombat()) {
                     event.setUseInteractedBlock(Event.Result.DENY);
                     event.setUseItemInHand(Event.Result.DENY);

@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.core.interaction.context.InputMeta;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import net.kyori.adventure.text.Component;
@@ -82,7 +83,7 @@ public class VeinEchoInteraction extends AbstractInteraction implements Displaye
 
         Player player = (Player) actor.getEntity();
         Block broken = context.get(InputMeta.BROKEN_BLOCK).orElse(null);
-        if (broken == null || !UtilBlock.isStoneBased(broken)) {
+        if (broken == null || !BlockKinds.isStoneBased(broken)) {
             return new InteractionResult.Fail(InteractionResult.FailReason.CONDITIONS);
         }
         if (itemStack == null) {
@@ -91,7 +92,7 @@ public class VeinEchoInteraction extends AbstractInteraction implements Displaye
 
         // Capture full block data *now* — the block is about to become AIR.
         final BlockData originalData = broken.getBlockData();
-        final boolean isOre = UtilBlock.isOre(originalData.getMaterial());
+        final boolean isOre = BlockKinds.isOre(originalData.getMaterial());
 
         int gained = 1;
         if (isOre && RANDOM.nextDouble() < oreRespawnChance) {

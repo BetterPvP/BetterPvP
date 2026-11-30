@@ -18,7 +18,7 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.block.BlockShapes;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilLocation;
@@ -183,13 +183,13 @@ public class ArcticArmour extends ActiveToggleSkill implements EnergySkill, Defe
                 continue;
             }
 
-            final boolean water = UtilBlock.isWater(block);
+            final boolean water = BlockKinds.isWater(block);
             if (!water && block.getType() != Material.ICE) {
                 continue;
             }
 
             final Block top = block.getRelative(0, 1, 0);
-            if (UtilBlock.isWater(top)) {
+            if (BlockKinds.isWater(top)) {
                 continue;
             }
 

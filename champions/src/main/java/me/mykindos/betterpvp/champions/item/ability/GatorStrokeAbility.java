@@ -14,6 +14,7 @@ import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.temper.TemperService;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import net.kyori.adventure.text.Component;
@@ -62,7 +63,7 @@ public class GatorStrokeAbility extends TemperInteraction implements DisplayedIn
      */
     @Override
     protected double getDrainMultiplier(@NotNull InteractionActor actor, @NotNull InteractionContext context) {
-        return UtilBlock.isWater(actor.getEntity().getEyeLocation().getBlock()) ? 1 : skimmingDrainMultiplier;
+        return BlockKinds.isWater(actor.getEntity().getEyeLocation().getBlock()) ? 1 : skimmingDrainMultiplier;
     }
 
     @Override

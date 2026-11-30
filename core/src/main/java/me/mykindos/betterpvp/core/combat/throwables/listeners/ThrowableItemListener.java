@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.core.combat.throwables.events.ThrowableHitGroundEve
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
@@ -123,7 +124,7 @@ public class ThrowableItemListener implements Listener {
 
     private void checkInWater(ThrowableItem item) {
         if (item.isRemoveInWater()) {
-            if (UtilBlock.isWater(item.getItem().getLocation().getBlock())) {
+            if (BlockKinds.isWater(item.getItem().getLocation().getBlock())) {
                 item.getItem().remove();
             }
         }

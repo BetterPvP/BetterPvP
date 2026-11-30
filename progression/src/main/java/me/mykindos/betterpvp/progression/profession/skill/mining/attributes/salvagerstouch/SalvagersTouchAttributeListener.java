@@ -11,7 +11,7 @@ import me.mykindos.betterpvp.core.loot.LootTable;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.loot.session.LootSession;
 import me.mykindos.betterpvp.core.loot.session.LootSessionController;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
@@ -42,8 +42,8 @@ public class SalvagersTouchAttributeListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerMinesOre(BlockDropItemEvent event) {
         BlockState block = event.getBlockState();
-        if (!UtilBlock.isStoneBased(block.getType())) return;
-        if (UtilBlock.isOre(block.getType())) return;
+        if (!BlockKinds.isStoneBased(block.getType())) return;
+        if (BlockKinds.isOre(block.getType())) return;
         if (blockTagManager.isPlayerPlaced(event.getBlock())) return;
 
         double chance = attribute.getChance(event.getPlayer());

@@ -10,7 +10,7 @@ import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTags;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerInteraction;
 import me.mykindos.betterpvp.core.item.impl.interaction.event.TreeFellerEvent;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
@@ -123,7 +123,7 @@ public class WoodcuttingListener implements Listener {
 
         Block block = event.getClickedBlock();
         if (block == null) return;
-        if (!UtilBlock.isNonStrippedLog(block.getType())) return;
+        if (!BlockKinds.isNonStrippedLog(block.getType())) return;
 
         Player player = event.getPlayer();
         if (!UtilItem.isAxe(player.getInventory().getItemInMainHand())) return;

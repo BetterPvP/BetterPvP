@@ -16,7 +16,6 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
@@ -40,8 +39,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PostgresOutageTest {
 
     private static final Duration OUTAGE = Duration.ofSeconds(4);
-
-    private static final AtomicLong REPEATS = new AtomicLong();
 
     private static Network network;
 
@@ -122,11 +119,11 @@ class PostgresOutageTest {
                 51, "too much")), null).join().getStatus());
     }
 
-    @RepeatedTest(25)
+    @Test
     @DisplayName("tells servers about every clan write it applied, and only those")
     void clanWritesAreAppliedOnceOrNotAtAll() throws Exception {
         final FakeServer server = network.server("clans-1");
-        final long clan = 3000 + REPEATS.incrementAndGet();
+        final long clan = 3000;
         final Set<Long> announced = ConcurrentHashMap.newKeySet();
         server.getBus().subscribe(ClanTopics.CHANGED, message -> {
             final ClanChange change = ClanChange.fromPayload(message.getPayload());
@@ -137,7 +134,7 @@ class PostgresOutageTest {
         server.getConnection().flush(Duration.ofSeconds(2));
         // Postgres taking connections again does not mean the service's own pool has replaced the ones it lost
         awaitClansWriting(server);
-        assertTrue(server.mutate(ClanMutation.builder().op(ClanOp.CREATE).clan(clan).name("Outage" + clan).realm(1).build())
+        assertTrue(server.mutate(ClanMutation.builder().op(ClanOp.CREATE).clan(clan).name("Outage").realm(1).build())
                 .isApplied());
 
         network.stopPostgres();

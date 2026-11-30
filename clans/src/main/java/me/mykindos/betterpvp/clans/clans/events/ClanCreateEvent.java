@@ -14,6 +14,7 @@ import java.util.concurrent.CompletableFuture;
 @EqualsAndHashCode(callSuper = true)
 public class ClanCreateEvent extends ClanEvent<Clan> {
 
+    @EqualsAndHashCode.Exclude
     private final CompletableFuture<Boolean> created = new CompletableFuture<>();
 
     public ClanCreateEvent(Player player, Clan clan) {

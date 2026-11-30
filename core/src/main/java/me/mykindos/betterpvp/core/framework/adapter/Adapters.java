@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.framework.adapter;
 
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
+import me.mykindos.betterpvp.core.framework.feature.Feature;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import org.bukkit.Bukkit;
 
@@ -58,6 +59,10 @@ public final class Adapters {
 
     public void loadAdapters(Collection<Class<?>> adapters) {
         for (Class<?> clazz : adapters) {
+            // A feature's @PluginAdapter only decides whether FeatureRegistry builds it
+            if (Feature.class.isAssignableFrom(clazz)) {
+                continue;
+            }
             if (!hasDependencies(clazz)) {
                 log.warn("Could not load adapter " + clazz.getSimpleName() + "! Dependencies not found!").submit();
                 continue;

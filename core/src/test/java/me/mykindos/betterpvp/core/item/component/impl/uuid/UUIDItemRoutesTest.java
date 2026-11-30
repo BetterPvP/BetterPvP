@@ -65,7 +65,9 @@ class UUIDItemRoutesTest {
     private final LogAppender appender = logged::add;
     private final Player player = mock(Player.class, RETURNS_DEEP_STUBS);
     private ItemStack stack;
-    private UUIDController controller;
+    private UuidWorldListener world;
+    private UuidInventoryListener inventories;
+    private UuidHolderListener holders;
 
     @BeforeEach
     void setUp() {
@@ -85,7 +87,11 @@ class UUIDItemRoutesTest {
         when(player.getInventory()).thenReturn(inventory);
         when(player.getItemOnCursor()).thenReturn(null);
 
-        controller = new UUIDController(mock(Core.class), itemFactory, mock(ClientManager.class), uuidManager);
+        final UUIDController controller = new UUIDController(itemFactory, mock(ClientManager.class), uuidManager);
+        final UuidItemTrail trail = new UuidItemTrail(controller, itemFactory);
+        world = new UuidWorldListener(itemFactory, controller);
+        inventories = new UuidInventoryListener(mock(Core.class), itemFactory, controller, trail);
+        holders = new UuidHolderListener(itemFactory, controller, trail);
         LoggerFactory.getInstance().addAppender(appender);
     }
 
@@ -101,7 +107,7 @@ class UUIDItemRoutesTest {
         when(event.getPlayer()).thenReturn(player);
         when(event.getItemDrop().getItemStack()).thenReturn(stack);
 
-        controller.onUUIDDrop(event);
+        world.onUUIDDrop(event);
 
         assertLoggedOnce("ITEM_DROP");
     }
@@ -115,7 +121,7 @@ class UUIDItemRoutesTest {
         when(event.getItem()).thenReturn(item);
         when(event.getEntity()).thenReturn(player);
 
-        controller.onUUIDPickup(event);
+        world.onUUIDPickup(event);
 
         assertLoggedOnce("ITEM_PICKUP");
     }
@@ -126,7 +132,7 @@ class UUIDItemRoutesTest {
         final PlayerDeathEvent event = mock(PlayerDeathEvent.class);
         when(event.getPlayer()).thenReturn(player);
 
-        controller.onUUIDItemUserDeath(event);
+        holders.onUUIDItemUserDeath(event);
 
         assertLoggedOnce("ITEM_DEATH");
     }
@@ -141,7 +147,7 @@ class UUIDItemRoutesTest {
         when(item.getLocation()).thenReturn(where);
         when(event.getEntity()).thenReturn(item);
 
-        controller.onItemDespawn(event);
+        world.onItemDespawn(event);
 
         assertLoggedOnce("ITEM_DESPAWN");
     }
@@ -154,7 +160,7 @@ class UUIDItemRoutesTest {
         when(event.getItem()).thenReturn(stack);
         when(event.getBlock()).thenReturn(block);
 
-        controller.onBlockDispenseEvent(event);
+        world.onBlockDispenseEvent(event);
 
         assertLoggedOnce("ITEM_BLOCK_DISPENSE");
     }
@@ -170,7 +176,7 @@ class UUIDItemRoutesTest {
         when(event.getDestination()).thenReturn(destination);
         when(event.getItem()).thenReturn(stack);
 
-        controller.onInventoryMoveEvent(event);
+        inventories.onInventoryMoveEvent(event);
 
         assertLoggedOnce("ITEM_INVENTORY_MOVE");
     }
@@ -187,7 +193,7 @@ class UUIDItemRoutesTest {
         when(event.getInventory()).thenReturn(chest);
         when(event.getCurrentItem()).thenReturn(stack);
 
-        controller.onMoveToOtherInventory(event);
+        inventories.onMoveToOtherInventory(event);
 
         assertLoggedOnce("ITEM_CONTAINER_STORE");
     }
@@ -203,7 +209,7 @@ class UUIDItemRoutesTest {
         when(event.getInventory()).thenReturn(chest);
         when(event.getCurrentItem()).thenReturn(stack);
 
-        controller.onMoveToOtherInventory(event);
+        inventories.onMoveToOtherInventory(event);
 
         assertLoggedOnce("ITEM_RETRIEVE");
     }
@@ -212,8 +218,8 @@ class UUIDItemRoutesTest {
     @DisplayName("logging in and out with it")
     void loginAndLogout() {
         final Client client = mock(Client.class);
-        controller.onPlayerLogin(new ClientJoinEvent(client, player));
-        controller.onPlayerLogout(new ClientQuitEvent(client, player));
+        holders.onPlayerLogin(new ClientJoinEvent(client, player));
+        holders.onPlayerLogout(new ClientQuitEvent(client, player));
 
         assertLoggedOnce("ITEM_LOGIN");
         assertLoggedOnce("ITEM_LOGOUT");

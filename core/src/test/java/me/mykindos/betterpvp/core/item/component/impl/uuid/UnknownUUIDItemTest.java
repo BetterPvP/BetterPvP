@@ -49,7 +49,7 @@ class UnknownUUIDItemTest {
         when(stack.getType()).thenReturn(Material.DIAMOND_SWORD);
         when(itemFactory.fromItemStack(stack)).thenReturn(Optional.of(instance));
 
-        controller = new UUIDController(mock(Core.class), itemFactory, mock(ClientManager.class), uuidManager);
+        controller = new UUIDController(itemFactory, mock(ClientManager.class), uuidManager);
     }
 
     @Test
@@ -72,7 +72,8 @@ class UnknownUUIDItemTest {
         when(event.getAction()).thenReturn(InventoryAction.CLONE_STACK);
         when(event.getCurrentItem()).thenReturn(stack);
 
-        controller.onItemClone(event);
+        new UuidInventoryListener(mock(Core.class), itemFactory, controller, new UuidItemTrail(controller, itemFactory))
+                .onItemClone(event);
 
         verify(event).setCancelled(true);
     }

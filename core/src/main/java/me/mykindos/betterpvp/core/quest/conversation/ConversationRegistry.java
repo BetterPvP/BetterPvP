@@ -2,8 +2,8 @@ package me.mykindos.betterpvp.core.quest.conversation;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.content.ContentRecord;
 import me.mykindos.betterpvp.core.content.ContentRepository;
@@ -27,7 +27,7 @@ public class ConversationRegistry implements Reloadable {
     private final Map<String, ConversationDefinition> conversations = new HashMap<>();
 
     @Inject
-    public ConversationRegistry(ContentRepository contentRepository) {
+    ConversationRegistry(ContentRepository contentRepository) {
         this.contentRepository = contentRepository;
     }
 

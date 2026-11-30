@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.runeslot;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.item.component.impl.purity.ItemPurity;
 import me.mykindos.betterpvp.core.item.runeslot.loader.DatabaseRuneSlotDistributionLoader;
@@ -28,7 +28,7 @@ public class RuneSlotDistributionRegistry {
     private final DatabaseRuneSlotDistributionLoader loader;
 
     @Inject
-    public RuneSlotDistributionRegistry(DatabaseRuneSlotDistributionLoader loader) {
+    RuneSlotDistributionRegistry(DatabaseRuneSlotDistributionLoader loader) {
         this.loader = loader;
         reload();
     }

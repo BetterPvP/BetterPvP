@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.energy;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.TypedConfig;
@@ -38,7 +38,7 @@ public class EnergyService {
     private final CooldownManager cooldownManager;
 
     @Inject
-    public EnergyService(CooldownManager cooldownManager, TypedConfig<EnergyConfig> energyConfig) {
+    EnergyService(CooldownManager cooldownManager, TypedConfig<EnergyConfig> energyConfig) {
         this.energyConfig = energyConfig;
         this.cooldownManager = cooldownManager;
     }

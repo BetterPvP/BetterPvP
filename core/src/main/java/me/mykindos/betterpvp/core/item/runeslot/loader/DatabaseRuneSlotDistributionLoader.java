@@ -3,8 +3,8 @@ package me.mykindos.betterpvp.core.item.runeslot.loader;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParser;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.item.component.impl.purity.ItemPurity;
@@ -31,7 +31,7 @@ public class DatabaseRuneSlotDistributionLoader {
     private final Gson gson;
 
     @Inject
-    public DatabaseRuneSlotDistributionLoader(Database database) {
+    DatabaseRuneSlotDistributionLoader(Database database) {
         this.database = database;
         this.gson = new GsonBuilder()
                 .registerTypeAdapter(RuneSlotDistribution.class, new RuneSlotDistributionDeserializer())

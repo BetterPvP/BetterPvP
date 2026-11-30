@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.quest.conversation;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Setter;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -73,7 +73,7 @@ public class ConversationManager {
     };
 
     @Inject
-    public ConversationManager(ClientManager clientManager, ConversationRegistry registry, QuestPrimitiveHandlers handlers) {
+    ConversationManager(ClientManager clientManager, ConversationRegistry registry, QuestPrimitiveHandlers handlers) {
         this.clientManager = clientManager;
         this.registry = registry;
         this.handlers = handlers;

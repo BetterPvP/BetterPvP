@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.loot;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.loot.loader.ContentLootTableLoader;
@@ -33,7 +33,7 @@ public class LootTableRegistry implements Reloadable {
     private final LootTableLoader loader;
 
     @Inject
-    private LootTableRegistry(ContentLootTableLoader contentLoader) {
+    LootTableRegistry(ContentLootTableLoader contentLoader) {
         this.loader = contentLoader;
     }
 

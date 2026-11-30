@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.quest;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -71,11 +71,11 @@ public class QuestManager implements PlayerDataFlush {
     private final PlayerWriteChain writes = new PlayerWriteChain();
 
     @Inject
-    public QuestManager(Core core, QuestRegistry questRegistry, QuestProgressRepository repository,
-                        ScopeResolver scopeResolver, QuestPrimitiveHandlers handlers, ItemRegistry itemRegistry,
-                        ItemFactory itemFactory, LootTableRegistry lootTableRegistry,
-                        LootSessionController lootSessionController, ZoneManager zoneManager,
-                        PlayerDataFlushes flushes) {
+    QuestManager(Core core, QuestRegistry questRegistry, QuestProgressRepository repository,
+                 ScopeResolver scopeResolver, QuestPrimitiveHandlers handlers, ItemRegistry itemRegistry,
+                 ItemFactory itemFactory, LootTableRegistry lootTableRegistry,
+                 LootSessionController lootSessionController, ZoneManager zoneManager,
+                 PlayerDataFlushes flushes) {
         this.core = core;
         this.questRegistry = questRegistry;
         this.repository = repository;

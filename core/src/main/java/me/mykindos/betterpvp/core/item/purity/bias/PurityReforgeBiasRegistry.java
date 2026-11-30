@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.purity.bias;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.item.component.impl.purity.ItemPurity;
 import me.mykindos.betterpvp.core.item.purity.loader.DatabasePurityReforgeBiasLoader;
@@ -30,7 +30,7 @@ public class PurityReforgeBiasRegistry {
     private final DatabasePurityReforgeBiasLoader loader;
 
     @Inject
-    public PurityReforgeBiasRegistry(DatabasePurityReforgeBiasLoader loader) {
+    PurityReforgeBiasRegistry(DatabasePurityReforgeBiasLoader loader) {
         this.loader = loader;
         reload();
     }

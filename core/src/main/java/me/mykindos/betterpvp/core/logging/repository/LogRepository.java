@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.logging.repository;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.database.Database;
@@ -29,7 +29,7 @@ public class LogRepository {
     private final Database database;
 
     @Inject
-    public LogRepository(Database database) {
+    LogRepository(Database database) {
         this.database = database;
 
         UtilServer.runTaskTimer(JavaPlugin.getPlugin(Core.class), () -> {

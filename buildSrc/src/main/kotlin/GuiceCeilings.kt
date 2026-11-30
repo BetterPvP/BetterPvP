@@ -3,8 +3,8 @@ import java.util.Properties
 
 /**
  * Counts the lines in each module's main sources that still use Guice and compares them with the module's ceiling in
- * `guice-ceilings.properties`. A ceiling only comes down: going over it fails, and so does leaving it above the count,
- * so every pull request that removes Guice also lowers the ceiling.
+ * `guice-ceilings.properties`. Going over a ceiling fails. A count below its ceiling only prints a hint, so pull
+ * requests that remove Guice don't all edit the same file. `-PupdateGuiceCeilings` lowers the ceilings, never raises.
  */
 object GuiceCeilings {
 
@@ -26,6 +26,15 @@ object GuiceCeilings {
         return rows
     }
 
+    fun lower(ceilingsFile: File, rows: List<Row>) {
+        val counts = rows.associate { it.module to it.count }
+        val lines = ceilingsFile.readLines().map { line ->
+            val module = line.substringBefore('=').trim()
+            counts[module]?.let { "$module=$it" } ?: line
+        }
+        ceilingsFile.writeText(lines.joinToString("\n", postfix = "\n"))
+    }
+
     private fun count(root: File): Int = root.walkTopDown()
         .filter { it.isFile && (it.extension == "java" || it.extension == "kt") }
         .sumOf { file -> file.useLines { lines -> lines.count { GUICE.containsMatchIn(it) } } }
@@ -38,7 +47,7 @@ object GuiceCeilings {
         for (row in rows) {
             val status = when {
                 row.over -> ":x: over the ceiling"
-                row.stale -> ":arrow_down: lower the ceiling to ${row.count}"
+                row.stale -> ":arrow_down: can lower to ${row.count}"
                 row.count == 0 -> ":white_check_mark: free of Guice"
                 else -> ""
             }

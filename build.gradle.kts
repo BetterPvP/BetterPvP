@@ -174,21 +174,29 @@ tasks.register("coverageFloors") {
 }
 
 tasks.register("guiceCeilings") {
-    description = "Fails when a module uses Guice on more lines than its ceiling in guice-ceilings.properties, or fewer."
+    description = "Fails when a module uses Guice on more lines than its ceiling in guice-ceilings.properties. " +
+            "-PupdateGuiceCeilings lowers the ceilings to the current counts."
     group = "verification"
     val sources = subprojects.associate { it.name to it.file("src/main") }
     val ceilingsFile = file("guice-ceilings.properties")
     val summaryFile = layout.buildDirectory.file("reports/guice/summary.md").get().asFile
+    val update = providers.gradleProperty("updateGuiceCeilings").isPresent
     doLast {
         val rows = GuiceCeilings.check(sources, ceilingsFile, summaryFile)
         logger.lifecycle(summaryFile.readText())
         val over = rows.filter { it.over }.map { it.module }
-        val stale = rows.filter { it.stale }.map { "${it.module}=${it.count}" }
         if (over.isNotEmpty()) {
             throw GradleException("More Guice than the ceiling allows in: ${over.joinToString()}. Use Dagger instead.")
         }
-        if (stale.isNotEmpty()) {
-            throw GradleException("Guice went down. Lower guice-ceilings.properties to: ${stale.joinToString()}")
+        val below = rows.filter { it.stale }
+        if (update) {
+            GuiceCeilings.lower(ceilingsFile, below)
+            below.forEach { logger.lifecycle("guice: lowered ${it.module} to ${it.count}") }
+        } else {
+            below.forEach {
+                logger.lifecycle("guice: ${it.module} ${it.count} (ceiling ${it.ceiling}), " +
+                        "run ./gradlew guiceCeilings -PupdateGuiceCeilings to lower it")
+            }
         }
     }
 }

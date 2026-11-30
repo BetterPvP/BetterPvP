@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 import jakarta.inject.Provider;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.achievements.loader.AchievementLoader;
+import me.mykindos.betterpvp.core.command.ICommand;
 import me.mykindos.betterpvp.core.command.loader.CommandLoader;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.adapter.Adapters;
@@ -15,8 +16,11 @@ import me.mykindos.betterpvp.core.stats.loader.LeaderboardLoader;
 import me.mykindos.betterpvp.core.tips.TipLoader;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Builds and registers the features of one plugin that belong on this server. A feature that is skipped is
@@ -30,6 +34,7 @@ public final class FeatureRegistry {
     private final CoreServices services;
     private final Adapters adapters;
     private final List<Feature> enabled = new ArrayList<>();
+    private final Set<Class<?>> registered = new HashSet<>();
 
     public FeatureRegistry(BPvPPlugin plugin, CommandLoader commandLoader, CoreServices services) {
         this.plugin = plugin;
@@ -52,6 +57,7 @@ public final class FeatureRegistry {
 
         // Content first, so a feature's listeners and enable() can find what another feature added
         registerContent(built);
+        built.forEach(this::record);
 
         final UpdateEventExecutor updateEventExecutor = services.updateEventExecutor();
         for (Feature feature : built) {
@@ -72,9 +78,35 @@ public final class FeatureRegistry {
         log.info("Enabled {} of {} features for {}", enabled.size(), features.size(), plugin.getName()).submit();
     }
 
+    /**
+     * Every class the enabled features registered: their listeners, tickers, commands and sub-commands, reload hooks
+     * and content. A plugin that also scans its classpath skips these.
+     */
+    public Set<Class<?>> registeredTypes() {
+        return Collections.unmodifiableSet(registered);
+    }
+
     public void disable() {
         enabled.forEach(Feature::disable);
         enabled.clear();
+    }
+
+    private void record(Feature feature) {
+        feature.listeners().forEach(listener -> registered.add(listener.getClass()));
+        feature.tickers().forEach(ticker -> registered.add(ticker.getClass()));
+        feature.commands().forEach(this::recordCommand);
+        feature.reloadables().forEach(reloadable -> registered.add(reloadable.getClass()));
+        final FeatureContent content = feature.content();
+        content.getItems().forEach(item -> registered.add(item.getClass()));
+        content.getLeaderboards().forEach(leaderboard -> registered.add(leaderboard.getClass()));
+        content.getTips().forEach(tip -> registered.add(tip.getClass()));
+        content.getAchievementCategories().forEach(category -> registered.add(category.getClass()));
+        content.getAchievements().forEach(achievement -> registered.add(achievement.getClass()));
+    }
+
+    private void recordCommand(ICommand command) {
+        registered.add(command.getClass());
+        command.getSubCommands().forEach(this::recordCommand);
     }
 
     private void registerContent(List<Feature> features) {

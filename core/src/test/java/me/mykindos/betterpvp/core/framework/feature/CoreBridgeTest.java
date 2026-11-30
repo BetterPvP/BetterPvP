@@ -181,7 +181,8 @@ class CoreBridgeTest {
                 .filter(type -> !guiceOwned.contains(type) && type != Core.class)
                 .collect(Collectors.toCollection(HashSet::new));
         Arrays.stream(CoreComponent.class.getDeclaredMethods())
-                .filter(method -> !method.isSynthetic() && method.getReturnType() != TypedConfig.class)
+                .filter(method -> !method.isSynthetic() && method.getReturnType() != TypedConfig.class
+                        && method.getReturnType() != Map.class)
                 .map(Method::getReturnType)
                 .forEach(moved::add);
         return moved;

@@ -23,10 +23,10 @@ public class CoreAchievementCategoryLoader extends AchievementCategoryLoader {
     @Override
     public void loadAchievementCategories(String packageName) {
         Reflections reflections = new Reflections(packageName);
-        Set<Class<? extends IAchievementCategory>> classes = reflections.getSubTypesOf(IAchievementCategory.class);
+        Set<Class<? extends IAchievementCategory>> classes = plugin.notRegisteredByFeature(reflections.getSubTypesOf(IAchievementCategory.class));
         loadAll(classes);
 
-        Set<Class<?>> subCategoryClasses = reflections.getTypesAnnotatedWith(SubCategory.class);
+        Set<Class<?>> subCategoryClasses = plugin.notRegisteredByFeature(reflections.getTypesAnnotatedWith(SubCategory.class));
         loadSubCategories(subCategoryClasses);
 
         plugin.saveConfig();

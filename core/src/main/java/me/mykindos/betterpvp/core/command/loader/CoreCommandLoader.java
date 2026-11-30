@@ -20,10 +20,10 @@ public class CoreCommandLoader extends CommandLoader {
 
     public void loadCommands(String packageName) {
         Reflections reflections = new Reflections(packageName);
-        Set<Class<? extends Command>> classes = reflections.getSubTypesOf(Command.class);
+        Set<Class<? extends Command>> classes = plugin.notRegisteredByFeature(reflections.getSubTypesOf(Command.class));
         loadAll(classes);
 
-        Set<Class<?>> subCommandClasses = reflections.getTypesAnnotatedWith(SubCommand.class);
+        Set<Class<?>> subCommandClasses = plugin.notRegisteredByFeature(reflections.getTypesAnnotatedWith(SubCommand.class));
         loadSubCommands(subCommandClasses);
 
         plugin.saveConfig();

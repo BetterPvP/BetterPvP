@@ -24,7 +24,9 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 
 @CustomLog
@@ -43,6 +45,9 @@ public abstract class BPvPPlugin extends JavaPlugin {
 
     @Getter
     private WebConfigLoader webConfigLoader;
+
+    /** What this plugin's features registered, which its classpath-scanning loaders leave alone. */
+    private Set<Class<?>> featureTypes = Set.of();
 
     protected BPvPPlugin() {
         this.listeners = new ArrayList<>();
@@ -182,4 +187,24 @@ public abstract class BPvPPlugin extends JavaPlugin {
         });
     }
 
+    /**
+     * Whether one of this plugin's features already registered {@code type}, so a classpath scan must not register it
+     * a second time.
+     */
+    public boolean isRegisteredByFeature(Class<?> type) {
+        return featureTypes.contains(type);
+    }
+
+    /**
+     * What a classpath scan found, less what this plugin's features already registered, so nothing registers twice.
+     */
+    public <T extends Class<?>> Set<T> notRegisteredByFeature(Set<T> found) {
+        final Set<T> left = new HashSet<>(found);
+        left.removeIf(this::isRegisteredByFeature);
+        return left;
+    }
+
+    protected void setFeatureTypes(Set<Class<?>> featureTypes) {
+        this.featureTypes = Set.copyOf(featureTypes);
+    }
 }

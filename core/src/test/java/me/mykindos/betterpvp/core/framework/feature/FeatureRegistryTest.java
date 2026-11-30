@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 
 import jakarta.inject.Provider;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
+import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.loader.CommandLoader;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
@@ -81,6 +82,39 @@ class FeatureRegistryTest {
 
         assertEquals(1, reloads.get());
         assertTrue(reloadables.contains(reloadable));
+    }
+
+    @Test
+    void whatTheFeaturesRegisteredIsRecordedForTheScansToSkip() {
+        final Command child = mock(Command.class);
+        final Command parent = mock(Command.class);
+        when(parent.getSubCommands()).thenReturn(List.of(child));
+        final Tip tip = mock(Tip.class);
+        when(tip.getName()).thenReturn("mining");
+        final Reloadable reloadable = () -> {
+        };
+        final Feature feature = new Feature() {
+            @Override
+            public Collection<Command> commands() {
+                return List.of(parent);
+            }
+
+            @Override
+            public Collection<Reloadable> reloadables() {
+                return List.of(reloadable);
+            }
+
+            @Override
+            public FeatureContent content() {
+                return FeatureContent.builder().tips(tip).build();
+            }
+        };
+
+        final FeatureRegistry registry = new FeatureRegistry(plugin, mock(CommandLoader.class), services);
+        registry.enable(Map.of(First.class, () -> feature));
+
+        assertTrue(registry.registeredTypes().containsAll(
+                List.of(parent.getClass(), child.getClass(), reloadable.getClass(), tip.getClass())));
     }
 
     private static final class First {

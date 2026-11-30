@@ -25,14 +25,14 @@ public class CoreListenerLoader extends ListenerLoader {
 
     public void registerListeners(String packageName) {
         Reflections reflections = new Reflections(packageName);
-        Set<Class<?>> classes = reflections.getTypesAnnotatedWith(BPvPListener.class);
+        Set<Class<?>> classes = plugin.notRegisteredByFeature(reflections.getTypesAnnotatedWith(BPvPListener.class));
         for (var clazz : classes) {
             if (Listener.class.isAssignableFrom(clazz)) {
                 load(clazz);
             }
         }
 
-        Set<Class<? extends Reloadable>> reloadHooks = reflections.getSubTypesOf(Reloadable.class);
+        Set<Class<? extends Reloadable>> reloadHooks = plugin.notRegisteredByFeature(reflections.getSubTypesOf(Reloadable.class));
         final Adapters adapters = new Adapters(plugin);
         for (var hookClass : reloadHooks) {
             if (adapters.canLoad(hookClass) && !Modifier.isAbstract(hookClass.getModifiers())) {

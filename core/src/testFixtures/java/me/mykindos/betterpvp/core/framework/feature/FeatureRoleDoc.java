@@ -28,9 +28,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 public final class FeatureRoleDoc {
 
-    // Tests run in their module's folder
-    private static final Path DOC = Path.of("..", "docs", "features-by-role.md");
-
     private FeatureRoleDoc() {
     }
 
@@ -39,8 +36,9 @@ public final class FeatureRoleDoc {
         final String end = "<!-- /" + plugin.toLowerCase(Locale.ROOT) + " -->";
         final String wanted = section(plugin, features);
 
-        // Every plugin's tests may rewrite their own section at the same time
-        try (FileChannel channel = FileChannel.open(DOC, StandardOpenOption.READ, StandardOpenOption.WRITE);
+        // Tests run in their module's folder, and every plugin's tests may rewrite their own section at once
+        try (FileChannel channel = FileChannel.open(Path.of("..", "docs", "features-by-role.md"),
+                StandardOpenOption.READ, StandardOpenOption.WRITE);
              FileLock ignored = channel.lock()) {
             final ByteBuffer bytes = ByteBuffer.allocate((int) channel.size());
             channel.read(bytes, 0);

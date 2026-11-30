@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.combat.modifiers.ModifierType;
 import me.mykindos.betterpvp.core.combat.modifiers.impl.GenericModifier;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -20,7 +19,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 public class SlayerRuneHandler implements Listener {
 

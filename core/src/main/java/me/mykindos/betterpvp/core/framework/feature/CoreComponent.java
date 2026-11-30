@@ -4,6 +4,7 @@ import dagger.BindsInstance;
 import dagger.Component;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
+import java.util.Map;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategoryManager;
@@ -34,6 +35,10 @@ import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
+import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeBootstrap;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketablesModule;
+import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoModule;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoRegistry;
@@ -60,8 +65,6 @@ import me.mykindos.betterpvp.core.world.construction.blueprint.StructureBlueprin
 import me.mykindos.betterpvp.core.world.site.NetworkPlacement;
 import me.mykindos.betterpvp.core.world.site.PlacementModule;
 
-import java.util.Map;
-
 /**
  * Core's Dagger component, and the {@link CoreServices} that plugins depend on. It builds its services itself, apart
  * from those {@link GuiceOwnedServices} supplies.
@@ -69,7 +72,7 @@ import java.util.Map;
 @Singleton
 @Component(dependencies = GuiceOwnedServices.class, modules = {
         CannonAmmoModule.class, CoreBindingsModule.class, CoreConfigModule.class, CoreFeaturesModule.class,
-        LedgerModule.class, NetModule.class, NetworkRosterModule.class, PlacementModule.class})
+        LedgerModule.class, NetModule.class, NetworkRosterModule.class, PlacementModule.class, SocketablesModule.class})
 public interface CoreComponent extends CoreServices {
 
     /** Core's own features, which {@code Core} enables before its classpath scans. */
@@ -106,6 +109,8 @@ public interface CoreComponent extends CoreServices {
 
     HatProtocol hatProtocol();
 
+    ImbuementRecipeBootstrap imbuementRecipeBootstrap();
+
     MinecraftCraftingRecipeAdapter minecraftCraftingRecipeAdapter();
 
     NetworkLayer networkLayer();
@@ -126,7 +131,11 @@ public interface CoreComponent extends CoreServices {
 
     SiteHosts siteHosts();
 
+    SocketableRegistry socketableRegistry();
+
     StatBuilder statBuilder();
+
+    StatTypeRegistry statTypeRegistry();
 
     StructureBlueprintItem structureBlueprintItem();
 

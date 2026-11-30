@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
@@ -30,7 +29,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 public class DetonationRuneHandler implements Listener {
 

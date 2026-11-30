@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.gems.diamond;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
@@ -28,7 +28,7 @@ public class DiamondGem implements Socketable, Reloadable {
     private double cooldownReduction = 0.33;
 
     @Inject
-    public DiamondGem(Provider<DiamondGemItem> itemProvider) {
+    DiamondGem(Provider<DiamondGemItem> itemProvider) {
         this.itemProvider = itemProvider;
     }
 

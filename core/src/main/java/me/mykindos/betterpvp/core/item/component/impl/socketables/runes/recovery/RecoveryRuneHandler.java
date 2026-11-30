@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.recovery;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -23,7 +23,7 @@ public class RecoveryRuneHandler implements Listener {
     private final ComponentLookupService componentLookupService;
 
     @Inject
-    public RecoveryRuneHandler(RecoveryRune recoveryRune, ComponentLookupService lookupService) {
+    RecoveryRuneHandler(RecoveryRune recoveryRune, ComponentLookupService lookupService) {
         this.recoveryRune = recoveryRune;
         this.componentLookupService = lookupService;
     }

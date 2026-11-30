@@ -2,8 +2,8 @@ package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.momentu
 
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
@@ -34,7 +34,7 @@ public class MomentumRuneHandler implements Listener {
     private final Multimap<LivingEntity, AttackEntry> attackSpeedMap = ArrayListMultimap.create();
 
     @Inject
-    public MomentumRuneHandler(MomentumRune momentumRune, ComponentLookupService lookupService) {
+    MomentumRuneHandler(MomentumRune momentumRune, ComponentLookupService lookupService) {
         this.momentumRune = momentumRune;
         this.componentLookupService = lookupService;
     }

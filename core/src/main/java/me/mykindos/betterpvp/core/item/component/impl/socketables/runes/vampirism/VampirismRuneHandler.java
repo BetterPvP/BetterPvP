@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.vampirism;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
@@ -25,7 +25,7 @@ public class VampirismRuneHandler implements Listener {
     private final ComponentLookupService componentLookupService;
 
     @Inject
-    public VampirismRuneHandler(VampirismRune vampirismRune, ComponentLookupService lookupService) {
+    VampirismRuneHandler(VampirismRune vampirismRune, ComponentLookupService lookupService) {
         this.vampirismRune = vampirismRune;
         this.componentLookupService = lookupService;
     }

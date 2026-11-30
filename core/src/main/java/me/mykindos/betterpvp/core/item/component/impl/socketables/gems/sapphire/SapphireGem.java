@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.gems.sapphire;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
@@ -30,7 +30,7 @@ public class SapphireGem implements Socketable, Reloadable {
     private double energyModifier = 25.0;
 
     @Inject
-    public SapphireGem(Provider<SapphireGemItem> itemProvider) {
+    SapphireGem(Provider<SapphireGemItem> itemProvider) {
         this.itemProvider = itemProvider;
     }
 

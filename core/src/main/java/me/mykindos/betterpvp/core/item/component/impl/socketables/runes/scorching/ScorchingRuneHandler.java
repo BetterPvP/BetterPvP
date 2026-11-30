@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.scorching;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
@@ -24,7 +24,7 @@ public class ScorchingRuneHandler implements Listener {
     private final ComponentLookupService componentLookupService;
 
     @Inject
-    public ScorchingRuneHandler(ScorchingRune scorchingRune, ComponentLookupService lookupService) {
+    ScorchingRuneHandler(ScorchingRune scorchingRune, ComponentLookupService lookupService) {
         this.scorchingRune = scorchingRune;
         this.componentLookupService = lookupService;
     }

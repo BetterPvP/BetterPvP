@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.brutality;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
@@ -33,7 +33,7 @@ public class BrutalityRune implements Socketable, Reloadable {
     private double damageIncrease = 1.0;
 
     @Inject
-    private BrutalityRune(Provider<BrutalityRuneItem> itemProvider) {
+    BrutalityRune(Provider<BrutalityRuneItem> itemProvider) {
         this.itemProvider = itemProvider;
     }
 

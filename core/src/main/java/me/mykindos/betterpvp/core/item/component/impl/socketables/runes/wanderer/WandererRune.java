@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.wanderer;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
@@ -32,7 +32,7 @@ public class WandererRune implements Socketable, Reloadable {
     private double speed = 0.3;
 
     @Inject
-    private WandererRune(Provider<WandererRuneItem> itemProvider) {
+    WandererRune(Provider<WandererRuneItem> itemProvider) {
         this.itemProvider = itemProvider;
     }
 

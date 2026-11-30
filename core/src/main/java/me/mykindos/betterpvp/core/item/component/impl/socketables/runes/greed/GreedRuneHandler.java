@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.greed;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLog;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
@@ -27,7 +27,7 @@ public class GreedRuneHandler implements Listener {
     private final ComponentLookupService componentLookupService;
 
     @Inject
-    public GreedRuneHandler(GreedRune greedRune, DamageLogManager damageLogManager, ComponentLookupService lookupService) {
+    GreedRuneHandler(GreedRune greedRune, DamageLogManager damageLogManager, ComponentLookupService lookupService) {
         this.greedRune = greedRune;
         this.damageLogManager = damageLogManager;
         this.componentLookupService = lookupService;

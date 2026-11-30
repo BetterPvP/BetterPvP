@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.slayer;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
@@ -34,7 +34,7 @@ public class SlayerRune implements Socketable, Reloadable {
     private double damage = 3.0;
 
     @Inject
-    private SlayerRune(Provider<SlayerRuneItem> itemProvider) {
+    SlayerRune(Provider<SlayerRuneItem> itemProvider) {
         this.itemProvider = itemProvider;
     }
 

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.forestwright;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.components.professions.PlayerProgressionExperienceEvent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
@@ -22,7 +22,7 @@ public class ForestwrightRuneHandler implements Listener {
     private final ComponentLookupService componentLookupService;
 
     @Inject
-    public ForestwrightRuneHandler(ForestwrightRune forestwrightRune, ComponentLookupService lookupService) {
+    ForestwrightRuneHandler(ForestwrightRune forestwrightRune, ComponentLookupService lookupService) {
         this.forestwrightRune = forestwrightRune;
         this.componentLookupService = lookupService;
     }

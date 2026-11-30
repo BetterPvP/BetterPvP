@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.momentum;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
@@ -40,7 +40,7 @@ public class MomentumRune implements Socketable, Reloadable {
     private double expirySeconds = 1.0;
 
     @Inject
-    private MomentumRune(Provider<MomentumRuneItem> itemProvider) {
+    MomentumRune(Provider<MomentumRuneItem> itemProvider) {
         this.itemProvider = itemProvider;
     }
 

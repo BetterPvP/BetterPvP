@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.greed;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
@@ -32,7 +32,7 @@ public class GreedRune implements Socketable, Reloadable {
     private double percentageBonus = 0.10;
 
     @Inject
-    private GreedRune(Provider<GreedRuneItem> itemProvider) {
+    GreedRune(Provider<GreedRuneItem> itemProvider) {
         this.itemProvider = itemProvider;
     }
 

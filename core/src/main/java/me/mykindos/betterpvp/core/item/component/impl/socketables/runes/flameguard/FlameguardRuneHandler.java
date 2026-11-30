@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.flameguard;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.modifiers.DamageOperator;
 import me.mykindos.betterpvp.core.combat.modifiers.ModifierType;
@@ -29,7 +29,7 @@ public class FlameguardRuneHandler implements Listener {
     private final ComponentLookupService componentLookupService;
 
     @Inject
-    public FlameguardRuneHandler(FlameguardRune flameguardRune, ComponentLookupService lookupService) {
+    FlameguardRuneHandler(FlameguardRune flameguardRune, ComponentLookupService lookupService) {
         this.flameguardRune = flameguardRune;
         this.componentLookupService = lookupService;
     }

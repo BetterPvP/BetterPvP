@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.gems.diamond;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.cooldowns.events.CooldownEvent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
@@ -21,7 +21,7 @@ public class DiamondGemHandler implements Listener {
     private final ComponentLookupService componentLookupService;
 
     @Inject
-    public DiamondGemHandler(DiamondGem diamondGem, ComponentLookupService componentLookupService) {
+    DiamondGemHandler(DiamondGem diamondGem, ComponentLookupService componentLookupService) {
         this.diamondGem = diamondGem;
         this.componentLookupService = componentLookupService;
     }

@@ -53,6 +53,7 @@ import me.mykindos.betterpvp.clans.clans.zone.ClanZonesFeature;
 import me.mykindos.betterpvp.clans.combat.ClansCombatFeature;
 import me.mykindos.betterpvp.clans.display.ClanDisplayFeature;
 import me.mykindos.betterpvp.clans.item.ClansItemsFeature;
+import me.mykindos.betterpvp.clans.listener.ClansCannonFeature;
 import me.mykindos.betterpvp.clans.progression.ProgressionFeature;
 import me.mykindos.betterpvp.clans.quest.ClanQuestsFeature;
 import me.mykindos.betterpvp.clans.settings.ClansSettingsFeature;
@@ -235,6 +236,11 @@ interface ClansModule {
     @IntoMap
     @ClassKey(ClanZonesFeature.class)
     Feature clanZones(ClanZonesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ClansCannonFeature.class)
+    Feature clansCannon(ClansCannonFeature feature);
 
     @Binds
     @IntoMap

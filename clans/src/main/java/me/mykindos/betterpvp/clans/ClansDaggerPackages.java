@@ -26,6 +26,7 @@ public final class ClansDaggerPackages {
             "me.mykindos.betterpvp.clans.combat",
             "me.mykindos.betterpvp.clans.display",
             "me.mykindos.betterpvp.clans.item",
+            "me.mykindos.betterpvp.clans.listener",
             "me.mykindos.betterpvp.clans.progression",
             "me.mykindos.betterpvp.clans.quest",
             "me.mykindos.betterpvp.clans.settings",

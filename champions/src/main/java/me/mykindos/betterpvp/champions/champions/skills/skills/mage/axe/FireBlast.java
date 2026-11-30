@@ -21,7 +21,7 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -196,7 +196,7 @@ public class FireBlast extends Skill implements InteractSkill, CooldownSkill, Li
                 if (property == EntityProperty.FRIENDLY || target.equals(shooter)) {
                     UtilServer.runTaskLater(champions, () -> {
                         championsManager.getEffects().addEffect(target, shooter, EffectTypes.NO_FALL, getName(), (int) fallDamageLimit,
-                                50L, true, true, UtilBlock::isGrounded);
+                                50L, true, true, Footing::isGrounded);
                     }, 3L);
                 }
             }

@@ -23,6 +23,7 @@ import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
@@ -191,7 +192,7 @@ public class WolfsPounce extends ChargeSkill implements InteractSkill, CooldownS
             // Mark as grounded if they're on the ground
             // If they're grounded for more than 250ms, remove them
             final Pounce pounce = pounces.get(player);
-            if (pounce.getGroundTime() == -1 && (UtilBlock.isGrounded(player) || UtilBlock.isInLiquid(player))) {
+            if (pounce.getGroundTime() == -1 && (Footing.isGrounded(player) || UtilBlock.isInLiquid(player))) {
                 pounce.setGroundTime(System.currentTimeMillis());
             } else if (pounce.getGroundTime() != -1 && UtilTime.elapsed(pounce.getGroundTime(), 250)) {
                 iterator.remove();
@@ -236,7 +237,7 @@ public class WolfsPounce extends ChargeSkill implements InteractSkill, CooldownS
         if (!(isHolding(player) && gamer.isHoldingRightClick())) {
             return TickBehavior.USE;
         }
-        if (!UtilBlock.isGrounded(player, 2)){
+        if (!Footing.isGrounded(player, 2)){
             if (data.canSendMessage()) {
                 UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.ranger.wolfs-pounce.air", getDisplayName().color(NamedTextColor.GREEN));
                 data.messageSent();

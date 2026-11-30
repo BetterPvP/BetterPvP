@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import org.bukkit.Effect;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -66,7 +67,7 @@ public class SpongeListener implements Listener {
             event.setCancelled(true);
 
             effectManager.addEffect(player, player, EffectTypes.NO_FALL, "Sponge", 14,
-                    5000L, true, true, UtilBlock::isGrounded);
+                    5000L, true, true, Footing::isGrounded);
         }
     }
 }

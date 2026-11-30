@@ -4,7 +4,7 @@ import com.google.common.base.Preconditions;
 import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.core.item.config.Config;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -95,7 +95,7 @@ public class TemperProfile {
      * A wielder must have both feet on the ground for temper to come back.
      */
     public TemperProfile recoveringWhileGrounded() {
-        this.recoveryCondition = UtilBlock::isGrounded;
+        this.recoveryCondition = Footing::isGrounded;
         return this;
     }
 

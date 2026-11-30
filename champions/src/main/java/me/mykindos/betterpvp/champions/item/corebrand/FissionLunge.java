@@ -18,7 +18,7 @@ import me.mykindos.betterpvp.core.interaction.combat.InteractionDamageCause;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
@@ -122,7 +122,7 @@ public class FissionLunge extends AbstractInteraction implements DisplayedIntera
         final Vector direction = player.getLocation().getDirection().normalize();
         UtilVelocity.velocity(player, null, new VelocityData(direction, velocity, false, 0.0D, 0.2D, 1.4D, true));
 
-        effectManager.addEffect(player, player, EffectTypes.NO_FALL, "Fission", 9999, 3000, true, true, UtilBlock::isGrounded);
+        effectManager.addEffect(player, player, EffectTypes.NO_FALL, "Fission", 9999, 3000, true, true, Footing::isGrounded);
 
         new SoundEffect("betterpvp", "mob.fallen_defender.sfeproj_launch", 2F).play(player.getLocation());
         new SoundEffect(Sound.ENTITY_BEE_HURT, 0F).play(player.getLocation());
@@ -159,7 +159,7 @@ public class FissionLunge extends AbstractInteraction implements DisplayedIntera
                 }
 
                 // A couple of ticks of grace so leaving the ground doesn't immediately read as landing on it
-                if (ticks > 3 && UtilBlock.isGrounded(player)) {
+                if (ticks > 3 && Footing.isGrounded(player)) {
                     detonate(player, direction, player.getLocation());
                     stop(player);
                     cancel();

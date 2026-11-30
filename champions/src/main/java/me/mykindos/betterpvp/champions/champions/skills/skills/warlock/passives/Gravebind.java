@@ -14,7 +14,7 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -132,7 +132,7 @@ public class Gravebind extends Skill implements CooldownToggleSkill, Listener, C
         }
 
         for (Player enemy : UtilPlayer.getNearbyEnemies(player, origin, radius)) {
-            if (!UtilBlock.isGrounded(enemy)) continue;
+            if (!Footing.isGrounded(enemy)) continue;
 
             championsManager.getEffects().addEffect(enemy, player, EffectTypes.ROOTED, getName(), level, durationMillis);
 

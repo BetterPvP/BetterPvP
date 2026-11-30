@@ -22,7 +22,7 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -114,7 +114,7 @@ public class Fissure extends Skill implements InteractSkill, CooldownSkill, List
 
     @Override
     public boolean canUse(Player player) {
-        if (!UtilBlock.isGrounded(player)) {
+        if (!Footing.isGrounded(player)) {
             UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.mage.fissure.grounded", getDisplayName().color(NamedTextColor.GREEN));
             return false;
         }

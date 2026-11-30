@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -153,7 +154,7 @@ public class WindDashAbility extends CooldownInteraction implements DisplayedInt
                 continue;
             }
 
-            if (UtilBlock.isGrounded(player) && UtilTime.elapsed(dash.getStartTime(), 750L)) {
+            if (Footing.isGrounded(player) && UtilTime.elapsed(dash.getStartTime(), 750L)) {
                 dashIterator.remove(); // Remove grounded players after 750ms of dashing
                 continue;
             }

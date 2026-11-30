@@ -22,6 +22,7 @@ import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.temper.TemperService;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
@@ -96,7 +97,7 @@ public class VolticBashAbility extends TemperInteraction implements DisplayedInt
      */
     @Override
     protected double getDrainMultiplier(@NotNull InteractionActor actor, @NotNull InteractionContext context) {
-        return UtilBlock.isGrounded(actor.getEntity()) ? 1 : 0;
+        return Footing.isGrounded(actor.getEntity()) ? 1 : 0;
     }
 
     @Override
@@ -138,7 +139,7 @@ public class VolticBashAbility extends TemperInteraction implements DisplayedInt
         }
         
         // Check if grounded
-        if (!UtilBlock.isGrounded(player)) {
+        if (!Footing.isGrounded(player)) {
             data.setTicksCharged(0); // Reset charge
             return;
         }

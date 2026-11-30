@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.core.cooldowns;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import lombok.CustomLog;
 import lombok.Synchronized;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -26,13 +25,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-@CustomLog
 @Singleton
 public class CooldownManager extends Manager<String, ConcurrentHashMap<String, Cooldown>> {
 

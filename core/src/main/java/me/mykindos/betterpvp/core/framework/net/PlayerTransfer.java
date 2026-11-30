@@ -4,6 +4,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -32,14 +33,18 @@ public interface PlayerTransfer {
         return CompletableFuture.completedFuture(false);
     }
 
-    /** Sends several, which for most networks is the same request repeated. */
+    /**
+     * Sends several, which for most networks is the same request repeated. Answers true only when every one of them
+     * was sent, so a caller never treats a party as gone while some of it is still here.
+     */
     default @NotNull CompletableFuture<Boolean> transferAll(@NotNull Collection<Player> travellers,
                                                             @NotNull String server) {
-        final CompletableFuture<?>[] sent = travellers.stream()
+        final List<CompletableFuture<Boolean>> sent = travellers.stream()
                 .map(traveller -> transfer(traveller, server))
-                .toArray(CompletableFuture[]::new);
+                .toList();
 
-        return CompletableFuture.allOf(sent).thenApply(ignored -> !travellers.isEmpty());
+        return CompletableFuture.allOf(sent.toArray(CompletableFuture[]::new))
+                .thenApply(ignored -> !sent.isEmpty() && sent.stream().allMatch(each -> Boolean.TRUE.equals(each.join())));
     }
 
     /** Whether a transfer requested right now would go anywhere. */

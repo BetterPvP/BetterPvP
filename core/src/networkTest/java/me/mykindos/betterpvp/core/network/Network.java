@@ -294,7 +294,8 @@ public final class Network implements AutoCloseable {
         final JoinRouter joins = new JoinRouter(placer[0],
                 new NatsMemberships(connection, prefix, "network", Duration.ofSeconds(2)),
                 NatsArrivals.open(connection, prefix, 1), "camp", "spawn");
-        final PlacementResponder responder = new PlacementResponder(connection, placer[0], joins, "placement");
+        final PlacementResponder responder = new PlacementResponder(connection, placer[0], joins, "placement",
+                OwnerLease.open(connection, prefix, "placement", "placement", Duration.ofSeconds(6), 1), () -> { });
         responder.start(prefix);
         final RolloutAnnouncer rollouts = new RolloutAnnouncer(servers, connection, prefix, "placement");
         rollouts.start(Duration.ofMillis(200));

@@ -7,6 +7,8 @@ import io.nats.client.Options;
 import lombok.Getter;
 import lombok.extern.java.Log;
 
+import me.mykindos.betterpvp.service.lease.OwnerLease;
+
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManagerFactory;
 import java.io.IOException;
@@ -21,7 +23,6 @@ import java.security.cert.CertificateFactory;
 import java.time.Duration;
 import java.util.Objects;
 import java.util.UUID;
-import me.mykindos.betterpvp.service.lease.OwnerLease;
 import java.util.concurrent.atomic.AtomicReference;
 
 /** Connects Placement to NATS and Kubernetes and starts answering. */

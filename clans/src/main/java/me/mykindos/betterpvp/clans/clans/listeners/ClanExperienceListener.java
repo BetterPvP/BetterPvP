@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.clans.clans.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.components.clans.events.ClanAddExperienceEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
@@ -15,12 +14,11 @@ import org.bukkit.event.EventPriority;
 
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 public class ClanExperienceListener extends ClanListener {
 
     @Inject
-    public ClanExperienceListener(ClanManager clanManager, ClientManager clientManager) {
+    ClanExperienceListener(ClanManager clanManager, ClientManager clientManager) {
         super(clanManager, clientManager);
     }
 

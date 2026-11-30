@@ -2,6 +2,9 @@ package me.mykindos.betterpvp.core.framework.economy.ledger;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import me.mykindos.betterpvp.core.framework.net.BusMessage;
+import me.mykindos.betterpvp.core.framework.net.MessageBus;
+import me.mykindos.betterpvp.ledger.LedgerAccounts;
 import me.mykindos.betterpvp.ledger.LedgerPosting;
 import me.mykindos.betterpvp.ledger.LedgerProtocol;
 import me.mykindos.betterpvp.ledger.LedgerReceipt;
@@ -17,6 +20,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 
 /**
  * The ledger as the ledger service keeps it. Every posting is a request to the service, and each held account's
@@ -24,6 +28,10 @@ import java.util.concurrent.TimeUnit;
  * <p>
  * Answers arrive in any order, so each account remembers the sequence of the answer it last took and ignores older
  * ones.
+ * <p>
+ * A posting changes balances other servers may hold too, such as auction proceeds for a player on another server. So
+ * the server that posted announces each player account's new balance, and every server applies it to the player it
+ * holds, by the same sequence rule.
  */
 public class ServiceLedger implements Ledger {
 
@@ -31,9 +39,21 @@ public class ServiceLedger implements Ledger {
     private final Executor mainThread;
     private final Executor retryDelay;
     private final Cache<String, Long> sequences = Caffeine.newBuilder().expireAfterAccess(Duration.ofHours(6)).build();
+    private final @Nullable MessageBus bus;
+    private final Function<String, @Nullable LedgerBalance> heldHere;
 
+    /** A ledger that neither announces balances nor follows other servers' announcements. */
     public ServiceLedger(@NotNull LedgerTransport transport, @NotNull Executor mainThread) {
         this(transport, mainThread, CompletableFuture.delayedExecutor(500, TimeUnit.MILLISECONDS));
+    }
+
+    /**
+     * @param bus      carries each player account's new balance to the other servers
+     * @param heldHere this server's cached balance of an account, or null when this server does not hold it
+     */
+    public ServiceLedger(@NotNull LedgerTransport transport, @NotNull Executor mainThread, @NotNull MessageBus bus,
+                         @NotNull Function<String, @Nullable LedgerBalance> heldHere) {
+        this(transport, mainThread, CompletableFuture.delayedExecutor(500, TimeUnit.MILLISECONDS), bus, heldHere);
     }
 
     /** @param retryDelay runs each retry after a lost answer, once the ledger has had a moment */
@@ -41,6 +61,19 @@ public class ServiceLedger implements Ledger {
         this.transport = transport;
         this.mainThread = mainThread;
         this.retryDelay = retryDelay;
+        this.bus = null;
+        this.heldHere = account -> null;
+    }
+
+    ServiceLedger(@NotNull LedgerTransport transport, @NotNull Executor mainThread, @NotNull Executor retryDelay,
+                  @NotNull MessageBus bus, @NotNull Function<String, @Nullable LedgerBalance> heldHere) {
+        this.transport = transport;
+        this.mainThread = mainThread;
+        this.retryDelay = retryDelay;
+        this.bus = bus;
+        this.heldHere = heldHere;
+        // Bus handlers run off the main thread, and a cached balance is only touched on it
+        bus.subscribe(LedgerProtocol.BALANCE, message -> mainThread.execute(() -> heard(message.getPayload())));
     }
 
     @Override
@@ -87,6 +120,11 @@ public class ServiceLedger implements Ledger {
                 .thenApplyAsync(receipt -> cache(receipt, Map.of(party.getAccount(), balance)), mainThread);
     }
 
+    /** The announcement of a player account's balance after the posting with {@code sequence}. */
+    static @NotNull BusMessage balanceMessage(@NotNull String account, long balance, long sequence) {
+        return BusMessage.of(LedgerProtocol.BALANCE, LedgerProtocol.encodeBalance(account, balance, sequence));
+    }
+
     @Override
     public boolean isAvailable() {
         return transport.isAvailable();
@@ -104,13 +142,41 @@ public class ServiceLedger implements Ledger {
         }
         receipt.getBalances().forEach((account, balance) -> {
             final LedgerBalance holder = holders.get(account);
-            final Long seen = sequences.getIfPresent(account);
-            if (holder == null || (seen != null && seen > receipt.getSequence())) {
-                return;
+            if (holder != null) {
+                take(account, balance, receipt.getSequence(), holder);
             }
-            sequences.put(account, receipt.getSequence());
-            holder.set(balance);
+            if (bus != null && LedgerAccounts.isPlayer(account)) {
+                bus.publish(balanceMessage(account, balance, receipt.getSequence()));
+            }
         });
         return receipt;
+    }
+
+    /** Applies another server's announcement to the player this server holds, if it holds them. */
+    private void heard(@NotNull Map<String, String> payload) {
+        final String account;
+        final long balance;
+        final long sequence;
+        try {
+            account = LedgerProtocol.balanceAccount(payload);
+            balance = LedgerProtocol.balanceAmount(payload);
+            sequence = LedgerProtocol.balanceSequence(payload);
+        } catch (IllegalArgumentException ex) {
+            return;
+        }
+        final LedgerBalance holder = heldHere.apply(account);
+        if (holder != null) {
+            take(account, balance, sequence, holder);
+        }
+    }
+
+    /** Sets a cached balance unless a newer one has been taken for the account already. */
+    private void take(@NotNull String account, long balance, long sequence, @NotNull LedgerBalance holder) {
+        final Long seen = sequences.getIfPresent(account);
+        if (seen != null && seen > sequence) {
+            return;
+        }
+        sequences.put(account, sequence);
+        holder.set(balance);
     }
 }

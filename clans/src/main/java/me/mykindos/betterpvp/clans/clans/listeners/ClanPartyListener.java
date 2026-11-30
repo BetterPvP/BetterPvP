@@ -1,9 +1,8 @@
 package me.mykindos.betterpvp.clans.clans.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.parties.PartyMember;
 import me.mykindos.betterpvp.core.parties.PartyMemberFilter;
 import me.mykindos.betterpvp.core.parties.events.PartyCreateEvent;
@@ -16,7 +15,6 @@ import org.bukkit.event.Listener;
 
 import java.util.List;
 
-@BPvPListener
 @Singleton
 public class ClanPartyListener implements Listener {
 
@@ -24,7 +22,7 @@ public class ClanPartyListener implements Listener {
     private final ZoneManager zoneManager;
 
     @Inject
-    public ClanPartyListener(ClanManager clanManager, ZoneManager zoneManager) {
+    ClanPartyListener(ClanManager clanManager, ZoneManager zoneManager) {
         this.clanManager = clanManager;
         this.zoneManager = zoneManager;
     }

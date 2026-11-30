@@ -20,12 +20,12 @@ class ClansFeatureRolesTest {
 
     private static final Set<String> EVERYWHERE = Set.of("AldenmarkFeature", "CampContentFeature", "CampHallFeature",
             "CampSettlersFeature", "CampUpgradesFeature", "CampsFeature", "ClanAuctionsFeature",
-            "ClanDisplayFeature", "ClanLeaderboardFeature", "ClanQuestsFeature", "ClanTipsFeature",
-            "ClanWritingFeature", "ClansCombatFeature", "ClansItemsFeature", "ExplosionFeature", "MapFeature",
-            "MapIconsFeature", "PersonalOreViewFeature", "PropsFeature", "ProtectionFeature", "ResidentsFeature",
-            "ResourceNodeContentFeature", "ResourceNodesFeature", "SailingFeature", "ShipHelmsFeature",
-            "ShipsFeature", "SpawnFeature", "TerrainFeature", "TerrainZonesFeature", "TrainingMineFeature",
-            "WhatsNewFeature", "WorldRulesFeature");
+            "ClanDisplayFeature", "ClanLeaderboardFeature", "ClanLifecycleFeature", "ClanQuestsFeature",
+            "ClanTipsFeature", "ClanWritingFeature", "ClansChampionsFeature", "ClansCombatFeature",
+            "ClansItemsFeature", "ExplosionFeature", "MapFeature", "MapIconsFeature", "PersonalOreViewFeature",
+            "PropsFeature", "ProtectionFeature", "ResidentsFeature", "ResourceNodeContentFeature",
+            "ResourceNodesFeature", "SailingFeature", "ShipHelmsFeature", "ShipsFeature", "SpawnFeature",
+            "TerrainFeature", "TerrainZonesFeature", "TrainingMineFeature", "WhatsNewFeature", "WorldRulesFeature");
 
     // Only camp servers limit players by the camps they hold. ALL runs every feature.
     private static final Set<ServerRole> CAMP_LIMITED = Set.of(ServerRole.CAMP, ServerRole.ALL);

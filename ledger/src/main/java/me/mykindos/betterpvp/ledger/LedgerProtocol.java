@@ -22,6 +22,12 @@ public final class LedgerProtocol {
      */
     public static final String OPEN = "ledger.open";
 
+    /**
+     * Published by the server that posted, with a player account's new balance and the receipt's sequence, so every
+     * server holding that player can follow it. A balance is never sent back.
+     */
+    public static final String BALANCE = "ledger.balance";
+
     private static final String BALANCE_PREFIX = "balance.";
     /** More entries than any posting needs, so a payload claiming more is refused. */
     private static final int MAX_ENTRIES = 256;
@@ -94,6 +100,25 @@ public final class LedgerProtocol {
             }
         });
         return new LedgerReceipt(status, Map.copyOf(balances), Long.parseLong(map.getOrDefault("sequence", "0")));
+    }
+
+    public static @NotNull Map<String, String> encodeBalance(@NotNull String account, long balance, long sequence) {
+        return Map.of("account", account, "balance", Long.toString(balance), "sequence", Long.toString(sequence));
+    }
+
+    /** @throws IllegalArgumentException if the map is not a balance */
+    public static @NotNull String balanceAccount(@NotNull Map<String, String> map) {
+        return required(map, "account");
+    }
+
+    /** @throws IllegalArgumentException if the map is not a balance */
+    public static long balanceAmount(@NotNull Map<String, String> map) {
+        return Long.parseLong(required(map, "balance"));
+    }
+
+    /** @throws IllegalArgumentException if the map is not a balance */
+    public static long balanceSequence(@NotNull Map<String, String> map) {
+        return Long.parseLong(required(map, "sequence"));
     }
 
     private static @NotNull String required(@NotNull Map<String, String> map, @NotNull String key) {

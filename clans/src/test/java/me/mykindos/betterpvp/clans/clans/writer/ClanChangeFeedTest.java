@@ -28,6 +28,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -78,6 +79,35 @@ class ClanChangeFeedTest {
 
         verify(repository, timeout(2_000)).getName(3L);
         verify(repository, after(300).never()).getName(2L);
+    }
+
+    @Test
+    @DisplayName("A change made while the clans loaded shows as missed with the first announcement after it")
+    void aChangeDuringTheFirstReadIsCaught() {
+        feed.startFrom(4);
+
+        deliver(6, 1L);
+
+        verify(repository, timeout(2_000)).getName(2L);
+    }
+
+    @Test
+    @DisplayName("A stored change number that stays ahead of what was heard re-reads every clan, once")
+    void aStoredNumberAheadOfWhatWasHeardRereadsEveryClan() {
+        when(repository.getIds()).thenReturn(List.of(1L, 2L, 3L, 4L));
+        feed.startFrom(5);
+        when(repository.getChangeSequence()).thenReturn(6L);
+
+        feed.checkForMissedChanges();
+        verify(repository, after(300).never()).getName(2L);
+
+        // Still ahead a check later, so its announcement was lost rather than slow
+        feed.checkForMissedChanges();
+        verify(repository, timeout(2_000)).getName(2L);
+        verify(repository, timeout(2_000)).getName(4L);
+
+        feed.checkForMissedChanges();
+        verify(repository, after(300).times(1)).getName(2L);
     }
 
     private void deliver(long sequence, long clan) {

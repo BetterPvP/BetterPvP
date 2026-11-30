@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.clans.service;
 
+import lombok.Value;
 import me.mykindos.betterpvp.clans.protocol.ClanCounters;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
@@ -30,8 +31,8 @@ public class ClanStore {
         this.dataSource = dataSource;
     }
 
-    /** @return what the op produced for the ops that answer with something, such as the energy a drain left */
-    public @Nullable String apply(@NotNull ClanMutation mutation) throws ClanRefusal, SQLException {
+    /** @return the change's number, one more than the change before it across restarts too, and what the op produced */
+    public @NotNull Applied apply(@NotNull ClanMutation mutation) throws ClanRefusal, SQLException {
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
             try {
@@ -43,8 +44,9 @@ public class ClanStore {
                     write(connection, mutation);
                     result = null;
                 }
+                final long sequence = nextSequence(connection);
                 connection.commit();
-                return result;
+                return new Applied(sequence, result);
             } catch (ClanRefusal | SQLException | RuntimeException ex) {
                 connection.rollback();
                 throw ex;
@@ -98,6 +100,24 @@ public class ClanStore {
             case DOMINANCE -> dominance(connection, clan, required(mutation.getOther()), required(mutation.getValue()));
             case DOMINANCE_KILL -> killDominance(connection, clan, required(mutation.getOther()),
                     required(mutation.getValue()));
+        }
+    }
+
+    /** A change the store applied: its number, and what the op produced for the ops that answer with something. */
+    @Value
+    public static class Applied {
+        long sequence;
+        @Nullable String value;
+    }
+
+    private static long nextSequence(@NotNull Connection connection) throws SQLException {
+        try (PreparedStatement statement = prepare(connection, """
+                INSERT INTO clan_change_sequence (id, sequence) VALUES (1, 1)
+                ON CONFLICT (id) DO UPDATE SET sequence = clan_change_sequence.sequence + 1
+                RETURNING sequence""");
+             ResultSet result = statement.executeQuery()) {
+            result.next();
+            return result.getLong(1);
         }
     }
 

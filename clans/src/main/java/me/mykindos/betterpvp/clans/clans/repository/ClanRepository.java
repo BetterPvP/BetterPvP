@@ -131,6 +131,24 @@ public class ClanRepository implements IRepository<Clan> {
                 .fetchOne(CLANS.NAME));
     }
 
+    /** The ids of every clan in this server's realm. */
+    public List<Long> getIds() {
+        return database.getDslContext()
+                .select(CLANS.ID)
+                .from(CLANS)
+                .where(CLANS.REALM.eq(Core.getCurrentRealm().getId()))
+                .fetch(CLANS.ID);
+    }
+
+    /** The number of the last change the Clans service applied, or 0 before its first. */
+    public long getChangeSequence() {
+        final Long sequence = database.getDslContext()
+                .fetchOptional("SELECT sequence FROM clan_change_sequence WHERE id = 1")
+                .map(row -> row.get(0, Long.class))
+                .orElse(null);
+        return sequence == null ? 0 : sequence;
+    }
+
     private Clan load(ClansRecord clanRecord) {
         String coreLocString = clanRecord.get(CLANS.HOME);
         Location coreLoc = coreLocString == null || coreLocString.isEmpty() ? null : UtilWorld.stringToLocation(coreLocString);

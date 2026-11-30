@@ -110,6 +110,7 @@ public class ClanRepository implements IRepository<Clan> {
             log.error("Failed to load clans", ex).submit();
         }
 
+
         return clanList;
     }
 
@@ -800,6 +801,7 @@ public class ClanRepository implements IRepository<Clan> {
                 });
     }
 
+
     /**
      * Retrieves a list of kill logs associated with a specific clan.
      * The logs include details about killings such as killer, victim, their respective clans, dominance, and the timestamp.
@@ -845,6 +847,7 @@ public class ClanRepository implements IRepository<Clan> {
                             victimName, victimId, victimClanName, victimClan.orElse(null),
                             dominance, time));
                 });
+
 
             } catch (DataAccessException ex) {
                 log.error("Failed to get ClanUUID logs", ex).submit();

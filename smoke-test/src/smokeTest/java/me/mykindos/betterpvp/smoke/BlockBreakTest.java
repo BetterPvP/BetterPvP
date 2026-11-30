@@ -110,8 +110,10 @@ class BlockBreakTest {
                 + (block.getX() - 1 + 0.5) + " " + block.getY() + " " + (block.getZ() + 0.5));
         assertTrue(reply.startsWith("Teleported"), "The console could not teleport " + name + ": " + reply);
         bot.awaitTeleport(seen, Duration.ofSeconds(10));
-        final String gamemode = server.console("minecraft:gamemode " + mode + " " + name);
-        assertTrue(!gamemode.isBlank(), "The console could not set " + name + "'s game mode");
+        // The console answers nothing when the player is already in that mode, so the mode is checked instead
+        server.console("minecraft:gamemode " + mode + " " + name);
+        assertTrue(server.console("execute if entity @a[name=" + name + ",gamemode=" + mode + "]")
+                .startsWith("Test passed"), name + " is not in " + mode);
         // Let a position with onGround reach the server, since digging in the air is five times slower
         Thread.sleep(1500);
         return bot;

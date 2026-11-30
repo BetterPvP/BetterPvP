@@ -48,9 +48,12 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** Pins what CooldownManager does before it is split (CLANS-121). */
+/** Pins what CooldownManager does: use, reduce, remove, expiry, death and the action bars. */
 @DisplayName("Cooldowns")
 class CooldownManagerTest {
+
+    private static final String BLINK = "Blink";
+    private static final String FLASH = "Flash";
 
     private ServerMock server;
     private PlayerMock player;
@@ -86,18 +89,18 @@ class CooldownManagerTest {
     @Test
     @DisplayName("a cooldown refuses a second use while it runs, and informs once each time it refuses")
     void refusesWhileCoolingDown() {
-        assertTrue(cooldowns.use(player, "Blink", 10, true));
-        assertTrue(cooldowns.hasCooldown(player, "Blink"));
+        assertTrue(cooldowns.use(player, BLINK, 10, true));
+        assertTrue(cooldowns.hasCooldown(player, BLINK));
         assertNull(player.nextComponentMessage());
 
-        assertFalse(cooldowns.use(player, "Blink", 10, true));
+        assertFalse(cooldowns.use(player, BLINK, 10, true));
         assertNotNull(player.nextComponentMessage());
         assertNull(player.nextComponentMessage());
 
-        assertFalse(cooldowns.use(player, "Blink", 10, false));
+        assertFalse(cooldowns.use(player, BLINK, 10, false));
         assertNull(player.nextComponentMessage());
 
-        assertFalse(cooldowns.hasCooldown(player, "Flash"));
+        assertFalse(cooldowns.hasCooldown(player, FLASH));
     }
 
     @Test
@@ -106,9 +109,9 @@ class CooldownManagerTest {
         player.setOp(true);
         player.setGameMode(GameMode.CREATIVE);
 
-        assertTrue(cooldowns.use(player, "Blink", 10, true));
-        assertTrue(cooldowns.use(player, "Blink", 10, true));
-        assertFalse(cooldowns.hasCooldown(player, "Blink"));
+        assertTrue(cooldowns.use(player, BLINK, 10, true));
+        assertTrue(cooldowns.use(player, BLINK, 10, true));
+        assertFalse(cooldowns.hasCooldown(player, BLINK));
     }
 
     @Test
@@ -121,43 +124,43 @@ class CooldownManagerTest {
             }
         }, MockBukkit.createMockPlugin());
 
-        assertFalse(cooldowns.use(player, "Blink", 10, true));
-        assertFalse(cooldowns.hasCooldown(player, "Blink"));
+        assertFalse(cooldowns.use(player, BLINK, 10, true));
+        assertFalse(cooldowns.hasCooldown(player, BLINK));
     }
 
     @Test
     @DisplayName("reducing a cooldown takes seconds off what is left, and does nothing to one that isn't running")
     void reduce() {
-        cooldowns.use(player, "Blink", 10, false);
-        cooldowns.reduceCooldown(player, "Blink", 4);
+        cooldowns.use(player, BLINK, 10, false);
+        cooldowns.reduceCooldown(player, BLINK, 4);
 
-        final Cooldown reduced = cooldowns.getAbilityRecharge(player, "Blink");
+        final Cooldown reduced = cooldowns.getAbilityRecharge(player, BLINK);
         assertEquals(6, reduced.getRemaining(), 0.2);
         assertEquals(10_000, reduced.getSeconds(), 0.001);
 
-        cooldowns.reduceCooldown(player, "Flash", 4);
-        assertNull(cooldowns.getAbilityRecharge(player, "Flash"));
+        cooldowns.reduceCooldown(player, FLASH, 4);
+        assertNull(cooldowns.getAbilityRecharge(player, FLASH));
 
-        cooldowns.reduceCooldown(player, "Blink", -5);
-        assertEquals(6, cooldowns.getAbilityRecharge(player, "Blink").getRemaining(), 0.2);
+        cooldowns.reduceCooldown(player, BLINK, -5);
+        assertEquals(6, cooldowns.getAbilityRecharge(player, BLINK).getRemaining(), 0.2);
     }
 
     @Test
     @DisplayName("removing a cooldown runs its expiry once, and tells the player unless silent")
     void remove() {
         final AtomicInteger expired = new AtomicInteger();
-        cooldowns.use(player, "Blink", 10, false, true, false, null, 1, cooldown -> expired.incrementAndGet());
+        cooldowns.use(player, BLINK, 10, false, true, false, null, 1, cooldown -> expired.incrementAndGet());
 
-        cooldowns.removeCooldown(player, "Blink", true);
+        cooldowns.removeCooldown(player, BLINK, true);
         assertEquals(1, expired.get());
-        assertFalse(cooldowns.hasCooldown(player, "Blink"));
+        assertFalse(cooldowns.hasCooldown(player, BLINK));
         assertNull(player.nextComponentMessage());
 
-        cooldowns.removeCooldown(player, "Blink", false);
+        cooldowns.removeCooldown(player, BLINK, false);
         assertEquals(1, expired.get());
 
-        cooldowns.use(player, "Flash", 10, false);
-        cooldowns.removeCooldown(player, "Flash", false);
+        cooldowns.use(player, FLASH, 10, false);
+        cooldowns.removeCooldown(player, FLASH, false);
         assertNotNull(player.nextComponentMessage());
     }
 
@@ -165,19 +168,19 @@ class CooldownManagerTest {
     @DisplayName("an expired cooldown is cleared once, runs its expiry once, and informs when asked to")
     void expiry() {
         final AtomicInteger expired = new AtomicInteger();
-        cooldowns.use(player, "Blink", 0, true, true, false, null, 1, cooldown -> expired.incrementAndGet());
-        cooldowns.use(player, "Flash", 60, false);
+        cooldowns.use(player, BLINK, 0, true, true, false, null, 1, cooldown -> expired.incrementAndGet());
+        cooldowns.use(player, FLASH, 60, false);
 
         cooldowns.processCooldowns();
         assertEquals(1, expired.get());
-        assertFalse(cooldowns.hasCooldown(player, "Blink"));
-        assertTrue(cooldowns.hasCooldown(player, "Flash"));
+        assertFalse(cooldowns.hasCooldown(player, BLINK));
+        assertTrue(cooldowns.hasCooldown(player, FLASH));
         assertNotNull(player.nextComponentMessage());
 
         cooldowns.processCooldowns();
         assertEquals(1, expired.get());
 
-        cooldowns.removeCooldown(player, "Flash", true);
+        cooldowns.removeCooldown(player, FLASH, true);
         cooldowns.processCooldowns();
         assertTrue(cooldowns.getObject(player.getUniqueId().toString()).isEmpty());
     }
@@ -185,24 +188,24 @@ class CooldownManagerTest {
     @Test
     @DisplayName("dying clears only the cooldowns marked to clear on death")
     void death() {
-        cooldowns.use(player, "Blink", 60, false, true);
+        cooldowns.use(player, BLINK, 60, false, true);
         cooldowns.use(player, "Recall", 60, false, false);
 
         final CustomDeathMessageEvent event = mock(CustomDeathMessageEvent.class);
         when(event.getKilled()).thenReturn(player);
         new CooldownListener(cooldowns, mock(EffectManager.class)).onDeath(event);
 
-        assertFalse(cooldowns.hasCooldown(player, "Blink"));
+        assertFalse(cooldowns.hasCooldown(player, BLINK));
         assertTrue(cooldowns.hasCooldown(player, "Recall"));
     }
 
     @Test
     @DisplayName("the action bar is added only when asked for, at the given priority")
     void actionBar() {
-        cooldowns.use(player, "Blink", 10, false, true, false, gamer -> true, 7);
+        cooldowns.use(player, BLINK, 10, false, true, false, gamer -> true, 7);
         verify(actionBar).add(Mockito.eq(7), any());
 
-        cooldowns.use(player, "Flash", 10, false, true, false, false);
+        cooldowns.use(player, FLASH, 10, false, true, false, false);
         cooldowns.use(player, "Dash", 10, false, true, false, (Predicate<Gamer>) null);
         verify(actionBar, Mockito.times(2)).add(anyInt(), any());
     }
@@ -241,8 +244,8 @@ class CooldownManagerTest {
         final BaseItem unknown = mock(BaseItem.class);
         when(itemFactory.getItemRegistry().getKey(unknown)).thenReturn(null);
 
-        assertTrue(cooldowns.useWithSiblingActionBar(player, "Blink", 10, false, true, false, unknown, List.of("Blink"), 5));
-        assertTrue(cooldowns.hasCooldown(player, "Blink"));
+        assertTrue(cooldowns.useWithSiblingActionBar(player, BLINK, 10, false, true, false, unknown, List.of(BLINK), 5));
+        assertTrue(cooldowns.hasCooldown(player, BLINK));
         verify(actionBar, never()).add(anyInt(), any());
     }
 

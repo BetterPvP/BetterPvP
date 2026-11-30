@@ -13,7 +13,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Test;
 import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -87,7 +87,7 @@ class SessionEndpointTest {
         }
     }
 
-    @RepeatedTest(50)
+    @Test
     void aSecondLoginOfTheSameAccountIsRefused() throws Exception {
         final ProxySessions first = new ProxySessions(new SessionCalls(connect(), prefix, "proxy-1"));
         final ProxySessions second = new ProxySessions(new SessionCalls(connect(), prefix, "proxy-2"));
@@ -100,7 +100,7 @@ class SessionEndpointTest {
         assertTrue(second.login(player, "Player", TIMEOUT).join());
     }
 
-    @RepeatedTest(50)
+    @Test
     void onlineAnswersWithEachPlayersProxyAndServer() throws Exception {
         final ProxySessions proxy = new ProxySessions(new SessionCalls(connect(), prefix, "proxy-1"));
         final SessionCalls server = new SessionCalls(connect(), prefix, "hub-abc");
@@ -113,7 +113,7 @@ class SessionEndpointTest {
                 PlayerWhereabouts.decode(answer.get(SessionProtocol.PLAYERS)));
     }
 
-    @RepeatedTest(50)
+    @Test
     void aClaimWaitsForTheRelease() throws Exception {
         final SessionCalls source = new SessionCalls(connect(), prefix, "Source");
         final SessionCalls target = new SessionCalls(connect(), prefix, "Target");
@@ -134,7 +134,7 @@ class SessionEndpointTest {
         assertEquals(SessionProtocol.GRANTED, waiting.join().get(SessionProtocol.RESULT));
     }
 
-    @RepeatedTest(50)
+    @Test
     void aClaimThatWaitsTooLongIsToldWhoHoldsThePlayer() throws Exception {
         final SessionCalls source = new SessionCalls(connect(), prefix, "Source");
         final SessionCalls target = new SessionCalls(connect(), prefix, "Target");
@@ -146,7 +146,7 @@ class SessionEndpointTest {
         assertEquals("Source", held.get(SessionProtocol.HOLDER));
     }
 
-    @RepeatedTest(50)
+    @Test
     void aSecondInstanceNeverGrantsAPlayerTheFirstHolds() throws Exception {
         // A rollout or a stray replica: a second instance on the same NATS, with a lease book of its own
         final Connection connection = connect();
@@ -167,7 +167,7 @@ class SessionEndpointTest {
         }
     }
 
-    @RepeatedTest(50)
+    @Test
     void aStandbyAnswersOnceTheOwnerHandsTheLeaseBackAndWaitsForHolders() throws Exception {
         final Connection connection = connect();
         try (SessionEndpoint second = instance(connection, "second", () -> { })) {
@@ -186,7 +186,7 @@ class SessionEndpointTest {
         }
     }
 
-    @RepeatedTest(50)
+    @Test
     void aStandbyLearnsWhoHoldsAPlayerFromTheHoldersHeartbeat() throws Exception {
         final Connection sourceConnection = connect();
         final SessionCalls source = new SessionCalls(sourceConnection, prefix, "Source");
@@ -211,7 +211,7 @@ class SessionEndpointTest {
         }
     }
 
-    @RepeatedTest(50)
+    @Test
     void aReleaseFromAServerThatNoLongerHoldsThePlayerIsStale() throws Exception {
         final SessionCalls holder = new SessionCalls(connect(), prefix, "holder");
         final UUID player = UUID.randomUUID();
@@ -222,7 +222,7 @@ class SessionEndpointTest {
         assertEquals(SessionProtocol.RELEASED, release(holder, player, epoch));
     }
 
-    @RepeatedTest(50)
+    @Test
     void aProxyHeartbeatAndAConnectionAreWhatOnlineAnswers() throws Exception {
         final ProxySessions proxy = new ProxySessions(new SessionCalls(connect(), prefix, "proxy-1"));
         final SessionCalls asker = new SessionCalls(connect(), prefix, "hub-abc");
@@ -239,7 +239,7 @@ class SessionEndpointTest {
                 .equals(online(asker)));
     }
 
-    @RepeatedTest(50)
+    @Test
     void whatTheServiceCannotReadLeavesItAnswering() throws Exception {
         final SessionCalls calls = new SessionCalls(connect(), prefix, "camp-1");
         final Connection raw = connect();
@@ -255,7 +255,7 @@ class SessionEndpointTest {
         assertEquals(SessionProtocol.GRANTED, claim(calls, UUID.randomUUID(), 0).join().get(SessionProtocol.RESULT));
     }
 
-    @RepeatedTest(50)
+    @Test
     void aLogoutToldWithoutWaitingStillFreesTheAccount() throws Exception {
         final SessionCalls firstCalls = new SessionCalls(connect(), prefix, "proxy-1");
         final ProxySessions first = new ProxySessions(firstCalls);

@@ -44,8 +44,9 @@ public class CampStore {
     }
 
     /**
-     * Reads a clan's camp, or makes an empty one for a clan that has never had a camp before. Reading is what puts it
-     * within reach of {@link #cached(long)}, so anything that will need it should ask well before it does.
+     * Reads a clan's camp, or makes an empty one for a clan that has never had a camp before, and fails when the record
+     * cannot be read. Reading is what puts it within reach of {@link #cached(long)}, so anything that will need it
+     * should ask well before it does.
      * <p>
      * A camp read before is read again, because another server may have hosted and written it since. The newer record
      * replaces the held one only while this server has nothing of its own still to write, since that would be lost.
@@ -62,11 +63,11 @@ public class CampStore {
                     }
                     return camp;
                 })
-                .exceptionally(ex -> {
-                    // No version is known for a record that cannot be read, so every write of the empty camp held in
-                    // its place is refused and the bad read never becomes a lost camp.
-                    log.error("Could not read the camp record for clan {}", clanId, ex).submit();
-                    return Optional.empty();
+                .whenComplete((found, ex) -> {
+                    if (ex != null) {
+                        // Nothing is held in its place, so the next load reads it again and no camp opens empty
+                        log.error("Could not read the camp record for clan {}", clanId, ex).submit();
+                    }
                 })
                 .thenApply(found -> records.computeIfAbsent(clanId, unused -> found.orElseGet(Camp::new)));
     }

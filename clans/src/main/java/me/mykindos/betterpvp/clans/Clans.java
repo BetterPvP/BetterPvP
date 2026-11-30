@@ -130,6 +130,8 @@ public class Clans extends BPvPPlugin {
             // Counted from before the read, so a change made while the clans load shows as missed
             injector.getInstance(ClanChangeFeed.class).startFrom(clanManager.getRepository().getChangeSequence());
             clanManager.loadFromList(clanManager.getRepository().getAll());
+            // A pillage keeps running across a restart of this server
+            injector.getInstance(ClanChangeFeed.class).adoptPillages(clanManager.getRepository().getActivePillages());
             injector.getInstance(ClanBank.class).sync(clanManager.getObjects().values());
 
             updateEventExecutor.loadPlugin(this);

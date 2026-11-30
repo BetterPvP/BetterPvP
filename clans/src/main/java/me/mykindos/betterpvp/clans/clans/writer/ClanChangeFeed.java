@@ -10,6 +10,8 @@ import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandedElsewhereEvent;
+import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
+import me.mykindos.betterpvp.clans.clans.pillage.StoredPillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanMetadataRecord;
 import me.mykindos.betterpvp.clans.protocol.ClanChange;
@@ -72,7 +74,8 @@ public class ClanChangeFeed {
         BANNER,
         VAULT,
         MAILBOX,
-        TERRITORY
+        TERRITORY,
+        PILLAGES
     }
 
     private final Clans clans;
@@ -106,6 +109,7 @@ public class ClanChangeFeed {
             case VAULT -> EnumSet.of(Part.CLAN, Part.VAULT);
             case MAILBOX -> EnumSet.of(Part.CLAN, Part.MAILBOX);
             case CLAIM, UNCLAIM -> EnumSet.of(Part.CLAN, Part.TERRITORY);
+            case PILLAGE -> EnumSet.of(Part.CLAN, Part.PILLAGES);
             default -> EnumSet.of(Part.CLAN);
         };
     }
@@ -212,6 +216,9 @@ public class ClanChangeFeed {
         if (parts.contains(Part.TERRITORY)) {
             snapshot.territory(repository.getTerritoryChunks(id));
         }
+        if (parts.contains(Part.PILLAGES)) {
+            snapshot.pillages(repository.getActivePillages(id));
+        }
         return snapshot.build();
     }
 
@@ -271,6 +278,26 @@ public class ClanChangeFeed {
         }
         if (snapshot.getTerritory() != null) {
             applyTerritory(clan, snapshot.getTerritory());
+        }
+        adoptPillages(snapshot.getPillages());
+    }
+
+    /**
+     * Tracks running pillages this server did not start, between clans it holds. Pillages end on every server by
+     * their finish time, so only starts travel.
+     */
+    public void adoptPillages(@NotNull List<StoredPillage> pillages) {
+        for (StoredPillage stored : pillages) {
+            final Optional<Clan> pillager = clanManager.getClanById(stored.getPillager());
+            final Optional<Clan> pillaged = clanManager.getClanById(stored.getPillaged());
+            if (pillager.isEmpty() || pillaged.isEmpty()) {
+                continue;
+            }
+            final Pillage pillage = new Pillage(pillager.get(), pillaged.get());
+            pillage.setPillageStartTime(stored.getStartedAt());
+            pillage.setPillageFinishTime(stored.getFinishAt());
+            pillage.setAbsolutionFinishTime(stored.getFinishAt());
+            clanManager.getPillageHandler().adopt(pillage);
         }
     }
 
@@ -383,5 +410,6 @@ public class ClanChangeFeed {
         @Nullable String vault;
         @Nullable String mailbox;
         @Nullable List<String> territory;
+        @Builder.Default List<StoredPillage> pillages = List.of();
     }
 }

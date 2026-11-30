@@ -57,7 +57,7 @@ class ClanServiceTest {
 
     private static final Set<String> CLAN_TABLES = Set.of("clans", "clan_metadata", "clan_members", "clan_alliances",
             "clan_enemies", "clan_camp_permissions", "clan_properties", "clan_territory", "clan_energy_drains",
-                "clan_change_sequence");
+                "clan_change_sequence", "clan_pillages");
     private static final Path MIGRATIONS = Path.of("../clans/src/main/resources/clans-migrations/postgres");
 
     @Container

@@ -42,5 +42,11 @@ public enum ClanOp {
      * other clan's dominance over this one falls by that much, and this one's rises by it only when the other's was
      * already none. Both stay between 0 and 100.
      */
-    DOMINANCE_KILL
+    DOMINANCE_KILL,
+    /**
+     * The clan starts pillaging {@link ClanMutation#getOther()} until the epoch millisecond in
+     * {@link ClanMutation#getValue()}. Ends their enmity both ways. Refused while a pillage between them is running, so
+     * only one server starts it.
+     */
+    PILLAGE
 }

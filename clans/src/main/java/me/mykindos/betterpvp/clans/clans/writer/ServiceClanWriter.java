@@ -6,6 +6,7 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
+import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
@@ -255,6 +256,15 @@ public class ServiceClanWriter implements ClanWriter {
                 .other(killed.getId())
                 .value(Double.toString(amount))
                 .build());
+    }
+
+    @Override
+    public @NotNull CompletableFuture<Boolean> pillage(@NotNull Pillage pillage) {
+        return send(ClanMutation.builder().op(ClanOp.PILLAGE).clan(pillage.getPillager().getId())
+                .other(pillage.getPillaged().getId())
+                .value(Long.toString(pillage.getPillageFinishTime()))
+                .build())
+                .thenApply(ClanReply::isApplied);
     }
 
     private static @NotNull ClanMutation.ClanMutationBuilder mutation(@NotNull ClanOp op, @NotNull Clan clan) {

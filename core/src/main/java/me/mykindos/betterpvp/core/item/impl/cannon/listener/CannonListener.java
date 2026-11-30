@@ -32,10 +32,10 @@ import me.mykindos.betterpvp.core.item.impl.cannon.ride.CannonRideService;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
+import me.mykindos.betterpvp.core.utilities.location.Geometry;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.data.CustomDataType;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -181,7 +181,7 @@ public class CannonListener implements Listener {
 
             if (entity.getTicksLived() > 1 && projectile.isBlockCollision()) {
                 final BoundingBox box = entity.getBoundingBox().clone().expand(0.1);
-                if (UtilLocation.getBoundingBoxCorners(entity.getWorld(), box).stream()
+                if (Geometry.getBoundingBoxCorners(entity.getWorld(), box).stream()
                         .anyMatch(corner -> !corner.getBlock().isPassable())) {
                     projectile.getAmmo().onImpact(projectile, current);
                     iterator.remove();

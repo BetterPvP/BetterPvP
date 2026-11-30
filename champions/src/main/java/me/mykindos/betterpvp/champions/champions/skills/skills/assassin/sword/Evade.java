@@ -27,6 +27,7 @@ import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.utilities.block.Footing;
+import me.mykindos.betterpvp.core.utilities.location.Facing;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -158,7 +159,7 @@ public class Evade extends ChannelSkill implements InteractSkill, CooldownSkill,
             double newCooldown = getSuccessCooldown(level) + channelTimeInSeconds * getChannelTimeCooldownMultiplier(level);
 
             if (!isReverse) {
-                if (!UtilLocation.isInFront(ent, player.getLocation())) {
+                if (!Facing.isInFront(ent, player.getLocation())) {
                     player.setRotation(ent.getLocation().getYaw(), ent.getLocation().getPitch());
                 }
             }

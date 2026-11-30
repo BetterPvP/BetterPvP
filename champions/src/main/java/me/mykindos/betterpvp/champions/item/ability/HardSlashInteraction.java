@@ -19,9 +19,9 @@ import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.config.Config;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
+import me.mykindos.betterpvp.core.utilities.location.Geometry;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.selector.entity.EntityFilters;
@@ -87,7 +87,7 @@ public class HardSlashInteraction extends CooldownInteraction implements Display
         final Location center = actor.getEntity().getLocation();
 
         // Play flame particles
-        final List<Location> circumference = UtilLocation.getCircumference(center, 0.5, 15);
+        final List<Location> circumference = Geometry.getCircumference(center, 0.5, 15);
         final List<ParticleBuilder> flameParticles = new ArrayList<>();
         for (Location location : circumference) {
             Vector flameDirection = location.clone().subtract(center).toVector();
@@ -106,7 +106,7 @@ public class HardSlashInteraction extends CooldownInteraction implements Display
         }, 3, 1L);
 
         // Play redstone ring
-        final List<Location> ringLocations = UtilLocation.getCircumference(center, radius, 50);
+        final List<Location> ringLocations = Geometry.getCircumference(center, radius, 50);
         final List<ParticleBuilder> redstoneParticles = new ArrayList<>();
         for (Location location : ringLocations) {
             final ParticleBuilder particles = Particle.DUST.builder()

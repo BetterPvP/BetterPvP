@@ -23,10 +23,10 @@ import me.mykindos.betterpvp.core.item.config.Config;
 import me.mykindos.betterpvp.core.item.config.ConfigEntry;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
+import me.mykindos.betterpvp.core.utilities.location.Geometry;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import me.mykindos.betterpvp.core.utilities.model.MultiRayTraceResult;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
@@ -244,14 +244,14 @@ public class BattoDoInteraction extends AbstractInteraction implements Displayed
                 new SoundEffect(Sound.ITEM_TRIDENT_RIPTIDE_3, 0.8F, 0.6F).play(actor.getLocation());
 
                 final List<ParticleBuilder> particles = new ArrayList<>();
-                for (Location location : UtilLocation.getCircumference(actor.getLocation(), 0.8, 15)) {
+                for (Location location : Geometry.getCircumference(actor.getLocation(), 0.8, 15)) {
                     particles.add(Particle.FLAME.builder()
                             .count(1)
                             .speed(0)
                             .location(location)
                             .receivers(60));
                 }
-                for (Location location : UtilLocation.getCircumference(actor.getLocation(), 0.7, 15)) {
+                for (Location location : Geometry.getCircumference(actor.getLocation(), 0.7, 15)) {
                     particles.add(Particle.TRIAL_SPAWNER_DETECTION.builder()
                             .count(1)
                             .speed(0.01)

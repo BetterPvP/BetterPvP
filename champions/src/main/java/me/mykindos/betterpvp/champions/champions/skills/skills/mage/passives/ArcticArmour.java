@@ -25,6 +25,7 @@ import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.events.EntityProperty;
+import me.mykindos.betterpvp.core.utilities.location.Facing;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import net.kyori.adventure.text.Component;
@@ -164,7 +165,7 @@ public class ArcticArmour extends ActiveToggleSkill implements EnergySkill, Defe
         final Location reference = player.getLocation();
         reference.setPitch(0);
 
-        final Location relative = UtilLocation.fromAngleDistance(reference, radius, angle);
+        final Location relative = Facing.fromAngleDistance(reference, radius, angle);
         final Optional<Location> closestSurface = UtilLocation.getClosestSurfaceBlock(relative, 3, true);
         closestSurface.ifPresent(loc -> loc.add(0, 2.2, 0));
         final Location result = closestSurface.orElse(relative.add(0, 1.2, 0));

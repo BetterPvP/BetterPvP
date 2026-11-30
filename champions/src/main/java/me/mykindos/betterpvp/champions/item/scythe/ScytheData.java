@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.skills.data.ChargeData;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.utilities.UtilLocation;
+import me.mykindos.betterpvp.core.utilities.location.Facing;
 import me.mykindos.betterpvp.core.utilities.math.VectorLine;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import org.bukkit.Color;
@@ -194,7 +195,7 @@ public class ScytheData {
                 final int colorDelta = (int) ((ticks / maxRadiusTicks) * 25);
                 final double particleRadius = ((double) radius / maxRadiusTicks) * ticks;
                 for (int degree = 0; degree <= 360; degree += 15) {
-                    final Location absRingPoint = UtilLocation.fromFixedAngleDistance(loc, particleRadius, degree);
+                    final Location absRingPoint = Facing.fromFixedAngleDistance(loc, particleRadius, degree);
 
                     final Optional<Location> ringPoint = UtilLocation.getClosestSurfaceBlock(absRingPoint, 3.0, true);
                     final Location particleLoc = ringPoint.orElse(absRingPoint).add(0.0, 1.1, 0.0);

@@ -7,7 +7,7 @@ import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
+import me.mykindos.betterpvp.core.utilities.location.Facing;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -92,7 +92,7 @@ public class HitboxHandler implements Listener {
             }
         }
 
-        if (!UtilLocation.isInFront(player, entity.getLocation()) && !UtilLocation.isInFront(player, entity.getEyeLocation())) {
+        if (!Facing.isInFront(player, entity.getLocation()) && !Facing.isInFront(player, entity.getEyeLocation())) {
             return; // Return if the entity is behind the player
         }
 

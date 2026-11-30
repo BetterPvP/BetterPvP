@@ -19,13 +19,13 @@ import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.utilities.location.Geometry;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -145,7 +145,7 @@ public class StormSphere extends PrepareArrowSkill implements AreaOfEffectSkill,
             if (UtilTime.elapsed(entry.getValue().getLastParticleSpawn(), 1000L)) {
                 entry.getValue().setLastParticleSpawn(System.currentTimeMillis());
 
-                for (Location point : UtilLocation.getSphere(entry.getValue().getLocation(), radius, 25)) {
+                for (Location point : Geometry.getSphere(entry.getValue().getLocation(), radius, 25)) {
                     spawnParticles(player, point);
                 }
                 for (LivingEntity target : UtilEntity.getNearbyEnemies(player, location, radius)) {
@@ -167,7 +167,7 @@ public class StormSphere extends PrepareArrowSkill implements AreaOfEffectSkill,
         if (!arrows.contains(arrow)) return;
         if (!hasSkill(player)) return;
 
-        for (Location point : UtilLocation.getSphere(arrow.getLocation(), radius, 25)) {
+        for (Location point : Geometry.getSphere(arrow.getLocation(), radius, 25)) {
             spawnParticles(player, point);
         }
 

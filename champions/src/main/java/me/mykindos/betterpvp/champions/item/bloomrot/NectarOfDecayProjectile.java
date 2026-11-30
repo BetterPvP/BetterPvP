@@ -5,8 +5,8 @@ import me.mykindos.betterpvp.core.combat.events.EntityCanHurtEntityEvent;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.interaction.Interaction;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
+import me.mykindos.betterpvp.core.utilities.location.Geometry;
 import me.mykindos.betterpvp.core.utilities.math.VectorLine;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.projectile.Projectile;
@@ -125,7 +125,7 @@ public class NectarOfDecayProjectile extends Projectile {
         // Cylindrical cone trail around the projectile path
         // If it hits the ground, spread
         final Location direction = lastLocation.clone().subtract(location);
-        for (Location particlePoint : UtilLocation.getCircumference(getLocation(), coneRadius, (int) (coneRadius * 10))) {
+        for (Location particlePoint : Geometry.getCircumference(getLocation(), coneRadius, (int) (coneRadius * 10))) {
             final Color color = Math.random() > 0.5 ? Color.fromRGB(39, 255, 15) : Color.fromRGB(194, 255, 202);
 
             for (Location point : VectorLine.withStepSize(particlePoint, particlePoint.clone().add(direction), 0.2).toLocations()) {

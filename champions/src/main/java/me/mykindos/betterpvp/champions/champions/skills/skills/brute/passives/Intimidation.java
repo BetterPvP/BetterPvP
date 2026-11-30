@@ -16,9 +16,9 @@ import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.UtilSound;
+import me.mykindos.betterpvp.core.utilities.location.Facing;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
@@ -117,7 +117,7 @@ public class Intimidation extends Skill implements PassiveSkill, DebuffSkill {
         }); // Remove enemies that are no longer nearby
 
         for (Player enemy : nearbyEnemies) {
-            if (enemy.hasLineOfSight(player) && UtilLocation.isInFront(enemy, player.getEyeLocation())) {
+            if (enemy.hasLineOfSight(player) && Facing.isInFront(enemy, player.getEyeLocation())) {
                 trackedEnemies.get(player).add(enemy); // track
                 UtilPlayer.setWarningEffect(enemy, 1);
                 if (sounds) {

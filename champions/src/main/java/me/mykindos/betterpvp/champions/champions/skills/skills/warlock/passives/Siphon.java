@@ -20,9 +20,9 @@ import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
+import me.mykindos.betterpvp.core.utilities.location.Geometry;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -208,7 +208,7 @@ public class Siphon extends Skill implements PassiveSkill, MovementSkill, BuffSk
                     return;
                 }
 
-                if (UtilLocation.getDistance(position, playerLoc) < 1) {
+                if (Geometry.getDistance(position, playerLoc) < 1) {
                     if (Math.random() < getRandomSiphonHealthGainChance(level)) {
                         double healthToGain = getHealthGainedOnRandomSiphon(level);
                         double actualHeal = UtilEntity.health(player, healthToGain);

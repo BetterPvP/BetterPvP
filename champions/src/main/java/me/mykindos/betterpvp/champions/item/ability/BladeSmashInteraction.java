@@ -14,11 +14,11 @@ import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
 import me.mykindos.betterpvp.core.utilities.block.Footing;
+import me.mykindos.betterpvp.core.utilities.location.Geometry;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.selector.entity.EntityFilters;
@@ -123,7 +123,7 @@ public class BladeSmashInteraction extends SelectorInteraction {
         // Play redstone rings
         for (double r = 0.5; r <= radius; r += 0.5) {
             final int points = (int) (Math.PI * r * 10);
-            final List<Location> ringLocations = UtilLocation.getCircumference(center, r, points);
+            final List<Location> ringLocations = Geometry.getCircumference(center, r, points);
             final List<ParticleBuilder> redstoneParticles = new ArrayList<>();
             for (Location location : ringLocations) {
                 final ParticleBuilder particles = Particle.DUST.builder()

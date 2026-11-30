@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.game.impl.domination.model;
 
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
+import me.mykindos.betterpvp.core.utilities.location.Geometry;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.game.framework.model.Lifecycled;
 import me.mykindos.betterpvp.game.framework.model.team.Team;
@@ -135,7 +135,7 @@ public class CapturePointBlocks implements Lifecycled {
      * Returns nearby players to receive particle and sound effects.
      */
     private Collection<Player> getReceivers() {
-        Location midpoint = UtilLocation.getMidpoint(point.getRegion().getMin(), point.getRegion().getMax());
+        Location midpoint = Geometry.getMidpoint(point.getRegion().getMin(), point.getRegion().getMax());
         return midpoint.getNearbyPlayers(60);
     }
 

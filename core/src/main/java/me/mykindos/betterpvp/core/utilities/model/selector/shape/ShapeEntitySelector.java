@@ -2,7 +2,7 @@ package me.mykindos.betterpvp.core.utilities.model.selector.shape;
 
 import lombok.Builder;
 import lombok.Value;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
+import me.mykindos.betterpvp.core.utilities.location.Nearby;
 import me.mykindos.betterpvp.core.utilities.model.selector.entity.EntityFilter;
 import me.mykindos.betterpvp.core.utilities.model.selector.entity.EntityFilters;
 import me.mykindos.betterpvp.core.utilities.model.selector.entity.EntitySelector;
@@ -77,7 +77,7 @@ public class ShapeEntitySelector implements EntitySelector<LivingEntity> {
         double boundingRadius = shape.getBoundingRadius() + ENTITY_FETCH_BUFFER;
 
         // Gather all nearby living entities within the expanded bounding radius
-        return UtilLocation.getNearbyLivingEntities(loc, boundingRadius).stream()
+        return Nearby.getNearbyLivingEntities(loc, boundingRadius).stream()
                 // Filter by the entity filter
                 .filter(entity -> filter.test(origin, entity))
                 // Filter by precise bounding box intersection with the shape

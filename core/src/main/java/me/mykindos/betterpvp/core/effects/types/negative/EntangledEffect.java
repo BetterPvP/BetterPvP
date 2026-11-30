@@ -9,8 +9,8 @@ import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.block.Footing;
+import me.mykindos.betterpvp.core.utilities.location.Surfaces;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -65,14 +65,14 @@ public class EntangledEffect extends EffectType {
     @Override
     public void onReceive(LivingEntity livingEntity, Effect effect) {
         // Get immediate highest location below location
-        final Optional<Location> closestSurfaceBelow = UtilLocation.getClosestSurfaceBelow(livingEntity.getLocation());
+        final Optional<Location> closestSurfaceBelow = Surfaces.getClosestSurfaceBelow(livingEntity.getLocation());
         if (closestSurfaceBelow.isEmpty()) {
             return;
         }
 
         // Only pull them down if theyre in the air
         final Location targetLocation = closestSurfaceBelow.get();
-        final Location vineLocation = UtilLocation.getClosestSurfaceBlock(targetLocation, 3.0, true)
+        final Location vineLocation = Surfaces.getClosestSurfaceBlock(targetLocation, 3.0, true)
                 .orElse(targetLocation.clone());
         final Vector distance = livingEntity.getLocation().clone().subtract(vineLocation).toVector();
         // we want it to reach in half a second
@@ -114,7 +114,7 @@ public class EntangledEffect extends EffectType {
         // If they arent floored and they are on the floor, spawn
         if (!this.floored.contains(livingEntity) && Footing.isGrounded(livingEntity)) {
             // Get immediate highest location below location
-            final Optional<Location> closestSurfaceBelow = UtilLocation.getClosestSurfaceBelow(livingEntity.getLocation());
+            final Optional<Location> closestSurfaceBelow = Surfaces.getClosestSurfaceBelow(livingEntity.getLocation());
             if (closestSurfaceBelow.isEmpty()) {
                 return;
             }
@@ -130,7 +130,7 @@ public class EntangledEffect extends EffectType {
             for (int i = 0; i < 50; i++) {
                 final Vector offset = new Vector(Math.random() * 7 - 3.5, 0,Math.random() * 7 - 3.5);
                 final Location offsetLoc = targetLocation.clone().add(offset);
-                final Optional<Location> closestSurfaceBlock = UtilLocation.getClosestSurfaceBlock(offsetLoc, 3.0, true);
+                final Optional<Location> closestSurfaceBlock = Surfaces.getClosestSurfaceBlock(offsetLoc, 3.0, true);
                 if (closestSurfaceBlock.isEmpty()) continue;
 
                 final Location result = closestSurfaceBlock.get().clone().add(0, 1.1, 0);

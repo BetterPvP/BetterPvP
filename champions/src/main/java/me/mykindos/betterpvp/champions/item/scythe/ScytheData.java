@@ -8,8 +8,8 @@ import lombok.Setter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.skills.data.ChargeData;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.location.Facing;
+import me.mykindos.betterpvp.core.utilities.location.Surfaces;
 import me.mykindos.betterpvp.core.utilities.math.VectorLine;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import org.bukkit.Color;
@@ -197,7 +197,7 @@ public class ScytheData {
                 for (int degree = 0; degree <= 360; degree += 15) {
                     final Location absRingPoint = Facing.fromFixedAngleDistance(loc, particleRadius, degree);
 
-                    final Optional<Location> ringPoint = UtilLocation.getClosestSurfaceBlock(absRingPoint, 3.0, true);
+                    final Optional<Location> ringPoint = Surfaces.getClosestSurfaceBlock(absRingPoint, 3.0, true);
                     final Location particleLoc = ringPoint.orElse(absRingPoint).add(0.0, 1.1, 0.0);
                     Particle.DUST.builder()
                             .color(203 + colorDelta, 92, 255)

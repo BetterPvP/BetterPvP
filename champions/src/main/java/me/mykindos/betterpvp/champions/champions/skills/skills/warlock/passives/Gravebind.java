@@ -14,11 +14,11 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.block.Footing;
+import me.mykindos.betterpvp.core.utilities.location.Surfaces;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -156,7 +156,7 @@ public class Gravebind extends Skill implements CooldownToggleSkill, Listener, C
         final double angle = UtilMath.RANDOM.nextDouble() * Math.PI * 2;
         final double distance = Math.sqrt(UtilMath.RANDOM.nextDouble()) * radius;
         final Location offset = center.clone().add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance);
-        return UtilLocation.getClosestSurfaceBlock(offset, 3.0, true).map(location -> location.add(0, 1.1, 0));
+        return Surfaces.getClosestSurfaceBlock(offset, 3.0, true).map(location -> location.add(0, 1.1, 0));
     }
 
     @Override

@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
 import me.mykindos.betterpvp.core.utilities.events.EntityProperty;
 import me.mykindos.betterpvp.core.utilities.events.FetchNearbyEntityEvent;
 import me.mykindos.betterpvp.core.utilities.events.GetEntityRelationshipEvent;
+import me.mykindos.betterpvp.core.utilities.location.Nearby;
 import me.mykindos.betterpvp.core.utilities.model.EntityRemovalReason;
 import me.mykindos.betterpvp.core.utilities.model.MultiRayTraceResult;
 import me.mykindos.betterpvp.core.utilities.model.data.CustomDataType;
@@ -236,7 +237,7 @@ public class UtilEntity {
     public static List<KeyValue<LivingEntity, EntityProperty>> getNearbyEntities(LivingEntity source, Location location, double radius, EntityProperty entityProperty) {
         if(!source.getWorld().equals(location.getWorld())) return new ArrayList<>();
         List<KeyValue<LivingEntity, EntityProperty>> livingEntities = new ArrayList<>();
-        UtilLocation.getNearbyLivingEntities(location, radius).stream()
+        Nearby.getNearbyLivingEntities(location, radius).stream()
                 .filter(livingEntity -> {
                     if (livingEntity.equals(source)) return false;
                     if(livingEntity instanceof Player player) {

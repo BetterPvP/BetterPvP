@@ -1,7 +1,5 @@
-package me.mykindos.betterpvp.core.utilities;
+package me.mykindos.betterpvp.core.utilities.location;
 
-import me.mykindos.betterpvp.core.utilities.location.Facing;
-import me.mykindos.betterpvp.core.utilities.location.Geometry;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -32,9 +30,9 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** Pins what UtilLocation answers before its methods move to smaller classes (CLANS-121). */
+/** Pins what the location helpers answer about facing, geometry, surfaces, nearby entities and teleports. */
 @DisplayName("Location helpers")
-class UtilLocationTest {
+class LocationHelpersTest {
 
     private static final double EPSILON = 1e-6;
 
@@ -144,20 +142,20 @@ class UtilLocationTest {
         stone(20, 101, 20);
 
         final Location above = new Location(world, 20.5, 105, 20.5);
-        final Optional<Location> surface = UtilLocation.getClosestSurfaceBlock(above, 10, true);
+        final Optional<Location> surface = Surfaces.getClosestSurfaceBlock(above, 10, true);
         assertTrue(surface.isPresent());
         assertEquals(101, surface.get().getY(), EPSILON);
         assertEquals(20.5, surface.get().getX(), EPSILON);
 
         final Location inside = new Location(world, 20.5, 100, 20.5);
-        assertEquals(101, UtilLocation.getClosestSurfaceBlock(inside, 10, false).orElseThrow().getY(), EPSILON);
-        assertEquals(20, UtilLocation.getClosestSurfaceBlock(inside, 10, false).orElseThrow().getX(), EPSILON);
-        assertTrue(UtilLocation.getClosestSurfaceBlock(above, 2, false).isEmpty());
+        assertEquals(101, Surfaces.getClosestSurfaceBlock(inside, 10, false).orElseThrow().getY(), EPSILON);
+        assertEquals(20, Surfaces.getClosestSurfaceBlock(inside, 10, false).orElseThrow().getX(), EPSILON);
+        assertTrue(Surfaces.getClosestSurfaceBlock(above, 2, false).isEmpty());
 
-        final Optional<Location> below = UtilLocation.getClosestSurfaceBelow(above, 10);
+        final Optional<Location> below = Surfaces.getClosestSurfaceBelow(above, 10);
         assertTrue(below.isPresent());
         assertEquals(101, below.get().getY(), EPSILON);
-        assertTrue(UtilLocation.getClosestSurfaceBelow(above, 2).isEmpty());
+        assertTrue(Surfaces.getClosestSurfaceBelow(above, 2).isEmpty());
     }
 
     @Test
@@ -165,13 +163,13 @@ class UtilLocationTest {
     void teleportCoordinates() {
         final Location from = new Location(world, 10, 70, -5);
 
-        final Location absolute = UtilLocation.getTeleportLocation(from, new String[]{"1", "2", "3"});
+        final Location absolute = Teleports.getTeleportLocation(from, new String[]{"1", "2", "3"});
         assertEquals(new Vector(1, 2, 3), absolute.toVector());
 
-        final Location relative = UtilLocation.getTeleportLocation(from, new String[]{"~1", "~", "~-2"});
+        final Location relative = Teleports.getTeleportLocation(from, new String[]{"~1", "~", "~-2"});
         assertEquals(new Vector(11, 70, -7), relative.toVector());
 
-        final Location spawn = UtilLocation.getTeleportLocation(from, new String[]{"1"});
+        final Location spawn = Teleports.getTeleportLocation(from, new String[]{"1"});
         assertEquals(world.getSpawnLocation(), spawn);
     }
 
@@ -191,15 +189,15 @@ class UtilLocationTest {
         final Location origin = new Location(world, 40.5, 110, 40.5);
         final BoundingBox box = new BoundingBox(0, 0, 0, 0.6, 1.8, 0.6);
 
-        final Location end = UtilLocation.gracefulRayTrace(origin, new Vector(1, 0, 0), 5, box, location -> true).orElseThrow();
+        final Location end = Teleports.gracefulRayTrace(origin, new Vector(1, 0, 0), 5, box, location -> true).orElseThrow();
         assertEquals(45.5, end.getX(), EPSILON);
         assertEquals(110, end.getY(), EPSILON);
 
-        final Location stopped = UtilLocation.gracefulRayTrace(origin, new Vector(1, 0, 0), 5, box,
+        final Location stopped = Teleports.gracefulRayTrace(origin, new Vector(1, 0, 0), 5, box,
                 location -> location.getX() < 42).orElseThrow();
         assertTrue(stopped.getX() < 42);
 
-        assertEquals(origin, UtilLocation.shiftOutOfBlocks(origin, box));
+        assertEquals(origin, Teleports.shiftOutOfBlocks(origin, box));
     }
 
     @Test
@@ -217,8 +215,8 @@ class UtilLocationTest {
         when(chunk.getEntities()).thenReturn(new Entity[]{close, closeItem, far});
 
         final Location center = new Location(mockWorld, 0, 0, 0);
-        assertEquals(List.of(close, closeItem), UtilLocation.getNearbyEntities(center, 5));
-        assertEquals(List.of(close), UtilLocation.getNearbyLivingEntities(center, 5));
+        assertEquals(List.of(close, closeItem), Nearby.getNearbyEntities(center, 5));
+        assertEquals(List.of(close), Nearby.getNearbyLivingEntities(center, 5));
     }
 
     private static <T extends Entity> T entityAt(Class<T> type, World in, double x, double y, double z) {

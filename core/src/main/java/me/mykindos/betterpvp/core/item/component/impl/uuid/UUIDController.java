@@ -40,8 +40,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 @CustomLog
 public class UUIDController implements Listener {
 
-    private static final double UUID_CHECK_TIME_SECONDS = 120;
-
     private final ItemFactory itemFactory;
     private final ClientManager clientManager;
     private final UUIDManager uuidManager;
@@ -101,7 +99,7 @@ public class UUIDController implements Listener {
                 entries.add(new UUIDEntry(item, itemFactory.fromItemStack(itemStack).orElseThrow())));
     }
 
-    @UpdateEvent(delay = (long) (1 * 1000 * UUID_CHECK_TIME_SECONDS))
+    @UpdateEvent(delay = 120_000) // every two minutes
     public void checkPlayers() {
         log.info("Checking Players for duplicate items").submit();
         uuidSet.clear();

@@ -32,12 +32,6 @@ import java.util.Objects;
 @CustomLog
 public class UuidInventoryListener implements Listener {
 
-    private static final List<InventoryType> INVENTORY_FURNACE_TYPES = List.of(
-            InventoryType.FURNACE,
-            InventoryType.BLAST_FURNACE,
-            InventoryType.SMOKER
-    );
-
     private final Core core;
     private final ItemFactory itemFactory;
     private final UUIDController controller;
@@ -116,7 +110,7 @@ public class UuidInventoryListener implements Listener {
             if (event.getAction().equals(InventoryAction.MOVE_TO_OTHER_INVENTORY)) {
                 Inventory inventory = event.getClickedInventory();
                 assert inventory != null;
-                if (INVENTORY_FURNACE_TYPES.contains(event.getInventory().getType()) && !event.getInventory().equals(event.getClickedInventory())) {
+                if (List.of(InventoryType.FURNACE, InventoryType.BLAST_FURNACE, InventoryType.SMOKER).contains(event.getInventory().getType()) && !event.getInventory().equals(event.getClickedInventory())) {
                     //this is a furnace, UUIDItems cannot be shift clicked in, but can be shift clicked out
                     return;
                 }

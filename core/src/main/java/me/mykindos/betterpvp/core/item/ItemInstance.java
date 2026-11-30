@@ -60,7 +60,8 @@ public class ItemInstance implements Item {
     private final @NotNull ItemStack itemStack;
     private final @NotNull ComponentSerializationRegistry serializationRegistry;
     private final @NotNull ImmutableMap<@NotNull Class<?>, @NotNull ItemComponent> components;
-    private final ItemInstanceView instanceView;
+    // Made on first use, since most instances never need one
+    private ItemInstanceView instanceView;
 
     ItemInstance(@NotNull BaseItem baseItem, @NotNull ItemStack itemStack, @NotNull ComponentSerializationRegistry serializationRegistry) {
         this(baseItem, itemStack, serializationRegistry, new HashMap<>());
@@ -72,7 +73,6 @@ public class ItemInstance implements Item {
         this.baseItem = baseItem;
         this.itemStack = itemStack;
         this.serializationRegistry = serializationRegistry;
-        this.instanceView = new ItemInstanceView(this);
 
         // Build a mutable multimap for initialization
         Map<Class<?>, ItemComponent> mutableComponents = new HashMap<>();
@@ -93,6 +93,9 @@ public class ItemInstance implements Item {
     }
 
     public ItemInstanceView getView() {
+        if (instanceView == null) {
+            instanceView = new ItemInstanceView(this);
+        }
         return instanceView;
     }
 
@@ -144,17 +147,13 @@ public class ItemInstance implements Item {
             return this;
         }
 
-        // Create a mutable copy of the components multimap
         Map<Class<?>, ItemComponent> newComponents = new HashMap<>(components);
-        newComponents.remove(component.getClass(), component);
+        newComponents.remove(component.getClass());
 
-        // Create an exact copy of the current item instance
-        ItemInstance newInstance = new ItemInstance(baseItem, itemStack, serializationRegistry, newComponents);
-
-        // Remove the component from the new instance's ItemStack
-        newInstance.removeComponentFromItemStack(component);
-
-        return newInstance;
+        // A copy, so this instance keeps its own stack. Its data goes first, or the new instance would read it back.
+        final ItemStack stack = itemStack.clone();
+        removeComponentFromItemStack(stack, component);
+        return new ItemInstance(baseItem, stack, serializationRegistry, newComponents);
     }
 
     @Override
@@ -215,10 +214,10 @@ public class ItemInstance implements Item {
         }
     }
 
-    private void removeComponentFromItemStack(ItemComponent component) {
+    private void removeComponentFromItemStack(ItemStack stack, ItemComponent component) {
         // Only need to remove from ItemStack if it was serialized
         if (baseItem.shouldSerializeComponent(component)) {
-            updateComponentsContainer(container -> {
+            updateComponentsContainer(stack, container -> {
                 // Find the serializer for this component and remove its data
                 Optional<ComponentSerializer<ItemComponent>> serializerOpt = getSerializer(component);
                 serializerOpt.ifPresent(serializer -> serializer.delete(component, container));
@@ -250,7 +249,11 @@ public class ItemInstance implements Item {
      * Automatically saves changes back to the ItemStack.
      */
     private void updateComponentsContainer(Consumer<PersistentDataContainer> operation) {
-        ItemMeta meta = itemStack.getItemMeta();
+        updateComponentsContainer(itemStack, operation);
+    }
+
+    private void updateComponentsContainer(ItemStack stack, Consumer<PersistentDataContainer> operation) {
+        ItemMeta meta = stack.getItemMeta();
         if (meta == null) return;
 
         PersistentDataContainer root = meta.getPersistentDataContainer();
@@ -272,7 +275,7 @@ public class ItemInstance implements Item {
             } else {
                 root.set(COMPONENTS_KEY, PersistentDataType.TAG_CONTAINER, componentsContainer);
             }
-            itemStack.setItemMeta(meta);
+            stack.setItemMeta(meta);
         }
     }
 

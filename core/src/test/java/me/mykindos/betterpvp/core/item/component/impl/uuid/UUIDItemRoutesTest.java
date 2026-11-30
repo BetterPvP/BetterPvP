@@ -261,10 +261,12 @@ class UUIDItemRoutesTest {
         return tracked;
     }
 
+    // A Location holds its world weakly, so the world is kept here or it can be collected mid-test
+    private static final World WORLD = mock(World.class);
+
     private static Location location() {
-        final World world = mock(World.class);
-        when(world.getName()).thenReturn("world");
-        return new Location(world, 10, 64, 10);
+        when(WORLD.getName()).thenReturn("world");
+        return new Location(WORLD, 10, 64, 10);
     }
 
     private static Block block() {

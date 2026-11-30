@@ -151,7 +151,9 @@ class CoreBridgeTest {
     @Test
     void everyScannedClassDaggerBuildsIsBridged() {
         final Set<String> bridged = names(bridged());
+        final Set<Class<?>> featureOwned = featureOwned();
         final Set<String> unbridged = names(daggerBuilt().stream()
+                .filter(type -> !featureOwned.contains(type))
                 .filter(CoreBridgeTest::foundByScan)
                 .collect(Collectors.toSet()));
         unbridged.removeAll(bridged);
@@ -193,14 +195,28 @@ class CoreBridgeTest {
      * injected constructors need from core, stopping at what Guice still owns.
      */
     private static Set<Class<?>> daggerBuilt() {
+        // A module builds its types whether or not a moved service asks for them
+        final Set<Class<?>> roots = new HashSet<>(movedServices());
+        roots.addAll(fromModules().keySet());
+        return reachableFrom(roots);
+    }
+
+    /**
+     * What core's features build and register. Core's scans skip what a feature registered, so these need no bridge
+     * for the loaders, only for Guice classes that inject them.
+     */
+    private static Set<Class<?>> featureOwned() {
+        final List<Type> features = fromModules().getOrDefault(Feature.class, List.of());
+        return reachableFrom(features.stream().map(CoreBridgeTest::provided).collect(Collectors.toSet()));
+    }
+
+    private static Set<Class<?>> reachableFrom(Set<Class<?>> roots) {
         final Set<Class<?>> guiceOwned = Arrays.stream(GuiceOwnedServices.class.getMethods())
                 .map(Method::getReturnType)
                 .collect(Collectors.toSet());
         final Map<Class<?>, List<Type>> fromModules = fromModules();
         final Set<Class<?>> seen = new HashSet<>();
-        final Deque<Class<?>> queue = new ArrayDeque<>(movedServices());
-        // A module builds its types whether or not a moved service asks for them
-        queue.addAll(fromModules.keySet());
+        final Deque<Class<?>> queue = new ArrayDeque<>(roots);
         while (!queue.isEmpty()) {
             final Class<?> type = queue.pop();
             if (!type.getName().startsWith("me.mykindos.betterpvp.core.") || guiceOwned.contains(type) || type == Core.class || !seen.add(type)) {

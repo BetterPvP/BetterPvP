@@ -1,7 +1,11 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
+import dagger.Binds;
 import dagger.Module;
+import dagger.multibindings.ClassKey;
+import dagger.multibindings.IntoMap;
 import dagger.multibindings.Multibinds;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketablesFeature;
 
 import java.util.Map;
 
@@ -14,5 +18,10 @@ interface CoreFeaturesModule {
 
     @Multibinds
     Map<Class<?>, Feature> features();
+
+    @Binds
+    @IntoMap
+    @ClassKey(SocketablesFeature.class)
+    Feature socketables(SocketablesFeature feature);
 
 }

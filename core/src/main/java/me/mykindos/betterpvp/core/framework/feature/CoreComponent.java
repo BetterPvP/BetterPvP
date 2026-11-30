@@ -34,6 +34,7 @@ import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketablesModule;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoModule;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoRegistry;
@@ -69,7 +70,7 @@ import java.util.Map;
 @Singleton
 @Component(dependencies = GuiceOwnedServices.class, modules = {
         CannonAmmoModule.class, CoreBindingsModule.class, CoreConfigModule.class, CoreFeaturesModule.class,
-        LedgerModule.class, NetModule.class, NetworkRosterModule.class, PlacementModule.class})
+        LedgerModule.class, NetModule.class, NetworkRosterModule.class, PlacementModule.class, SocketablesModule.class})
 public interface CoreComponent extends CoreServices {
 
     /** Core's own features, which {@code Core} enables before its classpath scans. */

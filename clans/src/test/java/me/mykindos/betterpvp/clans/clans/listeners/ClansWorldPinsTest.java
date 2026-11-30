@@ -133,8 +133,7 @@ class ClansWorldPinsTest {
                         items, itemFactory),
                 new ClanWorldEnvironmentListener(clanManager, clientManager, tags, zones, rules, blocks),
                 new ClansWorldListener(clanManager, clientManager, clans,
-                        mock(EffectManager.class), mock(EnergyService.class), cooldowns,
-                        blocks, items, itemFactory, tags, zones, rules));
+                        mock(EffectManager.class), mock(EnergyService.class), itemFactory, zones));
     }
 
     @Test

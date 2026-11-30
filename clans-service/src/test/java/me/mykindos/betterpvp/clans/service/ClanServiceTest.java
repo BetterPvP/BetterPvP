@@ -43,6 +43,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
@@ -365,6 +368,58 @@ class ClanServiceTest {
         assertFalse(send(server, transfer(1L, UUID.randomUUID(), heir)).isApplied(), "Only a member can lead");
         assertFalse(send(server, ClanMutation.builder().op(ClanOp.LEADER_TRANSFER).clan(1L).member(other)
                 .value("nobody").build()).isApplied());
+    }
+
+    @Test
+    void twoWritersAtOnceNeverGiveAChunkTwoOwnersOrAPlayerTwoClans() throws Exception {
+        final Connection server = server();
+        assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
+        assertTrue(send(server, create(2L, "Bravo", UUID.randomUUID())).isApplied());
+        // Two stores, as two service pods left running side by side would have
+        final ClanStore first = new ClanStore(dataSource);
+        final ClanStore second = new ClanStore(dataSource);
+
+        for (int round = 0; round < 40; round++) {
+            final String chunk = "world/" + round + "/7";
+            final UUID player = UUID.randomUUID();
+            race(() -> first.apply(ClanMutation.builder().op(ClanOp.CLAIM).clan(1L).value(chunk).build()),
+                    () -> second.apply(ClanMutation.builder().op(ClanOp.CLAIM).clan(2L).value(chunk).build()));
+            race(() -> first.apply(member(ClanOp.MEMBER_ADD, 1L, player, "RECRUIT")),
+                    () -> second.apply(member(ClanOp.MEMBER_ADD, 2L, player, "RECRUIT")));
+
+            assertEquals(1, count("SELECT COUNT(*) FROM clan_territory WHERE chunk = '" + chunk + "'"), chunk);
+            assertEquals(1, count("SELECT COUNT(*) FROM clan_members WHERE member = '" + player + "'"),
+                    player.toString());
+        }
+    }
+
+    /** Runs both at the same moment and waits for both, a refusal included. */
+    private static void race(StoreCall one, StoreCall other) throws Exception {
+        final CyclicBarrier start = new CyclicBarrier(2);
+        final ExecutorService threads = Executors.newFixedThreadPool(2);
+        try {
+            final var a = threads.submit(() -> attempt(start, one));
+            final var b = threads.submit(() -> attempt(start, other));
+            a.get();
+            b.get();
+        } finally {
+            threads.shutdown();
+        }
+    }
+
+    private static Void attempt(CyclicBarrier start, StoreCall call) throws Exception {
+        start.await();
+        try {
+            call.run();
+        } catch (ClanRefusal | SQLException refused) {
+            // The loser of the race is refused, which is the point
+        }
+        return null;
+    }
+
+    @FunctionalInterface
+    private interface StoreCall {
+        void run() throws Exception;
     }
 
     @Test

@@ -92,7 +92,7 @@ public class ClanChangeFeed {
     public static @NotNull Set<Part> partsOf(@NotNull ClanOp op) {
         return switch (op) {
             case CAMP_PERMISSION -> EnumSet.of(Part.CLAN, Part.CAMP);
-            case PROPERTIES -> EnumSet.of(Part.CLAN, Part.PROPERTIES);
+            case PROPERTIES, PROPERTIES_ADD, ENERGY_DRAIN -> EnumSet.of(Part.CLAN, Part.PROPERTIES);
             case CORE -> EnumSet.of(Part.CLAN, Part.HOME);
             case BANNER -> EnumSet.of(Part.CLAN, Part.BANNER);
             case VAULT -> EnumSet.of(Part.CLAN, Part.VAULT);

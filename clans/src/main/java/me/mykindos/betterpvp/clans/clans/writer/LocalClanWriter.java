@@ -5,6 +5,7 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
+import me.mykindos.betterpvp.clans.protocol.ClanCounters;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.core.components.clans.IClan;
 import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
@@ -12,6 +13,8 @@ import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import org.jetbrains.annotations.NotNull;
 
+import java.math.BigDecimal;
+import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
 
 /** Writes straight to Postgres from this server, for a network of one server where nothing else writes clans. */
@@ -100,6 +103,19 @@ public class LocalClanWriter implements ClanWriter {
     @Override
     public void saveProperty(@NotNull Clan clan, @NotNull String property, @NotNull Object value) {
         repository.saveProperty(clan, property, value);
+    }
+
+    /** Nothing else writes the clan, so the total this server holds is the one to store. */
+    @Override
+    public void addToProperty(@NotNull Clan clan, @NotNull String property, @NotNull BigDecimal amount) {
+        clan.getProperty(property).ifPresent(total -> repository.saveProperty(clan, property, total));
+    }
+
+    @Override
+    public @NotNull CompletableFuture<OptionalInt> drainEnergy(@NotNull Clan clan, long period) {
+        final int left = clan.getEnergy() - ClanCounters.energyDrain(clan.getTerritory().size());
+        clan.setEnergy(left);
+        return CompletableFuture.completedFuture(OptionalInt.of(left));
     }
 
     @Override

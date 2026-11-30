@@ -113,8 +113,9 @@ public class ClanService {
             return ClanReply.refused("Malformed mutation: " + ex.getMessage());
         }
 
+        final String result;
         try {
-            store.apply(mutation);
+            result = store.apply(mutation);
         } catch (ClanRefusal refusal) {
             return ClanReply.refused(refusal.getMessage());
         } catch (SQLException | RuntimeException ex) {
@@ -130,6 +131,6 @@ public class ClanService {
         final NetworkEnvelope announcement = new NetworkEnvelope(ClanTopics.CHANGED, origin, null, false,
                 change.toPayload());
         nats.publish(Subjects.bus(prefix, ClanTopics.CHANGED), codec.encode(announcement));
-        return ClanReply.applied(applied);
+        return ClanReply.applied(applied, result);
     }
 }

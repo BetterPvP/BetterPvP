@@ -15,7 +15,9 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -61,6 +63,29 @@ class ClanCountersTest {
         Network.await("both changes to be stored", () -> "1800".equals(stored(id, "ENERGY")));
         Network.await("both experience gains to be stored", () -> Double.parseDouble(stored(id, "EXPERIENCE")) == 14.0);
         assertEquals("27", stored(id, "POINTS"));
+    }
+
+    @Test
+    @DisplayName("drain a clan's energy once a period, however many servers ask")
+    void energyDrainsOnceAPeriod() throws Exception {
+        final ClanServer first = new ClanServer(network, "drain-1");
+        final ClanServer second = new ClanServer(network, "drain-2");
+        final long id = 6001;
+        assertTrue(first.server.mutate(ClanMutation.builder().op(ClanOp.CREATE).clan(id).name("Sleepers").realm(1)
+                .member(UUID.randomUUID()).build()).isApplied());
+        assertTrue(first.server.mutate(ClanMutation.builder().op(ClanOp.PROPERTIES).clan(id)
+                .properties(Map.of("ENERGY", "1000")).build()).isApplied());
+
+        final CompletableFuture<OptionalInt> fromFirst = first.writer.drainEnergy(first.hold(id, 0), 77);
+        final CompletableFuture<OptionalInt> fromSecond = second.writer.drainEnergy(second.hold(id, 0), 77);
+        final List<OptionalInt> answers = List.of(fromFirst.get(), fromSecond.get());
+
+        // A clan with no territory drains 25 / 12 a period, and only one server hears what was left
+        assertEquals(1, answers.stream().filter(OptionalInt::isPresent).count());
+        assertEquals(998, answers.stream().filter(OptionalInt::isPresent).findFirst().orElseThrow().getAsInt());
+        assertEquals("998", stored(id, "ENERGY"));
+
+        assertEquals(OptionalInt.of(996), first.writer.drainEnergy(first.hold(id, 0), 78).get());
     }
 
     private static void change(ClanServer server, long id, int energy, double experience, int points) {

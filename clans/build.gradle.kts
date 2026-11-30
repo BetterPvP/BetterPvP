@@ -18,6 +18,8 @@ dependencies {
     implementation(project(":clans-protocol"))
 
     compileOnly(project(":core"))
+    // The network roster answers with these, and core ships them
+    compileOnly(project(":sessions"))
     compileOnly(project(":progression"))
     compileOnly(project(":champions"))
     compileOnly(project(":shops"))
@@ -35,6 +37,7 @@ dependencies {
 
     testImplementation(libs.bundles.test)
     testImplementation(project(":core"))
+    testImplementation(project(":sessions"))
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.dagger)
     testImplementation(libs.mapper)

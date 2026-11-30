@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.game.framework.ServerController;
 import me.mykindos.betterpvp.game.framework.TeamGame;
 import me.mykindos.betterpvp.game.framework.model.player.Participant;
 import me.mykindos.betterpvp.game.framework.model.player.PlayerController;
+import me.mykindos.betterpvp.game.framework.model.player.event.ParticipantDeathEvent;
 import me.mykindos.betterpvp.game.framework.state.GameState;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -34,6 +35,14 @@ public class PlayerDamageListener implements Listener {
     @EventHandler
     public void onPlayerDeath(CustomDeathEvent event) {
         if (event.getKilled() instanceof Player && serverController.getCurrentState() == GameState.IN_GAME && serverController.getCurrentGame().attemptGracefulEnding()) {
+            serverController.transitionTo(GameState.ENDING);
+        }
+    }
+
+    // A participant is only marked dead after the death event, so the win check runs again once they are
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onParticipantDeath(ParticipantDeathEvent event) {
+        if (serverController.getCurrentState() == GameState.IN_GAME && serverController.getCurrentGame().attemptGracefulEnding()) {
             serverController.transitionTo(GameState.ENDING);
         }
     }

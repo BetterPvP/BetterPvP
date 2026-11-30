@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.clans.writer;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
+import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
@@ -17,6 +18,7 @@ import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -25,6 +27,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -177,6 +180,109 @@ class ServiceClanWriterTest {
         assertFalse(saved.isDone());
         answer.complete(List.of(bus.requests.getLast().replyWith(ClanReply.applied(2L).toPayload())));
         assertTrue(saved.isDone());
+    }
+
+    @Test
+    void eachWriteNamesItsClanAndWhatItChanges() {
+        final Clan clan = mock(Clan.class, RETURNS_DEEP_STUBS);
+        when(clan.getId()).thenReturn(1L);
+        when(clan.getName()).thenReturn("Wolves");
+        when(clan.getCore().getPosition()).thenReturn(null);
+
+        writer.rename(clan);
+        assertSent(ClanOp.RENAME, 1L, null, "Wolves", null);
+        writer.removeAlliance(clan, clan(2L));
+        assertSent(ClanOp.UNALLY, 1L, 2L, null, null);
+        writer.removeEnemy(clan, clan(2L));
+        assertSent(ClanOp.UNENEMY, 1L, 2L, null, null);
+        writer.claim(clan, "world/ 1/ 2");
+        assertSent(ClanOp.CLAIM, 1L, null, null, "world/ 1/ 2");
+        writer.unclaim(clan, "world/ 1/ 2");
+        assertSent(ClanOp.UNCLAIM, 1L, null, null, "world/ 1/ 2");
+        writer.setCore(clan);
+        assertSent(ClanOp.CORE, 1L, null, null, "");
+        writer.saveMailbox(clan).join();
+        assertEquals(ClanOp.MAILBOX, bus.lastMutation().getOp());
+        writer.disband(clan);
+        assertSent(ClanOp.DISBAND, 1L, null, null, null);
+    }
+
+    @Test
+    void aDisbandedClansQueuedPropertiesAreNeverSent() {
+        final Clan clan = clan(4L);
+        writer.saveProperty(clan, ClanProperty.POINTS.name(), 7);
+        writer.addToProperty(clan, ClanProperty.EXPERIENCE.name(), BigDecimal.TEN);
+
+        writer.disband(clan);
+        writer.flushProperties(false);
+
+        assertEquals(List.of(ClanOp.DISBAND), bus.requests.stream()
+                .map(request -> ClanMutation.fromPayload(request.getPayload()).getOp()).toList());
+    }
+
+    @Test
+    void amountsAddedToAPropertyAreSummedAndSentAsAnAddition() {
+        final Clan clan = clan(4L);
+        writer.addToProperty(clan, ClanProperty.EXPERIENCE.name(), new BigDecimal("1.5"));
+        writer.addToProperty(clan, ClanProperty.EXPERIENCE.name(), new BigDecimal("2.25"));
+
+        writer.flushProperties(false);
+
+        final ClanMutation sent = bus.lastMutation();
+        assertEquals(ClanOp.PROPERTIES_ADD, sent.getOp());
+        assertEquals(Map.of("EXPERIENCE", "3.75"), sent.getProperties());
+    }
+
+    @Test
+    void aCampPermissionNamesItsScopeRankAndAction() {
+        writer.setCampPermission(6L, new CampGrant(CampGrant.Scope.RANK_CONSTRUCTION, ClanMember.MemberRank.MEMBER, "build", true));
+        ClanMutation sent = bus.lastMutation();
+        assertEquals(ClanOp.CAMP_PERMISSION, sent.getOp());
+        assertEquals(6L, sent.getClan());
+        assertEquals("RANK_CONSTRUCTION", sent.getScope());
+        assertEquals("MEMBER", sent.getRank());
+        assertEquals("build", sent.getAction());
+        assertTrue(sent.getFlag());
+
+        writer.setCampPermission(6L, new CampGrant(CampGrant.Scope.ALLY_CONTAINERS, null, null, false));
+        sent = bus.lastMutation();
+        assertNull(sent.getRank());
+        assertFalse(sent.getFlag());
+    }
+
+    @Test
+    void theServerWhoseDrainIsAppliedLearnsTheEnergyLeft() {
+        bus.answer = ClanReply.applied(3L, "640");
+        assertEquals(OptionalInt.of(640), writer.drainEnergy(clan(1L), 9).join());
+        assertEquals("9", bus.lastMutation().getValue());
+
+        bus.answer = ClanReply.refused("another server drained it");
+        assertEquals(OptionalInt.empty(), writer.drainEnergy(clan(1L), 9).join());
+
+        bus.answer = null;
+        assertEquals(OptionalInt.empty(), writer.drainEnergy(clan(1L), 9).join());
+        verify(feed, never()).refresh(anyCollection(), anySet());
+    }
+
+    @Test
+    void aPillageStartsOnlyWhenTheServiceAppliesIt() {
+        final Pillage pillage = new Pillage(clan(1L), clan(2L));
+        pillage.setPillageFinishTime(5000L);
+
+        assertTrue(writer.pillage(pillage).join());
+        assertSent(ClanOp.PILLAGE, 1L, 2L, null, "5000");
+
+        bus.answer = ClanReply.refused("already pillaged");
+        assertFalse(writer.pillage(pillage).join());
+    }
+
+    private void assertSent(ClanOp op, long clan, Long other, String name, String value) {
+        final ClanMutation sent = bus.lastMutation();
+        assertEquals(op, sent.getOp());
+        assertEquals(clan, sent.getClan());
+        assertEquals(other, sent.getOther());
+        assertEquals(name, sent.getName());
+        assertEquals(value, sent.getValue());
     }
 
     @Test

@@ -8,36 +8,27 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.ClanRelation;
-import me.mykindos.betterpvp.clans.clans.ClanRulesConfig;
 import me.mykindos.betterpvp.clans.clans.core.ClanCore;
 import me.mykindos.betterpvp.clans.clans.core.mailbox.ClanMailbox;
 import me.mykindos.betterpvp.clans.clans.core.vault.ClanVault;
-import me.mykindos.betterpvp.clans.clans.events.ChunkClaimEvent;
-import me.mykindos.betterpvp.clans.clans.events.ChunkUnclaimEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanCreateEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandEvent;
-import me.mykindos.betterpvp.clans.clans.events.ClanSetCoreLocationEvent;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessage;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.client.stats.StatContainer;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
 import me.mykindos.betterpvp.core.command.CommandManager;
 import me.mykindos.betterpvp.core.command.ICommand;
 import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
-import me.mykindos.betterpvp.core.components.clans.data.ClanTerritory;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
-import me.mykindos.betterpvp.core.framework.inviting.InviteHandler;
-import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
-import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -46,38 +37,28 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.event.block.BlockExplodeEvent;
-import org.bukkit.event.block.BlockPistonExtendEvent;
-import org.bukkit.event.block.BlockPistonRetractEvent;
-import org.bukkit.event.block.BlockPlaceEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.metadata.FixedMetadataValue;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Objects;
-import java.util.Optional;
 
 import static net.kyori.adventure.text.event.ClickCallback.UNLIMITED_USES;
 
+/**
+ * A clan being created and disbanded, and the clients of an online clan's members loaded when one of them joins.
+ */
 @CustomLog
 @Singleton
 public class ClanEventListener extends ClanListener {
 
-    private final TypedConfig<ClanRulesConfig> clanRulesConfig;
     private final TypedConfig<ClanEventConfig> clanEventConfig;
 
-    private final InviteHandler inviteHandler;
-    private final WorldBlockHandler blockHandler;
     private final Clans clans;
     private final CommandManager commandManager;
     private final CooldownManager cooldownManager;
@@ -85,162 +66,17 @@ public class ClanEventListener extends ClanListener {
     private final ClanWriter writer;
 
     @Inject
-    ClanEventListener(final Clans clans, final ClanManager clanManager, final ClientManager clientManager, final InviteHandler inviteHandler,
-                      final WorldBlockHandler blockHandler, final CommandManager commandManager, final CooldownManager cooldownManager, OfflineMessagesHandler offlineMessagesHandler,
-                      final ClanWriter writer,
-                      TypedConfig<ClanRulesConfig> clanRulesConfig,
-                      TypedConfig<ClanEventConfig> clanEventConfig) {
+    ClanEventListener(final Clans clans, final ClanManager clanManager, final ClientManager clientManager,
+                      final CommandManager commandManager, final CooldownManager cooldownManager,
+                      final OfflineMessagesHandler offlineMessagesHandler, final ClanWriter writer,
+                      final TypedConfig<ClanEventConfig> clanEventConfig) {
         super(clanManager, clientManager);
         this.clans = clans;
-        this.inviteHandler = inviteHandler;
-        this.blockHandler = blockHandler;
         this.commandManager = commandManager;
         this.cooldownManager = cooldownManager;
         this.offlineMessagesHandler = offlineMessagesHandler;
         this.writer = writer;
-        this.clanRulesConfig = clanRulesConfig;
         this.clanEventConfig = clanEventConfig;
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onChunkClaim(final ChunkClaimEvent event) {
-        if (event.isCancelled()) {
-            return;
-        }
-
-        final Player player = event.getPlayer();
-        final Clan clan = event.getClan();
-        final Chunk chunk = event.getChunk();
-
-        final String chunkString = UtilWorld.chunkToFile(chunk);
-        clan.getTerritory().add(new ClanTerritory(chunkString));
-        this.writer.claim(clan, chunkString);
-
-        // If the clan has no territory, set the core position
-        if (clan.getTerritory().size() == 1) {
-            UtilServer.callEvent(new ClanSetCoreLocationEvent(player, clan, true));
-        }
-
-        final String stringChunk = UtilWorld.chunkToPrettyString(chunk);
-        UtilMessage.message(player, "clans.prefix", "clans.command.clan.claim.success-self", Component.text(stringChunk, NamedTextColor.YELLOW));
-
-        clan.getMembers().forEach(member -> {
-            if (member.getUuid().equals(player.getUniqueId())) return;
-            Player clanPlayer = Bukkit.getPlayer(member.getUuid());
-            if (clanPlayer != null) {
-                UtilMessage.message(clanPlayer, "clans.prefix", "clans.command.clan.claim.success-clan",
-                        Component.text(player.getName(), NamedTextColor.YELLOW),
-                        Component.text(stringChunk, NamedTextColor.YELLOW));
-            }
-        });
-
-        this.blockHandler.outlineChunk(chunk);
-        log.info("{} ({}) claimed {} for {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),
-                        stringChunk, clan.getName(), clan.getId())
-                .setAction("CLAN_CLAIM").addClientContext(event.getPlayer()).addClanContext(clan)
-                .addContext(LogContext.CHUNK, stringChunk).submit();
-        clientManager.incrementStat(player, ClientStat.CLANS_CLAIM_TERRITORY, 1);
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onChunkUnclaimCore(final ChunkUnclaimEvent event) {
-        final Player player = event.getPlayer();
-        final Clan targetClan = event.getClan();
-        final Chunk chunk = event.getChunk();
-        final boolean selfClan = this.clanManager.getClanByPlayer(player).orElse(null) == targetClan;
-
-        if (targetClan.getCore().getPosition() != null && targetClan.getCore().getPosition().getChunk().equals(chunk)) {
-            if (selfClan && targetClan.getTerritory().size() == 1) {
-                targetClan.getCore().removeBlock(); // Remove the core block if it exists
-                targetClan.getCore().setPosition(null);
-                this.writer.setCore(targetClan);
-                return; // Allow the core to be unclaimed if it is the only territory and the player is in the clan
-            }
-
-            UtilMessage.message(player, "clans.prefix", "clans.command.clan.unclaim.core-fail", Component.text(UtilWorld.chunkToPrettyString(chunk), NamedTextColor.YELLOW));
-
-            if (selfClan) {
-                UtilMessage.message(player, "clans.prefix", "clans.command.clan.unclaim.core-self-fail");
-            }
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler
-    public void onPistonCoreExtend(final BlockPistonExtendEvent event) {
-        for (final Block block : event.getBlocks()) {
-            if (ClanCore.isCore(block)) {
-                event.setCancelled(true);
-                return;
-            }
-        }
-    }
-
-    @EventHandler
-    public void onPistonCoreRetract(final BlockPistonRetractEvent event) {
-        for (final Block block : event.getBlocks()) {
-            if (ClanCore.isCore(block)) {
-                event.setCancelled(true);
-                return;
-            }
-        }
-    }
-
-    @EventHandler
-    public void onExplodeCore(final BlockExplodeEvent event) {
-        for (final Block block : event.blockList()) {
-            if (ClanCore.isCore(block)) {
-                event.setCancelled(true);
-                return;
-            }
-        }
-    }
-
-    @EventHandler
-    public void onCoreInteract(final PlayerInteractEvent event) {
-        if (ClanCore.isCore(event.getClickedBlock())) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onChunkUnclaim(final ChunkUnclaimEvent event) {
-        if (event.isCancelled()) {
-            return;
-        }
-
-        final Player player = event.getPlayer();
-        final Clan targetClan = event.getClan();
-        final Chunk chunk = event.getChunk();
-        final String chunkString = UtilWorld.chunkToFile(chunk);
-        final String chunkToPrettyString = UtilWorld.chunkToPrettyString(chunk);
-
-        UtilMessage.message(player, "clans.prefix", "clans.command.clan.unclaim.success-self", Component.text(chunkToPrettyString, NamedTextColor.YELLOW));
-
-        targetClan.getMembers().forEach(member -> {
-            if (member.getUuid().equals(player.getUniqueId())) return;
-            Player clanPlayer = Bukkit.getPlayer(member.getUuid());
-            if (clanPlayer != null) {
-                UtilMessage.message(clanPlayer, "clans.prefix", "clans.command.clan.unclaim.success-clan",
-                        Component.text(player.getName(), NamedTextColor.YELLOW),
-                        Component.text(chunkToPrettyString, NamedTextColor.YELLOW));
-            }
-        });
-        this.writer.unclaim(targetClan, chunkString);
-        targetClan.getTerritory().removeIf(territory -> territory.getChunk().equals(UtilWorld.chunkToFile(chunk)));
-
-        log.info("{} ({}) unclaimed {} from {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),
-                        chunkToPrettyString, targetClan.getName(), targetClan.getId())
-                .setAction("CLAN_UNCLAIM").addClientContext(event.getPlayer()).addClanContext(targetClan).
-                addContext(LogContext.CHUNK, chunkToPrettyString).submit();
-
-        final StatContainer container = clientManager.search().online(player).getStatContainer();
-        if (targetClan.getMemberByUUID(player.getUniqueId()).isEmpty()) {
-            container.incrementStat(ClientStat.CLANS_UNCLAIM_OTHER_TERRITORY, 1);
-        } else {
-            container.incrementStat(ClientStat.CLANS_UNCLAIM_TERRITORY, 1);
-        }
-
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -413,79 +249,6 @@ public class ClanEventListener extends ClanListener {
             }
         });
 
-    }
-
-    @EventHandler
-    public void onBlockCore(final BlockPlaceEvent event) {
-        if (!event.getBlockReplacedState().getType().isSolid()) {
-            return; // Skip non-solids
-        }
-
-        if (ClanCore.isCore(event.getBlock().getRelative(BlockFace.DOWN)) || ClanCore.isCore(event.getBlock().getRelative(BlockFace.DOWN, 2))) {
-            event.setCancelled(true);
-            UtilMessage.message(event.getPlayer(), "clans.prefix", "clans.command.clan.set-core.no-build-on-top");
-        }
-    }
-
-    @EventHandler
-    public void onBreakCore(final BlockBreakEvent event) {
-        if (ClanCore.isCore(event.getBlock())) {
-            event.setCancelled(true);
-            UtilMessage.message(event.getPlayer(), "clans.prefix", "clans.command.clan.set-core.no-break");
-        }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onClanSetCore(final ClanSetCoreLocationEvent event) {
-        if (event.isCancelled()) {
-            return;
-        }
-
-        final Clan clan = event.getClan();
-        final Player player = event.getPlayer();
-
-        if (event.getPlayer().getLocation().getY() > clanEventConfig.get().getMaxCoreY()) {
-            UtilMessage.message(event.getPlayer(), "clans.prefix", "clans.command.clan.set-core.too-high", Component.text(clanEventConfig.get().getMaxCoreY(), NamedTextColor.YELLOW));
-            return;
-        }
-
-        if (this.clanManager.getPillageHandler().isBeingPillaged(clan)) {
-            UtilMessage.message(player, "clans.prefix", "clans.command.clan.set-core.pillaged");
-            return;
-        }
-
-        if (!event.isIgnoreClaims()) {
-            final Optional<Clan> clanOptional = this.clanManager.getClanByLocation(player.getLocation());
-            if (clanOptional.isEmpty() || !clanOptional.get().equals(clan)) {
-                UtilMessage.message(player, "clans.prefix", "clans.command.clan.set-core.not-territory");
-                return;
-            }
-
-        }
-
-        final ClanCore core = clan.getCore();
-        Location highest = player.getLocation();
-
-        final Block block = core.getSafest(highest).getBlock();
-        if(block.getType() == Material.BEDROCK) {
-            UtilMessage.message(player, "clans.prefix", "clans.command.clan.set-core.invalid-location");
-            return;
-        }
-
-        core.removeBlock(); // Remove old core
-        Location coreLocation = block.getLocation().toCenterLocation().setDirection(player.getLocation().getDirection());
-        core.setPosition(coreLocation); // Set new core location
-        core.placeBlock(); // Place new core
-
-        UtilMessage.message(player, "clans.prefix", "clans.command.clan.set-core.success",
-                Component.text(UtilWorld.locationToString(player.getLocation()), NamedTextColor.YELLOW));
-        log.info("{} ({}) of {} ({}) set their clan core to {}", player.getName(), player.getUniqueId(), clan.getName(), clan.getName(),
-                        UtilWorld.locationToString(player.getLocation(), true)).setAction("CLAN_SETCORE")
-                .addClientContext(player).addClanContext(clan).addLocationContext(player.getLocation()).submit();
-
-        clientManager.search().online(player).getStatContainer().incrementStat(ClientStat.CLANS_SET_CORE, 1);
-
-        this.writer.setCore(clan);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

@@ -2,11 +2,11 @@ package me.mykindos.betterpvp.clans.clans.pillage;
 
 import lombok.Data;
 import me.mykindos.betterpvp.core.components.clans.IClan;
+import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
-import java.util.Date;
 import java.util.Random;
 
 @Data
@@ -48,19 +48,12 @@ public class Pillage {
             siegingBar.progress(progress);
         }
 
-        final Date date = new Date(remainingMillis);
-        final String time = String.format("%dm %ds", date.getMinutes(), date.getSeconds());
-
-        siegedBar.name(Component.text("Sieged by", NamedTextColor.GRAY)
-                .appendSpace()
-                .append(Component.text(pillager.getName(), NamedTextColor.RED))
-                .append(Component.text(" for ", NamedTextColor.GRAY))
-                .append(Component.text(time, NamedTextColor.YELLOW)));
-
-        siegingBar.name(Component.text("Sieging", NamedTextColor.GRAY)
-                .appendSpace()
-                    .append(Component.text(pillaged.getName(), NamedTextColor.GREEN))
-                .append(Component.text(" for " , NamedTextColor.GRAY))
-                .append(Component.text(time, NamedTextColor.YELLOW)));
+        final Component time = Translations.component("clans.pillage.bar.time",
+                Component.text(remainingMillis / 60_000 % 60), Component.text(remainingMillis / 1000 % 60))
+                .color(NamedTextColor.YELLOW);
+        siegedBar.name(Translations.component("clans.pillage.bar.sieged",
+                Component.text(pillager.getName(), NamedTextColor.RED), time).color(NamedTextColor.GRAY));
+        siegingBar.name(Translations.component("clans.pillage.bar.sieging",
+                Component.text(pillaged.getName(), NamedTextColor.GREEN), time).color(NamedTextColor.GRAY));
     }
 }

@@ -127,12 +127,13 @@ class ClansWorldPinsTest {
         final ItemRegistry items = mock(ItemRegistry.class);
         final ItemFactory itemFactory = mock(ItemFactory.class);
         final ZoneManager zones = mock(ZoneManager.class);
+        final WorldBlockHandler blocks = mock(WorldBlockHandler.class);
+        final BlockTagManager tags = mock(BlockTagManager.class);
         return List.of(new TerritoryProtectionListener(clanManager, clientManager, rules, cooldowns, zones, clans,
                         items, itemFactory),
+                new ClanWorldEnvironmentListener(clanManager, clientManager, tags, zones, rules, blocks),
                 new ClansWorldListener(clanManager, clientManager, clans,
-                        mock(EffectManager.class), mock(EnergyService.class), cooldowns,
-                        mock(WorldBlockHandler.class), items, itemFactory,
-                        mock(BlockTagManager.class), zones, rules));
+                        mock(EffectManager.class), mock(EnergyService.class), itemFactory, zones));
     }
 
     @Test

@@ -14,14 +14,23 @@ public final class ClansHarness {
      * through the component.
      */
     public static PluginHarness<Clans, ClansComponent> boot(Class<?>... features) {
+        return boot(builder(), features);
+    }
+
+    /** Clans set up by {@code builder}, for a test that hands it core services of its own. */
+    public static PluginHarness<Clans, ClansComponent> boot(PluginHarness.Builder<Clans> builder, Class<?>... features) {
+        return builder.only(features.length == 0 ? new Class<?>[]{NoFeature.class} : features)
+                .boot((plugin, core) -> DaggerClansComponent.factory().create(plugin, core), ClansComponent::features);
+    }
+
+    /** Clans' migrations and translations, ready for a test to add services to. */
+    public static PluginHarness.Builder<Clans> builder() {
         // Clans registers these as it loads, and the registry outlives each test's server
         LootEntryRegistry.unregister("given_clan_energy");
         LootEntryRegistry.unregister("dropped_clan_energy");
         return PluginHarness.of(Clans.class)
                 .migrations("classpath:clans-migrations/postgres/", "clans")
-                .translations("translations.clans")
-                .only(features.length == 0 ? new Class<?>[]{NoFeature.class} : features)
-                .boot((plugin, core) -> DaggerClansComponent.factory().create(plugin, core), ClansComponent::features);
+                .translations("translations.clans");
     }
 
     /** Matches no feature, so {@link PluginHarness.Builder#only} enables none. */

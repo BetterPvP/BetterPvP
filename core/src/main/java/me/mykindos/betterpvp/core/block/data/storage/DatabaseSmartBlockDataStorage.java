@@ -15,7 +15,7 @@ import me.mykindos.betterpvp.core.block.data.manager.SmartBlockChunkLoadingServi
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataSerializationService;
 import me.mykindos.betterpvp.core.database.Database;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKeys;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
@@ -251,7 +251,7 @@ public class DatabaseSmartBlockDataStorage implements SmartBlockDataStorage {
         final long blockKey = row.get(SMART_BLOCK_DATA.BLOCK_KEY);
         final String expectedType = row.get(SMART_BLOCK_DATA.BLOCK_TYPE);
 
-        final Block block = UtilBlock.getBlockByKey(blockKey, chunk);
+        final Block block = BlockKeys.getBlockByKey(blockKey, chunk);
         final SmartBlockInstance instance = smartBlockFactory.load(block).orElse(null);
         if (instance == null) {
             log.warn("No SmartBlock found at block_key {} in chunk {},{}, skipping",
@@ -382,7 +382,7 @@ public class DatabaseSmartBlockDataStorage implements SmartBlockDataStorage {
             return new BlockRef(
                     location.getWorld().getName(),
                     Chunk.getChunkKey(location),
-                    UtilBlock.getBlockKey(instance.getHandle()));
+                    BlockKeys.getBlockKey(instance.getHandle()));
         }
     }
 

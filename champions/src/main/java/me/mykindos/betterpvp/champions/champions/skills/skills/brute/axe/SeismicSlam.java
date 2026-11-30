@@ -22,6 +22,7 @@ import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockShapes;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
@@ -174,7 +175,7 @@ public class SeismicSlam extends Skill implements InteractSkill, CooldownSkill, 
         }
 
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR, 0.4f, 0.2f);
-        for (Block cur : UtilBlock.getInRadius(player.getLocation(), 4d).keySet()) {
+        for (Block cur : BlockShapes.getInRadius(player.getLocation(), 4d).keySet()) {
             if (UtilBlock.airFoliage(cur.getRelative(BlockFace.UP)) && !UtilBlock.airFoliage(cur)) {
                 cur.getWorld().playEffect(cur.getLocation(), Effect.DESTROY_BLOCK, cur.getType().createBlockData());
             }

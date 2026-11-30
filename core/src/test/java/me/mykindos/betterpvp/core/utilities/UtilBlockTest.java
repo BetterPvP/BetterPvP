@@ -1,5 +1,7 @@
 package me.mykindos.betterpvp.core.utilities;
 
+import me.mykindos.betterpvp.core.utilities.block.BlockKeys;
+import me.mykindos.betterpvp.core.utilities.block.BlockShapes;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -105,9 +107,9 @@ class UtilBlockTest {
     void surrounding() {
         final Block center = world.getBlockAt(0, 70, 0);
 
-        assertEquals(6, new HashSet<>(UtilBlock.getSurrounding(center, false)).size());
-        assertEquals(26, new HashSet<>(UtilBlock.getSurrounding(center, true)).size());
-        assertFalse(UtilBlock.getSurrounding(center, true).contains(center));
+        assertEquals(6, new HashSet<>(BlockShapes.getSurrounding(center, false)).size());
+        assertEquals(26, new HashSet<>(BlockShapes.getSurrounding(center, true)).size());
+        assertFalse(BlockShapes.getSurrounding(center, true).contains(center));
     }
 
     @Test
@@ -115,8 +117,8 @@ class UtilBlockTest {
     void blockKeys() {
         for (Block block : List.of(world.getBlockAt(5, 70, 9), world.getBlockAt(-3, 20, -17),
                 world.getBlockAt(31, 0, -1))) {
-            final long key = UtilBlock.getBlockKey(block);
-            assertEquals(block, UtilBlock.getBlockByKey(key, block.getChunk()), "for " + block);
+            final long key = BlockKeys.getBlockKey(block);
+            assertEquals(block, BlockKeys.getBlockByKey(key, block.getChunk()), "for " + block);
         }
     }
 

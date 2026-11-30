@@ -19,6 +19,7 @@ import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockShapes;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -172,7 +173,7 @@ public class ArcticArmour extends ActiveToggleSkill implements EnergySkill, Defe
 
     private void convertWaterToIce(Player player, double duration, int radius) {
         // Sort by height descending
-        final HashMap<Block, Double> inRadius = UtilBlock.getInRadius(player.getLocation(), radius);
+        final HashMap<Block, Double> inRadius = BlockShapes.getInRadius(player.getLocation(), radius);
         Collection<Block> blocks = inRadius.keySet().stream()
                 .sorted((b1, b2) -> b2.getLocation().getBlockY() - b1.getLocation().getBlockY())
                 .toList();

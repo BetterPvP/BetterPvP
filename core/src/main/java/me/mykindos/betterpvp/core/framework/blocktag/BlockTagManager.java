@@ -7,7 +7,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKeys;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import org.bukkit.Chunk;
 import org.bukkit.block.Block;
@@ -65,7 +65,7 @@ public class BlockTagManager {
 
     public CompletableFuture<Boolean> isPlayerManipulated(Block block) {
         return getBlockTags(block.getChunk()).thenApply(blockTags -> {
-            return blockTags.computeIfAbsent(UtilBlock.getBlockKey(block), key -> new ConcurrentHashMap<>()).containsKey("PlayerManipulated");
+            return blockTags.computeIfAbsent(BlockKeys.getBlockKey(block), key -> new ConcurrentHashMap<>()).containsKey("PlayerManipulated");
         }).exceptionally(e -> {
             log.error("Failed to check if block is player manipulated", e).submit();
             return false;
@@ -87,7 +87,7 @@ public class BlockTagManager {
             return false;
         }
 
-        return blockTags.computeIfAbsent(UtilBlock.getBlockKey(block), key -> new ConcurrentHashMap<>()).containsKey(BlockTags.PLAYER_MANIPULATED.getTag());
+        return blockTags.computeIfAbsent(BlockKeys.getBlockKey(block), key -> new ConcurrentHashMap<>()).containsKey(BlockTags.PLAYER_MANIPULATED.getTag());
     }
 
     /**
@@ -105,7 +105,7 @@ public class BlockTagManager {
             return null;
         }
 
-        Map<String, BlockTag> stringBlockTagHashMap = blockTags.computeIfAbsent(UtilBlock.getBlockKey(block), key -> new ConcurrentHashMap<>());
+        Map<String, BlockTag> stringBlockTagHashMap = blockTags.computeIfAbsent(BlockKeys.getBlockKey(block), key -> new ConcurrentHashMap<>());
         if (!stringBlockTagHashMap.containsKey(BlockTags.PLAYER_MANIPULATED.getTag())) {
             return null;
         }
@@ -134,7 +134,7 @@ public class BlockTagManager {
      */
     public void addBlockTag(Block block, BlockTag blockTag) {
         getBlockTags(block.getChunk()).thenAcceptAsync(blockTags -> {
-            blockTags.computeIfAbsent(UtilBlock.getBlockKey(block), key -> new ConcurrentHashMap<>()).put(blockTag.getTag(), blockTag);
+            blockTags.computeIfAbsent(BlockKeys.getBlockKey(block), key -> new ConcurrentHashMap<>()).put(blockTag.getTag(), blockTag);
             blockTagRepository.addBlockTag(block, blockTag);
         }, TAG_EXECUTOR).exceptionally(ex -> {
             log.error("Failed to add block tag", ex).submit();
@@ -152,7 +152,7 @@ public class BlockTagManager {
      */
     public void removeBlockTag(Block block, String tag) {
         getBlockTags(block.getChunk()).thenAcceptAsync(blockTags -> {
-            blockTags.computeIfAbsent(UtilBlock.getBlockKey(block), key -> new ConcurrentHashMap<>()).remove(tag);
+            blockTags.computeIfAbsent(BlockKeys.getBlockKey(block), key -> new ConcurrentHashMap<>()).remove(tag);
             blockTagRepository.removeBlockTag(block, tag);
         }, TAG_EXECUTOR).exceptionally(ex -> {
             log.error("Failed to remove block tag", ex).submit();

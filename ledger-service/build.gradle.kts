@@ -19,6 +19,7 @@ dependencies {
 
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.testcontainers)
+    testImplementation("org.mockito:mockito-core:5.23.0")
     testImplementation("org.testcontainers:testcontainers-postgresql:2.0.5")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter:2.0.5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

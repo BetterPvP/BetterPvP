@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.ride;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.store.RecordCodec;
 import me.mykindos.betterpvp.core.framework.store.RecordStore;
@@ -25,7 +25,7 @@ public class RideOriginStore {
     private final RecordStore<RideOrigin> store;
 
     @Inject
-    private RideOriginStore(@NotNull Core core) {
+    RideOriginStore(@NotNull Core core) {
         this.store = new RecordStore<>(new File(core.getDataFolder(), "/data/cannons/rides"), new Codec());
     }
 

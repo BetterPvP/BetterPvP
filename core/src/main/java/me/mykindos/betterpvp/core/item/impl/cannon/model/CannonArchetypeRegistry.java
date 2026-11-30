@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.model;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.item.impl.cannon.firing.PassengerFiringMode;
 import me.mykindos.betterpvp.core.item.impl.cannon.firing.ProjectileFiringMode;
@@ -33,7 +33,7 @@ public class CannonArchetypeRegistry {
     private final Map<String, CannonArchetype> byId = new LinkedHashMap<>();
 
     @Inject
-    private CannonArchetypeRegistry(CannonConfig config, ProjectileFiringMode projectile, PassengerFiringMode passenger) {
+    CannonArchetypeRegistry(CannonConfig config, ProjectileFiringMode projectile, PassengerFiringMode passenger) {
         register(CannonArchetype.builder()
                 .id(STANDARD)
                 .firingMode(projectile)

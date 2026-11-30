@@ -1,27 +1,26 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.ammo;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.reflections.Reflections;
 
-import java.lang.reflect.Modifier;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
- * Discovers every concrete {@link CannonAmmo} on the classpath and indexes it twice: by {@link CannonAmmo#id()} (how a
+ * Indexes every {@link CannonAmmo} that {@link CannonAmmoModule} lists twice: by {@link CannonAmmo#id()} (how a
  * chambered round is persisted) and by {@link CannonAmmo#itemKey()} (how a held item is recognised as loadable).
  * <p>
- * Adding a cannonball type is therefore one class - no cannon, listener, or item code has to know about it.
+ * Adding a cannonball type is one class and one line in that module. No cannon, listener or item code has to know
+ * about it.
  */
 @Singleton
 @CustomLog
@@ -32,14 +31,9 @@ public class CannonAmmoRegistry {
     private final ItemRegistry itemRegistry;
 
     @Inject
-    private CannonAmmoRegistry(@NotNull Core core, @NotNull ItemRegistry itemRegistry) {
+    CannonAmmoRegistry(@NotNull ItemRegistry itemRegistry, @NotNull Set<CannonAmmo> ammunition) {
         this.itemRegistry = itemRegistry;
-        final Reflections reflections = new Reflections(getClass().getPackageName());
-        for (Class<? extends CannonAmmo> clazz : reflections.getSubTypesOf(CannonAmmo.class)) {
-            if (clazz.isInterface() || Modifier.isAbstract(clazz.getModifiers())) {
-                continue;
-            }
-            final CannonAmmo ammo = core.getInjector().getInstance(clazz);
+        for (CannonAmmo ammo : ammunition) {
             byId.put(ammo.id().toLowerCase(Locale.ROOT), ammo);
             byItemKey.put(ammo.itemKey().toLowerCase(Locale.ROOT), ammo);
         }

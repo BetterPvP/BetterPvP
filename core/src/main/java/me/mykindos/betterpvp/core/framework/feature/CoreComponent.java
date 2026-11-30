@@ -34,6 +34,12 @@ import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
+import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoModule;
+import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoRegistry;
+import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonConfig;
+import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonFactory;
+import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonStore;
+import me.mykindos.betterpvp.core.item.impl.cannon.ride.CannonRideService;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
@@ -58,13 +64,25 @@ import me.mykindos.betterpvp.core.world.site.PlacementModule;
  * from those {@link GuiceOwnedServices} supplies.
  */
 @Singleton
-@Component(dependencies = GuiceOwnedServices.class, modules = {CoreBindingsModule.class, CoreConfigModule.class, LedgerModule.class, NetModule.class, NetworkRosterModule.class, PlacementModule.class})
+@Component(dependencies = GuiceOwnedServices.class, modules = {
+        CannonAmmoModule.class, CoreBindingsModule.class, CoreConfigModule.class, LedgerModule.class,
+        NetModule.class, NetworkRosterModule.class, PlacementModule.class})
 public interface CoreComponent extends CoreServices {
 
     // Only classes Guice still builds ask for these, through the bridge, so they stay out of CoreServices
     AchievementCategoryManager achievementCategoryManager();
 
     CameraMarkers cameraMarkers();
+
+    CannonAmmoRegistry cannonAmmoRegistry();
+
+    CannonConfig cannonConfig();
+
+    CannonFactory cannonFactory();
+
+    CannonRideService cannonRideService();
+
+    CannonStore cannonStore();
 
     ClientSQLLayer clientSQLLayer();
 

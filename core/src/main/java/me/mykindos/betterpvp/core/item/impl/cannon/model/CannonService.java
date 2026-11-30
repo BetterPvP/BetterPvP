@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.model;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
@@ -55,9 +55,9 @@ public class CannonService implements Reloadable {
     private final Map<UUID, CannonProjectile> projectiles = new ConcurrentHashMap<>();
 
     @Inject
-    private CannonService(Core core, CannonConfig config, CannonStore store, CannonArchetypeRegistry archetypes,
-                          CannonAmmoRegistry ammoRegistry, SceneObjectRegistry sceneRegistry,
-                          Provider<CannonFactory> factory) {
+    CannonService(Core core, CannonConfig config, CannonStore store, CannonArchetypeRegistry archetypes,
+                  CannonAmmoRegistry ammoRegistry, SceneObjectRegistry sceneRegistry,
+                  Provider<CannonFactory> factory) {
         this.core = core;
         this.config = config;
         this.store = store;

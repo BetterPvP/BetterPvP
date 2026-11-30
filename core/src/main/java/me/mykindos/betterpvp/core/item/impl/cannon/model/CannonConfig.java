@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.model;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
@@ -45,7 +45,7 @@ public class CannonConfig implements Reloadable {
     private int rideMaxFlightTicks;
 
     @Inject
-    private CannonConfig(Core core) {
+    CannonConfig(Core core) {
         this.core = core;
     }
 

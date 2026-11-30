@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.attraction;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
@@ -33,7 +33,7 @@ public class AttractionRuneHandler implements Listener {
     private final ComponentLookupService componentLookupService;
 
     @Inject
-    public AttractionRuneHandler(AttractionRune attractionRune, ComponentLookupService lookupService) {
+    AttractionRuneHandler(AttractionRune attractionRune, ComponentLookupService lookupService) {
         this.attractionRune = attractionRune;
         this.componentLookupService = lookupService;
     }

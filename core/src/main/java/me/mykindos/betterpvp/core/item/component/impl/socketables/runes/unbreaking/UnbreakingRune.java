@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.unbreaking;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.Item;
@@ -26,7 +26,7 @@ public class UnbreakingRune implements Socketable {
     public static final NamespacedKey KEY = new NamespacedKey(JavaPlugin.getPlugin(Core.class), "unbreaking");
 
     @Inject
-    private UnbreakingRune() {
+    UnbreakingRune() {
     }
 
     @Override

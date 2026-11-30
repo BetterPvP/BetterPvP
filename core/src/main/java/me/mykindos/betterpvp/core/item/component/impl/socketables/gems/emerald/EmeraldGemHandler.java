@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.gems.emerald;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.modifiers.DamageOperator;
 import me.mykindos.betterpvp.core.combat.modifiers.ModifierType;
@@ -25,7 +25,7 @@ public class EmeraldGemHandler implements Listener {
     private final ComponentLookupService componentLookupService;
 
     @Inject
-    public EmeraldGemHandler(EmeraldGem emeraldGem, ComponentLookupService componentLookupService) {
+    EmeraldGemHandler(EmeraldGem emeraldGem, ComponentLookupService componentLookupService) {
         this.emeraldGem = emeraldGem;
         this.componentLookupService = componentLookupService;
     }

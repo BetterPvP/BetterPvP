@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.unbreaking;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
@@ -14,7 +14,7 @@ import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.RuneItem
 public class UnbreakingRuneItem extends RuneItem {
 
     @Inject
-    private UnbreakingRuneItem(UnbreakingRune rune) {
+    UnbreakingRuneItem(UnbreakingRune rune) {
         super(rune, RuneColor.MISC, ItemRarity.MYTHICAL);
     }
 }

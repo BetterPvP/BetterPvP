@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.stonecaller;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
@@ -32,7 +32,7 @@ public class StonecallerRune implements Socketable, Reloadable {
     private double percent;
 
     @Inject
-    private StonecallerRune(Provider<StonecallerRuneItem> itemProvider) {
+    StonecallerRune(Provider<StonecallerRuneItem> itemProvider) {
         this.itemProvider = itemProvider;
     }
 

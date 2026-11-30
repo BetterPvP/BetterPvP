@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.essence;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.energy.EnergyService;
@@ -31,7 +31,7 @@ public class EssenceRuneHandler implements Listener {
     private final EnergyService energyService;
 
     @Inject
-    public EssenceRuneHandler(EssenceRune essenceRune, ComponentLookupService lookupService, EnergyService energyService) {
+    EssenceRuneHandler(EssenceRune essenceRune, ComponentLookupService lookupService, EnergyService energyService) {
         this.essenceRune = essenceRune;
         this.componentLookupService = lookupService;
         this.energyService = energyService;

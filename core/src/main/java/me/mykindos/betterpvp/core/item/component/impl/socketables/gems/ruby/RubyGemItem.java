@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.gems.ruby;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
@@ -12,7 +12,7 @@ import me.mykindos.betterpvp.core.item.component.impl.socketables.gems.GemItem;
 public class RubyGemItem extends GemItem {
 
     @Inject
-    public RubyGemItem(RubyGem gem) {
+    RubyGemItem(RubyGem gem) {
         super(gem, Item.builder("flawless_ruby").build(), ItemRarity.MYTHICAL);
     }
 }

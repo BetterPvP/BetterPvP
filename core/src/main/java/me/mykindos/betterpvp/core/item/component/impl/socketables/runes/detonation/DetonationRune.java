@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.detonation;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
@@ -38,7 +38,7 @@ public class DetonationRune implements Socketable, Reloadable {
     private double radius = 3.0;
 
     @Inject
-    private DetonationRune(Provider<DetonationRuneItem> itemProvider) {
+    DetonationRune(Provider<DetonationRuneItem> itemProvider) {
         this.itemProvider = itemProvider;
     }
 

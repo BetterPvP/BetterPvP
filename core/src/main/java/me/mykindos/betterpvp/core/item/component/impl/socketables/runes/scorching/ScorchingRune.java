@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.scorching;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
@@ -35,7 +35,7 @@ public class ScorchingRune implements Socketable, Reloadable {
     private double duration = 2.5;
 
     @Inject
-    private ScorchingRune(Provider<ScorchingRuneItem> itemProvider) {
+    ScorchingRune(Provider<ScorchingRuneItem> itemProvider) {
         this.itemProvider = itemProvider;
     }
 

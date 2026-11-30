@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.attraction;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
@@ -33,7 +33,7 @@ public class AttractionRune implements Socketable, Reloadable {
     private double range = 5.0;
 
     @Inject
-    private AttractionRune(Provider<AttractionRuneItem> itemProvider) {
+    AttractionRune(Provider<AttractionRuneItem> itemProvider) {
         this.itemProvider = itemProvider;
     }
 

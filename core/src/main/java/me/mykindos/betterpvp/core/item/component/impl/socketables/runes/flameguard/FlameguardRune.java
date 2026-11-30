@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.flameguard;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
@@ -32,7 +32,7 @@ public class FlameguardRune implements Socketable, Reloadable {
     private double mitigation = 0.2;
 
     @Inject
-    private FlameguardRune(Provider<FlameguardRuneItem> itemProvider) {
+    FlameguardRune(Provider<FlameguardRuneItem> itemProvider) {
         this.itemProvider = itemProvider;
     }
 

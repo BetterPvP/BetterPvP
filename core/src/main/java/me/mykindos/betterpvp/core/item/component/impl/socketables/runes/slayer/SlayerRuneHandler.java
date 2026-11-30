@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.slayer;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.modifiers.DamageOperator;
@@ -28,7 +28,7 @@ public class SlayerRuneHandler implements Listener {
     private final ComponentLookupService componentLookupService;
 
     @Inject
-    public SlayerRuneHandler(SlayerRune slayerRune, ComponentLookupService lookupService) {
+    SlayerRuneHandler(SlayerRune slayerRune, ComponentLookupService lookupService) {
         this.slayerRune = slayerRune;
         this.componentLookupService = lookupService;
     }

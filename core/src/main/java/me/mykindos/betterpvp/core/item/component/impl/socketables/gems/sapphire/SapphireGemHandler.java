@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.gems.sapphire;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.energy.events.UpdateMaxEnergyEvent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
@@ -28,7 +28,7 @@ public class SapphireGemHandler implements Listener {
     private final ComponentLookupService componentLookupService;
 
     @Inject
-    public SapphireGemHandler(EnergyService energyService, ComponentLookupService componentLookupService) {
+    SapphireGemHandler(EnergyService energyService, ComponentLookupService componentLookupService) {
         this.energyService = energyService;
         this.componentLookupService = componentLookupService;
     }

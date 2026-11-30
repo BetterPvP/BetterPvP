@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.unbreaking;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -20,7 +20,7 @@ public class UnbreakingRuneHandler implements Listener {
     private final ComponentLookupService componentLookupService;
 
     @Inject
-    public UnbreakingRuneHandler(UnbreakingRune unbreakingRune, ComponentLookupService lookupService) {
+    UnbreakingRuneHandler(UnbreakingRune unbreakingRune, ComponentLookupService lookupService) {
         this.unbreakingRune = unbreakingRune;
         this.componentLookupService = lookupService;
     }

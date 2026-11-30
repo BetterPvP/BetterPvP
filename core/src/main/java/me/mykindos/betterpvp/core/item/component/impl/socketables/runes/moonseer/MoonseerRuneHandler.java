@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.moonseer;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.effects.Effect;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -28,7 +28,7 @@ public class MoonseerRuneHandler implements Listener {
     private final ComponentLookupService componentLookupService;
 
     @Inject
-    public MoonseerRuneHandler(EffectManager effectManager, MoonseerRune moonseerRune, ComponentLookupService lookupService) {
+    MoonseerRuneHandler(EffectManager effectManager, MoonseerRune moonseerRune, ComponentLookupService lookupService) {
         this.effectManager = effectManager;
         this.moonseerRune = moonseerRune;
         this.componentLookupService = lookupService;

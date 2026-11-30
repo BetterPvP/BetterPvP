@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.vampirism;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
@@ -14,7 +14,7 @@ import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.RuneItem
 public class VampirismRuneItem extends RuneItem {
 
     @Inject
-    private VampirismRuneItem(VampirismRune rune) {
+    VampirismRuneItem(VampirismRune rune) {
         super(rune, RuneColor.WEAPON, ItemRarity.LEGENDARY);
     }
 }

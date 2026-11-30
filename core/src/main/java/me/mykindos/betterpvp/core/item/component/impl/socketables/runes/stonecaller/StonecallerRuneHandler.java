@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.stonecaller;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.components.professions.PlayerProgressionExperienceEvent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
@@ -22,7 +22,7 @@ public class StonecallerRuneHandler implements Listener {
     private final ComponentLookupService componentLookupService;
 
     @Inject
-    public StonecallerRuneHandler(StonecallerRune stonecallerRune, ComponentLookupService lookupService) {
+    StonecallerRuneHandler(StonecallerRune stonecallerRune, ComponentLookupService lookupService) {
         this.stonecallerRune = stonecallerRune;
         this.componentLookupService = lookupService;
     }

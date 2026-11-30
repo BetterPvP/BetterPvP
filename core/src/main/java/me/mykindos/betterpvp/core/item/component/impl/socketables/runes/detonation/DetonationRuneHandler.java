@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.detonation;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLog;
@@ -39,7 +39,7 @@ public class DetonationRuneHandler implements Listener {
     private final ComponentLookupService componentLookupService;
 
     @Inject
-    public DetonationRuneHandler(DetonationRune detonationRune, DamageLogManager damageLogManager, ComponentLookupService lookupService) {
+    DetonationRuneHandler(DetonationRune detonationRune, DamageLogManager damageLogManager, ComponentLookupService lookupService) {
         this.detonationRune = detonationRune;
         this.damageLogManager = damageLogManager;
         this.componentLookupService = lookupService;

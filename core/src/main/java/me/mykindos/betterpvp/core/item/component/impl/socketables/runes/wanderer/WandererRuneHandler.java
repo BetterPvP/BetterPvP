@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.wanderer;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLog;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
@@ -38,7 +38,7 @@ public class WandererRuneHandler implements Listener {
     private final ComponentLookupService componentLookupService;
 
     @Inject
-    public WandererRuneHandler(DamageLogManager damageLogManager, ClientManager clientManager, WandererRune wandererRune, ComponentLookupService lookupService) {
+    WandererRuneHandler(DamageLogManager damageLogManager, ClientManager clientManager, WandererRune wandererRune, ComponentLookupService lookupService) {
         this.damageLogManager = damageLogManager;
         this.clientManager = clientManager;
         this.wandererRune = wandererRune;

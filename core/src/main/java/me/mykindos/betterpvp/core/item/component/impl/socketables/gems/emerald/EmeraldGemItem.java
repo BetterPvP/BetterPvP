@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.gems.emerald;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
@@ -12,7 +12,7 @@ import me.mykindos.betterpvp.core.item.component.impl.socketables.gems.GemItem;
 public class EmeraldGemItem extends GemItem {
 
     @Inject
-    public EmeraldGemItem(EmeraldGem gem) {
+    EmeraldGemItem(EmeraldGem gem) {
         super(gem, Item.builder("flawless_emerald").build(), ItemRarity.MYTHICAL);
     }
 }

@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.vampirism;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
@@ -34,7 +34,7 @@ public class VampirismRune implements Socketable, Reloadable {
     private double healing = 1.5;
 
     @Inject
-    private VampirismRune(Provider<VampirismRuneItem> itemProvider) {
+    VampirismRune(Provider<VampirismRuneItem> itemProvider) {
         this.itemProvider = itemProvider;
     }
 

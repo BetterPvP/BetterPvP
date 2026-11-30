@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.content;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.database.Database;
 import org.jooq.Record;
@@ -25,7 +25,7 @@ public class ContentRepository {
     private final Database database;
 
     @Inject
-    public ContentRepository(Database database) {
+    ContentRepository(Database database) {
         this.database = database;
     }
 

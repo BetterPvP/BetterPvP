@@ -7,28 +7,16 @@ import me.mykindos.betterpvp.core.client.achievements.repository.AchievementMana
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatLeaderboard;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
-import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
-import me.mykindos.betterpvp.core.cooldowns.persistent.PersistentCooldownService;
 import me.mykindos.betterpvp.core.cutscene.CutsceneManager;
-import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
 import me.mykindos.betterpvp.core.framework.hat.PacketHatController;
 import me.mykindos.betterpvp.core.framework.inviting.InviteHandler;
-import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.serialization.StatSerializationRegistry;
 import me.mykindos.betterpvp.core.item.impl.ability.EndlessQuiverAbility;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
-import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerInteraction;
-import me.mykindos.betterpvp.core.item.purity.bias.PurityReforgeBiasRegistry;
-import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
-import me.mykindos.betterpvp.core.item.temper.TemperService;
-import me.mykindos.betterpvp.core.logging.repository.LogRepository;
-import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.playerstate.session.NetworkRoster;
-import me.mykindos.betterpvp.core.quest.QuestManager;
-import me.mykindos.betterpvp.core.quest.conversation.ConversationManager;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
 import me.mykindos.betterpvp.core.world.construction.blueprint.BlueprintSessions;
 import me.mykindos.betterpvp.core.world.site.Placement;
@@ -67,16 +55,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
-    public ConversationManager conversationManager() {
-        return guice().getInstance(ConversationManager.class);
-    }
-
-    @Override
-    public CooldownManager cooldownManager() {
-        return guice().getInstance(CooldownManager.class);
-    }
-
-    @Override
     public CraftingRecipeRegistry craftingRecipeRegistry() {
         return guice().getInstance(CraftingRecipeRegistry.class);
     }
@@ -89,11 +67,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     @Override
     public EndlessQuiverAbility endlessQuiverAbility() {
         return guice().getInstance(EndlessQuiverAbility.class);
-    }
-
-    @Override
-    public EnergyService energyService() {
-        return guice().getInstance(EnergyService.class);
     }
 
     @Override
@@ -117,16 +90,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
-    public LogRepository logRepository() {
-        return guice().getInstance(LogRepository.class);
-    }
-
-    @Override
-    public LootTableRegistry lootTableRegistry() {
-        return guice().getInstance(LootTableRegistry.class);
-    }
-
-    @Override
     public NetworkChannels networkChannels() {
         return guice().getInstance(NetworkChannels.class);
     }
@@ -147,38 +110,13 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
-    public PersistentCooldownService persistentCooldownService() {
-        return guice().getInstance(PersistentCooldownService.class);
-    }
-
-    @Override
     public Placement placement() {
         return guice().getInstance(Placement.class);
     }
 
     @Override
-    public PurityReforgeBiasRegistry purityReforgeBiasRegistry() {
-        return guice().getInstance(PurityReforgeBiasRegistry.class);
-    }
-
-    @Override
-    public QuestManager questManager() {
-        return guice().getInstance(QuestManager.class);
-    }
-
-    @Override
     public Residency residency() {
         return guice().getInstance(Residency.class);
-    }
-
-    @Override
-    public RuneSlotDistributionRegistry runeSlotDistributionRegistry() {
-        return guice().getInstance(RuneSlotDistributionRegistry.class);
-    }
-
-    @Override
-    public SidebarController sidebarController() {
-        return guice().getInstance(SidebarController.class);
     }
 
     @Override
@@ -189,16 +127,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     @Override
     public StatSerializationRegistry statSerializationRegistry() {
         return guice().getInstance(StatSerializationRegistry.class);
-    }
-
-    @Override
-    public TemperService temperService() {
-        return guice().getInstance(TemperService.class);
-    }
-
-    @Override
-    public TreeFellerInteraction treeFellerInteraction() {
-        return guice().getInstance(TreeFellerInteraction.class);
     }
 
     private Injector guice() {

@@ -29,6 +29,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -54,6 +55,9 @@ public class Ocean implements Listener {
 
     /** The spare, cloned ahead of demand. Held as a name rather than a World so it can be claimed while unloaded. */
     private final AtomicReference<String> spare = new AtomicReference<>();
+
+    /** Set while a spare is being cloned, which takes long enough for another voyage to ask for one meanwhile. */
+    private final AtomicBoolean preparing = new AtomicBoolean();
 
     /** Worlds handed out by {@link #claim} and not yet released. Excludes the spare, which holds no players. */
     private final Set<String> crossings = ConcurrentHashMap.newKeySet();
@@ -180,7 +184,11 @@ public class Ocean implements Listener {
     }
 
     private void keepSpare() {
+        if (!preparing.compareAndSet(false, true)) {
+            return;
+        }
         if (spare.get() != null) {
+            preparing.set(false);
             return;
         }
 
@@ -190,7 +198,8 @@ public class Ocean implements Listener {
                 .exceptionally(ex -> {
                     log.warn("Could not prepare a spare staging world", ex).submit();
                     return null;
-                });
+                })
+                .whenComplete((unused, ex) -> preparing.set(false));
     }
 
     private @NotNull WorldSource source() {

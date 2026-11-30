@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.clans.clans.core.vault.restriction.ClanVaultRestric
 import me.mykindos.betterpvp.clans.clans.listeners.ClanEnergyDrain;
 import me.mykindos.betterpvp.clans.clans.map.MapHandler;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageHandler;
+import me.mykindos.betterpvp.clans.clans.repository.ClanHistoryStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;
@@ -72,6 +73,8 @@ public interface ClansComponent {
     ClanInsuranceStore clanInsuranceStore();
 
     ClanPillageStore clanPillageStore();
+
+    ClanHistoryStore clanHistoryStore();
 
     ClanVaultRestrictions clanVaultRestrictions();
 

@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanRelation;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageConfig;
+import me.mykindos.betterpvp.clans.clans.repository.ClanHistoryStore;
 import me.mykindos.betterpvp.core.combat.events.KillContributionEvent;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import org.bukkit.event.EventHandler;
@@ -18,11 +19,13 @@ import java.util.Objects;
 public class ClansKillListener implements Listener {
 
     private final ClanManager clanManager;
+    private final ClanHistoryStore history;
     private final TypedConfig<PillageConfig> pillageConfig;
 
     @Inject
-    ClansKillListener(ClanManager clanManager, TypedConfig<PillageConfig> pillageConfig) {
+    ClansKillListener(ClanManager clanManager, ClanHistoryStore history, TypedConfig<PillageConfig> pillageConfig) {
         this.clanManager = clanManager;
+        this.history = history;
         this.pillageConfig = pillageConfig;
     }
 
@@ -48,7 +51,7 @@ public class ClansKillListener implements Listener {
 
         double finalDominance = dominance;
         event.getSavePromise().thenAccept(v -> {
-            clanManager.getRepository().addClanKill(event.getKillId(), killerClan, victimClan, finalDominance);
+            history.addClanKill(event.getKillId(), killerClan, victimClan, finalDominance);
         });
 
     }

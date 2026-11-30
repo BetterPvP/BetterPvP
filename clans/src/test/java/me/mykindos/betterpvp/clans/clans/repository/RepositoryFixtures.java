@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.clans.clans.repository;
 
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.mappers.PropertyMapper;
-import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -15,9 +14,8 @@ public final class RepositoryFixtures {
     }
 
     public static @NotNull ClanRepository clanRepository(@NotNull Database database,
-                                                         @NotNull PropertyMapper propertyMapper,
-                                                         @NotNull LogRepository logRepository) {
-        return new ClanRepository(database, propertyMapper, logRepository, clanMemberStore(database));
+                                                         @NotNull PropertyMapper propertyMapper) {
+        return new ClanRepository(database, propertyMapper, clanMemberStore(database));
     }
 
     public static @NotNull ClanMemberStore clanMemberStore(@NotNull Database database) {

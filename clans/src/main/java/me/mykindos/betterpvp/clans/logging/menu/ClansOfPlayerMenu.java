@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.clans.logging.menu;
 
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.repository.ClanHistoryStore;
 import me.mykindos.betterpvp.clans.logging.button.ClanButton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -11,14 +12,14 @@ import me.mykindos.betterpvp.core.inventory.gui.structure.Markers;
 import me.mykindos.betterpvp.core.inventory.gui.structure.Structure;
 import me.mykindos.betterpvp.core.inventory.item.Item;
 import me.mykindos.betterpvp.core.inventory.item.impl.SimpleItem;
-import me.mykindos.betterpvp.core.logging.menu.button.RefreshButton;
 import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.logging.menu.button.RefreshButton;
 import me.mykindos.betterpvp.core.logging.menu.button.type.IRefreshButton;
 import me.mykindos.betterpvp.core.menu.Menu;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.menu.button.BackButton;
-import me.mykindos.betterpvp.core.menu.button.PageForwardButton;
 import me.mykindos.betterpvp.core.menu.button.PageBackwardButton;
+import me.mykindos.betterpvp.core.menu.button.PageForwardButton;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -36,9 +37,11 @@ public class ClansOfPlayerMenu extends AbstractPagedGui<Item> implements Windowe
     private final Client client;
     private final ClanManager clanManager;
     private final ClientManager clientManager;
+    private final ClanHistoryStore history;
     private final Windowed previous;
 
-    public ClansOfPlayerMenu(Client client, ClanManager clanManager, ClientManager clientManager, Windowed previous) {
+    public ClansOfPlayerMenu(Client client, ClanManager clanManager, ClientManager clientManager,
+                             ClanHistoryStore history, Windowed previous) {
         super(9, 4, false, new Structure(
                 "# # # # # # # # #",
                 "# x x x x x x x #",
@@ -54,6 +57,7 @@ public class ClansOfPlayerMenu extends AbstractPagedGui<Item> implements Windowe
         this.client = client;
         this.clanManager = clanManager;
         this.clientManager = clientManager;
+        this.history = history;
         this.previous = previous;
 
         if (getItem(8, 3) instanceof IRefreshButton refreshButton) {
@@ -70,7 +74,7 @@ public class ClansOfPlayerMenu extends AbstractPagedGui<Item> implements Windowe
     private CompletableFuture<Boolean> refresh() {
         CompletableFuture<List<Item>> future = new CompletableFuture<>();
         future.completeAsync(() -> {
-            Map<Long, String> clans = clanManager.getRepository().getClansByPlayer(client.getUniqueId());
+            Map<Long, String> clans = history.getClansByPlayer(client.getUniqueId());
             return clans.keySet().stream()
                     .map(clanID -> new ClanButton(clans.get(clanID), clanID,
                             clanManager, clientManager, this))

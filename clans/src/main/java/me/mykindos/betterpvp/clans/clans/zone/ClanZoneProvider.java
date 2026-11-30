@@ -35,7 +35,7 @@ import java.util.stream.Stream;
  * <p>
  * Per-clan zones are built lazily and cached by clan id; the cache is evicted on disband. The zone's bounds delegate to
  * the live clan, so claiming/unclaiming needs no zone rebuild. Territory protection is enforced by handling
- * {@link me.mykindos.betterpvp.core.world.zone.ZoneInteractEvent} on these zones (see {@code ClansWorldListener}).
+ * {@link me.mykindos.betterpvp.core.world.zone.ZoneInteractEvent} on these zones (see {@code TerritoryProtectionListener}).
  */
 @Singleton
 public class ClanZoneProvider implements ZoneProvider, Listener {

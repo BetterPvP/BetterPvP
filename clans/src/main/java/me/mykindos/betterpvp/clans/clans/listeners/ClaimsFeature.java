@@ -15,11 +15,11 @@ public final class ClaimsFeature implements Feature {
     private final List<Listener> listeners;
 
     @Inject
-    ClaimsFeature(ClansWorldListener clansWorldListener, ClansMovementListener clansMovementListener,
-                  ClansCombatListener clansCombatListener, ClansDeathListener clansDeathListener,
-                  ClansSmartBlockListener clansSmartBlockListener) {
-        this.listeners = List.of(clansWorldListener, clansMovementListener, clansCombatListener, clansDeathListener,
-                clansSmartBlockListener);
+    ClaimsFeature(ClansWorldListener clansWorldListener, TerritoryProtectionListener territoryProtectionListener,
+                  ClansMovementListener clansMovementListener, ClansCombatListener clansCombatListener,
+                  ClansDeathListener clansDeathListener, ClansSmartBlockListener clansSmartBlockListener) {
+        this.listeners = List.of(clansWorldListener, territoryProtectionListener, clansMovementListener,
+                clansCombatListener, clansDeathListener, clansSmartBlockListener);
     }
 
     @Override

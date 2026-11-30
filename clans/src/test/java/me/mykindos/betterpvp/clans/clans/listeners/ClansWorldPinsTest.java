@@ -123,10 +123,16 @@ class ClansWorldPinsTest {
         final Clans clans = mock(Clans.class, RETURNS_DEEP_STUBS);
         when(clans.getName()).thenReturn("Clans");
         when(clans.namespace()).thenReturn("clans");
-        return List.of(new ClansWorldListener(clanManager, clientManager, clans,
-                mock(EffectManager.class), mock(EnergyService.class), mock(CooldownManager.class),
-                mock(WorldBlockHandler.class), mock(ItemRegistry.class), mock(ItemFactory.class),
-                mock(BlockTagManager.class), mock(ZoneManager.class), rules));
+        final CooldownManager cooldowns = mock(CooldownManager.class);
+        final ItemRegistry items = mock(ItemRegistry.class);
+        final ItemFactory itemFactory = mock(ItemFactory.class);
+        final ZoneManager zones = mock(ZoneManager.class);
+        return List.of(new TerritoryProtectionListener(clanManager, clientManager, rules, cooldowns, zones, clans,
+                        items, itemFactory),
+                new ClansWorldListener(clanManager, clientManager, clans,
+                        mock(EffectManager.class), mock(EnergyService.class), cooldowns,
+                        mock(WorldBlockHandler.class), items, itemFactory,
+                        mock(BlockTagManager.class), zones, rules));
     }
 
     @Test

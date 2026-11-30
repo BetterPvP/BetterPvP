@@ -40,14 +40,26 @@ class PlacerTest {
         final Map<String, Lease> stored = new HashMap<>();
         final Set<String> advertised = new HashSet<>();
         long revision;
+        /** Thrown by every call while set, as when NATS is unreachable. */
+        IOException failure;
+        /** How many claims and releases another replica wins before this one's go through. */
+        int claimsLost;
+        int releasesLost;
 
         @Override
-        public Optional<Lease> read(String siteId, long ownerId) {
+        public Optional<Lease> read(String siteId, long ownerId) throws IOException {
+            if (failure != null) {
+                throw failure;
+            }
             return Optional.ofNullable(stored.get(siteId + "." + ownerId));
         }
 
         @Override
         public boolean claim(String siteId, long ownerId, String server, long placed, Lease replacing) {
+            if (claimsLost > 0) {
+                claimsLost--;
+                return false;
+            }
             final String key = siteId + "." + ownerId;
             final Lease current = stored.get(key);
             if (current != null && (replacing == null || current.getRevision() != replacing.getRevision())) {
@@ -59,6 +71,10 @@ class PlacerTest {
 
         @Override
         public boolean release(String siteId, long ownerId, Lease current) {
+            if (releasesLost > 0) {
+                releasesLost--;
+                return false;
+            }
             final String key = siteId + "." + ownerId;
             final Lease stored = this.stored.get(key);
             if (stored == null || stored.getRevision() != current.getRevision()) {
@@ -80,9 +96,13 @@ class PlacerTest {
         String nextAllocation = "camp-new";
         /** How long reading the servers takes, as a call to Kubernetes does. */
         long readMillis;
+        IOException failure;
 
         @Override
-        public List<Slots> servers(String role) {
+        public List<Slots> servers(String role) throws IOException {
+            if (failure != null) {
+                throw failure;
+            }
             if (readMillis > 0) {
                 try {
                     Thread.sleep(readMillis);
@@ -249,7 +269,7 @@ class PlacerTest {
         final PlacementDecision decision = placer.place("dungeon", 0, false);
 
         assertEquals("camp-a", decision.getServer());
-        assertFalse(leases.read("dungeon", 0).isPresent());
+        assertFalse(leases.stored.containsKey("dungeon.0"));
     }
 
     @Test
@@ -414,4 +434,109 @@ class PlacerTest {
         assertEquals("camp-new", racing.place("camp", 8, true).getServer());
         assertEquals(List.of("camp-new"), pool.allocations, "a second server was allocated beside the idle one");
     }
+
+    @Test
+    @DisplayName("a lease store that can't be reached makes placement unavailable and writes nothing")
+    void unreachableStoreIsUnavailable() {
+        pool.servers = List.of(new ServerPool.Slots("camp-a", 5));
+        leases.failure = new IOException("NATS is down");
+
+        final PlacementDecision decision = placer.place("camp", 1, true);
+
+        assertEquals(PlacementMessages.UNAVAILABLE, decision.getOutcome());
+        assertEquals("NATS is down", decision.getReason());
+        assertTrue(leases.stored.isEmpty());
+    }
+
+    @Test
+    @DisplayName("a pool that can't be read makes placement on a role unavailable")
+    void unreadablePoolIsUnavailable() {
+        pool.failure = new IOException("Kubernetes is down");
+
+        final PlacementDecision decision = placer.placeOnRole("camp", "spawn-1");
+
+        assertEquals(PlacementMessages.UNAVAILABLE, decision.getOutcome());
+        assertEquals("Kubernetes is down", decision.getReason());
+    }
+
+    @Test
+    @DisplayName("a release the store can't take drops nothing")
+    void unreachableStoreReleasesNothing() {
+        pool.servers = List.of(new ServerPool.Slots("camp-a", 5));
+        placer.place("camp", 1, true);
+        leases.failure = new IOException("NATS is down");
+
+        assertFalse(placer.release("camp", 1, "camp-a"));
+
+        leases.failure = null;
+        assertEquals("camp-a", leases.stored.get("camp.1").getServer());
+    }
+
+    @Test
+    @DisplayName("a release that loses a race reads the lease again and drops it")
+    void lostReleaseRetries() {
+        pool.servers = List.of(new ServerPool.Slots("camp-a", 5));
+        placer.place("camp", 1, true);
+        leases.releasesLost = 2;
+
+        assertTrue(placer.release("camp", 1, "camp-a"));
+        assertFalse(leases.stored.containsKey("camp.1"));
+    }
+
+    @Test
+    @DisplayName("a lease that keeps changing gives up, and the slots it promised go back")
+    void changingLeaseGivesUp() {
+        pool.servers = List.of(new ServerPool.Slots("camp-a", 1));
+        leases.claimsLost = 4;
+
+        final PlacementDecision gaveUp = placer.place("camp", 1, true);
+        final PlacementDecision next = placer.place("camp", 2, true);
+
+        assertEquals(PlacementMessages.UNAVAILABLE, gaveUp.getOutcome());
+        assertEquals("the lease on camp kept changing", gaveUp.getReason());
+        assertEquals(PlacementMessages.PLACED, next.getOutcome());
+        assertEquals("camp-a", next.getServer(), "four lost claims took back all four promises");
+    }
+
+    @Test
+    @DisplayName("a draining server takes new camps again ten minutes after its last release")
+    void drainingEnds() {
+        pool.servers = List.of(new ServerPool.Slots("camp-a", 5));
+        placer.place("camp", 1, true);
+        placer.release("camp", 1, "camp-a");
+        pool.nextAllocation = null;
+
+        assertEquals(PlacementMessages.UNAVAILABLE, placer.place("camp", 2, true).getOutcome());
+
+        now.addAndGet(Duration.ofMinutes(10).toMillis() + 1);
+        assertEquals("camp-a", placer.place("camp", 2, true).getServer());
+    }
+
+    @Test
+    @DisplayName("a promised slot stops counting once the server has had time to report it")
+    void promisesExpire() {
+        pool.servers = List.of(new ServerPool.Slots("camp-a", 1));
+
+        assertEquals("camp-a", placer.place("camp", 1, true).getServer());
+        assertEquals(PlacementMessages.ALLOCATED, placer.place("camp", 2, true).getOutcome());
+
+        now.addAndGet(Duration.ofSeconds(31).toMillis());
+        assertEquals("camp-a", placer.place("camp", 3, true).getServer(), "the server's own count is the truth again");
+    }
+
+    @Test
+    @DisplayName("a named allocation that Kubernetes refuses is unavailable")
+    void brokenNamedAllocation() {
+        final PlacementDecision decision = placer.allocate("broken");
+
+        assertEquals(PlacementMessages.UNAVAILABLE, decision.getOutcome());
+        assertEquals("Kubernetes is down", decision.getReason());
+    }
+
+    @Test
+    @DisplayName("a pool that can't tell old versions apart has none")
+    void noOutdatedServersByDefault() throws IOException {
+        assertTrue(pool.outdated().isEmpty());
+    }
+
 }

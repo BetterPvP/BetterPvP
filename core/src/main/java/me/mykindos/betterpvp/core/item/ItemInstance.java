@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.item;
 
 import com.google.common.collect.ImmutableMap;
+import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.item.component.ItemComponent;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentDeserializer;
@@ -51,6 +52,7 @@ import java.util.function.Consumer;
  * Optional<ItemInstance> loaded = itemFactory.fromItemStack(stack);
  * }</pre>
  */
+@CustomLog
 public class ItemInstance implements Item {
 
     private static final NamespacedKey COMPONENTS_KEY = new NamespacedKey("core", "components");
@@ -188,8 +190,13 @@ public class ItemInstance implements Item {
                     continue;
                 }
 
-                ItemComponent component = entry.getValue().deserialize(this, container);
-                targetComponents.put(component.getClass(), component);
+                try {
+                    ItemComponent component = entry.getValue().deserialize(this, container);
+                    targetComponents.put(component.getClass(), component);
+                } catch (RuntimeException ex) {
+                    // One component the server can no longer read leaves the rest of the item usable
+                    log.warn("Could not read component {} on {}", entry.getKey(), baseItem, ex).submit();
+                }
             }
         });
     }

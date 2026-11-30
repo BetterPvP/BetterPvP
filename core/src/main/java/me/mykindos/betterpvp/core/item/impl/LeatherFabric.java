@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -24,12 +24,12 @@ public class LeatherFabric extends BaseItem {
     private transient boolean registered;
 
     @Inject
-    private LeatherFabric() {
+    LeatherFabric() {
         super(translatableName("core.item.leather-fabric.name"), Item.model("leather_fabric", 64), ItemGroup.MATERIAL, ItemRarity.COMMON);
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
         if (registered) return;
         registered = true;
         final BaseItem leather = itemFactory.getFallbackItem(Material.LEATHER);

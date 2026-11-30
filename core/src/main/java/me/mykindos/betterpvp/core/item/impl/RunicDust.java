@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -13,7 +13,7 @@ import me.mykindos.betterpvp.core.item.ItemRarity;
 public class RunicDust extends BaseItem {
 
     @Inject
-    private RunicDust() {
+    RunicDust() {
         super(translatableName("core.item.runic-dust.name"), Item.model("runic_dust", 64), ItemGroup.MATERIAL, ItemRarity.RARE);
     }
 }

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.cooldowns.persistent;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -46,8 +46,8 @@ public class PersistentCooldownService implements Listener {
     private final ClientManager clientManager;
 
     @Inject
-    public PersistentCooldownService(@NotNull PersistentCooldownRepository repository,
-                                     @NotNull ClientManager clientManager) {
+    PersistentCooldownService(@NotNull PersistentCooldownRepository repository,
+                              @NotNull ClientManager clientManager) {
         this.repository = repository;
         this.clientManager = clientManager;
     }

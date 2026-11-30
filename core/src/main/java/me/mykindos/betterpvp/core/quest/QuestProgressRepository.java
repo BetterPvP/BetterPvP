@@ -2,8 +2,8 @@ package me.mykindos.betterpvp.core.quest;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.database.Database;
 import org.jooq.DSLContext;
@@ -32,7 +32,7 @@ public class QuestProgressRepository {
     private final Gson gson = new Gson();
 
     @Inject
-    public QuestProgressRepository(Database database) {
+    QuestProgressRepository(Database database) {
         this.database = database;
     }
 

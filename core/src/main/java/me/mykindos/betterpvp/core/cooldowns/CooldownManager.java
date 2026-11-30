@@ -1,11 +1,9 @@
 package me.mykindos.betterpvp.core.cooldowns;
 
-
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Synchronized;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.properties.ClientProperty;
@@ -35,7 +33,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,8 +47,8 @@ import java.util.function.Predicate;
 @Singleton
 public class CooldownManager extends Manager<String, ConcurrentHashMap<String, Cooldown>> {
 
-    @Inject
-    private ClientManager clientManager;
+    private final ClientManager clientManager;
+    private final ItemFactory itemFactory;
 
     /**
      * Maps a cooldown name (the stable internal identifier, e.g. {@code "Blink"} or {@code "Wind Slash"}) to a
@@ -60,6 +57,12 @@ public class CooldownManager extends Manager<String, ConcurrentHashMap<String, C
      * ({@code ChampionsSkillManager}) and when displayed interactions trigger ({@link me.mykindos.betterpvp.core.interaction.CooldownInteraction}).
      */
     private static final java.util.Map<String, ComponentLike> DISPLAY_NAMES = new ConcurrentHashMap<>();
+
+    @Inject
+    CooldownManager(@NotNull ClientManager clientManager, @NotNull ItemFactory itemFactory) {
+        this.clientManager = clientManager;
+        this.itemFactory = itemFactory;
+    }
 
     /**
      * Registers the localized display name for a cooldown identifier. Safe to call repeatedly (idempotent).
@@ -151,7 +154,6 @@ public class CooldownManager extends Manager<String, ConcurrentHashMap<String, C
      * @return True if the ability was successfully initiated, false otherwise (e.g., due to an active cooldown or unmet conditions).
      */
     public boolean use(Player player, String ability, double duration, boolean inform, boolean removeOnDeath, boolean cancellable, @Nullable BaseItem actionBarHeldItem) {
-        final ItemFactory itemFactory = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(ItemFactory.class);
         if (actionBarHeldItem == null) {
             final ItemStack itemInMainHand = player.getEquipment().getItemInMainHand();
             if (itemInMainHand.getType().isAir()) {
@@ -484,7 +486,6 @@ public class CooldownManager extends Manager<String, ConcurrentHashMap<String, C
     }
 
     private @Nullable String resolveItemKey(@NotNull BaseItem item) {
-        final ItemFactory itemFactory = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(ItemFactory.class);
         final NamespacedKey key = itemFactory.getItemRegistry().getKey(item);
         return key == null ? null : key.toString();
     }

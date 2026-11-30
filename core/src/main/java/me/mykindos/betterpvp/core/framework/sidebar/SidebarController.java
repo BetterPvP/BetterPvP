@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.framework.sidebar;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
@@ -39,7 +39,7 @@ public class SidebarController implements Listener {
     private final DisplayObject<Component> hudOverlay = new DisplayObject<>(this::renderHud);
 
     @Inject
-    private SidebarController(@NotNull ClientManager clientManager, @NotNull Core core) {
+    SidebarController(@NotNull ClientManager clientManager, @NotNull Core core) {
         this.clientManager = clientManager;
         this.core = core;
     }

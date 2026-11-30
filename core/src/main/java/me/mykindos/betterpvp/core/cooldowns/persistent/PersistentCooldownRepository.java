@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.cooldowns.persistent;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.database.Database;
 import org.jetbrains.annotations.NotNull;
@@ -26,7 +26,7 @@ public class PersistentCooldownRepository {
     private final Database database;
 
     @Inject
-    public PersistentCooldownRepository(@NotNull Database database) {
+    PersistentCooldownRepository(@NotNull Database database) {
         this.database = database;
     }
 

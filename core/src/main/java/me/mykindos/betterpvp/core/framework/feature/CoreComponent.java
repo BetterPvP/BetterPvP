@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.client.network.PlayerChanges;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentRepository;
 import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
 import me.mykindos.betterpvp.core.client.repository.ClientSQLLayer;
-import me.mykindos.betterpvp.core.client.stats.RealmManager;
 import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
@@ -32,6 +31,8 @@ import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
+import me.mykindos.betterpvp.core.quest.QuestRegistry;
+import me.mykindos.betterpvp.core.quest.conversation.ConversationRegistry;
 import me.mykindos.betterpvp.core.repair.RepairConfig;
 import me.mykindos.betterpvp.core.repair.SalvageConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
@@ -53,6 +54,8 @@ public interface CoreComponent extends CoreServices {
 
     ComponentSerializationRegistry componentSerializationRegistry();
 
+    ConversationRegistry conversationRegistry();
+
     GlobalBlockBreakRulesImpl globalBlockBreakRulesImpl();
 
     NetworkLayer networkLayer();
@@ -63,7 +66,7 @@ public interface CoreComponent extends CoreServices {
 
     PunishmentRepository punishmentRepository();
 
-    RealmManager realmManager();
+    QuestRegistry questRegistry();
 
     RuleManager ruleManager();
 

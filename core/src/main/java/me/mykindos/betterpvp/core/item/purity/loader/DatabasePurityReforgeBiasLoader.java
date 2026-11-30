@@ -3,8 +3,8 @@ package me.mykindos.betterpvp.core.item.purity.loader;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParser;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.item.component.impl.purity.ItemPurity;
@@ -31,7 +31,7 @@ public class DatabasePurityReforgeBiasLoader {
     private final Gson gson;
 
     @Inject
-    public DatabasePurityReforgeBiasLoader(Database database) {
+    DatabasePurityReforgeBiasLoader(Database database) {
         this.database = database;
         this.gson = new GsonBuilder()
                 .registerTypeAdapter(PurityReforgeBias.class, new PurityReforgeBiasDeserializer())

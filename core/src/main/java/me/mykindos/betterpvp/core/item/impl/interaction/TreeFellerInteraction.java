@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl.interaction;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.TypedConfig;
@@ -71,9 +71,9 @@ public class TreeFellerInteraction extends CooldownInteraction implements Displa
     private TreeFellerCooldownModifier cooldownModifier;
 
     @Inject
-    public TreeFellerInteraction(BlockTagManager blockTagManager, EffectManager effectManager,
-                                  CooldownManager cooldownManager, ItemFactory itemFactory,
-                                  TypedConfig<TreeFellerConfig> treeFellerConfig) {
+    TreeFellerInteraction(BlockTagManager blockTagManager, EffectManager effectManager,
+                          CooldownManager cooldownManager, ItemFactory itemFactory,
+                          TypedConfig<TreeFellerConfig> treeFellerConfig) {
         super("Tree Feller", cooldownManager);
         this.blockTagManager = blockTagManager;
         this.effectManager = effectManager;

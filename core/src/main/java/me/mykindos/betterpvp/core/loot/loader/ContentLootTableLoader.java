@@ -2,8 +2,8 @@ package me.mykindos.betterpvp.core.loot.loader;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.content.ContentRecord;
 import me.mykindos.betterpvp.core.content.ContentRepository;
@@ -29,7 +29,7 @@ public class ContentLootTableLoader implements LootTableLoader {
     private final Gson gson;
 
     @Inject
-    public ContentLootTableLoader(ContentRepository contentRepository) {
+    ContentLootTableLoader(ContentRepository contentRepository) {
         this.contentRepository = contentRepository;
         this.gson = new GsonBuilder()
                 .registerTypeAdapter(LootTable.class, new LootTableDeserializer())

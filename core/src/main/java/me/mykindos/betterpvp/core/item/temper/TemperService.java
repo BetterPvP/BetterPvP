@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.temper;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
@@ -88,7 +88,7 @@ public class TemperService implements Listener {
     private final PermanentComponent actionBar = new PermanentComponent(this::renderActionBar);
 
     @Inject
-    private TemperService(ItemFactory itemFactory, ClientManager clientManager) {
+    TemperService(ItemFactory itemFactory, ClientManager clientManager) {
         this.itemFactory = itemFactory;
         this.clientManager = clientManager;
     }

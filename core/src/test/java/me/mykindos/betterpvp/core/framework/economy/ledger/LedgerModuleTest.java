@@ -2,7 +2,9 @@ package me.mykindos.betterpvp.core.framework.economy.ledger;
 
 import io.nats.client.Connection;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
+import me.mykindos.betterpvp.core.framework.net.LocalMessageBus;
 import me.mykindos.betterpvp.core.framework.net.NatsConnection;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
@@ -39,7 +41,7 @@ class LedgerModuleTest {
 
     @Test
     void aServerThatIsTheWholeEconomyKeepsItsOwnLedger() {
-        assertInstanceOf(InProcessLedger.class, LedgerModule.ledger(new RoleGate(ServerRole.ALL), journal, nats, core));
+        assertInstanceOf(InProcessLedger.class, LedgerModule.ledger(new RoleGate(ServerRole.ALL), journal, nats, core, new LocalMessageBus(() -> "camp-1"), () -> mock(ClientManager.class)));
     }
 
     @Test
@@ -50,7 +52,7 @@ class LedgerModuleTest {
         when(nats.getConnection()).thenReturn(connection);
         when(nats.prefix()).thenReturn("bpvp");
 
-        final Ledger ledger = LedgerModule.ledger(new RoleGate(ServerRole.CAMP), journal, nats, core);
+        final Ledger ledger = LedgerModule.ledger(new RoleGate(ServerRole.CAMP), journal, nats, core, new LocalMessageBus(() -> "camp-1"), () -> mock(ClientManager.class));
 
         assertInstanceOf(ServiceLedger.class, ledger);
         assertTrue(ledger.isAvailable());
@@ -60,7 +62,7 @@ class LedgerModuleTest {
     void aNetworkedServerWithoutNatsMovesNoCoinsRatherThanKeepingItsOwnBalances() {
         when(nats.isUsable()).thenReturn(false);
 
-        final Ledger ledger = LedgerModule.ledger(new RoleGate(ServerRole.CAMP), journal, nats, core);
+        final Ledger ledger = LedgerModule.ledger(new RoleGate(ServerRole.CAMP), journal, nats, core, new LocalMessageBus(() -> "camp-1"), () -> mock(ClientManager.class));
 
         assertInstanceOf(ServiceLedger.class, ledger);
         assertFalse(ledger.isAvailable());

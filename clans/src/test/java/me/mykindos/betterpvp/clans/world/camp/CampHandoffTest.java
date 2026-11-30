@@ -54,12 +54,56 @@ class CampHandoffTest {
         assertEquals(1, storage.writes, "nothing here writes it again");
     }
 
+    @Test
+    @DisplayName("a write that fails holds the hand-off back, and the camp stays here to be written again")
+    void aFailedWriteHoldsTheHandoffBack() {
+        final Delayed storage = new Delayed();
+        final CampStore here = new CampStore(storage);
+        here.load(CLAN).join().setSkin("shore");
+        storage.failWith(new IllegalStateException("the database blinked"));
+
+        final CompletableFuture<Void> saved = handOff(here);
+        storage.finish();
+
+        assertTrue(saved.isCompletedExceptionally(), "the next server would read the old camp");
+        assertEquals("shore", here.cached(CLAN).orElseThrow().getSkin());
+    }
+
+    @Test
+    @DisplayName("a write refused as stale holds the hand-off back")
+    void aStaleWriteHoldsTheHandoffBack() {
+        final Delayed storage = new Delayed();
+        final CampStore here = new CampStore(storage);
+        here.load(CLAN).join().setSkin("shore");
+        storage.records.put(Camps.keyFor(CLAN), new SiteRecord(new byte[]{'{', '}'}, 4));
+
+        final CompletableFuture<Void> saved = handOff(here);
+        storage.finish();
+
+        assertTrue(saved.isCompletedExceptionally(), "what this server held was never written");
+        assertTrue(here.cached(CLAN).isPresent(), "the camp is not let go of");
+    }
+
+    private static CompletableFuture<Void> handOff(CampStore store) {
+        final Camps camps = new Camps(mock(ClanManager.class), store, mock(SiteInstances.class), new SiteOwners(),
+                CampsTest.defaultServerConfig());
+        final SiteInstanceHandoffEvent event = new SiteInstanceHandoffEvent(
+                new SiteInstance(UUID.randomUUID(), Camps.keyFor(CLAN), "camps/7", SiteInstance.State.RELEASING), false);
+        camps.onHandoff(event);
+        return event.whenSaved();
+    }
+
     /** Holds every write until {@link #finish}, and refuses one at a version other than the stored one. */
     private static final class Delayed implements SiteStorage {
 
         private final Map<SiteKey, SiteRecord> records = new HashMap<>();
         private final CompletableFuture<Void> released = new CompletableFuture<>();
         private int writes;
+        private RuntimeException failure;
+
+        void failWith(RuntimeException failure) {
+            this.failure = failure;
+        }
 
         void finish() {
             released.complete(null);
@@ -73,6 +117,9 @@ class CampHandoffTest {
         @Override
         public @NotNull CompletableFuture<Long> write(@NotNull SiteKey key, byte @NotNull [] data, long version) {
             return released.thenApply(unused -> {
+                if (failure != null) {
+                    throw failure;
+                }
                 final SiteRecord stored = records.get(key);
                 if ((stored == null ? 0 : stored.getVersion()) != version) {
                     throw new StaleSiteRecordException(key, version);

@@ -165,12 +165,25 @@ public class SiteInstances implements Listener {
         return worlds.unload(instance.getWorldName()).thenCompose(unused -> {
             final SiteInstanceHandoffEvent event = new SiteInstanceHandoffEvent(instance, !Bukkit.isPrimaryThread());
             UtilServer.callEvent(event);
-            return event.whenSaved();
+            // A record that was not written keeps the instance here, closed, so nothing hands it on half saved
+            return event.whenSaved().whenComplete((saved, ex) -> {
+                if (ex != null) {
+                    instance.setState(SiteInstance.State.DORMANT);
+                    store.updateState(id, SiteInstance.State.DORMANT);
+                }
+            });
         }).thenRun(() -> {
             instances.remove(id);
             store.delete(id);
             log.info("Handed off site instance {} ({})", id, instance.getKey()).submit();
-        }).whenComplete(restoreOnFailure(instance, before, "hand off"));
+        }).whenComplete((unused, ex) -> {
+            if (instance.getState() != SiteInstance.State.DORMANT) {
+                restoreOnFailure(instance, before, "hand off").accept(unused, ex);
+            } else if (ex != null) {
+                log.error("Could not hand off site instance {} ({}), its record was not written, so it stays here dormant",
+                        id, instance.getKey(), ex).submit();
+            }
+        });
     }
 
     /** Equivalent to {@link #release(UUID, boolean)} with {@code force} unset. */

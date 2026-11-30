@@ -29,10 +29,11 @@ public class SiteInstanceHandoffEvent extends CustomEvent {
         saves.add(save);
     }
 
-    /** Completes once every write handed to {@link #waitFor} has, whether or not it succeeded. */
+    /**
+     * Completes once every write handed to {@link #waitFor} has, and fails if any of them did, since the server taking
+     * over would read what that write left out.
+     */
     public @NotNull CompletableFuture<Void> whenSaved() {
-        return CompletableFuture.allOf(saves.stream()
-                .map(save -> save.handle((unused, ex) -> null))
-                .toArray(CompletableFuture[]::new));
+        return CompletableFuture.allOf(saves.toArray(CompletableFuture[]::new));
     }
 }

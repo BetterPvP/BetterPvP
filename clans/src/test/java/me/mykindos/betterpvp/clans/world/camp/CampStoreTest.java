@@ -12,9 +12,11 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @DisplayName("Writing camp records at the version they were read at")
 class CampStoreTest {
@@ -46,7 +48,7 @@ class CampStoreTest {
         elsewhere.load(CLAN).join().setSkin("elsewhere");
         elsewhere.save(CLAN).join();
 
-        here.save(CLAN).join();
+        assertThrows(CompletionException.class, () -> here.save(CLAN).join(), "a refused write is not a saved camp");
 
         assertEquals("elsewhere", new CampStore(storage).load(CLAN).join().getSkin());
     }
@@ -61,7 +63,7 @@ class CampStoreTest {
         elsewhere.load(CLAN).join().setSkin("elsewhere");
         elsewhere.save(CLAN).join();
 
-        here.save(CLAN).join();
+        assertThrows(CompletionException.class, () -> here.save(CLAN).join());
         here.cached(CLAN).orElseThrow().setSkin(here.cached(CLAN).orElseThrow().getSkin() + " and here");
         here.save(CLAN).join();
 

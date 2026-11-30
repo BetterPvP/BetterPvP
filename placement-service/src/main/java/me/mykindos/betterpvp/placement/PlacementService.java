@@ -7,6 +7,8 @@ import io.nats.client.Options;
 import lombok.Getter;
 import lombok.extern.java.Log;
 
+import me.mykindos.betterpvp.service.lease.OwnerLease;
+
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManagerFactory;
 import java.io.IOException;
@@ -19,6 +21,8 @@ import java.security.KeyStore;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
 import java.time.Duration;
+import java.util.Objects;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
 /** Connects Placement to NATS and Kubernetes and starts answering. */
@@ -73,7 +77,13 @@ public final class PlacementService implements AutoCloseable {
                 NatsArrivals.open(connection, config.getPrefix(), config.getReplicas()),
                 config.getCampSite(), config.getSpawnSite());
 
-        final PlacementResponder responder = new PlacementResponder(connection, placer.get(), joins, "placement");
+        // Promises and draining servers live in this instance's memory, so only the lease holder answers. A deposed
+        // instance exits and comes back as a fresh standby.
+        final OwnerLease lease = OwnerLease.open(connection, config.getPrefix(), "placement",
+                Objects.requireNonNullElse(System.getenv("HOSTNAME"), UUID.randomUUID().toString()),
+                Duration.ofSeconds(6), config.getReplicas());
+        final PlacementResponder responder = new PlacementResponder(connection, placer.get(), joins, "placement",
+                lease, () -> System.exit(1));
         responder.start(config.getPrefix());
         final RolloutAnnouncer rollouts = new RolloutAnnouncer(pool, connection, config.getPrefix(), "placement");
         rollouts.start(Duration.ofSeconds(10));

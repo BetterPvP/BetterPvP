@@ -24,6 +24,7 @@ dependencies {
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.testcontainers)
     testImplementation(project(":sessions-service"))
+    testImplementation(project(":service-lease"))
     testImplementation(libs.velocity.api)
     testImplementation("org.mockito:mockito-core:5.23.0")
     testImplementation("org.slf4j:slf4j-api:2.0.16")

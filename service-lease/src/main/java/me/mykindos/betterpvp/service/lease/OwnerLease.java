@@ -1,4 +1,4 @@
-package me.mykindos.betterpvp.sessions.service;
+package me.mykindos.betterpvp.service.lease;
 
 import io.nats.client.Connection;
 import io.nats.client.JetStreamApiException;
@@ -27,17 +27,18 @@ public class OwnerLease {
     private final Duration ttl;
     private volatile boolean followsEarlierOwner;
 
-    OwnerLease(@NotNull KeyValue bucket, @NotNull String instance, @NotNull Duration ttl) {
+    /** Over a bucket already opened, or none for a lease a test keeps in memory instead. */
+    protected OwnerLease(KeyValue bucket, @NotNull String instance, @NotNull Duration ttl) {
         this.bucket = bucket;
         this.instance = instance;
         this.ttl = ttl;
     }
 
-    /** Opens the bucket {@code <prefix>-sessions-owner}, creating it if no instance has yet. */
+    /** Opens the bucket {@code <prefix>-<service>-owner}, creating it if no instance has yet. */
     public static @NotNull OwnerLease open(@NotNull Connection connection, @NotNull String prefix,
-                                           @NotNull String instance, @NotNull Duration ttl, int replicas)
-            throws IOException {
-        final String name = prefix + "-sessions-owner";
+                                           @NotNull String service, @NotNull String instance,
+                                           @NotNull Duration ttl, int replicas) throws IOException {
+        final String name = prefix + "-" + service + "-owner";
         try {
             final KeyValueManagement management = connection.keyValueManagement();
             try {

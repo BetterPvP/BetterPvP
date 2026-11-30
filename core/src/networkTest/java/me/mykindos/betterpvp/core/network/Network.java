@@ -30,7 +30,7 @@ import me.mykindos.betterpvp.placement.ServerPool;
 import me.mykindos.betterpvp.sessions.ProxySessions;
 import me.mykindos.betterpvp.sessions.SessionCalls;
 import me.mykindos.betterpvp.sessions.service.LeaseBook;
-import me.mykindos.betterpvp.sessions.service.OwnerLease;
+import me.mykindos.betterpvp.service.lease.OwnerLease;
 import me.mykindos.betterpvp.sessions.service.SessionEndpoint;
 import org.jetbrains.annotations.NotNull;
 import org.postgresql.ds.PGSimpleDataSource;
@@ -251,7 +251,7 @@ public final class Network implements AutoCloseable {
         final SessionEndpoint endpoint = new SessionEndpoint(connection, prefix,
                 new LeaseBook(LEASE.toMillis(), LEASE.toMillis(), System::currentTimeMillis),
                 Executors.newScheduledThreadPool(4), 30_000,
-                OwnerLease.open(connection, prefix, "sessions", Duration.ofSeconds(6), 1), () -> { });
+                OwnerLease.open(connection, prefix, "sessions", "sessions", Duration.ofSeconds(6), 1), () -> { });
         endpoint.start();
         connection.flush(Duration.ofSeconds(5));
         running.add(endpoint);
@@ -294,7 +294,8 @@ public final class Network implements AutoCloseable {
         final JoinRouter joins = new JoinRouter(placer[0],
                 new NatsMemberships(connection, prefix, "network", Duration.ofSeconds(2)),
                 NatsArrivals.open(connection, prefix, 1), "camp", "spawn");
-        final PlacementResponder responder = new PlacementResponder(connection, placer[0], joins, "placement");
+        final PlacementResponder responder = new PlacementResponder(connection, placer[0], joins, "placement",
+                OwnerLease.open(connection, prefix, "placement", "placement", Duration.ofSeconds(6), 1), () -> { });
         responder.start(prefix);
         final RolloutAnnouncer rollouts = new RolloutAnnouncer(servers, connection, prefix, "placement");
         rollouts.start(Duration.ofMillis(200));

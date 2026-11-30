@@ -8,12 +8,16 @@ import me.mykindos.betterpvp.network.protocol.EnvelopeCodec;
 import me.mykindos.betterpvp.network.protocol.NetworkEnvelope;
 import me.mykindos.betterpvp.network.protocol.PlacementMessages;
 import me.mykindos.betterpvp.network.protocol.Subjects;
+import me.mykindos.betterpvp.service.lease.OwnerLease;
+import me.mykindos.betterpvp.service.lease.SoleOwner;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.logging.Level;
 
 /**
@@ -23,29 +27,57 @@ import java.util.logging.Level;
 @Log
 public class PlacementResponder implements AutoCloseable {
 
+    private static final List<String> TOPICS = List.of(PlacementMessages.PLACE, PlacementMessages.RELEASE,
+            PlacementMessages.ALLOCATE, PlacementMessages.JOIN, PlacementMessages.PLACE_ROLE);
+
     private final EnvelopeCodec codec = new EnvelopeCodec();
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     private final Connection connection;
     private final Placer placer;
     private final JoinRouter joins;
     private final String origin;
+    private final ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor();
+    private final SoleOwner owner;
     private Dispatcher dispatcher;
+    private String prefix;
 
-    public PlacementResponder(Connection connection, Placer placer, JoinRouter joins, String origin) {
+    /**
+     * @param lease     the lease only one Placement instance holds at a time, since its promises live in memory
+     * @param onDeposed runs once another instance holds the lease, after this one has stopped answering
+     */
+    public PlacementResponder(Connection connection, Placer placer, JoinRouter joins, String origin, OwnerLease lease,
+                              Runnable onDeposed) {
         this.connection = connection;
         this.placer = placer;
         this.joins = joins;
         this.origin = origin;
+        this.owner = new SoleOwner(lease, timer, this::subscribe, () -> {
+            unsubscribe();
+            onDeposed.run();
+        });
     }
 
-    /** Joins the {@code placement} queue group, so each request is answered by one replica only. */
+    /** Answers once this instance holds the owner lease, and keeps trying to take it until then. */
     public void start(String prefix) {
+        this.prefix = prefix;
         dispatcher = connection.createDispatcher(this::onMessage);
-        dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.PLACE), "placement");
-        dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.RELEASE), "placement");
-        dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.ALLOCATE), "placement");
-        dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.JOIN), "placement");
-        dispatcher.subscribe(Subjects.bus(prefix, PlacementMessages.PLACE_ROLE), "placement");
+        owner.start();
+    }
+
+    public boolean isAnswering() {
+        return owner.isServing();
+    }
+
+    private void subscribe() {
+        for (String topic : TOPICS) {
+            dispatcher.subscribe(Subjects.bus(prefix, topic), "placement");
+        }
+    }
+
+    private void unsubscribe() {
+        for (String topic : TOPICS) {
+            dispatcher.unsubscribe(Subjects.bus(prefix, topic));
+        }
     }
 
     @Override
@@ -53,12 +85,19 @@ public class PlacementResponder implements AutoCloseable {
         if (dispatcher != null && connection.getStatus() != Connection.Status.CLOSED) {
             connection.closeDispatcher(dispatcher);
         }
+        owner.close();
+        timer.shutdown();
         executor.shutdown();
     }
 
     private void onMessage(Message message) {
         final String replyTo = message.getReplyTo();
         if (replyTo == null) {
+            return;
+        }
+        if (!owner.answering()) {
+            // A stale lease may be another instance's by now, so renew it rather than answer from what this one holds
+            timer.execute(owner::keep);
             return;
         }
 

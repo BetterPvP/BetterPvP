@@ -12,14 +12,12 @@ public class ClaimRulesConfig {
     boolean allowGravityBlocks;
     boolean allowBubbleColumns;
     double containerBreakCooldown;
-    boolean pillageProtection;
 
     public static ClaimRulesConfig read(ExtendedYamlConfiguration config) {
         return new ClaimRulesConfig(
                 config.getOrSaveBoolean("clans.claims.allow-gravity-blocks", true),
                 config.getOrSaveBoolean("clans.claims.allow-bubble-columns", false),
-                config.getOrSaveObject("clans.pillage.container-break-cooldown", 30.0, Double.class),
-                config.getOrSaveBoolean("clans.pillage.protection", true));
+                config.getOrSaveObject("clans.pillage.container-break-cooldown", 30.0, Double.class));
     }
 
 }

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.pillage;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.clans.clans.events.MemberLeaveClanEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageEndEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import net.kyori.adventure.audience.Audience;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -22,14 +21,16 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 @Singleton
-@BPvPListener
 public class PillageBossBarListener implements Listener {
 
-    @Inject
-    private ClanManager clanManager;
+    private final ClanManager clanManager;
+    private final Clans clans;
 
     @Inject
-    private Clans clans;
+    PillageBossBarListener(ClanManager clanManager, Clans clans) {
+        this.clanManager = clanManager;
+        this.clans = clans;
+    }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPillageStart(PillageStartEvent event) {

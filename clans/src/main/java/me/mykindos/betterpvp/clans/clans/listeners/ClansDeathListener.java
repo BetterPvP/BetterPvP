@@ -5,6 +5,7 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanRelation;
+import me.mykindos.betterpvp.clans.clans.pillage.PillageConfig;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
@@ -34,16 +35,16 @@ import java.util.function.Function;
 @Singleton
 public class ClansDeathListener extends ClanListener implements Listener {
 
-    private final TypedConfig<ClaimRulesConfig> claimRulesConfig;
+    private final TypedConfig<PillageConfig> pillageConfig;
 
     private final DamageLogManager damageLogManager;
 
     @Inject
     ClansDeathListener(ClanManager clanManager, ClientManager clientManager, DamageLogManager damageLogManager,
-                       TypedConfig<ClaimRulesConfig> claimRulesConfig) {
+                       TypedConfig<PillageConfig> pillageConfig) {
         super(clanManager, clientManager);
         this.damageLogManager = damageLogManager;
-        this.claimRulesConfig = claimRulesConfig;
+        this.pillageConfig = pillageConfig;
     }
 
     @EventHandler(priority = EventPriority.LOW)
@@ -118,7 +119,7 @@ public class ClansDeathListener extends ClanListener implements Listener {
         if (killedClan == null || killerClan == null) return 0;
         if (clanManager.getRelation(killedClan, killerClan) != ClanRelation.ENEMY) return 0;
 
-        if (killerClan.isNoDominanceCooldownActive() && claimRulesConfig.get().isPillageProtection()) {
+        if (killerClan.isNoDominanceCooldownActive() && pillageConfig.get().isProtection()) {
             killerClan.messageClan("clans.death.no-dominance-gained-own", null, null, true);
             killedClan.messageClan("clans.death.no-dominance-lost-other", new Object[]{
                     Component.text(killerClan.getName(), NamedTextColor.YELLOW)
@@ -126,7 +127,7 @@ public class ClansDeathListener extends ClanListener implements Listener {
             return 0;
         }
 
-        if (killedClan.isNoDominanceCooldownActive() && claimRulesConfig.get().isPillageProtection()) {
+        if (killedClan.isNoDominanceCooldownActive() && pillageConfig.get().isProtection()) {
             killedClan.messageClan("clans.death.no-dominance-lost-own", null, null, true);
             killerClan.messageClan("clans.death.no-dominance-gained-other", new Object[]{
                     Component.text(killedClan.getName(), NamedTextColor.YELLOW)

@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.CommandManager;
 import me.mykindos.betterpvp.core.command.ICommand;
 import me.mykindos.betterpvp.core.command.IConsoleCommand;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.entity.Player;
@@ -18,7 +17,6 @@ import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerCommandSendEvent;
 import org.bukkit.event.server.ServerCommandEvent;
 
-import java.util.Arrays;
 import java.util.Optional;
 import java.util.Set;
 
@@ -57,10 +55,7 @@ public class CommandListener implements Listener {
                 return;
             }
 
-            if (command.getClass().isAnnotationPresent(SubCommand.class)) {
-                int subCommandIndex = commandManager.getSubCommandIndex(commandName, finalArgs);
-                finalArgs = finalArgs.length > 1 ? Arrays.copyOfRange(finalArgs, subCommandIndex + 1, finalArgs.length) : new String[]{};
-            }
+            finalArgs = commandManager.argumentsFor(commandName, finalArgs, command);
 
             consoleCommand.execute(event.getSender(), finalArgs);
 
@@ -105,10 +100,7 @@ public class CommandListener implements Listener {
                 return;
             }
 
-            if (command.getClass().isAnnotationPresent(SubCommand.class)) {
-                int subCommandIndex = commandManager.getSubCommandIndex(finalCommandName, finalArgs);
-                finalArgs = finalArgs.length > 1 ? Arrays.copyOfRange(finalArgs, subCommandIndex + 1, finalArgs.length) : new String[]{};
-            }
+            finalArgs = commandManager.argumentsFor(finalCommandName, finalArgs, command);
 
 
             command.process(event.getPlayer(), client, finalArgs);

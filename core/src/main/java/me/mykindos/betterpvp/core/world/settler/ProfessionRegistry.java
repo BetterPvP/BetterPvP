@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.world.settler;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -14,6 +15,10 @@ import java.util.Optional;
 public class ProfessionRegistry {
 
     private final Map<String, Profession> professions = new LinkedHashMap<>();
+
+    @Inject
+    public ProfessionRegistry() {
+    }
 
     public void register(@NotNull Profession profession) {
         professions.put(profession.getId(), profession);

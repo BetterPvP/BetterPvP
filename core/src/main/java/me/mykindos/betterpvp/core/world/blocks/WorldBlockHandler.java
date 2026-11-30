@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.blocks;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -31,8 +31,12 @@ public class WorldBlockHandler {
     private final Map<Block, RestoreBlock> restoreBlocks = new HashMap<>();
     @Getter
     private final Map<Runnable, Long> scheduledBlocks = new HashMap<>();
+    private final Core core;
+
     @Inject
-    private Core core;
+    WorldBlockHandler(Core core) {
+        this.core = core;
+    }
 
     public void addRestoreBlock(Block block, Material newMaterial, long expiry) {
         addRestoreBlock(null, block, newMaterial, expiry, true);

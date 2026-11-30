@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.content;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.world.site.SiteRegistry;
 import me.mykindos.betterpvp.core.world.site.SiteWorlds;
 import org.bukkit.World;

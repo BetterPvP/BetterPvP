@@ -109,8 +109,8 @@ public class UUIDController implements Listener {
     }
 
     /**
-     * The UUID item this stack is. The stack itself says so, because items minted on another server after this one
-     * started are not in this server's {@link UUIDManager} yet. Those are recorded here the first time they are seen.
+     * Reads the UUID item from the stack's own data. {@link UUIDManager} only holds the items this server has seen,
+     * and an item minted on another server is recorded the first time it shows up here.
      */
     public Optional<UUIDItem> getUUIDItem(ItemStack itemStack) {
         if (itemStack == null || itemStack.getType().isAir()) {

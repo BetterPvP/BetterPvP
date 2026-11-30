@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.clans.scene;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import dev.brauw.mapper.region.PointRegion;
 import dev.brauw.mapper.region.Region;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.scene.display.SceneTextDisplay;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
 import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
@@ -42,7 +41,6 @@ import static net.kyori.adventure.text.Component.text;
  */
 @CustomLog
 @Singleton
-@PluginAdapter("Mapper")
 public class ClansTextDisplayContent implements WorldContent {
 
     private static final String PREFIX = "clans:text_";
@@ -56,8 +54,19 @@ public class ClansTextDisplayContent implements WorldContent {
                     text("Right-Click", NamedTextColor.YELLOW)))
     );
 
+    private final Clans clans;
+    private final WorldContentService contentService;
+
     @Inject
-    public ClansTextDisplayContent(Clans clans, WorldContentService contentService) {
+    ClansTextDisplayContent(Clans clans, WorldContentService contentService) {
+        this.clans = clans;
+        this.contentService = contentService;
+    }
+
+    /**
+     * Adds the text displays to the main world's content.
+     */
+    void register() {
         contentService.register(clans, new WorldContentBinding(WorldSelector.named(BPvPWorld.MAIN_WORLD_NAME),
                 () -> List.of(this)));
     }

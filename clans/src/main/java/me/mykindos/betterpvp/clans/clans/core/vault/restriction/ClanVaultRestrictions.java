@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.core.vault.restriction;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.core.vault.ClanVault;
@@ -25,7 +25,7 @@ public class ClanVaultRestrictions {
     private final RestrictionParser parser;
 
     @Inject
-    private ClanVaultRestrictions(Clans clans, @NotNull RestrictionParser parser) {
+    ClanVaultRestrictions(Clans clans, @NotNull RestrictionParser parser) {
         this.clans = clans;
         this.parser = parser;
         reload();

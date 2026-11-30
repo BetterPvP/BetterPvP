@@ -47,7 +47,7 @@ public class GuiClanVault extends AbstractGui implements Windowed {
 
         // Virtual inventory
         final Clans clans = JavaPlugin.getPlugin(Clans.class);
-        final ClanVaultRestrictions restrictions = clans.getInjector().getInstance(ClanVaultRestrictions.class);
+        final ClanVaultRestrictions restrictions = clans.getComponent().clanVaultRestrictions();
         final int maxSize = clans.getConfig().getOrSaveInt("clans.clan.vault.max-size", 28);
         final int size = Math.min(vault.getSize(), maxSize);
 

@@ -51,11 +51,14 @@ import me.mykindos.betterpvp.clans.clans.writer.ClanWritingFeature;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZoneContentFeature;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZonesFeature;
 import me.mykindos.betterpvp.clans.combat.ClansCombatFeature;
+import me.mykindos.betterpvp.clans.commands.commands.ClansAdminFeature;
 import me.mykindos.betterpvp.clans.display.ClanDisplayFeature;
 import me.mykindos.betterpvp.clans.item.ClansItemsFeature;
 import me.mykindos.betterpvp.clans.listener.ClansCannonFeature;
 import me.mykindos.betterpvp.clans.progression.ProgressionFeature;
 import me.mykindos.betterpvp.clans.quest.ClanQuestsFeature;
+import me.mykindos.betterpvp.clans.scene.ClansSceneFeature;
+import me.mykindos.betterpvp.clans.scene.ClansTextDisplayFeature;
 import me.mykindos.betterpvp.clans.settings.ClansSettingsFeature;
 import me.mykindos.betterpvp.clans.tips.ClanTipsFeature;
 import me.mykindos.betterpvp.clans.world.TreeRespawnConfig;
@@ -239,6 +242,11 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(ClansAdminFeature.class)
+    Feature clansAdmin(ClansAdminFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ClansCannonFeature.class)
     Feature clansCannon(ClansCannonFeature feature);
 
@@ -259,8 +267,18 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(ClansSceneFeature.class)
+    Feature clansScene(ClansSceneFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ClansSettingsFeature.class)
     Feature clansSettings(ClansSettingsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ClansTextDisplayFeature.class)
+    Feature clansTextDisplay(ClansTextDisplayFeature feature);
 
     @Binds
     @IntoMap

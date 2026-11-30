@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.settler.crew;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
@@ -57,10 +57,10 @@ public class CrewService implements Listener {
     private final CrewRule rule;
 
     @Inject
-    public CrewService(@NotNull ConstructionSites sites, @NotNull StructureStatusTracker tracker,
-                       @NotNull SettlerService settlers,
-                       @NotNull ProfessionRegistry professions, @NotNull SiteInstances instances,
-                       @NotNull CrewRule rule) {
+    CrewService(@NotNull ConstructionSites sites, @NotNull StructureStatusTracker tracker,
+                @NotNull SettlerService settlers,
+                @NotNull ProfessionRegistry professions, @NotNull SiteInstances instances,
+                @NotNull CrewRule rule) {
         this.sites = sites;
         this.tracker = tracker;
         this.settlers = settlers;

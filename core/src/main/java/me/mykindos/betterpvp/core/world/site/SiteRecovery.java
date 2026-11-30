@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import org.jetbrains.annotations.NotNull;
 
@@ -25,7 +25,7 @@ public class SiteRecovery {
     private final SiteWorlds worlds;
 
     @Inject
-    public SiteRecovery(@NotNull SiteInstanceStore store, @NotNull SiteRegistry registry, @NotNull SiteWorlds worlds) {
+    SiteRecovery(@NotNull SiteInstanceStore store, @NotNull SiteRegistry registry, @NotNull SiteWorlds worlds) {
         this.store = store;
         this.registry = registry;
         this.worlds = worlds;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.settler.crew;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -53,9 +53,9 @@ public class CrewTallies implements Listener {
     private final Map<SiteKey, Map<UUID, Tracked>> tracked = new HashMap<>();
 
     @Inject
-    public CrewTallies(@NotNull ConstructionSites sites, @NotNull StructureStatusTracker tracker,
-                       @NotNull SettlerService settlers,
-                       @NotNull SiteInstances instances, @NotNull CrewRule rule) {
+    CrewTallies(@NotNull ConstructionSites sites, @NotNull StructureStatusTracker tracker,
+                @NotNull SettlerService settlers,
+                @NotNull SiteInstances instances, @NotNull CrewRule rule) {
         this.sites = sites;
         this.tracker = tracker;
         this.settlers = settlers;

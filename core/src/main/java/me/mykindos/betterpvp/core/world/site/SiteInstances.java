@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -46,8 +46,8 @@ public class SiteInstances implements Listener {
     private final SiteOwners owners;
 
     @Inject
-    public SiteInstances(@NotNull SiteRegistry registry, @NotNull SiteWorlds worlds, @NotNull SiteInstanceStore store,
-                         @NotNull SiteRecovery recovery, @NotNull SiteOwners owners) {
+    SiteInstances(@NotNull SiteRegistry registry, @NotNull SiteWorlds worlds, @NotNull SiteInstanceStore store,
+                  @NotNull SiteRecovery recovery, @NotNull SiteOwners owners) {
         this.registry = registry;
         this.worlds = worlds;
         this.store = store;

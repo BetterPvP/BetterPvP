@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.construction.view;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.AccessLevel;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -84,11 +84,11 @@ public class StructureViews implements Listener {
     private final Map<String, Loaded> worlds = new HashMap<>();
 
     @Inject
-    public StructureViews(@NotNull ConstructionService service, @NotNull ConstructionSites sites,
-                          @NotNull StructureStatusTracker tracker, @NotNull StructureCatalogue catalogue,
-                          @NotNull SiteInstances instances, @NotNull StructureShapes shapes,
-                          @NotNull SchematicRenderer renderer, @NotNull SceneObjectRegistry registry,
-                          @NotNull ConstructionPropFactory propFactory) {
+    StructureViews(@NotNull ConstructionService service, @NotNull ConstructionSites sites,
+                   @NotNull StructureStatusTracker tracker, @NotNull StructureCatalogue catalogue,
+                   @NotNull SiteInstances instances, @NotNull StructureShapes shapes,
+                   @NotNull SchematicRenderer renderer, @NotNull SceneObjectRegistry registry,
+                   @NotNull ConstructionPropFactory propFactory) {
         this.service = service;
         this.sites = sites;
         this.tracker = tracker;

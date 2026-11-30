@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.framework.net;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.nats.client.Connection;
 import io.nats.client.Nats;
 import io.nats.client.Options;
@@ -32,7 +32,7 @@ public class NatsConnection {
     private boolean attempted;
 
     @Inject
-    public NatsConnection(@NotNull Core core) {
+    NatsConnection(@NotNull Core core) {
         this.core = core;
     }
 

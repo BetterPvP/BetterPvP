@@ -27,7 +27,6 @@ import static org.mockito.Mockito.when;
 /** A server that is the whole economy keeps its own ledger, and every other server asks the ledger service. */
 class LedgerModuleTest {
 
-    private final LedgerModule module = new LedgerModule();
     private final DatabaseLedgerJournal journal = mock(DatabaseLedgerJournal.class);
     private final NatsConnection nats = mock(NatsConnection.class);
     private final Core core = mock(Core.class);
@@ -40,7 +39,7 @@ class LedgerModuleTest {
 
     @Test
     void aServerThatIsTheWholeEconomyKeepsItsOwnLedger() {
-        assertInstanceOf(InProcessLedger.class, module.ledger(new RoleGate(ServerRole.ALL), journal, nats, core));
+        assertInstanceOf(InProcessLedger.class, LedgerModule.ledger(new RoleGate(ServerRole.ALL), journal, nats, core));
     }
 
     @Test
@@ -51,7 +50,7 @@ class LedgerModuleTest {
         when(nats.getConnection()).thenReturn(connection);
         when(nats.prefix()).thenReturn("bpvp");
 
-        final Ledger ledger = module.ledger(new RoleGate(ServerRole.CAMP), journal, nats, core);
+        final Ledger ledger = LedgerModule.ledger(new RoleGate(ServerRole.CAMP), journal, nats, core);
 
         assertInstanceOf(ServiceLedger.class, ledger);
         assertTrue(ledger.isAvailable());
@@ -61,7 +60,7 @@ class LedgerModuleTest {
     void aNetworkedServerWithoutNatsMovesNoCoinsRatherThanKeepingItsOwnBalances() {
         when(nats.isUsable()).thenReturn(false);
 
-        final Ledger ledger = module.ledger(new RoleGate(ServerRole.CAMP), journal, nats, core);
+        final Ledger ledger = LedgerModule.ledger(new RoleGate(ServerRole.CAMP), journal, nats, core);
 
         assertInstanceOf(ServiceLedger.class, ledger);
         assertFalse(ledger.isAvailable());

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import live.minehub.polarpaper.Polar;
 import live.minehub.polarpaper.core.config.Config;
 import live.minehub.polarpaper.core.source.BytesPolarSource;
@@ -18,6 +19,10 @@ import java.util.concurrent.CompletableFuture;
  */
 @Singleton
 public class PolarWorldLoader implements SlimeWorldLoader {
+
+    @Inject
+    PolarWorldLoader() {
+    }
 
     @Override
     public boolean isAvailable() {

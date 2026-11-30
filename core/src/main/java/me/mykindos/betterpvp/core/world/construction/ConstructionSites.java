@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.construction;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
@@ -22,7 +22,7 @@ public class ConstructionSites {
     private final Map<String, ConstructionSite> sites = new HashMap<>();
 
     @Inject
-    public ConstructionSites(@NotNull SiteInstances instances, @NotNull StructureCatalogue catalogue) {
+    ConstructionSites(@NotNull SiteInstances instances, @NotNull StructureCatalogue catalogue) {
         this.instances = instances;
         this.catalogue = catalogue;
     }

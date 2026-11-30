@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.settler.presence;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.scene.SceneObject;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 public class SettlerFactory extends SceneObjectFactory {
 
     @Inject
-    public SettlerFactory(@NotNull SceneObjectRegistry registry) {
+    SettlerFactory(@NotNull SceneObjectRegistry registry) {
         super("settler", registry);
     }
 

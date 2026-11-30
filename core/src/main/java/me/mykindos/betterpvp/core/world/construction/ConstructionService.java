@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.construction;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
@@ -28,8 +28,8 @@ public class ConstructionService {
     private final StructureShapes shapes;
 
     @Inject
-    public ConstructionService(@NotNull ConstructionSites sites, @NotNull ConstructionChecks checks,
-                               @NotNull StructureStatusTracker tracker, @NotNull StructureShapes shapes) {
+    ConstructionService(@NotNull ConstructionSites sites, @NotNull ConstructionChecks checks,
+                        @NotNull StructureStatusTracker tracker, @NotNull StructureShapes shapes) {
         this.sites = sites;
         this.checks = checks;
         this.tracker = tracker;

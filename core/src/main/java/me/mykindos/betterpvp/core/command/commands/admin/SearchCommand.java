@@ -209,7 +209,8 @@ public class SearchCommand extends Command {
             for (Player online : Bukkit.getOnlinePlayers()) {
                 boolean hasAtLeastOneUUIDItem = false;
                 Component component = Translations.component("core.command.search.online.holding", Component.text(online.getName()));
-                for (UUIDItem uuidItem : uuidController.getUUIDItems(online).keySet()) {
+                for (UUIDController.UUIDEntry entry : uuidController.getUUIDItems(online)) {
+                    final UUIDItem uuidItem = entry.getUuidItem();
                     if (!hasAtLeastOneUUIDItem) {
                         hasAtLeastOneUUIDItem = true;
                     }

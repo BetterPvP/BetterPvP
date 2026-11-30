@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.construction;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.jetbrains.annotations.NotNull;
 

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.jetbrains.annotations.NotNull;
@@ -19,6 +20,10 @@ import java.util.function.Function;
 public class SiteLandings {
 
     private final Map<String, Function<World, Optional<Location>>> landings = new ConcurrentHashMap<>();
+
+    @Inject
+    public SiteLandings() {
+    }
 
     public void register(@NotNull String siteId, @NotNull String landing,
                          @NotNull Function<World, Optional<Location>> resolver) {

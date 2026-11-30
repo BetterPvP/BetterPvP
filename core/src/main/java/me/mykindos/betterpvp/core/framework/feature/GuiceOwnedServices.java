@@ -28,29 +28,15 @@ import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
 import me.mykindos.betterpvp.core.item.temper.TemperService;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
-import me.mykindos.betterpvp.core.loot.session.LootSessionController;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.quest.QuestManager;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationManager;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
-import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import me.mykindos.betterpvp.core.world.construction.ConstructionChecks;
 import me.mykindos.betterpvp.core.world.construction.ConstructionService;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
-import me.mykindos.betterpvp.core.world.construction.FitCheck;
-import me.mykindos.betterpvp.core.world.construction.StructureCatalogue;
-import me.mykindos.betterpvp.core.world.construction.StructureShapes;
-import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
 import me.mykindos.betterpvp.core.world.construction.blueprint.BlueprintSessions;
 import me.mykindos.betterpvp.core.world.construction.view.StructureViews;
-import me.mykindos.betterpvp.core.world.content.WorldContentService;
-import me.mykindos.betterpvp.core.world.content.WorldSites;
-import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
-import me.mykindos.betterpvp.core.world.schematic.ghost.GhostPreviews;
-import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
-import me.mykindos.betterpvp.core.world.settler.SettlerGenerator;
-import me.mykindos.betterpvp.core.world.settler.SettlerService;
-import me.mykindos.betterpvp.core.world.settler.TraitRegistry;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewRule;
 import me.mykindos.betterpvp.core.world.settler.crew.CrewTallies;
 import me.mykindos.betterpvp.core.world.settler.morale.MoraleEngine;
@@ -62,7 +48,6 @@ import me.mykindos.betterpvp.core.world.site.Places;
 import me.mykindos.betterpvp.core.world.site.PlayerWhereabouts;
 import me.mykindos.betterpvp.core.world.site.Residency;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
-import me.mykindos.betterpvp.core.world.site.SiteLandings;
 import me.mykindos.betterpvp.core.world.site.SiteWorlds;
 import me.mykindos.betterpvp.core.world.site.crew.CrewService;
 import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
@@ -114,10 +99,6 @@ public interface GuiceOwnedServices {
 
     EntityHealthService entityHealthService();
 
-    FitCheck fitCheck();
-
-    GhostPreviews ghostPreviews();
-
     GlobalBlockBreakRules globalBlockBreakRules();
 
     GlobalCombatLeaderboard globalCombatLeaderboard();
@@ -131,8 +112,6 @@ public interface GuiceOwnedServices {
     ItemModelOverrideService itemModelOverrideService();
 
     Ledger ledger();
-
-    LootSessionController lootSessionController();
 
     LootTableRegistry lootTableRegistry();
 
@@ -150,8 +129,6 @@ public interface GuiceOwnedServices {
 
     PlayerWhereabouts playerWhereabouts();
 
-    ProfessionRegistry professionRegistry();
-
     PropertyMapper propertyMapper();
 
     PurityReforgeBiasRegistry purityReforgeBiasRegistry();
@@ -164,47 +141,25 @@ public interface GuiceOwnedServices {
 
     RuneSlotDistributionRegistry runeSlotDistributionRegistry();
 
-    SchematicRenderer schematicRenderer();
-
     // Fully qualified, since the site package has a CrewService of its own
     me.mykindos.betterpvp.core.world.settler.crew.CrewService settlerCrewService();
-
-    SettlerGenerator settlerGenerator();
 
     SettlerGrants settlerGrants();
 
     SettlerPresence settlerPresence();
 
-    SettlerService settlerService();
-
     SidebarController sidebarController();
 
     SiteInstances siteInstances();
-
-    SiteLandings siteLandings();
 
     SiteStorage siteStorage();
 
     SiteWorlds siteWorlds();
 
-    StructureCatalogue structureCatalogue();
-
-    StructureShapes structureShapes();
-
-    StructureStatusTracker structureStatusTracker();
-
     StructureViews structureViews();
 
     TemperService temperService();
 
-    TraitRegistry traitRegistry();
-
     TreeFellerInteraction treeFellerInteraction();
-
-    WorldBlockHandler worldBlockHandler();
-
-    WorldContentService worldContentService();
-
-    WorldSites worldSites();
 
 }

@@ -1,7 +1,8 @@
 package me.mykindos.betterpvp.core.loot.session;
 
 import com.google.common.base.Preconditions;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.loot.LootTable;
 import org.bukkit.entity.Player;
@@ -28,6 +29,10 @@ public class LootSessionController implements Listener {
 
     public static final Map<String, LootSession> GLOBAL_SCOPE = new HashMap<>();
     private final Map<UUID, Deque<LootSession>> playerScopes = new HashMap<>();
+
+    @Inject
+    LootSessionController() {
+    }
 
     /** Push a new scope on top (takes precedence). */
     void pushScope(Player player, LootSession node) {

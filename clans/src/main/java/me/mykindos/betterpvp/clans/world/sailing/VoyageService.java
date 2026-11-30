@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.world.sailing;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
+import lombok.RequiredArgsConstructor;
 import me.mykindos.betterpvp.clans.world.ship.Berth;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.world.site.TransitTiming;
@@ -49,6 +50,7 @@ public class VoyageService implements Listener {
     private final Set<UUID> opening = ConcurrentHashMap.newKeySet();
 
     private final List<Voyage> voyages = new CopyOnWriteArrayList<>();
+    private final List<Emptying> emptying = new CopyOnWriteArrayList<>();
 
     @Inject
     VoyageService(@NotNull Ocean ocean, @NotNull CrewService crewService, @NotNull Sailors sailors,
@@ -146,7 +148,7 @@ public class VoyageService implements Listener {
     }
 
     /** Hands the crew to their destination, and releases the staging world once they are all out of it. */
-    private void makeLandfall(@NotNull Voyage voyage) {
+    void makeLandfall(@NotNull Voyage voyage) {
         voyages.remove(voyage);
 
         final List<Player> crew = stillAtSea(voyage);
@@ -158,8 +160,38 @@ public class VoyageService implements Listener {
             }
 
             crewService.disband(voyage.getCrew());
-            ocean.release(voyage.getOcean());
+            // A crew sent to another server is still standing here until the proxy moves them, and deleting the
+            // world now would evacuate them to the fallback world. Half a minute is longer than any move takes.
+            emptying.add(new Emptying(voyage.getOcean(), crew, System.currentTimeMillis() + 30_000));
+            releaseEmptied(System.currentTimeMillis());
         });
+    }
+
+    @UpdateEvent(delay = 1000)
+    public void releaseEmptied() {
+        releaseEmptied(System.currentTimeMillis());
+    }
+
+    /** Releases each staging world its crew has left, or that a crew has kept for longer than a move can take. */
+    void releaseEmptied(long now) {
+        for (Emptying world : emptying) {
+            if (now >= world.deadline || world.crew.stream().noneMatch(sailor -> isIn(sailor, world.ocean))) {
+                emptying.remove(world);
+                ocean.release(world.ocean);
+            }
+        }
+    }
+
+    private static boolean isIn(@NotNull Player sailor, @NotNull String worldName) {
+        return sailor.isOnline() && sailor.getWorld().getName().equals(worldName);
+    }
+
+    /** A staging world whose voyage is over, kept until the crew who landed from it are out of it. */
+    @RequiredArgsConstructor
+    private static final class Emptying {
+        private final String ocean;
+        private final List<Player> crew;
+        private final long deadline;
     }
 
     /**
@@ -169,7 +201,8 @@ public class VoyageService implements Listener {
      * server's fallback world, which would race an in-flight teleport and drop the crew at spawn instead of at the
      * destination.
      *
-     * @return completes once every player has left the staging world, by either route
+     * @return completes once every player has been sent out of the staging world, by either route, which for another
+     * server is before they have gone
      */
     private @NotNull CompletableFuture<Boolean> landfall(@NotNull Voyage voyage, @NotNull List<Player> crew) {
         final CompletableFuture<Boolean> ashore;

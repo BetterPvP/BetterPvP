@@ -106,7 +106,13 @@ public class NetworkExcursions implements Excursions, Listener {
                     }
 
                     network.bus().publish(BusMessage.of("excursion.depart", excursion.toPayload()));
-                    return network.transfer().transferAll(travellers, host.get());
+                    return network.transfer().transferAll(travellers, host.get()).thenApply(sent -> {
+                        if (!sent) {
+                            // Whoever is still here never left, so there is no spot to bring them back to
+                            travellers.forEach(traveller -> departedFrom.remove(traveller.getUniqueId()));
+                        }
+                        return sent;
+                    });
                 }, mainThread)
                 .exceptionally(error -> {
                     log.error("Could not send a party to {}", site, error).submit();

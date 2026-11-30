@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.world.construction;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -14,6 +15,10 @@ import java.util.Optional;
 public class StructureCatalogue {
 
     private final Map<String, StructureType> types = new LinkedHashMap<>();
+
+    @Inject
+    public StructureCatalogue() {
+    }
 
     public void register(@NotNull StructureType type) {
         types.put(type.getId(), type);

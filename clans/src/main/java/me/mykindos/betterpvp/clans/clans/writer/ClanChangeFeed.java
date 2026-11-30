@@ -415,6 +415,25 @@ public class ClanChangeFeed {
         }
     }
 
+    /**
+     * Lets go of a clan this server made but the service refused to, so it never existed. Nothing listens for it, as
+     * nothing about it was ever stored or announced.
+     */
+    public void forgetUnmade(@NotNull Clan clan) {
+        UtilServer.runTask(clans, () -> {
+            if (clanManager.getObjects().remove(clan.getId()) == null) {
+                return;
+            }
+            clan.getMembers().forEach(member -> {
+                final Player player = Bukkit.getPlayer(member.getUuid());
+                if (player != null) {
+                    player.removeMetadata("clan", clans);
+                }
+            });
+            clanManager.getLeaderboard().forceUpdate();
+        });
+    }
+
     /** Drops a clan that was disbanded somewhere else. */
     private void forget(@NotNull Clan clan) {
         UtilServer.callEvent(new ClanDisbandedElsewhereEvent(clan));

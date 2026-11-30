@@ -287,7 +287,15 @@ public class ClanEventListener extends ClanListener {
         player.setMetadata("clan", new FixedMetadataValue(this.clans, clan.getId()));
 
         this.clanManager.addObject(clan.getId(), clan);
-        this.writer.create(clan);
+        this.writer.create(clan).thenAccept(created -> {
+            if (!created) {
+                // Another server took the name first. The writer let the clan go, and the creator can try again.
+                UtilServer.runTask(this.clans, () -> {
+                    this.cooldownManager.removeCooldown(player, "Create Clan", true);
+                    UtilMessage.message(player, "clans.prefix", "clans.command.clan.create.already-exists");
+                });
+            }
+        });
         this.clanManager.getLeaderboard().forceUpdate();
 
         final var defaultValues = this.clans.getInjector().getInstance(ClanDefaultValues.class);
@@ -1039,7 +1047,13 @@ public class ClanEventListener extends ClanListener {
         final ClanMember.MemberRank rank = member.getRank();
 
         member.setRank(ClanMember.MemberRank.getRankByPrivilege(Math.min(ClanMember.MemberRank.LEADER.getPrivilege(), member.getRank().getPrivilege() + 1)));
-        this.writer.promote(clan, member);
+        if (event.isLeadershipTransfer()) {
+            // The leader stepped down just before this, and both are written as one change
+            clan.getMemberByUUID(player.getUniqueId())
+                    .ifPresent(leader -> this.writer.transferLeadership(clan, leader, member));
+        } else {
+            this.writer.promote(clan, member);
+        }
 
         this.clientManager.search().offline(member.getUuid()).thenAcceptAsync(result -> {
             result.ifPresent(clientFound -> {
@@ -1075,7 +1089,9 @@ public class ClanEventListener extends ClanListener {
         final ClanMember.MemberRank rank = member.getRank();
 
         member.setRank(ClanMember.MemberRank.getRankByPrivilege(Math.max(1, member.getRank().getPrivilege() - 1)));
-        this.writer.demote(clan, member);
+        if (!event.isLeadershipTransfer()) {
+            this.writer.demote(clan, member);
+        }
 
         this.clientManager.search().offline(member.getUuid()).thenAcceptAsync(result -> {
             result.ifPresent(clientFound -> {

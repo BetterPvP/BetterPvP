@@ -7,8 +7,15 @@ public enum ClanOp {
     RENAME,
     MEMBER_ADD,
     MEMBER_REMOVE,
+    /** Raises {@link ClanMutation#getMember()} one rank, refused unless they still hold {@link ClanMutation#getRank()}. */
     MEMBER_PROMOTE,
+    /** Lowers {@link ClanMutation#getMember()} one rank, refused unless they still hold {@link ClanMutation#getRank()}. */
     MEMBER_DEMOTE,
+    /**
+     * Makes {@link ClanMutation#getMember()} the leader and the leader named in {@link ClanMutation#getValue()} an
+     * admin, together. Refused unless that one is still the leader and the new one is in the clan.
+     */
+    LEADER_TRANSFER,
     ALLY,
     UNALLY,
     TRUST,

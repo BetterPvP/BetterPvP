@@ -10,4 +10,8 @@ public class MemberDemoteEvent extends MemberRankEvent {
         super(player, clan, clanMember);
     }
 
+    public MemberDemoteEvent(Player player, Clan clan, ClanMember clanMember, boolean leadershipTransfer) {
+        super(player, clan, clanMember, leadershipTransfer);
+    }
+
 }

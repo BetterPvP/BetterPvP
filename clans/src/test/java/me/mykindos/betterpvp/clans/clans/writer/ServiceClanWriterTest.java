@@ -59,7 +59,8 @@ class ServiceClanWriterTest {
     }
 
     @Test
-    void aPromotionIsSentAsAStepSoTwoServersPromotingBothLand() {
+    void aPromotionNamesTheRankTheIssuerSawSoTwoAtOnceRaiseTheMemberOnce() {
+        // The caller has already raised the member from recruit
         final ClanMember member = new ClanMember(UUID.randomUUID(), ClanMember.MemberRank.MEMBER, "Steve");
 
         writer.promote(clan(5L), member);
@@ -68,7 +69,24 @@ class ServiceClanWriterTest {
         assertEquals(ClanOp.MEMBER_PROMOTE, sent.getOp());
         assertEquals(5L, sent.getClan());
         assertEquals(member.getUuid(), sent.getMember());
-        assertNull(sent.getRank());
+        assertEquals("RECRUIT", sent.getRank());
+
+        writer.demote(clan(5L), new ClanMember(member.getUuid(), ClanMember.MemberRank.MEMBER, "Steve"));
+        assertEquals("ADMIN", bus.lastMutation().getRank());
+    }
+
+    @Test
+    void aLeadershipTransferIsOneChange() {
+        final ClanMember leader = new ClanMember(UUID.randomUUID(), ClanMember.MemberRank.ADMIN, "Steve");
+        final ClanMember heir = new ClanMember(UUID.randomUUID(), ClanMember.MemberRank.LEADER, "Alex");
+
+        writer.transferLeadership(clan(5L), leader, heir);
+
+        assertEquals(1, bus.requests.size());
+        final ClanMutation sent = bus.lastMutation();
+        assertEquals(ClanOp.LEADER_TRANSFER, sent.getOp());
+        assertEquals(heir.getUuid(), sent.getMember());
+        assertEquals(leader.getUuid().toString(), sent.getValue());
     }
 
     @Test

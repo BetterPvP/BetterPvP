@@ -32,6 +32,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.lang.reflect.Field;
 import java.time.Duration;
@@ -125,7 +126,12 @@ class ClanCreateRefusedTest {
         listener.onClanCreate(new ClanCreateEvent(creator, clan));
 
         verify(cooldowns, timeout(2_000)).removeCooldown(creator, "Create Clan", true);
-        verify(creator, timeout(2_000)).sendMessage(any(Component.class));
+        // The usual word that it was made, and that the name was taken after all
+        final ArgumentCaptor<Component> told = ArgumentCaptor.forClass(Component.class);
+        verify(creator, timeout(2_000).times(2)).sendMessage(told.capture());
+        assertTrue(told.getAllValues().stream()
+                .anyMatch(message -> message.toString().contains("clans.command.clan.create.already-exists")),
+                told.getAllValues().toString());
         verify(repository, after(300).never()).getName(42L);
         assertFalse(held.containsKey(42L), "the clan was never made");
         assertTrue(events.stream().noneMatch(ClanDisbandedElsewhereEvent.class::isInstance),

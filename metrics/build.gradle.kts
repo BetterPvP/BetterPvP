@@ -13,5 +13,7 @@ dependencies {
     compileOnly(libs.annotations)
 
     testImplementation(libs.junit.jupiter)
+    testImplementation(libs.jnats)
+    testImplementation("org.mockito:mockito-core:5.23.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }

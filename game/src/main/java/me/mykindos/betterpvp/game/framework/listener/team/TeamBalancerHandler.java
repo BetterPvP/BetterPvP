@@ -28,6 +28,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
 import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Singleton
 public class TeamBalancerHandler implements Listener {
@@ -37,6 +39,7 @@ public class TeamBalancerHandler implements Listener {
     private final PlayerController playerController;
     @Nullable
     private BukkitTask balanceTask = null;
+    private final Set<BukkitTask> lateJoins = ConcurrentHashMap.newKeySet();
 
     @Inject
     TeamBalancerHandler(GamePlugin plugin, ServerController serverController, PlayerController playerController) {
@@ -89,6 +92,12 @@ public class TeamBalancerHandler implements Listener {
             }
         });
 
+        // A late join waits out the respawn timer, so it must not land in the next game
+        serverController.getStateMachine().addExitHandler(GameState.IN_GAME, newState -> {
+            lateJoins.forEach(BukkitTask::cancel);
+            lateJoins.clear();
+        });
+
         // Reset every team when the game ends
         serverController.getStateMachine().addExitHandler(GameState.ENDING, oldState -> {
             if (serverController.getCurrentGame() instanceof TeamGame<?> teamGame) {
@@ -127,7 +136,11 @@ public class TeamBalancerHandler implements Listener {
         if (teamGame.isBalanced()) return;
 
         //balance the teams after this event
-        UtilServer.runTaskLater(plugin, () -> {
+        final BukkitTask lateJoin = UtilServer.runTaskLater(plugin, () -> {
+            if (serverController.getCurrentState() != GameState.IN_GAME || !event.getPlayer().isOnline()) {
+                return;
+            }
+
             //put the player on the lowest team
 
             final Team lowestTeam = teamGame.getParticipants().stream()
@@ -143,6 +156,9 @@ public class TeamBalancerHandler implements Listener {
                 endBalanceTask();
             }
         }, teamGame.getConfiguration().getRespawnTimerAttribute().getValue().longValue() * 20L);
+        if (lateJoin != null) {
+            lateJoins.add(lateJoin);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)

@@ -56,8 +56,8 @@ public class ParticipantRespawnHandler implements Listener {
     }
 
     private void setupStateHandlers() {
-        // When game ends, cancel all tasks to respawn
-        serverController.getStateMachine().addExitHandler(GameState.ENDING, oldState -> clearTasks());
+        // Nobody respawns once the game is won, so the tasks stop as soon as it leaves IN_GAME
+        serverController.getStateMachine().addExitHandler(GameState.IN_GAME, newState -> clearTasks());
     }
 
     private void clearTasks() {

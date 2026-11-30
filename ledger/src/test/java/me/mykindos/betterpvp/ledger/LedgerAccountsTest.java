@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Only player and clan accounts hold coins someone owns, and the names carry what they belong to. */
@@ -47,4 +48,11 @@ class LedgerAccountsTest {
         assertEquals("player:" + player, LedgerAccounts.player(player));
     }
 
+    @Test
+    void thePlayerIsReadBackOutOfTheirAccount() {
+        final UUID player = UUID.randomUUID();
+
+        assertEquals(player, LedgerAccounts.playerOf(LedgerAccounts.player(player)));
+        assertThrows(IllegalArgumentException.class, () -> LedgerAccounts.playerOf("player:nobody"));
+    }
 }

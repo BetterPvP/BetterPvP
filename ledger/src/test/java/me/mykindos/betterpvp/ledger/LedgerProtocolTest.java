@@ -29,6 +29,21 @@ class LedgerProtocolTest {
     }
 
     @Test
+    void aBalanceAnnouncementSurvivesTheWire() {
+        final Map<String, String> payload = LedgerProtocol.encodeBalance("player:a", 250, 9);
+
+        assertEquals("player:a", LedgerProtocol.balanceAccount(payload));
+        assertEquals(250, LedgerProtocol.balanceAmount(payload));
+        assertEquals(9, LedgerProtocol.balanceSequence(payload));
+    }
+
+    @Test
+    void aBalanceAnnouncementMissingAFieldIsInvalid() {
+        assertThrows(IllegalArgumentException.class, () -> LedgerProtocol.balanceAmount(Map.of("account", "player:a")));
+        assertThrows(IllegalArgumentException.class, () -> LedgerProtocol.balanceSequence(Map.of("balance", "lots")));
+    }
+
+    @Test
     void receiptSurvivesTheWire() {
         final LedgerReceipt receipt = new LedgerReceipt(LedgerStatus.POSTED, Map.of("player:a", 40L), 12);
 

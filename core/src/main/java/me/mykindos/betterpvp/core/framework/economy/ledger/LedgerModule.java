@@ -62,7 +62,7 @@ public final class LedgerModule {
     }
 
     /** The cached balance of a player online on this server, which follows the ledger wherever they are paid. */
-    private static @Nullable LedgerBalance heldHere(@NotNull ClientManager clients, @NotNull String account) {
+    static @Nullable LedgerBalance heldHere(@NotNull ClientManager clients, @NotNull String account) {
         if (!LedgerAccounts.isPlayer(account)) {
             return null;
         }

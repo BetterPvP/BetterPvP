@@ -1,7 +1,9 @@
 package me.mykindos.betterpvp.core.framework.economy.ledger;
 
+import me.mykindos.betterpvp.core.framework.net.BusMessage;
 import me.mykindos.betterpvp.core.framework.net.LocalMessageBus;
 import me.mykindos.betterpvp.ledger.LedgerAccounts;
+import me.mykindos.betterpvp.ledger.LedgerProtocol;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -54,6 +56,20 @@ class BalanceFanOutTest {
         Thread.sleep(200);
 
         assertEquals(50, onCamp.get());
+    }
+
+    @Test
+    @DisplayName("an announcement that cannot be read changes nothing")
+    void anUnreadableAnnouncementIsIgnored() throws Exception {
+        final Map<String, LedgerBalance> held = new HashMap<>();
+        ledger(held);
+        final Cached cached = new Cached(70);
+        held.put(steve, cached);
+
+        bus.publish(BusMessage.of(LedgerProtocol.BALANCE, Map.of("account", steve, "balance", "lots")));
+        Thread.sleep(200);
+
+        assertEquals(70, cached.get());
     }
 
     private ServiceLedger ledger(Map<String, LedgerBalance> held) {

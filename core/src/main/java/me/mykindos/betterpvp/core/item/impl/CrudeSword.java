@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.item.impl;
 
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -21,7 +22,8 @@ public class CrudeSword extends BaseItem implements Reloadable {
 
     private static final int DEFAULT_DURABILITY = 131;
 
-    public CrudeSword() {
+    @Inject
+    CrudeSword() {
         super(translatableName("core.item.crude-sword.name"), ItemStack.of(Material.STONE_SWORD), ItemGroup.WEAPON, ItemRarity.COMMON);
         addSerializableComponent(new DurabilityComponent(DEFAULT_DURABILITY));
         addSerializableComponent(new RepairableComponent());

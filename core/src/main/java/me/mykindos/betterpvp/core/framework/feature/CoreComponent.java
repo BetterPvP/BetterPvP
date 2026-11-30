@@ -40,6 +40,15 @@ import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegi
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketablesModule;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
+import me.mykindos.betterpvp.core.item.impl.Blackroot;
+import me.mykindos.betterpvp.core.item.impl.CharcoalItem;
+import me.mykindos.betterpvp.core.item.impl.Cloth;
+import me.mykindos.betterpvp.core.item.impl.CutStone;
+import me.mykindos.betterpvp.core.item.impl.EternalFlame;
+import me.mykindos.betterpvp.core.item.impl.ItemsModule;
+import me.mykindos.betterpvp.core.item.impl.RunicDust;
+import me.mykindos.betterpvp.core.item.impl.RunicPlate;
+import me.mykindos.betterpvp.core.item.impl.ShadowQuill;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoModule;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoRegistry;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonConfig;
@@ -72,7 +81,8 @@ import me.mykindos.betterpvp.core.world.site.PlacementModule;
 @Singleton
 @Component(dependencies = GuiceOwnedServices.class, modules = {
         CannonAmmoModule.class, CoreBindingsModule.class, CoreConfigModule.class, CoreFeaturesModule.class,
-        LedgerModule.class, NetModule.class, NetworkRosterModule.class, PlacementModule.class, SocketablesModule.class})
+        ItemsModule.class, LedgerModule.class, NetModule.class, NetworkRosterModule.class, PlacementModule.class,
+        SocketablesModule.class})
 public interface CoreComponent extends CoreServices {
 
     /** Core's own features, which {@code Core} enables before its classpath scans. */
@@ -80,6 +90,8 @@ public interface CoreComponent extends CoreServices {
 
     // Only classes Guice still builds ask for these, through the bridge, so they stay out of CoreServices
     AchievementCategoryManager achievementCategoryManager();
+
+    Blackroot blackroot();
 
     CameraMarkers cameraMarkers();
 
@@ -93,7 +105,11 @@ public interface CoreComponent extends CoreServices {
 
     CannonStore cannonStore();
 
+    CharcoalItem charcoalItem();
+
     ClientSQLLayer clientSQLLayer();
+
+    Cloth cloth();
 
     ComponentSerializationRegistry componentSerializationRegistry();
 
@@ -101,7 +117,11 @@ public interface CoreComponent extends CoreServices {
 
     CutsceneViewStore cutsceneViewStore();
 
+    CutStone cutStone();
+
     DialogSessions dialogSessions();
+
+    EternalFlame eternalFlame();
 
     GameServerSdk gameServerSdk();
 
@@ -126,6 +146,12 @@ public interface CoreComponent extends CoreServices {
     QuestRegistry questRegistry();
 
     RuleManager ruleManager();
+
+    RunicDust runicDust();
+
+    RunicPlate runicPlate();
+
+    ShadowQuill shadowQuill();
 
     SiteDirectory siteDirectory();
 

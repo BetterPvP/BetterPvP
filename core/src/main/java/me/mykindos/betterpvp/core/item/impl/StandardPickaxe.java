@@ -1,5 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.FallbackItem;
@@ -14,13 +16,15 @@ import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
+@Singleton
 @ItemKey("core:standard_pickaxe")
 @FallbackItem(value = Material.IRON_PICKAXE, keepRecipes = true)
 public class StandardPickaxe extends BaseItem implements Reloadable {
 
     private static final int DEFAULT_DURABILITY = 250;
 
-    public StandardPickaxe() {
+    @Inject
+    StandardPickaxe() {
         super(translatableName("core.item.standard-pickaxe.name"), ItemStack.of(Material.IRON_PICKAXE), ItemGroup.TOOL, ItemRarity.COMMON);
         addSerializableComponent(new DurabilityComponent(DEFAULT_DURABILITY));
         addSerializableComponent(new RepairableComponent());

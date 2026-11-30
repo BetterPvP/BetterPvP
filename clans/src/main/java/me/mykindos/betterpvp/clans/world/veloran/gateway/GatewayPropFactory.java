@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.veloran.gateway;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.scene.SceneObject;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
@@ -20,7 +20,7 @@ import org.jetbrains.annotations.NotNull;
 public class GatewayPropFactory extends SceneObjectFactory {
 
     @Inject
-    private GatewayPropFactory(SceneObjectRegistry registry) {
+    GatewayPropFactory(SceneObjectRegistry registry) {
         super("gateway", registry);
     }
 

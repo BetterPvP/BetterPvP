@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.clans;
 
+import me.mykindos.betterpvp.core.framework.feature.FeatureRoleDoc;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import org.junit.jupiter.api.Test;
 
@@ -41,6 +42,11 @@ class ClansFeatureRolesTest {
         }
 
         assertEquals(expected, featuresPerRole(featuresIn(ClansModule.class)));
+    }
+
+    @Test
+    void docsFeaturesByRoleIsCurrent() {
+        FeatureRoleDoc.assertCurrent("Clans", featuresIn(ClansModule.class));
     }
 
 }

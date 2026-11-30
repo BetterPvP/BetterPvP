@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.game;
 
+import me.mykindos.betterpvp.core.framework.feature.FeatureRoleDoc;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import org.junit.jupiter.api.Test;
 
@@ -26,6 +27,11 @@ class GameFeatureRolesTest {
         }
 
         assertEquals(expected, featuresPerRole(featuresIn(GameModule.class)));
+    }
+
+    @Test
+    void docsFeaturesByRoleIsCurrent() {
+        FeatureRoleDoc.assertCurrent("Game", featuresIn(GameModule.class));
     }
 
 }

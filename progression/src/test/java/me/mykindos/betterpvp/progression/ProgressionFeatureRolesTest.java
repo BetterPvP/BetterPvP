@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.progression;
 
+import me.mykindos.betterpvp.core.framework.feature.FeatureRoleDoc;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import org.junit.jupiter.api.Test;
 
@@ -28,6 +29,11 @@ class ProgressionFeatureRolesTest {
         }
 
         assertEquals(expected, featuresPerRole(featuresIn(ProgressionModule.class)));
+    }
+
+    @Test
+    void docsFeaturesByRoleIsCurrent() {
+        FeatureRoleDoc.assertCurrent("Progression", featuresIn(ProgressionModule.class));
     }
 
 }

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.ammo;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonConfig;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonProp;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -24,7 +24,7 @@ public class ExplosiveShell implements CannonAmmo {
     private final CannonConfig config;
 
     @Inject
-    private ExplosiveShell(CannonConfig config) {
+    ExplosiveShell(CannonConfig config) {
         this.config = config;
     }
 

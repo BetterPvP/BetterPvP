@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.ammo;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonConfig;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonProp;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -27,7 +27,7 @@ public class ClusterShell implements CannonAmmo {
     private final CannonConfig config;
 
     @Inject
-    private ClusterShell(CannonConfig config) {
+    ClusterShell(CannonConfig config) {
         this.config = config;
     }
 

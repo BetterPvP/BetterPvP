@@ -4,7 +4,6 @@ import com.google.inject.Injector;
 import java.util.function.Supplier;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
 import me.mykindos.betterpvp.core.item.impl.ability.EndlessQuiverAbility;
-import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
 
 /**
  * {@link GuiceOwnedServices} answered from core's Guice injector. Core builds this before the injector exists, so
@@ -16,11 +15,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
 
     public GuiceCoreServices(Supplier<Injector> injector) {
         this.injector = injector;
-    }
-
-    @Override
-    public CannonService cannonService() {
-        return guice().getInstance(CannonService.class);
     }
 
     @Override

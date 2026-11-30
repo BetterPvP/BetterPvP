@@ -25,7 +25,6 @@ import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableItem;
-import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmo;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.logging.formatters.ILogFormatter;
 import me.mykindos.betterpvp.core.stats.Leaderboard;
@@ -75,7 +74,7 @@ class CoreBridgeTest {
     /**
      * What core's loaders scan for by supertype, each built through Guice.
      */
-    private static final List<Class<?>> SCANNED_SUPERTYPES = List.of(CannonAmmo.class, Command.class, CoreTip.class,
+    private static final List<Class<?>> SCANNED_SUPERTYPES = List.of(Command.class, CoreTip.class,
             IAchievement.class, IAchievementCategory.class, IConfigAchievementLoader.class, ILogFormatter.class,
             Leaderboard.class, Reloadable.class, SmartBlock.class, Socketable.class, SocketableItem.class);
     private static final Pattern LOOKUP = Pattern.compile("getInstance\\(\\s*([\\w.]+)\\.class\\s*\\)");
@@ -224,7 +223,8 @@ class CoreBridgeTest {
         for (Class<?> module : CoreComponent.class.getAnnotation(Component.class).modules()) {
             for (Method method : module.getDeclaredMethods()) {
                 if (method.isAnnotationPresent(Binds.class) || method.isAnnotationPresent(Provides.class)) {
-                    fromModules.put(method.getReturnType(), List.of(method.getGenericParameterTypes()));
+                    fromModules.computeIfAbsent(method.getReturnType(), type -> new ArrayList<>())
+                            .addAll(List.of(method.getGenericParameterTypes()));
                 }
             }
         }

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.model;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.store.RecordCodec;
 import me.mykindos.betterpvp.core.framework.store.RecordStore;
@@ -29,7 +29,7 @@ public class CannonStore {
     private final RecordStore<CannonRecord> store;
 
     @Inject
-    private CannonStore(@NotNull Core core) {
+    CannonStore(@NotNull Core core) {
         this.store = new RecordStore<>(new File(core.getDataFolder(), "/data/cannons"), new Codec());
     }
 

@@ -1,0 +1,103 @@
+# Features by server role
+
+Which features each plugin builds on each server role. A server with the role `all` builds every feature. A feature
+with something under Needs is built only where that plugin is installed.
+
+The tables come from each feature's `@RunsOn` and `@PluginAdapter`. The plugins' role tests fail when this file is
+out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
+
+<!-- shops -->
+## Shops
+
+| Feature | spawn | resource | camp | dungeon | event | Needs |
+|---|:-:|:-:|:-:|:-:|:-:|---|
+| AuctionHouseFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ShopkeeperNpcFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper, ModelEngine |
+| ShopsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+<!-- /shops -->
+
+<!-- progression -->
+## Progression
+
+| Feature | spawn | resource | camp | dungeon | event | Needs |
+|---|:-:|:-:|:-:|:-:|:-:|---|
+| BoostersFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| FishingFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| FishingSkillsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| MiningFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| MiningSkillsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ProgressionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| WoodcuttingFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| WoodcuttingSkillsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+<!-- /progression -->
+
+<!-- champions -->
+## Champions
+
+| Feature | spawn | resource | camp | dungeon | event | Needs |
+|---|:-:|:-:|:-:|:-:|:-:|---|
+| AchievementsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| AdminFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ArmorFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| BuildsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| CombatFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| KatanaFeature | ✓ | ✓ | ✓ | ✓ | ✓ | ModelEngine |
+| LegendsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| RolesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| SettingsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| SkillsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| StatsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| SuppliesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| TipsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| WeaponsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+<!-- /champions -->
+
+<!-- game -->
+## Game
+
+| Feature | spawn | resource | camp | dungeon | event | Needs |
+|---|:-:|:-:|:-:|:-:|:-:|---|
+| CommandsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| GameFlowFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| LobbyFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| PlayersFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+<!-- /game -->
+
+<!-- clans -->
+## Clans
+
+| Feature | spawn | resource | camp | dungeon | event | Needs |
+|---|:-:|:-:|:-:|:-:|:-:|---|
+| AldenmarkFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
+| CampContentFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
+| CampHallFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| CampServerLimitFeature |  |  | ✓ |  |  | |
+| CampSettlersFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| CampUpgradesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| CampsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClanAuctionsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Shops |
+| ClanDisplayFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClanLeaderboardFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClanQuestsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClanTipsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClansCombatFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClansItemsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ExplosionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| MapFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| MapIconsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
+| PersonalOreViewFeature | ✓ | ✓ | ✓ | ✓ | ✓ | packetevents |
+| PropsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
+| ProtectionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ResidentsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
+| ResourceNodeContentFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
+| ResourceNodesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| SailingFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ShipHelmsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
+| ShipsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| SpawnFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
+| TerrainFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| TerrainZonesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
+| TrainingMineFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| WhatsNewFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| WorldRulesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+<!-- /clans -->

@@ -120,6 +120,11 @@ subprojects {
     tasks {
         test {
             useJUnitPlatform()
+            // The plugins' role tests check their section of this doc, and -PupdateFeatureDocs rewrites it
+            if (project.name in setOf("champions", "clans", "game", "progression", "shops")) {
+                inputs.files(rootProject.file("docs/features-by-role.md")).withPropertyName("featuresByRole")
+                systemProperty("featureDocs.update", providers.gradleProperty("updateFeatureDocs").isPresent)
+            }
         }
 
 

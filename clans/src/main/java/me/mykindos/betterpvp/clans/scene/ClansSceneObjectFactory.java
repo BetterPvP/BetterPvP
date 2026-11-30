@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.scene;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
@@ -17,7 +17,7 @@ public class ClansSceneObjectFactory extends SceneObjectFactory {
     private final ClientManager clientManager;
 
     @Inject
-    private ClansSceneObjectFactory(SceneObjectRegistry registry, ClanManager clanManager, ClientManager clientManager) {
+    ClansSceneObjectFactory(SceneObjectRegistry registry, ClanManager clanManager, ClientManager clientManager) {
         super("clans", registry);
         this.clanManager = clanManager;
         this.clientManager = clientManager;

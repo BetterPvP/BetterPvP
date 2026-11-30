@@ -14,6 +14,7 @@ import me.mykindos.betterpvp.clans.commands.ClansCommandLoader;
 import me.mykindos.betterpvp.clans.injector.ClansInjectorModule;
 import me.mykindos.betterpvp.clans.listener.ClansListenerLoader;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.command.loader.CommandLoader;
 import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.config.ConfigInjectorModule;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
@@ -67,6 +68,9 @@ public class Clans extends BPvPPlugin {
     private ClansComponent component;
 
     private FeatureRegistry featureRegistry;
+
+    @Getter
+    private CommandLoader commandLoader;
 
     @Override
     public void onLoad() {
@@ -125,6 +129,7 @@ public class Clans extends BPvPPlugin {
 
             var clansCommandLoader = injector.getInstance(ClansCommandLoader.class);
             clansCommandLoader.loadCommands(PACKAGE);
+            commandLoader = clansCommandLoader;
 
             featureRegistry = new FeatureRegistry(this, clansCommandLoader, services);
             featureRegistry.enable(component.features());

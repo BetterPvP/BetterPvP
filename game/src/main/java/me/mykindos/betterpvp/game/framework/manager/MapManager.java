@@ -90,8 +90,11 @@ public class MapManager {
 
     @SneakyThrows
     public void unload() {
-        // So they get deleted
-        getCurrentMap().unloadWorld();
+        // So they get deleted. No map is current when no game had one
+        final MappedWorld currentMap = getCurrentMap();
+        if (currentMap != null) {
+            currentMap.unloadWorld();
+        }
         getWaitingLobby().unloadWorld();
     }
 
@@ -189,6 +192,11 @@ public class MapManager {
             log.error("Failed to load map: {}", templateZip.getName(), e).submit();
             return null;
         }
+    }
+
+    public boolean hasMapFor(AbstractGame<?, ?> game) {
+        final String gameName = game.getConfiguration().getName();
+        return availableMaps.stream().anyMatch(map -> map.getMetadata().getGameMode().equalsIgnoreCase(gameName));
     }
 
     /**

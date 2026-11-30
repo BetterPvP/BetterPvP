@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
 
 /**
  * Handles game map management, including loading, selecting, and switching game maps
@@ -112,10 +113,18 @@ public class GameMapHandler implements Listener {
      */
     public void selectRandomGameAndMap() {
         // Select a random game
-        final Set<AbstractGame<?, ?>> games = gameRegistry.getRegisteredGames();
-        if (games.isEmpty()) {
+        if (gameRegistry.getRegisteredGames().isEmpty()) {
             log.error("No games registered, shutting down...").submit();
             Bukkit.shutdown();
+            return;
+        }
+
+        // A game without a map could never start
+        final Set<AbstractGame<?, ?>> games = gameRegistry.getRegisteredGames().stream()
+                .filter(mapManager::hasMapFor)
+                .collect(Collectors.toSet());
+        if (games.isEmpty()) {
+            log.error("No registered game has a map, so none is selected").submit();
             return;
         }
 

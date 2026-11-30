@@ -79,29 +79,10 @@ public class GameStartHandler implements Listener {
     }
 
     private void setupStateHandlers() {
-        // When transitioning to IN_GAME state
+        // A game only starts on a loaded map, otherwise it goes back to WAITING
+        controller.getStateMachine().addEnterGuard(GameState.IN_GAME, this::loadMap, GameState.WAITING);
+
         controller.getStateMachine().addEnterHandler(GameState.IN_GAME, oldState -> {
-            // Get the map that was selected during game initialization
-            MappedWorld gameWorld = mapManager.getCurrentMap();
-
-            if (gameWorld == null) {
-                log.error("No map selected for game, cannot start!").submit();
-                controller.transitionTo(GameState.WAITING);
-                return;
-            }
-
-            // Make sure the world is loaded
-            if (!gameWorld.isLoaded()) {
-                gameWorld.createWorld();
-            }
-
-            if (!gameWorld.isLoaded()) {
-                log.error("Failed to load map {}, cannot start game!", gameWorld.getName()).submit();
-                controller.transitionTo(GameState.WAITING);
-                return;
-            }
-
-            // Announce game start and setup
             final AbstractGame<?, ?> game = controller.getCurrentGame();
             announceStart(game);
 
@@ -113,6 +94,24 @@ public class GameStartHandler implements Listener {
         controller.getStateMachine().addExitHandler(GameState.IN_GAME, newState -> {
             cancelCountdown();
         });
+    }
+
+    private boolean loadMap() {
+        final MappedWorld gameWorld = mapManager.getCurrentMap();
+        if (gameWorld == null) {
+            log.error("No map selected for game, cannot start!").submit();
+            return false;
+        }
+
+        if (!gameWorld.isLoaded()) {
+            gameWorld.createWorld();
+        }
+
+        if (!gameWorld.isLoaded()) {
+            log.error("Failed to load map {}, cannot start game!", gameWorld.getName()).submit();
+            return false;
+        }
+        return true;
     }
 
     private void announceStart(AbstractGame<?, ?> game) {

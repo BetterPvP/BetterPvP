@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.game.framework.state;
 
 import lombok.CustomLog;
 import lombok.Getter;
+import lombok.Value;
 import me.mykindos.betterpvp.game.framework.event.GameStateChangeEvent;
 import me.mykindos.betterpvp.game.framework.event.PreGameStateChangeEvent;
 import org.jetbrains.annotations.NotNull;
@@ -12,6 +13,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -25,12 +27,14 @@ public class GameStateMachine {
     private final Map<GameState, Set<GameState>> allowedTransitions;
     private final Map<GameState, List<Consumer<GameState>>> exitHandlers;
     private final Map<GameState, List<Consumer<GameState>>> enterHandlers;
+    private final Map<GameState, List<EnterGuard>> enterGuards;
 
     public GameStateMachine() {
         this.currentState = GameState.WAITING;
         this.allowedTransitions = new EnumMap<>(GameState.class);
         this.exitHandlers = new EnumMap<>(GameState.class);
         this.enterHandlers = new EnumMap<>(GameState.class);
+        this.enterGuards = new EnumMap<>(GameState.class);
 
         // Define valid transitions
         defineTransitions();
@@ -75,6 +79,14 @@ public class GameStateMachine {
         enterHandlers.computeIfAbsent(state, k -> new ArrayList<>()).add(handler);
     }
 
+    /**
+     * Refuses to enter {@code state} while {@code allowed} is false, and goes to {@code fallback} instead when it can.
+     * Enter handlers run after the state has changed, so they can't turn a transition back themselves.
+     */
+    public void addEnterGuard(GameState state, BooleanSupplier allowed, GameState fallback) {
+        enterGuards.computeIfAbsent(state, k -> new ArrayList<>()).add(new EnterGuard(allowed, fallback));
+    }
+
     public boolean canTransitionTo(@NotNull GameState state) {
         Set<GameState> allowed = allowedTransitions.get(currentState);
         return allowed != null && allowed.contains(state);
@@ -82,8 +94,18 @@ public class GameStateMachine {
 
     public boolean transitionTo(@NotNull GameState newState) {
         if (!canTransitionTo(newState)) {
-            log.warn("Tried to transition from {} to {} but it is not allowed", currentState, newState);
+            log.warn("Tried to transition from {} to {} but it is not allowed", currentState, newState).submit();
             return false;
+        }
+
+        for (EnterGuard guard : enterGuards.getOrDefault(newState, List.of())) {
+            if (!guard.getAllowed().getAsBoolean()) {
+                log.warn("Refused to go from {} to {}", currentState, newState).submit();
+                if (guard.getFallback() != currentState && canTransitionTo(guard.getFallback())) {
+                    transitionTo(guard.getFallback());
+                }
+                return false;
+            }
         }
 
         new PreGameStateChangeEvent(currentState, newState).callEvent();
@@ -112,5 +134,11 @@ public class GameStateMachine {
         new GameStateChangeEvent(oldState, newState).callEvent();
 
         return true;
+    }
+
+    @Value
+    private static class EnterGuard {
+        BooleanSupplier allowed;
+        GameState fallback;
     }
 }

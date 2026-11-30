@@ -104,6 +104,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | MapIconsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | PersonalOreViewFeature | ✓ | ✓ | ✓ | ✓ | ✓ | packetevents |
 | PillageFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ProgressionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Progression |
 | PropsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | ProtectionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ResidentsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
@@ -116,6 +117,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | TerrainFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | TerrainZonesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | TrainingMineFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| TreeRespawnFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | VoidWorldFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | WhatsNewFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | WorldRulesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |

@@ -26,21 +26,11 @@ public final class ClansDaggerPackages {
             "me.mykindos.betterpvp.clans.combat",
             "me.mykindos.betterpvp.clans.display",
             "me.mykindos.betterpvp.clans.item",
+            "me.mykindos.betterpvp.clans.progression",
             "me.mykindos.betterpvp.clans.quest",
             "me.mykindos.betterpvp.clans.settings",
             "me.mykindos.betterpvp.clans.tips",
-            "me.mykindos.betterpvp.clans.world.aldenmark",
-            "me.mykindos.betterpvp.clans.world.camp",
-            "me.mykindos.betterpvp.clans.world.generic",
-            "me.mykindos.betterpvp.clans.world.mine",
-            "me.mykindos.betterpvp.clans.world.props",
-            "me.mykindos.betterpvp.clans.world.residents",
-            "me.mykindos.betterpvp.clans.world.resource",
-            "me.mykindos.betterpvp.clans.world.sailing",
-            "me.mykindos.betterpvp.clans.world.ship",
-            "me.mykindos.betterpvp.clans.world.spawn",
-            "me.mykindos.betterpvp.clans.world.terrain",
-            "me.mykindos.betterpvp.clans.world.whatsnew");
+            "me.mykindos.betterpvp.clans.world");
 
     private ClansDaggerPackages() {
     }

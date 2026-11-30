@@ -1,11 +1,9 @@
 package me.mykindos.betterpvp.clans.progression.perks;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.progression.Progression;
 import me.mykindos.betterpvp.progression.profession.fishing.event.PlayerStartFishingEvent;
@@ -21,8 +19,6 @@ import java.util.Objects;
 import java.util.Optional;
 
 @Singleton
-@BPvPListener
-@PluginAdapter("Progression")
 public class FishingListener implements Listener {
 
     private final ClanManager clanManager;
@@ -30,7 +26,7 @@ public class FishingListener implements Listener {
     private final ProfessionNodeManager progressionSkillManager;
 
     @Inject
-    public FishingListener(ClanManager clanManager) {
+    FishingListener(ClanManager clanManager) {
         this.clanManager = clanManager;
         final Progression progression = Objects.requireNonNull((Progression) Bukkit.getPluginManager().getPlugin("Progression"));
         this.professionProfileManager = progression.getComponent().professionProfileManager();

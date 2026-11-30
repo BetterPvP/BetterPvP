@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class LedgerProtocolTest {
 
@@ -18,6 +19,20 @@ class LedgerProtocolTest {
                 new LedgerEntry(LedgerAccounts.SHOP, buyer, 20, "shop.sell")), "auction:7");
 
         assertEquals(posting, LedgerProtocol.decodePosting(LedgerProtocol.encode(posting)));
+    }
+
+    @Test
+    void aCountLargerThanThePayloadIsInvalidRatherThanAnAllocation() {
+        final Map<String, String> payload = Map.of("count", Integer.toString(Integer.MAX_VALUE),
+                "0.from", "shop", "0.to", "player:a", "0.amount", "1", "0.reason", "shop.sell");
+
+        assertThrows(IllegalArgumentException.class, () -> LedgerProtocol.decodePosting(payload));
+    }
+
+    @Test
+    void aNegativeOrUnreadableCountIsInvalid() {
+        assertThrows(IllegalArgumentException.class, () -> LedgerProtocol.decodePosting(Map.of("count", "-1")));
+        assertThrows(IllegalArgumentException.class, () -> LedgerProtocol.decodePosting(Map.of("count", "lots")));
     }
 
     @Test

@@ -23,6 +23,8 @@ public final class LedgerProtocol {
     public static final String OPEN = "ledger.open";
 
     private static final String BALANCE_PREFIX = "balance.";
+    /** More entries than any posting needs, so a payload claiming more is refused. */
+    private static final int MAX_ENTRIES = 256;
 
     private LedgerProtocol() {
     }
@@ -47,6 +49,10 @@ public final class LedgerProtocol {
     /** @throws IllegalArgumentException if the map is not a posting */
     public static @NotNull LedgerPosting decodePosting(@NotNull Map<String, String> map) {
         final int count = Integer.parseInt(required(map, "count"));
+        // Each entry takes four keys, so a count the payload cannot hold is refused before anything is sized from it
+        if (count < 0 || count > MAX_ENTRIES || count > (map.size() - 1) / 4) {
+            throw new IllegalArgumentException("count " + count + " does not match the payload");
+        }
         final List<LedgerEntry> entries = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             entries.add(new LedgerEntry(required(map, i + ".from"), required(map, i + ".to"),

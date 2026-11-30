@@ -64,7 +64,7 @@ class DuplicateScanTest {
         when(inventory.iterator()).thenAnswer(invocation -> copies.listIterator());
         when(player.getInventory()).thenReturn(inventory);
 
-        new UUIDController(mock(Core.class), itemFactory, clientManager, uuidManager).checkPlayers();
+        new UUIDController(itemFactory, clientManager, uuidManager).checkPlayers();
 
         verify(clientManager, times(1)).sendMessageToRank(eq("Core"), any(), eq(Rank.TRIAL_MOD));
     }
@@ -81,7 +81,7 @@ class DuplicateScanTest {
         when(player.getInventory()).thenReturn(inventory);
         when(player.getEnderChest()).thenReturn(enderChest);
 
-        new UUIDController(mock(Core.class), itemFactory, clientManager, uuidManager).checkPlayers();
+        new UUIDController(itemFactory, clientManager, uuidManager).checkPlayers();
 
         verify(clientManager, times(1)).sendMessageToRank(eq("Core"), any(), eq(Rank.TRIAL_MOD));
     }

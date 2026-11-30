@@ -235,6 +235,11 @@ public final class Bot implements AutoCloseable {
         }
     }
 
+    /** How many packets of {@code type} matching {@code test} the bot has received so far. */
+    public <T extends Packet> long count(Class<T> type, Predicate<T> test) {
+        return received.stream().filter(type::isInstance).map(type::cast).filter(test).count();
+    }
+
     /** Runs a command as the player would type it, without the leading slash. */
     public void command(String command) {
         session.send(new ServerboundChatCommandPacket(command));

@@ -44,6 +44,8 @@ public abstract sealed class AbstractGame<C extends GenericGameConfiguration, W 
     protected abstract Match createMatch();
 
     void startMatch() {
+        // The game object is reused, so the last match's winners must not carry over to a match nobody scores in
+        winners = new ArrayList<>();
         match = createMatch();
     }
 

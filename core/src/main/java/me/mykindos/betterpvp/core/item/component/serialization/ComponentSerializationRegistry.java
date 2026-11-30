@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.serialization;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.component.ItemComponent;
 import me.mykindos.betterpvp.core.item.component.impl.durability.DurabilityComponentSerializer;
 import me.mykindos.betterpvp.core.item.component.impl.fuel.FuelComponentSerializer;
@@ -30,6 +30,10 @@ public class ComponentSerializationRegistry {
 
     private final Map<NamespacedKey, ComponentDeserializer<?>> deserializers = new HashMap<>();
 
+    @Inject
+    public ComponentSerializationRegistry() {
+    }
+
     /**
      * Register a serializer for a component type.
      *
@@ -41,7 +45,7 @@ public class ComponentSerializationRegistry {
     }
 
     @Inject
-    private void registerDefaultSerializers(SocketableRegistry socketableRegistry, StatSerializationRegistry statRegistry) {
+    void registerDefaultSerializers(SocketableRegistry socketableRegistry, StatSerializationRegistry statRegistry) {
         register(new UUIDPropertySerializer());
         register(new StatContainerSerializer(statRegistry));
         register(new RuneContainerSerializer(socketableRegistry));

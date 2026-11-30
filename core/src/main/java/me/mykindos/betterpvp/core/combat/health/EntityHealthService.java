@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.combat.health;
 
 import com.google.common.base.Preconditions;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.effects.Effect;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -30,7 +30,7 @@ public class EntityHealthService {
     private final EffectManager effectManager;
 
     @Inject
-    private EntityHealthService(ItemFactory itemFactory, EffectManager effectManager) {
+    EntityHealthService(ItemFactory itemFactory, EffectManager effectManager) {
         this.itemFactory = itemFactory;
         this.effectManager = effectManager;
     }

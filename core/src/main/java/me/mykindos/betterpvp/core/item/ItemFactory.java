@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item;
 
 import com.google.common.base.Preconditions;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
@@ -39,7 +39,7 @@ public class ItemFactory {
     private final List<Function<ItemInstance, ItemInstance>> persistentBuilders = new ArrayList<>();
 
     @Inject
-    private ItemFactory(ItemRegistry itemRegistry, ComponentSerializationRegistry serializationRegistry) {
+    ItemFactory(ItemRegistry itemRegistry, ComponentSerializationRegistry serializationRegistry) {
         this.itemRegistry = itemRegistry;
         this.serializationRegistry = serializationRegistry;
     }

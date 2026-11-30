@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
+import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
@@ -81,8 +82,8 @@ class InFlightMembershipTest {
         // Postgres does not have the join yet
         when(memberStore.getMembers(1L)).thenReturn(List.of());
         feed = new ClanChangeFeed(mock(Clans.class), clanManager, repository, memberStore, relations,
-                mock(ClanTerritoryStore.class), mock(ClanInsuranceStore.class), () -> mock(CampPermissions.class),
-                () -> mock(ClanBank.class));
+                mock(ClanTerritoryStore.class), mock(ClanInsuranceStore.class), mock(ClanPillageStore.class),
+                () -> mock(CampPermissions.class), () -> mock(ClanBank.class));
         writer = new ServiceClanWriter(mock(Clans.class), bus, feed, repository);
     }
 

@@ -6,6 +6,7 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
+import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
@@ -29,16 +30,19 @@ public class LocalClanWriter implements ClanWriter {
     private final ClanMemberStore members;
     private final ClanRelationStore relations;
     private final ClanTerritoryStore territories;
+    private final ClanPillageStore pillageStore;
     private final Provider<CampPermissions> campPermissions;
 
     @Inject
     LocalClanWriter(@NotNull ClanRepository repository, @NotNull ClanMemberStore members,
                     @NotNull ClanRelationStore relations, @NotNull ClanTerritoryStore territories,
+                    @NotNull ClanPillageStore pillageStore,
                     @NotNull Provider<CampPermissions> campPermissions) {
         this.repository = repository;
         this.members = members;
         this.relations = relations;
         this.territories = territories;
+        this.pillageStore = pillageStore;
         this.campPermissions = campPermissions;
     }
 
@@ -189,7 +193,7 @@ public class LocalClanWriter implements ClanWriter {
     public @NotNull CompletableFuture<Boolean> pillage(@NotNull Pillage pillage) {
         relations.deleteClanEnemy(pillage.getPillager(), new ClanEnemy(pillage.getPillaged(), 0));
         relations.deleteClanEnemy(pillage.getPillaged(), new ClanEnemy(pillage.getPillager(), 0));
-        repository.savePillage(pillage);
+        pillageStore.savePillage(pillage);
         return CompletableFuture.completedFuture(true);
     }
 }

@@ -73,6 +73,7 @@ public class ClanTerritoryStore {
 
         return territory;
     }
+
     public List<String> getTerritoryChunks(long clanId) {
         return database.getDslContext()
                 .select(CLAN_TERRITORY.CHUNK)

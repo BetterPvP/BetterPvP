@@ -50,8 +50,24 @@ public class PillageHandler {
         return activePillages.stream().anyMatch(pillage -> pillage.getPillaged().equals(clan));
     }
 
-    public void startPillage(Pillage pillage) {
+    /** Tracks a pillage, unless one between the same clans is tracked already. */
+    public boolean startPillage(Pillage pillage) {
+        if (isPillaging(pillage.getPillager(), pillage.getPillaged())) {
+            return false;
+        }
         activePillages.add(pillage);
+        return true;
+    }
+
+    /**
+     * Tracks a pillage another server started, or that was running before this server started, and shows its bars to
+     * the two clans' members here. Nothing else a pillage start does runs again.
+     */
+    public void adopt(Pillage pillage) {
+        if (startPillage(pillage)) {
+            pillage.getSiegedBar().addViewer(pillage.getPillaged().asAudience());
+            pillage.getSiegingBar().addViewer(pillage.getPillager().asAudience());
+        }
     }
 
     public void endPillage(Pillage pillage) {

@@ -100,6 +100,7 @@ public class ClanStore {
             case DOMINANCE -> dominance(connection, clan, required(mutation.getOther()), required(mutation.getValue()));
             case DOMINANCE_KILL -> killDominance(connection, clan, required(mutation.getOther()),
                     required(mutation.getValue()));
+            case PILLAGE -> pillage(connection, clan, required(mutation.getOther()), required(mutation.getValue()));
         }
     }
 
@@ -231,6 +232,27 @@ public class ClanStore {
                 (int) gained, killer, killed);
         update(connection, "UPDATE clan_enemies SET dominance = ? WHERE clan = ? AND enemy_clan = ?",
                 (int) lost, killed, killer);
+    }
+
+    private void pillage(@NotNull Connection connection, long pillager, long pillaged, @NotNull String value)
+            throws ClanRefusal, SQLException {
+        final long finish;
+        try {
+            finish = Long.parseLong(value);
+        } catch (NumberFormatException ex) {
+            throw new ClanRefusal("Pillage end " + value + " is not a time");
+        }
+        requireClan(connection, pillaged);
+        final long now = System.currentTimeMillis();
+        update(connection, "DELETE FROM clan_pillages WHERE finish_at <= ?", now);
+        if (exists(connection, "SELECT 1 FROM clan_pillages WHERE pillager = ? AND pillaged = ? FOR UPDATE",
+                pillager, pillaged)) {
+            throw new ClanRefusal("Clan " + pillager + " is already pillaging clan " + pillaged);
+        }
+        update(connection, "DELETE FROM clan_enemies WHERE clan = ? AND enemy_clan = ?", pillager, pillaged);
+        update(connection, "DELETE FROM clan_enemies WHERE clan = ? AND enemy_clan = ?", pillaged, pillager);
+        update(connection, "INSERT INTO clan_pillages (pillager, pillaged, started_at, finish_at) VALUES (?, ?, ?, ?)",
+                pillager, pillaged, now, finish);
     }
 
     private int dominanceOver(@NotNull Connection connection, long clan, long other) throws ClanRefusal, SQLException {

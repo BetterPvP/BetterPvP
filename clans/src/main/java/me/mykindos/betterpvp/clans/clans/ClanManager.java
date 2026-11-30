@@ -118,6 +118,10 @@ public class ClanManager extends Manager<Long, Clan> {
     private boolean dominanceEnabled;
 
     @Inject
+    @Config(path = "clans.pillage.duration", defaultValue = "10")
+    private int pillageDurationInMinutes;
+
+    @Inject
     @Config(path = "clans.dominance.fixed.enabled", defaultValue = "true")
     private boolean fixedDominanceGain;
 
@@ -862,9 +866,26 @@ public class ClanManager extends Manager<Long, Clan> {
         writer.get().killDominance(killer, killerEnemy, killed, killedEnemy, dominance);
 
         if (killerEnemy.getDominance() == 100) {
-            UtilServer.callEvent(new PillageStartEvent(new Pillage(killer, killed)));
+            startPillage(killer, killed);
         }
         return dominance;
+    }
+
+    /**
+     * Asks the Clans service to start the pillage, and starts it here only when this request is the one that did. Kills
+     * on two servers at once can both reach full dominance, and the pillage must start once.
+     */
+    private void startPillage(IClan killer, IClan killed) {
+        final Pillage pillage = new Pillage(killer, killed);
+        final long now = System.currentTimeMillis();
+        pillage.setPillageStartTime(now);
+        pillage.setPillageFinishTime(now + pillageDurationInMinutes * 60_000L);
+        pillage.setAbsolutionFinishTime(pillage.getPillageFinishTime());
+        writer.get().pillage(pillage).thenAccept(started -> {
+            if (started) {
+                UtilServer.runTask(clans, () -> UtilServer.callEvent(new PillageStartEvent(pillage)));
+            }
+        });
     }
 
     /**

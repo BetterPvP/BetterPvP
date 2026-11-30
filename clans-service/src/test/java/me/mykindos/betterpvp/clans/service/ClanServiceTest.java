@@ -57,7 +57,7 @@ class ClanServiceTest {
 
     private static final Set<String> CLAN_TABLES = Set.of("clans", "clan_metadata", "clan_members", "clan_alliances",
             "clan_enemies", "clan_camp_permissions", "clan_properties", "clan_territory", "clan_energy_drains",
-                "clan_change_sequence");
+                "clan_change_sequence", "clan_pillages");
     private static final Path MIGRATIONS = Path.of("../clans/src/main/resources/clans-migrations/postgres");
 
     @Container
@@ -297,6 +297,36 @@ class ClanServiceTest {
     }
 
     @Test
+    void aPillageEndsTheEnmityAndStartsOnceUntilItFinishes() {
+        final Connection server = server();
+        assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
+        assertTrue(send(server, create(2L, "Bravo", UUID.randomUUID())).isApplied());
+        assertTrue(send(server, ClanMutation.builder().op(ClanOp.ENEMY).clan(1L).other(2L).build()).isApplied());
+        final long finish = System.currentTimeMillis() + 600_000;
+
+        assertTrue(send(server, pillage(1L, 2L, Long.toString(finish))).isApplied());
+        assertFalse(send(server(), pillage(1L, 2L, Long.toString(finish))).isApplied(),
+                "A second server asking to start the same pillage is refused");
+
+        assertEquals(0, count("SELECT COUNT(*) FROM clan_enemies WHERE clan IN (1, 2)"));
+        assertEquals(finish, count("SELECT finish_at FROM clan_pillages WHERE pillager = 1 AND pillaged = 2"));
+        assertFalse(send(server, pillage(1L, 2L, "later")).isApplied());
+        assertFalse(send(server, pillage(1L, 9L, Long.toString(finish))).isApplied(), "There is no clan 9");
+    }
+
+    @Test
+    void aFinishedPillageMakesWayForTheNext() {
+        final Connection server = server();
+        assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
+        assertTrue(send(server, create(2L, "Bravo", UUID.randomUUID())).isApplied());
+        assertTrue(send(server, pillage(1L, 2L, Long.toString(System.currentTimeMillis() - 1))).isApplied());
+
+        assertTrue(send(server, pillage(1L, 2L, Long.toString(System.currentTimeMillis() + 600_000))).isApplied());
+
+        assertEquals(1, count("SELECT COUNT(*) FROM clan_pillages"));
+    }
+
+    @Test
     void aKillMovesDominanceFromWhatIsStored() {
         final Connection server = server();
         assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
@@ -459,6 +489,10 @@ class ClanServiceTest {
 
     private static ClanMutation drain(long clan, String period) {
         return ClanMutation.builder().op(ClanOp.ENERGY_DRAIN).clan(clan).value(period).build();
+    }
+
+    private static ClanMutation pillage(long pillager, long pillaged, String finish) {
+        return ClanMutation.builder().op(ClanOp.PILLAGE).clan(pillager).other(pillaged).value(finish).build();
     }
 
     private static ClanMutation member(ClanOp op, long clan, UUID member, String rank) {

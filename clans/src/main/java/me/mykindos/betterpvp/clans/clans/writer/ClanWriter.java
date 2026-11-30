@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.writer;
 
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.protocol.ClanCounters;
 import me.mykindos.betterpvp.core.components.clans.IClan;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
@@ -104,4 +105,11 @@ public interface ClanWriter {
      */
     void killDominance(@NotNull IClan killer, @NotNull ClanEnemy killerEnemy, @NotNull IClan killed,
                        @NotNull ClanEnemy killedEnemy, double amount);
+
+    /**
+     * Starts a pillage, which ends the two clans' enmity, unless one between them is running already.
+     *
+     * @return whether this call started it, so the server that started it is the one that acts on it
+     */
+    @NotNull CompletableFuture<Boolean> pillage(@NotNull Pillage pillage);
 }

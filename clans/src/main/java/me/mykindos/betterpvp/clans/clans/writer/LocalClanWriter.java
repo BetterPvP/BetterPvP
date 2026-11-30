@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.protocol.ClanCounters;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
@@ -164,5 +165,13 @@ public class LocalClanWriter implements ClanWriter {
                               @NotNull ClanEnemy killedEnemy, double amount) {
         repository.updateDominance(killed, killedEnemy);
         repository.updateDominance(killer, killerEnemy);
+    }
+
+    @Override
+    public @NotNull CompletableFuture<Boolean> pillage(@NotNull Pillage pillage) {
+        repository.deleteClanEnemy(pillage.getPillager(), new ClanEnemy(pillage.getPillaged(), 0));
+        repository.deleteClanEnemy(pillage.getPillaged(), new ClanEnemy(pillage.getPillager(), 0));
+        repository.savePillage(pillage);
+        return CompletableFuture.completedFuture(true);
     }
 }

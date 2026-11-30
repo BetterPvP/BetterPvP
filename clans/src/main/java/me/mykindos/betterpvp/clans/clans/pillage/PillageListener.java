@@ -12,12 +12,10 @@ import me.mykindos.betterpvp.clans.clans.insurance.Insurance;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageEndEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
 import me.mykindos.betterpvp.clans.clans.writer.ClanBank;
-import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessage;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLog;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
-import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.framework.delayedactions.events.ClanCoreTeleportEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -52,10 +50,6 @@ public class PillageListener implements Listener {
     private static final DecimalFormat df = new DecimalFormat("0.0");
 
     @Inject
-    @Config(path = "clans.pillage.duration", defaultValue = "10")
-    private int pillageDurationInMinutes;
-
-    @Inject
     @Config(path = "clans.pillage.noDominanceCooldown", defaultValue = "4")
     private int noDominanceCooldownHours;
 
@@ -69,12 +63,11 @@ public class PillageListener implements Listener {
     private final ClanManager clanManager;
     private final DamageLogManager damageLogManager;
     private final OfflineMessagesHandler offlineMessagesHandler;
-    private final ClanWriter writer;
     private final ClanBank bank;
     private final ClanAlerts alerts;
 
     @Inject
-    public PillageListener(Clans clans, ClanManager clanManager, PillageHandler pillageHandler, DamageLogManager damageLogManager, OfflineMessagesHandler offlineMessagesHandler, ClanWriter writer, ClanAlerts alerts,
+    public PillageListener(Clans clans, ClanManager clanManager, PillageHandler pillageHandler, DamageLogManager damageLogManager, OfflineMessagesHandler offlineMessagesHandler, ClanAlerts alerts,
                            ClanBank bank) {
         this.bank = bank;
         this.clans = clans;
@@ -82,7 +75,6 @@ public class PillageListener implements Listener {
         this.pillageHandler = pillageHandler;
         this.damageLogManager = damageLogManager;
         this.offlineMessagesHandler = offlineMessagesHandler;
-        this.writer = writer;
         this.alerts = alerts;
     }
 
@@ -99,22 +91,15 @@ public class PillageListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPillageStart(PillageStartEvent event) {
+        // The Clans service started it and ended the enmity, and its announcement may have reached this server first
         Pillage pillage = event.getPillage();
-        pillage.setPillageStartTime(System.currentTimeMillis());
-        pillage.setPillageFinishTime(System.currentTimeMillis() + (pillageDurationInMinutes * 60000L));
-        pillage.setAbsolutionFinishTime(pillage.getPillageFinishTime());
-
-        pillageHandler.startPillage(event.getPillage());
+        pillageHandler.startPillage(pillage);
 
         Clan pillaged = (Clan) pillage.getPillaged();
         Clan pillager = (Clan) pillage.getPillager();
 
-        ClanEnemy pillagerEnemy = pillager.getEnemy(pillaged).orElseThrow();
-        ClanEnemy pillagedEnemy = pillaged.getEnemy(pillager).orElseThrow();
-
-        pillager.getEnemies().remove(pillagerEnemy);
-        pillaged.getEnemies().remove(pillagedEnemy);
-        writer.removeEnemy(pillager, pillaged);
+        pillager.getEnemies().removeIf(enemy -> enemy.getClan().equals(pillaged));
+        pillaged.getEnemies().removeIf(enemy -> enemy.getClan().equals(pillager));
 
         int amountEarnedFromBank = (int) (pillaged.getBalance() * 0.50);
         if(amountEarnedFromBank > 0) {
@@ -188,6 +173,10 @@ public class PillageListener implements Listener {
 
         clan.messageClan("clans.pillage.regen-notification", null, null, true);
 
+        // Every server ends the pillage, and the one holding the clan's world puts its blocks back
+        if (clan.getInsurance().stream().noneMatch(insurance -> insurance.getBlockLocation().isWorldLoaded())) {
+            return;
+        }
         UtilServer.runTaskLater(clans, () -> {
             List<Insurance> insuranceList = clan.getInsurance();
             insuranceList.sort(Collections.reverseOrder());

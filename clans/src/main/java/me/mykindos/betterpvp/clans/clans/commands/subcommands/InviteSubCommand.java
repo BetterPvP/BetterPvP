@@ -1,18 +1,18 @@
 package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.ClanRulesConfig;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
 import me.mykindos.betterpvp.clans.clans.commands.ClanSubCommand;
 import me.mykindos.betterpvp.clans.clans.events.ClanInviteMemberEvent;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.kyori.adventure.text.Component;
@@ -23,16 +23,15 @@ import org.bukkit.entity.Player;
 import java.util.Optional;
 
 @Singleton
-@SubCommand(ClanCommand.class)
 public class InviteSubCommand extends ClanSubCommand {
 
-    @Inject
-    @Config(path="clans.members.max", defaultValue = "8")
-    private int maxClanMembers;
+    private final TypedConfig<ClanRulesConfig> clanRulesConfig;
 
     @Inject
-    public InviteSubCommand(ClanManager clanManager, ClientManager clientManager) {
+    InviteSubCommand(ClanManager clanManager, ClientManager clientManager,
+                     TypedConfig<ClanRulesConfig> clanRulesConfig) {
         super(clanManager, clientManager);
+        this.clanRulesConfig = clanRulesConfig;
     }
 
     @Override
@@ -83,14 +82,14 @@ public class InviteSubCommand extends ClanSubCommand {
             return;
         }
 
-        if (clan.getSquadCount() >= maxClanMembers){
+        if (clan.getSquadCount() >= clanRulesConfig.get().getMaxMembers()){
             UtilMessage.message(player, CLANS_PREFIX, "clans.command.clan.invite.limit");
             return;
         }
 
         boolean allySquadCountTooHigh = false;
         for (ClanAlliance clanAlliance : clan.getAlliances()) {
-            if (clanAlliance.getClan().getSquadCount() + 1 > maxClanMembers) {
+            if (clanAlliance.getClan().getSquadCount() + 1 > clanRulesConfig.get().getMaxMembers()) {
                 UtilMessage.message(player, CLANS_PREFIX, "clans.command.clan.invite.ally-limit",
                         Component.text(clanAlliance.getClan().getName(), NamedTextColor.YELLOW));
                 allySquadCountTooHigh = true;

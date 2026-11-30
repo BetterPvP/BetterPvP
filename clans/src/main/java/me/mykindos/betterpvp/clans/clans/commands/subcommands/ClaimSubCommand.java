@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.clans.clans.events.ChunkClaimEvent;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -30,7 +29,6 @@ import org.bukkit.entity.Player;
 import java.util.Optional;
 
 @Singleton
-@SubCommand(ClanCommand.class)
 public class ClaimSubCommand extends ClanSubCommand {
 
     private final ZoneManager zoneManager;

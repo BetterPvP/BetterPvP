@@ -9,13 +9,15 @@ import me.mykindos.betterpvp.clans.clans.menus.ClanMenu;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.framework.annotations.WithReflection;
+import me.mykindos.betterpvp.core.command.ICommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.entity.Player;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Singleton
 public class ClanCommand extends Command {
@@ -24,9 +26,11 @@ public class ClanCommand extends Command {
     private final ClanManager clanManager;
     private final ClientManager clientManager;
 
-    @WithReflection
     @Inject
-    ClanCommand(Clans clans, ClanManager clanManager, ClientManager clientManager) {
+    ClanCommand(Clans clans, ClanManager clanManager, ClientManager clientManager,
+                Set<ClanSubCommand> clanSubCommands) {
+        // Sorted once, since a set has no order of its own and help and tab completion should not change between boots
+        clanSubCommands.stream().sorted(Comparator.comparing(ICommand::getName)).forEach(subCommands::add);
         this.clans = clans;
         this.clanManager = clanManager;
         this.clientManager = clientManager;

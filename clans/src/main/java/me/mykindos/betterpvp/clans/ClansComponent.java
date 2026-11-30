@@ -6,6 +6,7 @@ import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.alert.ClanAlerts;
+import me.mykindos.betterpvp.clans.clans.commands.ClanCommandsModule;
 import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
 import me.mykindos.betterpvp.clans.clans.core.storage.ClanLocks;
 import me.mykindos.betterpvp.clans.clans.listeners.ClanEnergyDrain;
@@ -31,7 +32,7 @@ import java.util.Map;
  */
 @Singleton
 @Component(dependencies = {CoreServices.class, ClansGuiceServices.class},
-        modules = {ClansModule.class, ClanWritingModule.class})
+        modules = {ClansModule.class, ClanWritingModule.class, ClanCommandsModule.class})
 public interface ClansComponent {
 
     Map<Class<?>, Provider<Feature>> features();

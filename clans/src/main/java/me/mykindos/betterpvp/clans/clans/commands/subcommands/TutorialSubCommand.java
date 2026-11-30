@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
 import me.mykindos.betterpvp.clans.clans.commands.ClanSubCommand;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -22,7 +21,6 @@ import java.util.List;
 import java.util.Locale;
 
 @Singleton
-@SubCommand(ClanCommand.class)
 public class TutorialSubCommand extends ClanSubCommand {
 
     private static final NamedTextColor LIGHT_PURPLE = NamedTextColor.LIGHT_PURPLE;

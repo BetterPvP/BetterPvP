@@ -5,6 +5,7 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
 
 import java.util.List;
+import java.util.Arrays;
 import java.util.Optional;
 
 @Singleton
@@ -38,6 +39,20 @@ public class CommandManager extends Manager<String, ICommand> {
         }
 
         return Optional.empty();
+    }
+
+    /**
+     * The arguments a resolved command receives. A sub-command doesn't get the token that named it, so
+     * {@code /clan create Wolves} hands the create sub-command just {@code Wolves}. Any command found below the named
+     * one counts, whether it was attached by {@code @SubCommand} or passed to its parent's constructor.
+     */
+    public String[] argumentsFor(String name, String[] args, ICommand resolved) {
+        final boolean subCommand = getCommand(name).map(base -> base != resolved).orElse(false);
+        if (!subCommand) {
+            return args;
+        }
+        final int subCommandIndex = getSubCommandIndex(name, args);
+        return args.length > 1 ? Arrays.copyOfRange(args, subCommandIndex + 1, args.length) : new String[]{};
     }
 
     public int getSubCommandIndex(String command, String[] args) {

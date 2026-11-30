@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 
 import jakarta.inject.Inject;
+import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
@@ -9,7 +10,6 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.ICommand;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
@@ -21,12 +21,12 @@ import java.util.List;
 import java.util.Optional;
 
 @Singleton
-@SubCommand(ClanCommand.class)
 public class ClanHelpSubCommand extends ClanSubCommand {
 
-    private final ClanCommand clanCommand;
+    private final Provider<ClanCommand> clanCommand;
     @Inject
-    ClanHelpSubCommand(ClanManager clanManager, ClientManager clientManager, ClanCommand clanCommand) {
+    ClanHelpSubCommand(ClanManager clanManager, ClientManager clientManager,
+                       Provider<ClanCommand> clanCommand) {
         super(clanManager, clientManager);
         aliases.addAll(List.of("?", "h"));
 
@@ -62,13 +62,13 @@ public class ClanHelpSubCommand extends ClanSubCommand {
             }
         }
 
-        List<ICommand> clanSubCommands = clanCommand.getSubCommands();
+        List<ICommand> clanSubCommands = clanCommand.get().getSubCommands();
         clanSubCommands.sort(Comparator.comparing(ICommand::getName));
 
         Component component = Translations.component("clans.command.clan.help.header");
 
         if (!commandName.isEmpty()){
-            Optional<ICommand> subCommandOptional = clanCommand.getSubCommand(commandName);
+            Optional<ICommand> subCommandOptional = clanCommand.get().getSubCommand(commandName);
             if(subCommandOptional.isPresent()) {
                 ICommand subCommand = subCommandOptional.get();
                 if(subCommand instanceof ClanSubCommand clanSubCommand) {

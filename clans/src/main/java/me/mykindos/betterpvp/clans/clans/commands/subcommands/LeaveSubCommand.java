@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.clans.clans.commands.ClanSubCommand;
 import me.mykindos.betterpvp.clans.clans.events.MemberLeaveClanEvent;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.impl.ConfirmationMenu;
@@ -20,7 +19,6 @@ import org.bukkit.entity.Player;
 import java.util.Optional;
 
 @Singleton
-@SubCommand(ClanCommand.class)
 public class LeaveSubCommand extends ClanSubCommand {
 
     @Inject

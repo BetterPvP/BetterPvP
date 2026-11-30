@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
@@ -22,7 +21,6 @@ import java.util.Optional;
 
 @Singleton
 @CustomLog
-@SubCommand(ClanCommand.class)
 public class RenameSubCommand extends ClanSubCommand {
 
     private final ClanWriter writer;

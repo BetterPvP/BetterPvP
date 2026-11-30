@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.clans.clans.writer.ClanBank;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerParty;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -24,12 +23,14 @@ import org.bukkit.entity.Player;
 
 @CustomLog
 @Singleton
-@SubCommand(ClanCommand.class)
 public class BankSubCommand extends ClanSubCommand {
 
     @Inject
-    public BankSubCommand(ClanManager clanManager, ClientManager clientManager) {
+    BankSubCommand(ClanManager clanManager, ClientManager clientManager, BankWithdrawSubCommand withdraw,
+                   BankDepositSubCommand deposit) {
         super(clanManager, clientManager);
+        subCommands.add(withdraw);
+        subCommands.add(deposit);
     }
 
     @Override
@@ -72,13 +73,12 @@ public class BankSubCommand extends ClanSubCommand {
     }
 
     @Singleton
-    @SubCommand(BankSubCommand.class)
-    private static class BankWithdrawSubCommand extends ClanSubCommand {
+    static class BankWithdrawSubCommand extends ClanSubCommand {
 
         private final ClanBank bank;
 
         @Inject
-        public BankWithdrawSubCommand(ClanManager clanManager, ClientManager clientManager, ClanBank bank) {
+        BankWithdrawSubCommand(ClanManager clanManager, ClientManager clientManager, ClanBank bank) {
             super(clanManager, clientManager);
             this.bank = bank;
         }
@@ -164,13 +164,12 @@ public class BankSubCommand extends ClanSubCommand {
     }
 
     @Singleton
-    @SubCommand(BankSubCommand.class)
-    private static class BankDepositSubCommand extends ClanSubCommand {
+    static class BankDepositSubCommand extends ClanSubCommand {
 
         private final ClanBank bank;
 
         @Inject
-        public BankDepositSubCommand(ClanManager clanManager, ClientManager clientManager, ClanBank bank) {
+        BankDepositSubCommand(ClanManager clanManager, ClientManager clientManager, ClanBank bank) {
             super(clanManager, clientManager);
             this.bank = bank;
         }

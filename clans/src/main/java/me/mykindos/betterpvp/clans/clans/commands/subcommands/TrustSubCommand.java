@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.clans.clans.commands.ClanSubCommand;
 import me.mykindos.betterpvp.clans.clans.events.ClanRequestTrustEvent;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -19,7 +18,6 @@ import org.bukkit.entity.Player;
 import java.util.Optional;
 
 @Singleton
-@SubCommand(ClanCommand.class)
 public class TrustSubCommand extends ClanSubCommand {
 
     @Inject

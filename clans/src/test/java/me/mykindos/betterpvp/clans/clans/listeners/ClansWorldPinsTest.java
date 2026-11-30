@@ -61,9 +61,9 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -78,6 +78,7 @@ import static org.mockito.Mockito.when;
 class ClansWorldPinsTest {
 
     private static final String STEVE = "Steve";
+    private static final String WOLVES = "Wolves";
 
     private final World world = mock(World.class);
     private int nextBlock;
@@ -132,9 +133,9 @@ class ClansWorldPinsTest {
     @DisplayName("Only members and up break blocks in their own clan's land, strangers never do, and administrators always may")
     void breakingInTerritoryNeedsAMemberOfThatClan() {
         final Player owner = player(STEVE);
-        final Clan wolves = clan(1, "Wolves", owner, ClanMember.MemberRank.MEMBER);
+        final Clan wolves = clan(1, WOLVES, owner, ClanMember.MemberRank.MEMBER);
         final Player recruit = player("Alex");
-        final Clan recruits = clan(1, "Wolves", recruit, ClanMember.MemberRank.RECRUIT);
+        final Clan recruits = clan(1, WOLVES, recruit, ClanMember.MemberRank.RECRUIT);
         final Player stranger = player("Sam");
         final Clan bears = clan(2, "Bears", stranger, ClanMember.MemberRank.LEADER);
         final Block stone = block(Material.STONE);
@@ -149,15 +150,18 @@ class ClansWorldPinsTest {
     }
 
     @Test
-    @DisplayName("In another clan's land, redstone ore can be clicked, and a trusted ally opens doors while its owners are online")
-    void whatOthersMayUseInTerritory() {
-        final Clan wolves = clan(1, "Wolves", player(STEVE), ClanMember.MemberRank.LEADER);
+    @DisplayName("In another clan's land, redstone ore and a trusted ally's door are let through before the usable-block check")
+    void redstoneOreAndATrustedAllysDoorAreLetThrough() {
+        final Clan wolves = clan(1, WOLVES, player(STEVE), ClanMember.MemberRank.LEADER);
         wolves.setOnline(true);
         final Player ally = player("Alex");
         final Clan bears = clan(2, "Bears", ally, ClanMember.MemberRank.LEADER);
         when(clanManager.getClanByLocation(any(Location.class))).thenReturn(Optional.of(wolves));
 
-        assertEquals(Event.Result.DEFAULT, interact(ally, bears, block(Material.REDSTONE_ORE), ZoneInteraction.INTERACT));
+        // The refusal itself rests on BlockKinds.usable, which reads Paper's block registry, and a plugin's test
+        // classpath can't load that. Reaching it throws here, so a DEFAULT verdict proves the early return was taken.
+        final Block ore = block(Material.REDSTONE_ORE);
+        assertEquals(Event.Result.DEFAULT, interact(ally, bears, ore, ZoneInteraction.INTERACT));
 
         final Block door = block(Material.OAK_DOOR);
         when(door.getBlockData()).thenReturn(mock(Door.class));
@@ -185,7 +189,7 @@ class ClansWorldPinsTest {
     @Test
     @DisplayName("A piston can't pull a block out of another clan's land")
     void pistonsDontPullFromAnotherClan() {
-        final Clan wolves = clan(1, "Wolves", player(STEVE), ClanMember.MemberRank.LEADER);
+        final Clan wolves = clan(1, WOLVES, player(STEVE), ClanMember.MemberRank.LEADER);
         final Block piston = block(Material.STICKY_PISTON);
         final Block pulled = block(Material.STONE);
         when(clanManager.getClanByLocation(piston.getLocation())).thenReturn(Optional.empty());
@@ -201,7 +205,7 @@ class ClansWorldPinsTest {
     @Test
     @DisplayName("Mobs don't spawn naturally in clan land, and spawn eggs never work")
     void mobSpawns() {
-        final Clan wolves = clan(1, "Wolves", player(STEVE), ClanMember.MemberRank.LEADER);
+        final Clan wolves = clan(1, WOLVES, player(STEVE), ClanMember.MemberRank.LEADER);
         final Location claimed = new Location(world, 1, 64, 1);
         final Location wild = new Location(world, 500, 64, 500);
         when(clanManager.getClanByLocation(claimed)).thenReturn(Optional.of(wolves));
@@ -229,9 +233,12 @@ class ClansWorldPinsTest {
         verify(inventory).remove(Material.LAVA_BUCKET);
 
         when(client.isAdministrating()).thenReturn(true);
-        final PlayerInteractEvent admin = bucket(player, Material.WATER_BUCKET);
-        fire(admin);
-        verify(admin, never()).setUseItemInHand(Event.Result.DENY);
+        final PlayerInteractEvent adminWater = bucket(player, Material.WATER_BUCKET);
+        fire(adminWater);
+        verify(adminWater, never()).setUseItemInHand(Event.Result.DENY);
+        final PlayerInteractEvent adminLava = bucket(player, Material.LAVA_BUCKET);
+        fire(adminLava);
+        verify(adminLava, never()).setUseItemInHand(Event.Result.DENY);
     }
 
     @Test
@@ -249,8 +256,8 @@ class ClansWorldPinsTest {
         when(clanManager.getClanByPlayer(player)).thenReturn(Optional.of(playerClan));
         final Zone territory = mock(Zone.class);
         when(territory.hasTag(ClanZones.TERRITORY)).thenReturn(true);
-        final ZoneInteractEvent event = new ZoneInteractEvent(player, territory, block, block.getLocation(), interaction,
-                Event.Result.DEFAULT);
+        final ZoneInteractEvent event = new ZoneInteractEvent(player, territory, block, block.getLocation(),
+                interaction, Event.Result.DEFAULT);
         fire(event);
         return event.getResult();
     }
@@ -303,7 +310,8 @@ class ClansWorldPinsTest {
                 }
             }
         }
-        handlers.sort(Comparator.comparingInt(entry -> entry.getValue().getAnnotation(EventHandler.class).priority().getSlot()));
+        handlers.sort(Comparator.comparingInt(
+                entry -> entry.getValue().getAnnotation(EventHandler.class).priority().getSlot()));
         for (Map.Entry<Listener, Method> entry : handlers) {
             final EventHandler handler = entry.getValue().getAnnotation(EventHandler.class);
             if (handler.ignoreCancelled() && event instanceof Cancellable cancellable && cancellable.isCancelled()) {
@@ -323,7 +331,8 @@ class ClansWorldPinsTest {
             set(clan, Clan.class, "id", id);
             set(clan, Clan.class, "core", mock(ClanCore.class));
             final Field properties = PropertyContainer.class.getDeclaredField("properties");
-            set(clan, PropertyContainer.class, "properties", properties.getType().getDeclaredConstructor().newInstance());
+            set(clan, PropertyContainer.class, "properties",
+                    properties.getType().getDeclaredConstructor().newInstance());
         } catch (ReflectiveOperationException exception) {
             throw new AssertionError(exception);
         }
@@ -335,7 +344,8 @@ class ClansWorldPinsTest {
         return clan;
     }
 
-    private static void set(Object target, Class<?> owner, String name, Object value) throws ReflectiveOperationException {
+    private static void set(Object target, Class<?> owner, String name, Object value)
+            throws ReflectiveOperationException {
         final Field field = owner.getDeclaredField(name);
         field.setAccessible(true);
         field.set(target, value);

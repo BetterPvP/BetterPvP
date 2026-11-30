@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.framework.net;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import org.jetbrains.annotations.NotNull;
 
@@ -27,6 +28,10 @@ public class LocalSiteDirectory implements SiteDirectory {
     private final Map<UUID, Integer> reserved = new ConcurrentHashMap<>();
     private final Map<UUID, Arrival> expected = new ConcurrentHashMap<>();
     private final Map<String, ServerRoom> rooms = new ConcurrentHashMap<>();
+
+    @Inject
+    public LocalSiteDirectory() {
+    }
 
     @Override
     public void publish(@NotNull Collection<RemoteInstance> published, @NotNull ServerRoom room) {

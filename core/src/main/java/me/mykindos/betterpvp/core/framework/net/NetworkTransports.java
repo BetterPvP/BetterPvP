@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.framework.net;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import org.jetbrains.annotations.NotNull;
 
@@ -34,6 +35,10 @@ public class NetworkTransports {
     private final Map<String, Supplier<SiteHosts>> hosts = new ConcurrentHashMap<>();
     private final Map<String, Supplier<LabelLeases>> labels = new ConcurrentHashMap<>();
     private final Map<String, Supplier<LabelLeases>> duties = new ConcurrentHashMap<>();
+
+    @Inject
+    NetworkTransports() {
+    }
 
     public void registerBus(@NotNull String name, @NotNull Supplier<MessageBus> factory) {
         register(buses, "message bus", name, factory);

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.repository;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
@@ -79,7 +79,7 @@ public class ClientSQLLayer {
     private static final ThreadLocal<Map<UUID, Client>> LOADING_CLIENTS = ThreadLocal.withInitial(HashMap::new);
 
     @Inject
-    public ClientSQLLayer(Database database, PropertyMapper propertyMapper, StatBuilder statBuilder, RealmManager realmManager, PunishmentRepository punishmentRepository, TypedConfig<ClientConfig> clientConfig) {
+    ClientSQLLayer(Database database, PropertyMapper propertyMapper, StatBuilder statBuilder, RealmManager realmManager, PunishmentRepository punishmentRepository, TypedConfig<ClientConfig> clientConfig) {
         this.database = database;
         this.propertyMapper = propertyMapper;
         this.statBuilder = statBuilder;

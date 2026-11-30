@@ -4,8 +4,8 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.RemovalCause;
 import com.github.benmanes.caffeine.cache.Scheduler;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
@@ -85,7 +85,7 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
     private final Cache<UUID, Long> ceilings = Caffeine.newBuilder().expireAfterWrite(10, TimeUnit.MINUTES).build();
 
     @Inject
-    public ClientManager(Core plugin, ClientSQLLayer sqlLayer, PlayerChanges changes, PlayerDataFlushes flushes) {
+    ClientManager(Core plugin, ClientSQLLayer sqlLayer, PlayerChanges changes, PlayerDataFlushes flushes) {
         super(plugin);
         this.sqlLayer = sqlLayer;
         this.changes = changes;

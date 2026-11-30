@@ -2,8 +2,8 @@ package me.mykindos.betterpvp.core.client.stats;
 
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
 import me.mykindos.betterpvp.core.server.Realm;
@@ -22,7 +22,7 @@ public class RealmManager extends Manager<Integer, Realm> {
     private final Multimap<Season, Realm> seasonRealmMap = ArrayListMultimap.create();
 
     @Inject
-    public RealmManager(RealmRepository realmRepository) {
+    RealmManager(RealmRepository realmRepository) {
         this.realmRepository = realmRepository;
         objects.putAll(realmRepository.loadAll().join());
         objects.values().forEach(realm -> {

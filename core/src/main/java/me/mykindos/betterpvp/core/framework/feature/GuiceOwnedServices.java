@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
-import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatLeaderboard;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
@@ -10,7 +9,6 @@ import me.mykindos.betterpvp.core.cutscene.CutsceneManager;
 import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
 import me.mykindos.betterpvp.core.framework.hat.PacketHatController;
-import me.mykindos.betterpvp.core.framework.net.MessageBus;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.serialization.StatSerializationRegistry;
@@ -44,8 +42,6 @@ public interface GuiceOwnedServices {
 
     CannonService cannonService();
 
-    ClientManager clientManager();
-
     ConversationManager conversationManager();
 
     CooldownManager cooldownManager();
@@ -67,8 +63,6 @@ public interface GuiceOwnedServices {
     LogRepository logRepository();
 
     LootTableRegistry lootTableRegistry();
-
-    MessageBus messageBus();
 
     NetworkRoster networkRoster();
 

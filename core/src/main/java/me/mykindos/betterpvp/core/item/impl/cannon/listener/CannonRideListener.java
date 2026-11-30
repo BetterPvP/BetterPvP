@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.listener;
 
 import com.destroystokyo.paper.event.player.PlayerStopSpectatingEntityEvent;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.item.impl.cannon.ride.CannonRideService;
 import me.mykindos.betterpvp.core.item.impl.cannon.ride.RidePhase;
@@ -23,8 +23,12 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 @Singleton
 public class CannonRideListener implements Listener {
 
+    private final CannonRideService rideService;
+
     @Inject
-    private CannonRideService rideService;
+    CannonRideListener(CannonRideService rideService) {
+        this.rideService = rideService;
+    }
 
     @UpdateEvent
     public void tickRides() {

@@ -133,7 +133,7 @@ class CoreBridgeTest {
             }
             assertTrue(service.isAnnotationPresent(Singleton.class),
                     service.getSimpleName() + " needs jakarta's @Singleton, or Dagger builds a new one each time it is asked");
-            assertTrue(Arrays.stream(service.getDeclaredConstructors()).anyMatch(c -> c.isAnnotationPresent(Inject.class)),
+            assertTrue(hasInjectedConstructor(service),
                     service.getSimpleName() + " needs a constructor with jakarta's @Inject for Dagger to build it");
         }
     }
@@ -284,19 +284,47 @@ class CoreBridgeTest {
                 continue;
             }
             built.add(type);
-            for (Constructor<?> constructor : type.getDeclaredConstructors()) {
-                if (constructor.isAnnotationPresent(Inject.class)) {
-                    Arrays.stream(constructor.getGenericParameterTypes()).map(CoreBridgeTest::provided).forEach(queue::add);
-                }
-            }
-            // Dagger also fills @Inject methods once it has built the instance
-            for (Method method : type.getDeclaredMethods()) {
-                if (method.isAnnotationPresent(Inject.class)) {
-                    Arrays.stream(method.getGenericParameterTypes()).map(CoreBridgeTest::provided).forEach(queue::add);
-                }
-            }
+            injectionPoints(type).stream().map(CoreBridgeTest::provided).forEach(queue::add);
         }
         return built;
+    }
+
+    /**
+     * What Dagger fills for a class: its injected constructor's parameters, and its injected methods', which Dagger
+     * fills once it has built the instance. A class that refers to the server's own classes (NMS) cannot be linked in
+     * a unit test, so it adds nothing here.
+     */
+    private static List<Type> injectionPoints(Class<?> type) {
+        final List<Type> points = new ArrayList<>();
+        try {
+            for (Constructor<?> constructor : type.getDeclaredConstructors()) {
+                if (constructor.isAnnotationPresent(Inject.class)) {
+                    points.addAll(List.of(constructor.getGenericParameterTypes()));
+                }
+            }
+            for (Method method : type.getDeclaredMethods()) {
+                if (method.isAnnotationPresent(Inject.class)) {
+                    points.addAll(List.of(method.getGenericParameterTypes()));
+                }
+            }
+        } catch (LinkageError serverClasses) {
+            return List.of();
+        }
+        return points;
+    }
+
+    /**
+     * Whether a class has a constructor with jakarta's {@code @Inject}. One that refers to the server's own classes
+     * (NMS) cannot be linked in a unit test, so its source is read instead.
+     */
+    private static boolean hasInjectedConstructor(Class<?> type) {
+        try {
+            return Arrays.stream(type.getDeclaredConstructors()).anyMatch(c -> c.isAnnotationPresent(Inject.class));
+        } catch (LinkageError serverClasses) {
+            final Path source = Path.of("src/main/java", type.getName().replace('.', '/') + ".java");
+            return Pattern.compile("@Inject\\s+(?:public |protected )?" + type.getSimpleName() + "\\s*\\(")
+                    .matcher(read(source)).find();
+        }
     }
 
     /**

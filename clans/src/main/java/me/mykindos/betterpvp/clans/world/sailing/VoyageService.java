@@ -41,9 +41,6 @@ import java.util.concurrent.ThreadLocalRandom;
 @CustomLog
 public class VoyageService implements Listener {
 
-    /** How long a crew handed to another server may take to leave before their staging world goes regardless. */
-    private static final long LEAVE_TIMEOUT_MILLIS = 30_000;
-
     private final Ocean ocean;
     private final CrewService crewService;
     private final Sailors sailors;
@@ -164,8 +161,8 @@ public class VoyageService implements Listener {
 
             crewService.disband(voyage.getCrew());
             // A crew sent to another server is still standing here until the proxy moves them, and deleting the
-            // world now would evacuate them to the fallback world
-            emptying.add(new Emptying(voyage.getOcean(), crew, System.currentTimeMillis() + LEAVE_TIMEOUT_MILLIS));
+            // world now would evacuate them to the fallback world. Half a minute is longer than any move takes.
+            emptying.add(new Emptying(voyage.getOcean(), crew, System.currentTimeMillis() + 30_000));
             releaseEmptied(System.currentTimeMillis());
         });
     }

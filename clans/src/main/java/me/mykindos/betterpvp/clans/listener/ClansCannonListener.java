@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.clans.listener;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.item.impl.cannon.event.CannonAimEvent;
 import me.mykindos.betterpvp.core.item.impl.cannon.event.CannonFuseEvent;
 import me.mykindos.betterpvp.core.item.impl.cannon.event.CannonPlaceEvent;
@@ -12,7 +11,6 @@ import me.mykindos.betterpvp.core.item.impl.cannon.event.CannonReloadEvent;
 import me.mykindos.betterpvp.core.item.impl.cannon.event.PreCannonPlaceEvent;
 import me.mykindos.betterpvp.core.item.impl.cannon.event.CannonBoardEvent;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonProp;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import net.kyori.adventure.text.Component;
@@ -23,9 +21,7 @@ import org.bukkit.event.Listener;
 
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
-@PluginAdapter("ModelEngine")
 public class ClansCannonListener implements Listener {
 
     /**
@@ -34,8 +30,12 @@ public class ClansCannonListener implements Listener {
      */
     private static final String CLAN_TAG = "clans:owner";
 
+    private final ClanManager clanManager;
+
     @Inject
-    private ClanManager clanManager;
+    ClansCannonListener(ClanManager clanManager) {
+        this.clanManager = clanManager;
+    }
 
     private boolean canUse(final Player player, final CannonProp cannon) {
         final String clanName = cannon.getTag(CLAN_TAG);

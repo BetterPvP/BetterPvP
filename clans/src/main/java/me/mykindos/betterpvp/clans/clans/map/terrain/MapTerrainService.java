@@ -62,6 +62,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.ToIntFunction;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
@@ -98,6 +99,8 @@ public class MapTerrainService implements Listener {
     private final MapColorBlender blender;
 
     private final TypedConfig<MapConfig> config;
+    /** A block's map colour id. Passed in so tests can sample without the server's block registry. */
+    private final ToIntFunction<Material> colourOf;
 
     private final Map<String, MapTerrainCache> caches = new ConcurrentHashMap<>();
     private final Map<String, ZoneStyleSnapshot> zoneSnapshots = new ConcurrentHashMap<>();
@@ -126,7 +129,13 @@ public class MapTerrainService implements Listener {
     @Inject
     MapTerrainService(Clans clans, ZoneManager zoneManager, MapZoneStyleRegistry styleRegistry,
                       MapColorBlender blender, TypedConfig<MapConfig> config) {
+        this(clans, zoneManager, styleRegistry, blender, config, UtilMapMaterial::getColorId);
+    }
+
+    MapTerrainService(Clans clans, ZoneManager zoneManager, MapZoneStyleRegistry styleRegistry,
+                      MapColorBlender blender, TypedConfig<MapConfig> config, ToIntFunction<Material> colourOf) {
         this.clans = clans;
+        this.colourOf = colourOf;
         this.config = config;
         this.zoneManager = zoneManager;
         this.styleRegistry = styleRegistry;
@@ -388,11 +397,11 @@ public class MapTerrainService implements Listener {
      */
     private long[] sampleColumn(World world, int x, int z) {
         Block block = world.getHighestBlockAt(x, z, HeightMap.WORLD_SURFACE);
-        int colour = UtilMapMaterial.getColorId(block.getType());
+        int colour = colourOf.applyAsInt(block.getType());
         for (int steps = 0; colour == MapColor.NONE.id && steps < MAX_COLOUR_DESCENT
                 && block.getY() > world.getMinHeight(); steps++) {
             block = world.getBlockAt(x, block.getY() - 1, z);
-            colour = UtilMapMaterial.getColorId(block.getType());
+            colour = colourOf.applyAsInt(block.getType());
         }
         return new long[]{x, z, colour, block.getY()};
     }
@@ -505,11 +514,11 @@ public class MapTerrainService implements Listener {
                     continue;
                 }
 
-                int colour = UtilMapMaterial.getColorId(snapshot.getBlockType(localX, y, localZ));
+                int colour = colourOf.applyAsInt(snapshot.getBlockType(localX, y, localZ));
                 for (int steps = 0; colour == MapColor.NONE.id && steps < MAX_COLOUR_DESCENT && y > minY; steps++) {
                     y--;
                     final Material material = snapshot.getBlockType(localX, y, localZ);
-                    colour = UtilMapMaterial.getColorId(material);
+                    colour = colourOf.applyAsInt(material);
                 }
                 cache.setColumn(x, z, colour, (short) y);
             }

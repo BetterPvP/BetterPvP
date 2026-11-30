@@ -45,6 +45,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
@@ -89,6 +90,13 @@ public class ClanChangeFeed {
     private final AtomicLong seen = new AtomicLong(-1);
     /** The stored number at the previous check, which tells a missed change from one still on its way. */
     private final AtomicLong storedAtLastCheck = new AtomicLong(-1);
+
+    /**
+     * Joins and leaves this server sent that the service has not answered yet, by clan. A read taken meanwhile does
+     * not have them, so it would undo them for a moment.
+     */
+    private final Map<Long, Map<UUID, ClanMember>> joining = new ConcurrentHashMap<>();
+    private final Map<Long, Set<UUID>> leaving = new ConcurrentHashMap<>();
 
     @Inject
     public ClanChangeFeed(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull ClanRepository repository,
@@ -167,6 +175,38 @@ public class ClanChangeFeed {
             }
             refresh(ids, EnumSet.allOf(Part.class));
         });
+    }
+
+    /** Keeps {@code member} in the clan through reads until {@link #settle} says the service answered. */
+    public void expectJoin(long clanId, @NotNull ClanMember member) {
+        forgetLeave(clanId, member.getUuid());
+        joining.computeIfAbsent(clanId, id -> new ConcurrentHashMap<>()).put(member.getUuid(), member);
+    }
+
+    /** Keeps {@code member} out of the clan through reads until {@link #settle} says the service answered. */
+    public void expectLeave(long clanId, @NotNull UUID member) {
+        forgetJoin(clanId, member);
+        leaving.computeIfAbsent(clanId, id -> ConcurrentHashMap.newKeySet()).add(member);
+    }
+
+    /** The service answered the join or leave, so what Postgres holds is right again. */
+    public void settle(long clanId, @NotNull UUID member) {
+        forgetJoin(clanId, member);
+        forgetLeave(clanId, member);
+    }
+
+    private void forgetJoin(long clanId, @NotNull UUID member) {
+        final Map<UUID, ClanMember> held = joining.get(clanId);
+        if (held != null) {
+            held.remove(member);
+        }
+    }
+
+    private void forgetLeave(long clanId, @NotNull UUID member) {
+        final Set<UUID> held = leaving.get(clanId);
+        if (held != null) {
+            held.remove(member);
+        }
     }
 
     /** Re-reads {@code parts} of {@code clanIds} from Postgres and brings this server's copies in line with them. */
@@ -304,6 +344,8 @@ public class ClanChangeFeed {
     private void applyMembers(@NotNull Clan clan, @NotNull List<ClanMember> stored) {
         final Map<UUID, ClanMember> wanted = new HashMap<>();
         stored.forEach(member -> wanted.put(member.getUuid(), member));
+        leaving.getOrDefault(clan.getId(), Set.of()).forEach(wanted::remove);
+        joining.getOrDefault(clan.getId(), Map.of()).forEach(wanted::putIfAbsent);
 
         clan.getMembers().removeIf(member -> {
             if (wanted.containsKey(member.getUuid())) {

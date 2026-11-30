@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.protection.CampGrounds;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import org.bukkit.Location;
@@ -27,7 +26,6 @@ import java.util.concurrent.ThreadLocalRandom;
  * Puts the Farmers' bonus on a camp's farm. A crop that grows there may grow extra stages at once, which is what
  * growing faster looks like, and a fully grown crop harvested there may drop one more of what it gave.
  */
-@BPvPListener
 @Singleton
 public class FarmBonusListener implements Listener {
 

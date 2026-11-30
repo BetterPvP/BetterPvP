@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
@@ -18,7 +17,6 @@ import java.util.List;
 
 /** {@code /settler list <clan>}: every settler in a clan's camp, and how many more it has room for. */
 @Singleton
-@SubCommand(SettlerCommand.class)
 public class SettlerListSubCommand extends Command {
 
     private final SettlerCommands commands;

@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.alert.ClanAlerts;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.world.settler.SettlerService;
 import net.kyori.adventure.text.Component;
@@ -28,7 +27,6 @@ import me.mykindos.betterpvp.core.utilities.model.ChatIcon;
  * A camp with a Lookout warns its online members, on any server, when someone from outside the clan lands there. The
  * same visitor is reported once every few minutes, not every time they come and go.
  */
-@BPvPListener
 @Singleton
 public class LookoutWatch implements Listener {
 

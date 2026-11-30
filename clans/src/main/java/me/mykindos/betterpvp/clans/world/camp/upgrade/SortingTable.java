@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.clans.world.camp.storage.SortingPlan;
 import me.mykindos.betterpvp.clans.world.camp.storage.StorehouseChests;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.construction.Worksite;
@@ -33,7 +32,6 @@ import java.util.Set;
  * Storehouse upgrade: a member files their main inventory into the camp's item chests in one go. The hotbar, armour
  * and offhand stay put. Used from its page, or straight away by right-clicking its piece.
  */
-@BPvPListener
 @Singleton
 public class SortingTable implements Listener {
 

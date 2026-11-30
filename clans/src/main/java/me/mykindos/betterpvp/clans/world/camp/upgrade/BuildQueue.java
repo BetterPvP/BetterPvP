@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -49,7 +48,6 @@ import me.mykindos.betterpvp.core.utilities.model.ChatIcon;
  * the camp's next job is claimed, as the member who queued it, and is paid for then. One that cannot start is dropped,
  * and members hear about it straight away or when they next arrive at the camp.
  */
-@BPvPListener
 @Singleton
 public class BuildQueue implements Listener {
 

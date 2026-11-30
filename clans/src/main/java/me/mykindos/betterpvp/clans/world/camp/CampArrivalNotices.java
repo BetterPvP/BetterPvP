@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.clans.world.camp;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
@@ -43,7 +42,6 @@ import me.mykindos.betterpvp.core.utilities.model.ChatIcon;
  * when there is at least one line. Joining and the world changes that follow it all count as one arrival. Nothing is
  * said when nothing is waiting.
  */
-@BPvPListener
 @Singleton
 public class CampArrivalNotices implements Listener {
 

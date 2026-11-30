@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.world.camp;
 import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
 import me.mykindos.betterpvp.core.framework.net.ServerRoom;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
@@ -15,7 +16,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
-import java.lang.reflect.Field;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -42,19 +42,13 @@ class CampServerLimitTest {
     }
 
     /** A limit built from the defaults every setting ships with. */
+    @SuppressWarnings("unchecked")
     private static CampServerLimit withDefaults(ServerRole role) throws ReflectiveOperationException {
         final AgonesLifecycle agones = mock(AgonesLifecycle.class);
         when(agones.getCampSlots()).thenReturn(AgonesConfig.read(new ExtendedYamlConfiguration()).getCampSlots());
-        final CampServerLimit limit = new CampServerLimit(agones, new RoleGate(role));
-        setToDefault(limit, "clanSize");
-        setToDefault(limit, "visitors");
-        return limit;
-    }
-
-    private static void setToDefault(CampServerLimit limit, String name) throws ReflectiveOperationException {
-        final Field field = CampServerLimit.class.getDeclaredField(name);
-        field.setAccessible(true);
-        field.set(limit, defaultOf(CampServerLimit.class, name));
+        final TypedConfig<CampServerConfig> config = mock(TypedConfig.class);
+        when(config.get()).thenReturn(CampServerConfig.read(new ExtendedYamlConfiguration()));
+        return new CampServerLimit(agones, new RoleGate(role), config);
     }
 
     private static int defaultOf(Class<?> owner, String name) throws NoSuchFieldException {

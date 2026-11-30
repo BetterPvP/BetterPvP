@@ -47,6 +47,9 @@ public class CampContent {
     private final WorldContent buildZones = new BuildZones();
     private final StartingCamp startingCamp;
     private final CampGrounds grounds;
+    private final WorldContentService contentService;
+    private final Clans clans;
+    private final WorldSites sites;
 
     @Inject
     CampContent(@NotNull WorldContentService contentService, @NotNull Clans clans, @NotNull WorldSites sites,
@@ -66,6 +69,15 @@ public class CampContent {
         this.deputy = deputy.content();
         this.startingCamp = startingCamp;
         this.grounds = grounds;
+        this.contentService = contentService;
+        this.clans = clans;
+        this.sites = sites;
+    }
+
+    /**
+     * Adds what stands in a camp to the content of every camp world.
+     */
+    void register() {
         contentService.register(clans, new WorldContentBinding(sites.selector(Camps.SITE_ID), this::content));
     }
 

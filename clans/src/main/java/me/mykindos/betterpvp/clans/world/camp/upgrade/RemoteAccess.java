@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.clans.world.camp.storage.CampChest;
 import me.mykindos.betterpvp.clans.world.camp.storage.StorehouseChests;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.construction.Worksite;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.entity.Player;
@@ -26,7 +25,6 @@ import java.util.Optional;
  * taken or put in is written back to its Storehouse when it closes, as if it had been opened by hand. Only those who
  * may open the camp's containers can use it.
  */
-@BPvPListener
 @Singleton
 public class RemoteAccess implements Listener {
 

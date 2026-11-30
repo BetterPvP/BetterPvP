@@ -5,9 +5,11 @@ import dagger.Module;
 import dagger.Provides;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
+import dagger.multibindings.IntoSet;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.auctionhouse.ClanAuctionsFeature;
 import me.mykindos.betterpvp.clans.clans.explosion.ExplosionFeature;
+import me.mykindos.betterpvp.clans.clans.leaderboard.ClanLeaderboardFeature;
 import me.mykindos.betterpvp.clans.clans.map.MapConfig;
 import me.mykindos.betterpvp.clans.clans.map.MapFeature;
 import me.mykindos.betterpvp.clans.clans.map.MapIconsFeature;
@@ -20,6 +22,21 @@ import me.mykindos.betterpvp.clans.item.ClansItemsFeature;
 import me.mykindos.betterpvp.clans.quest.ClanQuestsFeature;
 import me.mykindos.betterpvp.clans.tips.ClanTipsFeature;
 import me.mykindos.betterpvp.clans.world.aldenmark.AldenmarkFeature;
+import me.mykindos.betterpvp.clans.world.camp.CampContentFeature;
+import me.mykindos.betterpvp.clans.world.camp.CampServerConfig;
+import me.mykindos.betterpvp.clans.world.camp.CampServerLimitFeature;
+import me.mykindos.betterpvp.clans.world.camp.CampsFeature;
+import me.mykindos.betterpvp.clans.world.camp.hall.CampHallFeature;
+import me.mykindos.betterpvp.clans.world.camp.settler.CampSettlersFeature;
+import me.mykindos.betterpvp.clans.world.camp.settler.FoodSource;
+import me.mykindos.betterpvp.clans.world.camp.settler.MoraleBoost;
+import me.mykindos.betterpvp.clans.world.camp.settler.prosperity.DatabaseProsperityStore;
+import me.mykindos.betterpvp.clans.world.camp.settler.prosperity.ProsperityStore;
+import me.mykindos.betterpvp.clans.world.camp.upgrade.CampUpgradesFeature;
+import me.mykindos.betterpvp.clans.world.camp.upgrade.CasualtyStore;
+import me.mykindos.betterpvp.clans.world.camp.upgrade.DatabaseCasualtyStore;
+import me.mykindos.betterpvp.clans.world.camp.upgrade.FeastTable;
+import me.mykindos.betterpvp.clans.world.camp.upgrade.GreatBell;
 import me.mykindos.betterpvp.clans.world.generic.DayNightConfig;
 import me.mykindos.betterpvp.clans.world.generic.WorldRulesFeature;
 import me.mykindos.betterpvp.clans.world.mine.TrainingMineConfig;
@@ -53,6 +70,36 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(CampContentFeature.class)
+    Feature campContent(CampContentFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CampHallFeature.class)
+    Feature campHall(CampHallFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CampServerLimitFeature.class)
+    Feature campServerLimit(CampServerLimitFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CampSettlersFeature.class)
+    Feature campSettlers(CampSettlersFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CampUpgradesFeature.class)
+    Feature campUpgrades(CampUpgradesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CampsFeature.class)
+    Feature camps(CampsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ClanAuctionsFeature.class)
     Feature clanAuctions(ClanAuctionsFeature feature);
 
@@ -60,6 +107,11 @@ interface ClansModule {
     @IntoMap
     @ClassKey(ClanDisplayFeature.class)
     Feature clanDisplay(ClanDisplayFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ClanLeaderboardFeature.class)
+    Feature clanLeaderboard(ClanLeaderboardFeature feature);
 
     @Binds
     @IntoMap
@@ -170,6 +222,27 @@ interface ClansModule {
     @IntoMap
     @ClassKey(WorldRulesFeature.class)
     Feature worldRules(WorldRulesFeature feature);
+
+    // What feeds a camp's settlers, and what else lifts them
+    @Binds
+    @IntoSet
+    FoodSource feastTable(FeastTable feastTable);
+
+    @Binds
+    @IntoSet
+    MoraleBoost greatBell(GreatBell greatBell);
+
+    @Binds
+    ProsperityStore prosperityStore(DatabaseProsperityStore store);
+
+    @Binds
+    CasualtyStore casualtyStore(DatabaseCasualtyStore store);
+
+    @Provides
+    @Singleton
+    static TypedConfig<CampServerConfig> campServerConfig(Clans plugin) {
+        return TypedConfig.of(plugin, "config", CampServerConfig::read);
+    }
 
     @Provides
     @Singleton

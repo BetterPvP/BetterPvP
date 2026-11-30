@@ -4,6 +4,8 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.world.site.Admission;
 import me.mykindos.betterpvp.core.world.site.Party;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
@@ -14,7 +16,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -48,7 +49,7 @@ class CampsTest {
     private Camps camps;
 
     @BeforeEach
-    void setUp() throws NoSuchFieldException, IllegalAccessException {
+    void setUp() {
         final Clan ally = clan(ALLY, allyMember);
         final Clan owner = clan(OWNER, member);
         final List<ClanAlliance> alliances = List.of(alliance(ally));
@@ -62,11 +63,14 @@ class CampsTest {
         store = mock(CampStore.class);
         when(store.cached(anyLong())).thenReturn(Optional.empty());
 
-        camps = new Camps(clanManager, store, mock(SiteInstances.class), new SiteOwners());
+        camps = new Camps(clanManager, store, mock(SiteInstances.class), new SiteOwners(), defaultServerConfig());
+    }
 
-        final Field skins = Camps.class.getDeclaredField("skinFolder");
-        skins.setAccessible(true);
-        skins.set(camps, "templates/camps/");
+    @SuppressWarnings("unchecked")
+    static TypedConfig<CampServerConfig> defaultServerConfig() {
+        final TypedConfig<CampServerConfig> config = mock(TypedConfig.class);
+        when(config.get()).thenReturn(CampServerConfig.read(new ExtendedYamlConfiguration()));
+        return config;
     }
 
     private Clan clan(long id, UUID... members) {

@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.clans.world.camp.structure.CampStructure;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -58,7 +57,6 @@ import java.util.UUID;
  * Each part of the ghost glows green where the next stage fits and red where it would leave the build zones or run
  * into another structure.
  */
-@BPvPListener
 @Singleton
 @Getter(AccessLevel.PACKAGE)
 public class SurveyorsTable implements Listener {

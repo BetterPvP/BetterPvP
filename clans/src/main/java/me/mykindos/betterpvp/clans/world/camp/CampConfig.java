@@ -56,7 +56,6 @@ public class CampConfig implements Reloadable {
     @Inject
     CampConfig(@NotNull Clans clans) {
         this.clans = clans;
-        clans.getReloadables().add(this);
         reload();
     }
 

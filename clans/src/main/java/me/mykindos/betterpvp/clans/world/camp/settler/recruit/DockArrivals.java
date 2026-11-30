@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.clans.world.camp.settler.SettlerModels;
 import me.mykindos.betterpvp.clans.world.camp.settler.menu.SettlerCards;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -53,7 +52,6 @@ import me.mykindos.betterpvp.core.utilities.model.tag.CoinsTag;
  * Candidates waiting at a camp's Dock, standing in a ring around its {@code settler_arrival} point. Right-clicking
  * one shows who they are and what they ask. They go when they are hired, sent away, or tired of waiting.
  */
-@BPvPListener
 @Singleton
 public class DockArrivals implements Listener {
 

@@ -6,12 +6,10 @@ import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.FeastTable;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.GreatBell;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.ProsperityBreakdown;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 /** Gives the Feast table, Prosperity breakdown and Great bell their pages, when the plugin starts. */
-@BPvPListener
 @Singleton
 public class MoraleUpgradePages implements Listener {
 

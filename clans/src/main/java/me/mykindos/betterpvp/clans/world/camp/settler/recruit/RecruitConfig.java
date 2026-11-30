@@ -59,7 +59,6 @@ public class RecruitConfig implements Reloadable {
     RecruitConfig(@NotNull Clans clans, @NotNull CampProfessions professions) {
         this.clans = clans;
         this.professions = professions;
-        clans.getReloadables().add(this);
         reload();
     }
 

@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.clans.world.camp.settler;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.ChatHint;
@@ -30,7 +29,6 @@ import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 /** Tells members in the camp when a job starts waiting for a crew, which the Steward in the Great Hall can staff. */
-@BPvPListener
 @Singleton
 public class CrewNotices implements Listener {
 

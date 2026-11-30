@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
 import me.mykindos.betterpvp.core.world.construction.Holding;
 import me.mykindos.betterpvp.core.world.construction.Job;
@@ -39,7 +38,6 @@ import java.util.function.BiFunction;
  * crew has the Workforce its job needs or no Builder is left. A Builder is free while it has no assignment and is not
  * on strike. Checked every few seconds on the server holding the camp's world.
  */
-@BPvPListener
 @Singleton
 public class StandingOrders implements Listener {
 

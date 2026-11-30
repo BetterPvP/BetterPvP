@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.clans.world.camp.settler.recruit.CampRecruitment;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.RecruitConfig;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.settler.SettlerAction;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerCandidate;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerOdds;
@@ -29,7 +28,6 @@ import java.util.function.LongSupplier;
  * Dock upgrade: once per cooldown a camp may either look at who comes on the next boat, which rolls that boat
  * ahead so it brings exactly them, or choose the profession everyone on the next boat has.
  */
-@BPvPListener
 @Singleton
 public class Harbourmaster implements Listener {
 

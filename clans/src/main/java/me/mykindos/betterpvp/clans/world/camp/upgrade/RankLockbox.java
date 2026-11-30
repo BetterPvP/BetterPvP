@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
@@ -50,7 +49,6 @@ import java.util.UUID;
  * Its contents are kept on the camp record by Storehouse, not in the piece's blocks, and are dropped where the
  * Storehouse stood when it is demolished. Allies never open it.
  */
-@BPvPListener
 @Singleton
 public class RankLockbox implements Listener, StructureContents {
 

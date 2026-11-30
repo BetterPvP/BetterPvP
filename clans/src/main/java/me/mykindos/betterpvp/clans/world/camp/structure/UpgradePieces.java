@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.clans.world.camp.structure;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.construction.StructurePieceUseEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -13,7 +12,6 @@ import org.jetbrains.annotations.NotNull;
  * Right-clicking a fitted upgrade's piece opens that upgrade's page, unless the upgrade already handled the
  * click itself.
  */
-@BPvPListener
 @Singleton
 public class UpgradePieces implements Listener {
 

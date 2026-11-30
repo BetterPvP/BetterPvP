@@ -6,7 +6,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -24,7 +23,6 @@ import org.jetbrains.annotations.Nullable;
  * Workshop upgrade: for every running job, and the last finished one on each structure, how much of the work each
  * Builder did and how much of its Speed the job could not use. The numbers are core's {@link CrewTallies}.
  */
-@BPvPListener
 @Singleton
 @Getter(AccessLevel.PACKAGE)
 public class CrewReport implements Listener {

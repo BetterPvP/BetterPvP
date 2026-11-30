@@ -95,7 +95,8 @@ class SettlerCommandsTest {
 
     @Test
     void ac26_eachCommandShowsItsUsageWithTheSettlersPrefix() {
-        new SettlerCommand().execute(player, null);
+        new SettlerCommand(mock(SettlerListSubCommand.class), mock(SettlerGrantSubCommand.class),
+                mock(SettlerDismissSubCommand.class)).execute(player, null);
         new SettlerListSubCommand(commands, service).execute(player, null);
         new SettlerDismissSubCommand(commands, service).execute(player, null, "Wolves");
 

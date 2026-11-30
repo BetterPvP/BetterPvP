@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.menu.StructureMenus;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -35,7 +34,6 @@ import java.util.List;
  * Workshop upgrade: every job in the camp on one page, with its crew and when it finishes. Clicking one opens what can
  * be done to its structure.
  */
-@BPvPListener
 @Singleton
 @Getter(AccessLevel.PACKAGE)
 public class JobBoard implements Listener {

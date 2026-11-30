@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.clans.world.camp.storage.CampChest;
 import me.mykindos.betterpvp.clans.world.camp.storage.StorehouseChests;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.construction.Worksite;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -30,7 +29,6 @@ import java.util.function.Predicate;
  * Storehouse upgrade: searches every item chest in the camp, by a typed name or by an item the member holds, and
  * lists each chest holding a match with how many it holds.
  */
-@BPvPListener
 @Singleton
 public class ItemFinder implements Listener {
 

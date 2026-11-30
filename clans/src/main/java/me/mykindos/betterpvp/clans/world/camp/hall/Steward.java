@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.settler.SettlerConfig;
 import me.mykindos.betterpvp.clans.world.camp.settler.SettlerModels;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
@@ -43,7 +42,6 @@ import java.util.Optional;
  * wages, crews, construction and permissions. The Steward stands on the Great Hall's {@code steward} point and moves
  * with the hall when it is moved or rebuilt, and is not there while the hall is not standing.
  */
-@BPvPListener
 @Singleton
 public class Steward implements Listener {
 

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.injector;
 
 import com.google.inject.AbstractModule;
+import com.google.inject.Provides;
 import com.google.inject.multibindings.Multibinder;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.fatigue.factor.DeathFrequencyFactor;
@@ -12,17 +13,7 @@ import me.mykindos.betterpvp.clans.clans.fatigue.factor.RepeatKillerFactor;
 import me.mykindos.betterpvp.clans.clans.fatigue.punishment.FatiguePunishment;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWritingModule;
 import me.mykindos.betterpvp.clans.clans.fatigue.punishment.SlownessPunishment;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampProfessions;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampSettlers;
-import me.mykindos.betterpvp.clans.world.camp.settler.CampTraits;
-import me.mykindos.betterpvp.clans.world.camp.settler.FoodSource;
-import me.mykindos.betterpvp.clans.world.camp.settler.MoraleBoost;
-import me.mykindos.betterpvp.clans.world.camp.settler.prosperity.DatabaseProsperityStore;
-import me.mykindos.betterpvp.clans.world.camp.settler.prosperity.ProsperityStore;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.CasualtyStore;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.DatabaseCasualtyStore;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.FeastTable;
-import me.mykindos.betterpvp.clans.world.camp.upgrade.GreatBell;
+import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 
 public class ClansInjectorModule extends AbstractModule {
@@ -51,17 +42,14 @@ public class ClansInjectorModule extends AbstractModule {
         final Multibinder<FatiguePunishment> punishments = Multibinder.newSetBinder(binder(), FatiguePunishment.class);
         punishments.addBinding().to(SlownessPunishment.class);
 
-        // Camps have settlers from the start, so their professions and traits exist before anything rolls one.
-        bind(CampProfessions.class).asEagerSingleton();
-        bind(CampTraits.class).asEagerSingleton();
-        bind(CampSettlers.class).asEagerSingleton();
-        // What feeds a camp's settlers, and what else lifts them.
-        Multibinder.newSetBinder(binder(), FoodSource.class).addBinding().to(FeastTable.class);
-        Multibinder.newSetBinder(binder(), MoraleBoost.class).addBinding().to(GreatBell.class);
-        bind(ProsperityStore.class).to(DatabaseProsperityStore.class);
-        bind(CasualtyStore.class).to(DatabaseCasualtyStore.class);
         install(new ClanWritingModule(RoleGate.current().getRole()));
 
+    }
+
+    // Dagger builds camps, so the clan writer gets its permissions from there and never a second copy
+    @Provides
+    CampPermissions campPermissions() {
+        return plugin.getComponent().campPermissions();
     }
 
 }

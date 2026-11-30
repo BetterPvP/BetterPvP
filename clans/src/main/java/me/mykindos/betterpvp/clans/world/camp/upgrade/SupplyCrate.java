@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -26,7 +25,6 @@ import java.util.Map;
 import java.util.UUID;
 
 /** Barracks upgrade: a member respawns with the items it lists, at most once per cooldown. */
-@BPvPListener
 @Singleton
 public class SupplyCrate implements Listener {
 

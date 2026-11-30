@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.combat.death.events.CustomDeathEvent;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.inventory.item.Item;
 import me.mykindos.betterpvp.core.inventory.item.impl.SimpleItem;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
@@ -46,7 +45,6 @@ import java.util.concurrent.ConcurrentLinkedDeque;
  * is recorded in the {@link CasualtyStore}, fitted or not, so the board is complete from the day it goes up.
  */
 @CustomLog
-@BPvPListener
 @Singleton
 public class CasualtyBoard implements Listener {
 

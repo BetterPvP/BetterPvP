@@ -14,7 +14,9 @@ import me.mykindos.betterpvp.clans.world.camp.resource.CampResources;
 import me.mykindos.betterpvp.clans.world.camp.settler.menu.SettlerCards;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
+import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.ToolRack;
+import me.mykindos.betterpvp.clans.world.camp.upgrade.UpgradeFixtures;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.WagePolicy;
 import me.mykindos.betterpvp.core.world.construction.Job;
 import me.mykindos.betterpvp.core.world.construction.JobKind;
@@ -87,7 +89,7 @@ class CampSettlersTest {
         when(store.cached(CLAN)).thenReturn(Optional.of(camp));
         when(construction.now()).thenAnswer(invocation -> now.get());
         settlers = new CampSettlers(store, config, service, permissions, shapes, cards, builders, resources,
-                mock(CampWageFund.class), mock(CampMorale.class), new ToolRack(new CampUpgrades(store)),
+                mock(CampWageFund.class), mock(CampMorale.class), UpgradeFixtures.toolRack(StructureFixtures.campUpgrades(store)),
                 mock(WagePolicy.class), construction);
     }
 

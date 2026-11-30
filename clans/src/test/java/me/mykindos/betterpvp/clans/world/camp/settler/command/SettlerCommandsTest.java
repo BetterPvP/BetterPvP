@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampProfessions;
+import me.mykindos.betterpvp.clans.world.camp.settler.SettlerFixtures;
 import me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -67,7 +68,7 @@ class SettlerCommandsTest {
 
     @BeforeEach
     void setUp() {
-        new CampProfessions(professions);
+        SettlerFixtures.campProfessions(professions);
         traits.register(Trait.builder().id("tireless").key("clans.settler.trait.tireless")
                 .group(TraitGroup.BUILDER).build());
         when(clan.getId()).thenReturn(CLAN);

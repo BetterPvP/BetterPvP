@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp;
 
 import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
@@ -34,7 +34,7 @@ public class CampServerLimit implements Listener {
     private int visitors;
 
     @Inject
-    public CampServerLimit(@NotNull AgonesLifecycle agones, @NotNull RoleGate roleGate) {
+    CampServerLimit(@NotNull AgonesLifecycle agones, @NotNull RoleGate roleGate) {
         this.agones = agones;
         this.roleGate = roleGate;
     }

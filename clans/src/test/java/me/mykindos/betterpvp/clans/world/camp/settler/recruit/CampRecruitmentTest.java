@@ -11,8 +11,11 @@ import me.mykindos.betterpvp.clans.world.camp.settler.CampProfessions;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampTraits;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampWideTraits;
 import me.mykindos.betterpvp.clans.world.camp.settler.SettlerConfig;
+import me.mykindos.betterpvp.clans.world.camp.settler.SettlerFixtures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
+import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.GuestQuarters;
+import me.mykindos.betterpvp.clans.world.camp.upgrade.UpgradeFixtures;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.StructureCondition;
@@ -150,9 +153,9 @@ class CampRecruitmentTest {
         when(permissions.allows(any(Player.class), eq(CLAN), eq(SettlerAction.HIRE))).thenReturn(true);
         when(coins.take(any(), anyLong())).thenReturn(CompletableFuture.completedFuture(true));
 
-        guestQuarters = new GuestQuarters(new CampUpgrades(store), store, permissions);
+        guestQuarters = UpgradeFixtures.guestQuarters(StructureFixtures.campUpgrades(store), store, permissions);
         final TraitRegistry traits = new TraitRegistry();
-        new CampTraits(traits);
+        SettlerFixtures.campTraits(traits);
         recruitment = recruitment(traits);
     }
 
@@ -163,10 +166,10 @@ class CampRecruitmentTest {
 
     private CampRecruitment recruitment(TraitRegistry traits) {
         final ProfessionRegistry professions = new ProfessionRegistry();
-        new CampProfessions(professions);
+        SettlerFixtures.campProfessions(professions);
         return new CampRecruitment(store, settlers, new SettlerGenerator(professions, traits), settlerConfig,
                 config, traits, sites, tracker, instances, clanManager, permissions, coins,
-                new CampWideTraits(settlerConfig), guestQuarters, now::get);
+                SettlerFixtures.campWideTraits(settlerConfig), guestQuarters, now::get);
     }
 
     private static String reason(SettlerResult result) {

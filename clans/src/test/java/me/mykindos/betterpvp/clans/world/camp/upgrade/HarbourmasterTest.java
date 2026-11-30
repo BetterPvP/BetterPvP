@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.clans.world.camp.settler.recruit.CampRecruitment;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.RecruitConfig;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
+import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.StructureCondition;
 import me.mykindos.betterpvp.core.world.construction.StructurePosition;
@@ -60,7 +61,7 @@ class HarbourmasterTest {
         when(recruitment.boat(any(), any())).thenReturn(List.of(rolled));
         when(recruitConfig.getArrivalOdds()).thenReturn(new SettlerOdds(Map.of(),
                 Map.of(CampProfessions.BUILDER, 40.0, CampProfessions.FARMER, 20.0, SettlerOdds.NONE, 40.0)));
-        harbourmaster = new Harbourmaster(store, new CampUpgrades(store), mock(CampConfig.class), permissions,
+        harbourmaster = new Harbourmaster(store, StructureFixtures.campUpgrades(store), mock(CampConfig.class), permissions,
                 recruitment, recruitConfig, now::get);
         dock = new PlacedStructure(UUID.randomUUID(), CampStructures.DOCK,
                 new StructurePosition(0, 64, 0, 0), StructureCondition.ACTIVE);

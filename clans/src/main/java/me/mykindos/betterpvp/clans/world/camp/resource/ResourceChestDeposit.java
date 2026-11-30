@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.resource;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampConfig;
@@ -56,10 +56,10 @@ public class ResourceChestDeposit implements Listener {
     private final ItemRegistry itemRegistry;
 
     @Inject
-    public ResourceChestDeposit(@NotNull ConstructionSites construction, @NotNull ResourceChests chests,
-                                @NotNull CampResources resources, @NotNull CampStore store,
-                                @NotNull CampConfig config, @NotNull ClanManager clanManager,
-                                @NotNull ItemFactory itemFactory, @NotNull ItemRegistry itemRegistry) {
+    ResourceChestDeposit(@NotNull ConstructionSites construction, @NotNull ResourceChests chests,
+                         @NotNull CampResources resources, @NotNull CampStore store,
+                         @NotNull CampConfig config, @NotNull ClanManager clanManager,
+                         @NotNull ItemFactory itemFactory, @NotNull ItemRegistry itemRegistry) {
         this.construction = construction;
         this.chests = chests;
         this.resources = resources;

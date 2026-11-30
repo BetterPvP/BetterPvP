@@ -1,12 +1,12 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.animation.ModelState;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
 import me.mykindos.betterpvp.core.scene.behavior.TagBehavior;
 import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
@@ -26,7 +26,7 @@ public class SettlerModels {
     private final SettlerConfig config;
 
     @Inject
-    public SettlerModels(@NotNull SettlerConfig config) {
+    SettlerModels(@NotNull SettlerConfig config) {
         this.config = config;
     }
 

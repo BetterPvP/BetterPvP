@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.hall;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
 import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.settler.SettlerConfig;
@@ -60,9 +60,9 @@ public class Steward implements Listener {
     private final Map<String, Placed> worlds = new HashMap<>();
 
     @Inject
-    public Steward(@NotNull ConstructionSites construction, @NotNull StructureShapes shapes,
-                   @NotNull ClansSceneObjectFactory factory, @NotNull SettlerConfig config, @NotNull HallMenus menus,
-                   @NotNull SettlerModels models) {
+    Steward(@NotNull ConstructionSites construction, @NotNull StructureShapes shapes,
+            @NotNull ClansSceneObjectFactory factory, @NotNull SettlerConfig config, @NotNull HallMenus menus,
+            @NotNull SettlerModels models) {
         this.construction = construction;
         this.shapes = shapes;
         this.factory = factory;

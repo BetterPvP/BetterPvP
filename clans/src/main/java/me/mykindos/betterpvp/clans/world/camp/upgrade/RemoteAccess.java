@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.AccessLevel;
 import lombok.Getter;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
@@ -38,8 +38,8 @@ public class RemoteAccess implements Listener {
     private final CampPermissions permissions;
 
     @Inject
-    public RemoteAccess(@NotNull CampUpgrades upgrades, @NotNull StorehouseChests chests,
-                        @NotNull CampPermissions permissions) {
+    RemoteAccess(@NotNull CampUpgrades upgrades, @NotNull StorehouseChests chests,
+                 @NotNull CampPermissions permissions) {
         this.upgrades = upgrades;
         this.chests = chests;
         this.permissions = permissions;

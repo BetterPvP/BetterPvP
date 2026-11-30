@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.hall;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.FeastTable;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.GreatBell;
@@ -16,8 +16,8 @@ import org.jetbrains.annotations.NotNull;
 public class MoraleUpgradePages implements Listener {
 
     @Inject
-    public MoraleUpgradePages(@NotNull HallMenus menus, @NotNull CampUpgrades upgrades, @NotNull FeastTable feast,
-                              @NotNull ProsperityBreakdown breakdown, @NotNull GreatBell bell) {
+    MoraleUpgradePages(@NotNull HallMenus menus, @NotNull CampUpgrades upgrades, @NotNull FeastTable feast,
+                       @NotNull ProsperityBreakdown breakdown, @NotNull GreatBell bell) {
         upgrades.page(FeastTable.ID, (player, camp, structure, previous) ->
                 new FeastTableMenu(menus, feast, player, camp, previous).show(player));
         upgrades.page(ProsperityBreakdown.ID, (player, camp, structure, previous) ->

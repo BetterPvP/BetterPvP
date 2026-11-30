@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.Trait;
 import me.mykindos.betterpvp.core.world.settler.TraitGroup;
@@ -48,7 +48,7 @@ public class CampTraits {
     public static final String HOMESICK = "homesick";
 
     @Inject
-    public CampTraits(@NotNull TraitRegistry registry) {
+    CampTraits(@NotNull TraitRegistry registry) {
         final List<Trait> traits = List.of(
                 builder(STEADY_HANDS).build(),
                 builder(TIRELESS).build(),

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.writer.CampGrant;
@@ -30,8 +30,8 @@ public class CampPermissions {
     private final ClanWriter writer;
 
     @Inject
-    public CampPermissions(@NotNull ClanManager clanManager, @NotNull CampStore store, @NotNull CampConfig config,
-                           @NotNull ClanWriter writer) {
+    CampPermissions(@NotNull ClanManager clanManager, @NotNull CampStore store, @NotNull CampConfig config,
+                    @NotNull ClanWriter writer) {
         this.clanManager = clanManager;
         this.store = store;
         this.config = config;

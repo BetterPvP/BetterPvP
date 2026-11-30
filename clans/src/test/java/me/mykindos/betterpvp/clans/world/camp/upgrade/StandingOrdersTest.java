@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
+import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
 import me.mykindos.betterpvp.core.world.construction.Job;
 import me.mykindos.betterpvp.core.world.construction.JobKind;
@@ -71,7 +72,7 @@ class StandingOrdersTest {
             final Job job = invocation.getArgument(2);
             return job.getStaff().size() < thresholds.getOrDefault(job, 0);
         });
-        orders = new StandingOrders(new CampUpgrades(store), sites, tracker, settlers, crews, rule,
+        orders = new StandingOrders(StructureFixtures.campUpgrades(store), sites, tracker, settlers, crews, rule,
                 mock(SiteInstances.class));
         hall = new PlacedStructure(UUID.randomUUID(), CampConstruction.GREAT_HALL, new StructurePosition(0, 64, 0, 0),
                 StructureCondition.ACTIVE);

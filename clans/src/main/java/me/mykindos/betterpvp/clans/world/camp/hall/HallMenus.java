@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.hall;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.AccessLevel;
 import lombok.Getter;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -86,18 +86,18 @@ public class HallMenus {
     private final Ledger ledger;
 
     @Inject
-    public HallMenus(@NotNull ClanManager clanManager, @NotNull ClientManager clientManager,
-                     @NotNull CampPermissions permissions, @NotNull CampStructures structures,
-                     @NotNull ConstructionService construction, @NotNull ConstructionChecks checks,
-                     @NotNull StructureStatusTracker tracker, @NotNull StructureCatalogue catalogue,
-                     @NotNull BlueprintSessions blueprints, @NotNull CrewMenus crews, @NotNull SettlerService settlers,
-                     @NotNull Payroll payroll, @NotNull CampWageFund wageFund, @NotNull SettlerCards cards,
-                     @NotNull ProfessionRegistry professions, @NotNull CampRecruitment recruitment,
-                     @NotNull RecruitConfig recruitConfig, @NotNull FarmWorkplace farm,
-                     @NotNull CampProsperity prosperity, @NotNull CampStore store, @NotNull CampUpgrades upgrades,
-                     @NotNull StructureMenus structureMenus, @NotNull Harbourmaster harbourmaster,
-                     @NotNull GuestQuarters guestQuarters, @NotNull WagePolicy wagePolicy,
-                     @NotNull Ledger ledger) {
+    HallMenus(@NotNull ClanManager clanManager, @NotNull ClientManager clientManager,
+              @NotNull CampPermissions permissions, @NotNull CampStructures structures,
+              @NotNull ConstructionService construction, @NotNull ConstructionChecks checks,
+              @NotNull StructureStatusTracker tracker, @NotNull StructureCatalogue catalogue,
+              @NotNull BlueprintSessions blueprints, @NotNull CrewMenus crews, @NotNull SettlerService settlers,
+              @NotNull Payroll payroll, @NotNull CampWageFund wageFund, @NotNull SettlerCards cards,
+              @NotNull ProfessionRegistry professions, @NotNull CampRecruitment recruitment,
+              @NotNull RecruitConfig recruitConfig, @NotNull FarmWorkplace farm,
+              @NotNull CampProsperity prosperity, @NotNull CampStore store, @NotNull CampUpgrades upgrades,
+              @NotNull StructureMenus structureMenus, @NotNull Harbourmaster harbourmaster,
+              @NotNull GuestQuarters guestQuarters, @NotNull WagePolicy wagePolicy,
+              @NotNull Ledger ledger) {
         this.ledger = ledger;
         this.clanManager = clanManager;
         this.clientManager = clientManager;

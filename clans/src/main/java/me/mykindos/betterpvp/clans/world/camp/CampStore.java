@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import me.mykindos.betterpvp.core.world.site.storage.SiteRecord;
@@ -39,7 +39,7 @@ public class CampStore {
     private final Set<Long> changed = ConcurrentHashMap.newKeySet();
 
     @Inject
-    public CampStore(@NotNull SiteStorage storage) {
+    CampStore(@NotNull SiteStorage storage) {
         this.storage = storage;
     }
 

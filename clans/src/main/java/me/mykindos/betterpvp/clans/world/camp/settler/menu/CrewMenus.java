@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.menu;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.AccessLevel;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -35,9 +35,9 @@ public class CrewMenus {
     private final StructureCatalogue catalogue;
 
     @Inject
-    public CrewMenus(@NotNull ConstructionSites sites, @NotNull StructureStatusTracker tracker,
-                     @NotNull CrewService crews, @NotNull CrewRule rule,
-                     @NotNull SettlerService settlers, @NotNull StructureCatalogue catalogue) {
+    CrewMenus(@NotNull ConstructionSites sites, @NotNull StructureStatusTracker tracker,
+              @NotNull CrewService crews, @NotNull CrewRule rule,
+              @NotNull SettlerService settlers, @NotNull StructureCatalogue catalogue) {
         this.sites = sites;
         this.tracker = tracker;
         this.crews = crews;

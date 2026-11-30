@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
@@ -59,9 +59,9 @@ public class CasualtyBoard implements Listener {
     private final DamageLogManager damageLogs;
 
     @Inject
-    public CasualtyBoard(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull CampUpgrades upgrades,
-                         @NotNull CasualtyStore casualties, @NotNull Places places,
-                         @NotNull DamageLogManager damageLogs) {
+    CasualtyBoard(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull CampUpgrades upgrades,
+                  @NotNull CasualtyStore casualties, @NotNull Places places,
+                  @NotNull DamageLogManager damageLogs) {
         this.clans = clans;
         this.clanManager = clanManager;
         this.casualties = casualties;

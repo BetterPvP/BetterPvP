@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.prosperity;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandedElsewhereEvent;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
@@ -45,9 +45,9 @@ public class CampProsperity implements Listener {
     private final ProsperityStore store;
 
     @Inject
-    public CampProsperity(@NotNull SettlerConfig config, @NotNull CampWideTraits campWide,
-                          @NotNull SettlerService settlers, @NotNull SiteInstances instances,
-                          @NotNull ProsperityStore store) {
+    CampProsperity(@NotNull SettlerConfig config, @NotNull CampWideTraits campWide,
+                   @NotNull SettlerService settlers, @NotNull SiteInstances instances,
+                   @NotNull ProsperityStore store) {
         this.config = config;
         this.campWide = campWide;
         this.settlers = settlers;

@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampProfessions;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
+import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
 import me.mykindos.betterpvp.core.world.construction.StructureCondition;
 import me.mykindos.betterpvp.core.world.construction.StructurePosition;
@@ -36,7 +37,7 @@ class ToolRackTest {
     @BeforeEach
     void setUp() {
         when(store.cached(CLAN)).thenReturn(Optional.of(camp));
-        rack = new ToolRack(new CampUpgrades(store));
+        rack = new ToolRack(StructureFixtures.campUpgrades(store));
         workshop = new PlacedStructure(UUID.randomUUID(), CampStructures.WORKSHOP, new StructurePosition(0, 64, 0, 0),
                 StructureCondition.ACTIVE);
         camp.getHolding().getStructures().add(workshop);

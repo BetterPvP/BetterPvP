@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
@@ -60,9 +60,9 @@ public class CampRespawn implements Listener {
     private final RespawnHoldService hold;
 
     @Inject
-    public CampRespawn(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull ConstructionSites construction,
-                       @NotNull StructureShapes shapes, @NotNull SiteInstances instances, @NotNull Placement placement,
-                       @NotNull RespawnHoldService hold, @NotNull SiteLandings landings) {
+    CampRespawn(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull ConstructionSites construction,
+                @NotNull StructureShapes shapes, @NotNull SiteInstances instances, @NotNull Placement placement,
+                @NotNull RespawnHoldService hold, @NotNull SiteLandings landings) {
         this.clans = clans;
         this.clanManager = clanManager;
         this.construction = construction;

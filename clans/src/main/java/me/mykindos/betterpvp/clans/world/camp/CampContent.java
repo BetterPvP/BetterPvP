@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
 import me.mykindos.betterpvp.core.world.construction.BuildZones;
@@ -49,13 +49,13 @@ public class CampContent {
     private final CampGrounds grounds;
 
     @Inject
-    private CampContent(@NotNull WorldContentService contentService, @NotNull Clans clans, @NotNull WorldSites sites,
-                        @NotNull ClientManager clientManager, @NotNull ClansSceneObjectFactory clansSceneFactory,
-                        @NotNull StructureViews views, @NotNull CampConstruction construction,
-                        @NotNull CampStructures campStructures, @NotNull StartingCamp startingCamp,
-                        @NotNull CampGrounds grounds, @NotNull SettlerPresence settlerPresence,
-                        @NotNull StarterCrew starterCrew, @NotNull Steward steward,
-                        @NotNull DockArrivals arrivals, @NotNull DeputySteward deputy) {
+    CampContent(@NotNull WorldContentService contentService, @NotNull Clans clans, @NotNull WorldSites sites,
+                @NotNull ClientManager clientManager, @NotNull ClansSceneObjectFactory clansSceneFactory,
+                @NotNull StructureViews views, @NotNull CampConstruction construction,
+                @NotNull CampStructures campStructures, @NotNull StartingCamp startingCamp,
+                @NotNull CampGrounds grounds, @NotNull SettlerPresence settlerPresence,
+                @NotNull StarterCrew starterCrew, @NotNull Steward steward,
+                @NotNull DockArrivals arrivals, @NotNull DeputySteward deputy) {
         this.clientManager = clientManager;
         this.clansSceneFactory = clansSceneFactory;
         this.structures = views.content();

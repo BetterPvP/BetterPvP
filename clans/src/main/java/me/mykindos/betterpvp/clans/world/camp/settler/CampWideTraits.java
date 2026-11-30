@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import org.jetbrains.annotations.NotNull;
@@ -16,7 +16,7 @@ public class CampWideTraits {
     private final SettlerConfig config;
 
     @Inject
-    public CampWideTraits(@NotNull SettlerConfig config) {
+    CampWideTraits(@NotNull SettlerConfig config) {
         this.config = config;
     }
 

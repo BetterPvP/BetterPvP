@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.clans.world.camp.CampConfig;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
+import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +22,7 @@ class InfirmaryCotTest {
 
     private static final long HOUR = 3_600_000L;
 
-    private final CampUpgrades upgrades = new CampUpgrades(mock(CampStore.class));
+    private final CampUpgrades upgrades = StructureFixtures.campUpgrades(mock(CampStore.class));
     private final InfirmaryCot cot = new InfirmaryCot(mock(Clans.class), mock(ClanManager.class),
             mock(CampConfig.class), upgrades, mock(EffectManager.class));
 

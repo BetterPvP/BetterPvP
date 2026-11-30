@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.SubCommand;
@@ -38,7 +38,7 @@ public class SettlerGrantSubCommand extends Command {
     private final SettlerGrants grants;
 
     @Inject
-    public SettlerGrantSubCommand(@NotNull SettlerCommands commands, @NotNull SettlerGrants grants) {
+    SettlerGrantSubCommand(@NotNull SettlerCommands commands, @NotNull SettlerGrants grants) {
         this.commands = commands;
         this.grants = grants;
     }

@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.clans.world.camp.protection;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import dev.brauw.mapper.region.CuboidRegion;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
@@ -46,8 +46,8 @@ public class CampGrounds implements WorldContent {
     private final ClientManager clientManager;
 
     @Inject
-    public CampGrounds(@NotNull Camps camps, @NotNull CampPermissions permissions, @NotNull ClanManager clanManager,
-                       @NotNull ClientManager clientManager) {
+    CampGrounds(@NotNull Camps camps, @NotNull CampPermissions permissions, @NotNull ClanManager clanManager,
+                @NotNull ClientManager clientManager) {
         this.camps = camps;
         this.permissions = permissions;
         this.clanManager = clanManager;

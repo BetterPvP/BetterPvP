@@ -114,9 +114,11 @@ public final class MenuProbe {
     }
 
     private static <T> T build(Class<T> type, boolean exactly, Object... given) {
-        final Constructor<?> constructor = Arrays.stream(type.getConstructors())
+        // Injected constructors are package-private, so look past the public ones
+        final Constructor<?> constructor = Arrays.stream(type.getDeclaredConstructors())
                 .max(Comparator.comparingInt(Constructor::getParameterCount))
                 .orElseThrow();
+        constructor.setAccessible(true);
         final List<Object> unused = new ArrayList<>(Arrays.asList(given));
         final Object[] args = new Object[constructor.getParameterCount()];
         for (int i = 0; i < args.length; i++) {

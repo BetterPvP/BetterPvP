@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Value;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampConfig;
@@ -49,9 +49,9 @@ public class FeastTable implements Listener, FoodSource {
     private final LongSupplier clock;
 
     @Inject
-    public FeastTable(@NotNull CampUpgrades upgrades, @NotNull CampConfig config, @NotNull CampStore store,
-                      @NotNull MoraleEngine moraleEngine, @NotNull ItemFactory itemFactory,
-                      @NotNull ItemRegistry itemRegistry) {
+    FeastTable(@NotNull CampUpgrades upgrades, @NotNull CampConfig config, @NotNull CampStore store,
+               @NotNull MoraleEngine moraleEngine, @NotNull ItemFactory itemFactory,
+               @NotNull ItemRegistry itemRegistry) {
         this(upgrades, config, store, moraleEngine, itemFactory, itemRegistry, System::currentTimeMillis);
     }
 

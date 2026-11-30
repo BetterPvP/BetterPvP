@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.clans.world.camp.structure;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import dev.brauw.mapper.region.PerspectiveRegion;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.world.construction.ConstructionService;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
@@ -39,9 +39,9 @@ public class StartingCamp implements WorldContent {
     private final SchematicService schematics;
 
     @Inject
-    public StartingCamp(@NotNull ConstructionService construction, @NotNull ConstructionSites sites,
-                        @NotNull StructureCatalogue catalogue,
-                        @NotNull SchematicService schematics) {
+    StartingCamp(@NotNull ConstructionService construction, @NotNull ConstructionSites sites,
+                 @NotNull StructureCatalogue catalogue,
+                 @NotNull SchematicService schematics) {
         this.construction = construction;
         this.sites = sites;
         this.catalogue = catalogue;

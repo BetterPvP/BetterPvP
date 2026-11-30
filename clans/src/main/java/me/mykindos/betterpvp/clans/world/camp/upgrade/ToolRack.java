@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampProfessions;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
@@ -24,7 +24,7 @@ public class ToolRack {
     private final CampUpgrades upgrades;
 
     @Inject
-    public ToolRack(@NotNull CampUpgrades upgrades) {
+    ToolRack(@NotNull CampUpgrades upgrades) {
         this.upgrades = upgrades;
         upgrades.declare(CampStructures.WORKSHOP, ID, 1);
     }

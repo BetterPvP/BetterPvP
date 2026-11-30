@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.alert.ClanAlerts;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.OptionalLong;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+
 import me.mykindos.betterpvp.core.utilities.model.ChatIcon;
 
 /**
@@ -40,8 +41,8 @@ public class LookoutWatch implements Listener {
     private final Map<String, Long> reported = new ConcurrentHashMap<>();
 
     @Inject
-    public LookoutWatch(@NotNull Camps camps, @NotNull ClanAlerts alerts, @NotNull SettlerService settlers,
-                        @NotNull CampWideTraits campWide) {
+    LookoutWatch(@NotNull Camps camps, @NotNull ClanAlerts alerts, @NotNull SettlerService settlers,
+                 @NotNull CampWideTraits campWide) {
         this.camps = camps;
         this.alerts = alerts;
         this.settlers = settlers;

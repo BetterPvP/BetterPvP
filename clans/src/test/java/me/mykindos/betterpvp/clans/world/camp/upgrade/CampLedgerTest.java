@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.settler.WageFundPaidEvent;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
+import me.mykindos.betterpvp.clans.world.camp.structure.StructureFixtures;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,7 +41,7 @@ class CampLedgerTest {
         when(store.cached(CLAN)).thenReturn(Optional.of(camp));
         when(player.getUniqueId()).thenReturn(UUID.randomUUID());
         when(player.getName()).thenReturn("Steve");
-        ledger = new CampLedger(store, new CampUpgrades(store), mock(CampConfig.class), mock(CampStructures.class),
+        ledger = new CampLedger(store, StructureFixtures.campUpgrades(store), mock(CampConfig.class), mock(CampStructures.class),
                 now::get);
     }
 

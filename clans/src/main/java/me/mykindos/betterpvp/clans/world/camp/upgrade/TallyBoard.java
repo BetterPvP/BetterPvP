@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Value;
@@ -44,9 +44,9 @@ public class TallyBoard implements Listener {
     private final StorehouseChests chests;
 
     @Inject
-    public TallyBoard(@NotNull CampUpgrades upgrades, @NotNull CampStore store,
-                      @NotNull ResourceChests resourceChests, @NotNull CampResources resources,
-                      @NotNull StorehouseChests chests) {
+    TallyBoard(@NotNull CampUpgrades upgrades, @NotNull CampStore store,
+               @NotNull ResourceChests resourceChests, @NotNull CampResources resources,
+               @NotNull StorehouseChests chests) {
         this.store = store;
         this.resourceChests = resourceChests;
         this.resources = resources;

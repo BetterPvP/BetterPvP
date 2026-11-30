@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Value;
@@ -78,11 +78,11 @@ public class SurveyorsTable implements Listener {
     private final Map<UUID, Survey> surveys = new HashMap<>();
 
     @Inject
-    public SurveyorsTable(@NotNull CampUpgrades upgrades, @NotNull CampConfig config, @NotNull CampStore store,
-                          @NotNull ConstructionSites sites, @NotNull StructureStatusTracker tracker,
-                          @NotNull StructureCatalogue catalogue,
-                          @NotNull SchematicService schematics, @NotNull FitCheck fitCheck,
-                          @NotNull GhostPreviews previews) {
+    SurveyorsTable(@NotNull CampUpgrades upgrades, @NotNull CampConfig config, @NotNull CampStore store,
+                   @NotNull ConstructionSites sites, @NotNull StructureStatusTracker tracker,
+                   @NotNull StructureCatalogue catalogue,
+                   @NotNull SchematicService schematics, @NotNull FitCheck fitCheck,
+                   @NotNull GhostPreviews previews) {
         this.upgrades = upgrades;
         this.config = config;
         this.store = store;

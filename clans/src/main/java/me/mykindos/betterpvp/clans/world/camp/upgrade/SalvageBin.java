@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.CampConfig;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
@@ -18,7 +18,7 @@ public class SalvageBin {
     private final CampConfig config;
 
     @Inject
-    public SalvageBin(@NotNull CampUpgrades upgrades, @NotNull CampConfig config) {
+    SalvageBin(@NotNull CampUpgrades upgrades, @NotNull CampConfig config) {
         this.upgrades = upgrades;
         this.config = config;
         upgrades.declare(CampStructures.WORKSHOP, ID, 1);

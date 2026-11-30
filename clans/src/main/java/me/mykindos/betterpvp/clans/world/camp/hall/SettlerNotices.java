@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.hall;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.SettlerBoatEvent;
@@ -33,7 +33,7 @@ public class SettlerNotices implements Listener {
     private final ClanManager clanManager;
 
     @Inject
-    public SettlerNotices(@NotNull ClanManager clanManager) {
+    SettlerNotices(@NotNull ClanManager clanManager) {
         this.clanManager = clanManager;
     }
 

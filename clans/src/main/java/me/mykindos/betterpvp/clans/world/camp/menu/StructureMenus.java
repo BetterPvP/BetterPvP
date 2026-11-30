@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.menu;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.AccessLevel;
 import lombok.Getter;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
@@ -50,11 +50,11 @@ public class StructureMenus {
     private final RushOrder rushOrder;
 
     @Inject
-    public StructureMenus(@NotNull ConstructionService construction, @NotNull ConstructionSites sites,
-                          @NotNull StructureStatusTracker tracker, @NotNull StructureCatalogue catalogue,
-                          @NotNull CampStore store, @NotNull CampPermissions permissions,
-                          @NotNull CampResources resources, @NotNull BlueprintSessions blueprints,
-                          @NotNull BuildQueue buildQueue, @NotNull RushOrder rushOrder) {
+    StructureMenus(@NotNull ConstructionService construction, @NotNull ConstructionSites sites,
+                   @NotNull StructureStatusTracker tracker, @NotNull StructureCatalogue catalogue,
+                   @NotNull CampStore store, @NotNull CampPermissions permissions,
+                   @NotNull CampResources resources, @NotNull BlueprintSessions blueprints,
+                   @NotNull BuildQueue buildQueue, @NotNull RushOrder rushOrder) {
         this.construction = construction;
         this.sites = sites;
         this.tracker = tracker;

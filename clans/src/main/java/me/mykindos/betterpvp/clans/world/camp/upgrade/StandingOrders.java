@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
@@ -54,10 +54,10 @@ public class StandingOrders implements Listener {
     private final SiteInstances instances;
 
     @Inject
-    public StandingOrders(@NotNull CampUpgrades upgrades, @NotNull ConstructionSites sites,
-                          @NotNull StructureStatusTracker tracker,
-                          @NotNull SettlerService settlers, @NotNull CrewService crews, @NotNull CrewRule rule,
-                          @NotNull SiteInstances instances) {
+    StandingOrders(@NotNull CampUpgrades upgrades, @NotNull ConstructionSites sites,
+                   @NotNull StructureStatusTracker tracker,
+                   @NotNull SettlerService settlers, @NotNull CrewService crews, @NotNull CrewRule rule,
+                   @NotNull SiteInstances instances) {
         this.upgrades = upgrades;
         this.sites = sites;
         this.tracker = tracker;

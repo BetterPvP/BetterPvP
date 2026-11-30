@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.protection.CampGrounds;
 import me.mykindos.betterpvp.core.world.settler.Profession;
 import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
@@ -24,7 +24,7 @@ public class CampProfessions {
     private final ProfessionRegistry registry;
 
     @Inject
-    public CampProfessions(@NotNull ProfessionRegistry registry) {
+    CampProfessions(@NotNull ProfessionRegistry registry) {
         this.registry = registry;
         registry.register(Profession.construction(BUILDER, key(BUILDER),
                 List.of(MASON, CARPENTER, SMITH, LABORER)));

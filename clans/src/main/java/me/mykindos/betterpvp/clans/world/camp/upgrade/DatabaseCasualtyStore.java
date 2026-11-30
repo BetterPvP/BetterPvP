@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.world.site.Whereabouts;
@@ -31,7 +31,7 @@ public class DatabaseCasualtyStore implements CasualtyStore {
     private final Database database;
 
     @Inject
-    public DatabaseCasualtyStore(@NotNull Database database) {
+    DatabaseCasualtyStore(@NotNull Database database) {
         this.database = database;
     }
 

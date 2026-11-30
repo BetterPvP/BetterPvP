@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.SubCommand;
@@ -30,7 +30,7 @@ public class SettlerDismissSubCommand extends Command {
     private final SettlerService service;
 
     @Inject
-    public SettlerDismissSubCommand(@NotNull SettlerCommands commands, @NotNull SettlerService service) {
+    SettlerDismissSubCommand(@NotNull SettlerCommands commands, @NotNull SettlerService service) {
         this.commands = commands;
         this.service = service;
     }

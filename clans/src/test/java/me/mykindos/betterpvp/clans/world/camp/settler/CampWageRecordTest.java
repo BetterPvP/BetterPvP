@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
 import me.mykindos.betterpvp.clans.world.camp.Camp;
+import me.mykindos.betterpvp.clans.world.camp.CampFixtures;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
@@ -27,7 +28,7 @@ class CampWageRecordTest {
     @Test
     void ac11_wageAndMoraleClocksSurviveACampRoundTrip() {
         final Bytes storage = new Bytes();
-        final CampStore writer = new CampStore(storage);
+        final CampStore writer = CampFixtures.campStore(storage);
         final Camp camp = writer.load(CLAN).join();
         final Roster roster = camp.getRoster();
         final Settler striker = settler(roster, "builder");
@@ -40,7 +41,7 @@ class CampWageRecordTest {
         writer.changed(CLAN);
         writer.flush().join();
 
-        final Roster read = new CampStore(storage).load(CLAN).join().getRoster();
+        final Roster read = CampFixtures.campStore(storage).load(CLAN).join().getRoster();
         assertEquals(99_000, read.getPayrollAt());
         assertEquals(0.4, read.getPayrollCarry(), 1e-9);
         assertEquals(12_345, read.find(striker.getId()).orElseThrow().getStateSince());

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.resource;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.CampConfig;
 import me.mykindos.betterpvp.clans.world.camp.storage.CampChest;
 import me.mykindos.betterpvp.clans.world.camp.storage.ChestPoints;
@@ -39,8 +39,8 @@ public class ResourceChests {
     private final Map<String, Integer> counts = new ConcurrentHashMap<>();
 
     @Inject
-    public ResourceChests(@NotNull StructureCatalogue catalogue, @NotNull SchematicService schematics,
-                          @NotNull ChestPoints points, @NotNull CampConfig config) {
+    ResourceChests(@NotNull StructureCatalogue catalogue, @NotNull SchematicService schematics,
+                   @NotNull ChestPoints points, @NotNull CampConfig config) {
         this.catalogue = catalogue;
         this.schematics = schematics;
         this.points = points;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.recruit;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.economy.PostingRetry;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -34,7 +34,7 @@ public class CampCoins {
     private final Ledger ledger;
 
     @Inject
-    public CampCoins(@NotNull ClientManager clientManager, @NotNull Ledger ledger) {
+    CampCoins(@NotNull ClientManager clientManager, @NotNull Ledger ledger) {
         this.clientManager = clientManager;
         this.ledger = ledger;
     }

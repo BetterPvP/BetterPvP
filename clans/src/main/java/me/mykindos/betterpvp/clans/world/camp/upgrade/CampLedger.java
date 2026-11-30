@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampConfig;
 import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
@@ -35,6 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.LongSupplier;
+
 import me.mykindos.betterpvp.core.utilities.model.tag.CoinsTag;
 
 /**
@@ -55,8 +56,8 @@ public class CampLedger implements Listener {
     private final LongSupplier clock;
 
     @Inject
-    public CampLedger(@NotNull CampStore store, @NotNull CampUpgrades upgrades, @NotNull CampConfig config,
-                      @NotNull CampStructures structures) {
+    CampLedger(@NotNull CampStore store, @NotNull CampUpgrades upgrades, @NotNull CampConfig config,
+               @NotNull CampStructures structures) {
         this(store, upgrades, config, structures, System::currentTimeMillis);
     }
 

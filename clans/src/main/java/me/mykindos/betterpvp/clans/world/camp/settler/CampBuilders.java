@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.world.construction.Job;
 import me.mykindos.betterpvp.core.world.construction.JobKind;
 import me.mykindos.betterpvp.core.world.settler.Settler;
@@ -25,7 +25,7 @@ public class CampBuilders {
     private final SettlerConfig config;
 
     @Inject
-    public CampBuilders(@NotNull SettlerConfig config) {
+    CampBuilders(@NotNull SettlerConfig config) {
         this.config = config;
     }
 

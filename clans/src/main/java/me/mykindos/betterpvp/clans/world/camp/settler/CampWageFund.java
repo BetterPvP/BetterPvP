@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.core.world.settler.wage.CoinAccount;
@@ -15,7 +15,7 @@ public class CampWageFund implements CoinAccount {
     private final CampStore store;
 
     @Inject
-    public CampWageFund(@NotNull CampStore store) {
+    CampWageFund(@NotNull CampStore store) {
         this.store = store;
     }
 

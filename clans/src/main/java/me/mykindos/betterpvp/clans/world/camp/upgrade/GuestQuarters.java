@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
@@ -32,8 +32,8 @@ public class GuestQuarters {
     private final CampPermissions permissions;
 
     @Inject
-    public GuestQuarters(@NotNull CampUpgrades upgrades, @NotNull CampStore store,
-                         @NotNull CampPermissions permissions) {
+    GuestQuarters(@NotNull CampUpgrades upgrades, @NotNull CampStore store,
+                  @NotNull CampPermissions permissions) {
         this.upgrades = upgrades;
         this.store = store;
         this.permissions = permissions;

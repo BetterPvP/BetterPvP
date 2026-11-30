@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.structure;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Value;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
@@ -29,7 +29,7 @@ public class CampUpgrades {
     private final Map<String, UpgradePage> pages = new HashMap<>();
 
     @Inject
-    public CampUpgrades(@NotNull CampStore store) {
+    CampUpgrades(@NotNull CampStore store) {
         this.store = store;
     }
 

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
@@ -41,6 +41,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.UUID;
+
 import me.mykindos.betterpvp.core.utilities.model.ChatIcon;
 
 /**
@@ -64,10 +65,10 @@ public class BuildQueue implements Listener {
     private final StructureCatalogue catalogue;
 
     @Inject
-    public BuildQueue(@NotNull Clans clans, @NotNull CampUpgrades upgrades, @NotNull CampStore store,
-                      @NotNull Camps camps, @NotNull ClanManager clanManager,
-                      @NotNull ConstructionService construction, @NotNull StructureStatusTracker tracker,
-                      @NotNull StructureCatalogue catalogue) {
+    BuildQueue(@NotNull Clans clans, @NotNull CampUpgrades upgrades, @NotNull CampStore store,
+               @NotNull Camps camps, @NotNull ClanManager clanManager,
+               @NotNull ConstructionService construction, @NotNull StructureStatusTracker tracker,
+               @NotNull StructureCatalogue catalogue) {
         this.clans = clans;
         this.upgrades = upgrades;
         this.store = store;

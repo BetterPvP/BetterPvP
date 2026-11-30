@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Value;
 import me.mykindos.betterpvp.clans.Clans;
@@ -52,9 +52,9 @@ public class RivalBoard implements Listener {
     private final ClanManager clanManager;
 
     @Inject
-    public RivalBoard(@NotNull Clans clans, @NotNull CampUpgrades upgrades, @NotNull CampConfig config,
-                      @NotNull ProsperityStore store, @NotNull CampProsperity prosperity,
-                      @NotNull ClanManager clanManager) {
+    RivalBoard(@NotNull Clans clans, @NotNull CampUpgrades upgrades, @NotNull CampConfig config,
+               @NotNull ProsperityStore store, @NotNull CampProsperity prosperity,
+               @NotNull ClanManager clanManager) {
         this.clans = clans;
         this.upgrades = upgrades;
         this.config = config;

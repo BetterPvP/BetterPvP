@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampTraits;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampWideTraits;
 import me.mykindos.betterpvp.clans.world.camp.settler.SettlerConfig;
+import me.mykindos.betterpvp.clans.world.camp.settler.SettlerFixtures;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.world.settler.RarityNumbers;
 import me.mykindos.betterpvp.core.world.settler.Roster;
@@ -56,7 +57,7 @@ class CampProsperityTest {
                 SettlerRarity.COMMON, new RarityNumbers(1, 1, 1, 0.3),
                 SettlerRarity.LEGENDARY, new RarityNumbers(3, 2, 2.2, 0.05)), List.of(), List.of(), Map.of()));
         when(settlers.roster(any())).thenReturn(Optional.empty());
-        prosperity = new CampProsperity(config, new CampWideTraits(config), settlers, instances, store);
+        prosperity = new CampProsperity(config, SettlerFixtures.campWideTraits(config), settlers, instances, store);
     }
 
     private Settler settler(SettlerRarity rarity, int morale, String... traits) {

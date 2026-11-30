@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.world.camp.storage.CampChest;
 import me.mykindos.betterpvp.clans.world.camp.storage.SortingPlan;
@@ -44,8 +44,8 @@ public class SortingTable implements Listener {
     private final ClanManager clanManager;
 
     @Inject
-    public SortingTable(@NotNull CampUpgrades upgrades, @NotNull StorehouseChests chests,
-                        @NotNull ClanManager clanManager) {
+    SortingTable(@NotNull CampUpgrades upgrades, @NotNull StorehouseChests chests,
+                 @NotNull ClanManager clanManager) {
         this.upgrades = upgrades;
         this.chests = chests;
         this.clanManager = clanManager;

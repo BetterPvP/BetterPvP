@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import dev.brauw.mapper.region.CuboidRegion;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampConstruction;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
@@ -74,12 +74,12 @@ public class CampSettlers implements SettlerSite {
     private final StructureStatusTracker tracker;
 
     @Inject
-    public CampSettlers(@NotNull CampStore store, @NotNull SettlerConfig config, @NotNull SettlerService service,
-                        @NotNull CampPermissions permissions, @NotNull StructureShapes shapes,
-                        @NotNull SettlerCards cards, @NotNull CampBuilders builders,
-                        @NotNull CampResources resources, @NotNull CampWageFund wageFund,
-                        @NotNull CampMorale morale, @NotNull ToolRack toolRack,
-                        @NotNull WagePolicy wagePolicy, @NotNull StructureStatusTracker tracker) {
+    CampSettlers(@NotNull CampStore store, @NotNull SettlerConfig config, @NotNull SettlerService service,
+                 @NotNull CampPermissions permissions, @NotNull StructureShapes shapes,
+                 @NotNull SettlerCards cards, @NotNull CampBuilders builders,
+                 @NotNull CampResources resources, @NotNull CampWageFund wageFund,
+                 @NotNull CampMorale morale, @NotNull ToolRack toolRack,
+                 @NotNull WagePolicy wagePolicy, @NotNull StructureStatusTracker tracker) {
         this.store = store;
         this.config = config;
         this.permissions = permissions;

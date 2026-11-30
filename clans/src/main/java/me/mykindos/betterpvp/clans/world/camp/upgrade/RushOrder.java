@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampConfig;
@@ -28,6 +28,7 @@ import org.jetbrains.annotations.NotNull;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+
 import me.mykindos.betterpvp.core.utilities.model.tag.CoinsTag;
 
 /**
@@ -50,10 +51,10 @@ public class RushOrder {
     private final CampCoins coins;
 
     @Inject
-    public RushOrder(@NotNull CampUpgrades upgrades, @NotNull CampConfig config, @NotNull CampStore store,
-                     @NotNull ClientManager clientManager, @NotNull ClanManager clanManager,
-                     @NotNull ConstructionService construction, @NotNull StructureStatusTracker tracker,
-                     @NotNull CampCoins coins) {
+    RushOrder(@NotNull CampUpgrades upgrades, @NotNull CampConfig config, @NotNull CampStore store,
+              @NotNull ClientManager clientManager, @NotNull ClanManager clanManager,
+              @NotNull ConstructionService construction, @NotNull StructureStatusTracker tracker,
+              @NotNull CampCoins coins) {
         this.coins = coins;
         this.upgrades = upgrades;
         this.config = config;

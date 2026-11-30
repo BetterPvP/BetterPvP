@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.menu;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.AccessLevel;
 import lombok.Getter;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampMorale;
@@ -45,9 +45,9 @@ public class SettlerCards {
     private final CampMorale morale;
 
     @Inject
-    public SettlerCards(@NotNull SettlerService service, @NotNull ProfessionRegistry professions,
-                        @NotNull TraitRegistry traits, @NotNull CrewMenus crews, @NotNull Payroll payroll,
-                        @NotNull CampRecruitment recruitment, @NotNull CampMorale morale) {
+    SettlerCards(@NotNull SettlerService service, @NotNull ProfessionRegistry professions,
+                 @NotNull TraitRegistry traits, @NotNull CrewMenus crews, @NotNull Payroll payroll,
+                 @NotNull CampRecruitment recruitment, @NotNull CampMorale morale) {
         this.service = service;
         this.professions = professions;
         this.traits = traits;

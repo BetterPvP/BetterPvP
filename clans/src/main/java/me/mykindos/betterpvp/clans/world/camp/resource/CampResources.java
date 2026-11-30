@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp.resource;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camp;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampTraits;
@@ -25,7 +25,7 @@ public class CampResources implements ResourceLedger {
     private final CampWideTraits campWide;
 
     @Inject
-    public CampResources(@NotNull CampStore store, @NotNull ResourceChests chests, @NotNull CampWideTraits campWide) {
+    CampResources(@NotNull CampStore store, @NotNull ResourceChests chests, @NotNull CampWideTraits campWide) {
         this.store = store;
         this.chests = chests;
         this.campWide = campWide;

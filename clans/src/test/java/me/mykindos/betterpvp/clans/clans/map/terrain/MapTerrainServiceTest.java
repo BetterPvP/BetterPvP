@@ -49,7 +49,6 @@ class MapTerrainServiceTest {
 
     private static final int RADIUS = 16;
     private static final int SURFACE = 64;
-    private static final int STONE_COLOUR = 11;
 
     @TempDir
     Path folder;
@@ -108,7 +107,7 @@ class MapTerrainServiceTest {
         assertTrue(cache.hasColumn(3, 5));
         assertFalse(cache.hasColumn(4, 5));
         final int index = (3 + RADIUS) * (RADIUS * 2 + 1) + (5 + RADIUS);
-        assertEquals(STONE_COLOUR, cache.colorArray()[index] & 0xFF);
+        assertEquals(11, cache.colorArray()[index] & 0xFF);
         assertEquals(SURFACE, cache.heightArray()[index]);
     }
 
@@ -162,7 +161,7 @@ class MapTerrainServiceTest {
     private MapTerrainService service() {
         // The real colour table reads Paper's block registry, which a plugin's test classpath can't bootstrap
         return new MapTerrainService(clans, mock(ZoneManager.class), mock(MapZoneStyleRegistry.class),
-                mock(MapColorBlender.class), config, material -> material == Material.STONE ? STONE_COLOUR : 0);
+                mock(MapColorBlender.class), config, material -> material == Material.STONE ? 11 : 0);
     }
 
     private void drainQueues(MapTerrainService terrain) throws InterruptedException {

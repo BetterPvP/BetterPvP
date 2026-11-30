@@ -9,6 +9,8 @@ import com.google.inject.spi.Elements;
 import dagger.Binds;
 import dagger.Component;
 import dagger.Provides;
+import dagger.multibindings.ElementsIntoSet;
+import dagger.multibindings.IntoSet;
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
@@ -77,6 +79,7 @@ class CoreBridgeTest {
     private static final List<Class<?>> SCANNED_SUPERTYPES = List.of(Command.class, CoreTip.class,
             IAchievement.class, IAchievementCategory.class, IConfigAchievementLoader.class, ILogFormatter.class,
             Leaderboard.class, Reloadable.class, SmartBlock.class, Socketable.class, SocketableItem.class);
+    private static final Pattern SET_PARAMETER = Pattern.compile("\\bSet<\\s*(\\w+)\\s*>");
     private static final Pattern LOOKUP = Pattern.compile("getInstance\\(\\s*([\\w.]+)\\.class\\s*\\)");
 
     @Test
@@ -146,6 +149,49 @@ class CoreBridgeTest {
             }
         }
         assertEquals(Set.of(), unbridged, "Dagger builds these, but Guice would build another copy for these classes");
+    }
+
+    @Test
+    void noGuiceClassInjectsASetOnlyDaggerFills() {
+        final Set<String> daggerNames = names(daggerBuilt());
+        final Set<String> elements = multiboundElements();
+
+        final Set<String> stranded = new TreeSet<>();
+        for (Path source : sources()) {
+            final String text = read(source);
+            final String owner = owner(text, source);
+            if (daggerNames.contains(owner)) {
+                continue;
+            }
+            final Matcher constructors = INJECTED_CONSTRUCTOR.matcher(text);
+            while (constructors.find()) {
+                final Matcher sets = SET_PARAMETER.matcher(constructors.group(1));
+                while (sets.find()) {
+                    if (elements.contains(sets.group(1))) {
+                        stranded.add("Set<" + sets.group(1) + "> in " + owner);
+                    }
+                }
+            }
+        }
+        assertEquals(Set.of(), stranded, "Only Dagger fills these sets, so Guice cannot build the classes that take them");
+    }
+
+    /**
+     * The element types, by simple name, of every set core's modules contribute to.
+     */
+    private static Set<String> multiboundElements() {
+        final Set<String> elements = new HashSet<>();
+        for (Class<?> module : CoreComponent.class.getAnnotation(Component.class).modules()) {
+            for (Method method : module.getDeclaredMethods()) {
+                if (method.isAnnotationPresent(IntoSet.class)) {
+                    elements.add(method.getReturnType().getSimpleName());
+                } else if (method.isAnnotationPresent(ElementsIntoSet.class)
+                        && method.getGenericReturnType() instanceof ParameterizedType set) {
+                    elements.add(((Class<?>) set.getActualTypeArguments()[0]).getSimpleName());
+                }
+            }
+        }
+        return elements;
     }
 
     @Test
@@ -226,6 +272,12 @@ class CoreBridgeTest {
             for (Constructor<?> constructor : type.getDeclaredConstructors()) {
                 if (constructor.isAnnotationPresent(Inject.class)) {
                     Arrays.stream(constructor.getGenericParameterTypes()).map(CoreBridgeTest::provided).forEach(queue::add);
+                }
+            }
+            // Dagger also fills @Inject methods once it has built the instance
+            for (Method method : type.getDeclaredMethods()) {
+                if (method.isAnnotationPresent(Inject.class)) {
+                    Arrays.stream(method.getGenericParameterTypes()).map(CoreBridgeTest::provided).forEach(queue::add);
                 }
             }
         }

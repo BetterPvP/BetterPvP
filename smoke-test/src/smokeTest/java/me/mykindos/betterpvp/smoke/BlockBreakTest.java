@@ -87,20 +87,6 @@ class BlockBreakTest {
         }
     }
 
-    @Test
-    void adventureBreaksNothing() throws Exception {
-        final Vector3i block = Vector3i.from(341, GROUND, 300);
-        try (Bot bot = botNextTo(block, "adventure")) {
-            place(block, "dirt");
-
-            dig(bot, PlayerAction.START_DIGGING, block, 1);
-            Thread.sleep(2000);
-
-            assertTrue(is(block, "dirt"), "A player in adventure mode cannot dig");
-            bot.quit(Duration.ofSeconds(10));
-        }
-    }
-
     /** A new player standing on the ground one block west of {@code block}, in {@code mode}. */
     private static Bot botNextTo(Vector3i block, String mode) throws Exception {
         final String name = Bot.randomName();

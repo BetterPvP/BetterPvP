@@ -295,4 +295,19 @@ class LedgerServiceTest {
             connection.close();
         }
     }
+
+    @Test
+    void anAccountAPostingReachedFirstStillGetsItsOpeningBalanceOnce() {
+        final PostgresLedgerStore store = new PostgresLedgerStore(dataSource);
+        final String account = LedgerAccounts.player(UUID.randomUUID());
+
+        // A coin pickup lands before the client load opens the account
+        assertTrue(store.post(new LedgerPosting(List.of(new LedgerEntry(LedgerAccounts.WORLD, account, 30, "coin.pickup")),
+                null)).isPosted());
+        final LedgerReceipt opened = store.open(account, 500);
+        assertEquals(530L, opened.balance(account).orElseThrow());
+
+        // Opening again, as the next login does, adds nothing
+        assertEquals(530L, store.open(account, 530).balance(account).orElseThrow());
+    }
 }

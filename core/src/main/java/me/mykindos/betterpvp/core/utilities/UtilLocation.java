@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.utilities;
 
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.block.BlockShapes;
 import com.google.common.base.Preconditions;
 import com.google.common.base.Predicate;
@@ -576,7 +577,7 @@ public class UtilLocation {
      * or an empty {@link Optional} if no suitable surface block is within the height constraints.
      */
     public static Optional<Location> getClosestSurfaceBlock(final Location location, final double maxHeightDifference, final boolean keepXZ) {
-        return getClosestSurfaceBlock(location, maxHeightDifference, keepXZ, UtilBlock::solid);
+        return getClosestSurfaceBlock(location, maxHeightDifference, keepXZ, BlockKinds::solid);
     }
 
     /**
@@ -623,7 +624,7 @@ public class UtilLocation {
     }
 
     public static Optional<Location> getClosestSurfaceBelow(final Location location, final double maxHeight) {
-        return getClosestSurfaceBelow(location, maxHeight, loc -> UtilBlock.solid(loc.getBlock()));
+        return getClosestSurfaceBelow(location, maxHeight, loc -> BlockKinds.solid(loc.getBlock()));
     }
 
     public static Optional<Location> getClosestSurfaceBelow(final Location location, final double maxHeight, final @NotNull Predicate<@NotNull Location> filter) {

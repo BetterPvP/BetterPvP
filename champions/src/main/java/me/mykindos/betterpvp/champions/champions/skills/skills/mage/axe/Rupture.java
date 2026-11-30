@@ -18,7 +18,7 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -127,11 +127,11 @@ public class Rupture extends Skill implements Listener, InteractSkill, CooldownS
             @Override
             public void run() {
 
-                if ((!UtilBlock.airFoliage(loc.getBlock())) && UtilBlock.solid(loc.getBlock())) {
+                if ((!BlockKinds.airFoliage(loc.getBlock())) && BlockKinds.solid(loc.getBlock())) {
                     loc.add(0.0D, 1.0D, 0.0D);
                 }
 
-                if ((!UtilBlock.airFoliage(loc.getBlock())) && UtilBlock.solid(loc.getBlock())) {
+                if ((!BlockKinds.airFoliage(loc.getBlock())) && BlockKinds.solid(loc.getBlock())) {
                     cancel();
                     return;
                 }
@@ -211,7 +211,7 @@ public class Rupture extends Skill implements Listener, InteractSkill, CooldownS
     private Block getNearestSolidBlock(Location location) {
         for (int y = 0; y < location.getY(); y++) {
             Block block = location.clone().subtract(0, y, 0).getBlock();
-            if (!UtilBlock.airFoliage(block) && UtilBlock.solid(block)) {
+            if (!BlockKinds.airFoliage(block) && BlockKinds.solid(block)) {
                 return block;
             }
         }

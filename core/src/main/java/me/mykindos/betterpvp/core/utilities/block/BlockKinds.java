@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.core.utilities.block;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -185,11 +184,11 @@ public final class BlockKinds {
      * @return {@code true} if the block is considered a wall, otherwise {@code false}
      */
     public static boolean isWall(Block block) {
-        boolean relativeNorth = UtilBlock.airFoliage(block.getRelative(BlockFace.NORTH));
-        boolean relativeSouth = UtilBlock.airFoliage(block.getRelative(BlockFace.SOUTH));
-        boolean relativeEast = UtilBlock.airFoliage(block.getRelative(BlockFace.EAST));
-        boolean relativeWest = UtilBlock.airFoliage(block.getRelative(BlockFace.WEST));
-        return !UtilBlock.airFoliage(block) || !UtilBlock.airFoliage(block.getRelative(BlockFace.UP))
+        boolean relativeNorth = airFoliage(block.getRelative(BlockFace.NORTH));
+        boolean relativeSouth = airFoliage(block.getRelative(BlockFace.SOUTH));
+        boolean relativeEast = airFoliage(block.getRelative(BlockFace.EAST));
+        boolean relativeWest = airFoliage(block.getRelative(BlockFace.WEST));
+        return !airFoliage(block) || !airFoliage(block.getRelative(BlockFace.UP))
                 || (!relativeWest && !relativeNorth)
                 || (!relativeEast && !relativeNorth)
                 || (!relativeEast && !relativeSouth)
@@ -253,7 +252,7 @@ public final class BlockKinds {
 
         if (block.isLiquid()) return false;
 
-        if (UtilBlock.airFoliage(block)) return false;
+        if (airFoliage(block)) return false;
 
         if (usable(block)) return false;
 
@@ -341,4 +340,53 @@ public final class BlockKinds {
             Material.DEEPSLATE_DIAMOND_ORE,
             Material.DEEPSLATE_EMERALD_ORE
     );
+
+    /**
+     * Determines if the specified material is solid.
+     *
+     * @param mat the material to check, must not be null
+     * @return {@code true} if the material is solid, otherwise {@code false}
+     */
+    public static boolean solid(Material mat) {
+        return mat.isSolid() || mat == Material.SNOW;
+    }
+
+    /**
+     * Determines if the given block is solid. A block is considered solid if it is not null
+     * and its material type is classified as solid.
+     *
+     * @param block the block to check, may be null
+     * @return {@code true} if the block is solid, otherwise {@code false}
+     */
+    public static boolean solid(Block block) {
+        if (block == null) {
+            return false;
+        }
+        return solid(block.getType());
+    }
+
+    /**
+     * Determines whether the specified material represents air or foliage.
+     * This is done by checking if the material is non-solid.
+     *
+     * @param mat the material to evaluate, must not be null
+     * @return {@code true} if the material is not solid, otherwise {@code false}
+     */
+    public static boolean airFoliage(Material mat) {
+        return !mat.isSolid();
+    }
+
+    /**
+     * Evaluates whether a block is considered "air foliage" by checking its material property.
+     * A block is deemed "air foliage" if it has no solid material.
+     *
+     * @param block the block to check, can be null
+     * @return true if the block is non-null and its material is not solid, false otherwise
+     */
+    public static boolean airFoliage(Block block) {
+        if (block == null) {
+            return false;
+        }
+        return airFoliage(block.getType());
+    }
 }

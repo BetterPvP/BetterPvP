@@ -22,7 +22,7 @@ import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -134,7 +134,7 @@ public class ThreateningShout extends Skill implements Listener, InteractSkill, 
         for (int i = 0; i < distance; i++) {
             Location point = start.clone().add(start.getDirection().normalize().multiply(i * 1.0));
             Block targetBlock = point.getBlock();
-            if (!UtilBlock.airFoliage(targetBlock)) {
+            if (!BlockKinds.airFoliage(targetBlock)) {
                 break;
             }
             points.add(point);

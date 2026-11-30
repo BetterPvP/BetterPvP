@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.scheduler.BPVPTask;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
@@ -111,7 +112,7 @@ public class Leap extends Skill implements InteractSkill, CooldownSkill, Listene
                     if ((x != 0) || (z != 0)) {
                         if (isWallKickable(directionFlags, x, z, player)) {
                             Block forward = getForwardBlock(vec, player);
-                            if (UtilBlock.airFoliage(forward)) {
+                            if (BlockKinds.airFoliage(forward)) {
                                 if (championsManager.getEnergy().use(player, getName(), wallkickEnergyCost, true)) {
                                     doLeap(player, true);
                                     return true;
@@ -136,7 +137,7 @@ public class Leap extends Skill implements InteractSkill, CooldownSkill, Listene
         boolean zPos = directionFlags[1];
         if (((!xPos) || (x <= 0)) && ((!zPos) || (z <= 0)) && ((xPos) || (x >= 0)) && ((zPos) || (z >= 0))) {
             Block back = player.getLocation().getBlock().getRelative(x, 0, z);
-            if (!UtilBlock.airFoliage(back)) {
+            if (!BlockKinds.airFoliage(back)) {
                 return back.getLocation().getY() == Math.floor(player.getLocation().getY());
             }
         }

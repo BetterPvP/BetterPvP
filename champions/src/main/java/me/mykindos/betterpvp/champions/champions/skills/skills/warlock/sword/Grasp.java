@@ -18,7 +18,7 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.customtypes.CustomArmourStand;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -176,11 +176,11 @@ public class Grasp extends Skill implements InteractSkill, CooldownSkill, Listen
 
                 boolean skip = false;
                 if ((loc.getBlock().getType() != Material.AIR)
-                        && UtilBlock.solid(loc.getBlock())) {
+                        && BlockKinds.solid(loc.getBlock())) {
 
                     loc.add(0.0D, 1.0D, 0.0D);
                     if ((loc.getBlock().getType() != Material.AIR)
-                            && UtilBlock.solid(loc.getBlock())) {
+                            && BlockKinds.solid(loc.getBlock())) {
                         skip = true;
                     }
 

@@ -18,7 +18,7 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.block.BlockShapes;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
@@ -170,7 +170,7 @@ public class StaticLazer extends ChargeSkill implements InteractSkill, EnergyCha
             // Check for entity and block collision
             final List<LivingEntity> nearby = UtilEntity.getNearbyEnemies(player, point, collisionRadius);
             final boolean collideEnt = !nearby.isEmpty();
-            final boolean collideBlock = UtilBlock.solid(block) && BlockShapes.doesBoundingBoxCollide(hitbox, block);
+            final boolean collideBlock = BlockKinds.solid(block) && BlockShapes.doesBoundingBoxCollide(hitbox, block);
 
             // Cheap fix
             if(block.getBlockData() instanceof Openable openable && !openable.isOpen()) {

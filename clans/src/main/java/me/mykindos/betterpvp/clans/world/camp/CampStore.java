@@ -20,9 +20,9 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Reads and writes camp records, through whatever {@link SiteStorage} is bound.
  * <p>
- * A record is read once and held for as long as the clan is around, because the questions asked of it come from the
- * main thread while a world is being opened and cannot wait on a store that may be another machine away. Writing is
- * the other way round and never waited on.
+ * A record is held for as long as the clan is around, because the questions asked of it come from the main thread
+ * while a world is being opened and cannot wait on a store that may be another machine away. Each {@link #load(long)}
+ * reads it again, so a camp opened here starts from what was last written anywhere. Writing is never waited on.
  * <p>
  * Each record is written at the version it was read at, one write at a time per clan, so a record some other server
  * has written since is refused rather than overwritten. A refused record is read again, so this server holds what the
@@ -46,17 +46,20 @@ public class CampStore {
     /**
      * Reads a clan's camp, or makes an empty one for a clan that has never had a camp before. Reading is what puts it
      * within reach of {@link #cached(long)}, so anything that will need it should ask well before it does.
+     * <p>
+     * A camp read before is read again, because another server may have hosted and written it since. The newer record
+     * replaces the held one only while this server has nothing of its own still to write, since that would be lost.
      */
     public @NotNull CompletableFuture<Camp> load(long clanId) {
-        final Camp known = records.get(clanId);
-        if (known != null) {
-            return CompletableFuture.completedFuture(known);
-        }
-
         return storage.read(Camps.keyFor(clanId))
                 .thenApply(found -> {
                     final Optional<Camp> camp = found.map(record -> record.as(Camp.class));
-                    versions.putIfAbsent(clanId, found.map(SiteRecord::getVersion).orElse(0L));
+                    final long version = found.map(SiteRecord::getVersion).orElse(0L);
+                    final Long held = versions.putIfAbsent(clanId, version);
+                    if (held != null && version > held && camp.isPresent() && !writingOwnChanges(clanId)) {
+                        records.put(clanId, camp.get());
+                        versions.put(clanId, version);
+                    }
                     return camp;
                 })
                 .exceptionally(ex -> {
@@ -66,6 +69,11 @@ public class CampStore {
                     return Optional.empty();
                 })
                 .thenApply(found -> records.computeIfAbsent(clanId, unused -> found.orElseGet(Camp::new)));
+    }
+
+    private boolean writingOwnChanges(long clanId) {
+        final CompletableFuture<Void> write = writing.get(clanId);
+        return changed.contains(clanId) || (write != null && !write.isDone());
     }
 
     /** A clan's camp as it was last read, or empty when it has not been read yet. */

@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 @DisplayName("Writing camp records at the version they were read at")
 class CampStoreTest {
@@ -65,6 +66,33 @@ class CampStoreTest {
         here.save(CLAN).join();
 
         assertEquals("elsewhere and here", new CampStore(storage).load(CLAN).join().getSkin());
+    }
+
+    @Test
+    @DisplayName("loading a camp again picks up what another server wrote since it was first read")
+    void loadingAgainReadsTheCurrentRecord() {
+        final Versioned storage = new Versioned();
+        final CampStore watching = new CampStore(storage);
+        watching.load(CLAN).join();
+
+        final CampStore hosting = new CampStore(storage);
+        hosting.load(CLAN).join().setSkin("built since");
+        hosting.save(CLAN).join();
+
+        assertEquals("built since", watching.load(CLAN).join().getSkin());
+        assertEquals("built since", watching.cached(CLAN).orElseThrow().getSkin());
+    }
+
+    @Test
+    @DisplayName("loading a camp this server changed and has not written keeps the change")
+    void loadingAgainKeepsUnwrittenChanges() {
+        final Versioned storage = new Versioned();
+        final CampStore here = new CampStore(storage);
+        final Camp camp = here.load(CLAN).join();
+        camp.setSkin("changed here");
+        here.changed(CLAN);
+
+        assertSame(camp, here.load(CLAN).join());
     }
 
     /** Refuses a write that names a version other than the stored one, as every store must. */

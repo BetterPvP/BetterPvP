@@ -160,6 +160,26 @@ class ClanCommandFlowTest {
     }
 
     @Test
+    void aMemberIsPromotedDemotedAndKicked() {
+        final Clan wolves = created(leader, "Wolves");
+        clan(leader, "invite", "Recruit");
+        clan(recruit, "join", "Wolves");
+
+        // Promotions, demotions and kicks find the member by name off the main thread first
+        clan(leader, "promote", "Recruit");
+        harness.await(() -> wolves.getMember(recruit.getUniqueId()).getRank() == ClanMember.MemberRank.MEMBER);
+        clan(leader, "demote", "Recruit");
+        harness.await(() -> wolves.getMember(recruit.getUniqueId()).getRank() == ClanMember.MemberRank.RECRUIT);
+        clan(leader, "promote", "Nobody");
+        harness.await(() -> told(leader, "clans.command.clan.promote.not-found"));
+
+        clan(leader, "kick", "Recruit");
+        harness.await(() -> wolves.getMemberByUUID(recruit.getUniqueId()).isEmpty());
+        assertTrue(manager.getClanByPlayer(recruit).isEmpty());
+        assertEquals(1, harness.getComponent().clanMemberStore().getMembers(wolves.getId()).size());
+    }
+
+    @Test
     void twoClansAllyOnlyWhenBothAskAndCanBecomeEnemiesInstead() {
         final Clan wolves = created(leader, "Wolves");
         final Clan bears = created(recruit, "Bears");

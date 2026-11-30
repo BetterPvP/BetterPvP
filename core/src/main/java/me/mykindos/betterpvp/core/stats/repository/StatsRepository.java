@@ -24,8 +24,8 @@ public abstract class StatsRepository<T extends StatHolder> {
     protected final Database database;
     protected final BPvPPlugin plugin;
 
-    protected StatsRepository(BPvPPlugin plugin) {
-        this.database = plugin.getInjector().getInstance(Database.class);
+    protected StatsRepository(BPvPPlugin plugin, Database database) {
+        this.database = database;
         this.plugin = plugin;
         this.dataCache = Caffeine.newBuilder()
                 .expireAfterAccess(30, TimeUnit.MINUTES)

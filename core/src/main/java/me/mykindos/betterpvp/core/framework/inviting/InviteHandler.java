@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.framework.inviting;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 
 import java.util.ArrayList;
@@ -12,7 +13,8 @@ public class InviteHandler {
     @Getter
     private final List<Invite> invites;
 
-    public InviteHandler(){
+    @Inject
+    InviteHandler() {
         invites = new ArrayList<>();
     }
 

@@ -22,7 +22,6 @@ import me.mykindos.betterpvp.core.framework.server.CrossServerMessageService;
 import me.mykindos.betterpvp.core.playerstate.PlayerStateModule;
 import me.mykindos.betterpvp.core.world.excursion.Excursions;
 import me.mykindos.betterpvp.core.world.excursion.NetworkExcursions;
-import me.mykindos.betterpvp.core.world.site.SiteModule;
 
 @CustomLog
 public class CoreInjectorModule extends AbstractModule {
@@ -37,7 +36,6 @@ public class CoreInjectorModule extends AbstractModule {
     protected void configure() {
         bind(Core.class).toInstance(plugin);
 
-        install(new SiteModule());
         install(new PlayerStateModule());
 
         bind(IFilterService.class).to(DatabaseFilterService.class);

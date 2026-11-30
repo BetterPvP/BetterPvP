@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.offlinemessages;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.properties.ClientProperty;
@@ -26,7 +26,7 @@ public class OfflineMessagesRepository implements IRepository<OfflineMessage> {
     private final Database database;
 
     @Inject
-    public OfflineMessagesRepository(Database database) {
+    OfflineMessagesRepository(Database database) {
         this.database = database;
     }
 

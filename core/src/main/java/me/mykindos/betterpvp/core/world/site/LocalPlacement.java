@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import org.bukkit.Bukkit;
@@ -30,8 +30,8 @@ public class LocalPlacement implements Placement {
     private final SiteLandings landings;
 
     @Inject
-    public LocalPlacement(@NotNull SiteRegistry registry, @NotNull SiteInstances instances,
-                          @NotNull SiteLandings landings) {
+    LocalPlacement(@NotNull SiteRegistry registry, @NotNull SiteInstances instances,
+                   @NotNull SiteLandings landings) {
         this.registry = registry;
         this.instances = instances;
         this.landings = landings;

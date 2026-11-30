@@ -387,6 +387,4 @@ public class ClanRepository implements IRepository<Clan> {
                         row.value3().isEmpty() ? null : row.value3(),
                         row.value4()));
     }
-
-
 }

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.util.concurrent.TimeoutException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -57,6 +58,9 @@ class BlockBreakTest {
 
             assertTrue(is(block, "stone"), "A released dig breaks nothing");
             bot.awaitPacket(ClientboundBlockChangedAckPacket.class, ack -> ack.getSequence() >= 2, Duration.ofSeconds(5));
+            // One dig listener answers each dig once, so a second registration would show as a second ack
+            assertEquals(1, bot.count(ClientboundBlockChangedAckPacket.class, ack -> ack.getSequence() == 2),
+                    "The release was acknowledged more than once");
             bot.quit(Duration.ofSeconds(10));
         }
     }

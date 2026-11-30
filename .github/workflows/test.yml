@@ -35,18 +35,26 @@ jobs:
         with:
           cache-disabled: true
 
-      # This job resolves every module, so its pushes save the dependencies. Pull requests read the set saved by
-      # the branch they target.
       - name: Restore Gradle dependencies
+        id: dependencies
         uses: ./.github/actions/gradle-dependencies
-        with:
-          save: true
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
       - name: Run unit tests and build jars
         run: ./gradlew test shadowJar
+
+      # This job resolves every module, so its pushes save the dependencies for the pull requests that target the
+      # branch. They resolved even when a test failed.
+      - name: Save Gradle dependencies
+        if: always() && github.event_name != 'pull_request' && steps.dependencies.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: ${{ steps.dependencies.outputs.key }}
 
       - name: Publish unit test summary
         if: always()

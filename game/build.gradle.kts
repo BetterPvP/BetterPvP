@@ -27,10 +27,16 @@ dependencies {
     compileOnly(libs.lombok)
 
     testImplementation(libs.bundles.test)
-    testImplementation(libs.bundles.paper)
     testImplementation(project(":core"))
     testImplementation(testFixtures(project(":core")))
     testImplementation(project(":champions"))
     testImplementation(libs.dagger)
+    testImplementation(libs.mapper)
+    testImplementation("org.mockito:mockito-core:5.23.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+// The dev bundle's server stays off the test classpath, so MockBukkit's registries load
+paperweight {
+    addServerDependencyTo = configurations.named(JavaPlugin.COMPILE_ONLY_CONFIGURATION_NAME).map { setOf(it) }
 }

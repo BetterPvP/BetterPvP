@@ -123,6 +123,12 @@ public class ShopitemsDynamicPricing extends TableImpl<ShopitemsDynamicPricingRe
      */
     public final TableField<ShopitemsDynamicPricingRecord, Long> UPDATED_TIME = createField(DSL.name("updated_time"), SQLDataType.BIGINT.nullable(false).defaultValue(DSL.field(DSL.raw("((EXTRACT(epoch FROM now()) * (1000)::numeric))::bigint"), SQLDataType.BIGINT)), this, "");
 
+    /**
+     * The column
+     * <code>public.shopitems_dynamic_pricing.stock_drifted_time</code>.
+     */
+    public final TableField<ShopitemsDynamicPricingRecord, Long> STOCK_DRIFTED_TIME = createField(DSL.name("stock_drifted_time"), SQLDataType.BIGINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.BIGINT)), this, "");
+
     private ShopitemsDynamicPricing(Name alias, Table<ShopitemsDynamicPricingRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }

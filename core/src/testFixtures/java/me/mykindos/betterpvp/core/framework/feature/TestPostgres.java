@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.connection.IDatabaseConnection;
 import org.flywaydb.core.Flyway;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import javax.sql.DataSource;
 import java.io.IOException;
@@ -32,25 +33,11 @@ final class TestPostgres {
      * run on the calling thread so a test sees their results as soon as the call returns.
      */
     static Database create(@NotNull String location, @NotNull String table) {
-        final String name = "harness_" + DATABASES.incrementAndGet();
-        try (Connection connection = server().getPostgresDatabase().getConnection();
-             Statement statement = connection.createStatement()) {
-            statement.execute("CREATE DATABASE " + name);
-        } catch (SQLException e) {
-            throw new IllegalStateException("Could not create " + name, e);
-        }
-
-        final DataSource source = server().getDatabase("postgres", name);
+        final DataSource source = migrated(location, table);
         final IDatabaseConnection connection = new IDatabaseConnection() {
             @Override
             public void runDatabaseMigrations(ClassLoader classLoader, String location, String table) {
-                Flyway.configure(classLoader)
-                        .table(table + "_schema_history")
-                        .dataSource(source)
-                        .locations(location)
-                        .baselineOnMigrate(true)
-                        .load()
-                        .migrate();
+                migrate(source, classLoader, location, table);
             }
 
             @Override
@@ -58,8 +45,6 @@ final class TestPostgres {
                 return source;
             }
         };
-        connection.runDatabaseMigrations(TestPostgres.class.getClassLoader(), "classpath:core-migrations/postgres/", "global");
-        connection.runDatabaseMigrations(TestPostgres.class.getClassLoader(), location, table);
 
         return new Database(null, connection) {
             @Override
@@ -72,6 +57,38 @@ final class TestPostgres {
                 return getAsyncDslContext();
             }
         };
+    }
+
+    /**
+     * A new, empty database with core's migrations applied, then the plugin's at {@code location} unless it is null, the
+     * way a server applies them at startup.
+     */
+    static DataSource migrated(@Nullable String location, @NotNull String table) {
+        final String name = "harness_" + DATABASES.incrementAndGet();
+        try (Connection connection = server().getPostgresDatabase().getConnection();
+             Statement statement = connection.createStatement()) {
+            statement.execute("CREATE DATABASE " + name);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not create " + name, e);
+        }
+
+        final DataSource source = server().getDatabase("postgres", name);
+        final ClassLoader classLoader = TestPostgres.class.getClassLoader();
+        migrate(source, classLoader, "classpath:core-migrations/postgres/", "global");
+        if (location != null) {
+            migrate(source, classLoader, location, table);
+        }
+        return source;
+    }
+
+    private static void migrate(DataSource source, ClassLoader classLoader, String location, String table) {
+        Flyway.configure(classLoader)
+                .table(table + "_schema_history")
+                .dataSource(source)
+                .locations(location)
+                .baselineOnMigrate(true)
+                .load()
+                .migrate();
     }
 
     private static synchronized EmbeddedPostgres server() {

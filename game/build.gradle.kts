@@ -8,6 +8,10 @@ version = "1.0.0"
 group = "me.mykindos.betterpvp.game"
 description = "Minigame plugin for BetterPvP"
 
+// jooqdynamic strips jOOQ from the runtime classpath because Core loads it. The jOOQ schema test loads the generated
+// classes, and a file collection is not touched by that exclude.
+val jooqForTests: Configuration = configurations.detachedConfiguration(dependencies.create("org.jooq:jooq:${libs.versions.jooq.get()}"))
+
 dependencies {
     compileOnly(libs.bundles.paper)
     paperweight.paperDevBundle(libs.versions.paper)
@@ -33,6 +37,7 @@ dependencies {
     testImplementation(libs.dagger)
     testImplementation(libs.mapper)
     testImplementation("org.mockito:mockito-core:5.23.0")
+    testRuntimeOnly(files(jooqForTests))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
+import me.mykindos.betterpvp.clans.database.jooq.Indexes;
 import me.mykindos.betterpvp.clans.database.jooq.Keys;
 import me.mykindos.betterpvp.clans.database.jooq.Public;
 import me.mykindos.betterpvp.clans.database.jooq.tables.Clans.ClansPath;
@@ -17,6 +18,7 @@ import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.ForeignKey;
 import org.jooq.Identity;
+import org.jooq.Index;
 import org.jooq.InverseForeignKey;
 import org.jooq.Name;
 import org.jooq.Path;
@@ -71,6 +73,11 @@ public class ClanTerritory extends TableImpl<ClanTerritoryRecord> {
      * The column <code>public.clan_territory.chunk</code>.
      */
     public final TableField<ClanTerritoryRecord, String> CHUNK = createField(DSL.name("chunk"), SQLDataType.VARCHAR(64).nullable(false), this, "");
+
+    /**
+     * The column <code>public.clan_territory.realm</code>.
+     */
+    public final TableField<ClanTerritoryRecord, Integer> REALM = createField(DSL.name("realm"), SQLDataType.INTEGER.nullable(false), this, "");
 
     private ClanTerritory(Name alias, Table<ClanTerritoryRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
@@ -137,6 +144,11 @@ public class ClanTerritory extends TableImpl<ClanTerritoryRecord> {
     @Override
     public Schema getSchema() {
         return aliased() ? null : Public.PUBLIC;
+    }
+
+    @Override
+    public List<Index> getIndexes() {
+        return Arrays.asList(Indexes.CLAN_TERRITORY_REALM_CHUNK);
     }
 
     @Override

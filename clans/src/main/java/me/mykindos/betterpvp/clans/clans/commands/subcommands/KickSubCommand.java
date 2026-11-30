@@ -17,16 +17,19 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Optional;
 
 @Singleton
 public class KickSubCommand extends ClanSubCommand {
 
+    // Passed in, since it schedules back onto the main thread from the thread a player search finishes on
+    private final Clans clans;
+
     @Inject
-    KickSubCommand(ClanManager clanManager, ClientManager clientManager) {
+    KickSubCommand(ClanManager clanManager, ClientManager clientManager, Clans clans) {
         super(clanManager, clientManager);
+        this.clans = clans;
     }
 
     @Override
@@ -54,7 +57,7 @@ public class KickSubCommand extends ClanSubCommand {
         Clan clan = clanManager.getClanByPlayer(player).orElseThrow();
 
         clientManager.search(player).offline(args[0]).thenAcceptAsync(result -> {
-            UtilServer.runTask(JavaPlugin.getPlugin(Clans.class), () -> {
+            UtilServer.runTask(clans, () -> {
                 if (result.isEmpty()) {
                     return;
                 }

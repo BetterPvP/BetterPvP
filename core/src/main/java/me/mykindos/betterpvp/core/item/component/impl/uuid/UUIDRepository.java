@@ -58,6 +58,7 @@ public class UUIDRepository implements IRepository<UUIDItem> {
                     .set(UUIDITEMS.REALM, Core.getCurrentRealm().getId())
                     .set(UUIDITEMS.NAMESPACE, object.getNamespace())
                     .set(UUIDITEMS.KEYNAME, object.getKey())
+                    .onConflictDoNothing()
                     .execute();
         }).exceptionally(ex -> {
             log.error("Failed to save UUIDItem for namespace: {}", object.getNamespace(), ex).submit();

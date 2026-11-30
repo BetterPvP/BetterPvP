@@ -29,6 +29,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.block.Container;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -107,15 +108,31 @@ public class UUIDController implements Listener {
         this.uuidManager = uuidManager;
     }
 
+    /**
+     * Reads the UUID item from the stack's own data. {@link UUIDManager} only holds the items this server has seen,
+     * and an item minted on another server is recorded the first time it shows up here.
+     */
     public Optional<UUIDItem> getUUIDItem(ItemStack itemStack) {
-        if (itemStack != null && !itemStack.getType().isAir()) {
-            final ItemInstance itemInstance = itemFactory.fromItemStack(itemStack).orElseThrow();
-            final Optional<UUIDProperty> component = itemInstance.getComponent(UUIDProperty.class);
-            if (component.isPresent()) {
-                return uuidManager.getObject(component.get().getUniqueId());
-            }
+        if (itemStack == null || itemStack.getType().isAir()) {
+            return Optional.empty();
         }
-        return Optional.empty();
+        final ItemInstance itemInstance = itemFactory.fromItemStack(itemStack).orElseThrow();
+        final Optional<UUIDProperty> component = itemInstance.getComponent(UUIDProperty.class);
+        if (component.isEmpty()) {
+            return Optional.empty();
+        }
+        final UUID uuid = component.get().getUniqueId();
+        final Optional<UUIDItem> known = uuidManager.getObject(uuid);
+        if (known.isPresent()) {
+            return known;
+        }
+        final NamespacedKey key = itemFactory.getItemRegistry().getKey(itemInstance.getBaseItem());
+        if (key == null) {
+            return Optional.empty();
+        }
+        final UUIDItem uuidItem = new UUIDItem(uuid, key.getNamespace(), key.getKey());
+        uuidManager.addUuid(uuidItem);
+        return Optional.of(uuidItem);
     }
 
     /**

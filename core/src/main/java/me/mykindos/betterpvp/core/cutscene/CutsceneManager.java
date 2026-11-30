@@ -5,10 +5,8 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.cutscene.camera.Beat;
 import me.mykindos.betterpvp.core.cutscene.camera.CameraMarker;
 import me.mykindos.betterpvp.core.cutscene.camera.CameraMarkers;
-import me.mykindos.betterpvp.core.cutscene.camera.CameraPose;
 import me.mykindos.betterpvp.core.cutscene.camera.Cinematic;
 import me.mykindos.betterpvp.core.cutscene.hud.CutsceneHud;
 import me.mykindos.betterpvp.core.cutscene.signal.Signal;
@@ -19,10 +17,6 @@ import me.mykindos.betterpvp.core.quest.conversation.ConversationManager;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationOptions;
 import me.mykindos.betterpvp.core.quest.primitive.QuestPrimitiveHandlers;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import me.mykindos.betterpvp.core.utilities.UtilServer;
-import org.bukkit.GameMode;
-import org.bukkit.Location;
-import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -37,7 +31,6 @@ import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -67,19 +60,13 @@ import java.util.concurrent.ConcurrentHashMap;
 @CustomLog
 public class CutsceneManager implements Listener {
 
-    /** How long SNEAK must be held before it means the whole cutscene rather than the current beat. */
-    private static final int SKIP_HOLD_TICKS = 20;
-
-    /** How far the viewer's body may drift from the camera before it is pulled along, squared. */
-    private static final double FOLLOW_DISTANCE_SQUARED = 64;
-
     private final Core core;
     private final CutsceneRegistry registry;
-    private final CameraMarkers markers;
-    private final CutsceneOriginStore origins;
     private final CutsceneViewStore views;
     private final ConversationManager conversations;
     private final CutsceneHud hud;
+    private final CutsceneCamera camera;
+    private final SkipResponder responder;
 
     private final Map<UUID, CutsceneSession> sessions = new ConcurrentHashMap<>();
     private @Nullable BukkitTask task;
@@ -90,11 +77,11 @@ public class CutsceneManager implements Listener {
                     QuestPrimitiveHandlers handlers) {
         this.core = core;
         this.registry = registry;
-        this.markers = markers;
-        this.origins = origins;
         this.views = views;
         this.conversations = conversations;
         this.hud = hud;
+        this.camera = new CutsceneCamera(core, markers, origins);
+        this.responder = new SkipResponder(conversations);
 
         // What a console-authored quest or conversation dispatches. The old action.start_cinematic name is still
         // answered so rows published against it keep working; its id now names a cutscene.
@@ -148,7 +135,7 @@ public class CutsceneManager implements Listener {
         final CutsceneSession session = new CutsceneSession(player.getUniqueId(), cutscene,
                 views.hasSeen(player.getUniqueId(), cutscene.getId()));
 
-        if (cutscene.hasCamera() && !openCamera(player, session, cutscene.getCamera())) {
+        if (cutscene.hasCamera() && !camera.openCamera(player, session, cutscene.getCamera())) {
             return false;
         }
 
@@ -171,53 +158,6 @@ public class CutsceneManager implements Listener {
     }
 
     /**
-     * Takes the player's camera for a cutscene's camera track.
-     * <p>
-     * Every beat's marker is resolved before anything visible happens, and a single missing one refuses the whole
-     * cutscene: a camera track that breaks at beat six has already put the player in spectator, and putting them back
-     * from there is a worse outcome than never having started.
-     *
-     * @return true if the camera was taken
-     */
-    private boolean openCamera(@NotNull Player player, @NotNull CutsceneSession session, @NotNull Cinematic cinematic) {
-        final World world = player.getWorld();
-        final List<CameraPose> poses = new ArrayList<>(cinematic.getBeats().size());
-        for (Beat beat : cinematic.getBeats()) {
-            final Optional<CameraPose> pose = markers.pose(world, beat.getId());
-            if (pose.isEmpty()) {
-                log.warn("Cutscene {} wants camera marker '{}', which world '{}' does not declare",
-                        session.getCutsceneId(), beat.getId(), world.getName()).submit();
-                UtilMessage.simpleMessage(player, "Cutscene", "That cutscene is not set up in this world.");
-                return false;
-            }
-            poses.add(pose.get());
-        }
-
-        // Persisted before the game mode changes. Everything after this line is recoverable precisely because it ran.
-        origins.put(CutsceneOrigin.capture(player.getUniqueId(), session.getCutsceneId(),
-                player.getLocation(), player.getGameMode()));
-
-        // The viewer's own body moves first, and keeps moving for the rest of the cutscene. Spectating an entity
-        // changes what the client renders from, not where the player is: leave the body behind and the camera looks
-        // out over chunks the server is not streaming to them, which reads as an empty world.
-        final Location start = poses.getFirst().toLocation(world);
-        player.teleport(start);
-        player.setGameMode(GameMode.SPECTATOR);
-
-        final CameraMarker marker = new CameraMarker(start);
-        session.attachCamera(cinematic, poses, marker);
-        session.enterBeat(0);
-
-        // Deferred a tick so the marker's spawn packet has been flushed before the client is told to spectate it.
-        UtilServer.runTaskLater(core, () -> {
-            if (player.isOnline() && !session.isFinished()) {
-                marker.attach(player);
-            }
-        }, 1L);
-        return true;
-    }
-
-    /**
      * Grows a camera track on a cutscene that did not have one - the "a conversation starts a cinematic" case.
      * <p>
      * The conversation is not ended and not restarted: it carries on from the node it is on while the camera takes
@@ -231,7 +171,7 @@ public class CutsceneManager implements Listener {
         if (session == null || session.hasCamera() || cinematic.isEmpty()) {
             return false;
         }
-        if (!openCamera(player, session, cinematic)) {
+        if (!camera.openCamera(player, session, cinematic)) {
             return false;
         }
         conversations.manage(player);
@@ -259,30 +199,6 @@ public class CutsceneManager implements Listener {
         session.exitEffects();
         session.enterBeat(index);
         return true;
-    }
-
-    /**
-     * Keeps the viewer's body with the camera, and keeps them welded to it.
-     * <p>
-     * Only on drift rather than every tick: a teleport fires a PlayerTeleportEvent through every listener on the
-     * server, and twenty a second for the length of a cutscene is a real cost for no gain - the body only has to be
-     * close enough that the chunks around the shot are streaming. Re-asserting the target straight afterwards matters
-     * because a teleport can drop the client's camera back onto the player themselves.
-     */
-    private void followCamera(@NotNull Player player, @NotNull CutsceneSession session) {
-        final CameraMarker marker = session.getMarker();
-        if (marker == null || session.isResponding()) {
-            // Answering a question: the body is standing in the shot itself, so there is nothing to follow and
-            // re-asserting the spectator target would take the hotbar straight back off them.
-            return;
-        }
-
-        final Location camera = marker.getLocation();
-        if (!player.getWorld().equals(camera.getWorld())
-                || player.getLocation().distanceSquared(camera) > FOLLOW_DISTANCE_SQUARED) {
-            player.teleport(camera);
-        }
-        marker.reattach(player);
     }
 
     /** Ends a cutscene early, restoring the viewer exactly as a natural ending would. */
@@ -346,91 +262,20 @@ public class CutsceneManager implements Listener {
             return;
         }
 
-        syncResponder(player, session);
+        responder.syncResponder(player, session);
         if (session.hasCamera()) {
-            followCamera(player, session);
+            camera.followCamera(player, session);
         }
 
-        readSkipInput(session, player);
+        final SkipScope requested = responder.readSkipInput(session, player);
+        if (requested != null) {
+            skip(player, requested);
+        }
         if (session.isFinished()) {
             return;
         }
         if (!session.tick()) {
             finish(session, true);
-        }
-    }
-
-    /**
-     * Turns SNEAK into a skip. A tap skips the beat, a hold skips the cutscene - and the hold fires the moment it is
-     * long enough rather than on release, so the player is not left wondering whether it took.
-     */
-    private void readSkipInput(@NotNull CutsceneSession session, @NotNull Player player) {
-        if (!player.isSneaking()) {
-            final int held = session.getSneakTicks();
-            session.setSneakTicks(0);
-            if (held > 0 && held < SKIP_HOLD_TICKS) {
-                skip(player, SkipScope.BEAT);
-            }
-            return;
-        }
-
-        session.setSneakTicks(session.getSneakTicks() + 1);
-        if (session.getSneakTicks() == SKIP_HOLD_TICKS) {
-            skip(player, SkipScope.CUTSCENE);
-        }
-    }
-
-    /**
-     * Hands the viewer their body back for exactly as long as a dialogue line is waiting on them, and takes it away
-     * again the moment they have answered or closed it.
-     * <p>
-     * Spectator has no hotbar, which is the surface the response cursor is scrolled and confirmed on, so a line asked
-     * mid-cutscene would otherwise be unanswerable - and a terminal line is no different, since the key that closes it
-     * is the same key. A line still typing itself out is not waiting on anything and stays in spectator, so survival
-     * is held for the window where it buys something and no longer.
-     * <p>
-     * Everything spectator was doing for free has to be asserted by hand for the width of that window: invisibility so
-     * neither the world nor the viewer's own first-person arm shows a body standing in the shot, invulnerability so
-     * nothing can reach them, and no gravity so a camera in open air is not somewhere they fall out of. Movement and
-     * facing are held by {@link #onMove}, and the hotbar the survival body brings with it is already empty on the
-     * client for the whole session.
-     */
-    private void syncResponder(@NotNull Player player, @NotNull CutsceneSession session) {
-        final boolean prompting = session.hasCamera() && conversations.isAwaitingChoice(player);
-        if (prompting == session.isResponding()) {
-            return;
-        }
-        if (prompting) {
-            openResponder(player, session);
-        } else {
-            closeResponder(player, session);
-        }
-    }
-
-    private void openResponder(@NotNull Player player, @NotNull CutsceneSession session) {
-        final CameraMarker marker = session.getMarker();
-        if (marker == null) {
-            return;
-        }
-        session.setResponding(true);
-        player.setSpectatorTarget(null);
-        player.teleport(marker.getLocation());
-        player.setGameMode(GameMode.SURVIVAL);
-        player.setInvisible(true);
-        player.setInvulnerable(true);
-        player.setGravity(false);
-    }
-
-    /** Drops the survival window. Puts the camera back only while the cutscene is still running. */
-    private void closeResponder(@NotNull Player player, @NotNull CutsceneSession session) {
-        session.setResponding(false);
-        player.setInvisible(false);
-        player.setInvulnerable(false);
-        player.setGravity(true);
-
-        final CameraMarker marker = session.getMarker();
-        if (marker != null && !session.isFinished()) {
-            marker.attach(player);
         }
     }
 
@@ -447,7 +292,7 @@ public class CutsceneManager implements Listener {
         final Player player = session.getPlayer();
         if (player != null) {
             if (session.isResponding()) {
-                closeResponder(player, session);
+                responder.closeResponder(player, session);
             }
             if (session.getDefinition().hasDialogue() && conversations.inConversation(player)) {
                 // Run the rest of the dialogue out rather than dropping it: its responses carry the things the
@@ -460,32 +305,12 @@ public class CutsceneManager implements Listener {
             }
             hud.detach(player, session);
             player.updateInventory();
-            restore(player, session);
+            camera.restore(player, session);
             if (completed && session.getDefinition().isRecordView()) {
                 views.record(player, session.getCutsceneId());
             }
         }
         session.getCompletion().complete(completed);
-    }
-
-    /** Puts the viewer back where they were and drops the durable record that said where that was. */
-    private void restore(@NotNull Player player, @NotNull CutsceneSession session) {
-        final CameraMarker marker = session.getMarker();
-        if (marker == null) {
-            return;
-        }
-
-        marker.release(player);
-        final CutsceneOrigin origin = origins.get(player.getUniqueId()).orElse(null);
-        final Location location = origin == null ? null : origin.toLocation();
-        if (location != null) {
-            player.teleport(location);
-        }
-        if (origin != null) {
-            player.setGameMode(origin.toGameMode());
-        }
-        origins.remove(player.getUniqueId());
-        marker.remove();
     }
 
     /** Drops a session whose viewer is gone, leaving the durable origin so their next join restores them. */
@@ -496,7 +321,7 @@ public class CutsceneManager implements Listener {
         final Player player = session.getPlayer();
         if (player != null) {
             if (session.isResponding()) {
-                closeResponder(player, session);
+                responder.closeResponder(player, session);
             }
             hud.detach(player, session);
             player.updateInventory();
@@ -508,36 +333,6 @@ public class CutsceneManager implements Listener {
         session.getCompletion().complete(false);
     }
 
-    /**
-     * Restores a viewer who logged out or crashed mid-cutscene. Runs on join for anyone holding an origin record,
-     * whether or not this server process ever knew about their session.
-     */
-    public void restoreIfStranded(@NotNull Player player) {
-        final CutsceneOrigin origin = origins.get(player.getUniqueId()).orElse(null);
-        if (origin == null) {
-            return;
-        }
-
-        final Location location = origin.toLocation();
-        // Deferred a tick: changing game mode and teleporting inside the join event itself is unreliable.
-        UtilServer.runTaskLater(core, () -> {
-            player.setSpectatorTarget(null);
-            // A disconnect during a response window leaves these on the saved player, unlike the game mode.
-            player.setInvisible(false);
-            player.setInvulnerable(false);
-            player.setGravity(true);
-            // Nothing to give back: the cutscene hid the inventory on the client only, so a disconnect through one
-            // costs the view and never the items. This just draws the real one again.
-            player.updateInventory();
-            if (location != null) {
-                player.teleport(location);
-            }
-            player.setGameMode(origin.toGameMode());
-            origins.remove(player.getUniqueId());
-            log.info("Restored {} after a disconnect during cutscene {}", player.getName(), origin.getCutscene()).submit();
-        }, 2L);
-    }
-
     /** @return a future completing when this player's cutscene ends, true only if it ran to its end. */
     public @NotNull CompletableFuture<Boolean> completion(@NotNull Player player) {
         final CutsceneSession session = sessions.get(player.getUniqueId());
@@ -547,7 +342,7 @@ public class CutsceneManager implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         views.load(event.getPlayer().getUniqueId());
-        restoreIfStranded(event.getPlayer());
+        camera.restoreIfStranded(event.getPlayer());
     }
 
     @EventHandler

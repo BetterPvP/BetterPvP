@@ -37,7 +37,8 @@ java {
 }
 
 repositories {
-
+    // Google's copy of Maven Central first, since Central rate-limits busy CI runners
+    maven("https://maven-central.storage-download.googleapis.com/maven2/")
     mavenLocal()
     mavenCentral()
 }
@@ -50,11 +51,10 @@ subprojects {
     }
 
     repositories {
-        // Google's copy of Maven Central first, since Central rate-limits busy CI runners
+        // Google's copy of Maven Central first, since Central rate-limits busy CI runners. Central and the plugin
+        // portal, which forwards to Central, come last, so a library from another repository never waits on them.
         maven("https://maven-central.storage-download.googleapis.com/maven2/")
-        gradlePluginPortal()
         mavenLocal()
-        mavenCentral()
         maven("https://repo.papermc.io/repository/maven-public/")
         maven("https://oss.sonatype.org/content/repositories/snapshots/")
         maven("https://mvn.lumine.io/repository/maven-public/")
@@ -75,6 +75,8 @@ subprojects {
           url =  uri("http://repo.mykindos.me:8081/repository/maven-public/")
             isAllowInsecureProtocol = true
         }
+        mavenCentral()
+        gradlePluginPortal()
     }
 
     // Set java language version
@@ -151,7 +153,7 @@ subprojects {
 }
 
 tasks.register("coverageFloors") {
-    description = "Fails when a module's line coverage drops below its floor in coverage-floors.properties."
+    description = "Fails when line coverage drops below a floor in coverage-floors.properties, and shows each target."
     group = "verification"
     val modules = subprojects.filter { it.name != "private" }
     dependsOn(modules.map { "${it.path}:jacocoTestReport" })
@@ -159,11 +161,12 @@ tasks.register("coverageFloors") {
         it.name to it.layout.buildDirectory.file("reports/jacoco/jacocoTestReport.xml").get().asFile
     }
     val floorsFile = file("coverage-floors.properties")
+    val targetsFile = file("coverage-targets.properties")
     val summaryFile = layout.buildDirectory.file("reports/coverage/summary.md").get().asFile
     doLast {
-        val rows = CoverageFloors.check(reports, floorsFile, summaryFile)
+        val rows = CoverageFloors.check(reports, floorsFile, targetsFile, summaryFile)
         logger.lifecycle(summaryFile.readText())
-        val failed = rows.filter { it.failed }.map { it.module }
+        val failed = rows.filter { it.failed }.map { it.name }
         if (failed.isNotEmpty()) {
             throw GradleException("Line coverage is below the floor for: ${failed.joinToString()}")
         }

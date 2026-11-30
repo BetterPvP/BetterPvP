@@ -51,6 +51,7 @@ BetterPvP is a Minecraft network: Paper plugins for the game servers, a Velocity
 - CI runs both on every pull request (`.github/workflows/test.yml`), and both have to pass.
 - Run the tests for the modules you touched before opening a pull request. Add a unit test for each `[auto]` acceptance criterion.
 - Check line coverage with `./gradlew test coverageFloors`. It prints each module's coverage and fails if one is below its floor in `coverage-floors.properties`. CI counts the cross-service tests too, so with Docker running use `./gradlew test :core:networkTest :clans:networkTest coverageFloors` to see the same numbers. Generated jOOQ and Lombok code don't count.
+- `coverage-targets.properties` holds where each floor is heading, shown in the table's Target column. A key like `core.framework.economy` is a package of a module, with its own floor and target.
 - Floors only rise. When the table says a floor can rise, raise it in the same pull request. Lowering a floor needs a reason in the pull request description.
 - On Windows, git needs `core.longpaths` set to check out the whole tree.
 

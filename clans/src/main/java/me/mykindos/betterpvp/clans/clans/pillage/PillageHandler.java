@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.pillage;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.components.clans.IClan;
@@ -25,7 +25,7 @@ public class PillageHandler {
 
 
     @Inject
-    public PillageHandler(Clans clans) {
+    PillageHandler(Clans clans) {
         this.clans = clans;
     }
 

@@ -25,6 +25,8 @@ import java.util.UUID;
  */
 public class ClanStore {
 
+    private static final String UNIQUE_VIOLATION = "23505";
+
     private final DataSource dataSource;
 
     public ClanStore(@NotNull DataSource dataSource) {
@@ -198,9 +200,10 @@ public class ClanStore {
         if (taken) {
             throw new ClanRefusal(chunk + " is claimed by another clan");
         }
-        update(connection, """
-                INSERT INTO clan_territory (clan, chunk) VALUES (?, ?)
-                ON CONFLICT (clan, chunk) DO NOTHING""", clan, chunk);
+        // The realm's unique index refuses a claim another writer made since the check above
+        refuseOnConflict(chunk + " is claimed by another clan", () -> update(connection, """
+                INSERT INTO clan_territory (clan, chunk, realm) SELECT ?, ?, realm FROM clans WHERE id = ?
+                ON CONFLICT (clan, chunk) DO NOTHING""", clan, chunk, clan));
     }
 
     private void dominance(@NotNull Connection connection, long clan, long other, @NotNull String value)
@@ -291,9 +294,9 @@ public class ClanStore {
         if (elsewhere) {
             throw new ClanRefusal(member + " is already in another clan");
         }
-        update(connection, """
-                INSERT INTO clan_members (clan, member, rank) VALUES (?, ?, ?)
-                ON CONFLICT (clan, member) DO UPDATE SET rank = EXCLUDED.rank""", clan, member.toString(), rank);
+        refuseOnConflict(member + " is already in another clan", () -> update(connection, """
+                INSERT INTO clan_members (clan, member, rank, realm) SELECT ?, ?, ?, realm FROM clans WHERE id = ?
+                ON CONFLICT (clan, member) DO UPDATE SET rank = EXCLUDED.rank""", clan, member.toString(), rank, clan));
     }
 
     /** @param seen the rank the issuer saw, which must still be stored, or null to step from whatever is */
@@ -386,6 +389,23 @@ public class ClanStore {
             throw new ClanRefusal("The mutation is missing a field its op needs");
         }
         return value;
+    }
+
+    /** Turns a broken unique index into a refusal, since another writer got there first. */
+    private static void refuseOnConflict(@NotNull String refusal, @NotNull Write write) throws ClanRefusal, SQLException {
+        try {
+            write.run();
+        } catch (SQLException ex) {
+            if (UNIQUE_VIOLATION.equals(ex.getSQLState())) {
+                throw new ClanRefusal(refusal);
+            }
+            throw ex;
+        }
+    }
+
+    @FunctionalInterface
+    private interface Write {
+        void run() throws SQLException;
     }
 
     private static boolean exists(@NotNull Connection connection, @NotNull String sql, Object... arguments)

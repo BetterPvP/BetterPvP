@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.writer;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
@@ -54,8 +54,8 @@ public class ServiceClanWriter implements ClanWriter {
     private final Map<Long, Map<String, BigDecimal>> queuedAmounts = new ConcurrentHashMap<>();
 
     @Inject
-    public ServiceClanWriter(@NotNull Clans clans, @NotNull MessageBus bus, @NotNull ClanChangeFeed feed,
-                             @NotNull ClanRepository repository) {
+    ServiceClanWriter(@NotNull Clans clans, @NotNull MessageBus bus, @NotNull ClanChangeFeed feed,
+                      @NotNull ClanRepository repository) {
         this.clans = clans;
         this.bus = bus;
         this.feed = feed;

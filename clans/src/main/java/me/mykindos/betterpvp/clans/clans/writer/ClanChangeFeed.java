@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.clans.clans.writer;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.Builder;
 import lombok.CustomLog;
 import lombok.Value;
@@ -99,8 +99,8 @@ public class ClanChangeFeed {
     private final Map<Long, Set<UUID>> leaving = new ConcurrentHashMap<>();
 
     @Inject
-    public ClanChangeFeed(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull ClanRepository repository,
-                          @NotNull Provider<CampPermissions> campPermissions, @NotNull Provider<ClanBank> bank) {
+    ClanChangeFeed(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull ClanRepository repository,
+                   @NotNull Provider<CampPermissions> campPermissions, @NotNull Provider<ClanBank> bank) {
         this.clans = clans;
         this.clanManager = clanManager;
         this.repository = repository;

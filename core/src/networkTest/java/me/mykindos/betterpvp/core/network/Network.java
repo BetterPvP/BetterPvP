@@ -321,6 +321,16 @@ public final class Network implements AutoCloseable {
         running.add(service::stop);
     }
 
+    /** The clan table a migration statement creates, alters or writes, as the statement pattern captured it. */
+    private static String tableOf(Matcher matcher) {
+        for (int group = 1; group <= matcher.groupCount(); group++) {
+            if (matcher.group(group) != null) {
+                return matcher.group(group);
+            }
+        }
+        return "";
+    }
+
     /** The pool {@code ClansServiceApplication} builds. */
     private @NotNull HikariDataSource clansDataSource() {
         final HikariConfig hikari = new HikariConfig();
@@ -333,7 +343,9 @@ public final class Network implements AutoCloseable {
 
     /** The clan tables as the clans plugin's migrations create them, which is where the service expects them. */
     private void createClanTables() throws Exception {
-        final Pattern create = Pattern.compile("CREATE TABLE IF NOT EXISTS (\\w+)\\s*\\(.*?\\);", Pattern.DOTALL);
+        final Pattern create = Pattern.compile("^(?:CREATE TABLE IF NOT EXISTS (\\w+)\\s*\\(.*?\\);"
+                + "|(?:ALTER TABLE|UPDATE|DELETE FROM) (\\w+)\\b[^;]*;"
+                + "|CREATE UNIQUE INDEX IF NOT EXISTS \\w+ ON (\\w+)\\b[^;]*;)", Pattern.DOTALL | Pattern.MULTILINE);
         final Set<String> tables = Set.of("clans", "clan_metadata", "clan_members", "clan_alliances", "clan_enemies",
                 "clan_camp_permissions", "clan_properties", "clan_territory", "clan_energy_drains",
                 "clan_change_sequence", "clan_pillages");
@@ -343,7 +355,7 @@ public final class Network implements AutoCloseable {
             for (Path file : files.sorted().toList()) {
                 final Matcher matcher = create.matcher(Files.readString(file));
                 while (matcher.find()) {
-                    if (tables.contains(matcher.group(1))) {
+                    if (tables.contains(tableOf(matcher))) {
                         statement.execute(matcher.group());
                     }
                 }

@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.clans.writer;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.pillage.PillageFixtures;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageHandler;
 import me.mykindos.betterpvp.clans.clans.pillage.StoredPillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
@@ -36,7 +37,7 @@ class ClanFeedPillageTest {
 
     private final Map<Long, Clan> held = new ConcurrentHashMap<>();
     private final ClanRepository repository = mock(ClanRepository.class);
-    private final PillageHandler pillages = new PillageHandler(mock(Clans.class));
+    private final PillageHandler pillages = PillageFixtures.pillageHandler(mock(Clans.class));
     private MockedStatic<Bukkit> bukkit;
     private ClanChangeFeed feed;
 

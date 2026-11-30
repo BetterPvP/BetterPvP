@@ -4,9 +4,9 @@ import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
@@ -45,7 +45,7 @@ public class PacketHatController {
     private final ItemFactory itemFactory;
 
     @Inject
-    public PacketHatController(HatProtocol protocol, ItemFactory itemFactory) {
+    PacketHatController(HatProtocol protocol, ItemFactory itemFactory) {
         PacketEvents.getAPI().getEventManager().registerListener(new RemapperIn(this, protocol), PacketListenerPriority.HIGH);
         PacketEvents.getAPI().getEventManager().registerListener(new RemapperOut(this), PacketListenerPriority.HIGH);
         this.itemFactory = itemFactory;

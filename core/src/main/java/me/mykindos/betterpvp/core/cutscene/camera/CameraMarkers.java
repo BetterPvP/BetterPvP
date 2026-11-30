@@ -1,11 +1,12 @@
 package me.mykindos.betterpvp.core.cutscene.camera;
 
-import com.google.inject.Singleton;
 import dev.brauw.mapper.Mapper;
 import dev.brauw.mapper.region.PerspectiveRegion;
 import dev.brauw.mapper.tag.PatternTag;
 import dev.brauw.mapper.tag.RegionScope;
 import dev.brauw.mapper.tag.TagRegistry;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.MapperHelper;
@@ -46,6 +47,10 @@ public class CameraMarkers implements Reloadable, Listener {
     private final Map<UUID, Map<String, PerspectiveRegion>> byWorld = new ConcurrentHashMap<>();
 
     private boolean tagsRegistered;
+
+    @Inject
+    CameraMarkers() {
+    }
 
     /**
      * Teaches the map editor about the {@code camera} data-point once every plugin is up.

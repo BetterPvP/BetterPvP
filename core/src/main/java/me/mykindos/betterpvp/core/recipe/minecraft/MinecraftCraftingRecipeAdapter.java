@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.recipe.minecraft;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
@@ -43,7 +43,7 @@ public class MinecraftCraftingRecipeAdapter {
     private final Set<NamespacedKey> disabledRecipeKeys = new HashSet<>();
 
     @Inject
-    private MinecraftCraftingRecipeAdapter(Provider<ItemFactory> itemFactory, Provider<CraftingRecipeRegistry> registry) {
+    MinecraftCraftingRecipeAdapter(Provider<ItemFactory> itemFactory, Provider<CraftingRecipeRegistry> registry) {
         this.itemFactory = itemFactory;
         this.registry = registry;
     }

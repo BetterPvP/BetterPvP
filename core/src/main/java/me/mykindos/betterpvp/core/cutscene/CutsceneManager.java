@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.cutscene;
 
 import com.destroystokyo.paper.event.player.PlayerStopSpectatingEntityEvent;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.cutscene.camera.Beat;
@@ -85,9 +85,9 @@ public class CutsceneManager implements Listener {
     private @Nullable BukkitTask task;
 
     @Inject
-    public CutsceneManager(Core core, CutsceneRegistry registry, CameraMarkers markers, CutsceneOriginStore origins,
-                           CutsceneViewStore views, ConversationManager conversations, CutsceneHud hud,
-                           QuestPrimitiveHandlers handlers) {
+    CutsceneManager(Core core, CutsceneRegistry registry, CameraMarkers markers, CutsceneOriginStore origins,
+                    CutsceneViewStore views, ConversationManager conversations, CutsceneHud hud,
+                    QuestPrimitiveHandlers handlers) {
         this.core = core;
         this.registry = registry;
         this.markers = markers;

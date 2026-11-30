@@ -5,6 +5,7 @@ import dagger.Component;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.ClientConfig;
+import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategoryManager;
 import me.mykindos.betterpvp.core.client.network.PlayerChanges;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentRepository;
 import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
@@ -14,6 +15,8 @@ import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
+import me.mykindos.betterpvp.core.cutscene.camera.CameraMarkers;
+import me.mykindos.betterpvp.core.cutscene.skip.CutsceneViewStore;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.effects.ProtectionConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
@@ -21,6 +24,7 @@ import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
 import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerModule;
+import me.mykindos.betterpvp.core.framework.hat.HatProtocol;
 import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
 import me.mykindos.betterpvp.core.framework.net.NetModule;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
@@ -31,8 +35,10 @@ import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
+import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
 import me.mykindos.betterpvp.core.quest.QuestRegistry;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationRegistry;
+import me.mykindos.betterpvp.core.recipe.minecraft.MinecraftCraftingRecipeAdapter;
 import me.mykindos.betterpvp.core.repair.RepairConfig;
 import me.mykindos.betterpvp.core.repair.SalvageConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
@@ -40,6 +46,8 @@ import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
 import me.mykindos.betterpvp.core.trade.TradeConfig;
 import me.mykindos.betterpvp.core.world.WorldConfig;
+import me.mykindos.betterpvp.core.world.WorldHandler;
+import me.mykindos.betterpvp.core.world.construction.blueprint.StructureBlueprintItem;
 
 /**
  * Core's Dagger component, and the {@link CoreServices} that plugins depend on. It builds its services itself, apart
@@ -50,13 +58,25 @@ import me.mykindos.betterpvp.core.world.WorldConfig;
 public interface CoreComponent extends CoreServices {
 
     // Only classes Guice still builds ask for these, through the bridge, so they stay out of CoreServices
+    AchievementCategoryManager achievementCategoryManager();
+
+    CameraMarkers cameraMarkers();
+
     ClientSQLLayer clientSQLLayer();
 
     ComponentSerializationRegistry componentSerializationRegistry();
 
     ConversationRegistry conversationRegistry();
 
+    CutsceneViewStore cutsceneViewStore();
+
+    DialogSessions dialogSessions();
+
     GlobalBlockBreakRulesImpl globalBlockBreakRulesImpl();
+
+    HatProtocol hatProtocol();
+
+    MinecraftCraftingRecipeAdapter minecraftCraftingRecipeAdapter();
 
     NetworkLayer networkLayer();
 
@@ -75,6 +95,10 @@ public interface CoreComponent extends CoreServices {
     SiteHosts siteHosts();
 
     StatBuilder statBuilder();
+
+    StructureBlueprintItem structureBlueprintItem();
+
+    WorldHandler worldHandler();
 
     TypedConfig<ActivityConfig> activityConfig();
 

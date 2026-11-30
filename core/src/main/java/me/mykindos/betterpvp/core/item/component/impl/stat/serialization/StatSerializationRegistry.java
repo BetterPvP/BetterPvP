@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.stat.serialization;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.component.impl.stat.ItemStat;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypes;
@@ -31,7 +31,7 @@ public class StatSerializationRegistry {
     private final IntegerStatSerializer integerSerializer;
 
     @Inject
-    public StatSerializationRegistry(StatTypeRegistry typeRegistry) {
+    StatSerializationRegistry(StatTypeRegistry typeRegistry) {
         this.typeRegistry = typeRegistry;
 
         // Create singleton serializers

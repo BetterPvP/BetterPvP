@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.repository;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.achievements.IAchievement;
 import me.mykindos.betterpvp.core.client.stats.RealmManager;
@@ -41,7 +41,7 @@ public class AchievementCompletionRepository {
     private final RealmManager realmManager;
 
     @Inject
-    public AchievementCompletionRepository(Database database, RealmManager realmManager) {
+    AchievementCompletionRepository(Database database, RealmManager realmManager) {
         this.database = database;
         this.realmManager = realmManager;
     }

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.menu.dialog.screen;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.utilities.Resources;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.ShadowColor;
@@ -29,6 +30,7 @@ public class GuiRegistry {
     private final Map<String, String> sounds = new HashMap<>();
     private final Map<String, BiFunction<Object, List<Object>, Object>> formatters = new HashMap<>();
 
+    @Inject
     public GuiRegistry() {
         textStyle("core", "body", text -> text.color(TextColor.color(0x2A2C30)).shadowColor(ShadowColor.none()));
         textStyle("core", "muted", text -> text.color(TextColor.color(0x4A4C51)).shadowColor(ShadowColor.none()));

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.cutscene;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.store.RecordCodec;
 import me.mykindos.betterpvp.core.framework.store.RecordStore;
@@ -24,7 +24,7 @@ public class CutsceneOriginStore {
     private final RecordStore<CutsceneOrigin> store;
 
     @Inject
-    private CutsceneOriginStore(@NotNull Core core) {
+    CutsceneOriginStore(@NotNull Core core) {
         this.store = new RecordStore<>(new File(core.getDataFolder(), "/data/cutscenes/origins"), new Codec());
     }
 

@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.menu.dialog;
 
-import com.google.inject.Singleton;
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.DialogBase;
@@ -10,6 +9,8 @@ import io.papermc.paper.registry.data.dialog.input.DialogInput;
 import io.papermc.paper.registry.data.dialog.input.NumberRangeDialogInput;
 import io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.bukkit.entity.Player;
 
 import java.util.List;
@@ -20,6 +21,10 @@ import java.util.List;
  */
 @Singleton
 public class PaperDialogSender implements DialogSender {
+
+    @Inject
+    PaperDialogSender() {
+    }
 
     @Override
     public void show(Player player, CompiledDialog compiled) {

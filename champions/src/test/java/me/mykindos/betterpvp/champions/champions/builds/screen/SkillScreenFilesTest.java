@@ -45,7 +45,7 @@ class SkillScreenFilesTest {
 
     /** Core loads first, as on the server, since the class tabs size to core's role names. */
     private static GuiScreens screens() throws IOException {
-        final GuiScreens screens = new GuiScreens(new GuiRegistry(), new DialogSessions(null, null));
+        final GuiScreens screens = new GuiScreens(new GuiRegistry(), new DialogSessions(null, null, null));
         screens.load("core", GuiScreens.class);
         screens.load("champions", files());
         return screens;

@@ -13,9 +13,22 @@ import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.block.SmartBlock;
+import me.mykindos.betterpvp.core.client.achievements.IAchievement;
+import me.mykindos.betterpvp.core.client.achievements.category.IAchievementCategory;
+import me.mykindos.betterpvp.core.client.achievements.types.loaded.IConfigAchievementLoader;
+import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.coretips.CoreTip;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
+import me.mykindos.betterpvp.core.item.ItemKey;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableItem;
+import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmo;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
+import me.mykindos.betterpvp.core.logging.formatters.ILogFormatter;
+import me.mykindos.betterpvp.core.stats.Leaderboard;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import org.junit.jupiter.api.Test;
 
@@ -59,6 +72,12 @@ class CoreBridgeTest {
     private static final Pattern PACKAGE = Pattern.compile("^package ([\\w.]+);", Pattern.MULTILINE);
     private static final Pattern INJECTED_CONSTRUCTOR = Pattern.compile("@Inject\\s+(?:public |protected |private )?\\w+\\s*\\(([^)]*)\\)");
     private static final Pattern INJECTED_FIELD = Pattern.compile("@Inject\\s+(?:@[\\w.]+(?:\\([^)]*\\))?\\s+)*(?:private |protected |public )?(?:final )?([\\w.]+)(?:<[^;=]*>)?\\s+\\w+\\s*;");
+    /**
+     * What core's loaders scan for by supertype, each built through Guice.
+     */
+    private static final List<Class<?>> SCANNED_SUPERTYPES = List.of(CannonAmmo.class, Command.class, CoreTip.class,
+            IAchievement.class, IAchievementCategory.class, IConfigAchievementLoader.class, ILogFormatter.class,
+            Leaderboard.class, Reloadable.class, SmartBlock.class, Socketable.class, SocketableItem.class);
     private static final Pattern LOOKUP = Pattern.compile("getInstance\\(\\s*([\\w.]+)\\.class\\s*\\)");
 
     @Test
@@ -141,12 +160,13 @@ class CoreBridgeTest {
     }
 
     /**
-     * Whether core's loaders find a class by scanning: listeners, reload hooks and plugin adapters.
+     * Whether core's loaders find a class by scanning and ask Guice for it.
      */
     private static boolean foundByScan(Class<?> type) {
         final boolean concrete = !type.isInterface() && !Modifier.isAbstract(type.getModifiers());
         return type.isAnnotationPresent(BPvPListener.class) || type.isAnnotationPresent(PluginAdapter.class)
-                || (concrete && Reloadable.class.isAssignableFrom(type));
+                || type.isAnnotationPresent(ItemKey.class) || type.isAnnotationPresent(SubCommand.class)
+                || (concrete && SCANNED_SUPERTYPES.stream().anyMatch(supertype -> supertype.isAssignableFrom(type)));
     }
 
     /**

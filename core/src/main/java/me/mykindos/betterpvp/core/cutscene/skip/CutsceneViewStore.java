@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.cutscene.skip;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.database.Database;
 import org.bukkit.entity.Player;
@@ -38,7 +38,7 @@ public class CutsceneViewStore {
     private final Map<UUID, Set<String>> seen = new ConcurrentHashMap<>();
 
     @Inject
-    public CutsceneViewStore(Database database) {
+    CutsceneViewStore(Database database) {
         this.database = database;
     }
 

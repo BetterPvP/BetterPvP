@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.stat;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.NotNull;
 
@@ -23,7 +23,7 @@ public class StatTypeRegistry {
     private final Map<NamespacedKey, StatType<?>> types = new HashMap<>();
 
     @Inject
-    public StatTypeRegistry() {
+    StatTypeRegistry() {
         // Registry is populated by StatTypes static initializer
     }
 

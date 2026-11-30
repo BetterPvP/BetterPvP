@@ -76,6 +76,7 @@ import me.mykindos.betterpvp.core.item.impl.EternalFlame;
 import me.mykindos.betterpvp.core.item.impl.RunicDust;
 import me.mykindos.betterpvp.core.item.impl.RunicPlate;
 import me.mykindos.betterpvp.core.item.impl.ShadowQuill;
+import me.mykindos.betterpvp.core.item.impl.ability.EndlessQuiverAbility;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoRegistry;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonConfig;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonFactory;
@@ -241,6 +242,7 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(Database.class).toProvider(component::database);
         bind(DialogSessions.class).toProvider(component::dialogSessions);
         bind(EffectManager.class).toProvider(component::effectManager);
+        bind(EndlessQuiverAbility.class).toProvider(component::endlessQuiverAbility);
         bind(EnergyService.class).toProvider(component::energyService);
         bind(EntityHealthService.class).toProvider(component::entityHealthService);
         bind(EternalFlame.class).toProvider(component::eternalFlame);

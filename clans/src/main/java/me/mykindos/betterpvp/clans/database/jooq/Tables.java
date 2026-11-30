@@ -4,18 +4,25 @@
 package me.mykindos.betterpvp.clans.database.jooq;
 
 
+import me.mykindos.betterpvp.clans.database.jooq.tables.CampCasualties;
+import me.mykindos.betterpvp.clans.database.jooq.tables.CampProsperity;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanAlliances;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanCampPermissions;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanChangeSequence;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanDroppedDuplicates;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanEnemies;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanEnergyDrains;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanInsurance;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanMembers;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanMetadata;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanPillages;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanProperties;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanTerritory;
 import me.mykindos.betterpvp.clans.database.jooq.tables.Clans;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClansDominanceScale;
-import me.mykindos.betterpvp.clans.database.jooq.tables.ClansFieldsOres;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClansKills;
 import me.mykindos.betterpvp.clans.database.jooq.tables.GetClanKillLogs;
+import me.mykindos.betterpvp.clans.database.jooq.tables.PersonalMinePoints;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.GetClanKillLogsRecord;
 
 import org.jooq.Configuration;
@@ -30,14 +37,44 @@ import org.jooq.Result;
 public class Tables {
 
     /**
+     * The table <code>public.camp_casualties</code>.
+     */
+    public static final CampCasualties CAMP_CASUALTIES = CampCasualties.CAMP_CASUALTIES;
+
+    /**
+     * The table <code>public.camp_prosperity</code>.
+     */
+    public static final CampProsperity CAMP_PROSPERITY = CampProsperity.CAMP_PROSPERITY;
+
+    /**
      * The table <code>public.clan_alliances</code>.
      */
     public static final ClanAlliances CLAN_ALLIANCES = ClanAlliances.CLAN_ALLIANCES;
 
     /**
+     * The table <code>public.clan_camp_permissions</code>.
+     */
+    public static final ClanCampPermissions CLAN_CAMP_PERMISSIONS = ClanCampPermissions.CLAN_CAMP_PERMISSIONS;
+
+    /**
+     * The table <code>public.clan_change_sequence</code>.
+     */
+    public static final ClanChangeSequence CLAN_CHANGE_SEQUENCE = ClanChangeSequence.CLAN_CHANGE_SEQUENCE;
+
+    /**
+     * The table <code>public.clan_dropped_duplicates</code>.
+     */
+    public static final ClanDroppedDuplicates CLAN_DROPPED_DUPLICATES = ClanDroppedDuplicates.CLAN_DROPPED_DUPLICATES;
+
+    /**
      * The table <code>public.clan_enemies</code>.
      */
     public static final ClanEnemies CLAN_ENEMIES = ClanEnemies.CLAN_ENEMIES;
+
+    /**
+     * The table <code>public.clan_energy_drains</code>.
+     */
+    public static final ClanEnergyDrains CLAN_ENERGY_DRAINS = ClanEnergyDrains.CLAN_ENERGY_DRAINS;
 
     /**
      * The table <code>public.clan_insurance</code>.
@@ -53,6 +90,11 @@ public class Tables {
      * The table <code>public.clan_metadata</code>.
      */
     public static final ClanMetadata CLAN_METADATA = ClanMetadata.CLAN_METADATA;
+
+    /**
+     * The table <code>public.clan_pillages</code>.
+     */
+    public static final ClanPillages CLAN_PILLAGES = ClanPillages.CLAN_PILLAGES;
 
     /**
      * The table <code>public.clan_properties</code>.
@@ -73,11 +115,6 @@ public class Tables {
      * The table <code>public.clans_dominance_scale</code>.
      */
     public static final ClansDominanceScale CLANS_DOMINANCE_SCALE = ClansDominanceScale.CLANS_DOMINANCE_SCALE;
-
-    /**
-     * The table <code>public.clans_fields_ores</code>.
-     */
-    public static final ClansFieldsOres CLANS_FIELDS_ORES = ClansFieldsOres.CLANS_FIELDS_ORES;
 
     /**
      * The table <code>public.clans_kills</code>.
@@ -122,4 +159,9 @@ public class Tables {
             pClanId
         );
     }
+
+    /**
+     * The table <code>public.personal_mine_points</code>.
+     */
+    public static final PersonalMinePoints PERSONAL_MINE_POINTS = PersonalMinePoints.PERSONAL_MINE_POINTS;
 }

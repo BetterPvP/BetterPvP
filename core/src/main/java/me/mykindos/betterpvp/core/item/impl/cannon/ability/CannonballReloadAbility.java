@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.ability;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -46,7 +46,7 @@ public class CannonballReloadAbility extends AbstractInteraction implements Disp
     private final CannonAmmoRegistry ammoRegistry;
 
     @Inject
-    public CannonballReloadAbility(Core core, CannonService cannonService, CannonAmmoRegistry ammoRegistry) {
+    CannonballReloadAbility(Core core, CannonService cannonService, CannonAmmoRegistry ammoRegistry) {
         super("cannonball_reload");
         this.cannonService = cannonService;
         this.ammoRegistry = ammoRegistry;

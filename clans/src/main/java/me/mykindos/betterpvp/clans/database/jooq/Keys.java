@@ -4,28 +4,42 @@
 package me.mykindos.betterpvp.clans.database.jooq;
 
 
+import me.mykindos.betterpvp.clans.database.jooq.tables.CampCasualties;
+import me.mykindos.betterpvp.clans.database.jooq.tables.CampProsperity;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanAlliances;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanCampPermissions;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanChangeSequence;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanDroppedDuplicates;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanEnemies;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanEnergyDrains;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanInsurance;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanMembers;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanMetadata;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanPillages;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanProperties;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanTerritory;
 import me.mykindos.betterpvp.clans.database.jooq.tables.Clans;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClansDominanceScale;
-import me.mykindos.betterpvp.clans.database.jooq.tables.ClansFieldsOres;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClansKills;
+import me.mykindos.betterpvp.clans.database.jooq.tables.PersonalMinePoints;
+import me.mykindos.betterpvp.clans.database.jooq.tables.records.CampCasualtiesRecord;
+import me.mykindos.betterpvp.clans.database.jooq.tables.records.CampProsperityRecord;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanAlliancesRecord;
+import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanCampPermissionsRecord;
+import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanChangeSequenceRecord;
+import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanDroppedDuplicatesRecord;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanEnemiesRecord;
+import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanEnergyDrainsRecord;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanInsuranceRecord;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanMembersRecord;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanMetadataRecord;
+import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanPillagesRecord;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanPropertiesRecord;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanTerritoryRecord;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClansDominanceScaleRecord;
-import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClansFieldsOresRecord;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClansKillsRecord;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClansRecord;
+import me.mykindos.betterpvp.clans.database.jooq.tables.records.PersonalMinePointsRecord;
 
 import org.jooq.ForeignKey;
 import org.jooq.TableField;
@@ -45,33 +59,45 @@ public class Keys {
     // UNIQUE and PRIMARY KEY definitions
     // -------------------------------------------------------------------------
 
+    public static final UniqueKey<CampCasualtiesRecord> CAMP_CASUALTIES_PKEY = Internal.createUniqueKey(CampCasualties.CAMP_CASUALTIES, DSL.name("camp_casualties_pkey"), new TableField[] { CampCasualties.CAMP_CASUALTIES.MEMBER }, true);
+    public static final UniqueKey<CampProsperityRecord> CAMP_PROSPERITY_PKEY = Internal.createUniqueKey(CampProsperity.CAMP_PROSPERITY, DSL.name("camp_prosperity_pkey"), new TableField[] { CampProsperity.CAMP_PROSPERITY.CLAN }, true);
     public static final UniqueKey<ClanAlliancesRecord> CLAN_ALLIANCES_CLAN_ALLY_CLAN_KEY = Internal.createUniqueKey(ClanAlliances.CLAN_ALLIANCES, DSL.name("clan_alliances_clan_ally_clan_key"), new TableField[] { ClanAlliances.CLAN_ALLIANCES.CLAN, ClanAlliances.CLAN_ALLIANCES.ALLY_CLAN }, true);
     public static final UniqueKey<ClanAlliancesRecord> CLAN_ALLIANCES_PKEY = Internal.createUniqueKey(ClanAlliances.CLAN_ALLIANCES, DSL.name("clan_alliances_pkey"), new TableField[] { ClanAlliances.CLAN_ALLIANCES.ID }, true);
+    public static final UniqueKey<ClanCampPermissionsRecord> CLAN_CAMP_PERMISSIONS_PKEY = Internal.createUniqueKey(ClanCampPermissions.CLAN_CAMP_PERMISSIONS, DSL.name("clan_camp_permissions_pkey"), new TableField[] { ClanCampPermissions.CLAN_CAMP_PERMISSIONS.CLAN, ClanCampPermissions.CLAN_CAMP_PERMISSIONS.SCOPE, ClanCampPermissions.CLAN_CAMP_PERMISSIONS.RANK, ClanCampPermissions.CLAN_CAMP_PERMISSIONS.ACTION }, true);
+    public static final UniqueKey<ClanChangeSequenceRecord> CLAN_CHANGE_SEQUENCE_PKEY = Internal.createUniqueKey(ClanChangeSequence.CLAN_CHANGE_SEQUENCE, DSL.name("clan_change_sequence_pkey"), new TableField[] { ClanChangeSequence.CLAN_CHANGE_SEQUENCE.ID }, true);
+    public static final UniqueKey<ClanDroppedDuplicatesRecord> CLAN_DROPPED_DUPLICATES_PKEY = Internal.createUniqueKey(ClanDroppedDuplicates.CLAN_DROPPED_DUPLICATES, DSL.name("clan_dropped_duplicates_pkey"), new TableField[] { ClanDroppedDuplicates.CLAN_DROPPED_DUPLICATES.ID }, true);
     public static final UniqueKey<ClanEnemiesRecord> CLAN_ENEMIES_CLAN_ENEMY_CLAN_KEY = Internal.createUniqueKey(ClanEnemies.CLAN_ENEMIES, DSL.name("clan_enemies_clan_enemy_clan_key"), new TableField[] { ClanEnemies.CLAN_ENEMIES.CLAN, ClanEnemies.CLAN_ENEMIES.ENEMY_CLAN }, true);
     public static final UniqueKey<ClanEnemiesRecord> CLAN_ENEMIES_PKEY = Internal.createUniqueKey(ClanEnemies.CLAN_ENEMIES, DSL.name("clan_enemies_pkey"), new TableField[] { ClanEnemies.CLAN_ENEMIES.ID }, true);
+    public static final UniqueKey<ClanEnergyDrainsRecord> CLAN_ENERGY_DRAINS_PKEY = Internal.createUniqueKey(ClanEnergyDrains.CLAN_ENERGY_DRAINS, DSL.name("clan_energy_drains_pkey"), new TableField[] { ClanEnergyDrains.CLAN_ENERGY_DRAINS.CLAN }, true);
     public static final UniqueKey<ClanMembersRecord> CLAN_MEMBERS_CLAN_MEMBER_KEY = Internal.createUniqueKey(ClanMembers.CLAN_MEMBERS, DSL.name("clan_members_clan_member_key"), new TableField[] { ClanMembers.CLAN_MEMBERS.CLAN, ClanMembers.CLAN_MEMBERS.MEMBER }, true);
     public static final UniqueKey<ClanMembersRecord> CLAN_MEMBERS_PKEY = Internal.createUniqueKey(ClanMembers.CLAN_MEMBERS, DSL.name("clan_members_pkey"), new TableField[] { ClanMembers.CLAN_MEMBERS.ID }, true);
     public static final UniqueKey<ClanMetadataRecord> CLAN_METADATA_PKEY = Internal.createUniqueKey(ClanMetadata.CLAN_METADATA, DSL.name("clan_metadata_pkey"), new TableField[] { ClanMetadata.CLAN_METADATA.CLAN }, true);
+    public static final UniqueKey<ClanPillagesRecord> CLAN_PILLAGES_PKEY = Internal.createUniqueKey(ClanPillages.CLAN_PILLAGES, DSL.name("clan_pillages_pkey"), new TableField[] { ClanPillages.CLAN_PILLAGES.PILLAGER, ClanPillages.CLAN_PILLAGES.PILLAGED }, true);
     public static final UniqueKey<ClanPropertiesRecord> CLAN_PROPERTIES_PKEY = Internal.createUniqueKey(ClanProperties.CLAN_PROPERTIES, DSL.name("clan_properties_pkey"), new TableField[] { ClanProperties.CLAN_PROPERTIES.CLAN, ClanProperties.CLAN_PROPERTIES.PROPERTY }, true);
     public static final UniqueKey<ClanTerritoryRecord> CLAN_TERRITORY_CLAN_CHUNK_KEY = Internal.createUniqueKey(ClanTerritory.CLAN_TERRITORY, DSL.name("clan_territory_clan_chunk_key"), new TableField[] { ClanTerritory.CLAN_TERRITORY.CLAN, ClanTerritory.CLAN_TERRITORY.CHUNK }, true);
     public static final UniqueKey<ClanTerritoryRecord> CLAN_TERRITORY_PKEY = Internal.createUniqueKey(ClanTerritory.CLAN_TERRITORY, DSL.name("clan_territory_pkey"), new TableField[] { ClanTerritory.CLAN_TERRITORY.ID }, true);
     public static final UniqueKey<ClansRecord> CLANS_PKEY = Internal.createUniqueKey(Clans.CLANS, DSL.name("clans_pkey"), new TableField[] { Clans.CLANS.ID }, true);
     public static final UniqueKey<ClansRecord> CLANS_REALM_NAME_KEY = Internal.createUniqueKey(Clans.CLANS, DSL.name("clans_realm_name_key"), new TableField[] { Clans.CLANS.REALM, Clans.CLANS.NAME }, true);
     public static final UniqueKey<ClansDominanceScaleRecord> CLANS_DOMINANCE_SCALE_PKEY = Internal.createUniqueKey(ClansDominanceScale.CLANS_DOMINANCE_SCALE, DSL.name("clans_dominance_scale_pkey"), new TableField[] { ClansDominanceScale.CLANS_DOMINANCE_SCALE.CLAN_SIZE }, true);
-    public static final UniqueKey<ClansFieldsOresRecord> CLANS_FIELDS_ORES_PKEY = Internal.createUniqueKey(ClansFieldsOres.CLANS_FIELDS_ORES, DSL.name("clans_fields_ores_pkey"), new TableField[] { ClansFieldsOres.CLANS_FIELDS_ORES.REALM, ClansFieldsOres.CLANS_FIELDS_ORES.WORLD, ClansFieldsOres.CLANS_FIELDS_ORES.X, ClansFieldsOres.CLANS_FIELDS_ORES.Y, ClansFieldsOres.CLANS_FIELDS_ORES.Z }, true);
     public static final UniqueKey<ClansKillsRecord> CLANS_KILLS_PKEY = Internal.createUniqueKey(ClansKills.CLANS_KILLS, DSL.name("clans_kills_pkey"), new TableField[] { ClansKills.CLANS_KILLS.KILL_ID }, true);
+    public static final UniqueKey<PersonalMinePointsRecord> PERSONAL_MINE_POINTS_PKEY = Internal.createUniqueKey(PersonalMinePoints.PERSONAL_MINE_POINTS, DSL.name("personal_mine_points_pkey"), new TableField[] { PersonalMinePoints.PERSONAL_MINE_POINTS.CLIENT, PersonalMinePoints.PERSONAL_MINE_POINTS.WORLD, PersonalMinePoints.PERSONAL_MINE_POINTS.X, PersonalMinePoints.PERSONAL_MINE_POINTS.Y, PersonalMinePoints.PERSONAL_MINE_POINTS.Z }, true);
 
     // -------------------------------------------------------------------------
     // FOREIGN KEY definitions
     // -------------------------------------------------------------------------
 
+    public static final ForeignKey<CampProsperityRecord, ClansRecord> CAMP_PROSPERITY__CAMP_PROSPERITY_CLAN_FKEY = Internal.createForeignKey(CampProsperity.CAMP_PROSPERITY, DSL.name("camp_prosperity_clan_fkey"), new TableField[] { CampProsperity.CAMP_PROSPERITY.CLAN }, Keys.CLANS_PKEY, new TableField[] { Clans.CLANS.ID }, true);
     public static final ForeignKey<ClanAlliancesRecord, ClansRecord> CLAN_ALLIANCES__CLAN_ALLIANCES_ALLY_CLAN_FKEY = Internal.createForeignKey(ClanAlliances.CLAN_ALLIANCES, DSL.name("clan_alliances_ally_clan_fkey"), new TableField[] { ClanAlliances.CLAN_ALLIANCES.ALLY_CLAN }, Keys.CLANS_PKEY, new TableField[] { Clans.CLANS.ID }, true);
     public static final ForeignKey<ClanAlliancesRecord, ClansRecord> CLAN_ALLIANCES__CLAN_ALLIANCES_CLAN_FKEY = Internal.createForeignKey(ClanAlliances.CLAN_ALLIANCES, DSL.name("clan_alliances_clan_fkey"), new TableField[] { ClanAlliances.CLAN_ALLIANCES.CLAN }, Keys.CLANS_PKEY, new TableField[] { Clans.CLANS.ID }, true);
+    public static final ForeignKey<ClanCampPermissionsRecord, ClansRecord> CLAN_CAMP_PERMISSIONS__CLAN_CAMP_PERMISSIONS_CLAN_FKEY = Internal.createForeignKey(ClanCampPermissions.CLAN_CAMP_PERMISSIONS, DSL.name("clan_camp_permissions_clan_fkey"), new TableField[] { ClanCampPermissions.CLAN_CAMP_PERMISSIONS.CLAN }, Keys.CLANS_PKEY, new TableField[] { Clans.CLANS.ID }, true);
     public static final ForeignKey<ClanEnemiesRecord, ClansRecord> CLAN_ENEMIES__CLAN_ENEMIES_CLAN_FKEY = Internal.createForeignKey(ClanEnemies.CLAN_ENEMIES, DSL.name("clan_enemies_clan_fkey"), new TableField[] { ClanEnemies.CLAN_ENEMIES.CLAN }, Keys.CLANS_PKEY, new TableField[] { Clans.CLANS.ID }, true);
     public static final ForeignKey<ClanEnemiesRecord, ClansRecord> CLAN_ENEMIES__CLAN_ENEMIES_ENEMY_CLAN_FKEY = Internal.createForeignKey(ClanEnemies.CLAN_ENEMIES, DSL.name("clan_enemies_enemy_clan_fkey"), new TableField[] { ClanEnemies.CLAN_ENEMIES.ENEMY_CLAN }, Keys.CLANS_PKEY, new TableField[] { Clans.CLANS.ID }, true);
+    public static final ForeignKey<ClanEnergyDrainsRecord, ClansRecord> CLAN_ENERGY_DRAINS__CLAN_ENERGY_DRAINS_CLAN_FKEY = Internal.createForeignKey(ClanEnergyDrains.CLAN_ENERGY_DRAINS, DSL.name("clan_energy_drains_clan_fkey"), new TableField[] { ClanEnergyDrains.CLAN_ENERGY_DRAINS.CLAN }, Keys.CLANS_PKEY, new TableField[] { Clans.CLANS.ID }, true);
     public static final ForeignKey<ClanInsuranceRecord, ClansRecord> CLAN_INSURANCE__CLAN_INSURANCE_CLAN_FKEY = Internal.createForeignKey(ClanInsurance.CLAN_INSURANCE, DSL.name("clan_insurance_clan_fkey"), new TableField[] { ClanInsurance.CLAN_INSURANCE.CLAN }, Keys.CLANS_PKEY, new TableField[] { Clans.CLANS.ID }, true);
     public static final ForeignKey<ClanMembersRecord, ClansRecord> CLAN_MEMBERS__CLAN_MEMBERS_CLAN_FKEY = Internal.createForeignKey(ClanMembers.CLAN_MEMBERS, DSL.name("clan_members_clan_fkey"), new TableField[] { ClanMembers.CLAN_MEMBERS.CLAN }, Keys.CLANS_PKEY, new TableField[] { Clans.CLANS.ID }, true);
     public static final ForeignKey<ClanMetadataRecord, ClansRecord> CLAN_METADATA__CLAN_METADATA_CLAN_FKEY = Internal.createForeignKey(ClanMetadata.CLAN_METADATA, DSL.name("clan_metadata_clan_fkey"), new TableField[] { ClanMetadata.CLAN_METADATA.CLAN }, Keys.CLANS_PKEY, new TableField[] { Clans.CLANS.ID }, true);
+    public static final ForeignKey<ClanPillagesRecord, ClansRecord> CLAN_PILLAGES__CLAN_PILLAGES_PILLAGED_FKEY = Internal.createForeignKey(ClanPillages.CLAN_PILLAGES, DSL.name("clan_pillages_pillaged_fkey"), new TableField[] { ClanPillages.CLAN_PILLAGES.PILLAGED }, Keys.CLANS_PKEY, new TableField[] { Clans.CLANS.ID }, true);
+    public static final ForeignKey<ClanPillagesRecord, ClansRecord> CLAN_PILLAGES__CLAN_PILLAGES_PILLAGER_FKEY = Internal.createForeignKey(ClanPillages.CLAN_PILLAGES, DSL.name("clan_pillages_pillager_fkey"), new TableField[] { ClanPillages.CLAN_PILLAGES.PILLAGER }, Keys.CLANS_PKEY, new TableField[] { Clans.CLANS.ID }, true);
     public static final ForeignKey<ClanPropertiesRecord, ClansRecord> CLAN_PROPERTIES__CLAN_PROPERTIES_CLAN_FKEY = Internal.createForeignKey(ClanProperties.CLAN_PROPERTIES, DSL.name("clan_properties_clan_fkey"), new TableField[] { ClanProperties.CLAN_PROPERTIES.CLAN }, Keys.CLANS_PKEY, new TableField[] { Clans.CLANS.ID }, true);
     public static final ForeignKey<ClanTerritoryRecord, ClansRecord> CLAN_TERRITORY__CLAN_TERRITORY_CLAN_FKEY = Internal.createForeignKey(ClanTerritory.CLAN_TERRITORY, DSL.name("clan_territory_clan_fkey"), new TableField[] { ClanTerritory.CLAN_TERRITORY.CLAN }, Keys.CLANS_PKEY, new TableField[] { Clans.CLANS.ID }, true);
     public static final ForeignKey<ClansKillsRecord, ClansRecord> CLANS_KILLS__CLANS_KILLS_KILLER_CLAN_FKEY = Internal.createForeignKey(ClansKills.CLANS_KILLS, DSL.name("clans_kills_killer_clan_fkey"), new TableField[] { ClansKills.CLANS_KILLS.KILLER_CLAN }, Keys.CLANS_PKEY, new TableField[] { Clans.CLANS.ID }, true);

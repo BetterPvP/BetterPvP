@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.ability;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -47,7 +47,7 @@ public class CannonPlaceAbility extends CooldownInteraction implements Displayed
     private final Map<UUID, Location> cannonLocations = new HashMap<>();
 
     @Inject
-    private CannonPlaceAbility(Core core, CannonService cannonService, CooldownManager cooldownManager) {
+    CannonPlaceAbility(Core core, CannonService cannonService, CooldownManager cooldownManager) {
         super("cannon_placement", cooldownManager);
         this.cannonService = cannonService;
         this.cooldown = cannonService.getSpawnCooldown();

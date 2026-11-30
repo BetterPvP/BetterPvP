@@ -7,18 +7,25 @@ package me.mykindos.betterpvp.clans.database.jooq;
 import java.util.Arrays;
 import java.util.List;
 
+import me.mykindos.betterpvp.clans.database.jooq.tables.CampCasualties;
+import me.mykindos.betterpvp.clans.database.jooq.tables.CampProsperity;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanAlliances;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanCampPermissions;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanChangeSequence;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanDroppedDuplicates;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanEnemies;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanEnergyDrains;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanInsurance;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanMembers;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanMetadata;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanPillages;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanProperties;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanTerritory;
 import me.mykindos.betterpvp.clans.database.jooq.tables.Clans;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClansDominanceScale;
-import me.mykindos.betterpvp.clans.database.jooq.tables.ClansFieldsOres;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClansKills;
 import me.mykindos.betterpvp.clans.database.jooq.tables.GetClanKillLogs;
+import me.mykindos.betterpvp.clans.database.jooq.tables.PersonalMinePoints;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.GetClanKillLogsRecord;
 
 import org.jooq.Catalog;
@@ -43,14 +50,44 @@ public class Public extends SchemaImpl {
     public static final Public PUBLIC = new Public();
 
     /**
+     * The table <code>public.camp_casualties</code>.
+     */
+    public final CampCasualties CAMP_CASUALTIES = CampCasualties.CAMP_CASUALTIES;
+
+    /**
+     * The table <code>public.camp_prosperity</code>.
+     */
+    public final CampProsperity CAMP_PROSPERITY = CampProsperity.CAMP_PROSPERITY;
+
+    /**
      * The table <code>public.clan_alliances</code>.
      */
     public final ClanAlliances CLAN_ALLIANCES = ClanAlliances.CLAN_ALLIANCES;
 
     /**
+     * The table <code>public.clan_camp_permissions</code>.
+     */
+    public final ClanCampPermissions CLAN_CAMP_PERMISSIONS = ClanCampPermissions.CLAN_CAMP_PERMISSIONS;
+
+    /**
+     * The table <code>public.clan_change_sequence</code>.
+     */
+    public final ClanChangeSequence CLAN_CHANGE_SEQUENCE = ClanChangeSequence.CLAN_CHANGE_SEQUENCE;
+
+    /**
+     * The table <code>public.clan_dropped_duplicates</code>.
+     */
+    public final ClanDroppedDuplicates CLAN_DROPPED_DUPLICATES = ClanDroppedDuplicates.CLAN_DROPPED_DUPLICATES;
+
+    /**
      * The table <code>public.clan_enemies</code>.
      */
     public final ClanEnemies CLAN_ENEMIES = ClanEnemies.CLAN_ENEMIES;
+
+    /**
+     * The table <code>public.clan_energy_drains</code>.
+     */
+    public final ClanEnergyDrains CLAN_ENERGY_DRAINS = ClanEnergyDrains.CLAN_ENERGY_DRAINS;
 
     /**
      * The table <code>public.clan_insurance</code>.
@@ -66,6 +103,11 @@ public class Public extends SchemaImpl {
      * The table <code>public.clan_metadata</code>.
      */
     public final ClanMetadata CLAN_METADATA = ClanMetadata.CLAN_METADATA;
+
+    /**
+     * The table <code>public.clan_pillages</code>.
+     */
+    public final ClanPillages CLAN_PILLAGES = ClanPillages.CLAN_PILLAGES;
 
     /**
      * The table <code>public.clan_properties</code>.
@@ -86,11 +128,6 @@ public class Public extends SchemaImpl {
      * The table <code>public.clans_dominance_scale</code>.
      */
     public final ClansDominanceScale CLANS_DOMINANCE_SCALE = ClansDominanceScale.CLANS_DOMINANCE_SCALE;
-
-    /**
-     * The table <code>public.clans_fields_ores</code>.
-     */
-    public final ClansFieldsOres CLANS_FIELDS_ORES = ClansFieldsOres.CLANS_FIELDS_ORES;
 
     /**
      * The table <code>public.clans_kills</code>.
@@ -137,6 +174,11 @@ public class Public extends SchemaImpl {
     }
 
     /**
+     * The table <code>public.personal_mine_points</code>.
+     */
+    public final PersonalMinePoints PERSONAL_MINE_POINTS = PersonalMinePoints.PERSONAL_MINE_POINTS;
+
+    /**
      * No further instances allowed
      */
     private Public() {
@@ -152,18 +194,25 @@ public class Public extends SchemaImpl {
     @Override
     public final List<Table<?>> getTables() {
         return Arrays.asList(
+            CampCasualties.CAMP_CASUALTIES,
+            CampProsperity.CAMP_PROSPERITY,
             ClanAlliances.CLAN_ALLIANCES,
+            ClanCampPermissions.CLAN_CAMP_PERMISSIONS,
+            ClanChangeSequence.CLAN_CHANGE_SEQUENCE,
+            ClanDroppedDuplicates.CLAN_DROPPED_DUPLICATES,
             ClanEnemies.CLAN_ENEMIES,
+            ClanEnergyDrains.CLAN_ENERGY_DRAINS,
             ClanInsurance.CLAN_INSURANCE,
             ClanMembers.CLAN_MEMBERS,
             ClanMetadata.CLAN_METADATA,
+            ClanPillages.CLAN_PILLAGES,
             ClanProperties.CLAN_PROPERTIES,
             ClanTerritory.CLAN_TERRITORY,
             Clans.CLANS,
             ClansDominanceScale.CLANS_DOMINANCE_SCALE,
-            ClansFieldsOres.CLANS_FIELDS_ORES,
             ClansKills.CLANS_KILLS,
-            GetClanKillLogs.GET_CLAN_KILL_LOGS
+            GetClanKillLogs.GET_CLAN_KILL_LOGS,
+            PersonalMinePoints.PERSONAL_MINE_POINTS
         );
     }
 }

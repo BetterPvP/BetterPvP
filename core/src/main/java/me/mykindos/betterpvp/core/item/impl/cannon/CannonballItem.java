@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl.cannon;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.interaction.component.InteractionContainerComponent;
@@ -19,7 +19,7 @@ import me.mykindos.betterpvp.core.item.impl.cannon.ability.CannonballReloadAbili
 public class CannonballItem extends BaseItem {
 
     @Inject
-    private CannonballItem(Core core, CannonballReloadAbility cannonballReloadAbility) {
+    CannonballItem(Core core, CannonballReloadAbility cannonballReloadAbility) {
         super(translatableName("core.item.cannonball.name"), Item.model("cannonball", 16), ItemGroup.MATERIAL, ItemRarity.UNCOMMON);
         cannonballReloadAbility.setConsumesItem(true);
         addBaseComponent(InteractionContainerComponent.builder()

@@ -10,11 +10,15 @@ import java.util.List;
 
 import me.mykindos.betterpvp.clans.database.jooq.Keys;
 import me.mykindos.betterpvp.clans.database.jooq.Public;
+import me.mykindos.betterpvp.clans.database.jooq.tables.CampProsperity.CampProsperityPath;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanAlliances.ClanAlliancesPath;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanCampPermissions.ClanCampPermissionsPath;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanEnemies.ClanEnemiesPath;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanEnergyDrains.ClanEnergyDrainsPath;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanInsurance.ClanInsurancePath;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanMembers.ClanMembersPath;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanMetadata.ClanMetadataPath;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanPillages.ClanPillagesPath;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanProperties.ClanPropertiesPath;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanTerritory.ClanTerritoryPath;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClansKills.ClansKillsPath;
@@ -170,6 +174,19 @@ public class Clans extends TableImpl<ClansRecord> {
         return Arrays.asList(Keys.CLANS_REALM_NAME_KEY);
     }
 
+    private transient CampProsperityPath _campProsperity;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.camp_prosperity</code> table
+     */
+    public CampProsperityPath campProsperity() {
+        if (_campProsperity == null)
+            _campProsperity = new CampProsperityPath(this, null, Keys.CAMP_PROSPERITY__CAMP_PROSPERITY_CLAN_FKEY.getInverseKey());
+
+        return _campProsperity;
+    }
+
     private transient ClanAlliancesPath _clanAlliancesAllyClanFkey;
 
     /**
@@ -198,6 +215,19 @@ public class Clans extends TableImpl<ClansRecord> {
         return _clanAlliancesClanFkey;
     }
 
+    private transient ClanCampPermissionsPath _clanCampPermissions;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.clan_camp_permissions</code> table
+     */
+    public ClanCampPermissionsPath clanCampPermissions() {
+        if (_clanCampPermissions == null)
+            _clanCampPermissions = new ClanCampPermissionsPath(this, null, Keys.CLAN_CAMP_PERMISSIONS__CLAN_CAMP_PERMISSIONS_CLAN_FKEY.getInverseKey());
+
+        return _clanCampPermissions;
+    }
+
     private transient ClanEnemiesPath _clanEnemiesClanFkey;
 
     /**
@@ -224,6 +254,19 @@ public class Clans extends TableImpl<ClansRecord> {
             _clanEnemiesEnemyClanFkey = new ClanEnemiesPath(this, null, Keys.CLAN_ENEMIES__CLAN_ENEMIES_ENEMY_CLAN_FKEY.getInverseKey());
 
         return _clanEnemiesEnemyClanFkey;
+    }
+
+    private transient ClanEnergyDrainsPath _clanEnergyDrains;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.clan_energy_drains</code> table
+     */
+    public ClanEnergyDrainsPath clanEnergyDrains() {
+        if (_clanEnergyDrains == null)
+            _clanEnergyDrains = new ClanEnergyDrainsPath(this, null, Keys.CLAN_ENERGY_DRAINS__CLAN_ENERGY_DRAINS_CLAN_FKEY.getInverseKey());
+
+        return _clanEnergyDrains;
     }
 
     private transient ClanInsurancePath _clanInsurance;
@@ -263,6 +306,34 @@ public class Clans extends TableImpl<ClansRecord> {
             _clanMetadata = new ClanMetadataPath(this, null, Keys.CLAN_METADATA__CLAN_METADATA_CLAN_FKEY.getInverseKey());
 
         return _clanMetadata;
+    }
+
+    private transient ClanPillagesPath _clanPillagesPillagedFkey;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.clan_pillages</code> table, via the
+     * <code>clan_pillages_pillaged_fkey</code> key
+     */
+    public ClanPillagesPath clanPillagesPillagedFkey() {
+        if (_clanPillagesPillagedFkey == null)
+            _clanPillagesPillagedFkey = new ClanPillagesPath(this, null, Keys.CLAN_PILLAGES__CLAN_PILLAGES_PILLAGED_FKEY.getInverseKey());
+
+        return _clanPillagesPillagedFkey;
+    }
+
+    private transient ClanPillagesPath _clanPillagesPillagerFkey;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.clan_pillages</code> table, via the
+     * <code>clan_pillages_pillager_fkey</code> key
+     */
+    public ClanPillagesPath clanPillagesPillagerFkey() {
+        if (_clanPillagesPillagerFkey == null)
+            _clanPillagesPillagerFkey = new ClanPillagesPath(this, null, Keys.CLAN_PILLAGES__CLAN_PILLAGES_PILLAGER_FKEY.getInverseKey());
+
+        return _clanPillagesPillagerFkey;
     }
 
     private transient ClanPropertiesPath _clanProperties;

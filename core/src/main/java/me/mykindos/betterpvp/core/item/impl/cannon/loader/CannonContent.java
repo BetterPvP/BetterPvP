@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl.cannon.loader;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonProp;
@@ -35,7 +35,7 @@ public class CannonContent implements WorldContent {
     private final SceneObjectRegistry registry;
 
     @Inject
-    private CannonContent(Core core, CannonStore store, CannonService service, SceneObjectRegistry registry,
+    CannonContent(Core core, CannonStore store, CannonService service, SceneObjectRegistry registry,
                           WorldContentService contentService) {
         this.store = store;
         this.service = service;

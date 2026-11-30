@@ -118,6 +118,11 @@ public class Auctions extends TableImpl<AuctionsRecord> {
      */
     public final TableField<AuctionsRecord, Long> UPDATED_TIME = createField(DSL.name("updated_time"), SQLDataType.BIGINT.nullable(false).defaultValue(DSL.field(DSL.raw("((EXTRACT(epoch FROM now()) * (1000)::numeric))::bigint"), SQLDataType.BIGINT)), this, "");
 
+    /**
+     * The column <code>public.auctions.proceeds_paid</code>.
+     */
+    public final TableField<AuctionsRecord, Boolean> PROCEEDS_PAID = createField(DSL.name("proceeds_paid"), SQLDataType.BOOLEAN.nullable(false).defaultValue(DSL.field(DSL.raw("true"), SQLDataType.BOOLEAN)), this, "");
+
     private Auctions(Name alias, Table<AuctionsRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }

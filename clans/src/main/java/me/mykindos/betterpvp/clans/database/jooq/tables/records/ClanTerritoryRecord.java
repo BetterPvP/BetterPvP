@@ -63,6 +63,21 @@ public class ClanTerritoryRecord extends UpdatableRecordImpl<ClanTerritoryRecord
         return (String) get(2);
     }
 
+    /**
+     * Setter for <code>public.clan_territory.realm</code>.
+     */
+    public ClanTerritoryRecord setRealm(Integer value) {
+        set(3, value);
+        return this;
+    }
+
+    /**
+     * Getter for <code>public.clan_territory.realm</code>.
+     */
+    public Integer getRealm() {
+        return (Integer) get(3);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -86,12 +101,13 @@ public class ClanTerritoryRecord extends UpdatableRecordImpl<ClanTerritoryRecord
     /**
      * Create a detached, initialised ClanTerritoryRecord
      */
-    public ClanTerritoryRecord(Integer id, Long clan, String chunk) {
+    public ClanTerritoryRecord(Integer id, Long clan, String chunk, Integer realm) {
         super(ClanTerritory.CLAN_TERRITORY);
 
         setId(id);
         setClan(clan);
         setChunk(chunk);
+        setRealm(realm);
         resetChangedOnNotNull();
     }
 }

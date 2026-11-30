@@ -7,8 +7,10 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.components.shops.IShopItem;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.shops.shops.items.data.PolynomialData;
+import org.jooq.Field;
 import org.jooq.Query;
 import org.jooq.impl.DSL;
+import org.jooq.impl.SQLDataType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,6 +23,8 @@ import static me.mykindos.betterpvp.shops.database.jooq.Tables.*;
 @Singleton
 @CustomLog
 public class ShopItemRepository {
+
+    private static final Field<Long> STOCK_DRIFTED_TIME = DSL.field(DSL.name("stock_drifted_time"), SQLDataType.BIGINT);
 
     private final Database database;
 
@@ -98,22 +102,49 @@ public class ShopItemRepository {
 
     }
 
+    /**
+     * Adds what each item's stock changed on this server to the stock every server of the realm shares, and takes
+     * the shared stock back, so each server sees what the others sold and bought.
+     */
     public void updateStock(List<DynamicShopItem> dynamicShopItems) {
-        database.getAsyncDslContext().executeAsyncVoid(ctx -> {
-            List<Query> queries = new ArrayList<>();
+        for (DynamicShopItem item : dynamicShopItems) {
+            final int change = item.takeUnsaved();
+            database.getAsyncDslContext().executeAsync(ctx -> ctx.update(SHOPITEMS_DYNAMIC_PRICING)
+                    .set(SHOPITEMS_DYNAMIC_PRICING.CURRENT_STOCK, DSL.greatest(DSL.inline(0),
+                            DSL.least(SHOPITEMS_DYNAMIC_PRICING.MAX_STOCK, SHOPITEMS_DYNAMIC_PRICING.CURRENT_STOCK.plus(change))))
+                    .where(SHOPITEMS_DYNAMIC_PRICING.SHOP_ITEM_ID.eq(item.getId()))
+                    .and(SHOPITEMS_DYNAMIC_PRICING.REALM.eq(Core.getCurrentRealm().getServer().getId()))
+                    .returning(SHOPITEMS_DYNAMIC_PRICING.CURRENT_STOCK)
+                    .fetchOptional(SHOPITEMS_DYNAMIC_PRICING.CURRENT_STOCK))
+                    .whenComplete((saved, ex) -> {
+                        if (ex != null) {
+                            item.giveBackUnsaved(change);
+                            log.error("Failed to update stock for dynamic shop item {}", item.getId(), ex).submit();
+                        } else {
+                            saved.ifPresent(item::loadStock);
+                        }
+                    });
+        }
+    }
 
-            for (DynamicShopItem dynamicShopItem : dynamicShopItems) {
-                queries.add(ctx.update(SHOPITEMS_DYNAMIC_PRICING)
-                        .set(SHOPITEMS_DYNAMIC_PRICING.CURRENT_STOCK, dynamicShopItem.getCurrentStock())
-                        .where(SHOPITEMS_DYNAMIC_PRICING.SHOP_ITEM_ID.eq(dynamicShopItem.getId()))
-                        .and(SHOPITEMS_DYNAMIC_PRICING.REALM.eq(Core.getCurrentRealm().getServer().getId())));
-            }
-
-            ctx.batch(queries).execute();
-        }).exceptionally(ex -> {
-            log.error("Failed to update stock for dynamic shop items", ex).submit();
-            return null;
-        });
+    /**
+     * Moves each item's shared stock a fifteenth of its base stock toward the base, unless another server of the realm
+     * already did within {@code periodMillis}, and answers the stock it left on each item it moved, by item id.
+     */
+    public CompletableFuture<Map<Integer, Integer>> driftStock(long nowMillis, long periodMillis) {
+        final var table = SHOPITEMS_DYNAMIC_PRICING;
+        final var step = table.BASE_STOCK.div(15);
+        return database.getAsyncDslContext().executeAsync(ctx -> ctx.update(table)
+                .set(table.CURRENT_STOCK, DSL.when(table.CURRENT_STOCK.lt(table.BASE_STOCK),
+                                DSL.least(table.MAX_STOCK, table.CURRENT_STOCK.plus(step)))
+                        .when(table.CURRENT_STOCK.gt(table.BASE_STOCK), table.CURRENT_STOCK.minus(step))
+                        .otherwise(table.CURRENT_STOCK))
+                .set(STOCK_DRIFTED_TIME, nowMillis)
+                .where(table.REALM.eq(Core.getCurrentRealm().getServer().getId()))
+                .and(STOCK_DRIFTED_TIME.le(nowMillis - periodMillis))
+                .returning(table.SHOP_ITEM_ID, table.CURRENT_STOCK)
+                .fetch()
+                .intoMap(table.SHOP_ITEM_ID, table.CURRENT_STOCK));
     }
 
     public void copyTemplatedDynamicPrices() {

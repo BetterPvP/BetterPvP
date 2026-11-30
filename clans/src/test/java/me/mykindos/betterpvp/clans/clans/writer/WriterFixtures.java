@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
+import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
@@ -34,8 +35,21 @@ public final class WriterFixtures {
                                                          @NotNull ClanRepository repository,
                                                          @NotNull Provider<CampPermissions> campPermissions,
                                                          @NotNull Provider<ClanBank> bank) {
-        return new ClanChangeFeed(clans, clanManager, repository, mock(ClanMemberStore.class),
+        return clanChangeFeed(clans, clanManager, repository, mock(ClanMemberStore.class),
                 mock(ClanRelationStore.class), mock(ClanTerritoryStore.class), mock(ClanInsuranceStore.class),
+                mock(ClanPillageStore.class), campPermissions, bank);
+    }
+
+    public static @NotNull ClanChangeFeed clanChangeFeed(@NotNull Clans clans, @NotNull ClanManager clanManager,
+                                                         @NotNull ClanRepository repository,
+                                                         @NotNull ClanMemberStore members,
+                                                         @NotNull ClanRelationStore relations,
+                                                         @NotNull ClanTerritoryStore territories,
+                                                         @NotNull ClanInsuranceStore insurance,
+                                                         @NotNull ClanPillageStore pillages,
+                                                         @NotNull Provider<CampPermissions> campPermissions,
+                                                         @NotNull Provider<ClanBank> bank) {
+        return new ClanChangeFeed(clans, clanManager, repository, members, relations, territories, insurance, pillages,
                 campPermissions, bank);
     }
 

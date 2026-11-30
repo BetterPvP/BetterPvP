@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.pillage.StoredPillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
+import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
@@ -38,6 +39,7 @@ class LocalClanWriterTest {
     private ClanMemberStore members;
     private ClanRelationStore relations;
     private ClanTerritoryStore territories;
+    private ClanPillageStore pillageStore;
     private LocalClanWriter writer;
     private Clan wolves;
     private Clan bears;
@@ -49,7 +51,8 @@ class LocalClanWriterTest {
         members = harness.getComponent().clanMemberStore();
         relations = harness.getComponent().clanRelationStore();
         territories = harness.getComponent().clanTerritoryStore();
-        writer = new LocalClanWriter(repository, members, relations, territories,
+        pillageStore = harness.getComponent().clanPillageStore();
+        writer = new LocalClanWriter(repository, members, relations, territories, pillageStore,
                 harness.getComponent()::campPermissions);
         wolves = created(1, "Wolves");
         bears = created(2, "Bears");
@@ -143,7 +146,7 @@ class LocalClanWriterTest {
 
         assertTrue(relations.getEnemyIds(1).isEmpty());
         assertTrue(relations.getEnemyIds(2).isEmpty());
-        assertEquals(List.of(new StoredPillage(1, 2, now, now + 600_000)), repository.getActivePillages(1));
+        assertEquals(List.of(new StoredPillage(1, 2, now, now + 600_000)), pillageStore.getActivePillages(1));
     }
 
     @Test

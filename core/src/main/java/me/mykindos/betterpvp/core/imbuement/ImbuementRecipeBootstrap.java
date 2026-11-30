@@ -1,24 +1,17 @@
 package me.mykindos.betterpvp.core.imbuement;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.Core;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableItem;
 import org.bukkit.NamespacedKey;
-import org.reflections.Reflections;
 
-import java.lang.reflect.Modifier;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-
-import static me.mykindos.betterpvp.core.Core.PACKAGE;
 
 /**
  * Bootstrap class for registering imbuement recipes.
@@ -30,28 +23,18 @@ public class ImbuementRecipeBootstrap {
     private final ItemRegistry itemRegistry;
     private final ItemFactory itemFactory;
     private final ImbuementRecipeRegistry imbuementRecipeRegistry;
-    private final Core core;
+    private final Set<SocketableItem> socketables;
 
     @Inject
-    private ImbuementRecipeBootstrap(ItemRegistry itemRegistry, ItemFactory itemFactory, ImbuementRecipeRegistry imbuementRecipeRegistry, Core core) {
+    ImbuementRecipeBootstrap(ItemRegistry itemRegistry, ItemFactory itemFactory,
+                             ImbuementRecipeRegistry imbuementRecipeRegistry, Set<SocketableItem> socketables) {
         this.itemRegistry = itemRegistry;
         this.itemFactory = itemFactory;
         this.imbuementRecipeRegistry = imbuementRecipeRegistry;
-        this.core = core;
+        this.socketables = socketables;
     }
 
     public void register() {
-        final Reflections reflections = new Reflections(PACKAGE);
-        final Set<Class<? extends SocketableItem>> subTypes = reflections.getSubTypesOf(SocketableItem.class);
-        final List<SocketableItem> socketables = new ArrayList<>();
-        for (Class<? extends SocketableItem> runeClazz : subTypes) {
-            if (runeClazz.isInterface() || Modifier.isAbstract(runeClazz.getModifiers())) {
-                continue;
-            }
-
-            socketables.add(core.getInjector().getInstance(runeClazz));
-        }
-
         for (BaseItem alreadyRegistered : itemRegistry.getItems().values()) {
             registerRecipe(itemRegistry, alreadyRegistered, socketables);
         }
@@ -59,7 +42,7 @@ public class ImbuementRecipeBootstrap {
         itemRegistry.addRegisterCallback((key, item) -> registerRecipe(itemRegistry, item, socketables));
     }
 
-    private void registerRecipe(ItemRegistry itemRegistry, BaseItem baseItem, List<SocketableItem> socketables) {
+    private void registerRecipe(ItemRegistry itemRegistry, BaseItem baseItem, Set<SocketableItem> socketables) {
         final Optional<SocketableContainerComponent> containerOpt = baseItem.getComponent(SocketableContainerComponent.class);
         if (containerOpt.isEmpty()) {
             return;

@@ -9,6 +9,8 @@ import com.google.inject.spi.Elements;
 import dagger.Binds;
 import dagger.Component;
 import dagger.Provides;
+import dagger.multibindings.ElementsIntoSet;
+import dagger.multibindings.IntoSet;
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
@@ -77,6 +79,7 @@ class CoreBridgeTest {
     private static final List<Class<?>> SCANNED_SUPERTYPES = List.of(Command.class, CoreTip.class,
             IAchievement.class, IAchievementCategory.class, IConfigAchievementLoader.class, ILogFormatter.class,
             Leaderboard.class, Reloadable.class, SmartBlock.class, Socketable.class, SocketableItem.class);
+    private static final Pattern SET_PARAMETER = Pattern.compile("\\bSet<\\s*(\\w+)\\s*>");
     private static final Pattern LOOKUP = Pattern.compile("getInstance\\(\\s*([\\w.]+)\\.class\\s*\\)");
 
     @Test
@@ -149,9 +152,54 @@ class CoreBridgeTest {
     }
 
     @Test
+    void noGuiceClassInjectsASetOnlyDaggerFills() {
+        final Set<String> daggerNames = names(daggerBuilt());
+        final Set<String> elements = multiboundElements();
+
+        final Set<String> stranded = new TreeSet<>();
+        for (Path source : sources()) {
+            final String text = read(source);
+            final String owner = owner(text, source);
+            if (daggerNames.contains(owner)) {
+                continue;
+            }
+            final Matcher constructors = INJECTED_CONSTRUCTOR.matcher(text);
+            while (constructors.find()) {
+                final Matcher sets = SET_PARAMETER.matcher(constructors.group(1));
+                while (sets.find()) {
+                    if (elements.contains(sets.group(1))) {
+                        stranded.add("Set<" + sets.group(1) + "> in " + owner);
+                    }
+                }
+            }
+        }
+        assertEquals(Set.of(), stranded, "Only Dagger fills these sets, so Guice cannot build the classes that take them");
+    }
+
+    /**
+     * The element types, by simple name, of every set core's modules contribute to.
+     */
+    private static Set<String> multiboundElements() {
+        final Set<String> elements = new HashSet<>();
+        for (Class<?> module : CoreComponent.class.getAnnotation(Component.class).modules()) {
+            for (Method method : module.getDeclaredMethods()) {
+                if (method.isAnnotationPresent(IntoSet.class)) {
+                    elements.add(method.getReturnType().getSimpleName());
+                } else if (method.isAnnotationPresent(ElementsIntoSet.class)
+                        && method.getGenericReturnType() instanceof ParameterizedType set) {
+                    elements.add(((Class<?>) set.getActualTypeArguments()[0]).getSimpleName());
+                }
+            }
+        }
+        return elements;
+    }
+
+    @Test
     void everyScannedClassDaggerBuildsIsBridged() {
         final Set<String> bridged = names(bridged());
+        final Set<Class<?>> featureOwned = featureOwned();
         final Set<String> unbridged = names(daggerBuilt().stream()
+                .filter(type -> !featureOwned.contains(type))
                 .filter(CoreBridgeTest::foundByScan)
                 .collect(Collectors.toSet()));
         unbridged.removeAll(bridged);
@@ -193,14 +241,28 @@ class CoreBridgeTest {
      * injected constructors need from core, stopping at what Guice still owns.
      */
     private static Set<Class<?>> daggerBuilt() {
+        // A module builds its types whether or not a moved service asks for them
+        final Set<Class<?>> roots = new HashSet<>(movedServices());
+        roots.addAll(fromModules().keySet());
+        return reachableFrom(roots);
+    }
+
+    /**
+     * What core's features build and register. Core's scans skip what a feature registered, so these need no bridge
+     * for the loaders, only for Guice classes that inject them.
+     */
+    private static Set<Class<?>> featureOwned() {
+        final List<Type> features = fromModules().getOrDefault(Feature.class, List.of());
+        return reachableFrom(features.stream().map(CoreBridgeTest::provided).collect(Collectors.toSet()));
+    }
+
+    private static Set<Class<?>> reachableFrom(Set<Class<?>> roots) {
         final Set<Class<?>> guiceOwned = Arrays.stream(GuiceOwnedServices.class.getMethods())
                 .map(Method::getReturnType)
                 .collect(Collectors.toSet());
         final Map<Class<?>, List<Type>> fromModules = fromModules();
         final Set<Class<?>> seen = new HashSet<>();
-        final Deque<Class<?>> queue = new ArrayDeque<>(movedServices());
-        // A module builds its types whether or not a moved service asks for them
-        queue.addAll(fromModules.keySet());
+        final Deque<Class<?>> queue = new ArrayDeque<>(roots);
         while (!queue.isEmpty()) {
             final Class<?> type = queue.pop();
             if (!type.getName().startsWith("me.mykindos.betterpvp.core.") || guiceOwned.contains(type) || type == Core.class || !seen.add(type)) {
@@ -210,6 +272,12 @@ class CoreBridgeTest {
             for (Constructor<?> constructor : type.getDeclaredConstructors()) {
                 if (constructor.isAnnotationPresent(Inject.class)) {
                     Arrays.stream(constructor.getGenericParameterTypes()).map(CoreBridgeTest::provided).forEach(queue::add);
+                }
+            }
+            // Dagger also fills @Inject methods once it has built the instance
+            for (Method method : type.getDeclaredMethods()) {
+                if (method.isAnnotationPresent(Inject.class)) {
+                    Arrays.stream(method.getGenericParameterTypes()).map(CoreBridgeTest::provided).forEach(queue::add);
                 }
             }
         }

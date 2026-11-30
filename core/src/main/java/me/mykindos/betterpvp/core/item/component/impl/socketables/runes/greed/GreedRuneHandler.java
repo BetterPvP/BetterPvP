@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropEvent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -18,7 +17,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 public class GreedRuneHandler implements Listener {
 

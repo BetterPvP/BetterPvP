@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.energy.events.EnergyEvent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import org.bukkit.Sound;
 import org.bukkit.entity.Arrow;
@@ -22,7 +21,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 public class EssenceRuneHandler implements Listener {
 

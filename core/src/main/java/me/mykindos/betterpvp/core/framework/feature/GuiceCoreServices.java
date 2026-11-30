@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 import com.google.inject.Injector;
 import java.util.function.Supplier;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
-import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
+import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
 import me.mykindos.betterpvp.core.item.impl.ability.EndlessQuiverAbility;
 
 /**
@@ -29,8 +29,8 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
-    public SocketableRegistry socketableRegistry() {
-        return guice().getInstance(SocketableRegistry.class);
+    public ImbuementRecipeRegistry imbuementRecipeRegistry() {
+        return guice().getInstance(ImbuementRecipeRegistry.class);
     }
 
     private Injector guice() {

@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableCont
 import me.mykindos.betterpvp.core.item.component.impl.stat.ItemStat;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypes;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -20,7 +19,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 public class SapphireGemHandler implements Listener {
 

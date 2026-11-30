@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
-import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
+import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
 import me.mykindos.betterpvp.core.item.impl.ability.EndlessQuiverAbility;
 
 /**
@@ -13,6 +13,6 @@ public interface GuiceOwnedServices {
 
     IFilterService filterService();
 
-    SocketableRegistry socketableRegistry();
+    ImbuementRecipeRegistry imbuementRecipeRegistry();
 
 }

@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
 import me.mykindos.betterpvp.core.world.settler.SettlerResult;
@@ -28,7 +27,6 @@ import java.util.stream.Stream;
  * camp. The detail fills in the source's history line, such as the dungeon a prisoner was freed from.
  */
 @Singleton
-@SubCommand(SettlerCommand.class)
 public class SettlerGrantSubCommand extends Command {
 
     private static final String NONE = "none";

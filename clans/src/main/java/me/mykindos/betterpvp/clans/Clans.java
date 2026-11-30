@@ -13,9 +13,7 @@ import me.mykindos.betterpvp.clans.clans.core.EnergyItem;
 import me.mykindos.betterpvp.clans.clans.loot.ClanEnergyLoot;
 import me.mykindos.betterpvp.clans.commands.ClansCommandLoader;
 import me.mykindos.betterpvp.clans.injector.ClansInjectorModule;
-import me.mykindos.betterpvp.clans.leaderboards.ClansLeaderboardLoader;
 import me.mykindos.betterpvp.clans.listener.ClansListenerLoader;
-import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.config.ConfigInjectorModule;
@@ -112,6 +110,10 @@ public class Clans extends BPvPPlugin {
                     new ConfigInjectorModule(this, fields));
             injector.injectMembers(this);
 
+            // Before Guice builds anything, since Guice code reaches camp permissions through the component
+            final CoreServices services = core.getServices();
+            component = DaggerClansComponent.factory().create(this, services, new InjectorClansGuiceServices(injector));
+
             Bukkit.getPluginManager().callEvent(new ModuleLoadedEvent("Clans"));
 
             var listenerLoader = injector.getInstance(ClansListenerLoader.class);
@@ -120,17 +122,12 @@ public class Clans extends BPvPPlugin {
             var clansCommandLoader = injector.getInstance(ClansCommandLoader.class);
             clansCommandLoader.loadCommands(PACKAGE);
 
-            final CoreServices services = core.getServices();
-            component = DaggerClansComponent.factory().create(this, services, new InjectorClansGuiceServices(injector));
             featureRegistry = new FeatureRegistry(this, clansCommandLoader, services);
             featureRegistry.enable(component.features());
 
             clanManager = injector.getInstance(ClanManager.class);
             clanManager.loadFromList(clanManager.getRepository().getAll());
             injector.getInstance(ClanBank.class).sync(clanManager.getObjects().values());
-
-            var leaderboardLoader = injector.getInstance(ClansLeaderboardLoader.class);
-            leaderboardLoader.registerLeaderboards(PACKAGE);
 
             updateEventExecutor.loadPlugin(this);
 
@@ -187,7 +184,7 @@ public class Clans extends BPvPPlugin {
 
             // Waited on, since the server stops right after and a camp's last changes would be lost with an async write.
             try {
-                injector.getInstance(CampStore.class).flush().get(10, TimeUnit.SECONDS);
+                component.campStore().flush().get(10, TimeUnit.SECONDS);
             } catch (Exception exception) {
                 log.error("Could not write camp records on shutdown", exception).submit();
             }

@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -24,7 +23,6 @@ import java.util.Map;
 import java.util.UUID;
 
 /** Barracks upgrade: a member's first respawn in each cooldown comes with a short Regeneration. */
-@BPvPListener
 @Singleton
 public class InfirmaryCot implements Listener {
 

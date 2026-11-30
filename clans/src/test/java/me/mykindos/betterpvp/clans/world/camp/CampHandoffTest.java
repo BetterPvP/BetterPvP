@@ -34,7 +34,8 @@ class CampHandoffTest {
     void theNextServerReadsWhatWasSaved() {
         final Delayed storage = new Delayed();
         final CampStore here = new CampStore(storage);
-        final Camps camps = new Camps(mock(ClanManager.class), here, mock(SiteInstances.class), new SiteOwners());
+        final Camps camps = new Camps(mock(ClanManager.class), here, mock(SiteInstances.class), new SiteOwners(),
+                CampsTest.defaultServerConfig());
         here.load(CLAN).join().setSkin("shore");
         here.changed(CLAN);
 

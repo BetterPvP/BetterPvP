@@ -66,7 +66,6 @@ public class SettlerConfig implements Reloadable {
     @Inject
     SettlerConfig(@NotNull Clans clans) {
         this.clans = clans;
-        clans.getReloadables().add(this);
         reload();
     }
 

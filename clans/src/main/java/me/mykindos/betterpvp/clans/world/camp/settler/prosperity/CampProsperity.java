@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.clans.world.camp.settler.CampTraits;
 import me.mykindos.betterpvp.clans.world.camp.settler.CampWideTraits;
 import me.mykindos.betterpvp.clans.world.camp.settler.SettlerConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerRarity;
@@ -34,7 +33,6 @@ import java.util.Map;
  * {@link ProsperityStore} every ten minutes by the server holding the camp's world, so the leaderboard can rank camps
  * that are not loaded.
  */
-@BPvPListener
 @Singleton
 public class CampProsperity implements Listener {
 

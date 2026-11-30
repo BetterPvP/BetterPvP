@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.clans.world.camp.settler.FoodSource;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.settler.morale.MoraleEngine;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.NamespacedKey;
@@ -34,7 +33,6 @@ import java.util.function.LongSupplier;
  * the camp gets its morale as food. Each item is worth the points listed under {@code food}, and a feast takes food
  * worth {@code cost} points. When the feast ends is kept on the camp record.
  */
-@BPvPListener
 @Singleton
 public class FeastTable implements Listener, FoodSource {
 

@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerLeaveReason;
@@ -23,7 +22,6 @@ import java.util.Objects;
 
 /** {@code /settler dismiss <clan> <id>}: sends a settler away, found by the start of its id as the list shows it. */
 @Singleton
-@SubCommand(SettlerCommand.class)
 public class SettlerDismissSubCommand extends Command {
 
     private final SettlerCommands commands;

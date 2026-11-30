@@ -5,7 +5,6 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.settler.recruit.SettlerBoatEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.ChatHint;
@@ -26,7 +25,6 @@ import org.jetbrains.annotations.NotNull;
  * Tells a camp's online members when settlers arrive at the Dock, strike over wages, go back to work, or leave unpaid
  * or unhappy.
  */
-@BPvPListener
 @Singleton
 public class SettlerNotices implements Listener {
 

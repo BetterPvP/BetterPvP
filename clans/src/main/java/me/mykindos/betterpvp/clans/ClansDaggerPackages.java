@@ -11,6 +11,7 @@ public final class ClansDaggerPackages {
     private static final List<String> PACKAGES = List.of(
             "me.mykindos.betterpvp.clans.auctionhouse",
             "me.mykindos.betterpvp.clans.clans.explosion",
+            "me.mykindos.betterpvp.clans.clans.leaderboard",
             "me.mykindos.betterpvp.clans.clans.map",
             "me.mykindos.betterpvp.clans.clans.protection",
             "me.mykindos.betterpvp.clans.combat",
@@ -19,6 +20,7 @@ public final class ClansDaggerPackages {
             "me.mykindos.betterpvp.clans.quest",
             "me.mykindos.betterpvp.clans.tips",
             "me.mykindos.betterpvp.clans.world.aldenmark",
+            "me.mykindos.betterpvp.clans.world.camp",
             "me.mykindos.betterpvp.clans.world.generic",
             "me.mykindos.betterpvp.clans.world.mine",
             "me.mykindos.betterpvp.clans.world.props",

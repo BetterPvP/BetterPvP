@@ -4,6 +4,7 @@ import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -16,18 +17,27 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class ClansFeatureRolesTest {
 
-    private static final Set<String> EVERYWHERE = Set.of("AldenmarkFeature", "ClanAuctionsFeature",
-            "ClanDisplayFeature", "ClanQuestsFeature", "ClanTipsFeature", "ClansCombatFeature", "ClansItemsFeature",
-            "ExplosionFeature", "MapFeature", "MapIconsFeature", "PersonalOreViewFeature", "PropsFeature",
-            "ProtectionFeature", "ResidentsFeature", "ResourceNodeContentFeature", "ResourceNodesFeature",
-            "SailingFeature", "ShipHelmsFeature", "ShipsFeature", "SpawnFeature", "TerrainFeature",
-            "TerrainZonesFeature", "TrainingMineFeature", "WhatsNewFeature", "WorldRulesFeature");
+    private static final Set<String> EVERYWHERE = Set.of("AldenmarkFeature", "CampContentFeature", "CampHallFeature",
+            "CampSettlersFeature", "CampUpgradesFeature", "CampsFeature",
+            "ClanAuctionsFeature", "ClanDisplayFeature", "ClanLeaderboardFeature", "ClanQuestsFeature",
+            "ClanTipsFeature", "ClansCombatFeature", "ClansItemsFeature", "ExplosionFeature", "MapFeature",
+            "MapIconsFeature", "PersonalOreViewFeature", "PropsFeature", "ProtectionFeature", "ResidentsFeature",
+            "ResourceNodeContentFeature", "ResourceNodesFeature", "SailingFeature", "ShipHelmsFeature",
+            "ShipsFeature", "SpawnFeature", "TerrainFeature", "TerrainZonesFeature", "TrainingMineFeature",
+            "WhatsNewFeature", "WorldRulesFeature");
+
+    // Only camp servers limit players by the camps they hold. ALL runs every feature.
+    private static final Set<ServerRole> CAMP_LIMITED = Set.of(ServerRole.CAMP, ServerRole.ALL);
 
     @Test
-    void everyFeatureRunsEverywhere() {
+    void campServersAddTheirPlayerLimitToTheFeaturesThatRunEverywhere() {
         final Map<ServerRole, Set<String>> expected = new EnumMap<>(ServerRole.class);
         for (ServerRole role : ServerRole.values()) {
-            expected.put(role, EVERYWHERE);
+            final Set<String> features = new HashSet<>(EVERYWHERE);
+            if (CAMP_LIMITED.contains(role)) {
+                features.add("CampServerLimitFeature");
+            }
+            expected.put(role, features);
         }
 
         assertEquals(expected, featuresPerRole(featuresIn(ClansModule.class)));

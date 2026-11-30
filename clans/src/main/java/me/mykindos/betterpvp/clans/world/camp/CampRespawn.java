@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.fatigue.RespawnHoldService;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.spawn.Spawn;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
 import me.mykindos.betterpvp.core.world.construction.StructureCondition;
 import me.mykindos.betterpvp.core.world.construction.StructureShapes;
@@ -42,7 +41,6 @@ import java.util.concurrent.CompletableFuture;
  * {@link CampRespawnEvent} lets another spot or landing stand in for the Barracks.
  */
 @CustomLog
-@BPvPListener
 @Singleton
 public class CampRespawn implements Listener {
 

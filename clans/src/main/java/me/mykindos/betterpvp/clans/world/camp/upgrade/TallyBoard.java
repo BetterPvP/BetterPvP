@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.clans.world.camp.storage.CampChest;
 import me.mykindos.betterpvp.clans.world.camp.storage.StorehouseChests;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.construction.Worksite;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.entity.Player;
@@ -31,7 +30,6 @@ import java.util.Optional;
  * Storehouse upgrade: a board showing each resource chest's share of the camp's balance. The balance is one number per
  * resource, so every resource chest holds an even share of it, the first chests taking any remainder.
  */
-@BPvPListener
 @Singleton
 public class TallyBoard implements Listener {
 

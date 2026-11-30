@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -42,7 +41,6 @@ import java.util.Optional;
  * Items worth nothing stay where they are, and a deposit that would take the camp past what its chests hold is
  * refused whole, with nothing taken. Resources only go in: nothing comes back out of a chest.
  */
-@BPvPListener
 @Singleton
 public class ResourceChestDeposit implements Listener {
 

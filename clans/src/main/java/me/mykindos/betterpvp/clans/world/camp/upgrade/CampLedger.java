@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.clans.world.camp.settler.recruit.SettlerHiredEvent;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructure;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -43,7 +42,6 @@ import me.mykindos.betterpvp.core.utilities.model.tag.CoinsTag;
  * into the wage fund, and when. Entries are recorded on the camp whether or not the ledger is fitted, so fitting it
  * shows what came before. The camp keeps the newest {@code max-entries} of them.
  */
-@BPvPListener
 @Singleton
 public class CampLedger implements Listener {
 

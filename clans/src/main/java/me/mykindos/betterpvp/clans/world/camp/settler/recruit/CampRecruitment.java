@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.clans.world.camp.settler.SettlerConfig;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.GuestQuarters;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
 import me.mykindos.betterpvp.core.world.construction.StructureStatusTracker;
@@ -65,7 +64,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
  * Everything is worked out from timestamps each minute, on the server holding the camp's world, so boats that came
  * while the camp was closed are still waiting if their time is not up.
  */
-@BPvPListener
 @CustomLog
 @Singleton
 public class CampRecruitment implements Listener {

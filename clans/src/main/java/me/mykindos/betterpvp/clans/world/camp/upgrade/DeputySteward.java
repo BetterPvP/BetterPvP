@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.clans.world.camp.settler.SettlerConfig;
 import me.mykindos.betterpvp.clans.world.camp.settler.SettlerModels;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -59,7 +58,6 @@ import java.util.Objects;
  * It can be placed where a member stands in their own camp, on solid ground with room to stand, and outside every
  * structure's footprint.
  */
-@BPvPListener
 @Singleton
 public class DeputySteward implements Listener {
 

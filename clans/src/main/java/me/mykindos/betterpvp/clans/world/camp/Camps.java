@@ -1,6 +1,6 @@
 package me.mykindos.betterpvp.clans.world.camp;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.Clan;
@@ -8,9 +8,8 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandedElsewhereEvent;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.site.Admission;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstanceDormantEvent;
@@ -40,7 +39,6 @@ import java.util.concurrent.CompletableFuture;
  * is. What is registered here is what makes that number mean something: which clan a player belongs to, what their
  * camp is built from, and who may walk into one.
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class Camps implements Listener, SiteOwnership {
@@ -48,9 +46,7 @@ public class Camps implements Listener, SiteOwnership {
     /** The site id a camp is configured under. */
     public static final String SITE_ID = "camp";
 
-    @Inject
-    @Config(path = "clans.camp.skins", defaultValue = "templates/camps/")
-    private String skinFolder;
+    private final TypedConfig<CampServerConfig> config;
 
     private final ClanManager clanManager;
     private final CampStore store;
@@ -58,7 +54,8 @@ public class Camps implements Listener, SiteOwnership {
 
     @Inject
     Camps(@NotNull ClanManager clanManager, @NotNull CampStore store, @NotNull SiteInstances instances,
-          @NotNull SiteOwners owners) {
+          @NotNull SiteOwners owners, @NotNull TypedConfig<CampServerConfig> config) {
+        this.config = config;
         this.clanManager = clanManager;
         this.store = store;
         this.instances = instances;
@@ -109,7 +106,7 @@ public class Camps implements Listener, SiteOwnership {
     public @NotNull Optional<String> templateFor(@NotNull SiteKey key) {
         return store.cached(key.getOwnerId())
                 .map(Camp::getSkin)
-                .map(skin -> skinFolder + skin);
+                .map(skin -> config.get().getSkinFolder() + skin);
     }
 
     /** A camp world is only opened once its record is read, since everything that fills it reads that record. */

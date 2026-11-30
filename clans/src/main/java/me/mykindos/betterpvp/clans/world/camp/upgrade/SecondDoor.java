@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
 import me.mykindos.betterpvp.core.world.construction.StructureCatalogue;
 import me.mykindos.betterpvp.core.world.construction.StructureShapes;
@@ -33,7 +32,6 @@ import java.util.UUID;
  * second door respawn there, landing on {@link #LANDING} when they travel from another server. Without the upgrade or
  * the point they respawn at the Barracks as usual.
  */
-@BPvPListener
 @Singleton
 public class SecondDoor implements Listener {
 

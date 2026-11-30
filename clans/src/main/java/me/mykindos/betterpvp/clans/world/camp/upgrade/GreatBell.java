@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.hall.Steward;
 import me.mykindos.betterpvp.clans.world.camp.settler.MoraleBoost;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
@@ -42,7 +41,6 @@ import me.mykindos.betterpvp.core.utilities.model.ChatIcon;
  * the settlers in the camp to stand by the Steward for a moment and sounds for every member in the camp. When it was
  * last rung is kept on the camp record, and the lift lasts from then.
  */
-@BPvPListener
 @Singleton
 public class GreatBell implements Listener, MoraleBoost {
 

@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.clans.world.camp.settler.prosperity.CampProsperity;
 import me.mykindos.betterpvp.clans.world.camp.settler.prosperity.ProsperityStanding;
 import me.mykindos.betterpvp.clans.world.camp.settler.prosperity.ProsperityStore;
 import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -37,7 +36,6 @@ import java.util.Optional;
  * configured number above and below it, each with how its Prosperity changed since its daily snapshot. Camps are read
  * from the {@link ProsperityStore}, and this camp's own Prosperity is the live one.
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class RivalBoard implements Listener {

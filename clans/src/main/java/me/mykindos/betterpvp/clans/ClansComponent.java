@@ -5,6 +5,8 @@ import dagger.Component;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.map.MapHandler;
+import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
+import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.resource.ResourceNodeSpeed;
 import me.mykindos.betterpvp.clans.world.ship.ShipInteractions;
 import me.mykindos.betterpvp.clans.world.ship.ShipService;
@@ -21,6 +23,10 @@ import java.util.Map;
 public interface ClansComponent {
 
     Map<Class<?>, Provider<Feature>> features();
+
+    CampPermissions campPermissions();
+
+    CampStore campStore();
 
     MapHandler mapHandler();
 

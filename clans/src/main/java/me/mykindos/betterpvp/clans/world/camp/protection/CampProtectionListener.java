@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.world.zone.ZoneInteraction;
 import me.mykindos.betterpvp.core.world.zone.ZoneInteractEvent;
@@ -39,7 +38,6 @@ import org.jetbrains.annotations.NotNull;
  * see: explosions, fire, decay, mobs, trampling and bone meal. Also tells a player when the zones keep them out of a
  * container. Vanilla mobs never spawn on their own in a camp.
  */
-@BPvPListener
 @Singleton
 public class CampProtectionListener implements Listener {
 

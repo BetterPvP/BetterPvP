@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.inventory.item.Item;
 import me.mykindos.betterpvp.core.inventory.item.impl.SimpleItem;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
@@ -44,7 +43,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * rest with when they were last seen. Where they are comes from {@link PlayerWhereabouts}.
  */
 @CustomLog
-@BPvPListener
 @Singleton
 public class MusterRoll implements Listener {
 

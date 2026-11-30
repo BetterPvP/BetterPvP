@@ -56,7 +56,12 @@ public class AuctionRepository implements IRepository<Auction> {
         try {
             DSLContext ctx = database.getDslContext();
 
-            var results = ctx.select()
+            // An empty select lists only the columns the generated classes know, so the newer column is named here
+            var results = ctx.select(AUCTIONS.fields())
+                    .select(PROCEEDS_PAID)
+                    .select(CLIENTS.fields())
+                    .select(AUCTION_TRANSACTION_HISTORY.fields())
+                    .select(CLIENTS.as("buyer_clients").fields())
                     .from(AUCTIONS)
                     .innerJoin(CLIENTS)
                     .on(AUCTIONS.CLIENT.eq(CLIENTS.ID))

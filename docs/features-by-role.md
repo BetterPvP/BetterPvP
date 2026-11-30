@@ -80,6 +80,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | ClaimsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanAuctionsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Shops |
 | ClanBankFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClanCommandsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanCoreCrystalFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanDisplayFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanEnergyFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |

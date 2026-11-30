@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.access.ItemAccessService;
+import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.chat.network.NetworkChannels;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
@@ -166,6 +167,8 @@ public interface CoreServices {
     EnergyService energyService();
 
     EntityHealthService entityHealthService();
+
+    IFilterService filterService();
 
     FitCheck fitCheck();
 

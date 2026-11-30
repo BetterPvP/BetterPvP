@@ -9,6 +9,8 @@ import dagger.multibindings.IntoSet;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.auctionhouse.ClanAuctionsFeature;
 import me.mykindos.betterpvp.clans.clans.ClanRulesConfig;
+import me.mykindos.betterpvp.clans.clans.commands.ClanCommandsFeature;
+import me.mykindos.betterpvp.clans.clans.commands.ClanNameConfig;
 import me.mykindos.betterpvp.clans.clans.core.mailbox.ClanMailboxFeature;
 import me.mykindos.betterpvp.clans.clans.explosion.ExplosionFeature;
 import me.mykindos.betterpvp.clans.clans.fatigue.BattleFatigueConfig;
@@ -155,6 +157,11 @@ interface ClansModule {
     @IntoMap
     @ClassKey(ClanBankFeature.class)
     Feature clanBank(ClanBankFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ClanCommandsFeature.class)
+    Feature clanCommands(ClanCommandsFeature feature);
 
     @Binds
     @IntoMap
@@ -426,6 +433,12 @@ interface ClansModule {
     @Singleton
     static TypedConfig<InsuranceConfig> insuranceConfig(Clans plugin) {
         return TypedConfig.of(plugin, "config", InsuranceConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<ClanNameConfig> clanNameConfig(Clans plugin) {
+        return TypedConfig.of(plugin, "config", ClanNameConfig::read);
     }
 
     @Provides

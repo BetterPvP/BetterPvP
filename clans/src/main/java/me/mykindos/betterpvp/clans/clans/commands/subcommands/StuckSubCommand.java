@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
 import me.mykindos.betterpvp.clans.clans.commands.ClanSubCommand;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.framework.delayedactions.events.ClanStuckTeleportEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -23,7 +22,6 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 @Singleton
-@SubCommand(ClanCommand.class)
 public class StuckSubCommand extends ClanSubCommand {
 
     private final CooldownManager cooldownManager;

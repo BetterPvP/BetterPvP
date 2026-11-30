@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
+import dagger.Binds;
 import dagger.multibindings.ClassKey;
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.command.Command;
@@ -98,8 +99,17 @@ public final class FeatureChecks {
             injectedParameters.put(owner, parameters.isEmpty() ? List.of() : List.of(parameters.split(",\s*")));
         }
 
+        // A type a module binds, into a set or map or onto an interface, is built for whoever asks for that binding
+        final Set<String> start = new HashSet<>(roots);
+        for (String method : reflections.get(Scanners.MethodsAnnotated.with(Binds.class))) {
+            final String parameters = method.substring(method.indexOf('(') + 1, method.lastIndexOf(')'));
+            if (!parameters.isEmpty()) {
+                start.addAll(List.of(parameters.split(",\s*")));
+            }
+        }
+
         final Set<String> seen = new HashSet<>();
-        final Deque<String> queue = new ArrayDeque<>(roots);
+        final Deque<String> queue = new ArrayDeque<>(start);
         while (!queue.isEmpty()) {
             final String name = queue.pop();
             if (seen.add(name)) {

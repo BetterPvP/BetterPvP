@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -24,16 +24,16 @@ public class BronzePlate extends BaseItem {
     private transient boolean registered;
 
     @Inject
-    private BronzePlate() {
+    BronzePlate() {
         super(translatableName("core.item.bronze-plate.name"), Item.model("bronze_plate", 64), ItemGroup.MATERIAL, ItemRarity.UNCOMMON);
         addBaseComponent(new ReinforcementComponent(ItemRarity.UNCOMMON));
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry,
-                                ItemFactory itemFactory,
-                                IronPlate ironPlate,
-                                RunicDust runicDust) {
+    void registerRecipe(CraftingRecipeRegistry registry,
+                        ItemFactory itemFactory,
+                        IronPlate ironPlate,
+                        RunicDust runicDust) {
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

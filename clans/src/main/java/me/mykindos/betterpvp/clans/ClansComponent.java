@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.clans.clans.alert.ClanAlerts;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommandsModule;
 import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
 import me.mykindos.betterpvp.clans.clans.core.storage.ClanLocks;
+import me.mykindos.betterpvp.clans.clans.core.vault.restriction.ClanVaultRestrictions;
 import me.mykindos.betterpvp.clans.clans.listeners.ClanEnergyDrain;
 import me.mykindos.betterpvp.clans.clans.map.MapHandler;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageHandler;
@@ -31,7 +32,7 @@ import java.util.Map;
  * Everything the Clans plugin builds with Dagger.
  */
 @Singleton
-@Component(dependencies = {CoreServices.class, ClansGuiceServices.class},
+@Component(dependencies = CoreServices.class,
         modules = {ClansModule.class, ClanWritingModule.class, ClanCommandsModule.class})
 public interface ClansComponent {
 
@@ -57,6 +58,8 @@ public interface ClansComponent {
 
     ClanRepository clanRepository();
 
+    ClanVaultRestrictions clanVaultRestrictions();
+
     ClanWriter clanWriter();
 
     MapHandler mapHandler();
@@ -71,7 +74,7 @@ public interface ClansComponent {
 
     @Component.Factory
     interface Factory {
-        ClansComponent create(@BindsInstance Clans plugin, CoreServices core, ClansGuiceServices guice);
+        ClansComponent create(@BindsInstance Clans plugin, CoreServices core);
     }
 
 }

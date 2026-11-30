@@ -24,7 +24,7 @@ public final class GivenClanEnergyLoot extends ClanEnergyLoot<Map<Clan, Integer>
 
     @Override
     protected Map<Clan, Integer> award(LootContext context) {
-        ClanManager clanManager = JavaPlugin.getPlugin(Clans.class).getInjector().getInstance(ClanManager.class);
+        ClanManager clanManager = JavaPlugin.getPlugin(Clans.class).getComponent().clanManager();
         Map<Clan, Integer> results = new HashMap<>();
         context.getSession().getAudience().forEachAudience(audience -> {
             if (!(audience instanceof Player player)) {

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -24,16 +24,16 @@ public class ForgeSpike extends BaseItem {
     private transient boolean registered;
 
     @Inject
-    private ForgeSpike() {
+    ForgeSpike() {
         super(translatableName("core.item.forge-spike.name"), Item.model("forge_spike", 64), ItemGroup.MATERIAL, ItemRarity.EPIC);
         addBaseComponent(new ReinforcementComponent(ItemRarity.EPIC));
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry,
-                                ItemFactory itemFactory,
-                                TemperedPin temperedPin,
-                                RunicDust runicDust) {
+    void registerRecipe(CraftingRecipeRegistry registry,
+                        ItemFactory itemFactory,
+                        TemperedPin temperedPin,
+                        RunicDust runicDust) {
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

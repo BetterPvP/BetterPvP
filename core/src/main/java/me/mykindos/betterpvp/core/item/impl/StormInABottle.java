@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -13,7 +13,7 @@ import me.mykindos.betterpvp.core.item.ItemRarity;
 public class StormInABottle extends BaseItem {
 
     @Inject
-    private StormInABottle() {
+    StormInABottle() {
         super(translatableName("core.item.storm-in-a-bottle.name"), Item.model("storm_in_a_bottle"), ItemGroup.MATERIAL, ItemRarity.MYTHICAL);
     }
 

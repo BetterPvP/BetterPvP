@@ -16,10 +16,8 @@ import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
-import net.minecraft.world.level.material.MapColor;
 import org.bukkit.Bukkit;
 import org.bukkit.ChunkSnapshot;
-import org.bukkit.HeightMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -42,15 +40,7 @@ import org.bukkit.event.block.EntityBlockFormEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.BufferedInputStream;
-import java.io.BufferedOutputStream;
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.nio.ByteBuffer;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,8 +52,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.zip.DeflaterOutputStream;
-import java.util.zip.InflaterInputStream;
+import java.util.function.ToIntFunction;
 
 /**
  * Owns the terrain layer for every mapped world: the flat {@link MapTerrainCache}s, the sampling that fills them, the
@@ -77,10 +66,6 @@ import java.util.zip.InflaterInputStream;
 @Singleton
 public class MapTerrainService implements Listener {
 
-    private static final int MAGIC = 0x42_50_4D_50; // "BPMP"
-    private static final int VERSION = 2;
-    private static final String DATA_FILE = "bpvp_map.dat";
-
     private static final int REGEN_BATCH = 32;
     /** Block edits are drained every tick, so a change reaches the map within a frame or two of happening. */
     private static final int QUEUE_INTERVAL_TICKS = 1;
@@ -89,8 +74,6 @@ public class MapTerrainService implements Listener {
     private static final int MAP_SIZE = 128;
     /** Chunks examined per viewer per opportunistic fill, bounding the cost at maximum zoom. */
     private static final int FILL_CHUNK_BUDGET = 24;
-    /** How far below the surface a resample will descend looking for a block that paints the map. */
-    private static final int MAX_COLOUR_DESCENT = 64;
 
     private final Clans clans;
     private final ZoneManager zoneManager;
@@ -98,6 +81,7 @@ public class MapTerrainService implements Listener {
     private final MapColorBlender blender;
 
     private final TypedConfig<MapConfig> config;
+    private final TerrainSampler sampler;
 
     private final Map<String, MapTerrainCache> caches = new ConcurrentHashMap<>();
     private final Map<String, ZoneStyleSnapshot> zoneSnapshots = new ConcurrentHashMap<>();
@@ -126,7 +110,13 @@ public class MapTerrainService implements Listener {
     @Inject
     MapTerrainService(Clans clans, ZoneManager zoneManager, MapZoneStyleRegistry styleRegistry,
                       MapColorBlender blender, TypedConfig<MapConfig> config) {
+        this(clans, zoneManager, styleRegistry, blender, config, UtilMapMaterial::getColorId);
+    }
+
+    MapTerrainService(Clans clans, ZoneManager zoneManager, MapZoneStyleRegistry styleRegistry,
+                      MapColorBlender blender, TypedConfig<MapConfig> config, ToIntFunction<Material> colourOf) {
         this.clans = clans;
+        this.sampler = new TerrainSampler(colourOf);
         this.config = config;
         this.zoneManager = zoneManager;
         this.styleRegistry = styleRegistry;
@@ -235,7 +225,7 @@ public class MapTerrainService implements Listener {
 
         worker.execute(() -> {
             final long start = System.currentTimeMillis();
-            final boolean loaded = load(world, cache);
+            final boolean loaded = TerrainFiles.load(world, cache);
             cache.rebuildAllMips(snapshot, blender);
             bump(name);
             if (loaded) {
@@ -317,7 +307,7 @@ public class MapTerrainService implements Listener {
                 final int minY = world.getMinHeight();
                 final int maxY = world.getMaxHeight();
                 worker.execute(() -> {
-                    readChunk(cache, chunkSnapshot, baseX, baseZ, minY, maxY);
+                    sampler.readChunk(cache, chunkSnapshot, baseX, baseZ, minY, maxY);
                     cache.refreshArea(baseX, baseZ, baseX + 15, baseZ + 15, snapshot, blender);
                     bump(world.getName());
                 });
@@ -364,7 +354,7 @@ public class MapTerrainService implements Listener {
                 if (!cache.inBounds(x, z) || !world.isChunkLoaded(x >> 4, z >> 4)) {
                     continue;
                 }
-                sampled.add(sampleColumn(world, x, z));
+                sampled.add(sampler.sampleColumn(world, x, z));
             }
 
             if (!sampled.isEmpty()) {
@@ -379,22 +369,6 @@ public class MapTerrainService implements Listener {
                 });
             }
         }
-    }
-
-    /**
-     * Reads one column on the main thread, descending past blocks that do not paint the map.
-     *
-     * @return {@code {x, z, colourId, height}}
-     */
-    private long[] sampleColumn(World world, int x, int z) {
-        Block block = world.getHighestBlockAt(x, z, HeightMap.WORLD_SURFACE);
-        int colour = UtilMapMaterial.getColorId(block.getType());
-        for (int steps = 0; colour == MapColor.NONE.id && steps < MAX_COLOUR_DESCENT
-                && block.getY() > world.getMinHeight(); steps++) {
-            block = world.getBlockAt(x, block.getY() - 1, z);
-            colour = UtilMapMaterial.getColorId(block.getType());
-        }
-        return new long[]{x, z, colour, block.getY()};
     }
 
     // </editor-fold>
@@ -455,7 +429,7 @@ public class MapTerrainService implements Listener {
                 cache.rebuildAllMips(snapshot, blender);
                 bump(world.getName());
                 regenerating.set(false);
-                save(world, cache);
+                TerrainFiles.save(world, cache);
                 UtilServer.runTask(clans, () -> {
                     markAllSampled(world.getName(), cache);
                     if (initiator != null && initiator.isOnline()) {
@@ -478,42 +452,12 @@ public class MapTerrainService implements Listener {
                 final int baseZ = chunk.getZ() << 4;
                 final int minY = world.getMinHeight();
                 final int maxY = world.getMaxHeight();
-                worker.execute(() -> readChunk(cache, snapshotOfChunk, baseX, baseZ, minY, maxY));
+                worker.execute(() -> sampler.readChunk(cache, snapshotOfChunk, baseX, baseZ, minY, maxY));
             }));
         }
         CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new))
                 .thenRun(() -> UtilServer.runTask(clans,
                         () -> regenerateBatch(world, cache, snapshot, chunks, initiator)));
-    }
-
-    /**
-     * Reads all 256 columns of a chunk snapshot off the main thread. Bounds are passed in rather than read from the
-     * chunk, so this touches nothing live.
-     */
-    private void readChunk(MapTerrainCache cache, ChunkSnapshot snapshot, int baseX, int baseZ, int minY, int maxY) {
-        for (int localX = 0; localX < 16; localX++) {
-            for (int localZ = 0; localZ < 16; localZ++) {
-                final int x = baseX + localX;
-                final int z = baseZ + localZ;
-                if (!cache.inBounds(x, z)) {
-                    continue;
-                }
-
-                // Height maps report the first empty slot, so the descent below also absorbs that off-by-one.
-                int y = Math.min(snapshot.getHighestBlockYAt(localX, localZ), maxY - 1);
-                if (y < minY) {
-                    continue;
-                }
-
-                int colour = UtilMapMaterial.getColorId(snapshot.getBlockType(localX, y, localZ));
-                for (int steps = 0; colour == MapColor.NONE.id && steps < MAX_COLOUR_DESCENT && y > minY; steps++) {
-                    y--;
-                    final Material material = snapshot.getBlockType(localX, y, localZ);
-                    colour = UtilMapMaterial.getColorId(material);
-                }
-                cache.setColumn(x, z, colour, (short) y);
-            }
-        }
     }
 
     // </editor-fold>
@@ -524,7 +468,7 @@ public class MapTerrainService implements Listener {
      * Clears a world's terrain and deletes its saved copy.
      */
     public void reset(@NotNull World world) {
-        final File file = dataFile(world);
+        final File file = TerrainFiles.dataFile(world);
         if (file.exists() && !file.delete()) {
             log.error("Failed to delete map data file for '{}'", world.getName()).submit();
         }
@@ -554,7 +498,7 @@ public class MapTerrainService implements Listener {
             final MapTerrainCache cache = entry.getValue();
             final boolean occupied = !world.getPlayers().isEmpty();
             worker.execute(() -> {
-                save(world, cache);
+                TerrainFiles.save(world, cache);
                 if (!occupied && !regenerating.get()) {
                     UtilServer.runTask(clans, () -> release(name));
                 }
@@ -588,74 +532,8 @@ public class MapTerrainService implements Listener {
         for (Map.Entry<String, MapTerrainCache> entry : caches.entrySet()) {
             final World world = Bukkit.getWorld(entry.getKey());
             if (world != null) {
-                save(world, entry.getValue());
+                TerrainFiles.save(world, entry.getValue());
             }
-        }
-    }
-
-    private File dataFile(World world) {
-        return new File(new File(world.getWorldFolder(), "data"), DATA_FILE);
-    }
-
-    /**
-     * Terrain is written as two raw blocks, colours then heights, through a deflater. A world's worth of terrain is a
-     * couple of megabytes on disk and loads with a single {@code readFully} per block.
-     */
-    private void save(World world, MapTerrainCache cache) {
-        final File file = dataFile(world);
-        final File parent = file.getParentFile();
-        if (!parent.exists() && !parent.mkdirs()) {
-            log.error("Failed to create map data directory for '{}'", world.getName()).submit();
-            return;
-        }
-
-        final int columns = cache.columnCount();
-        final byte[] colours = new byte[columns];
-        System.arraycopy(cache.colorArray(), 0, colours, 0, columns);
-        final ByteBuffer heights = ByteBuffer.allocate(columns * 2);
-        heights.asShortBuffer().put(cache.heightArray(), 0, columns);
-
-        try (DataOutputStream out = new DataOutputStream(
-                new DeflaterOutputStream(new BufferedOutputStream(new FileOutputStream(file))))) {
-            out.writeInt(MAGIC);
-            out.writeInt(VERSION);
-            out.writeInt(cache.getRadius());
-            out.writeInt(columns);
-            out.write(colours);
-            out.write(heights.array());
-        } catch (IOException exception) {
-            log.error("Failed to save map data for '{}'", world.getName(), exception).submit();
-        }
-    }
-
-    private boolean load(World world, MapTerrainCache cache) {
-        final File file = dataFile(world);
-        if (!file.exists()) {
-            return false;
-        }
-
-        try (DataInputStream in = new DataInputStream(
-                new InflaterInputStream(new BufferedInputStream(new FileInputStream(file))))) {
-            if (in.readInt() != MAGIC || in.readInt() != VERSION) {
-                log.warn("Ignoring map data for '{}' with an unrecognised format", world.getName()).submit();
-                return false;
-            }
-            final int radius = in.readInt();
-            final int columns = in.readInt();
-            if (radius != cache.getRadius() || columns != cache.columnCount()) {
-                log.warn("Ignoring map data for '{}': saved radius {} does not match configured {}",
-                        world.getName(), radius, cache.getRadius()).submit();
-                return false;
-            }
-
-            in.readFully(cache.colorArray(), 0, columns);
-            final byte[] heights = new byte[columns * 2];
-            in.readFully(heights);
-            ByteBuffer.wrap(heights).asShortBuffer().get(cache.heightArray(), 0, columns);
-            return true;
-        } catch (IOException exception) {
-            log.error("Failed to load map data for '{}'", world.getName(), exception).submit();
-            return false;
         }
     }
 

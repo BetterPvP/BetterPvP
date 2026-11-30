@@ -4,6 +4,7 @@ import dev.brauw.mapper.region.CuboidRegion;
 import dev.brauw.mapper.region.PathRegion;
 import dev.brauw.mapper.region.PerspectiveRegion;
 import dev.brauw.mapper.region.PointRegion;
+import dev.brauw.mapper.region.PolygonRegion;
 import dev.brauw.mapper.region.Region;
 import dev.brauw.mapper.region.RegionOptions;
 import org.bukkit.Bukkit;
@@ -172,6 +173,40 @@ class CapturedRegionTest {
         assertEquals(1, rebuilt.getPoints().get(0).getX(), EPSILON);
         assertEquals(5, rebuilt.getPoints().get(1).getX(), EPSILON);
         assertEquals(9, rebuilt.getPoints().get(2).getZ(), EPSILON);
+    }
+
+    @Test
+    @DisplayName("a polygon comes back as the same cuboids, each keeping its size through a rotation")
+    void polygonKeepsItsCuboids() {
+        final Location anchor = at(0, 64, 0);
+        final PolygonRegion original = new PolygonRegion("deck", List.of(
+                new CuboidRegion("deck", at(0, 64, 0), at(9, 65, 4)),
+                new CuboidRegion("deck", at(10, 64, 0), at(12, 66, 2))), tagged("ship"));
+
+        final PolygonRegion rebuilt = (PolygonRegion) CapturedRegion.capture(original, anchor).rebuild(anchor, 1);
+
+        assertEquals(2, rebuilt.getChildren().size());
+        final CuboidRegion first = rebuilt.getChildren().get(0);
+        final CuboidRegion second = rebuilt.getChildren().get(1);
+        assertEquals(4, first.getMax().getX() - first.getMin().getX(), EPSILON);
+        assertEquals(9, first.getMax().getZ() - first.getMin().getZ(), EPSILON);
+        assertEquals(2, second.getMax().getY() - second.getMin().getY(), EPSILON);
+        assertEquals(Set.of("ship"), rebuilt.getOptions().getTags());
+    }
+
+    @Test
+    @DisplayName("a region saved without options comes back with no tags but the ones the paste adds")
+    void aRegionWithoutOptionsHasNoTags() {
+        final Location anchor = at(0, 64, 0);
+        final PointRegion bare = mock(PointRegion.class);
+        when(bare.getName()).thenReturn("helm");
+        when(bare.getType()).thenReturn(Region.RegionType.POINT);
+        when(bare.getLocation()).thenReturn(at(2, 64, 3));
+
+        final CapturedRegion captured = CapturedRegion.capture(bare, anchor);
+
+        assertEquals(Set.of(), captured.getTags());
+        assertEquals(Set.of("placement-1"), captured.rebuild(anchor, 0, Set.of("placement-1")).getOptions().getTags());
     }
 
     @Test

@@ -57,8 +57,7 @@ public final class ClanMailbox {
     public void show(Player player, ItemFactory itemFactory, Windowed previous) throws IllegalStateException {
         Preconditions.checkState(!isLocked(), "Clan mailbox is locked");
         lockedBy = player.getName();
-        final ClanInventories inventories = JavaPlugin.getPlugin(Clans.class).getInjector()
-                .getInstance(ClanInventories.class);
+        final ClanInventories inventories = JavaPlugin.getPlugin(Clans.class).getComponent().clanInventories();
         inventories.open(clan, ClanInventories.Inventory.MAILBOX, player.getName()).thenAccept(answer -> {
             if (!answer.isTaken()) {
                 lockedBy = null;

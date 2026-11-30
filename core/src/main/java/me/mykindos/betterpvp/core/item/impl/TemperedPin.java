@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -24,16 +24,16 @@ public class TemperedPin extends BaseItem {
     private transient boolean registered;
 
     @Inject
-    private TemperedPin() {
+    TemperedPin() {
         super(translatableName("core.item.tempered-pin.name"), Item.model("tempered_pin", 64), ItemGroup.MATERIAL, ItemRarity.RARE);
         addBaseComponent(new ReinforcementComponent(ItemRarity.RARE));
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry,
-                                ItemFactory itemFactory,
-                                BronzePlate bronzePlate,
-                                RunicDust runicDust) {
+    void registerRecipe(CraftingRecipeRegistry registry,
+                        ItemFactory itemFactory,
+                        BronzePlate bronzePlate,
+                        RunicDust runicDust) {
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

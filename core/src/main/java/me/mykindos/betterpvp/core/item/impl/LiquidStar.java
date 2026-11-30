@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -13,7 +13,7 @@ import me.mykindos.betterpvp.core.item.ItemRarity;
 public class LiquidStar extends BaseItem {
 
     @Inject
-    private LiquidStar() {
+    LiquidStar() {
         super(translatableName("core.item.liquid-star.name"), Item.model("liquid_star", 16), ItemGroup.MATERIAL, ItemRarity.EPIC);
     }
 }

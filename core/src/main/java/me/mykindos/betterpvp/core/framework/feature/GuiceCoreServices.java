@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.core.framework.feature;
 
 import com.google.inject.Injector;
 import java.util.function.Supplier;
-import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
 import me.mykindos.betterpvp.core.item.impl.ability.EndlessQuiverAbility;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
@@ -17,11 +16,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
 
     public GuiceCoreServices(Supplier<Injector> injector) {
         this.injector = injector;
-    }
-
-    @Override
-    public AgonesLifecycle agonesLifecycle() {
-        return guice().getInstance(AgonesLifecycle.class);
     }
 
     @Override

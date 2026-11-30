@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.utilities.ClansNamespacedKeys;
 import me.mykindos.betterpvp.core.client.Client;
@@ -23,7 +23,7 @@ public class ChunkPDCCommand extends Command {
     private final ClanManager clanManager;
 
     @Inject
-    public ChunkPDCCommand(ClanManager clanManager) {
+    ChunkPDCCommand(ClanManager clanManager) {
         this.clanManager = clanManager;
     }
 

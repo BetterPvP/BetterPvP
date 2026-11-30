@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -26,7 +26,7 @@ public class ClanCommand extends Command {
 
     @WithReflection
     @Inject
-    public ClanCommand(Clans clans, ClanManager clanManager, ClientManager clientManager) {
+    ClanCommand(Clans clans, ClanManager clanManager, ClientManager clientManager) {
         this.clans = clans;
         this.clanManager = clanManager;
         this.clientManager = clientManager;

@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -28,7 +28,7 @@ public class FarmingInfoSubCommand extends ClanSubCommand {
     private final boolean offlineGrowing;
 
     @Inject
-    public FarmingInfoSubCommand(ClanManager clanManager, ClientManager clientManager, Clans clans) {
+    FarmingInfoSubCommand(ClanManager clanManager, ClientManager clientManager, Clans clans) {
         super(clanManager, clientManager);
 
         this.aliases.add("farminglevels");

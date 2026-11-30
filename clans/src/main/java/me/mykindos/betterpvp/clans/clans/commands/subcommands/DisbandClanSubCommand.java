@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -27,7 +27,7 @@ import java.util.Optional;
 public class DisbandClanSubCommand extends ClanSubCommand {
 
     @Inject
-    public DisbandClanSubCommand(ClanManager clanManager, ClientManager clientManager) {
+    DisbandClanSubCommand(ClanManager clanManager, ClientManager clientManager) {
         super(clanManager, clientManager);
     }
 

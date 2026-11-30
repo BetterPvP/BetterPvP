@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -26,7 +26,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class PromoteSubCommand extends ClanSubCommand {
 
     @Inject
-    public PromoteSubCommand(ClanManager clanManager, ClientManager clientManager) {
+    PromoteSubCommand(ClanManager clanManager, ClientManager clientManager) {
         super(clanManager, clientManager);
     }
 

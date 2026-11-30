@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
@@ -21,7 +21,7 @@ import java.util.List;
 public class BannerSubCommand extends ClanSubCommand {
 
     @Inject
-    public BannerSubCommand(ClanManager clanManager, ClientManager clientManager) {
+    BannerSubCommand(ClanManager clanManager, ClientManager clientManager) {
         super(clanManager, clientManager);
         aliases.addAll(List.of("banner", "setclanbanner"));
     }

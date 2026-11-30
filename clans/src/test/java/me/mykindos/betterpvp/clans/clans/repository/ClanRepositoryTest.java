@@ -33,12 +33,14 @@ class ClanRepositoryTest {
 
     private PluginHarness<Clans, ClansComponent> harness;
     private ClanRepository repository;
+    private ClanMemberStore members;
     private long nextId = 1;
 
     @BeforeEach
     void setUp() {
         harness = ClansHarness.boot();
         repository = harness.getComponent().clanRepository();
+        members = harness.getComponent().clanMemberStore();
     }
 
     @AfterEach
@@ -62,8 +64,8 @@ class ClanRepositoryTest {
         assertEquals("", repository.getHome(clan.getId()));
         assertEquals(Map.of(leader.getUniqueId(), ClanMember.MemberRank.LEADER,
                         recruit.getUniqueId(), ClanMember.MemberRank.RECRUIT),
-                ranks(repository.getMembers(clan.getId())));
-        assertEquals("Recruit", repository.getMembers(clan).stream()
+                ranks(members.getMembers(clan.getId())));
+        assertEquals("Recruit", members.getMembers(clan).stream()
                 .filter(member -> member.getUuid().equals(recruit.getUniqueId())).findFirst().orElseThrow()
                 .getClientName());
     }
@@ -76,14 +78,14 @@ class ClanRepositoryTest {
         final ClanMember member = new ClanMember(recruit.getUniqueId(), ClanMember.MemberRank.RECRUIT, "Recruit");
         clan.getMembers().add(new ClanMember(leader.getUniqueId(), ClanMember.MemberRank.LEADER, "Leader"));
         repository.save(clan);
-        repository.saveClanMember(clan, member);
+        members.saveClanMember(clan, member);
 
         member.setRank(ClanMember.MemberRank.ADMIN);
-        repository.updateClanMemberRank(clan, member);
-        assertEquals(ClanMember.MemberRank.ADMIN, ranks(repository.getMembers(clan)).get(recruit.getUniqueId()));
+        members.updateClanMemberRank(clan, member);
+        assertEquals(ClanMember.MemberRank.ADMIN, ranks(members.getMembers(clan)).get(recruit.getUniqueId()));
 
-        repository.deleteClanMember(clan, member);
-        assertEquals(Map.of(leader.getUniqueId(), ClanMember.MemberRank.LEADER), ranks(repository.getMembers(clan)));
+        members.deleteClanMember(clan, member);
+        assertEquals(Map.of(leader.getUniqueId(), ClanMember.MemberRank.LEADER), ranks(members.getMembers(clan)));
     }
 
     @Test
@@ -92,7 +94,7 @@ class ClanRepositoryTest {
         assertTrue(repository.getName(404).isEmpty());
         assertNull(repository.getMetadata(404));
         assertEquals("", repository.getHome(404));
-        assertTrue(repository.getMembers(404).isEmpty());
+        assertTrue(members.getMembers(404).isEmpty());
     }
 
     @Test

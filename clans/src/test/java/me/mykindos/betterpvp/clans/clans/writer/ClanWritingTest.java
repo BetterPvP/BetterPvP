@@ -4,6 +4,7 @@ import jakarta.inject.Provider;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.core.storage.LocalClanInventories;
 import me.mykindos.betterpvp.clans.clans.core.storage.ServiceClanInventories;
+import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
@@ -76,7 +77,8 @@ class ClanWritingTest {
     @SuppressWarnings("unchecked")
     void theInProcessWriterStoresEveryRecord() {
         final ClanRepository repository = mock(ClanRepository.class);
-        final LocalClanWriter writer = new LocalClanWriter(repository, mock(Provider.class));
+        final LocalClanWriter writer = new LocalClanWriter(repository, mock(ClanMemberStore.class),
+                mock(Provider.class));
         final Clan clan = clan(1L);
         final ClanEnemy enemy = new ClanEnemy(clan(2L), 40);
 

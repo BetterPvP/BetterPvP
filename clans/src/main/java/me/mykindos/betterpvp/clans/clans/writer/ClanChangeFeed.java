@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandedElsewhereEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.pillage.StoredPillage;
+import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanMetadataRecord;
 import me.mykindos.betterpvp.clans.protocol.ClanChange;
@@ -82,6 +83,7 @@ public class ClanChangeFeed {
     private final Clans clans;
     private final ClanManager clanManager;
     private final ClanRepository repository;
+    private final ClanMemberStore members;
     private final Provider<CampPermissions> campPermissions;
     private final Provider<ClanBank> bank;
     private final ExecutorService reader = Executors.newSingleThreadExecutor(
@@ -100,10 +102,12 @@ public class ClanChangeFeed {
 
     @Inject
     ClanChangeFeed(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull ClanRepository repository,
-                   @NotNull Provider<CampPermissions> campPermissions, @NotNull Provider<ClanBank> bank) {
+                   @NotNull ClanMemberStore members, @NotNull Provider<CampPermissions> campPermissions,
+                   @NotNull Provider<ClanBank> bank) {
         this.clans = clans;
         this.clanManager = clanManager;
         this.repository = repository;
+        this.members = members;
         this.campPermissions = campPermissions;
         this.bank = bank;
     }
@@ -233,7 +237,7 @@ public class ClanChangeFeed {
         }
         snapshot.name(name.get())
                 .loaded(clanManager.getClanById(id).isPresent() ? null : loadNew(id))
-                .members(repository.getMembers(id))
+                .members(members.getMembers(id))
                 .alliances(repository.getAllianceIds(id))
                 .enemies(repository.getEnemyIds(id));
         if (parts.contains(Part.CAMP)) {

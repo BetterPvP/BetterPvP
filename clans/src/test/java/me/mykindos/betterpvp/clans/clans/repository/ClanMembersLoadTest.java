@@ -28,6 +28,7 @@ class ClanMembersLoadTest {
 
     private PluginHarness<Clans, CoreServices> harness;
     private ClanRepository repository;
+    private ClanMemberStore memberStore;
 
     @BeforeEach
     void setUp() {
@@ -40,6 +41,7 @@ class ClanMembersLoadTest {
                 .boot((plugin, core) -> core, core -> Map.of());
         repository = RepositoryFixtures.clanRepository(harness.getDatabase(),
                 new PropertyMapper(harness.getDatabase()), mock(LogRepository.class));
+        memberStore = RepositoryFixtures.clanMemberStore(harness.getDatabase());
     }
 
     @AfterEach
@@ -57,11 +59,11 @@ class ClanMembersLoadTest {
         clan.getMembers().add(new ClanMember(recruit.getUniqueId(), ClanMember.MemberRank.RECRUIT, "Recruit"));
         repository.save(clan);
 
-        final List<ClanMember> members = repository.getMembers(clan.getId());
+        final List<ClanMember> members = memberStore.getMembers(clan.getId());
 
         assertEquals(Map.of(leader.getUniqueId(), "LEADER Leader", recruit.getUniqueId(), "RECRUIT Recruit"),
                 describe(members));
-        assertEquals(describe(members), describe(repository.getMembers(clan)));
+        assertEquals(describe(members), describe(memberStore.getMembers(clan)));
     }
 
     private static Map<UUID, String> describe(List<ClanMember> members) {

@@ -64,31 +64,32 @@ import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLANS_KILLS;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_ALLIANCES;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_ENEMIES;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_INSURANCE;
-import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_MEMBERS;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_METADATA;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_PROPERTIES;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_TERRITORY;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.GET_CLAN_KILL_LOGS;
-import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENTS;
 
 @CustomLog
 @Singleton
 public class ClanRepository implements IRepository<Clan> {
 
     /** Territory and member rows carry their clan's realm, which the realm-wide unique indexes need. */
-    private static final Field<Integer> REALM = DSL.field(DSL.name("realm"), Integer.class);
+    static final Field<Integer> REALM = DSL.field(DSL.name("realm"), Integer.class);
 
     private final Database database;
     private final PropertyMapper propertyMapper;
     private final LogRepository logRepository;
+    private final ClanMemberStore members;
 
     private final ConcurrentHashMap<String, Query> queuedPropertyUpdates;
 
     @Inject
-    ClanRepository(Database database, PropertyMapper propertyMapper, LogRepository logRepository) {
+    ClanRepository(Database database, PropertyMapper propertyMapper, LogRepository logRepository,
+                   ClanMemberStore members) {
         this.database = database;
         this.propertyMapper = propertyMapper;
         this.logRepository = logRepository;
+        this.members = members;
         this.queuedPropertyUpdates = new ConcurrentHashMap<>();
     }
 
@@ -319,7 +320,7 @@ public class ClanRepository implements IRepository<Clan> {
                     .execute();
 
             for (var member : clan.getMembers()) {
-                saveClanMember(clan, member);
+                members.saveClanMember(clan, member);
             }
 
         }).exceptionally(ex -> {
@@ -455,81 +456,6 @@ public class ClanRepository implements IRepository<Clan> {
         return territory;
     }
 //endregion
-
-    //region Clan members
-    public void saveClanMember(Clan clan, ClanMember member) {
-        database.getAsyncDslContext()
-                .executeAsyncVoid(ctx -> ctx.insertInto(CLAN_MEMBERS)
-                        .set(CLAN_MEMBERS.CLAN, clan.getId())
-                        .set(CLAN_MEMBERS.MEMBER, member.getUuid().toString())
-                        .set(CLAN_MEMBERS.RANK, member.getRank().name())
-                        .set(REALM, Core.getCurrentRealm().getId())
-                        .execute())
-                .exceptionally(ex -> {
-                    log.error("Failed to save clan member {} for clan {}", member.getUuid(), clan.getId(), ex).submit();
-                    return null;
-                });
-    }
-
-    public void deleteClanMember(Clan clan, ClanMember member) {
-        database.getAsyncDslContext()
-                .executeAsyncVoid(ctx -> ctx.deleteFrom(CLAN_MEMBERS)
-                        .where(CLAN_MEMBERS.CLAN.eq(clan.getId()))
-                        .and(CLAN_MEMBERS.MEMBER.eq(member.getUuid().toString()))
-                        .execute())
-                .exceptionally(ex -> {
-                    log.error("Failed to delete clan member {} for clan {}", member.getUuid(), clan.getId(), ex).submit();
-                    return null;
-                });
-    }
-
-    public List<ClanMember> getMembers(Clan clan) {
-        try {
-            return getMembers(clan.getId());
-        } catch (Exception ex) {
-            log.error("Failed to load clan members for {}", clan.getId(), ex).submit();
-            return new ArrayList<>();
-        }
-    }
-
-    /** Reads a clan's members, failing rather than answering empty when the read fails. */
-    public List<ClanMember> getMembers(long clanId) {
-        List<ClanMember> members = new ArrayList<>();
-        // Named columns, since clan_members has a realm column the generated table doesn't, and a * would shift the
-        // columns read after it
-        var records = database.getDslContext()
-                .select(CLAN_MEMBERS.RANK, CLIENTS.NAME, CLIENTS.UUID)
-                .from(CLAN_MEMBERS)
-                .innerJoin(CLIENTS)
-                .on(CLIENTS.UUID.eq(CLAN_MEMBERS.MEMBER))
-                .where(CLAN_MEMBERS.CLAN.eq(clanId))
-                .fetch();
-
-        for (var memberRecord : records) {
-            String uuid = memberRecord.get(CLIENTS.UUID);
-            ClanMember.MemberRank rank = ClanMember.MemberRank.valueOf(memberRecord.get(CLAN_MEMBERS.RANK));
-            String name = memberRecord.get(CLIENTS.NAME);
-
-            members.add(new ClanMember(UUID.fromString(uuid), rank, name));
-        }
-        return members;
-    }
-
-    public void updateClanMemberRank(Clan clan, ClanMember member) {
-        database.getAsyncDslContext().executeAsyncVoid(ctx -> {
-                    ctx.update(CLAN_MEMBERS)
-                            .set(CLAN_MEMBERS.RANK, member.getRank().name())
-                            .where(CLAN_MEMBERS.CLAN.eq(clan.getId()))
-                            .and(CLAN_MEMBERS.MEMBER.eq(member.getUuid().toString()))
-                            .execute();
-                })
-                .exceptionally(ex -> {
-                    log.error("Failed to update clan member rank for {} in clan {}", member.getUuid(), clan.getId(), ex).submit();
-                    return null;
-                });
-    }
-
-    //endregion
 
     //region Clan alliances
     public void saveClanAlliance(IClan clan, ClanAlliance alliance) {

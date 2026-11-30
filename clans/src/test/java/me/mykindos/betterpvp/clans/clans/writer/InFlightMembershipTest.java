@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.clans.writer;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.protocol.ClanReply;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
@@ -44,6 +45,7 @@ class InFlightMembershipTest {
 
     private final Map<Long, Clan> held = new ConcurrentHashMap<>();
     private final List<ClanMember> members = new ArrayList<>();
+    private final ClanMemberStore memberStore = mock(ClanMemberStore.class);
     private final ClanRepository repository = mock(ClanRepository.class);
     private final HeldBus bus = new HeldBus();
     private final ClanMember joining = new ClanMember(UUID.randomUUID(), ClanMember.MemberRank.RECRUIT, "Alex");
@@ -73,9 +75,9 @@ class InFlightMembershipTest {
         held.put(1L, clan);
         when(repository.getName(1L)).thenReturn(Optional.of("Wolves"));
         // Postgres does not have the join yet
-        when(repository.getMembers(1L)).thenReturn(List.of());
-        feed = new ClanChangeFeed(mock(Clans.class), clanManager, repository, () -> mock(CampPermissions.class),
-                () -> mock(ClanBank.class));
+        when(memberStore.getMembers(1L)).thenReturn(List.of());
+        feed = new ClanChangeFeed(mock(Clans.class), clanManager, repository, memberStore,
+                () -> mock(CampPermissions.class), () -> mock(ClanBank.class));
         writer = new ServiceClanWriter(mock(Clans.class), bus, feed, repository);
     }
 
@@ -112,7 +114,7 @@ class InFlightMembershipTest {
     @Test
     @DisplayName("A member who just left here stays gone while another change re-reads the clan")
     void aLeaveInFlightSurvivesARereadOfTheClan() throws Exception {
-        when(repository.getMembers(1L)).thenReturn(List.of(joining));
+        when(memberStore.getMembers(1L)).thenReturn(List.of(joining));
         writer.removeMember(clan, joining);
 
         reread();

@@ -14,6 +14,7 @@ import me.mykindos.betterpvp.clans.clans.leveling.ClanPerkManager;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageHandler;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
+import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
@@ -73,6 +74,7 @@ public class ClanManager extends Manager<Long, Clan> {
 
     @Getter
     private final ClanRepository repository;
+    private final ClanMemberStore members;
 
     private final ClientManager clientManager;
     @Getter
@@ -94,10 +96,11 @@ public class ClanManager extends Manager<Long, Clan> {
     private final ConcurrentLinkedQueue<Insurance> insuranceQueue;
 
     @Inject
-    ClanManager(Clans clans, ClanRepository repository, ClientManager clientManager, PillageHandler pillageHandler,
-                LeaderboardManager leaderboardManager, ZoneManager zoneManager, Provider<ClanWriter> writer,
-                TypedConfig<ClanRulesConfig> rules) {
+    ClanManager(Clans clans, ClanRepository repository, ClanMemberStore members, ClientManager clientManager,
+                PillageHandler pillageHandler, LeaderboardManager leaderboardManager, ZoneManager zoneManager,
+                Provider<ClanWriter> writer, TypedConfig<ClanRulesConfig> rules) {
         this.clans = clans;
+        this.members = members;
         this.rules = rules;
         this.writer = writer;
         this.repository = repository;
@@ -985,7 +988,7 @@ public class ClanManager extends Manager<Long, Clan> {
             clan.setTerritory(repository.getTerritory(clan));
             clan.setAlliances(repository.getAlliances(this, clan));
             clan.setEnemies(repository.getEnemies(this, clan));
-            clan.setMembers(repository.getMembers(clan));
+            clan.setMembers(members.getMembers(clan));
             clan.setInsurance(repository.getInsurance(clan));
         });
 

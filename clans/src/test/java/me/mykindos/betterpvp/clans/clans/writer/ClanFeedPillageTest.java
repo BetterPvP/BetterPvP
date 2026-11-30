@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageFixtures;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageHandler;
 import me.mykindos.betterpvp.clans.clans.pillage.StoredPillage;
+import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.protocol.ClanChange;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
@@ -59,8 +60,8 @@ class ClanFeedPillageTest {
             when(repository.getName(id)).thenReturn(Optional.of("Clan" + id));
             when(repository.getActivePillages(id)).thenReturn(List.of(new StoredPillage(1L, 2L, 1L, Long.MAX_VALUE)));
         }
-        feed = new ClanChangeFeed(mock(Clans.class), clanManager, repository, () -> mock(CampPermissions.class),
-                () -> mock(ClanBank.class));
+        feed = new ClanChangeFeed(mock(Clans.class), clanManager, repository, mock(ClanMemberStore.class),
+                () -> mock(CampPermissions.class), () -> mock(ClanBank.class));
     }
 
     @AfterEach

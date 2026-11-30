@@ -17,7 +17,11 @@ public final class RepositoryFixtures {
     public static @NotNull ClanRepository clanRepository(@NotNull Database database,
                                                          @NotNull PropertyMapper propertyMapper,
                                                          @NotNull LogRepository logRepository) {
-        return new ClanRepository(database, propertyMapper, logRepository);
+        return new ClanRepository(database, propertyMapper, logRepository, clanMemberStore(database));
+    }
+
+    public static @NotNull ClanMemberStore clanMemberStore(@NotNull Database database) {
+        return new ClanMemberStore(database);
     }
 
 }

@@ -5,6 +5,7 @@ import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
+import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.protocol.ClanCounters;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
@@ -23,11 +24,14 @@ import java.util.concurrent.CompletableFuture;
 public class LocalClanWriter implements ClanWriter {
 
     private final ClanRepository repository;
+    private final ClanMemberStore members;
     private final Provider<CampPermissions> campPermissions;
 
     @Inject
-    LocalClanWriter(@NotNull ClanRepository repository, @NotNull Provider<CampPermissions> campPermissions) {
+    LocalClanWriter(@NotNull ClanRepository repository, @NotNull ClanMemberStore members,
+                    @NotNull Provider<CampPermissions> campPermissions) {
         this.repository = repository;
+        this.members = members;
         this.campPermissions = campPermissions;
     }
 
@@ -49,28 +53,28 @@ public class LocalClanWriter implements ClanWriter {
 
     @Override
     public void addMember(@NotNull Clan clan, @NotNull ClanMember member) {
-        repository.saveClanMember(clan, member);
+        members.saveClanMember(clan, member);
     }
 
     @Override
     public void removeMember(@NotNull Clan clan, @NotNull ClanMember member) {
-        repository.deleteClanMember(clan, member);
+        members.deleteClanMember(clan, member);
     }
 
     @Override
     public void promote(@NotNull Clan clan, @NotNull ClanMember member) {
-        repository.updateClanMemberRank(clan, member);
+        members.updateClanMemberRank(clan, member);
     }
 
     @Override
     public void demote(@NotNull Clan clan, @NotNull ClanMember member) {
-        repository.updateClanMemberRank(clan, member);
+        members.updateClanMemberRank(clan, member);
     }
 
     @Override
     public void transferLeadership(@NotNull Clan clan, @NotNull ClanMember leader, @NotNull ClanMember heir) {
-        repository.updateClanMemberRank(clan, leader);
-        repository.updateClanMemberRank(clan, heir);
+        members.updateClanMemberRank(clan, leader);
+        members.updateClanMemberRank(clan, heir);
     }
 
     @Override

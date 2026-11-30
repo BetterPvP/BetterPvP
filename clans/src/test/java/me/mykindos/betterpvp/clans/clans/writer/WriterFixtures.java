@@ -3,11 +3,14 @@ package me.mykindos.betterpvp.clans.clans.writer;
 import jakarta.inject.Provider;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.net.MessageBus;
 import org.jetbrains.annotations.NotNull;
+
+import static org.mockito.Mockito.mock;
 
 /**
  * Builds this package's injected classes for tests in other packages, so their constructors stay
@@ -28,7 +31,8 @@ public final class WriterFixtures {
                                                          @NotNull ClanRepository repository,
                                                          @NotNull Provider<CampPermissions> campPermissions,
                                                          @NotNull Provider<ClanBank> bank) {
-        return new ClanChangeFeed(clans, clanManager, repository, campPermissions, bank);
+        return new ClanChangeFeed(clans, clanManager, repository, mock(ClanMemberStore.class), campPermissions,
+                bank);
     }
 
     public static @NotNull ServiceClanWriter serviceClanWriter(@NotNull Clans clans, @NotNull MessageBus bus,

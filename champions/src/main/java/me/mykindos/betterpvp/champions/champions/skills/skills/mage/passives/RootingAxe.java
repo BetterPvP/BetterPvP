@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import net.kyori.adventure.text.Component;
@@ -100,8 +101,8 @@ public class RootingAxe extends Skill implements PassiveSkill, CooldownSkill, De
             }
 
             Block blockUnder = damagee.getEyeLocation().getBlock().getRelative(0, -1, 0);
-            if (UtilBlock.airFoliage(blockUnder) && !UtilBlock.airFoliage(blockMoreUnder)) {
-                if (!UtilBlock.airFoliage(block) && !block.isLiquid() && !blockMoreUnder.isLiquid()) {
+            if (BlockKinds.airFoliage(blockUnder) && !BlockKinds.airFoliage(blockMoreUnder)) {
+                if (!BlockKinds.airFoliage(block) && !block.isLiquid() && !blockMoreUnder.isLiquid()) {
 
                     if (championsManager.getCooldowns().use(damager, getName(), getCooldown(level), false)) {
                         damagee.teleport(damagee.getLocation().add(0, -1, 0));
@@ -115,7 +116,7 @@ public class RootingAxe extends Skill implements PassiveSkill, CooldownSkill, De
 
     private boolean isRootable(Block block) {
         BoundingBox boundingBox = block.getBoundingBox();
-        return UtilBlock.solid(block) && boundingBox.getHeight() == 1.0 && boundingBox.getWidthX() == 1.0 && boundingBox.getWidthZ() == 1.0
+        return BlockKinds.solid(block) && boundingBox.getHeight() == 1.0 && boundingBox.getWidthX() == 1.0 && boundingBox.getWidthZ() == 1.0
                 && !blockHandler.isRestoreBlock(block);
     }
 

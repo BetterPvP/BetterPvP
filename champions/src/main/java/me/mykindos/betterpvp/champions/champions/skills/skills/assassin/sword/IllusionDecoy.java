@@ -5,7 +5,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerTe
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.combat.health.EntityHealthService;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -218,7 +218,7 @@ class IllusionDecoy {
     private double landingHeight(double targetY) {
         for (int y = location.getBlockY(); y >= (int) Math.floor(targetY); y--) {
             final Block block = location.getWorld().getBlockAt(location.getBlockX(), y, location.getBlockZ());
-            if (!UtilBlock.solid(block)) {
+            if (!BlockKinds.solid(block)) {
                 continue;
             }
             final double surface = block.getBoundingBox().getMaxY();
@@ -236,7 +236,7 @@ class IllusionDecoy {
      */
     private void spawnSprintParticle(@NotNull Vector step) {
         final Block ground = location.clone().subtract(0, 0.2, 0).getBlock();
-        if (!UtilBlock.solid(ground)) {
+        if (!BlockKinds.solid(ground)) {
             return;
         }
 
@@ -253,7 +253,7 @@ class IllusionDecoy {
 
     /** Whether a player-sized body could stand with its feet at {@code spot}. */
     private boolean canOccupy(@NotNull Location spot) {
-        return !UtilBlock.solid(spot.getBlock()) && !UtilBlock.solid(spot.clone().add(0, 1, 0).getBlock());
+        return !BlockKinds.solid(spot.getBlock()) && !BlockKinds.solid(spot.clone().add(0, 1, 0).getBlock());
     }
 
     /** Rotates {@code current} at most {@code maxStep} degrees towards {@code target}, taking the shorter way round. */

@@ -20,7 +20,7 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
@@ -153,10 +153,10 @@ public class TormentedSoil extends Skill implements InteractSkill, CooldownSkill
 
                 loc.add(x, 0, z);
 
-                if (UtilBlock.airFoliage(loc.getBlock()) && !loc.getBlock().isLiquid()) {
+                if (BlockKinds.airFoliage(loc.getBlock()) && !loc.getBlock().isLiquid()) {
                     loc.subtract(0, 1, 0);
                 }
-                if (UtilBlock.solid(loc.getBlock())) {
+                if (BlockKinds.solid(loc.getBlock())) {
                     loc.add(0, 1, 0);
                 }
 
@@ -192,10 +192,10 @@ public class TormentedSoil extends Skill implements InteractSkill, CooldownSkill
         UtilPlayer.slowHealth(champions, player, -healthReduction, 5, false);
 
         Location loc = player.getLocation().clone();
-        if (!UtilBlock.solid(loc.getBlock())) {
+        if (!BlockKinds.solid(loc.getBlock())) {
             for (int i = 0; i < 10; i++) {
                 loc.subtract(0, 1, 0);
-                if (UtilBlock.solid(loc.getBlock())) {
+                if (BlockKinds.solid(loc.getBlock())) {
                     break;
                 }
             }

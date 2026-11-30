@@ -83,11 +83,11 @@ class UtilBlockTest {
     @Test
     @DisplayName("solid, air foliage, sticky, stone-based and usable")
     void kinds() {
-        assertTrue(UtilBlock.solid(Material.STONE));
-        assertTrue(UtilBlock.solid(Material.SNOW), "a snow layer counts as solid");
-        assertFalse(UtilBlock.solid(Material.SHORT_GRASS));
-        assertTrue(UtilBlock.airFoliage(Material.SHORT_GRASS));
-        assertFalse(UtilBlock.airFoliage(Material.DIRT));
+        assertTrue(BlockKinds.solid(Material.STONE));
+        assertTrue(BlockKinds.solid(Material.SNOW), "a snow layer counts as solid");
+        assertFalse(BlockKinds.solid(Material.SHORT_GRASS));
+        assertTrue(BlockKinds.airFoliage(Material.SHORT_GRASS));
+        assertFalse(BlockKinds.airFoliage(Material.DIRT));
 
         assertTrue(BlockKinds.isStickyBlock(Material.SLIME_BLOCK));
         assertTrue(BlockKinds.isStickyBlock(Material.HONEY_BLOCK));

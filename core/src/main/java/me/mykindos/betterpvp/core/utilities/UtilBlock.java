@@ -171,17 +171,17 @@ public class UtilBlock {
         for (int i = 0; i < numBlocks; i++) {
             final BoundingBox collisionBox = reference.clone().shift(0, -0.1 - i, 0);
             Block block = new Location(world, reference.getMinX(), reference.getMinY() - 0.1 - i, reference.getMinZ()).getBlock();
-            if (solid(block) && BlockShapes.doesBoundingBoxCollide(collisionBox, block)) {
+            if (BlockKinds.solid(block) && BlockShapes.doesBoundingBoxCollide(collisionBox, block)) {
                 return true;
             }
 
             block = new Location(world, reference.getMinX(), reference.getMinY() - 0.1 - i, reference.getMaxZ()).getBlock();
-            if (solid(block) && BlockShapes.doesBoundingBoxCollide(collisionBox, block)) {
+            if (BlockKinds.solid(block) && BlockShapes.doesBoundingBoxCollide(collisionBox, block)) {
                 return true;
             }
 
             block = new Location(world, reference.getMaxX(), reference.getMinY() - 0.1 - i, reference.getMinZ()).getBlock();
-            if (solid(block) && BlockShapes.doesBoundingBoxCollide(collisionBox, block)) {
+            if (BlockKinds.solid(block) && BlockShapes.doesBoundingBoxCollide(collisionBox, block)) {
                 return true;
             }
 
@@ -189,7 +189,7 @@ public class UtilBlock {
 
         final BoundingBox collisionBox = reference.clone().shift(0, -0.1, 0);
         Block block = new Location(world, reference.getMaxX(), reference.getMinY() - 0.1, reference.getMaxZ()).getBlock();
-        return solid(block) && BlockShapes.doesBoundingBoxCollide(collisionBox, block);
+        return BlockKinds.solid(block) && BlockShapes.doesBoundingBoxCollide(collisionBox, block);
 
     }
 
@@ -213,55 +213,6 @@ public class UtilBlock {
 
         return !block.getType().toString().contains("_DOOR") && block.getType() != Material.CHEST && block.getType() != Material.TRAPPED_CHEST
                 && block.getType() != Material.ANVIL;
-    }
-
-    /**
-     * Determines whether the specified material represents air or foliage.
-     * This is done by checking if the material is non-solid.
-     *
-     * @param mat the material to evaluate, must not be null
-     * @return {@code true} if the material is not solid, otherwise {@code false}
-     */
-    public static boolean airFoliage(Material mat) {
-        return !mat.isSolid();
-    }
-
-    /**
-     * Evaluates whether a block is considered "air foliage" by checking its material property.
-     * A block is deemed "air foliage" if it has no solid material.
-     *
-     * @param block the block to check, can be null
-     * @return true if the block is non-null and its material is not solid, false otherwise
-     */
-    public static boolean airFoliage(Block block) {
-        if (block == null) {
-            return false;
-        }
-        return airFoliage(block.getType());
-    }
-
-    /**
-     * Determines if the specified material is solid.
-     *
-     * @param mat the material to check, must not be null
-     * @return {@code true} if the material is solid, otherwise {@code false}
-     */
-    public static boolean solid(Material mat) {
-        return mat.isSolid() || mat == Material.SNOW;
-    }
-
-    /**
-     * Determines if the given block is solid. A block is considered solid if it is not null
-     * and its material type is classified as solid.
-     *
-     * @param block the block to check, may be null
-     * @return {@code true} if the block is solid, otherwise {@code false}
-     */
-    public static boolean solid(Block block) {
-        if (block == null) {
-            return false;
-        }
-        return solid(block.getType());
     }
 
     /**

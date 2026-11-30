@@ -23,6 +23,7 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
@@ -167,7 +168,7 @@ public class Fissure extends Skill implements InteractSkill, CooldownSkill, List
 
     public void doBlockUpdate(FissureCast fissureCast, FissureBlock fissureBlock) {
         Block targetBlock = fissureBlock.getBlock();
-        if (UtilBlock.airFoliage(targetBlock)) {
+        if (BlockKinds.airFoliage(targetBlock)) {
             Material materialToSet = fissureBlock.getMaterialToSet();
 
             blockHandler.addRestoreBlock(fissureCast.getPlayer(), targetBlock, fissureBlock.getBlockData(), materialToSet, (long) (fissureExpireDuration * 1000), true, "Fissure");
@@ -205,7 +206,7 @@ public class Fissure extends Skill implements InteractSkill, CooldownSkill, List
             return true;
         }
 
-        if (!UtilBlock.solid(block)) {
+        if (!BlockKinds.solid(block)) {
             return true;
         }
 

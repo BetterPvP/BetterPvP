@@ -16,7 +16,7 @@ import me.mykindos.betterpvp.core.interaction.InteractionResult;
 import me.mykindos.betterpvp.core.interaction.actor.InteractionActor;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.world.blocks.DestroyStrategy;
 import me.mykindos.betterpvp.core.world.blocks.RestoreBlock;
@@ -104,7 +104,7 @@ public class ThrowingWebAbility extends CooldownInteraction implements Throwable
 
     private void handleWebCollision(ThrowableItem throwableItem) {
         Block block = throwableItem.getItem().getLocation().getBlock();
-        if (UtilBlock.airFoliage(block) && block.isPassable()) {
+        if (BlockKinds.airFoliage(block) && block.isPassable()) {
             final LivingEntity thrower = throwableItem.getThrower();
             if (thrower != null && thrower.isValid()) {
                 new SoundEffect(Sound.BLOCK_NOTE_BLOCK_HARP, 2f, 1f).play(thrower);

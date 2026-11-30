@@ -19,7 +19,7 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -179,10 +179,10 @@ public class Wreath extends Skill implements InteractSkill, Listener, HealthSkil
             public void run() {
                 loc.add(vector);
 
-                if ((!UtilBlock.airFoliage(loc.getBlock())) && UtilBlock.solid(loc.getBlock())) {
+                if ((!BlockKinds.airFoliage(loc.getBlock())) && BlockKinds.solid(loc.getBlock())) {
 
                     loc.add(0.0D, 1.0D, 0.0D);
-                    if ((!UtilBlock.airFoliage(loc.getBlock())) && UtilBlock.solid(loc.getBlock())) {
+                    if ((!BlockKinds.airFoliage(loc.getBlock())) && BlockKinds.solid(loc.getBlock())) {
                         cancel();
                         return;
                     }

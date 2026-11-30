@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.data;
 
 import lombok.Data;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -34,18 +34,18 @@ public class FissurePath {
             location.add(direction);
             Block block = location.getBlock();
 
-            if (UtilBlock.solid(block.getRelative(BlockFace.UP))) {
+            if (BlockKinds.solid(block.getRelative(BlockFace.UP))) {
                 location.add(0, 1, 0);
                 block = location.getBlock();
 
-                if (UtilBlock.solid(block.getRelative(BlockFace.UP))) {
+                if (BlockKinds.solid(block.getRelative(BlockFace.UP))) {
                     break;
                 }
-            } else if (!UtilBlock.solid(block)) {
+            } else if (!BlockKinds.solid(block)) {
                 location.add(0, -1, 0);
                 block = location.getBlock();
 
-                if (!UtilBlock.solid(block)) {
+                if (!BlockKinds.solid(block)) {
                     break;
                 }
             }

@@ -16,7 +16,7 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
@@ -151,7 +151,7 @@ public class BlockToss extends ChargeSkill implements Listener, InteractSkill, C
         for (double x = -baseRadius; x < baseRadius; x++) {
             for (double z = -baseRadius; z < baseRadius; z++) {
                 final Block block = feetLocation.clone().add(x, -1.0, z).getBlock();
-                if (UtilBlock.solid(block)) {
+                if (BlockKinds.solid(block)) {
                     clonedBlocks.add(block.getBlockData());
                 }
             }

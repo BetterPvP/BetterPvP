@@ -1,0 +1,25 @@
+name: Gradle dependencies
+description: >
+  Restores the dependencies Gradle downloaded before, so a build asks Maven Central only for what changed.
+  The job that saves them uses the key and cache-hit outputs.
+
+outputs:
+  key:
+    description: The key a job saves the dependencies under
+    value: ${{ steps.restore.outputs.cache-primary-key }}
+  cache-hit:
+    description: Whether exactly this set was restored, so there is nothing new to save
+    value: ${{ steps.restore.outputs.cache-hit }}
+
+runs:
+  using: composite
+  steps:
+    # A build-file change still restores the closest older set, and only the difference is downloaded
+    - id: restore
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/wrapper/dists
+        key: gradle-dependencies-${{ hashFiles('settings.gradle.kts', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
+        restore-keys: gradle-dependencies-

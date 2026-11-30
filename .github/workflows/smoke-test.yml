@@ -42,8 +42,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         if: steps.store.outputs.ready == 'true'
         with:
-          cache-provider: basic
-          cache-read-only: true
+          cache-disabled: true
+
+      - name: Restore Gradle dependencies
+        if: steps.store.outputs.ready == 'true'
+        uses: ./.github/actions/gradle-dependencies
 
       # Without the private modules, so the suite builds on any branch
       - name: Build the plugins

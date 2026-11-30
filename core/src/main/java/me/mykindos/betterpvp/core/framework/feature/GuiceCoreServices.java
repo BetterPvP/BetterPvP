@@ -2,7 +2,9 @@ package me.mykindos.betterpvp.core.framework.feature;
 
 import com.google.inject.Injector;
 import java.util.function.Supplier;
+import me.mykindos.betterpvp.core.chat.network.NetworkChannels;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
+import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatLeaderboard;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
@@ -11,6 +13,7 @@ import me.mykindos.betterpvp.core.cutscene.CutsceneManager;
 import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
 import me.mykindos.betterpvp.core.framework.hat.PacketHatController;
+import me.mykindos.betterpvp.core.framework.inviting.InviteHandler;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.serialization.StatSerializationRegistry;
@@ -109,6 +112,11 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
+    public InviteHandler inviteHandler() {
+        return guice().getInstance(InviteHandler.class);
+    }
+
+    @Override
     public LogRepository logRepository() {
         return guice().getInstance(LogRepository.class);
     }
@@ -119,8 +127,18 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
+    public NetworkChannels networkChannels() {
+        return guice().getInstance(NetworkChannels.class);
+    }
+
+    @Override
     public NetworkRoster networkRoster() {
         return guice().getInstance(NetworkRoster.class);
+    }
+
+    @Override
+    public OfflineMessagesHandler offlineMessagesHandler() {
+        return guice().getInstance(OfflineMessagesHandler.class);
     }
 
     @Override

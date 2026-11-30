@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanRelation;
@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.chat.channels.events.PlayerChangeChatChannelEv
 import me.mykindos.betterpvp.core.chat.network.NetworkChannels;
 import me.mykindos.betterpvp.core.chat.events.ChatReceivedEvent;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -25,12 +24,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 public class ClansChatListener extends ClanListener {
 
     @Inject
-    public ClansChatListener(ClanManager clanManager, ClientManager clientManager, NetworkChannels networkChannels) {
+    ClansChatListener(ClanManager clanManager, ClientManager clientManager, NetworkChannels networkChannels) {
         super(clanManager, clientManager);
 
         networkChannels.register(ChatChannel.CLAN, key -> audienceOf(key, false));

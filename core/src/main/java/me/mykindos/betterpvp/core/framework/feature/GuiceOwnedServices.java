@@ -1,6 +1,8 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
+import me.mykindos.betterpvp.core.chat.network.NetworkChannels;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
+import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatLeaderboard;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
@@ -9,6 +11,7 @@ import me.mykindos.betterpvp.core.cutscene.CutsceneManager;
 import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
 import me.mykindos.betterpvp.core.framework.hat.PacketHatController;
+import me.mykindos.betterpvp.core.framework.inviting.InviteHandler;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.serialization.StatSerializationRegistry;
@@ -60,11 +63,17 @@ public interface GuiceOwnedServices {
 
     GuiScreens guiScreens();
 
+    InviteHandler inviteHandler();
+
     LogRepository logRepository();
 
     LootTableRegistry lootTableRegistry();
 
+    NetworkChannels networkChannels();
+
     NetworkRoster networkRoster();
+
+    OfflineMessagesHandler offlineMessagesHandler();
 
     PacketHatController packetHatController();
 

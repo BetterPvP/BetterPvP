@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.alert;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.Core;
@@ -35,7 +35,7 @@ public class ClanAlerts {
     private final MessageBus bus;
 
     @Inject
-    public ClanAlerts(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull MessageBus bus) {
+    ClanAlerts(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull MessageBus bus) {
         this.clans = clans;
         this.clanManager = clanManager;
         this.bus = bus;

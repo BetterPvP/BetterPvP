@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.writer;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Movement;
@@ -20,7 +20,7 @@ public class LocalClanBank implements ClanBank {
     private final Ledger ledger;
 
     @Inject
-    public LocalClanBank(@NotNull Ledger ledger) {
+    LocalClanBank(@NotNull Ledger ledger) {
         this.ledger = ledger;
     }
 

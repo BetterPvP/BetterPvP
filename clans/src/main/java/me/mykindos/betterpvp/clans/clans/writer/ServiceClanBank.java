@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.writer;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
@@ -51,8 +51,8 @@ public class ServiceClanBank implements ClanBank {
     private final Map<Long, Long> sequences = new ConcurrentHashMap<>();
 
     @Inject
-    public ServiceClanBank(@NotNull Clans clans, @NotNull Ledger ledger, @NotNull MessageBus bus,
-                           @NotNull ClanManager clanManager) {
+    ServiceClanBank(@NotNull Clans clans, @NotNull Ledger ledger, @NotNull MessageBus bus,
+                    @NotNull ClanManager clanManager) {
         this.clans = clans;
         this.ledger = ledger;
         this.bus = bus;

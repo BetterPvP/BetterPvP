@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.clans.clans;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.clans.Clans;
@@ -27,7 +27,7 @@ import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.components.clans.data.ClanTerritory;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
 import me.mykindos.betterpvp.core.stats.Leaderboard;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
@@ -86,57 +86,19 @@ public class ClanManager extends Manager<Long, Clan> {
     // A provider, since the writer reads clans through this manager.
     private final Provider<ClanWriter> writer;
 
+    private final TypedConfig<ClanRulesConfig> rules;
+
     private Map<Integer, Double> dominanceScale;
 
     @Getter
     private final ConcurrentLinkedQueue<Insurance> insuranceQueue;
 
     @Inject
-    @Config(path = "clans.claims.baseAmountOfClaims", defaultValue = "3")
-    private int baseAmountOfClaims;
-
-    @Inject
-    @Config(path = "clans.claims.bonusClaimsPerMember", defaultValue = "1")
-    private int bonusClaimsPerMember;
-
-    @Inject
-    @Config(path = "clans.claims.maxAmountOfClaims", defaultValue = "9")
-    private int maxAmountOfClaims;
-
-    @Inject
-    @Config(path = "clans.claims.disbandCooldown", defaultValue = "900.0")
-    private double claimDisbandCooldown;
-
-    @Inject
-    @Getter
-    @Config(path = "clans.pillage.enabled", defaultValue = "true")
-    private boolean pillageEnabled;
-
-    @Inject
-    @Getter
-    @Config(path = "clans.dominance.enabled", defaultValue = "true")
-    private boolean dominanceEnabled;
-
-    @Inject
-    @Config(path = "clans.pillage.duration", defaultValue = "10")
-    private int pillageDurationInMinutes;
-
-    @Inject
-    @Config(path = "clans.dominance.fixed.enabled", defaultValue = "true")
-    private boolean fixedDominanceGain;
-
-    @Inject
-    @Config(path = "clans.dominance.fixed.delta", defaultValue = "5.0")
-    private double dominanceGain;
-
-    @Inject
-    @Config(path = "clans.members.max", defaultValue = "8")
-    private int maxClanMembers;
-
-    @Inject
-    public ClanManager(Clans clans, ClanRepository repository, ClientManager clientManager, PillageHandler pillageHandler, LeaderboardManager leaderboardManager, ZoneManager zoneManager,
-                       Provider<ClanWriter> writer) {
+    ClanManager(Clans clans, ClanRepository repository, ClientManager clientManager, PillageHandler pillageHandler,
+                LeaderboardManager leaderboardManager, ZoneManager zoneManager, Provider<ClanWriter> writer,
+                TypedConfig<ClanRulesConfig> rules) {
         this.clans = clans;
+        this.rules = rules;
         this.writer = writer;
         this.repository = repository;
         this.clientManager = clientManager;
@@ -369,7 +331,7 @@ public class ClanManager extends Manager<Long, Clan> {
      * @param clanTerritory the territory associated with the clan where the disband claim cooldown is to be applied
      */
     public void applyDisbandClaimCooldown(ClanTerritory clanTerritory) {
-        setClaimCooldown(clanTerritory.getWorldChunk(), (long) (claimDisbandCooldown * 1000L));
+        setClaimCooldown(clanTerritory.getWorldChunk(), (long) (rules.get().getClaimDisbandCooldownSeconds() * 1000L));
     }
 
     /**
@@ -588,8 +550,18 @@ public class ClanManager extends Manager<Long, Clan> {
      * @param clan the clan for which to calculate the maximum number of claims
      * @return the maximum number of claims the specified clan can have
      */
+    public boolean isPillageEnabled() {
+        return rules.get().isPillageEnabled();
+    }
+
+    public boolean isDominanceEnabled() {
+        return rules.get().isDominanceEnabled();
+    }
+
     public int getMaximumClaimsForClan(Clan clan) {
-        return Math.min(maxAmountOfClaims, baseAmountOfClaims + (clan.getMembers().size() * bonusClaimsPerMember));
+        final ClanRulesConfig config = rules.get();
+        return Math.min(config.getMaxClaims(),
+                config.getBaseClaims() + (clan.getMembers().size() * config.getBonusClaimsPerMember()));
     }
 
     /**
@@ -806,10 +778,12 @@ public class ClanManager extends Manager<Long, Clan> {
      * @return the dominance gain resulting from the kill operation
      */
     public double getDominanceForKill(int killedSquadSize, int killerSquadSize) {
-        if (fixedDominanceGain) {
-            return dominanceGain;
+        final ClanRulesConfig config = rules.get();
+        if (config.isFixedDominanceGain()) {
+            return config.getDominanceGain();
         }
 
+        final int maxClanMembers = config.getMaxMembers();
         int sizeOffset = Math.min(maxClanMembers, maxClanMembers - Math.min(killerSquadSize - killedSquadSize, maxClanMembers));
         return dominanceScale.getOrDefault(sizeOffset, 6D);
     }
@@ -825,7 +799,7 @@ public class ClanManager extends Manager<Long, Clan> {
      * @param killer the clan that initiated the kill and gains dominance; must not be null.
      */
     public double applyDominance(IClan killed, IClan killer) {
-        if (!dominanceEnabled) return 0;
+        if (!isDominanceEnabled()) return 0;
         if (killed == null || killer == null) return 0;
         if (killed.equals(killer)) return 0;
         if (!killed.isEnemy(killer)) return 0;
@@ -838,7 +812,7 @@ public class ClanManager extends Manager<Long, Clan> {
 
         double dominance = getDominanceForKill(killedSize, killerSize);
 
-        if (!pillageEnabled && (killerEnemy.getDominance() + dominance) >= 100) {
+        if (!isPillageEnabled() && (killerEnemy.getDominance() + dominance) >= 100) {
             //pillaging is disabled, so stop a pillage from happening
             return dominance;
         }
@@ -879,7 +853,7 @@ public class ClanManager extends Manager<Long, Clan> {
         final Pillage pillage = new Pillage(killer, killed);
         final long now = System.currentTimeMillis();
         pillage.setPillageStartTime(now);
-        pillage.setPillageFinishTime(now + pillageDurationInMinutes * 60_000L);
+        pillage.setPillageFinishTime(now + rules.get().getPillageDurationMinutes() * 60_000L);
         pillage.setAbsolutionFinishTime(pillage.getPillageFinishTime());
         writer.get().pillage(pillage).thenAccept(started -> {
             if (started) {

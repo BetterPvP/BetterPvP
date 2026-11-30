@@ -80,6 +80,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | ClanLeaderboardFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanQuestsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanTipsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClanWritingFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClansCombatFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClansItemsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ExplosionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |

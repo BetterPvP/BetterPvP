@@ -13,6 +13,8 @@ import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.hat.PacketHatController;
+import me.mykindos.betterpvp.core.framework.net.MessageBus;
+import me.mykindos.betterpvp.core.framework.net.NatsConnection;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
@@ -23,8 +25,10 @@ import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerInteraction;
 import me.mykindos.betterpvp.core.item.purity.bias.PurityReforgeBiasRegistry;
 import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
 import me.mykindos.betterpvp.core.item.temper.TemperService;
+import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
+import me.mykindos.betterpvp.core.playerstate.session.NetworkRoster;
 import me.mykindos.betterpvp.core.quest.QuestManager;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationManager;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
@@ -158,13 +162,33 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
+    public LogRepository logRepository() {
+        return guice().getInstance(LogRepository.class);
+    }
+
+    @Override
     public LootTableRegistry lootTableRegistry() {
         return guice().getInstance(LootTableRegistry.class);
     }
 
     @Override
+    public MessageBus messageBus() {
+        return guice().getInstance(MessageBus.class);
+    }
+
+    @Override
     public MoraleEngine moraleEngine() {
         return guice().getInstance(MoraleEngine.class);
+    }
+
+    @Override
+    public NatsConnection natsConnection() {
+        return guice().getInstance(NatsConnection.class);
+    }
+
+    @Override
+    public NetworkRoster networkRoster() {
+        return guice().getInstance(NetworkRoster.class);
     }
 
     @Override

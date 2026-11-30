@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.core.storage;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import org.jetbrains.annotations.NotNull;
@@ -15,7 +15,7 @@ public class LocalClanInventories implements ClanInventories {
     private final ClanWriter writer;
 
     @Inject
-    public LocalClanInventories(@NotNull ClanWriter writer) {
+    LocalClanInventories(@NotNull ClanWriter writer) {
         this.writer = writer;
     }
 

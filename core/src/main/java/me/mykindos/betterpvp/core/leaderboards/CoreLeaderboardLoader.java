@@ -24,7 +24,7 @@ public class CoreLeaderboardLoader extends LeaderboardLoader {
     @SuppressWarnings("rawtypes")
     public void registerLeaderboards(String packageName) {
         Reflections reflections = new Reflections(packageName);
-        Set<Class<? extends Leaderboard>> classes = reflections.getSubTypesOf(Leaderboard.class);
+        Set<Class<? extends Leaderboard>> classes = plugin.notRegisteredByFeature(reflections.getSubTypesOf(Leaderboard.class));
         for (var clazz : classes) {
             if (!Modifier.isAbstract(clazz.getModifiers())) {
                 load(clazz);

@@ -24,19 +24,19 @@ public class CoreAchievementLoader extends AchievementLoader {
     @Override
     protected void loadAchievements(String packageName) {
         Reflections reflections = new Reflections(packageName);
-        Set<Class<? extends IAchievement>> classes = reflections.getSubTypesOf(IAchievement.class);
+        Set<Class<? extends IAchievement>> classes = plugin.notRegisteredByFeature(reflections.getSubTypesOf(IAchievement.class));
         loadAllAchievements(classes);
-        Set<Class<? extends IConfigAchievementLoader>> loaderClasses = reflections.getSubTypesOf(IConfigAchievementLoader.class);
+        Set<Class<? extends IConfigAchievementLoader>> loaderClasses = plugin.notRegisteredByFeature(reflections.getSubTypesOf(IConfigAchievementLoader.class));
         loadAllLoaderAchievements(loaderClasses);
     }
 
     @Override
     protected void loadAchievementCategories(String packageName) {
         Reflections reflections = new Reflections(packageName);
-        Set<Class<? extends IAchievementCategory>> classes = reflections.getSubTypesOf(IAchievementCategory.class);
+        Set<Class<? extends IAchievementCategory>> classes = plugin.notRegisteredByFeature(reflections.getSubTypesOf(IAchievementCategory.class));
         loadAll(classes);
 
-        Set<Class<?>> subCategoryClasses = reflections.getTypesAnnotatedWith(SubCategory.class);
+        Set<Class<?>> subCategoryClasses = plugin.notRegisteredByFeature(reflections.getTypesAnnotatedWith(SubCategory.class));
         loadSubCategories(subCategoryClasses);
 
         plugin.saveConfig();

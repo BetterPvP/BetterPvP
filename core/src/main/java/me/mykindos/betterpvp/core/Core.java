@@ -19,6 +19,7 @@ import me.mykindos.betterpvp.core.config.ConfigInjectorModule;
 import me.mykindos.betterpvp.core.coretips.CoreTipLoader;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
+import me.mykindos.betterpvp.core.framework.feature.FeatureRegistry;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.world.site.storage.LocalSiteRecordImport;
@@ -87,6 +88,8 @@ public class Core extends BPvPPlugin {
 
     private ClientManager clientManager;
 
+    private FeatureRegistry featureRegistry;
+
     @Inject
     private UpdateEventExecutor updateEventExecutor;
 
@@ -135,8 +138,13 @@ public class Core extends BPvPPlugin {
         injector.getInstance(LocalSiteRecordImport.class).run();
         injector.injectMembers(this);
 
+        // Core's own features first, so the classpath scans below skip whatever they registered
+        featureRegistry = new FeatureRegistry(this, injector.getInstance(CoreCommandLoader.class), services);
+        featureRegistry.enable(services.features());
+        setFeatureTypes(featureRegistry.registeredTypes());
+
         final ItemLoader itemLoader = new ItemLoader(this);
-        itemLoader.load(adapters, reflections.getTypesAnnotatedWith(ItemKey.class));
+        itemLoader.load(adapters, notRegisteredByFeature(reflections.getTypesAnnotatedWith(ItemKey.class)));
         this.registerItems();
 
         LoggerFactory.getInstance().addAppender(new DatabaseAppender(database, this));
@@ -184,8 +192,8 @@ public class Core extends BPvPPlugin {
             log.warn("No packet adapter found, falling back to no-op implementation").submit();
         }
 
-        adapters.loadAdapters(reflections.getTypesAnnotatedWith(PluginAdapter.class));
-        adapters.loadAdapters(reflections.getTypesAnnotatedWith(PluginAdapters.class));
+        adapters.loadAdapters(notRegisteredByFeature(reflections.getTypesAnnotatedWith(PluginAdapter.class)));
+        adapters.loadAdapters(notRegisteredByFeature(reflections.getTypesAnnotatedWith(PluginAdapters.class)));
 
         UtilServer.runTaskLater(this, () -> UtilServer.callEvent(new ServerStartEvent()), 1L);
     }
@@ -221,6 +229,10 @@ public class Core extends BPvPPlugin {
         log.info("Shutting down...").submit();
 
         injector.getInstance(ServerDrain.class).closeForShutdown();
+
+        if (featureRegistry != null) {
+            featureRegistry.disable();
+        }
 
         injector.getInstance(SoundManager.class).shutdown();
         log.info("Sound manager shut down").submit();

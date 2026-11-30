@@ -20,7 +20,7 @@ public class CoreTipLoader extends TipLoader {
 
     public void loadTips(String packageName) {
         final Reflections reflections = new Reflections(packageName);
-        final Set<Class<? extends CoreTip>> classes = reflections.getSubTypesOf(CoreTip.class);
+        final Set<Class<? extends CoreTip>> classes = plugin.notRegisteredByFeature(reflections.getSubTypesOf(CoreTip.class));
         for (Class<? extends CoreTip> tipClass : classes) {
             if (tipClass.isInterface() || tipClass.getModifiers() == Modifier.ABSTRACT) {
                 continue;

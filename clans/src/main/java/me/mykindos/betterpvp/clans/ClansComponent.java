@@ -32,7 +32,7 @@ import java.util.Map;
  * Everything the Clans plugin builds with Dagger.
  */
 @Singleton
-@Component(dependencies = {CoreServices.class, ClansGuiceServices.class},
+@Component(dependencies = CoreServices.class,
         modules = {ClansModule.class, ClanWritingModule.class, ClanCommandsModule.class})
 public interface ClansComponent {
 
@@ -74,7 +74,7 @@ public interface ClansComponent {
 
     @Component.Factory
     interface Factory {
-        ClansComponent create(@BindsInstance Clans plugin, CoreServices core, ClansGuiceServices guice);
+        ClansComponent create(@BindsInstance Clans plugin, CoreServices core);
     }
 
 }

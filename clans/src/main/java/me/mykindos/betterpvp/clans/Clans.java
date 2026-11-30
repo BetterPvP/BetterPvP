@@ -1,66 +1,36 @@
 package me.mykindos.betterpvp.clans;
 
-import com.google.inject.Inject;
 import com.google.inject.Injector;
-import com.google.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
-import lombok.Setter;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.core.EnergyItem;
 import me.mykindos.betterpvp.clans.clans.loot.ClanEnergyLoot;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWritingModule;
-import me.mykindos.betterpvp.clans.commands.ClansCommandLoader;
-import me.mykindos.betterpvp.clans.injector.ClansInjectorModule;
-import me.mykindos.betterpvp.clans.listener.ClansListenerLoader;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.command.loader.CommandLoader;
-import me.mykindos.betterpvp.core.config.Config;
-import me.mykindos.betterpvp.core.config.ConfigInjectorModule;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.CurrentMode;
 import me.mykindos.betterpvp.core.framework.ModuleLoadedEvent;
-import me.mykindos.betterpvp.core.framework.adapter.Adapters;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapters;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
 import me.mykindos.betterpvp.core.framework.feature.FeatureRegistry;
-import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
-import me.mykindos.betterpvp.core.item.ItemKey;
-import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
 import me.mykindos.betterpvp.core.locale.TranslationService;
 import me.mykindos.betterpvp.core.loot.serialization.LootEntryRegistry;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
-import me.mykindos.betterpvp.core.world.WorldHandler;
-import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import org.bukkit.Bukkit;
 import org.bukkit.GameRules;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
-import org.bukkit.entity.Player;
-import org.reflections.Reflections;
-import org.reflections.scanners.Scanners;
 
-import java.lang.reflect.Field;
-import java.util.Set;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 
-@Singleton
 @CustomLog
 public class Clans extends BPvPPlugin {
 
-    private final String PACKAGE = getClass().getPackageName();
-
-    @Getter
-    @Setter
-    private Injector injector;
-
-    @Inject
-    private UpdateEventExecutor updateEventExecutor;
+    private Core core;
 
     private ClanManager clanManager;
 
@@ -95,7 +65,7 @@ public class Clans extends BPvPPlugin {
     public void onEnable() {
         saveDefaultConfig();
 
-        var core = (Core) Bukkit.getPluginManager().getPlugin("Core");
+        core = (Core) Bukkit.getPluginManager().getPlugin("Core");
         if (core != null) {
             TranslationService.registerBundle(this, "translations.clans");
 
@@ -106,16 +76,8 @@ public class Clans extends BPvPPlugin {
             // Before anything is built, since ClanManager reads its tables as it is constructed
             core.getServices().database().getConnection().runDatabaseMigrations(getClass().getClassLoader(), "classpath:clans-migrations/postgres/", "clans");
 
-            Reflections reflections = new Reflections(PACKAGE, Scanners.FieldsAnnotated);
-            Set<Field> fields = reflections.getFieldsAnnotatedWith(Config.class);
-
-            injector = core.getInjector().createChildInjector(new ClansInjectorModule(this),
-                    new ConfigInjectorModule(this, fields));
-            injector.injectMembers(this);
-
-            // Before Guice builds anything, since Guice code reaches camp permissions through the component
             final CoreServices services = core.getServices();
-            component = DaggerClansComponent.factory().create(this, services, new InjectorClansGuiceServices(injector));
+            component = DaggerClansComponent.factory().create(this, services);
             if (ClanWritingModule.networked(services.roleGate().getRole())) {
                 // Built now, so they hear clan and coin changes from the first moment
                 component.clanWriter();
@@ -124,14 +86,8 @@ public class Clans extends BPvPPlugin {
 
             Bukkit.getPluginManager().callEvent(new ModuleLoadedEvent("Clans"));
 
-            var listenerLoader = injector.getInstance(ClansListenerLoader.class);
-            listenerLoader.registerListeners(PACKAGE);
-
-            var clansCommandLoader = injector.getInstance(ClansCommandLoader.class);
-            clansCommandLoader.loadCommands(PACKAGE);
-            commandLoader = clansCommandLoader;
-
-            featureRegistry = new FeatureRegistry(this, clansCommandLoader, services);
+            commandLoader = new CommandLoader(this, services.commandManager());
+            featureRegistry = new FeatureRegistry(this, commandLoader, services);
             featureRegistry.enable(component.features());
 
             clanManager = component.clanManager();
@@ -142,23 +98,19 @@ public class Clans extends BPvPPlugin {
             component.clanChangeFeed().adoptPillages(clanManager.getRepository().getActivePillages());
             component.clanBank().sync(clanManager.getObjects().values());
 
-            updateEventExecutor.loadPlugin(this);
-
-            var uuidManager = injector.getInstance(UUIDManager.class);
-            uuidManager.loadObjectsFromNamespace("clans");
-
-            final Adapters adapters = new Adapters(this);
-            final Reflections reflectionAdapters = new Reflections(PACKAGE);
-            adapters.loadAdapters(builtByGuice(reflectionAdapters.getTypesAnnotatedWith(PluginAdapter.class)));
-            adapters.loadAdapters(builtByGuice(reflectionAdapters.getTypesAnnotatedWith(PluginAdapters.class)));
-
-            final ItemLoader itemLoader = new ItemLoader(this);
-            itemLoader.load(adapters, builtByGuice(reflectionAdapters.getTypesAnnotatedWith(ItemKey.class)));
+            services.updateEventExecutor().loadPlugin(this);
+            core.getInjector().getInstance(UUIDManager.class).loadObjectsFromNamespace("clans");
+            // Writes the defaults the features and commands added
+            saveConfig();
         }
     }
 
-    private static Set<Class<?>> builtByGuice(Set<Class<?>> scanned) {
-        return scanned.stream().filter(type -> !ClansDaggerPackages.owns(type)).collect(Collectors.toSet());
+    /**
+     * Core's injector. Clans builds nothing with Guice, so lookups through it reach core's services.
+     */
+    @Override
+    public Injector getInjector() {
+        return core.getInjector();
     }
 
     private static void setupVoidWorld() {
@@ -183,7 +135,7 @@ public class Clans extends BPvPPlugin {
         if (featureRegistry != null) {
             featureRegistry.disable();
         }
-        if (injector != null) {
+        if (component != null) {
             // Un-paste every ship before the worlds save. The hulls are drawn fresh each boot from their structures, so
             // letting them reach disk would bake a copy into the map that no longer tracks the structure it came from.
             if (component != null) {
@@ -193,7 +145,7 @@ public class Clans extends BPvPPlugin {
 
             // Unload world content so each archetype's onDeactivate fires on a graceful shutdown. In-flight respawn
             // points are already persisted synchronously as they are mined, so no final flush is needed here.
-            injector.getInstance(WorldContentService.class).release(this);
+            core.getServices().worldContentService().release(this);
 
             // Waited on, since the server stops right after and a camp's last changes would be lost with an async write.
             try {

@@ -149,10 +149,11 @@ class ClanEventPinsTest {
         final ICommand clanCommand = mock(ICommand.class);
         when(clanCommand.getSubCommands()).thenReturn(new ArrayList<>());
         when(commands.getCommand("clan")).thenReturn(Optional.of(clanCommand));
-        return List.of(new ClanEventListener(clans, clanManager, clientManager, invites,
-                mock(WorldBlockHandler.class), commands, cooldowns, mock(OfflineMessagesHandler.class), writer,
-                fixed(ClanRulesConfig.read(new ExtendedYamlConfiguration())),
-                fixed(ClanEventConfig.read(new ExtendedYamlConfiguration()))));
+        return List.of(new ClanRelationsListener(clanManager, clientManager, invites, writer),
+                new ClanEventListener(clans, clanManager, clientManager, invites,
+                        mock(WorldBlockHandler.class), commands, cooldowns, mock(OfflineMessagesHandler.class), writer,
+                        fixed(ClanRulesConfig.read(new ExtendedYamlConfiguration())),
+                        fixed(ClanEventConfig.read(new ExtendedYamlConfiguration()))));
     }
 
     @Test

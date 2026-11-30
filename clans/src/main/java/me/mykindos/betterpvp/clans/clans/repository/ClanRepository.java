@@ -495,8 +495,10 @@ public class ClanRepository implements IRepository<Clan> {
     /** Reads a clan's members, failing rather than answering empty when the read fails. */
     public List<ClanMember> getMembers(long clanId) {
         List<ClanMember> members = new ArrayList<>();
+        // Named columns, since clan_members has a realm column the generated table doesn't, and a * would shift the
+        // columns read after it
         var records = database.getDslContext()
-                .select(CLAN_MEMBERS.asterisk(), CLIENTS.NAME, CLIENTS.UUID)
+                .select(CLAN_MEMBERS.RANK, CLIENTS.NAME, CLIENTS.UUID)
                 .from(CLAN_MEMBERS)
                 .innerJoin(CLIENTS)
                 .on(CLIENTS.UUID.eq(CLAN_MEMBERS.MEMBER))

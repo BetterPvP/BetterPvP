@@ -18,14 +18,17 @@ import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 @Singleton
 public class PromoteSubCommand extends ClanSubCommand {
 
+    // Passed in, since it schedules back onto the main thread from the thread a player search finishes on
+    private final Clans clans;
+
     @Inject
-    PromoteSubCommand(ClanManager clanManager, ClientManager clientManager) {
+    PromoteSubCommand(ClanManager clanManager, ClientManager clientManager, Clans clans) {
         super(clanManager, clientManager);
+        this.clans = clans;
     }
 
     @Override
@@ -65,7 +68,7 @@ public class PromoteSubCommand extends ClanSubCommand {
         }
 
         clientManager.search(player).offline(targetMemberName).thenAcceptAsync(result -> {
-            UtilServer.runTask(JavaPlugin.getPlugin(Clans.class), () -> {
+            UtilServer.runTask(clans, () -> {
                 if (result.isEmpty()) {
                     UtilMessage.message(player, CLANS_PREFIX, "clans.command.clan.promote.not-found");
                     return;

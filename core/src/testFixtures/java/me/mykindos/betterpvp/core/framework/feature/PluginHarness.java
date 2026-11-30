@@ -36,9 +36,11 @@ import me.mykindos.betterpvp.core.server.Season;
 import me.mykindos.betterpvp.core.server.Server;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.search.SearchEngineBase;
+import me.mykindos.betterpvp.core.utilities.search.SearchEngineHuman;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
@@ -76,6 +78,7 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 import static me.mykindos.betterpvp.core.utilities.SnowflakeIdGenerator.ID_GENERATOR;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -288,10 +291,13 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
 
     private ClientManager onlineClients() {
         final ClientManager manager = mock(ClientManager.class);
-        when(manager.search()).thenAnswer(invocation -> new SearchEngineBase<Client>(
-                uuid -> Optional.ofNullable(uuid == null ? null : clients.get(uuid)),
-                uuid -> Optional.ofNullable(uuid == null ? null : clients.get(uuid)),
-                name -> clients.values().stream().filter(client -> client.getName().equalsIgnoreCase(name)).findFirst()));
+        final Function<UUID, Optional<Client>> byId = uuid -> Optional.ofNullable(uuid == null ? null : clients.get(uuid));
+        final Function<String, Optional<Client>> byName = name -> clients.values().stream()
+                .filter(client -> client.getName().equalsIgnoreCase(name)).findFirst();
+        when(manager.search()).thenAnswer(invocation -> new SearchEngineBase<>(byId, byId, byName));
+        // A command searching on a player's behalf, which tells them when nobody matches
+        when(manager.search(any(CommandSender.class))).thenAnswer(invocation ->
+                new SearchEngineHuman<>(invocation.getArgument(0), byId, byId, byName));
         return manager;
     }
 

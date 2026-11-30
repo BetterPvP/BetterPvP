@@ -15,15 +15,18 @@ import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 @CustomLog
 @Singleton
 public class GetClansOfPlayerSubCommand extends ClanSubCommand {
 
+    // Passed in, since it schedules back onto the main thread from the thread a player search finishes on
+    private final Clans clans;
+
     @Inject
-    GetClansOfPlayerSubCommand(ClanManager clanManager, ClientManager clientManager) {
+    GetClansOfPlayerSubCommand(ClanManager clanManager, ClientManager clientManager, Clans clans) {
         super(clanManager, clientManager);
+        this.clans = clans;
     }
 
     @Override
@@ -56,7 +59,7 @@ public class GetClansOfPlayerSubCommand extends ClanSubCommand {
             }
             Client targetClient = clientOptional.get();
             ClansOfPlayerMenu clansOfPlayerMenu = new ClansOfPlayerMenu(targetClient, clanManager, clientManager, null);
-            UtilServer.runTask(JavaPlugin.getPlugin(Clans.class), () -> {
+            UtilServer.runTask(clans, () -> {
                 clansOfPlayerMenu.show(player);
             });
         });

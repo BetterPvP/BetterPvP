@@ -28,6 +28,7 @@ import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import me.mykindos.betterpvp.core.utilities.model.MultiRayTraceResult;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
@@ -96,7 +97,7 @@ public class VolticBashAbility extends TemperInteraction implements DisplayedInt
      */
     @Override
     protected double getDrainMultiplier(@NotNull InteractionActor actor, @NotNull InteractionContext context) {
-        return UtilBlock.isGrounded(actor.getEntity()) ? 1 : 0;
+        return Footing.isGrounded(actor.getEntity()) ? 1 : 0;
     }
 
     @Override
@@ -138,7 +139,7 @@ public class VolticBashAbility extends TemperInteraction implements DisplayedInt
         }
         
         // Check if grounded
-        if (!UtilBlock.isGrounded(player)) {
+        if (!Footing.isGrounded(player)) {
             data.setTicksCharged(0); // Reset charge
             return;
         }

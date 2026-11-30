@@ -8,9 +8,9 @@ import me.mykindos.betterpvp.core.combat.throwables.events.ThrowableHitEvent;
 import me.mykindos.betterpvp.core.combat.throwables.events.ThrowableHitGroundEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
@@ -83,7 +83,7 @@ public class ThrowableItemListener implements Listener {
 
     private void checkGroundCollision(ThrowableItem throwable) {
         if (!throwable.isCollideGround() || throwable.getItem() == null || !throwable.getItem().isValid()
-                || !UtilBlock.isGrounded(throwable.getItem())) {
+                || !Footing.isGrounded(throwable.getItem())) {
             return;
         }
 

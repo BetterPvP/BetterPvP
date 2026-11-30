@@ -8,9 +8,9 @@ import me.mykindos.betterpvp.core.effects.projectile.VineProjectile;
 import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilLocation;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -112,7 +112,7 @@ public class EntangledEffect extends EffectType {
         }
 
         // If they arent floored and they are on the floor, spawn
-        if (!this.floored.contains(livingEntity) && UtilBlock.isGrounded(livingEntity)) {
+        if (!this.floored.contains(livingEntity) && Footing.isGrounded(livingEntity)) {
             // Get immediate highest location below location
             final Optional<Location> closestSurfaceBelow = UtilLocation.getClosestSurfaceBelow(livingEntity.getLocation());
             if (closestSurfaceBelow.isEmpty()) {

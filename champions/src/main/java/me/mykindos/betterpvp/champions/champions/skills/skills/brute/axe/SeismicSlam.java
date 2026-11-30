@@ -21,7 +21,6 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.block.BlockShapes;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
@@ -32,6 +31,7 @@ import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import org.bukkit.Effect;
 import org.bukkit.GameMode;
@@ -126,7 +126,7 @@ public class SeismicSlam extends Skill implements InteractSkill, CooldownSkill, 
             Player player = entry.getKey();
 
             if (player != null && player.isValid() && player.getGameMode() != GameMode.SPECTATOR) {
-                boolean isPlayerGrounded = UtilBlock.isGrounded(player) || player.getLocation().getBlock().getRelative(BlockFace.DOWN).getType().isSolid();;
+                boolean isPlayerGrounded = Footing.isGrounded(player) || player.getLocation().getBlock().getRelative(BlockFace.DOWN).getType().isSolid();;
 
                 if (isPlayerGrounded) {
                     slam(player, entry.getValue());
@@ -228,7 +228,7 @@ public class SeismicSlam extends Skill implements InteractSkill, CooldownSkill, 
                 slams.put(player, new SeismicSlamData(player.getLocation().getBlockY()));
 
                 player.setVelocity(player.getLocation().getDirection().multiply(1.3).add(new Vector(0, -0.5, 0)));
-                championsManager.getEffects().addEffect(player, player, EffectTypes.NO_FALL, "Seismic Slam", 9999, 100, true, true, UtilBlock::isGrounded);
+                championsManager.getEffects().addEffect(player, player, EffectTypes.NO_FALL, "Seismic Slam", 9999, 100, true, true, Footing::isGrounded);
                 player.getWorld().playSound(player.getLocation(), Sound.ENTITY_WIND_CHARGE_WIND_BURST, 1f, 0.7f);
             }
         }.runTaskLater(champions, 15);

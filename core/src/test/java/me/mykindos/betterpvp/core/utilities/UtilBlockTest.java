@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.utilities;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.block.BlockKeys;
 import me.mykindos.betterpvp.core.utilities.block.BlockShapes;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -127,12 +128,12 @@ class UtilBlockTest {
     @DisplayName("a player standing on stone is grounded and standing on stone, and one in the air is not")
     void footing() {
         final Player onStone = playerAt(64, Material.STONE);
-        assertTrue(UtilBlock.isGrounded(onStone));
+        assertTrue(Footing.isGrounded(onStone));
         assertTrue(UtilBlock.isStandingOn(onStone, Material.STONE));
         assertFalse(UtilBlock.isStandingOn(onStone, Material.DIRT));
 
         final Player falling = playerAt(80, Material.STONE);
-        assertFalse(UtilBlock.isGrounded(falling));
+        assertFalse(Footing.isGrounded(falling));
         assertFalse(UtilBlock.isStandingOn(falling, Material.STONE));
     }
 

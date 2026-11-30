@@ -4,6 +4,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.mykindos.betterpvp.core.combat.events.CustomEntityVelocityEvent;
 import me.mykindos.betterpvp.core.combat.events.VelocityType;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
@@ -48,7 +49,7 @@ public class UtilVelocity {
             vec.setY(data.getMaxY());
         }
 
-        if (data.isGroundBoost() && UtilBlock.isGrounded(target)) {
+        if (data.isGroundBoost() && Footing.isGrounded(target)) {
             vec.setY(vec.getY() + 0.2D);
         }
 

@@ -25,7 +25,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.core.scheduler.BPVPTask;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -33,6 +32,7 @@ import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -162,7 +162,7 @@ public class Takedown extends Skill implements InteractSkill, CooldownSkill, Lis
             }
 
 
-            if (UtilBlock.isGrounded(player) && UtilTime.elapsed(next.getValue(), 750L)) {
+            if (Footing.isGrounded(player) && UtilTime.elapsed(next.getValue(), 750L)) {
                 it.remove();
             }
 
@@ -194,7 +194,7 @@ public class Takedown extends Skill implements InteractSkill, CooldownSkill, Lis
     @Override
     public boolean canUse(Player p) {
 
-        if (UtilBlock.isGrounded(p)) {
+        if (Footing.isGrounded(p)) {
             UtilMessage.message(p, getClassType().getDisplayName(), "champions.skill.brute.takedown.grounded", getDisplayName().color(NamedTextColor.GREEN));
             return false;
         }
@@ -207,11 +207,11 @@ public class Takedown extends Skill implements InteractSkill, CooldownSkill, Lis
         Vector vec = player.getLocation().getDirection();
         VelocityData velocityData = new VelocityData(vec, velocityStrength, false, 0.0D, 0.4D, 0.6D, false);
         UtilVelocity.velocity(player, null, velocityData, VelocityType.CUSTOM);
-        taskScheduler.addTask(new BPVPTask(player.getUniqueId(), uuid -> !UtilBlock.isGrounded(uuid), uuid -> {
+        taskScheduler.addTask(new BPVPTask(player.getUniqueId(), uuid -> !Footing.isGrounded(uuid), uuid -> {
             Player target = Bukkit.getPlayer(uuid);
             if(target != null) {
                 championsManager.getEffects().addEffect(player, player, EffectTypes.NO_FALL,getName(), (int) fallDamageLimit,
-                        250L, true, true, UtilBlock::isGrounded);
+                        250L, true, true, Footing::isGrounded);
             }
         }, 1000));
         active.put(player, System.currentTimeMillis());

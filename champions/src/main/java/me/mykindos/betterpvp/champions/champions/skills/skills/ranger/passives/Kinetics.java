@@ -21,6 +21,7 @@ import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
 import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import me.mykindos.betterpvp.core.utilities.model.display.component.PermanentComponent;
 import net.kyori.adventure.text.Component;
@@ -160,13 +161,13 @@ public class Kinetics extends Skill implements PassiveSkill, MovementSkill {
                 player.setAllowFlight(true);
             }
 
-            if (UtilBlock.isGrounded(player)) {
+            if (Footing.isGrounded(player)) {
                 hasJumped.put(player, false);
             }
 
             player.setFlyingFallDamage(TriState.TRUE);
 
-            if (!UtilBlock.isGrounded(player) && hasJumped.get(player) && !UtilBlock.isInLiquid(player) && !player.getGameMode().isInvulnerable()) {
+            if (!Footing.isGrounded(player) && hasJumped.get(player) && !UtilBlock.isInLiquid(player) && !player.getGameMode().isInvulnerable()) {
                 // Use NMS to set riptide animation
                 ItemStack trident = new ItemStack(Items.TRIDENT);
                 ServerPlayer entity = ((CraftPlayer) player).getHandle();
@@ -233,11 +234,11 @@ public class Kinetics extends Skill implements PassiveSkill, MovementSkill {
         player.setFlyingFallDamage(TriState.TRUE);
         hasJumped.put(player, true);
 
-        taskScheduler.addTask(new BPVPTask(player.getUniqueId(), uuid -> !UtilBlock.isGrounded(uuid), uuid -> {
+        taskScheduler.addTask(new BPVPTask(player.getUniqueId(), uuid -> !Footing.isGrounded(uuid), uuid -> {
             Player target = Bukkit.getPlayer(uuid);
             if(target != null) {
                 championsManager.getEffects().addEffect(player, player, EffectTypes.NO_FALL,getName(), (int) fallDamageLimit,
-                        250L, true, true, UtilBlock::isGrounded);
+                        250L, true, true, Footing::isGrounded);
             }
         }, 1000));
     }

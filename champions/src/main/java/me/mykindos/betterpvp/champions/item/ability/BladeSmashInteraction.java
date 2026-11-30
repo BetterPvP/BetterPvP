@@ -12,13 +12,13 @@ import me.mykindos.betterpvp.core.interaction.combat.InteractionDamageCause;
 import me.mykindos.betterpvp.core.interaction.context.ChainKey;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.selector.entity.EntityFilters;
@@ -115,7 +115,7 @@ public class BladeSmashInteraction extends SelectorInteraction {
                 context.set(SLAMMED, true);
             }
             return new InteractionResult.Running(1000L, 1, false);
-        } else if (!UtilBlock.isGrounded(actor.getEntity())) {
+        } else if (!Footing.isGrounded(actor.getEntity())) {
             // waiting for them to land
             return new InteractionResult.Running(1000L, 1, false);
         }

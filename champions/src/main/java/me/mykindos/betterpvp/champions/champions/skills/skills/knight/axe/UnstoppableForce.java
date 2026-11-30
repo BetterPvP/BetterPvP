@@ -23,7 +23,6 @@ import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.effects.events.EffectReceiveEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -33,6 +32,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.UtilSound;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -141,7 +141,7 @@ public class UnstoppableForce extends ChannelSkill implements InteractSkill, Ene
 
             }
 
-            if (UtilBlock.isGrounded(player)) {
+            if (Footing.isGrounded(player)) {
                 championsManager.getEffects().addEffect(player, EffectTypes.NO_JUMP, getName(), 1, 100, true);
 
                 final Location newLocation = UtilPlayer.getMidpoint(player).clone();
@@ -175,7 +175,7 @@ public class UnstoppableForce extends ChannelSkill implements InteractSkill, Ene
     public void doSound() {
         for (UUID uuid : active) {
             Player player = Bukkit.getPlayer(uuid);
-            if (player != null && UtilBlock.isGrounded(player)) {
+            if (player != null && Footing.isGrounded(player)) {
                 UtilSound.playSound(player.getWorld(), player, Sound.ENTITY_PLAYER_SMALL_FALL, 0.5f, 0.7f);
             }
         }

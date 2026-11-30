@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.EntityCanHurtEntityEvent;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
@@ -15,6 +14,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import me.mykindos.betterpvp.core.utilities.model.projectile.Projectile;
 import org.bukkit.Effect;
@@ -111,7 +111,7 @@ public class SkullsplitterProjectile extends Projectile {
             display.setTransformation(transformation);
         } else if (caster.isValid()) {
             // grace period of 300 millis to allow the player to left up the ground
-            if (UtilTime.elapsed(impactTime, 300L) && UtilBlock.isGrounded(caster)) {
+            if (UtilTime.elapsed(impactTime, 300L) && Footing.isGrounded(caster)) {
                 setMarkForRemoval(true);
                 Particle.SMOKE.builder()
                         .count(40)
@@ -144,7 +144,7 @@ public class SkullsplitterProjectile extends Projectile {
         // boost player
         final boolean direct = hitEntity instanceof LivingEntity;
         final Location target = direct ? hitEntity.getLocation() : location;
-        effectManager.addEffect(caster, caster, EffectTypes.NO_FALL, skill.getName(), 9999, 1000, true, true, UtilBlock::isGrounded);
+        effectManager.addEffect(caster, caster, EffectTypes.NO_FALL, skill.getName(), 9999, 1000, true, true, Footing::isGrounded);
         final Vector vector = target.clone().subtract(caster.getLocation()).toVector();
         if (direct) {
             vector.multiply(new Vector(1, 0.5, 1));

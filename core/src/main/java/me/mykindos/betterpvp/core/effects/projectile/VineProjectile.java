@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.core.effects.projectile;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.projectile.ReturningLinkProjectile;
 import org.bukkit.Location;
@@ -66,7 +66,7 @@ public class VineProjectile extends ReturningLinkProjectile {
             return;
         }
 
-        if (hit != null && (hasFinishedPulling() || UtilBlock.isGrounded(hit))) {
+        if (hit != null && (hasFinishedPulling() || Footing.isGrounded(hit))) {
             effectManager.addEffect(hit, caster, EffectTypes.POISON, name, poisonAmplifier, poisonDuration, false);
             finished = true;
         }

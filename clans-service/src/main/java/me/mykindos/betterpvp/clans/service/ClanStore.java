@@ -67,8 +67,8 @@ public class ClanStore {
             case MEMBER_ADD -> addMember(connection, clan, required(mutation.getMember()), required(mutation.getRank()));
             case MEMBER_REMOVE -> update(connection, "DELETE FROM clan_members WHERE clan = ? AND member = ?",
                     clan, required(mutation.getMember()).toString());
-            case MEMBER_PROMOTE -> stepRank(connection, clan, required(mutation.getMember()), 1);
-            case MEMBER_DEMOTE -> stepRank(connection, clan, required(mutation.getMember()), -1);
+            case MEMBER_PROMOTE -> stepRank(connection, clan, required(mutation.getMember()), mutation.getRank(), 1);
+            case MEMBER_DEMOTE -> stepRank(connection, clan, required(mutation.getMember()), mutation.getRank(), -1);
             case ALLY -> pair(connection, mutation, """
                     INSERT INTO clan_alliances (clan, ally_clan, trusted) VALUES (?, ?, 0)
                     ON CONFLICT (clan, ally_clan) DO NOTHING""");
@@ -294,8 +294,13 @@ public class ClanStore {
                 ON CONFLICT (clan, member) DO UPDATE SET rank = EXCLUDED.rank""", clan, member.toString(), rank);
     }
 
-    private void stepRank(@NotNull Connection connection, long clan, @NotNull UUID member, int steps)
-            throws ClanRefusal, SQLException {
+    /**
+     * Moves a member {@code steps} ranks from {@code seen}, the rank whoever asked saw them at. A rank that changed
+     * since is refused, so two promotions of one recruit move them once. A step with no rank seen moves them from
+     * whatever is stored.
+     */
+    private void stepRank(@NotNull Connection connection, long clan, @NotNull UUID member, @Nullable String seen,
+                          int steps) throws ClanRefusal, SQLException {
         final String current;
         try (PreparedStatement select = prepare(connection,
                 "SELECT rank FROM clan_members WHERE clan = ? AND member = ? FOR UPDATE", clan, member.toString());
@@ -304,6 +309,9 @@ public class ClanStore {
                 throw new ClanRefusal(member + " is not in clan " + clan);
             }
             current = result.getString(1);
+        }
+        if (seen != null && !seen.equals(current)) {
+            throw new ClanRefusal(member + " is " + current + " now, not " + seen);
         }
         update(connection, "UPDATE clan_members SET rank = ? WHERE clan = ? AND member = ?",
                 ClanRanks.step(current, steps), clan, member.toString());

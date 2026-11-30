@@ -98,13 +98,13 @@ public class ServiceClanWriter implements ClanWriter {
     }
 
     @Override
-    public void promote(@NotNull Clan clan, @NotNull ClanMember member) {
-        send(mutation(ClanOp.MEMBER_PROMOTE, clan).member(member.getUuid()).build());
+    public void promote(@NotNull Clan clan, @NotNull ClanMember member, @NotNull ClanMember.MemberRank from) {
+        send(mutation(ClanOp.MEMBER_PROMOTE, clan).member(member.getUuid()).rank(from.name()).build());
     }
 
     @Override
-    public void demote(@NotNull Clan clan, @NotNull ClanMember member) {
-        send(mutation(ClanOp.MEMBER_DEMOTE, clan).member(member.getUuid()).build());
+    public void demote(@NotNull Clan clan, @NotNull ClanMember member, @NotNull ClanMember.MemberRank from) {
+        send(mutation(ClanOp.MEMBER_DEMOTE, clan).member(member.getUuid()).rank(from.name()).build());
     }
 
     @Override

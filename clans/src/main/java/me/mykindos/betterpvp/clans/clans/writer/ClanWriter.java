@@ -33,11 +33,14 @@ public interface ClanWriter {
 
     void removeMember(@NotNull Clan clan, @NotNull ClanMember member);
 
-    /** Persists a promotion by one rank, which the caller has already applied to {@code member}. */
-    void promote(@NotNull Clan clan, @NotNull ClanMember member);
+    /**
+     * Persists a promotion by one rank, which the caller has already applied to {@code member}. {@code from} is the
+     * rank the caller saw them at, so a rank changed elsewhere since is not stepped again.
+     */
+    void promote(@NotNull Clan clan, @NotNull ClanMember member, @NotNull ClanMember.MemberRank from);
 
-    /** Persists a demotion by one rank, which the caller has already applied to {@code member}. */
-    void demote(@NotNull Clan clan, @NotNull ClanMember member);
+    /** Persists a demotion by one rank, which the caller has already applied to {@code member}, from {@code from}. */
+    void demote(@NotNull Clan clan, @NotNull ClanMember member, @NotNull ClanMember.MemberRank from);
 
     /** Persists both sides of a new alliance. */
     void ally(@NotNull Clan clan, @NotNull Clan other);

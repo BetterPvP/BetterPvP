@@ -57,12 +57,12 @@ public class LocalClanWriter implements ClanWriter {
     }
 
     @Override
-    public void promote(@NotNull Clan clan, @NotNull ClanMember member) {
+    public void promote(@NotNull Clan clan, @NotNull ClanMember member, @NotNull ClanMember.MemberRank from) {
         repository.updateClanMemberRank(clan, member);
     }
 
     @Override
-    public void demote(@NotNull Clan clan, @NotNull ClanMember member) {
+    public void demote(@NotNull Clan clan, @NotNull ClanMember member, @NotNull ClanMember.MemberRank from) {
         repository.updateClanMemberRank(clan, member);
     }
 

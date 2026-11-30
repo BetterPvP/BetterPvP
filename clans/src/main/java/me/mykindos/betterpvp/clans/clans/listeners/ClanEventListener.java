@@ -1039,7 +1039,7 @@ public class ClanEventListener extends ClanListener {
         final ClanMember.MemberRank rank = member.getRank();
 
         member.setRank(ClanMember.MemberRank.getRankByPrivilege(Math.min(ClanMember.MemberRank.LEADER.getPrivilege(), member.getRank().getPrivilege() + 1)));
-        this.writer.promote(clan, member);
+        this.writer.promote(clan, member, rank);
 
         this.clientManager.search().offline(member.getUuid()).thenAcceptAsync(result -> {
             result.ifPresent(clientFound -> {
@@ -1075,7 +1075,7 @@ public class ClanEventListener extends ClanListener {
         final ClanMember.MemberRank rank = member.getRank();
 
         member.setRank(ClanMember.MemberRank.getRankByPrivilege(Math.max(1, member.getRank().getPrivilege() - 1)));
-        this.writer.demote(clan, member);
+        this.writer.demote(clan, member, rank);
 
         this.clientManager.search().offline(member.getUuid()).thenAcceptAsync(result -> {
             result.ifPresent(clientFound -> {

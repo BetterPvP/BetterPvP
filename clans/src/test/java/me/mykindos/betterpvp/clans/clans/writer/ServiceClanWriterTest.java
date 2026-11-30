@@ -32,7 +32,6 @@ import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anySet;
@@ -59,16 +58,16 @@ class ServiceClanWriterTest {
     }
 
     @Test
-    void aPromotionIsSentAsAStepSoTwoServersPromotingBothLand() {
-        final ClanMember member = new ClanMember(UUID.randomUUID(), ClanMember.MemberRank.MEMBER, "Steve");
+    void aPromotionNamesTheRankItWasMadeFromSoASecondFromTheSameRankIsRefused() {
+        final ClanMember member = new ClanMember(UUID.randomUUID(), ClanMember.MemberRank.ADMIN, "Steve");
 
-        writer.promote(clan(5L), member);
+        writer.promote(clan(5L), member, ClanMember.MemberRank.MEMBER);
 
         final ClanMutation sent = bus.lastMutation();
         assertEquals(ClanOp.MEMBER_PROMOTE, sent.getOp());
         assertEquals(5L, sent.getClan());
         assertEquals(member.getUuid(), sent.getMember());
-        assertNull(sent.getRank());
+        assertEquals("MEMBER", sent.getRank());
     }
 
     @Test

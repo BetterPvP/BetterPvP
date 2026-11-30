@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.item.impl;
 
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -22,7 +23,8 @@ public class CrudePickaxe extends BaseItem implements Reloadable {
 
     private static final int DEFAULT_DURABILITY = 131;
 
-    public CrudePickaxe() {
+    @Inject
+    CrudePickaxe() {
         super(translatableName("core.item.crude-pickaxe.name"), ItemStack.of(Material.STONE_PICKAXE), ItemGroup.TOOL, ItemRarity.COMMON);
         addSerializableComponent(new DurabilityComponent(DEFAULT_DURABILITY));
         addSerializableComponent(new RepairableComponent());

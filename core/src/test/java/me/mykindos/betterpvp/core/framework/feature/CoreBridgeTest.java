@@ -32,6 +32,7 @@ import me.mykindos.betterpvp.core.logging.formatters.ILogFormatter;
 import me.mykindos.betterpvp.core.stats.Leaderboard;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import org.junit.jupiter.api.Test;
+import org.mockito.exceptions.base.MockitoException;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -71,7 +72,8 @@ class CoreBridgeTest {
 
     private static final Pattern IMPORT = Pattern.compile("^import ([\\w.]+)\\.(\\w+);", Pattern.MULTILINE);
     private static final Pattern PACKAGE = Pattern.compile("^package ([\\w.]+);", Pattern.MULTILINE);
-    private static final Pattern INJECTED_CONSTRUCTOR = Pattern.compile("@Inject\\s+(?:public |protected |private )?\\w+\\s*\\(([^)]*)\\)");
+    /** An injected constructor or method, whose parameters Guice or Dagger fill. */
+    private static final Pattern INJECTED_CONSTRUCTOR = Pattern.compile("@Inject\\s+(?:public |protected |private )?(?:void )?\\w+\\s*\\(([^)]*)\\)");
     private static final Pattern INJECTED_FIELD = Pattern.compile("@Inject\\s+(?:@[\\w.]+(?:\\([^)]*\\))?\\s+)*(?:private |protected |public )?(?:final )?([\\w.]+)(?:<[^;=]*>)?\\s+\\w+\\s*;");
     /**
      * What core's loaders scan for by supertype, each built through Guice.
@@ -105,7 +107,14 @@ class CoreBridgeTest {
         final Map<Method, Object> provided = new HashMap<>();
         for (Method method : CoreComponent.class.getMethods()) {
             if (movedServices().contains(method.getReturnType()) || method.getReturnType() == TypedConfig.class) {
-                final Object standIn = mock(method.getReturnType());
+                final Object standIn;
+                try {
+                    standIn = mock(method.getReturnType());
+                } catch (MockitoException unmockable) {
+                    // Items need a running server to load, so there is no stand-in. The bridge still binds them, which
+                    // theBridgeBindsExactlyTheServicesThatMoved checks
+                    continue;
+                }
                 when(method.invoke(component)).thenReturn(standIn);
                 provided.put(method, standIn);
             }
@@ -262,13 +271,19 @@ class CoreBridgeTest {
                 .collect(Collectors.toSet());
         final Map<Class<?>, List<Type>> fromModules = fromModules();
         final Set<Class<?>> seen = new HashSet<>();
+        final Set<Class<?>> built = new HashSet<>();
         final Deque<Class<?>> queue = new ArrayDeque<>(roots);
         while (!queue.isEmpty()) {
             final Class<?> type = queue.pop();
-            if (!type.getName().startsWith("me.mykindos.betterpvp.core.") || guiceOwned.contains(type) || type == Core.class || !seen.add(type)) {
+            if (!seen.add(type)) {
                 continue;
             }
+            // A module can build a JDK type, such as a set of items, out of core classes
             fromModules.getOrDefault(type, List.of()).stream().map(CoreBridgeTest::provided).forEach(queue::add);
+            if (!type.getName().startsWith("me.mykindos.betterpvp.core.") || guiceOwned.contains(type) || type == Core.class) {
+                continue;
+            }
+            built.add(type);
             for (Constructor<?> constructor : type.getDeclaredConstructors()) {
                 if (constructor.isAnnotationPresent(Inject.class)) {
                     Arrays.stream(constructor.getGenericParameterTypes()).map(CoreBridgeTest::provided).forEach(queue::add);
@@ -281,7 +296,7 @@ class CoreBridgeTest {
                 }
             }
         }
-        return seen;
+        return built;
     }
 
     /**

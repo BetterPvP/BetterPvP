@@ -68,6 +68,14 @@ import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
+import me.mykindos.betterpvp.core.item.impl.Blackroot;
+import me.mykindos.betterpvp.core.item.impl.CharcoalItem;
+import me.mykindos.betterpvp.core.item.impl.Cloth;
+import me.mykindos.betterpvp.core.item.impl.CutStone;
+import me.mykindos.betterpvp.core.item.impl.EternalFlame;
+import me.mykindos.betterpvp.core.item.impl.RunicDust;
+import me.mykindos.betterpvp.core.item.impl.RunicPlate;
+import me.mykindos.betterpvp.core.item.impl.ShadowQuill;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoRegistry;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonConfig;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonFactory;
@@ -195,6 +203,7 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(AchievementCategoryManager.class).toProvider(component::achievementCategoryManager);
         bind(AchievementManager.class).toProvider(component::achievementManager);
         bind(AgonesLifecycle.class).toProvider(component::agonesLifecycle);
+        bind(Blackroot.class).toProvider(component::blackroot);
         bind(BlockBatchStore.class).toProvider(component::blockBatchStore);
         bind(BlockTagManager.class).toProvider(component::blockTagManager);
         bind(BlueprintSessions.class).toProvider(component::blueprintSessions);
@@ -205,8 +214,10 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(CannonRideService.class).toProvider(component::cannonRideService);
         bind(CannonService.class).toProvider(component::cannonService);
         bind(CannonStore.class).toProvider(component::cannonStore);
+        bind(CharcoalItem.class).toProvider(component::charcoalItem);
         bind(ClientManager.class).toProvider(component::clientManager);
         bind(ClientSQLLayer.class).toProvider(component::clientSQLLayer);
+        bind(Cloth.class).toProvider(component::cloth);
         bind(CombatFeaturesService.class).toProvider(component::combatFeaturesService);
         bind(CommandManager.class).toProvider(component::commandManager);
         bind(ComponentLookupService.class).toProvider(component::componentLookupService);
@@ -224,6 +235,7 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(CutsceneManager.class).toProvider(component::cutsceneManager);
         bind(CutsceneRegistry.class).toProvider(component::cutsceneRegistry);
         bind(CutsceneViewStore.class).toProvider(component::cutsceneViewStore);
+        bind(CutStone.class).toProvider(component::cutStone);
         bind(DamageDelayManager.class).toProvider(component::damageDelayManager);
         bind(DamageLogManager.class).toProvider(component::damageLogManager);
         bind(Database.class).toProvider(component::database);
@@ -231,6 +243,7 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(EffectManager.class).toProvider(component::effectManager);
         bind(EnergyService.class).toProvider(component::energyService);
         bind(EntityHealthService.class).toProvider(component::entityHealthService);
+        bind(EternalFlame.class).toProvider(component::eternalFlame);
         bind(FitCheck.class).toProvider(component::fitCheck);
         bind(GameServerSdk.class).toProvider(component::gameServerSdk);
         bind(GhostPreviews.class).toProvider(component::ghostPreviews);
@@ -284,6 +297,8 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(RoleGate.class).toProvider(component::roleGate);
         bind(RuleManager.class).toProvider(component::ruleManager);
         bind(RuneSlotDistributionRegistry.class).toProvider(component::runeSlotDistributionRegistry);
+        bind(RunicDust.class).toProvider(component::runicDust);
+        bind(RunicPlate.class).toProvider(component::runicPlate);
         bind(SceneInteractionRegistry.class).toProvider(component::sceneInteractionRegistry);
         bind(SceneObjectFactoryManager.class).toProvider(component::sceneObjectFactoryManager);
         bind(SceneObjectRegistry.class).toProvider(component::sceneObjectRegistry);
@@ -296,6 +311,7 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(SettlerGrants.class).toProvider(component::settlerGrants);
         bind(SettlerPresence.class).toProvider(component::settlerPresence);
         bind(SettlerService.class).toProvider(component::settlerService);
+        bind(ShadowQuill.class).toProvider(component::shadowQuill);
         bind(SidebarController.class).toProvider(component::sidebarController);
         bind(SiteDirectory.class).toProvider(component::siteDirectory);
         bind(SiteHosts.class).toProvider(component::siteHosts);

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.item.impl;
 
+import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -22,7 +23,8 @@ public class StandardAxe extends BaseItem implements Reloadable {
 
     private static final int DEFAULT_DURABILITY = 250;
 
-    public StandardAxe() {
+    @Inject
+    StandardAxe() {
         super(translatableName("core.item.standard-axe.name"), ItemStack.of(Material.IRON_AXE), ItemGroup.TOOL, ItemRarity.COMMON);
         addSerializableComponent(new DurabilityComponent(DEFAULT_DURABILITY));
         addSerializableComponent(new RepairableComponent());

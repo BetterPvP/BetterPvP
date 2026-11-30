@@ -34,8 +34,8 @@ final class SkipResponder {
      * Everything spectator was doing for free has to be asserted by hand for the width of that window: invisibility so
      * neither the world nor the viewer's own first-person arm shows a body standing in the shot, invulnerability so
      * nothing can reach them, and no gravity so a camera in open air is not somewhere they fall out of. Movement and
-     * facing are held by {@link CutsceneManager#onMove}, and the hotbar the survival body brings with it is already empty on the
-     * client for the whole session.
+     * facing are held by {@link CutsceneManager#onMove}, and the hotbar the survival body brings with it is already
+     * empty on the client for the whole session.
      */
     void syncResponder(@NotNull Player player, @NotNull CutsceneSession session) {
         final boolean prompting = session.hasCamera() && conversations.isAwaitingChoice(player);

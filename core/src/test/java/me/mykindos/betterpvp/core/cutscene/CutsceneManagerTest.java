@@ -44,8 +44,6 @@ import static org.mockito.Mockito.when;
 @DisplayName("Cutscenes")
 class CutsceneManagerTest {
 
-    private static final String SCENE = "intro";
-
     private ServerMock server;
     private World world;
     private PlayerMock player;
@@ -192,7 +190,7 @@ class CutsceneManagerTest {
     }
 
     private static Cutscene scene(SkipPolicy skip, double holdSeconds) {
-        return Cutscene.builder(SCENE)
+        return Cutscene.builder("intro")
                 .camera(camera -> camera.shot("one", shot -> shot.cut().hold(holdSeconds)))
                 .skip(skip)
                 .build();

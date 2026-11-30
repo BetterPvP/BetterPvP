@@ -373,6 +373,34 @@ class ClanServiceTest {
     }
 
     @Test
+    void twoPromotionsFromTheSameRankMoveTheMemberOnce() {
+        final Connection first = server();
+        final Connection second = server();
+        final UUID recruit = UUID.randomUUID();
+        assertTrue(send(first, create(1L, "Alpha", UUID.randomUUID())).isApplied());
+        assertTrue(send(first, member(ClanOp.MEMBER_ADD, 1L, recruit, "RECRUIT")).isApplied());
+
+        // Two admins on two servers both saw a recruit and promoted them
+        assertTrue(send(first, member(ClanOp.MEMBER_PROMOTE, 1L, recruit, "RECRUIT")).isApplied());
+        assertFalse(send(second, member(ClanOp.MEMBER_PROMOTE, 1L, recruit, "RECRUIT")).isApplied());
+
+        assertEquals("MEMBER", text("SELECT rank FROM clan_members WHERE member = '" + recruit + "'"));
+    }
+
+    @Test
+    void aDemotionFromARankThatChangedSinceIsRefused() {
+        final Connection server = server();
+        final UUID member = UUID.randomUUID();
+        assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
+        assertTrue(send(server, member(ClanOp.MEMBER_ADD, 1L, member, "ADMIN")).isApplied());
+        assertTrue(send(server, member(ClanOp.MEMBER_DEMOTE, 1L, member, "ADMIN")).isApplied());
+
+        assertFalse(send(server, member(ClanOp.MEMBER_DEMOTE, 1L, member, "ADMIN")).isApplied());
+
+        assertEquals("MEMBER", text("SELECT rank FROM clan_members WHERE member = '" + member + "'"));
+    }
+
+    @Test
     void aTakenNameIsRefused() {
         final Connection server = server();
         assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());

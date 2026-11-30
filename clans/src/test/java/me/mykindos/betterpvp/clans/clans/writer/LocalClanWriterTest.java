@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.pillage.StoredPillage;
+import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
@@ -32,6 +33,7 @@ class LocalClanWriterTest {
 
     private PluginHarness<Clans, ClansComponent> harness;
     private ClanRepository repository;
+    private ClanMemberStore members;
     private LocalClanWriter writer;
     private Clan wolves;
     private Clan bears;
@@ -40,7 +42,8 @@ class LocalClanWriterTest {
     void setUp() {
         harness = ClansHarness.boot();
         repository = harness.getComponent().clanRepository();
-        writer = new LocalClanWriter(repository, harness.getComponent()::campPermissions);
+        members = harness.getComponent().clanMemberStore();
+        writer = new LocalClanWriter(repository, members, harness.getComponent()::campPermissions);
         wolves = created(1, "Wolves");
         bears = created(2, "Bears");
     }
@@ -86,7 +89,7 @@ class LocalClanWriterTest {
         assertEquals(ClanMember.MemberRank.LEADER, rankOf(second));
 
         writer.removeMember(wolves, first);
-        assertEquals(1, repository.getMembers(1).size());
+        assertEquals(1, members.getMembers(1).size());
     }
 
     @Test
@@ -186,7 +189,7 @@ class LocalClanWriterTest {
     }
 
     private ClanMember.MemberRank rankOf(ClanMember member) {
-        return repository.getMembers(1).stream().filter(stored -> stored.getUuid().equals(member.getUuid()))
+        return members.getMembers(1).stream().filter(stored -> stored.getUuid().equals(member.getUuid()))
                 .findFirst().orElseThrow().getRank();
     }
 

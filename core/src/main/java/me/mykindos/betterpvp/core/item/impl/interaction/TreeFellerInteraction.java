@@ -19,10 +19,10 @@ import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.impl.interaction.event.TreeFellerEvent;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
+import me.mykindos.betterpvp.core.utilities.block.BlockBreaks;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -80,7 +80,7 @@ public class TreeFellerInteraction extends CooldownInteraction implements Displa
         this.itemFactory = itemFactory;
         this.treeFellerConfig = treeFellerConfig;
 
-        // Suppress re-entry: when our own scheduled UtilBlock.breakBlock fires a BlockBreakEvent,
+        // Suppress re-entry: when our own scheduled BlockBreaks.breakBlock fires a BlockBreakEvent,
         // the broken block's location will be in blocksBeingFelled, so we silently no-op.
         addCondition((actor, context) -> {
             Block broken = context.getOrNull(InputMeta.BROKEN_BLOCK);
@@ -147,7 +147,7 @@ public class TreeFellerInteraction extends CooldownInteraction implements Displa
 
                 try {
                     if (isBreakableLog(blockToFell, initialLogLocation)) {
-                        UtilBlock.breakBlock(player, blockToFell);
+                        BlockBreaks.breakBlock(player, blockToFell);
                     }
                 } finally {
                     blocksBeingFelled.remove(fellLocation);

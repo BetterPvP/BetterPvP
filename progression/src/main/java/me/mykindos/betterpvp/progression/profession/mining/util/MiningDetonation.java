@@ -4,7 +4,7 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import me.mykindos.betterpvp.core.framework.blockbreak.event.ScriptedBlockPlaceEvent;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockBreaks;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -24,7 +24,7 @@ import java.util.function.Supplier;
 
 /**
  * Shared sphere-detonation primitive for mining interactions (Explosive Excavation,
- * Oreburst Charge). Carves an imperfect sphere via {@link UtilBlock#breakBlock} and
+ * Oreburst Charge). Carves an imperfect sphere via {@link BlockBreaks#breakBlock} and
  * offers each candidate block to a caller-supplied predicate for ore placement, so
  * each interaction keeps independent gameplay shape (shell-only, shell+surface, etc.)
  * while sharing the iteration, recursion guard, silent-break marking, and event firing.
@@ -148,7 +148,7 @@ public final class MiningDetonation {
                         SILENT_BREAKS.put(key, Boolean.TRUE);
                         boolean broken;
                         try {
-                            broken = UtilBlock.breakBlock(player, block);
+                            broken = BlockBreaks.breakBlock(player, block);
                         } finally {
                             SILENT_BREAKS.invalidate(key);
                         }
@@ -176,7 +176,7 @@ public final class MiningDetonation {
                         event.callEvent();
                         if (!event.isCancelled()) {
                             block.setBlockData(oreData);
-                            UtilBlock.playBlockEffect(block, oreData);
+                            BlockBreaks.playBlockEffect(block, oreData);
                         }
                     }
                 }

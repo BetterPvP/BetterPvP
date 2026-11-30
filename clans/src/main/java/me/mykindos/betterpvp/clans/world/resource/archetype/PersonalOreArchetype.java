@@ -20,8 +20,8 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.blockbreak.rule.BlockBreakProperties;
 import me.mykindos.betterpvp.core.framework.blockbreak.rule.BlockBreakRule;
 import me.mykindos.betterpvp.core.framework.blockbreak.rule.BlockMatcher;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
+import me.mykindos.betterpvp.core.utilities.block.BlockBreaks;
 import me.mykindos.betterpvp.core.world.zone.ZoneInteraction;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -206,7 +206,7 @@ public class PersonalOreArchetype implements ResourceArchetype {
 
         // Shown to this player alone. Broadcasting either of these would announce the break to people for whom the
         // block never moved, and they would watch it shatter and stay standing.
-        UtilBlock.playBlockEffect(player, block, existing == null ? origin.original : dataOf(current));
+        BlockBreaks.playBlockEffect(player, block, existing == null ? origin.original : dataOf(current));
         player.sendBlockChange(block.getLocation(), next.createBlockData());
 
         if (stage.lootTable() != null) {

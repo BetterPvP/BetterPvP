@@ -2,7 +2,7 @@ package me.mykindos.betterpvp.core.framework.blockbreak.packet;
 
 import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.block.SmartBlockInstance;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockBreaks;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
@@ -77,7 +77,7 @@ final class BreakCompletion {
      * the client's predicted state is confirmed in a single round trip with no
      * pre-break revert, so the break shows without a latency-scaled delay or flash.
      *
-     * <p>{@link UtilBlock#breakBlock} wraps {@code ServerPlayerGameMode.destroyBlock}
+     * <p>{@link BlockBreaks#breakBlock} wraps {@code ServerPlayerGameMode.destroyBlock}
      * <i>and</i> emits the {@code 2001} break particle and sound that
      * {@code destroyBlock} alone omits, so no break feedback is lost.
      */
@@ -87,7 +87,7 @@ final class BreakCompletion {
             final SmartBlockInstance smartBlockInstance = smartBlockFactory.from(block).orElseThrow();
             broke = smartBlockFactory.breakBlock(player, smartBlockInstance);
         } else {
-            broke = UtilBlock.breakBlock(player, block);
+            broke = BlockBreaks.breakBlock(player, block);
         }
 
         if (!broke) {

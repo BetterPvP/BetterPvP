@@ -16,7 +16,7 @@ import me.mykindos.betterpvp.core.interaction.actor.InteractionActor;
 import me.mykindos.betterpvp.core.interaction.context.InputMeta;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockBreaks;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
@@ -142,7 +142,7 @@ public class VeinEchoInteraction extends AbstractInteraction implements Displaye
             if (event.isCancelled()) return;
 
             block.setBlockData(event.getReplacementData());
-            UtilBlock.playBlockEffect(block, originalData);
+            BlockBreaks.playBlockEffect(block, originalData);
         }, 1L);
     }
 

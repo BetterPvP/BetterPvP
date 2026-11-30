@@ -15,7 +15,7 @@ import me.mykindos.betterpvp.clans.world.resource.ResourceNodeProp;
 import me.mykindos.betterpvp.clans.world.resource.ResourceNodeSpeed;
 import me.mykindos.betterpvp.clans.world.resource.Respawn;
 import me.mykindos.betterpvp.clans.world.resource.RespawnPoint;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockBreaks;
 import me.mykindos.betterpvp.core.world.zone.ZoneInteraction;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -175,7 +175,7 @@ public class OreArchetype implements ResourceArchetype {
                 : List.of();
 
         // change it
-        UtilBlock.playBlockEffect(block, block.getBlockData());
+        BlockBreaks.playBlockEffect(block, block.getBlockData());
         block.setType(nextMaterial, false);
 
         // drop

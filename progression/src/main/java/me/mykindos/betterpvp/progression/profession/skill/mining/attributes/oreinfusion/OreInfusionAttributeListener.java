@@ -4,7 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.blockbreak.event.ScriptedBlockPlaceEvent;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
+import me.mykindos.betterpvp.core.utilities.block.BlockBreaks;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -152,7 +152,7 @@ public class OreInfusionAttributeListener implements Listener {
         if (placeEvent.isCancelled()) return false;
 
         block.setBlockData(placeEvent.getReplacementData());
-        UtilBlock.playBlockEffect(block, placeEvent.getReplacementData());
+        BlockBreaks.playBlockEffect(block, placeEvent.getReplacementData());
         return true;
     }
 }

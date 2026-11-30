@@ -18,14 +18,14 @@ import java.util.List;
 public class InsuranceListener extends ClanListener {
 
     private final TypedConfig<InsuranceConfig> insuranceConfig;
-    private final ClanInsuranceStore insurance;
+    private final ClanInsuranceStore insuranceStore;
 
     @Inject
-    InsuranceListener(ClanManager clanManager, ClientManager clientManager, ClanInsuranceStore insurance,
+    InsuranceListener(ClanManager clanManager, ClientManager clientManager, ClanInsuranceStore insuranceStore,
                       TypedConfig<InsuranceConfig> insuranceConfig) {
         super(clanManager, clientManager);
         this.insuranceConfig = insuranceConfig;
-        this.insurance = insurance;
+        this.insuranceStore = insuranceStore;
     }
 
     @UpdateEvent(delay = 38400, isAsync = true)
@@ -36,7 +36,7 @@ public class InsuranceListener extends ClanListener {
             clan.getInsurance().removeIf(insurance -> UtilTime.elapsed(insurance.getTime(), expiryTimeMs));
         });
 
-        insurance.deleteExpiredInsurance(expiryTimeMs);
+        insuranceStore.deleteExpiredInsurance(expiryTimeMs);
     }
 
     @UpdateEvent

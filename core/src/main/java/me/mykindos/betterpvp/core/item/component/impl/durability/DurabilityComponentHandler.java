@@ -23,7 +23,7 @@ public class DurabilityComponentHandler implements Listener {
     private final ItemFactory itemFactory;
 
     @Inject
-    private DurabilityComponentHandler(ItemFactory itemFactory) {
+    DurabilityComponentHandler(ItemFactory itemFactory) {
         this.itemFactory = itemFactory;
 
         // If items have a durability component, we want to add a Minecraft
@@ -42,7 +42,7 @@ public class DurabilityComponentHandler implements Listener {
         });
     }
 
-    // We cancel it because we want to handle it ourselves
+    // Vanilla durability is zeroed because the durability component takes the wear instead
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onItemDamage(PlayerItemDamageEvent event) {
         if (event.isCancelled()) {
@@ -63,13 +63,16 @@ public class DurabilityComponentHandler implements Listener {
         }
 
         final DurabilityComponent component = opt.get();
-        // Call the event
+        // Listeners may cancel the wear or change how much it is
         final ItemDamageEvent itemDamageEvent = new ItemDamageEvent(instance, component, damage);
-        if (!itemDamageEvent.isCancelled() && itemDamageEvent.willBreak()) {
+        if (!itemDamageEvent.callEvent()) {
+            return;
+        }
+        if (itemDamageEvent.willBreak()) {
             UtilItem.breakItem(event.getPlayer(), event.getItem());
             new ItemBreakEvent(instance, component).callEvent();
         } else {
-            component.setDamage(component.getDamage() + damage);
+            component.setDamage(component.getDamage() + itemDamageEvent.getDamage());
             instance.serializeAllComponentsToItemStack();
         }
     }

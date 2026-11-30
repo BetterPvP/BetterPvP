@@ -13,10 +13,10 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
+import me.mykindos.betterpvp.core.utilities.location.Teleports;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Effect;
@@ -153,7 +153,7 @@ public class Blink extends Skill implements InteractSkill, CooldownSkill, Listen
     public boolean activate(Player player, int level) {
         double maxDistance = getMaxTravelDistance(level);
         final Location origin = player.getLocation();
-        UtilLocation.teleportForward(player, maxDistance, false, success -> {
+        Teleports.teleportForward(player, maxDistance, false, success -> {
             if (!Boolean.TRUE.equals(success)) {
                 return;
             }

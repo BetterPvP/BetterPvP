@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.ICommand;
@@ -34,7 +34,7 @@ public class TreeRespawnCommand extends Command {
     private final TreeRespawnManager treeRespawnManager;
 
     @Inject
-    public TreeRespawnCommand(TreeRespawnManager treeRespawnManager) {
+    TreeRespawnCommand(TreeRespawnManager treeRespawnManager) {
         this.treeRespawnManager = treeRespawnManager;
     }
 

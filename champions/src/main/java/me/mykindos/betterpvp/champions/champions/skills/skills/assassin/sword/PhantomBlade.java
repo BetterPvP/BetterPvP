@@ -19,9 +19,9 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
+import me.mykindos.betterpvp.core.utilities.location.Teleports;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -165,7 +165,7 @@ public class PhantomBlade extends Skill implements InteractSkill, CooldownSkill,
         final Vector direction = target.toVector().subtract(from.toVector());
         final int level = getLevel(player);
 
-        UtilLocation.teleportToward(player, direction, direction.length(), false, success -> {
+        Teleports.teleportToward(player, direction, direction.length(), false, success -> {
             if (!Boolean.TRUE.equals(success)) {
                 UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.failed",
                         getDisplayName().color(NamedTextColor.GREEN), Component.text(String.valueOf(level), NamedTextColor.GREEN));

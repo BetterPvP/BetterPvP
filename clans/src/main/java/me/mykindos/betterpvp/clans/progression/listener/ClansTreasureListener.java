@@ -1,11 +1,9 @@
 package me.mykindos.betterpvp.clans.progression.listener;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.progression.profession.fishing.event.FishingTreasureChanceDropTableEvent;
 import me.mykindos.betterpvp.progression.profession.woodcutting.event.WoodcuttingTreasureChanceDropTableEvent;
 import org.bukkit.event.EventHandler;
@@ -14,14 +12,12 @@ import org.bukkit.event.Listener;
 import java.util.Optional;
 
 @Singleton
-@BPvPListener
-@PluginAdapter("Progression")
 public class ClansTreasureListener implements Listener {
 
     private final ClanManager clanManager;
 
     @Inject
-    public ClansTreasureListener(ClanManager clanManager) {
+    ClansTreasureListener(ClanManager clanManager) {
         this.clanManager = clanManager;
     }
 

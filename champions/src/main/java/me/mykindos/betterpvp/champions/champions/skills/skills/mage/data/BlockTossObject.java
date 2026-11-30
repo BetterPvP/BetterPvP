@@ -8,12 +8,12 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
 import me.mykindos.betterpvp.core.utilities.events.EntityProperty;
 import me.mykindos.betterpvp.core.utilities.location.Facing;
+import me.mykindos.betterpvp.core.utilities.location.Surfaces;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import net.kyori.adventure.text.Component;
@@ -202,7 +202,7 @@ public final class BlockTossObject {
         final float yaw = caster.getYaw() + 90;
         final Vector direction = new Vector(Math.cos(Math.toRadians(yaw)), 0, Math.sin(Math.toRadians(yaw)));
         final Location location = caster.getLocation().add(direction);
-        final Optional<Location> opt = UtilLocation.getClosestSurfaceBlock(location, 1.0, true);
+        final Optional<Location> opt = Surfaces.getClosestSurfaceBlock(location, 1.0, true);
         if (opt.isPresent()) {
             final Location result = opt.get();
             return result.add(0.0, 1.0, 0.0);
@@ -219,7 +219,7 @@ public final class BlockTossObject {
         double particleRadius = impactTicks * radius / 5;
         for (int degree = 0; degree <= 360; degree += 15) {
             final Location absRingPoint = Facing.fromFixedAngleDistance(getCenterLocation(), particleRadius, degree);
-            final Optional<Location> ringPoint = UtilLocation.getClosestSurfaceBlock(absRingPoint, 3.0, true);
+            final Optional<Location> ringPoint = Surfaces.getClosestSurfaceBlock(absRingPoint, 3.0, true);
             if (ringPoint.isEmpty()) {
                 continue;
             }

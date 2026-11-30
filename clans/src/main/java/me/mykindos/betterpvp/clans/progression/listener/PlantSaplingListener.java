@@ -1,13 +1,11 @@
 package me.mykindos.betterpvp.clans.progression.listener;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.progression.ProgressionAdapter;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.ConfigAccessor;
 import me.mykindos.betterpvp.progression.profession.skill.woodcutting.forestflourisher.ForestFlourisher;
@@ -27,16 +25,14 @@ import java.util.Optional;
  * This class will handle claim-checking when place a sapling, so you can't plant saplings too close to foreign
  * claims
  */
-@BPvPListener
 @Singleton
-@PluginAdapter("Progression")
 public class PlantSaplingListener implements Listener, ConfigAccessor {
     private final ClanManager clanManager;
     private final ForestFlourisher forestFlourisherSkill;
     private int saplingPlantDistance;
 
     @Inject
-    public PlantSaplingListener(ProgressionAdapter adapter, ClanManager clanManager) {
+    PlantSaplingListener(ProgressionAdapter adapter, ClanManager clanManager) {
         this.clanManager = clanManager;
         this.forestFlourisherSkill = adapter.getProgression().getComponent().forestFlourisher();
     }

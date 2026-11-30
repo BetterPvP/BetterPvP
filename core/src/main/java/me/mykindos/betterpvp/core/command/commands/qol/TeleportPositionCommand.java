@@ -4,8 +4,8 @@ import com.google.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.framework.annotations.WithReflection;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
+import me.mykindos.betterpvp.core.utilities.location.Teleports;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
@@ -34,7 +34,7 @@ public class TeleportPositionCommand extends Command {
     @Override
     public void execute(Player player, Client client, String... args) {
         if (args.length == 3) {
-            Location location = UtilLocation.getTeleportLocation(player.getLocation(), args);
+            Location location = Teleports.getTeleportLocation(player.getLocation(), args);
             player.teleport(location);
             UtilMessage.message(player, TELEPORT_PREFIX, "core.command.teleportposition.success",
                     Component.text(location.getX(), NamedTextColor.GREEN),

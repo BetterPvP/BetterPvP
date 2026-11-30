@@ -53,9 +53,12 @@ import me.mykindos.betterpvp.clans.clans.zone.ClanZonesFeature;
 import me.mykindos.betterpvp.clans.combat.ClansCombatFeature;
 import me.mykindos.betterpvp.clans.display.ClanDisplayFeature;
 import me.mykindos.betterpvp.clans.item.ClansItemsFeature;
+import me.mykindos.betterpvp.clans.progression.ProgressionFeature;
 import me.mykindos.betterpvp.clans.quest.ClanQuestsFeature;
 import me.mykindos.betterpvp.clans.settings.ClansSettingsFeature;
 import me.mykindos.betterpvp.clans.tips.ClanTipsFeature;
+import me.mykindos.betterpvp.clans.world.TreeRespawnConfig;
+import me.mykindos.betterpvp.clans.world.TreeRespawnFeature;
 import me.mykindos.betterpvp.clans.world.aldenmark.AldenmarkFeature;
 import me.mykindos.betterpvp.clans.world.camp.CampContentFeature;
 import me.mykindos.betterpvp.clans.world.camp.CampServerConfig;
@@ -280,6 +283,11 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(ProgressionFeature.class)
+    Feature progression(ProgressionFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(PropsFeature.class)
     Feature props(PropsFeature feature);
 
@@ -337,6 +345,11 @@ interface ClansModule {
     @IntoMap
     @ClassKey(TrainingMineFeature.class)
     Feature trainingMine(TrainingMineFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(TreeRespawnFeature.class)
+    Feature treeRespawn(TreeRespawnFeature feature);
 
     @Binds
     @IntoMap
@@ -439,6 +452,12 @@ interface ClansModule {
     @Singleton
     static TypedConfig<ClanNameConfig> clanNameConfig(Clans plugin) {
         return TypedConfig.of(plugin, "config", ClanNameConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<TreeRespawnConfig> treeRespawnConfig(Clans plugin) {
+        return TypedConfig.of(plugin, "config", TreeRespawnConfig::read);
     }
 
     @Provides

@@ -20,7 +20,6 @@ import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.UtilLocation;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -28,6 +27,7 @@ import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.location.Facing;
+import me.mykindos.betterpvp.core.utilities.location.Teleports;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -147,7 +147,7 @@ public class Evade extends ChannelSkill implements InteractSkill, CooldownSkill,
             direction.multiply(new Vector(-1, 1, -1)); // flip horizontal
         }
 
-        UtilLocation.teleportToward(player, direction, distance, false, success -> {
+        Teleports.teleportToward(player, direction, distance, false, success -> {
             if (!Boolean.TRUE.equals(success)) {
                 return;
             }

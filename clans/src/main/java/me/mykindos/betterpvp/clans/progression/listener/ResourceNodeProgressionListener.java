@@ -1,13 +1,11 @@
 package me.mykindos.betterpvp.clans.progression.listener;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.progression.ProgressionAdapter;
 import me.mykindos.betterpvp.clans.world.resource.event.ResourceHarvestEvent;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.model.ConfigAccessor;
 import me.mykindos.betterpvp.progression.profession.ProfessionHandler;
 import me.mykindos.betterpvp.progression.profession.fishing.FishingHandler;
@@ -36,8 +34,6 @@ import java.util.Locale;
  */
 @Singleton
 @CustomLog
-@BPvPListener
-@PluginAdapter("Progression")
 public class ResourceNodeProgressionListener implements Listener, ConfigAccessor {
 
     private double xpMultiplier;
@@ -46,7 +42,7 @@ public class ResourceNodeProgressionListener implements Listener, ConfigAccessor
     private final FishingHandler fishingHandler;
 
     @Inject
-    public ResourceNodeProgressionListener(ProgressionAdapter adapter) {
+    ResourceNodeProgressionListener(ProgressionAdapter adapter) {
         this.miningHandler = adapter.getProgression().getComponent().miningHandler();
         this.woodcuttingHandler = adapter.getProgression().getComponent().woodcuttingHandler();
         this.fishingHandler = adapter.getProgression().getComponent().fishingHandler();

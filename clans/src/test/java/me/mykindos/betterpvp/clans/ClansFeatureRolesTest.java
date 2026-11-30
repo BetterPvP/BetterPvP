@@ -26,10 +26,11 @@ class ClansFeatureRolesTest {
             "ClanMailboxFeature", "ClanQuestsFeature", "ClanTipsFeature", "ClanTransportFeature",
             "ClanWritingFeature", "ClanZoneContentFeature", "ClanZonesFeature", "ClansChampionsFeature",
             "ClansCombatFeature", "ClansItemsFeature", "ClansSettingsFeature", "ExplosionFeature", "MapFeature",
-            "MapIconsFeature", "PersonalOreViewFeature", "PillageFeature", "PropsFeature", "ProtectionFeature",
-            "ResidentsFeature", "ResourceNodeContentFeature", "ResourceNodesFeature", "SailingFeature",
-            "ShipHelmsFeature", "ShipsFeature", "SpawnFeature", "TerrainFeature", "TerrainZonesFeature",
-            "TrainingMineFeature", "VoidWorldFeature", "WhatsNewFeature", "WorldRulesFeature");
+            "MapIconsFeature", "PersonalOreViewFeature", "PillageFeature", "ProgressionFeature", "PropsFeature",
+            "ProtectionFeature", "ResidentsFeature", "ResourceNodeContentFeature", "ResourceNodesFeature",
+            "SailingFeature", "ShipHelmsFeature", "ShipsFeature", "SpawnFeature", "TerrainFeature",
+            "TerrainZonesFeature", "TrainingMineFeature", "TreeRespawnFeature", "VoidWorldFeature",
+            "WhatsNewFeature", "WorldRulesFeature");
 
     // Only camp servers limit players by the camps they hold. ALL runs every feature.
     private static final Set<ServerRole> CAMP_LIMITED = Set.of(ServerRole.CAMP, ServerRole.ALL);

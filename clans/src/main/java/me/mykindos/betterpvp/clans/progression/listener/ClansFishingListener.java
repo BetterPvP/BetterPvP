@@ -1,14 +1,12 @@
 package me.mykindos.betterpvp.clans.progression.listener;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.components.clans.events.ClanAddExperienceEvent;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.loot.event.LootAwardedEvent;
 import me.mykindos.betterpvp.core.loot.item.DroppedItemLoot;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
@@ -33,15 +31,13 @@ import java.util.Optional;
 
 @CustomLog
 @Singleton
-@BPvPListener
-@PluginAdapter("Progression")
 public class ClansFishingListener implements Listener {
 
     private final ClanManager clanManager;
     private final ItemFactory itemFactory;
 
     @Inject
-    public ClansFishingListener(ClanManager clanManager, ItemFactory itemFactory) {
+    ClansFishingListener(ClanManager clanManager, ItemFactory itemFactory) {
         this.clanManager = clanManager;
         this.itemFactory = itemFactory;
     }

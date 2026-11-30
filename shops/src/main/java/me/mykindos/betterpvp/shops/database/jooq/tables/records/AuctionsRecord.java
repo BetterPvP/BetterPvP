@@ -198,6 +198,21 @@ public class AuctionsRecord extends UpdatableRecordImpl<AuctionsRecord> {
         return (Long) get(11);
     }
 
+    /**
+     * Setter for <code>public.auctions.proceeds_paid</code>.
+     */
+    public AuctionsRecord setProceedsPaid(Boolean value) {
+        set(12, value);
+        return this;
+    }
+
+    /**
+     * Getter for <code>public.auctions.proceeds_paid</code>.
+     */
+    public Boolean getProceedsPaid() {
+        return (Boolean) get(12);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -221,7 +236,7 @@ public class AuctionsRecord extends UpdatableRecordImpl<AuctionsRecord> {
     /**
      * Create a detached, initialised AuctionsRecord
      */
-    public AuctionsRecord(Long id, Integer realm, Long client, String itemName, String item, Integer price, Long expiry, Boolean sold, Boolean cancelled, Boolean delivered, Long createdTime, Long updatedTime) {
+    public AuctionsRecord(Long id, Integer realm, Long client, String itemName, String item, Integer price, Long expiry, Boolean sold, Boolean cancelled, Boolean delivered, Long createdTime, Long updatedTime, Boolean proceedsPaid) {
         super(Auctions.AUCTIONS);
 
         setId(id);
@@ -236,6 +251,7 @@ public class AuctionsRecord extends UpdatableRecordImpl<AuctionsRecord> {
         setDelivered(delivered);
         setCreatedTime(createdTime);
         setUpdatedTime(updatedTime);
+        setProceedsPaid(proceedsPaid);
         resetChangedOnNotNull();
     }
 }

@@ -212,6 +212,23 @@ public class ShopitemsDynamicPricingRecord extends TableRecordImpl<ShopitemsDyna
         return (Long) get(12);
     }
 
+    /**
+     * Setter for
+     * <code>public.shopitems_dynamic_pricing.stock_drifted_time</code>.
+     */
+    public ShopitemsDynamicPricingRecord setStockDriftedTime(Long value) {
+        set(13, value);
+        return this;
+    }
+
+    /**
+     * Getter for
+     * <code>public.shopitems_dynamic_pricing.stock_drifted_time</code>.
+     */
+    public Long getStockDriftedTime() {
+        return (Long) get(13);
+    }
+
     // -------------------------------------------------------------------------
     // Constructors
     // -------------------------------------------------------------------------
@@ -226,7 +243,7 @@ public class ShopitemsDynamicPricingRecord extends TableRecordImpl<ShopitemsDyna
     /**
      * Create a detached, initialised ShopitemsDynamicPricingRecord
      */
-    public ShopitemsDynamicPricingRecord(Integer shopItemId, Integer realm, Integer minSellPrice, Integer baseSellPrice, Integer maxSellPrice, Integer minBuyPrice, Integer baseBuyPrice, Integer maxBuyPrice, Integer baseStock, Integer maxStock, Integer currentStock, Long createdTime, Long updatedTime) {
+    public ShopitemsDynamicPricingRecord(Integer shopItemId, Integer realm, Integer minSellPrice, Integer baseSellPrice, Integer maxSellPrice, Integer minBuyPrice, Integer baseBuyPrice, Integer maxBuyPrice, Integer baseStock, Integer maxStock, Integer currentStock, Long createdTime, Long updatedTime, Long stockDriftedTime) {
         super(ShopitemsDynamicPricing.SHOPITEMS_DYNAMIC_PRICING);
 
         setShopItemId(shopItemId);
@@ -242,6 +259,7 @@ public class ShopitemsDynamicPricingRecord extends TableRecordImpl<ShopitemsDyna
         setCurrentStock(currentStock);
         setCreatedTime(createdTime);
         setUpdatedTime(updatedTime);
+        setStockDriftedTime(stockDriftedTime);
         resetChangedOnNotNull();
     }
 }

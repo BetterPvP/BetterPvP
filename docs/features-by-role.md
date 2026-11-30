@@ -76,6 +76,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | CampSettlersFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | CampUpgradesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | CampsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ChampionsRewardFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClaimsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanAuctionsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Shops |
 | ClanBankFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
@@ -86,12 +87,17 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | ClanInsuranceFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanLeaderboardFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanLifecycleFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClanMailboxFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanQuestsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanTipsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClanTransportFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanWritingFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClanZoneContentFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
+| ClanZonesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClansChampionsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Champions |
 | ClansCombatFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClansItemsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClansSettingsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ExplosionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | MapFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | MapIconsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |

@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.clans.clans.zone;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandedElsewhereEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import me.mykindos.betterpvp.core.world.zone.ZoneProvider;
@@ -38,16 +37,23 @@ import java.util.stream.Stream;
  * the live clan, so claiming/unclaiming needs no zone rebuild. Territory protection is enforced by handling
  * {@link me.mykindos.betterpvp.core.world.zone.ZoneInteractEvent} on these zones (see {@code ClansWorldListener}).
  */
-@BPvPListener
 @Singleton
 public class ClanZoneProvider implements ZoneProvider, Listener {
 
     private final ClanManager clanManager;
+    private final ZoneManager zoneManager;
     private final Map<Long, Zone> zones = new ConcurrentHashMap<>();
 
     @Inject
-    private ClanZoneProvider(ClanManager clanManager, ZoneManager zoneManager) {
+    ClanZoneProvider(ClanManager clanManager, ZoneManager zoneManager) {
         this.clanManager = clanManager;
+        this.zoneManager = zoneManager;
+    }
+
+    /**
+     * Hands clan territories to the zone manager.
+     */
+    void register() {
         zoneManager.addProvider(this);
     }
 

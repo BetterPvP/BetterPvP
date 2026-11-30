@@ -1,13 +1,12 @@
 package me.mykindos.betterpvp.clans.clans.zone;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import dev.brauw.mapper.region.CuboidRegion;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
 import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
@@ -52,16 +51,23 @@ import java.util.Optional;
  */
 @CustomLog
 @Singleton
-@PluginAdapter("Mapper")
 public class ClanRegionZoneContent implements WorldContent {
 
     private final Clans clans;
     private final ClientManager clientManager;
+    private final WorldContentService contentService;
 
     @Inject
-    public ClanRegionZoneContent(Clans clans, ClientManager clientManager, WorldContentService contentService) {
+    ClanRegionZoneContent(Clans clans, ClientManager clientManager, WorldContentService contentService) {
         this.clans = clans;
         this.clientManager = clientManager;
+        this.contentService = contentService;
+    }
+
+    /**
+     * Adds the clan region zones to every world's content.
+     */
+    void register() {
         contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this)));
     }
 

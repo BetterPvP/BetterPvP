@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.client.rewards.RewardBox;
 import me.mykindos.betterpvp.core.framework.server.events.ServerMessageReceivedEvent;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -21,7 +20,6 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 @Singleton
-@BPvPListener
 @CustomLog
 public class ChampionsClansRewardListener implements Listener {
 
@@ -30,7 +28,7 @@ public class ChampionsClansRewardListener implements Listener {
     private final ItemFactory itemFactory;
 
     @Inject
-    public ChampionsClansRewardListener(Clans clans, ClientManager clientManager, ItemFactory itemFactory) {
+    ChampionsClansRewardListener(Clans clans, ClientManager clientManager, ItemFactory itemFactory) {
         this.clans = clans;
         this.clientManager = clientManager;
         this.itemFactory = itemFactory;

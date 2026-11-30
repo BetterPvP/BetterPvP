@@ -20,15 +20,16 @@ class ClansFeatureRolesTest {
 
     private static final Set<String> EVERYWHERE = Set.of("AldenmarkFeature", "BattleFatigueFeature",
             "CampContentFeature", "CampHallFeature", "CampSettlersFeature", "CampUpgradesFeature", "CampsFeature",
-            "ClaimsFeature", "ClanAuctionsFeature", "ClanBankFeature", "ClanCoreCrystalFeature",
-            "ClanDisplayFeature", "ClanEnergyFeature", "ClanFarmingFeature", "ClanInsuranceFeature",
-            "ClanLeaderboardFeature", "ClanLifecycleFeature", "ClanQuestsFeature", "ClanTipsFeature",
-            "ClanWritingFeature", "ClansChampionsFeature", "ClansCombatFeature", "ClansItemsFeature",
-            "ExplosionFeature", "MapFeature", "MapIconsFeature", "PersonalOreViewFeature", "PillageFeature",
-            "PropsFeature", "ProtectionFeature", "ResidentsFeature", "ResourceNodeContentFeature",
-            "ResourceNodesFeature", "SailingFeature", "ShipHelmsFeature", "ShipsFeature", "SpawnFeature",
-            "TerrainFeature", "TerrainZonesFeature", "TrainingMineFeature", "VoidWorldFeature", "WhatsNewFeature",
-            "WorldRulesFeature");
+            "ChampionsRewardFeature", "ClaimsFeature", "ClanAuctionsFeature", "ClanBankFeature",
+            "ClanCoreCrystalFeature", "ClanDisplayFeature", "ClanEnergyFeature", "ClanFarmingFeature",
+            "ClanInsuranceFeature", "ClanLeaderboardFeature", "ClanLifecycleFeature", "ClanMailboxFeature",
+            "ClanQuestsFeature", "ClanTipsFeature", "ClanTransportFeature", "ClanWritingFeature",
+            "ClanZoneContentFeature", "ClanZonesFeature", "ClansChampionsFeature", "ClansCombatFeature",
+            "ClansItemsFeature", "ClansSettingsFeature", "ExplosionFeature", "MapFeature", "MapIconsFeature",
+            "PersonalOreViewFeature", "PillageFeature", "PropsFeature", "ProtectionFeature", "ResidentsFeature",
+            "ResourceNodeContentFeature", "ResourceNodesFeature", "SailingFeature", "ShipHelmsFeature",
+            "ShipsFeature", "SpawnFeature", "TerrainFeature", "TerrainZonesFeature", "TrainingMineFeature",
+            "VoidWorldFeature", "WhatsNewFeature", "WorldRulesFeature");
 
     // Only camp servers limit players by the camps they hold. ALL runs every feature.
     private static final Set<ServerRole> CAMP_LIMITED = Set.of(ServerRole.CAMP, ServerRole.ALL);

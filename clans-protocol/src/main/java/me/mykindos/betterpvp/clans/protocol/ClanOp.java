@@ -9,6 +9,12 @@ public enum ClanOp {
     MEMBER_REMOVE,
     MEMBER_PROMOTE,
     MEMBER_DEMOTE,
+    /**
+     * Makes {@link ClanMutation#getMember()} the leader and the leader named in {@link ClanMutation#getValue()} an
+     * admin, as one change. Refused unless that one still leads and the other is still a member, so a clan never ends
+     * up with no leader or two.
+     */
+    LEADER_TRANSFER,
     ALLY,
     UNALLY,
     TRUST,

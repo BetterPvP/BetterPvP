@@ -401,6 +401,40 @@ class ClanServiceTest {
     }
 
     @Test
+    void leadershipMovesInOneChangeAndOnlyOnce() {
+        final Connection server = server();
+        final UUID leader = UUID.randomUUID();
+        final UUID heir = UUID.randomUUID();
+        final UUID rival = UUID.randomUUID();
+        assertTrue(send(server, create(1L, "Alpha", leader)).isApplied());
+        assertTrue(send(server, member(ClanOp.MEMBER_ADD, 1L, heir, "ADMIN")).isApplied());
+        assertTrue(send(server, member(ClanOp.MEMBER_ADD, 1L, rival, "ADMIN")).isApplied());
+
+        assertTrue(send(server, transfer(1L, leader, heir)).isApplied());
+        // A second transfer the old leader sent at the same time finds them no longer leading
+        assertFalse(send(server, transfer(1L, leader, rival)).isApplied());
+
+        assertEquals("LEADER", text("SELECT rank FROM clan_members WHERE member = '" + heir + "'"));
+        assertEquals("ADMIN", text("SELECT rank FROM clan_members WHERE member = '" + leader + "'"));
+        assertEquals("ADMIN", text("SELECT rank FROM clan_members WHERE member = '" + rival + "'"));
+    }
+
+    @Test
+    void leadershipHandedToSomeoneWhoLeftIsRefusedAndTheLeaderKeepsIt() {
+        final Connection server = server();
+        final UUID leader = UUID.randomUUID();
+        assertTrue(send(server, create(1L, "Alpha", leader)).isApplied());
+
+        assertFalse(send(server, transfer(1L, leader, UUID.randomUUID())).isApplied());
+
+        assertEquals("LEADER", text("SELECT rank FROM clan_members WHERE member = '" + leader + "'"));
+    }
+
+    private static ClanMutation transfer(long clan, UUID from, UUID to) {
+        return ClanMutation.builder().op(ClanOp.LEADER_TRANSFER).clan(clan).member(to).value(from.toString()).build();
+    }
+
+    @Test
     void aTakenNameIsRefused() {
         final Connection server = server();
         assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());

@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
+import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
 import me.mykindos.betterpvp.clans.protocol.ClanCounters;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.core.components.clans.IClan;
@@ -27,14 +28,17 @@ public class LocalClanWriter implements ClanWriter {
     private final ClanRepository repository;
     private final ClanMemberStore members;
     private final ClanRelationStore relations;
+    private final ClanTerritoryStore territories;
     private final Provider<CampPermissions> campPermissions;
 
     @Inject
     LocalClanWriter(@NotNull ClanRepository repository, @NotNull ClanMemberStore members,
-                    @NotNull ClanRelationStore relations, @NotNull Provider<CampPermissions> campPermissions) {
+                    @NotNull ClanRelationStore relations, @NotNull ClanTerritoryStore territories,
+                    @NotNull Provider<CampPermissions> campPermissions) {
         this.repository = repository;
         this.members = members;
         this.relations = relations;
+        this.territories = territories;
         this.campPermissions = campPermissions;
     }
 
@@ -161,12 +165,12 @@ public class LocalClanWriter implements ClanWriter {
 
     @Override
     public void claim(@NotNull Clan clan, @NotNull String chunk) {
-        repository.saveClanTerritory(clan, chunk);
+        territories.saveClanTerritory(clan, chunk);
     }
 
     @Override
     public void unclaim(@NotNull Clan clan, @NotNull String chunk) {
-        repository.deleteClanTerritory(clan, chunk);
+        territories.deleteClanTerritory(clan, chunk);
     }
 
     @Override

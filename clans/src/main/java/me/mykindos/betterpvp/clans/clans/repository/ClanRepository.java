@@ -16,9 +16,7 @@ import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClansRecord;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.GetClanKillLogsRecord;
 import me.mykindos.betterpvp.clans.logging.KillClanLog;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.components.clans.IClan;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
-import me.mykindos.betterpvp.core.components.clans.data.ClanTerritory;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.mappers.PropertyMapper;
 import me.mykindos.betterpvp.core.database.repository.IRepository;
@@ -61,7 +59,6 @@ import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLANS_KILLS;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_INSURANCE;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_METADATA;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_PROPERTIES;
-import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_TERRITORY;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.GET_CLAN_KILL_LOGS;
 
 @CustomLog
@@ -241,14 +238,6 @@ public class ClanRepository implements IRepository<Clan> {
         propertyMapper.parseProperties(properties, clan);
     }
 
-    public List<String> getTerritoryChunks(long clanId) {
-        return database.getDslContext()
-                .select(CLAN_TERRITORY.CHUNK)
-                .from(CLAN_TERRITORY)
-                .where(CLAN_TERRITORY.CLAN.eq(clanId))
-                .fetch(CLAN_TERRITORY.CHUNK);
-    }
-
     private void loadProperties(Clan clan) {
 
         try {
@@ -404,53 +393,6 @@ public class ClanRepository implements IRepository<Clan> {
                     return null;
                 });
     }
-
-    //region Clan territory
-    public void saveClanTerritory(IClan clan, String chunk) {
-        database.getAsyncDslContext()
-                .executeAsyncVoid(ctx -> ctx.insertInto(CLAN_TERRITORY)
-                        .set(CLAN_TERRITORY.CLAN, clan.getId())
-                        .set(CLAN_TERRITORY.CHUNK, chunk)
-                        .set(REALM, Core.getCurrentRealm().getId())
-                        .execute())
-                .exceptionally(ex -> {
-                    log.error("Failed to save clan territory for clan: {}", clan.getName(), ex).submit();
-                    return null;
-                });
-    }
-
-    public void deleteClanTerritory(IClan clan, String chunk) {
-        database.getAsyncDslContext()
-                .executeAsyncVoid(ctx -> ctx.deleteFrom(CLAN_TERRITORY)
-                        .where(CLAN_TERRITORY.CLAN.eq(clan.getId()))
-                        .and(CLAN_TERRITORY.CHUNK.eq(chunk))
-                        .execute())
-                .exceptionally(ex -> {
-                    log.error("Failed to delete clan territory for clan: {}", clan.getName(), ex).submit();
-                    return null;
-                });
-    }
-
-    public List<ClanTerritory> getTerritory(Clan clan) {
-        List<ClanTerritory> territory = new ArrayList<>();
-
-        try {
-            var records = database.getDslContext()
-                    .selectFrom(CLAN_TERRITORY)
-                    .where(CLAN_TERRITORY.CLAN.eq(clan.getId()))
-                    .fetch();
-
-            for (var territoryRecord : records) {
-                String chunk = territoryRecord.get(CLAN_TERRITORY.CHUNK);
-                territory.add(new ClanTerritory(chunk));
-            }
-        } catch (Exception ex) {
-            log.error("Failed to load clan territory for {}", clan.getId(), ex).submit();
-        }
-
-        return territory;
-    }
-//endregion
 
     //region Pillages
     /** The pillages that have not finished yet, by or on {@code clanId}. */

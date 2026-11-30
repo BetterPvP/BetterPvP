@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.clans.clans.core.storage.ServiceClanInventories;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
+import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
@@ -79,8 +80,9 @@ class ClanWritingTest {
     void theInProcessWriterStoresEveryRecord() {
         final ClanRepository repository = mock(ClanRepository.class);
         final ClanRelationStore relations = mock(ClanRelationStore.class);
+        final ClanTerritoryStore territories = mock(ClanTerritoryStore.class);
         final LocalClanWriter writer = new LocalClanWriter(repository, mock(ClanMemberStore.class), relations,
-                mock(Provider.class));
+                territories, mock(Provider.class));
         final Clan clan = clan(1L);
         final ClanEnemy enemy = new ClanEnemy(clan(2L), 40);
 
@@ -102,8 +104,8 @@ class ClanWritingTest {
         verify(repository).updateClanBanner(clan);
         verify(repository).updateClanVault(clan);
         verify(repository).updateClanMailbox(clan);
-        verify(repository).saveClanTerritory(clan, "world/ 1/ 2");
-        verify(repository).deleteClanTerritory(clan, "world/ 1/ 2");
+        verify(territories).saveClanTerritory(clan, "world/ 1/ 2");
+        verify(territories).deleteClanTerritory(clan, "world/ 1/ 2");
         verify(relations, times(2)).updateDominance(clan, enemy);
         verify(relations).updateDominance(enemy.getClan(), killedEnemy);
     }

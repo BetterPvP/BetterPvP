@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.clans.clans.alert.ClanAlerts;
 import me.mykindos.betterpvp.clans.clans.insurance.Insurance;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageEndEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
+import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
 import me.mykindos.betterpvp.clans.clans.writer.ClanBank;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessage;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
@@ -57,10 +58,11 @@ public class PillageListener implements Listener {
     private final OfflineMessagesHandler offlineMessagesHandler;
     private final ClanBank bank;
     private final ClanAlerts alerts;
+    private final ClanInsuranceStore insurance;
 
     @Inject
     PillageListener(Clans clans, ClanManager clanManager, PillageHandler pillageHandler, DamageLogManager damageLogManager, OfflineMessagesHandler offlineMessagesHandler, ClanAlerts alerts,
-                    ClanBank bank,
+                    ClanBank bank, ClanInsuranceStore insurance,
                     TypedConfig<PillageConfig> pillageConfig) {
         this.bank = bank;
         this.clans = clans;
@@ -69,6 +71,7 @@ public class PillageListener implements Listener {
         this.damageLogManager = damageLogManager;
         this.offlineMessagesHandler = offlineMessagesHandler;
         this.alerts = alerts;
+        this.insurance = insurance;
         this.pillageConfig = pillageConfig;
     }
 
@@ -175,7 +178,7 @@ public class PillageListener implements Listener {
             List<Insurance> insuranceList = clan.getInsurance();
             insuranceList.sort(Collections.reverseOrder());
             clanManager.getInsuranceQueue().addAll(insuranceList);
-            clanManager.getRepository().deleteInsuranceForClan(clan);
+            insurance.deleteInsuranceForClan(clan);
             clan.getInsurance().clear();
         }, 20 * 60 * 2L);
     }

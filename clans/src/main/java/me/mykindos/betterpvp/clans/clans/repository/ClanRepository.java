@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.insurance.Insurance;
-import me.mykindos.betterpvp.clans.clans.insurance.InsuranceType;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.pillage.StoredPillage;
 import me.mykindos.betterpvp.clans.clans.writer.CampGrant;
@@ -26,11 +25,7 @@ import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import me.mykindos.betterpvp.core.utilities.model.item.banner.BannerColor;
 import me.mykindos.betterpvp.core.utilities.model.item.banner.BannerWrapper;
-import me.mykindos.betterpvp.core.world.model.BPvPWorld;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.World;
 import org.bukkit.block.banner.Pattern;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BannerMeta;
@@ -56,7 +51,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLANS;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLANS_KILLS;
-import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_INSURANCE;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_METADATA;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_PROPERTIES;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.GET_CLAN_KILL_LOGS;
@@ -448,81 +442,6 @@ public class ClanRepository implements IRepository<Clan> {
                         row.value3().isEmpty() ? null : row.value3(),
                         row.value4()));
     }
-
-    //region Insurance
-    public void deleteExpiredInsurance(long duration) {
-        long currentTime = System.currentTimeMillis();
-
-        database.getAsyncDslContext().executeAsyncVoid(ctx -> {
-            ctx.deleteFrom(CLAN_INSURANCE)
-                    .where(CLAN_INSURANCE.TIME.le(currentTime - duration))
-                    .execute();
-        }).exceptionally(ex -> {
-            log.error("Failed to delete expired insurance", ex).submit();
-            return null;
-        });
-    }
-
-    public void deleteInsuranceForClan(Clan clan) {
-        database.getAsyncDslContext().executeAsyncVoid(ctx -> {
-            ctx.deleteFrom(CLAN_INSURANCE)
-                    .where(CLAN_INSURANCE.CLAN.eq(clan.getId()))
-                    .execute();
-        }).exceptionally(ex -> {
-            log.error("Failed to delete insurance for clan {}", clan.getName(), ex).submit();
-            return null;
-        });
-    }
-
-    public void saveInsurance(Clan clan, Insurance insurance) {
-        Location location = insurance.getBlockLocation();
-
-        database.getAsyncDslContext()
-                .executeAsyncVoid(ctx -> ctx.insertInto(CLAN_INSURANCE)
-                        .set(CLAN_INSURANCE.CLAN, clan.getId())
-                        .set(CLAN_INSURANCE.INSURANCE_TYPE, insurance.getInsuranceType().name())
-                        .set(CLAN_INSURANCE.MATERIAL, insurance.getBlockMaterial().name())
-                        .set(CLAN_INSURANCE.DATA, insurance.getBlockData())
-                        .set(CLAN_INSURANCE.TIME, insurance.getTime())
-                        .set(CLAN_INSURANCE.X, location.getBlockX())
-                        .set(CLAN_INSURANCE.Y, location.getBlockY())
-                        .set(CLAN_INSURANCE.Z, location.getBlockZ())
-                        .execute())
-                .exceptionally(ex -> {
-                    log.error("Failed to save insurance for clan {}", clan.getName(), ex).submit();
-                    return null;
-                });
-    }
-
-    public List<Insurance> getInsurance(Clan clan) {
-        World world = Bukkit.getWorld(BPvPWorld.MAIN_WORLD_NAME);
-        List<Insurance> insurance = Collections.synchronizedList(new ArrayList<>());
-
-        try {
-            database.getDslContext()
-                    .selectFrom(CLAN_INSURANCE)
-                    .where(CLAN_INSURANCE.CLAN.eq(clan.getId()))
-                    .orderBy(CLAN_INSURANCE.TIME.asc())
-                    .fetch()
-                    .forEach(insuranceRecord -> {
-                        InsuranceType insuranceType = InsuranceType.valueOf(insuranceRecord.get(CLAN_INSURANCE.INSURANCE_TYPE));
-                        Material material = Material.valueOf(insuranceRecord.get(CLAN_INSURANCE.MATERIAL));
-                        String blockData = insuranceRecord.get(CLAN_INSURANCE.DATA);
-                        long time = insuranceRecord.get(CLAN_INSURANCE.TIME);
-                        int blockX = insuranceRecord.get(CLAN_INSURANCE.X);
-                        int blockY = insuranceRecord.get(CLAN_INSURANCE.Y);
-                        int blockZ = insuranceRecord.get(CLAN_INSURANCE.Z);
-
-                        Location blockLocation = new Location(world, blockX, blockY, blockZ);
-                        insurance.add(new Insurance(time, material, blockData, insuranceType, blockLocation));
-                    });
-        } catch (Exception ex) {
-            log.error("Failed to load insurance for {}", clan.getId(), ex).submit();
-        }
-
-        return insurance;
-    }
-//endregion
 
     public CompletableFuture<List<UUID>> getPlayersByClan(long clanID) {
         return database.getAsyncDslContext().executeAsync(ctx -> {

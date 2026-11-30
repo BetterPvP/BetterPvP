@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandedElsewhereEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.pillage.StoredPillage;
+import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
@@ -88,6 +89,7 @@ public class ClanChangeFeed {
     private final ClanMemberStore members;
     private final ClanRelationStore relations;
     private final ClanTerritoryStore territories;
+    private final ClanInsuranceStore insurance;
     private final Provider<CampPermissions> campPermissions;
     private final Provider<ClanBank> bank;
     private final ExecutorService reader = Executors.newSingleThreadExecutor(
@@ -107,7 +109,8 @@ public class ClanChangeFeed {
     @Inject
     ClanChangeFeed(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull ClanRepository repository,
                    @NotNull ClanMemberStore members, @NotNull ClanRelationStore relations,
-                   @NotNull ClanTerritoryStore territories, @NotNull Provider<CampPermissions> campPermissions,
+                   @NotNull ClanTerritoryStore territories, @NotNull ClanInsuranceStore insurance,
+                   @NotNull Provider<CampPermissions> campPermissions,
                    @NotNull Provider<ClanBank> bank) {
         this.clans = clans;
         this.clanManager = clanManager;
@@ -115,6 +118,7 @@ public class ClanChangeFeed {
         this.members = members;
         this.relations = relations;
         this.territories = territories;
+        this.insurance = insurance;
         this.campPermissions = campPermissions;
         this.bank = bank;
     }
@@ -276,7 +280,7 @@ public class ClanChangeFeed {
     private @Nullable Clan loadNew(long id) {
         return repository.getById(id).map(clan -> {
             clan.setTerritory(territories.getTerritory(clan));
-            clan.setInsurance(repository.getInsurance(clan));
+            clan.setInsurance(insurance.getInsurance(clan));
             return clan;
         }).orElse(null);
     }

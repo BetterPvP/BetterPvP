@@ -37,6 +37,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /** Placement against a real NATS server with JetStream, answering the way servers ask. Skipped without Docker. */
@@ -225,6 +226,24 @@ class PlacementOverNatsTest {
         assertEquals("spawn", joined.get(PlacementMessages.SITE));
         assertEquals("spawn-a", joined.get(PlacementMessages.SERVER));
         assertEquals("spawn", arrival(server, player).get("site"));
+    }
+
+    @Test
+    @DisplayName("a joining player is turned away to try again, not sent to Spawn, when Clans does not answer")
+    void joinWithoutAnAnswerFromClansIsUnavailable() throws Exception {
+        final UUID player = UUID.randomUUID();
+        // No Clans service is listening, so the membership question times out
+        respond(new Placer(NatsLeaseStore.open(connect(), prefix, 1), new SwitchablePool("spawn-a"),
+                server -> Fullness.OPEN, site -> site, Duration.ofSeconds(60), System::currentTimeMillis),
+                new NatsMemberships(connect(), prefix, "network", Duration.ofMillis(200)));
+        final Connection server = connect();
+
+        final Map<String, String> joined = join(server, player);
+
+        assertEquals(PlacementMessages.UNAVAILABLE, joined.get(PlacementMessages.OUTCOME));
+        assertNull(joined.get(PlacementMessages.SERVER));
+        assertNull(server.keyValue(DirectoryKeys.arrivals(prefix)).get(player.toString()),
+                "no arrival is recorded for a player who was not placed");
     }
 
     @Test

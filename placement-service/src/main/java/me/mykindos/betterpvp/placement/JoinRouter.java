@@ -1,9 +1,17 @@
 package me.mykindos.betterpvp.placement;
 
+import lombok.extern.java.Log;
+
 import java.util.OptionalLong;
 import java.util.UUID;
+import java.util.logging.Level;
 
-/** Picks the first server for a player joining the network: their camp if they are in a clan, Spawn otherwise. */
+/**
+ * Picks the first server for a player joining the network: their camp if they are in a clan, Spawn otherwise. When the
+ * Clans service cannot say which clan they are in, the join is unavailable, so the player is turned away to try again
+ * rather than sent to Spawn when their clan's camp is where they belong.
+ */
+@Log
 public class JoinRouter {
 
     private final Placer placer;
@@ -21,7 +29,13 @@ public class JoinRouter {
     }
 
     public JoinDecision join(UUID player) {
-        final OptionalLong clan = memberships.clanOf(player);
+        final OptionalLong clan;
+        try {
+            clan = clanOf(player);
+        } catch (MembershipUnknownException unknown) {
+            log.log(Level.WARNING, "Turning away " + player + ", as their clan is not known", unknown);
+            return new JoinDecision(campSite, PlacementDecision.unavailable("the player's clan could not be found out"));
+        }
         if (clan.isPresent()) {
             final PlacementDecision camp = placer.place(campSite, clan.getAsLong(), true);
             if (camp.isPlaced()) {
@@ -29,6 +43,15 @@ public class JoinRouter {
             }
         }
         return arrive(player, spawnSite, 0, placer.place(spawnSite, 0, false));
+    }
+
+    /** Asks twice, since one lost answer is the usual way not to get one. */
+    private OptionalLong clanOf(UUID player) throws MembershipUnknownException {
+        try {
+            return memberships.clanOf(player);
+        } catch (MembershipUnknownException first) {
+            return memberships.clanOf(player);
+        }
     }
 
     private JoinDecision arrive(UUID player, String siteId, long ownerId, PlacementDecision decision) {

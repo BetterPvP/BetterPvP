@@ -5,7 +5,6 @@ import java.util.function.Supplier;
 import me.mykindos.betterpvp.core.anvil.AnvilRecipeRegistry;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
-import me.mykindos.betterpvp.core.item.impl.ability.EndlessQuiverAbility;
 
 /**
  * {@link GuiceOwnedServices} answered from core's Guice injector. Core builds this before the injector exists, so
@@ -22,11 +21,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     @Override
     public AnvilRecipeRegistry anvilRecipeRegistry() {
         return guice().getInstance(AnvilRecipeRegistry.class);
-    }
-
-    @Override
-    public EndlessQuiverAbility endlessQuiverAbility() {
-        return guice().getInstance(EndlessQuiverAbility.class);
     }
 
     @Override

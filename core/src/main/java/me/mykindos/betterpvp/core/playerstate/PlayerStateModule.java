@@ -6,15 +6,11 @@ import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.net.NatsConnection;
-import me.mykindos.betterpvp.core.playerstate.session.LocalNetworkRoster;
 import me.mykindos.betterpvp.core.playerstate.session.LocalPlayerLeases;
-import me.mykindos.betterpvp.core.playerstate.session.NatsNetworkRoster;
 import me.mykindos.betterpvp.core.playerstate.session.NatsPlayerLeases;
-import me.mykindos.betterpvp.core.playerstate.session.NetworkRoster;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlush;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerLeases;
-import me.mykindos.betterpvp.sessions.SessionCalls;
 
 import java.time.Duration;
 
@@ -38,17 +34,7 @@ public class PlayerStateModule extends AbstractModule {
         if (!usesSessions(core, nats)) {
             return new LocalPlayerLeases();
         }
-        return new NatsPlayerLeases(sessionCalls(nats), Duration.ofSeconds(5));
-    }
-
-    /** Proxies report every account to the sessions service, so the roster reads it even where players stay local. */
-    @Provides
-    @Singleton
-    NetworkRoster roster(NatsConnection nats) {
-        if (!nats.isUsable()) {
-            return new LocalNetworkRoster();
-        }
-        return new NatsNetworkRoster(sessionCalls(nats), Duration.ofSeconds(3));
+        return new NatsPlayerLeases(NetworkRosterModule.sessionCalls(nats), Duration.ofSeconds(5));
     }
 
     private static boolean usesSessions(Core core, NatsConnection nats) {
@@ -63,9 +49,5 @@ public class PlayerStateModule extends AbstractModule {
             log.warn("Sessions are set to NATS but NATS is not reachable, so players are not shared").submit();
         }
         return false;
-    }
-
-    private static SessionCalls sessionCalls(NatsConnection nats) {
-        return new SessionCalls(nats.getConnection(), nats.prefix(), Core.getCurrentRealm().getServer().getName());
     }
 }

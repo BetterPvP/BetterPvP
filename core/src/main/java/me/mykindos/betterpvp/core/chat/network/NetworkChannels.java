@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.chat.network;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.chat.channels.ChatChannel;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -22,6 +23,10 @@ import java.util.function.Function;
 public class NetworkChannels {
 
     private final Map<ChatChannel, Function<String, Collection<? extends Player>>> resolvers = new ConcurrentHashMap<>();
+
+    @Inject
+    public NetworkChannels() {
+    }
 
     /**
      * @param audience turns the key on a message into the local players who should receive it

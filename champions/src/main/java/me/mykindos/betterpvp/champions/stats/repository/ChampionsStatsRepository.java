@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.stats.repository.StatsRepository;
 import org.jooq.DSLContext;
 import org.jooq.Result;
@@ -33,8 +34,9 @@ public class ChampionsStatsRepository extends StatsRepository<RoleStatistics> {
     private final RoleManager roleManager;
 
     @Inject
-    ChampionsStatsRepository(Champions champions, RoleManager roleManager, GlobalCombatStatsRepository globalRepo) {
-        super(champions);
+    ChampionsStatsRepository(Champions champions, Database database, RoleManager roleManager,
+                             GlobalCombatStatsRepository globalRepo) {
+        super(champions, database);
         this.roleManager = roleManager;
         globalRepo.addDependentRepository(this);
     }

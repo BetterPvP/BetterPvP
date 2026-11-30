@@ -1,11 +1,12 @@
 package me.mykindos.betterpvp.core.combat.stats.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.stats.model.CombatStatsRepository;
 import me.mykindos.betterpvp.core.combat.stats.model.ICombatDataAttachment;
+import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.GetCombatDataRecord;
 import me.mykindos.betterpvp.core.stats.repository.StatsRepository;
 
@@ -23,8 +24,8 @@ public class GlobalCombatStatsRepository extends CombatStatsRepository<GlobalCom
     private final List<StatsRepository<?>> dependentRepositories = new ArrayList<>();
 
     @Inject
-    protected GlobalCombatStatsRepository(Core plugin) {
-        super(plugin);
+    GlobalCombatStatsRepository(Core plugin, Database database) {
+        super(plugin, database);
     }
 
     public void addDependentRepository(StatsRepository<?> repository) {

@@ -36,6 +36,7 @@ import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializ
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
+import me.mykindos.betterpvp.core.playerstate.NetworkRosterModule;
 import me.mykindos.betterpvp.core.quest.QuestRegistry;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationRegistry;
 import me.mykindos.betterpvp.core.recipe.minecraft.MinecraftCraftingRecipeAdapter;
@@ -48,13 +49,15 @@ import me.mykindos.betterpvp.core.trade.TradeConfig;
 import me.mykindos.betterpvp.core.world.WorldConfig;
 import me.mykindos.betterpvp.core.world.WorldHandler;
 import me.mykindos.betterpvp.core.world.construction.blueprint.StructureBlueprintItem;
+import me.mykindos.betterpvp.core.world.site.NetworkPlacement;
+import me.mykindos.betterpvp.core.world.site.PlacementModule;
 
 /**
  * Core's Dagger component, and the {@link CoreServices} that plugins depend on. It builds its services itself, apart
  * from those {@link GuiceOwnedServices} supplies.
  */
 @Singleton
-@Component(dependencies = GuiceOwnedServices.class, modules = {CoreBindingsModule.class, CoreConfigModule.class, LedgerModule.class, NetModule.class})
+@Component(dependencies = GuiceOwnedServices.class, modules = {CoreBindingsModule.class, CoreConfigModule.class, LedgerModule.class, NetModule.class, NetworkRosterModule.class, PlacementModule.class})
 public interface CoreComponent extends CoreServices {
 
     // Only classes Guice still builds ask for these, through the bridge, so they stay out of CoreServices
@@ -79,6 +82,8 @@ public interface CoreComponent extends CoreServices {
     MinecraftCraftingRecipeAdapter minecraftCraftingRecipeAdapter();
 
     NetworkLayer networkLayer();
+
+    NetworkPlacement networkPlacement();
 
     PlayerChanges playerChanges();
 

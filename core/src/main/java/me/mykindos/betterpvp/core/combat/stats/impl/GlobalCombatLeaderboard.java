@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.combat.stats.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.stats.model.CombatData;
@@ -50,7 +50,7 @@ public final class GlobalCombatLeaderboard extends PlayerLeaderboard<CombatData>
     private final Database database;
 
     @Inject
-    public GlobalCombatLeaderboard(Core core, GlobalCombatStatsRepository repository, Database database) {
+    GlobalCombatLeaderboard(Core core, GlobalCombatStatsRepository repository, Database database) {
         super(core);
         this.repository = repository;
         this.database = database;

@@ -12,9 +12,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @DisplayName("Player state wiring")
-class PlayerStateModuleTest {
-
-    private final PlayerStateModule module = new PlayerStateModule();
+class NetworkRosterModuleTest {
 
     @Test
     @DisplayName("a server that keeps its players local still lists the whole network when NATS is up")
@@ -24,7 +22,7 @@ class PlayerStateModuleTest {
         when(nats.getConnection()).thenReturn(mock(Connection.class));
         when(nats.prefix()).thenReturn("bpvp");
 
-        assertInstanceOf(NatsNetworkRoster.class, module.roster(nats));
+        assertInstanceOf(NatsNetworkRoster.class, NetworkRosterModule.roster(nats));
     }
 
     @Test
@@ -33,6 +31,6 @@ class PlayerStateModuleTest {
         final NatsConnection nats = mock(NatsConnection.class);
         when(nats.isUsable()).thenReturn(false);
 
-        assertInstanceOf(LocalNetworkRoster.class, module.roster(nats));
+        assertInstanceOf(LocalNetworkRoster.class, NetworkRosterModule.roster(nats));
     }
 }

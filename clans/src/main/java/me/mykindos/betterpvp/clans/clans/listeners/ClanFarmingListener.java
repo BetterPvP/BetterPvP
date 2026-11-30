@@ -1,14 +1,13 @@
 package me.mykindos.betterpvp.clans.clans.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.leveling.ClanPerkManager;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.config.Config;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.zone.Zones;
@@ -26,28 +25,19 @@ import org.bukkit.inventory.EquipmentSlot;
 import java.util.Optional;
 
 @Singleton
-@BPvPListener
 public class ClanFarmingListener implements Listener {
+
+    private final TypedConfig<ClanFarmingConfig> clanFarmingConfig;
 
     private final ClientManager clientManager;
     private final ClanManager clanManager;
 
-    @Config(path = "clans.farming.baseY", defaultValue = "60")
     @Inject
-    private int baseFarmingY;
-
-    @Config(path = "clans.farming.baseFarmingLevels", defaultValue = "5")
-    @Inject
-    private int baseFarmingLevels;
-
-    @Config(path = "clans.farming.allowOfflineGrowing", defaultValue = "false")
-    @Inject
-    private boolean offlineGrowing;
-
-    @Inject
-    public ClanFarmingListener(ClientManager clientManager, ClanManager clanManager) {
+    ClanFarmingListener(ClientManager clientManager, ClanManager clanManager,
+                        TypedConfig<ClanFarmingConfig> clanFarmingConfig) {
         this.clientManager = clientManager;
         this.clanManager = clanManager;
+        this.clanFarmingConfig = clanFarmingConfig;
     }
 
     @EventHandler
@@ -66,10 +56,10 @@ public class ClanFarmingListener implements Listener {
         if (clanOptional.isPresent()) {
             Clan clan = clanOptional.get();
 
-            final int minY = ClanPerkManager.getInstance().computeFarmingLevelMinY(clan, baseFarmingY, baseFarmingLevels);
+            final int minY = ClanPerkManager.getInstance().computeFarmingLevelMinY(clan, clanFarmingConfig.get().getBaseY(), clanFarmingConfig.get().getBaseLevels());
 
-            if (block.getY() < minY || block.getY() > baseFarmingY) {
-                UtilMessage.message(event.getPlayer(), "clans.prefix", "clans.farming.cultivation-y-denied", minY, baseFarmingY);
+            if (block.getY() < minY || block.getY() > clanFarmingConfig.get().getBaseY()) {
+                UtilMessage.message(event.getPlayer(), "clans.prefix", "clans.farming.cultivation-y-denied", minY, clanFarmingConfig.get().getBaseY());
                 event.setCancelled(true);
             }
         } else {
@@ -107,10 +97,10 @@ public class ClanFarmingListener implements Listener {
         if (clanOptional.isPresent()) {
             Clan clan = clanOptional.get();
 
-            final int minY = ClanPerkManager.getInstance().computeFarmingLevelMinY(clan, baseFarmingY, baseFarmingLevels);
+            final int minY = ClanPerkManager.getInstance().computeFarmingLevelMinY(clan, clanFarmingConfig.get().getBaseY(), clanFarmingConfig.get().getBaseLevels());
 
-            if (block.getY() < minY || block.getY() > baseFarmingY) {
-                UtilMessage.message(event.getPlayer(), "clans.prefix", "clans.farming.cultivation-y-denied", minY, baseFarmingY);
+            if (block.getY() < minY || block.getY() > clanFarmingConfig.get().getBaseY()) {
+                UtilMessage.message(event.getPlayer(), "clans.prefix", "clans.farming.cultivation-y-denied", minY, clanFarmingConfig.get().getBaseY());
                 event.setCancelled(true);
             }
         }
@@ -119,7 +109,7 @@ public class ClanFarmingListener implements Listener {
 
     @EventHandler
     public void onGrow(BlockGrowEvent event) {
-        if (offlineGrowing) {
+        if (clanFarmingConfig.get().isOfflineGrowing()) {
             return;
         }
 
@@ -147,9 +137,9 @@ public class ClanFarmingListener implements Listener {
             Clan clan = clanOptional.get();
             if (source.getType().name().contains("MUSHROOM") || source.getType() == Material.GLOW_BERRIES) {
 
-                int minY = baseFarmingY - baseFarmingLevels - ClanPerkManager.getInstance().getTotalFarmingLevels(clan);
+                int minY = clanFarmingConfig.get().getBaseY() - clanFarmingConfig.get().getBaseLevels() - ClanPerkManager.getInstance().getTotalFarmingLevels(clan);
 
-                if (source.getY() < minY || source.getY() > baseFarmingY) {
+                if (source.getY() < minY || source.getY() > clanFarmingConfig.get().getBaseY()) {
                     event.setCancelled(true);
                     return;
                 }

@@ -19,13 +19,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ClansFeatureRolesTest {
 
     private static final Set<String> EVERYWHERE = Set.of("AldenmarkFeature", "CampContentFeature", "CampHallFeature",
-            "CampSettlersFeature", "CampUpgradesFeature", "CampsFeature", "ClanAuctionsFeature",
-            "ClanDisplayFeature", "ClanLeaderboardFeature", "ClanLifecycleFeature", "ClanQuestsFeature",
+            "CampSettlersFeature", "CampUpgradesFeature", "CampsFeature", "ClaimsFeature", "ClanAuctionsFeature",
+            "ClanBankFeature", "ClanCoreCrystalFeature", "ClanDisplayFeature", "ClanEnergyFeature",
+            "ClanFarmingFeature", "ClanLeaderboardFeature", "ClanLifecycleFeature", "ClanQuestsFeature",
             "ClanTipsFeature", "ClanWritingFeature", "ClansChampionsFeature", "ClansCombatFeature",
             "ClansItemsFeature", "ExplosionFeature", "MapFeature", "MapIconsFeature", "PersonalOreViewFeature",
             "PropsFeature", "ProtectionFeature", "ResidentsFeature", "ResourceNodeContentFeature",
             "ResourceNodesFeature", "SailingFeature", "ShipHelmsFeature", "ShipsFeature", "SpawnFeature",
-            "TerrainFeature", "TerrainZonesFeature", "TrainingMineFeature", "WhatsNewFeature", "WorldRulesFeature");
+            "TerrainFeature", "TerrainZonesFeature", "TrainingMineFeature", "VoidWorldFeature", "WhatsNewFeature",
+            "WorldRulesFeature");
 
     // Only camp servers limit players by the camps they hold. ALL runs every feature.
     private static final Set<ServerRole> CAMP_LIMITED = Set.of(ServerRole.CAMP, ServerRole.ALL);

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -15,9 +15,8 @@ import me.mykindos.betterpvp.clans.utilities.ClansNamespacedKeys;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
@@ -41,33 +40,24 @@ import java.util.List;
 import java.util.Objects;
 
 @Singleton
-@BPvPListener
 @CustomLog
 public class ClanCoreCrystalListener extends ClanListener implements Listener {
+
+    private final TypedConfig<CoreCrystalConfig> coreCrystalConfig;
 
     private final ItemFactory itemFactory;
 
     @Inject
-    @Config(path = "clans.core.crystal-enabled", defaultValue = "true")
-    private boolean enabled;
-
-    @Inject
-    @Config(path = "clans.core.crystal-helix-enabled", defaultValue = "true")
-    private boolean helixEnabled;
-
-    @Inject
-    @Config(path = "clans.core.crystal-health", defaultValue = "200.0")
-    private double crystalHealth;
-
-    @Inject
-    public ClanCoreCrystalListener(final ClanManager clanManager, final ClientManager clientManager, ItemFactory itemFactory) {
+    ClanCoreCrystalListener(final ClanManager clanManager, final ClientManager clientManager, ItemFactory itemFactory,
+                            TypedConfig<CoreCrystalConfig> coreCrystalConfig) {
         super(clanManager, clientManager);
         this.itemFactory = itemFactory;
+        this.coreCrystalConfig = coreCrystalConfig;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onDamage(final DamageEvent event) {
-        if (!this.enabled) {
+        if (!coreCrystalConfig.get().isEnabled()) {
             return;
         }
 
@@ -102,7 +92,7 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
             for (final Pillage pillage : this.clanManager.getPillageHandler().getPillagesOn(clan)) {
                 pillage.getPillager().messageClan("clans.core.destroyed-enemy", new Object[]{
                         Component.text(clan.getName(), NamedTextColor.RED),
-                        Component.text("Full block access enabled.", NamedTextColor.GREEN).decorate(TextDecoration.BOLD)
+                        Component.text("Full block access coreCrystalConfig.get().isEnabled().", NamedTextColor.GREEN).decorate(TextDecoration.BOLD)
                 }, null, true);
                 clanNames.add(pillage.getPillager().getName());
                 for (final Player player : pillage.getPillager().getMembersAsPlayers()) {
@@ -113,7 +103,7 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
             final String names = String.join(", ", clanNames);
             clan.messageClan("clans.core.destroyed-own", new Object[]{
                     Component.text("Your core has been destroyed.", NamedTextColor.RED),
-                    Component.text("Full block access enabled for " + names + ".", NamedTextColor.GREEN).decorate(TextDecoration.BOLD)
+                    Component.text("Full block access coreCrystalConfig.get().isEnabled() for " + names + ".", NamedTextColor.GREEN).decorate(TextDecoration.BOLD)
             }, null, true);
             for (final Player player : clan.getMembersAsPlayers()) {
                 sound.play(player);
@@ -145,7 +135,7 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
 
     @EventHandler
     public void onInteractEntity(final PlayerInteractEntityEvent event) {
-        if (!this.enabled || event.getHand().equals(EquipmentSlot.OFF_HAND)) {
+        if (!coreCrystalConfig.get().isEnabled() || event.getHand().equals(EquipmentSlot.OFF_HAND)) {
             return;
         }
 
@@ -167,7 +157,7 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
 
     @EventHandler
     public void onEntityExplode(final EntityExplodeEvent event) {
-        if (!this.enabled || !event.getEntity().getPersistentDataContainer().has(ClansNamespacedKeys.CLAN_CORE)) {
+        if (!coreCrystalConfig.get().isEnabled() || !event.getEntity().getPersistentDataContainer().has(ClansNamespacedKeys.CLAN_CORE)) {
             return;
         }
 
@@ -176,29 +166,29 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
 
     @EventHandler
     public void onPillageStart(final PillageStartEvent event) {
-        if (!this.enabled) {
+        if (!coreCrystalConfig.get().isEnabled()) {
             return;
         }
 
         final Clan pillaged = (Clan) event.getPillage().getPillaged();
         final ClanCore core = pillaged.getCore();
         if (core.isSet() && this.clanManager.getPillageHandler().getPillagesOn(pillaged).isEmpty()) {
-            core.setMaxHealth(this.crystalHealth);
-            core.setHealth(this.crystalHealth);
+            core.setMaxHealth(coreCrystalConfig.get().getHealth());
+            core.setHealth(coreCrystalConfig.get().getHealth());
             core.spawnCrystal(true);
         }
     }
 
     @EventHandler
     public void onPillageEnd(final PillageEndEvent event) {
-        if (!this.enabled) {
+        if (!coreCrystalConfig.get().isEnabled()) {
             return;
         }
 
         final Clan pillaged = (Clan) event.getPillage().getPillaged();
         final ClanCore core = pillaged.getCore();
         if (core.isSet() && this.clanManager.getPillageHandler().getPillagesOn(pillaged).size() == 1) {
-            core.setHealth(this.crystalHealth); // set health back to full when last pillage ends
+            core.setHealth(coreCrystalConfig.get().getHealth()); // set health back to full when last pillage ends
             core.despawnCrystal();
         }
     }

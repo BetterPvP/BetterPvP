@@ -12,6 +12,7 @@ public final class ClansDaggerPackages {
             "me.mykindos.betterpvp.clans.auctionhouse",
             "me.mykindos.betterpvp.clans.clans.explosion",
             "me.mykindos.betterpvp.clans.clans.leaderboard",
+            "me.mykindos.betterpvp.clans.clans.listeners",
             "me.mykindos.betterpvp.clans.clans.map",
             "me.mykindos.betterpvp.clans.clans.protection",
             "me.mykindos.betterpvp.clans.clans.writer",

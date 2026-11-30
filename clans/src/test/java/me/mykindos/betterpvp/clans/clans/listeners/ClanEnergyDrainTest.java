@@ -8,6 +8,8 @@ import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import me.mykindos.betterpvp.clans.protocol.ClanCounters;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.playerstate.session.NetworkRoster;
@@ -122,12 +124,12 @@ class ClanEnergyDrainTest {
     }
 
     private ClanEnergyListener listener(NetworkRoster roster) throws Exception {
-        final ClanEnergyListener listener = new ClanEnergyListener(mock(Clans.class), clanManager,
-                mock(ClientManager.class), mock(BlockTagManager.class), mock(EffectManager.class), drain(roster));
-        final var enabled = ClanEnergyListener.class.getDeclaredField("enabled");
-        enabled.setAccessible(true);
-        enabled.setBoolean(listener, true);
-        return listener;
+        // Energy drains by default
+        @SuppressWarnings("unchecked")
+        final TypedConfig<ClanEnergyConfig> config = mock(TypedConfig.class);
+        when(config.get()).thenReturn(ClanEnergyConfig.read(new ExtendedYamlConfiguration()));
+        return new ClanEnergyListener(mock(Clans.class), clanManager, mock(ClientManager.class),
+                mock(BlockTagManager.class), mock(EffectManager.class), drain(roster), config);
     }
 
     private ClanEnergyDrain drain(NetworkRoster roster) {

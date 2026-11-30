@@ -29,6 +29,10 @@ class PillageEverywhereTest {
     static void start() throws Exception {
         MockBukkit.mock();
         network = new Network();
+        // Re-reading a clan joins its members to core's clients table, which only the clan tables are made without
+        try (var connection = network.getDataSource().getConnection(); Statement statement = connection.createStatement()) {
+            statement.execute("CREATE TABLE IF NOT EXISTS clients (uuid VARCHAR(36) PRIMARY KEY, name VARCHAR(16))");
+        }
     }
 
     @AfterAll

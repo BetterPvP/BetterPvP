@@ -68,6 +68,52 @@ class InProcessLedgerTest {
         assertEquals(1, journal.size());
     }
 
+    @Test
+    void openingAHeldAccountAnswersItsBalance() {
+        final LedgerReceipt receipt = ledger.open(gamer(75)).join();
+
+        assertTrue(receipt.isPosted());
+        assertEquals(1, receipt.getBalances().size());
+        assertEquals(75L, receipt.getBalances().values().iterator().next());
+    }
+
+    @Test
+    void openingASystemAccountIsInvalid() {
+        assertEquals(LedgerStatus.INVALID, ledger.open(LedgerParty.system(LedgerAccounts.SHOP)).join().getStatus());
+    }
+
+    @Test
+    void aMalformedPostingIsInvalidAndJournalsNothing() {
+        final Gamer player = gamer(100);
+
+        assertEquals(LedgerStatus.INVALID, ledger.move(LedgerParty.of(player), LedgerParty.system(LedgerAccounts.SHOP), 0,
+                "nothing").join().getStatus());
+        assertTrue(journal.isEmpty());
+    }
+
+    @Test
+    void aPlayerAccountWithNoBalanceOnThisServerCannotMove() {
+        final LedgerParty absent = LedgerParty.system(LedgerAccounts.player(UUID.randomUUID()));
+
+        assertEquals(LedgerStatus.INVALID, ledger.move(LedgerParty.system(LedgerAccounts.SHOP), absent, 10, "gift")
+                .join().getStatus());
+        assertTrue(journal.isEmpty());
+    }
+
+    @Test
+    void aBalanceBeyondWhatAPlayerCanHoldIsInvalid() {
+        final Gamer rich = gamer(Integer.MAX_VALUE);
+
+        assertEquals(LedgerStatus.INVALID, ledger.move(LedgerParty.system(LedgerAccounts.ADMIN), LedgerParty.of(rich), 1,
+                "gift").join().getStatus());
+        verify(rich, never()).saveProperty(any(GamerProperty.class), any());
+    }
+
+    @Test
+    void theInProcessLedgerIsAlwaysAvailable() {
+        assertTrue(ledger.isAvailable());
+    }
+
     private static Gamer gamer(int balance) {
         final Gamer gamer = mock(Gamer.class);
         when(gamer.getUniqueId()).thenReturn(UUID.randomUUID());

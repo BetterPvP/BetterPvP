@@ -4,10 +4,15 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
 import me.mykindos.betterpvp.core.framework.economy.ledger.LostAnswerTransport;
+import me.mykindos.betterpvp.core.framework.economy.ledger.ServiceLedger;
 import me.mykindos.betterpvp.ledger.LedgerAccounts;
+import me.mykindos.betterpvp.ledger.LedgerTransport;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Zombie;
 import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.event.inventory.InventoryPickupItemEvent;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -18,6 +23,12 @@ import org.junit.jupiter.api.Test;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -75,5 +86,76 @@ class CoinPickupListenerTest {
 
         verify(coin, times(1)).remove();
         assertEquals(5, service.balance(LedgerAccounts.player(playerId)));
+    }
+
+    @Test
+    void aHopperCannotTakeACoin() {
+        final InventoryPickupItemEvent event = new InventoryPickupItemEvent(mock(Inventory.class), coin);
+
+        listener.onBlockPickup(event);
+
+        assertTrue(event.isCancelled());
+    }
+
+    @Test
+    void onlyAPlayerCanPickUpACoin() {
+        final EntityPickupItemEvent event = new EntityPickupItemEvent(mock(Zombie.class), coin, 0);
+
+        listener.onPlayerPickup(event);
+
+        assertTrue(event.isCancelled());
+        assertEquals(0, service.postings());
+    }
+
+    @Test
+    void aPickupSomethingElseCancelledIsLeftAlone() {
+        final EntityPickupItemEvent event = new EntityPickupItemEvent(player, coin, 0);
+        event.setCancelled(true);
+
+        listener.onPlayerPickup(event);
+
+        assertEquals(0, service.postings());
+    }
+
+    @Test
+    void anItemThatIsNotACoinIsPickedUpAsUsual() {
+        final ItemStack plain = mock(ItemStack.class);
+        final Item item = mock(Item.class);
+        when(item.getItemStack()).thenReturn(plain);
+        final EntityPickupItemEvent event = new EntityPickupItemEvent(player, item, 0);
+
+        listener.onPlayerPickup(event);
+
+        assertFalse(event.isCancelled());
+        assertEquals(0, service.postings());
+    }
+
+    @Test
+    void whileTheLedgerIsDownACoinStaysOnTheGround() {
+        final LedgerTransport down = mock(LedgerTransport.class);
+        final ClientManager clients = mock(ClientManager.class, RETURNS_DEEP_STUBS);
+        final CoinPickupListener offline = new CoinPickupListener(clients, new ServiceLedger(down, Runnable::run));
+        final EntityPickupItemEvent event = new EntityPickupItemEvent(player, coin, 0);
+
+        offline.onPlayerPickup(event);
+
+        assertTrue(event.isCancelled());
+        verify(down, never()).ask(anyString(), anyMap());
+        verify(coin, never()).remove();
+    }
+
+    @Test
+    void anOnlinePlayerIsToldOfTheCoinsTheyGot() {
+        final Gamer gamer = mock(Gamer.class, RETURNS_DEEP_STUBS);
+        when(gamer.getUniqueId()).thenReturn(playerId);
+        when(gamer.getPlayer()).thenReturn(player);
+        final ClientManager clients = mock(ClientManager.class, RETURNS_DEEP_STUBS);
+        when(clients.search().online(player).getGamer()).thenReturn(gamer);
+        when(player.isOnline()).thenReturn(true);
+
+        new CoinPickupListener(clients, service.ledger()).onPlayerPickup(new EntityPickupItemEvent(player, coin, 0));
+
+        verify(coin).remove();
+        verify(gamer.getActionBar()).add(eq(5), any());
     }
 }

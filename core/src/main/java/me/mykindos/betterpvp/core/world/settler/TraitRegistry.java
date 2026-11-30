@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.world.settler;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -14,6 +15,10 @@ import java.util.Optional;
 public class TraitRegistry {
 
     private final Map<String, Trait> traits = new LinkedHashMap<>();
+
+    @Inject
+    public TraitRegistry() {
+    }
 
     public void register(@NotNull Trait trait) {
         traits.put(trait.getId(), trait);

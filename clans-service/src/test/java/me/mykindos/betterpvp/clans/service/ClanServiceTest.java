@@ -277,6 +277,25 @@ class ClanServiceTest {
     }
 
     @Test
+    void theChangeSequenceCarriesOnAfterTheServiceRestarts() throws Exception {
+        final Connection server = server();
+        final ClanReply before = send(server, create(1L, "Alpha", UUID.randomUUID()));
+        assertTrue(before.isApplied());
+
+        service.stop();
+        service = new ClanService(serviceConnection, new ClanStore(dataSource), PREFIX);
+        service.start();
+        serviceConnection.flush(Duration.ofSeconds(2));
+        final ClanReply after = send(server, create(2L, "Bravo", UUID.randomUUID()));
+        final ClanReply refused = send(server, create(3L, "Bravo", UUID.randomUUID()));
+
+        assertEquals(before.getSequence() + 1, after.getSequence(), "A restart does not start the count again");
+        assertFalse(refused.isApplied());
+        assertEquals(before.getSequence() + 2, send(server, create(3L, "Charlie", UUID.randomUUID())).getSequence(),
+                "A refused change takes no number, so it never looks like a missed one");
+    }
+
+    @Test
     void aKillMovesDominanceFromWhatIsStored() {
         final Connection server = server();
         assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());

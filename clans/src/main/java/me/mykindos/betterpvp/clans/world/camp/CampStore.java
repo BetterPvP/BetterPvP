@@ -96,7 +96,10 @@ public class CampStore {
         return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
     }
 
-    /** Writes what is held for a clan. Does nothing for one whose record was never read. */
+    /**
+     * Writes what is held for a clan, and fails when it was not written, so a caller that lets go of the camp
+     * afterwards keeps it instead. Does nothing for one that is not held at all.
+     */
     public @NotNull CompletableFuture<Void> save(long clanId) {
         final Camp camp = records.get(clanId);
         if (camp == null) {
@@ -109,19 +112,22 @@ public class CampStore {
             data = SiteStorage.MAPPER.writeValueAsBytes(camp);
         } catch (Exception ex) {
             log.error("Could not write the camp record for clan {}", clanId, ex).submit();
-            return CompletableFuture.completedFuture(null);
+            changed.add(clanId);
+            return CompletableFuture.failedFuture(ex);
         }
 
         return writing.compute(clanId, (id, previous) -> previous == null
                 ? write(clanId, data)
-                : previous.thenCompose(unused -> write(clanId, data)));
+                // A write that failed does not stop the next one, which carries the latest camp anyway
+                : previous.handle((unused, ex) -> null).thenCompose(unused -> write(clanId, data)));
     }
 
     private @NotNull CompletableFuture<Void> write(long clanId, byte @NotNull [] data) {
         final Long version = versions.get(clanId);
         if (version == null) {
             log.warn("Not writing the camp record for clan {}, it was never read", clanId).submit();
-            return CompletableFuture.completedFuture(null);
+            return CompletableFuture.failedFuture(new IllegalStateException("The camp record for clan " + clanId
+                    + " was never read"));
         }
 
         return storage.write(Camps.keyFor(clanId), data, version)
@@ -130,10 +136,12 @@ public class CampStore {
                     if (ex.getCause() instanceof StaleSiteRecordException) {
                         log.warn("Not writing the camp record for clan {}, it was written elsewhere since. Reading it again",
                                 clanId).submit();
-                        return reread(clanId);
+                        return reread(clanId).thenCompose(unused -> CompletableFuture.failedFuture(ex));
                     }
                     log.error("Could not write the camp record for clan {}", clanId, ex).submit();
-                    return CompletableFuture.completedFuture(null);
+                    // The next flush tries again
+                    changed.add(clanId);
+                    return CompletableFuture.failedFuture(ex);
                 });
     }
 

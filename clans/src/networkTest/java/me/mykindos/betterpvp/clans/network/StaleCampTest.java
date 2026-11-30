@@ -14,8 +14,10 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.Statement;
 import java.util.Objects;
+import java.util.concurrent.CompletionException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @DisplayName("A camp record written by two servers")
 class StaleCampTest {
@@ -56,7 +58,7 @@ class StaleCampTest {
         elsewhere.load(CLAN).join().setSkin("elsewhere");
         elsewhere.save(CLAN).join();
 
-        here.save(CLAN).join();
+        assertThrows(CompletionException.class, () -> here.save(CLAN).join(), "a refused write is not a saved camp");
         assertEquals("elsewhere", here.cached(CLAN).orElseThrow().getSkin(), "the refused server kept its stale copy");
 
         here.cached(CLAN).orElseThrow().setSkin("here again");

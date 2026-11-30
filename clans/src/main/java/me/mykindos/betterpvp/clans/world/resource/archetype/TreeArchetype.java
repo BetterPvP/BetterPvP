@@ -14,8 +14,8 @@ import me.mykindos.betterpvp.clans.world.resource.ResourceNodeProp;
 import me.mykindos.betterpvp.clans.world.resource.Respawn;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
+import me.mykindos.betterpvp.core.utilities.block.BlockBreaks;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.world.schematic.BlockBatchStore;
 import me.mykindos.betterpvp.core.world.schematic.SchematicPlacement;
@@ -285,7 +285,7 @@ public class TreeArchetype implements ResourceArchetype {
             }
             Block block = world.getBlockAt(placedBlock.getX(), placedBlock.getY(), placedBlock.getZ());
             final BlockData data = block.getBlockData();
-            UtilBlock.playBlockEffect(block, data);
+            BlockBreaks.playBlockEffect(block, data);
         }
         renderer.restore(world, runtime.currentUndo);
         recordFrame(runtime, world, renderer.paste(

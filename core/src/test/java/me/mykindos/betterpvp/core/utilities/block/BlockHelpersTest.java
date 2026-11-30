@@ -1,9 +1,5 @@
-package me.mykindos.betterpvp.core.utilities;
+package me.mykindos.betterpvp.core.utilities.block;
 
-import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
-import me.mykindos.betterpvp.core.utilities.block.BlockKeys;
-import me.mykindos.betterpvp.core.utilities.block.BlockShapes;
-import me.mykindos.betterpvp.core.utilities.block.Footing;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -30,9 +26,9 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** Pins what UtilBlock answers before its methods move to smaller classes (CLANS-121). */
+/** Pins what the block helpers answer about kinds, keys, shapes and footing. */
 @DisplayName("Block helpers")
-class UtilBlockTest {
+class BlockHelpersTest {
 
     private static ServerMock server;
     private static WorldMock world;

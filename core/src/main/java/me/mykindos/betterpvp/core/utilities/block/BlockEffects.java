@@ -1,4 +1,4 @@
-package me.mykindos.betterpvp.core.utilities;
+package me.mykindos.betterpvp.core.utilities.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
@@ -14,7 +14,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * The server-internal half of {@link UtilBlock#playBlockEffect}. Kept apart so that {@link UtilBlock} loads without
+ * The server-internal half of {@link BlockBreaks#playBlockEffect}. Kept apart so that {@link BlockBreaks} loads without
  * the server's own classes, as it must in plugin tests.
  */
 final class BlockEffects {

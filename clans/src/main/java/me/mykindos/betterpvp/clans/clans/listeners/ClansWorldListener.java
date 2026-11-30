@@ -31,7 +31,6 @@ import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
-import me.mykindos.betterpvp.core.utilities.UtilBlock;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -234,7 +233,7 @@ public class ClansWorldListener extends ClanListener {
         final Player player = event.getPlayer();
         final Block block = event.getBlock();
 
-        if (UtilBlock.isTutorial(block.getLocation())) return;
+        if (block.getWorld().getName().equals("tutorial")) return;
 
         if (clanManager.getClanByLocation(block.getLocation()).isEmpty()) return; // unclaimed — allow
 
@@ -270,7 +269,7 @@ public class ClansWorldListener extends ClanListener {
             return;
         }
 
-        if (UtilBlock.isTutorial(block.getLocation())) {
+        if (block.getWorld().getName().equals("tutorial")) {
             return;
         }
 

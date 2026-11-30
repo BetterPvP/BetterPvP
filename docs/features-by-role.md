@@ -95,6 +95,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | ClanWritingFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanZoneContentFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | ClanZonesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClansCannonFeature | ✓ | ✓ | ✓ | ✓ | ✓ | ModelEngine |
 | ClansChampionsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Champions |
 | ClansCombatFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClansItemsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |

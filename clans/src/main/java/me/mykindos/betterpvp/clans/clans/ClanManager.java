@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
+import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
 import me.mykindos.betterpvp.clans.utilities.ClansNamespacedKeys;
@@ -77,6 +78,7 @@ public class ClanManager extends Manager<Long, Clan> {
     private final ClanRepository repository;
     private final ClanMemberStore members;
     private final ClanRelationStore relations;
+    private final ClanTerritoryStore territories;
 
     private final ClientManager clientManager;
     @Getter
@@ -99,12 +101,13 @@ public class ClanManager extends Manager<Long, Clan> {
 
     @Inject
     ClanManager(Clans clans, ClanRepository repository, ClanMemberStore members, ClanRelationStore relations,
-                ClientManager clientManager,
-                PillageHandler pillageHandler, LeaderboardManager leaderboardManager, ZoneManager zoneManager,
-                Provider<ClanWriter> writer, TypedConfig<ClanRulesConfig> rules) {
+                ClanTerritoryStore territories, ClientManager clientManager, PillageHandler pillageHandler,
+                LeaderboardManager leaderboardManager, ZoneManager zoneManager, Provider<ClanWriter> writer,
+                TypedConfig<ClanRulesConfig> rules) {
         this.clans = clans;
         this.members = members;
         this.relations = relations;
+        this.territories = territories;
         this.rules = rules;
         this.writer = writer;
         this.repository = repository;
@@ -989,7 +992,7 @@ public class ClanManager extends Manager<Long, Clan> {
         objects.forEach(clan -> addObject(clan.getId(), clan));
 
         objects.forEach(clan -> {
-            clan.setTerritory(repository.getTerritory(clan));
+            clan.setTerritory(territories.getTerritory(clan));
             clan.setAlliances(relations.getAlliances(this, clan));
             clan.setEnemies(relations.getEnemies(this, clan));
             clan.setMembers(members.getMembers(clan));

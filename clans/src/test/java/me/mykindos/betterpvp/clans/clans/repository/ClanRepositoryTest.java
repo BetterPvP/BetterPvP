@@ -35,6 +35,7 @@ class ClanRepositoryTest {
     private ClanRepository repository;
     private ClanMemberStore members;
     private ClanRelationStore relations;
+    private ClanTerritoryStore territories;
     private long nextId = 1;
 
     @BeforeEach
@@ -43,6 +44,7 @@ class ClanRepositoryTest {
         repository = harness.getComponent().clanRepository();
         members = harness.getComponent().clanMemberStore();
         relations = harness.getComponent().clanRelationStore();
+        territories = harness.getComponent().clanTerritoryStore();
     }
 
     @AfterEach
@@ -102,13 +104,13 @@ class ClanRepositoryTest {
     @Test
     void deletingAClanTakesItsRowsWithIt() {
         final Clan clan = saved("Wolves");
-        repository.saveClanTerritory(clan, "world/0/0");
+        territories.saveClanTerritory(clan, "world/0/0");
 
         repository.delete(clan);
 
         assertTrue(repository.getIds().isEmpty());
         assertNull(repository.getMetadata(clan.getId()));
-        assertTrue(repository.getTerritoryChunks(clan.getId()).isEmpty());
+        assertTrue(territories.getTerritoryChunks(clan.getId()).isEmpty());
     }
 
     @Test
@@ -125,12 +127,12 @@ class ClanRepositoryTest {
     void territoryIsClaimedAndUnclaimedByChunk() {
         final Clan clan = saved("Wolves");
 
-        repository.saveClanTerritory(clan, "world/0/0");
-        repository.saveClanTerritory(clan, "world/0/1");
-        repository.deleteClanTerritory(clan, "world/0/0");
+        territories.saveClanTerritory(clan, "world/0/0");
+        territories.saveClanTerritory(clan, "world/0/1");
+        territories.deleteClanTerritory(clan, "world/0/0");
 
-        assertEquals(List.of("world/0/1"), repository.getTerritoryChunks(clan.getId()));
-        assertEquals(List.of(new ClanTerritory("world/0/1")), repository.getTerritory(clan));
+        assertEquals(List.of("world/0/1"), territories.getTerritoryChunks(clan.getId()));
+        assertEquals(List.of(new ClanTerritory("world/0/1")), territories.getTerritory(clan));
     }
 
     @Test
@@ -199,7 +201,7 @@ class ClanRepositoryTest {
         repository.save(wolves);
         final Clan bears = saved("Bears");
         final Clan crows = saved("Crows");
-        repository.saveClanTerritory(wolves, "world/3/4");
+        territories.saveClanTerritory(wolves, "world/3/4");
         relations.saveClanAlliance(wolves, new ClanAlliance(bears, true));
         relations.saveClanEnemy(wolves, new ClanEnemy(crows, 20));
 

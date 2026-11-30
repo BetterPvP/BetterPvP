@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.clans.clans.pillage.StoredPillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
+import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.components.clans.data.ClanTerritory;
@@ -36,6 +37,7 @@ class LocalClanWriterTest {
     private ClanRepository repository;
     private ClanMemberStore members;
     private ClanRelationStore relations;
+    private ClanTerritoryStore territories;
     private LocalClanWriter writer;
     private Clan wolves;
     private Clan bears;
@@ -46,7 +48,9 @@ class LocalClanWriterTest {
         repository = harness.getComponent().clanRepository();
         members = harness.getComponent().clanMemberStore();
         relations = harness.getComponent().clanRelationStore();
-        writer = new LocalClanWriter(repository, members, relations, harness.getComponent()::campPermissions);
+        territories = harness.getComponent().clanTerritoryStore();
+        writer = new LocalClanWriter(repository, members, relations, territories,
+                harness.getComponent()::campPermissions);
         wolves = created(1, "Wolves");
         bears = created(2, "Bears");
     }
@@ -148,7 +152,7 @@ class LocalClanWriterTest {
         writer.claim(wolves, "world/ 0/ 1");
         writer.unclaim(wolves, "world/ 0/ 0");
 
-        assertEquals(List.of("world/ 0/ 1"), repository.getTerritoryChunks(1));
+        assertEquals(List.of("world/ 0/ 1"), territories.getTerritoryChunks(1));
     }
 
     @Test

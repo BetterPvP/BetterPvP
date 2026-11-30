@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
+import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
 import me.mykindos.betterpvp.clans.protocol.ClanChange;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
@@ -52,7 +53,7 @@ class ClanChangeFeedTest {
             when(repository.getName(id)).thenReturn(Optional.of("Clan" + id));
         }
         feed = new ClanChangeFeed(mock(Clans.class), clanManager, repository, mock(ClanMemberStore.class),
-                mock(ClanRelationStore.class),
+                mock(ClanRelationStore.class), mock(ClanTerritoryStore.class),
                 () -> mock(CampPermissions.class), () -> mock(ClanBank.class));
     }
 

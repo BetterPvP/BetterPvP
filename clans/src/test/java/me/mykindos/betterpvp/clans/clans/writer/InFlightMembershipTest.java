@@ -4,6 +4,7 @@ import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
+import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.protocol.ClanReply;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
@@ -46,6 +47,7 @@ class InFlightMembershipTest {
     private final Map<Long, Clan> held = new ConcurrentHashMap<>();
     private final List<ClanMember> members = new ArrayList<>();
     private final ClanMemberStore memberStore = mock(ClanMemberStore.class);
+    private final ClanRelationStore relations = mock(ClanRelationStore.class);
     private final ClanRepository repository = mock(ClanRepository.class);
     private final HeldBus bus = new HeldBus();
     private final ClanMember joining = new ClanMember(UUID.randomUUID(), ClanMember.MemberRank.RECRUIT, "Alex");
@@ -76,7 +78,7 @@ class InFlightMembershipTest {
         when(repository.getName(1L)).thenReturn(Optional.of("Wolves"));
         // Postgres does not have the join yet
         when(memberStore.getMembers(1L)).thenReturn(List.of());
-        feed = new ClanChangeFeed(mock(Clans.class), clanManager, repository, memberStore,
+        feed = new ClanChangeFeed(mock(Clans.class), clanManager, repository, memberStore, relations,
                 () -> mock(CampPermissions.class), () -> mock(ClanBank.class));
         writer = new ServiceClanWriter(mock(Clans.class), bus, feed, repository);
     }
@@ -126,7 +128,7 @@ class InFlightMembershipTest {
     private void reread() throws InterruptedException {
         clearInvocations(repository);
         feed.refresh(List.of(1L), EnumSet.of(ClanChangeFeed.Part.CLAN));
-        verify(repository, timeout(2_000).atLeastOnce()).getEnemyIds(1L);
+        verify(relations, timeout(2_000).atLeastOnce()).getEnemyIds(1L);
         Thread.sleep(200);
     }
 

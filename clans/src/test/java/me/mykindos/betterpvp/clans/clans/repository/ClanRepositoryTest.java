@@ -34,6 +34,7 @@ class ClanRepositoryTest {
     private PluginHarness<Clans, ClansComponent> harness;
     private ClanRepository repository;
     private ClanMemberStore members;
+    private ClanRelationStore relations;
     private long nextId = 1;
 
     @BeforeEach
@@ -41,6 +42,7 @@ class ClanRepositoryTest {
         harness = ClansHarness.boot();
         repository = harness.getComponent().clanRepository();
         members = harness.getComponent().clanMemberStore();
+        relations = harness.getComponent().clanRelationStore();
     }
 
     @AfterEach
@@ -137,15 +139,15 @@ class ClanRepositoryTest {
         final Clan bears = saved("Bears");
         final ClanAlliance alliance = new ClanAlliance(bears, false);
 
-        repository.saveClanAlliance(wolves, alliance);
-        assertEquals(Map.of(bears.getId(), false), repository.getAllianceIds(wolves.getId()));
+        relations.saveClanAlliance(wolves, alliance);
+        assertEquals(Map.of(bears.getId(), false), relations.getAllianceIds(wolves.getId()));
 
         alliance.setTrusted(true);
-        repository.saveTrust(wolves, alliance);
-        assertEquals(Map.of(bears.getId(), true), repository.getAllianceIds(wolves.getId()));
+        relations.saveTrust(wolves, alliance);
+        assertEquals(Map.of(bears.getId(), true), relations.getAllianceIds(wolves.getId()));
 
-        repository.deleteClanAlliance(wolves, alliance);
-        assertTrue(repository.getAllianceIds(wolves.getId()).isEmpty());
+        relations.deleteClanAlliance(wolves, alliance);
+        assertTrue(relations.getAllianceIds(wolves.getId()).isEmpty());
     }
 
     @Test
@@ -154,13 +156,13 @@ class ClanRepositoryTest {
         final Clan bears = saved("Bears");
         final ClanEnemy enemy = new ClanEnemy(bears, 10);
 
-        repository.saveClanEnemy(wolves, enemy);
+        relations.saveClanEnemy(wolves, enemy);
         enemy.setDominance(35);
-        repository.updateDominance(wolves, enemy);
-        assertEquals(Map.of(bears.getId(), 35), repository.getEnemyIds(wolves.getId()));
+        relations.updateDominance(wolves, enemy);
+        assertEquals(Map.of(bears.getId(), 35), relations.getEnemyIds(wolves.getId()));
 
-        repository.deleteClanEnemy(wolves, enemy);
-        assertTrue(repository.getEnemyIds(wolves.getId()).isEmpty());
+        relations.deleteClanEnemy(wolves, enemy);
+        assertTrue(relations.getEnemyIds(wolves.getId()).isEmpty());
     }
 
     @Test
@@ -198,8 +200,8 @@ class ClanRepositoryTest {
         final Clan bears = saved("Bears");
         final Clan crows = saved("Crows");
         repository.saveClanTerritory(wolves, "world/3/4");
-        repository.saveClanAlliance(wolves, new ClanAlliance(bears, true));
-        repository.saveClanEnemy(wolves, new ClanEnemy(crows, 20));
+        relations.saveClanAlliance(wolves, new ClanAlliance(bears, true));
+        relations.saveClanEnemy(wolves, new ClanEnemy(crows, 20));
 
         final ClanManager manager = harness.getComponent().clanManager();
         manager.loadFromList(repository.getAll());

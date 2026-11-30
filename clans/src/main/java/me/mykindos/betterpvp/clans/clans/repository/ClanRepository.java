@@ -17,8 +17,6 @@ import me.mykindos.betterpvp.clans.database.jooq.tables.records.GetClanKillLogsR
 import me.mykindos.betterpvp.clans.logging.KillClanLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.components.clans.IClan;
-import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
-import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.components.clans.data.ClanTerritory;
 import me.mykindos.betterpvp.core.database.Database;
@@ -59,10 +57,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLANS;
-import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLANS_DOMINANCE_SCALE;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLANS_KILLS;
-import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_ALLIANCES;
-import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_ENEMIES;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_INSURANCE;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_METADATA;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_PROPERTIES;
@@ -457,79 +452,7 @@ public class ClanRepository implements IRepository<Clan> {
     }
 //endregion
 
-    //region Clan alliances
-    public void saveClanAlliance(IClan clan, ClanAlliance alliance) {
-        database.getAsyncDslContext()
-                .executeAsyncVoid(ctx -> ctx.insertInto(CLAN_ALLIANCES)
-                        .set(CLAN_ALLIANCES.CLAN, clan.getId())
-                        .set(CLAN_ALLIANCES.ALLY_CLAN, alliance.getClan().getId())
-                        .set(CLAN_ALLIANCES.TRUSTED, alliance.isTrusted() ? 1 : 0)
-                        .execute())
-                .exceptionally(ex -> {
-                    log.error("Failed to save clan alliance for {} and {}", clan.getName(), alliance.getClan().getName(), ex).submit();
-                    return null;
-                });
-    }
-
-    public void deleteClanAlliance(IClan clan, ClanAlliance alliance) {
-        database.getAsyncDslContext()
-                .executeAsyncVoid(ctx -> ctx.deleteFrom(CLAN_ALLIANCES)
-                        .where(CLAN_ALLIANCES.CLAN.eq(clan.getId()))
-                        .and(CLAN_ALLIANCES.ALLY_CLAN.eq(alliance.getClan().getId()))
-                        .execute())
-                .exceptionally(ex -> {
-                    log.error("Failed to delete clan alliance for {} and {}", clan.getName(), alliance.getClan().getName(), ex).submit();
-                    return null;
-                });
-    }
-
-    public List<ClanAlliance> getAlliances(ClanManager clanManager, Clan clan) {
-        List<ClanAlliance> alliances = new ArrayList<>();
-
-        try {
-            var records = database.getDslContext()
-                    .selectFrom(CLAN_ALLIANCES)
-                    .where(CLAN_ALLIANCES.CLAN.eq(clan.getId()))
-                    .fetch();
-
-            for (var alliancesRecord : records) {
-                long allyId = alliancesRecord.get(CLAN_ALLIANCES.ALLY_CLAN);
-                var otherClan = clanManager.getClanById(allyId);
-
-                if (otherClan.isPresent()) {
-                    boolean trusted = alliancesRecord.get(CLAN_ALLIANCES.TRUSTED) != 0;
-                    alliances.add(new ClanAlliance(otherClan.get(), trusted));
-                } else {
-                    log.warn("Could not find clan with id {}", allyId).submit();
-                }
-            }
-        } catch (Exception ex) {
-            log.error("Failed to load clan alliances for {}", clan.getId(), ex).submit();
-        }
-
-        return alliances;
-    }
-
-    /** The clans {@code clanId} is allied with, mapped to whether the alliance is trusted. */
-    public Map<Long, Boolean> getAllianceIds(long clanId) {
-        final Map<Long, Boolean> alliances = new HashMap<>();
-        database.getDslContext()
-                .selectFrom(CLAN_ALLIANCES)
-                .where(CLAN_ALLIANCES.CLAN.eq(clanId))
-                .forEach(row -> alliances.put(row.get(CLAN_ALLIANCES.ALLY_CLAN), row.get(CLAN_ALLIANCES.TRUSTED) != 0));
-        return alliances;
-    }
-
-    /** The clans {@code clanId} is an enemy of, mapped to its dominance over each. */
-    public Map<Long, Integer> getEnemyIds(long clanId) {
-        final Map<Long, Integer> enemies = new HashMap<>();
-        database.getDslContext()
-                .selectFrom(CLAN_ENEMIES)
-                .where(CLAN_ENEMIES.CLAN.eq(clanId))
-                .forEach(row -> enemies.put(row.get(CLAN_ENEMIES.ENEMY_CLAN), row.get(CLAN_ENEMIES.DOMINANCE)));
-        return enemies;
-    }
-
+    //region Pillages
     /** The pillages that have not finished yet, by or on {@code clanId}. */
     public List<StoredPillage> getActivePillages(long clanId) {
         return readPillages("WHERE (pillager = ? OR pillaged = ?) AND finish_at > ?", clanId, clanId,
@@ -564,84 +487,7 @@ public class ClanRepository implements IRepository<Clan> {
                 });
     }
 
-    public void saveTrust(IClan clan, ClanAlliance alliance) {
-        database.getAsyncDslContext()
-                .executeAsyncVoid(ctx -> ctx.update(CLAN_ALLIANCES)
-                        .set(CLAN_ALLIANCES.TRUSTED, alliance.isTrusted() ? 1 : 0)
-                        .where(CLAN_ALLIANCES.CLAN.eq(clan.getId()))
-                        .and(CLAN_ALLIANCES.ALLY_CLAN.eq(alliance.getClan().getId()))
-                        .execute())
-                .exceptionally(ex -> {
-                    log.error("Failed to save clan alliance trust for {} and {}", clan.getName(), alliance.getClan().getName(), ex).submit();
-                    return null;
-                });
-    }
     //endregion
-
-    //region Clan enemies
-    public void saveClanEnemy(IClan clan, ClanEnemy enemy) {
-        database.getAsyncDslContext()
-                .executeAsyncVoid(ctx -> ctx.insertInto(CLAN_ENEMIES)
-                        .set(CLAN_ENEMIES.CLAN, clan.getId())
-                        .set(CLAN_ENEMIES.ENEMY_CLAN, enemy.getClan().getId())
-                        .set(CLAN_ENEMIES.DOMINANCE, (int) enemy.getDominance())
-                        .execute())
-                .exceptionally(ex -> {
-                    log.error("Failed to save clan enemy for {} and {}", clan.getName(), enemy.getClan().getName(), ex).submit();
-                    return null;
-                });
-    }
-
-    public void deleteClanEnemy(IClan clan, ClanEnemy enemy) {
-        database.getAsyncDslContext()
-                .executeAsyncVoid(ctx -> ctx.deleteFrom(CLAN_ENEMIES)
-                        .where(CLAN_ENEMIES.CLAN.eq(clan.getId()))
-                        .and(CLAN_ENEMIES.ENEMY_CLAN.eq(enemy.getClan().getId()))
-                        .execute())
-                .exceptionally(ex -> {
-                    log.error("Failed to delete clan enemy for {} and {}", clan.getName(), enemy.getClan().getName(), ex).submit();
-                    return null;
-                });
-    }
-
-    public void updateDominance(IClan clan, ClanEnemy enemy) {
-        database.getAsyncDslContext()
-                .executeAsyncVoid(ctx -> ctx.update(CLAN_ENEMIES)
-                        .set(CLAN_ENEMIES.DOMINANCE, (int) enemy.getDominance())
-                        .where(CLAN_ENEMIES.CLAN.eq(clan.getId()))
-                        .and(CLAN_ENEMIES.ENEMY_CLAN.eq(enemy.getClan().getId()))
-                        .execute())
-                .exceptionally(ex -> {
-                    log.error("Failed to update clan enemy dominance for {} and {}", clan.getName(), enemy.getClan().getName(), ex).submit();
-                    return null;
-                });
-    }
-
-    public List<ClanEnemy> getEnemies(ClanManager clanManager, Clan clan) {
-        List<ClanEnemy> enemies = new ArrayList<>();
-
-        try {
-            var records = database.getDslContext()
-                    .selectFrom(CLAN_ENEMIES)
-                    .where(CLAN_ENEMIES.CLAN.eq(clan.getId()))
-                    .fetch();
-
-            for (var enemiesRecord : records) {
-                long enemyId = enemiesRecord.get(CLAN_ENEMIES.ENEMY_CLAN);
-                var otherClan = clanManager.getClanById(enemyId);
-
-                if (otherClan.isPresent()) {
-                    int dominance = enemiesRecord.get(CLAN_ENEMIES.DOMINANCE);
-                    enemies.add(new ClanEnemy(otherClan.get(), dominance));
-                }
-            }
-        } catch (Exception ex) {
-            log.error("Failed to load clan enemies for {}", clan.getId(), ex).submit();
-        }
-
-        return enemies;
-    }
-//endregion
 
     /** The camp permissions the Clans service has recorded for a clan. */
     public List<CampGrant> getCampGrants(long clanId) {
@@ -659,24 +505,6 @@ public class ClanRepository implements IRepository<Clan> {
                         row.value2().isEmpty() ? null : ClanMember.MemberRank.valueOf(row.value2()),
                         row.value3().isEmpty() ? null : row.value3(),
                         row.value4()));
-    }
-
-    public Map<Integer, Double> getDominanceScale() {
-        HashMap<Integer, Double> dominanceScale = new HashMap<>();
-
-        try {
-            database.getDslContext()
-                    .selectFrom(CLANS_DOMINANCE_SCALE)
-                    .fetch()
-                    .forEach(dominanceScaleRecord -> dominanceScale.put(
-                            dominanceScaleRecord.get(CLANS_DOMINANCE_SCALE.CLAN_SIZE),
-                            dominanceScaleRecord.get(CLANS_DOMINANCE_SCALE.DOMINANCE)
-                    ));
-        } catch (Exception ex) {
-            log.error("Failed to load dominance scale", ex).submit();
-        }
-
-        return dominanceScale;
     }
 
     //region Insurance

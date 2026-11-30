@@ -6,6 +6,7 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
+import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.protocol.ClanCounters;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
@@ -25,13 +26,15 @@ public class LocalClanWriter implements ClanWriter {
 
     private final ClanRepository repository;
     private final ClanMemberStore members;
+    private final ClanRelationStore relations;
     private final Provider<CampPermissions> campPermissions;
 
     @Inject
     LocalClanWriter(@NotNull ClanRepository repository, @NotNull ClanMemberStore members,
-                    @NotNull Provider<CampPermissions> campPermissions) {
+                    @NotNull ClanRelationStore relations, @NotNull Provider<CampPermissions> campPermissions) {
         this.repository = repository;
         this.members = members;
+        this.relations = relations;
         this.campPermissions = campPermissions;
     }
 
@@ -79,32 +82,32 @@ public class LocalClanWriter implements ClanWriter {
 
     @Override
     public void ally(@NotNull Clan clan, @NotNull Clan other) {
-        repository.saveClanAlliance(clan, new ClanAlliance(other, false));
-        repository.saveClanAlliance(other, new ClanAlliance(clan, false));
+        relations.saveClanAlliance(clan, new ClanAlliance(other, false));
+        relations.saveClanAlliance(other, new ClanAlliance(clan, false));
     }
 
     @Override
     public void removeAlliance(@NotNull Clan clan, @NotNull Clan other) {
-        repository.deleteClanAlliance(clan, new ClanAlliance(other, false));
-        repository.deleteClanAlliance(other, new ClanAlliance(clan, false));
+        relations.deleteClanAlliance(clan, new ClanAlliance(other, false));
+        relations.deleteClanAlliance(other, new ClanAlliance(clan, false));
     }
 
     @Override
     public void setTrust(@NotNull Clan clan, @NotNull Clan other, boolean trusted) {
-        repository.saveTrust(clan, new ClanAlliance(other, trusted));
-        repository.saveTrust(other, new ClanAlliance(clan, trusted));
+        relations.saveTrust(clan, new ClanAlliance(other, trusted));
+        relations.saveTrust(other, new ClanAlliance(clan, trusted));
     }
 
     @Override
     public void enemy(@NotNull Clan clan, @NotNull Clan other) {
-        repository.saveClanEnemy(clan, new ClanEnemy(other, 0));
-        repository.saveClanEnemy(other, new ClanEnemy(clan, 0));
+        relations.saveClanEnemy(clan, new ClanEnemy(other, 0));
+        relations.saveClanEnemy(other, new ClanEnemy(clan, 0));
     }
 
     @Override
     public void removeEnemy(@NotNull Clan clan, @NotNull Clan other) {
-        repository.deleteClanEnemy(clan, new ClanEnemy(other, 0));
-        repository.deleteClanEnemy(other, new ClanEnemy(clan, 0));
+        relations.deleteClanEnemy(clan, new ClanEnemy(other, 0));
+        relations.deleteClanEnemy(other, new ClanEnemy(clan, 0));
     }
 
     @Override
@@ -168,20 +171,20 @@ public class LocalClanWriter implements ClanWriter {
 
     @Override
     public void setDominance(@NotNull IClan clan, @NotNull ClanEnemy enemy) {
-        repository.updateDominance(clan, enemy);
+        relations.updateDominance(clan, enemy);
     }
 
     @Override
     public void killDominance(@NotNull IClan killer, @NotNull ClanEnemy killerEnemy, @NotNull IClan killed,
                               @NotNull ClanEnemy killedEnemy, double amount) {
-        repository.updateDominance(killed, killedEnemy);
-        repository.updateDominance(killer, killerEnemy);
+        relations.updateDominance(killed, killedEnemy);
+        relations.updateDominance(killer, killerEnemy);
     }
 
     @Override
     public @NotNull CompletableFuture<Boolean> pillage(@NotNull Pillage pillage) {
-        repository.deleteClanEnemy(pillage.getPillager(), new ClanEnemy(pillage.getPillaged(), 0));
-        repository.deleteClanEnemy(pillage.getPillaged(), new ClanEnemy(pillage.getPillager(), 0));
+        relations.deleteClanEnemy(pillage.getPillager(), new ClanEnemy(pillage.getPillaged(), 0));
+        relations.deleteClanEnemy(pillage.getPillaged(), new ClanEnemy(pillage.getPillager(), 0));
         repository.savePillage(pillage);
         return CompletableFuture.completedFuture(true);
     }

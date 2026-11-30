@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.clans.clans.pillage.PillageHandler;
 import me.mykindos.betterpvp.clans.clans.pillage.StoredPillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
+import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
@@ -41,6 +42,7 @@ class ClanFeedPillageTest {
 
     private final Map<Long, Clan> held = new ConcurrentHashMap<>();
     private final ClanRepository repository = mock(ClanRepository.class);
+    private final ClanPillageStore pillageStore = mock(ClanPillageStore.class);
     private final PillageHandler pillages = PillageFixtures.pillageHandler(mock(Clans.class));
     private MockedStatic<Bukkit> bukkit;
     private ClanChangeFeed feed;
@@ -61,10 +63,10 @@ class ClanFeedPillageTest {
             when(clan.getTerritory()).thenReturn(new ArrayList<>());
             held.put(id, clan);
             when(repository.getName(id)).thenReturn(Optional.of("Clan" + id));
-            when(repository.getActivePillages(id)).thenReturn(List.of(new StoredPillage(1L, 2L, 1L, Long.MAX_VALUE)));
+            when(pillageStore.getActivePillages(id)).thenReturn(List.of(new StoredPillage(1L, 2L, 1L, Long.MAX_VALUE)));
         }
         feed = new ClanChangeFeed(mock(Clans.class), clanManager, repository, mock(ClanMemberStore.class),
-                mock(ClanRelationStore.class), mock(ClanTerritoryStore.class), mock(ClanInsuranceStore.class),
+                mock(ClanRelationStore.class), mock(ClanTerritoryStore.class), mock(ClanInsuranceStore.class), pillageStore,
                 () -> mock(CampPermissions.class), () -> mock(ClanBank.class));
     }
 

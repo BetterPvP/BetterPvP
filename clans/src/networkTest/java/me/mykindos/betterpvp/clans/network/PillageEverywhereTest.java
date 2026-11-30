@@ -75,7 +75,7 @@ class PillageEverywhereTest {
         final ClanServer restarted = new ClanServer(network, "pillage-3");
         final Clan raidedAfterRestart = restarted.hold(pillaged, 0);
         restarted.hold(pillager, 0);
-        restarted.feed.adoptPillages(restarted.repository.getActivePillages());
+        restarted.feed.adoptPillages(restarted.pillageStore.getActivePillages());
         assertTrue(restarted.pillages.isBeingPillaged(raidedAfterRestart));
         assertEquals(-1, dominance(pillager, pillaged), "The pillage ended the enmity");
     }

@@ -14,6 +14,7 @@ import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.pillage.StoredPillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
+import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
@@ -90,6 +91,7 @@ public class ClanChangeFeed {
     private final ClanRelationStore relations;
     private final ClanTerritoryStore territories;
     private final ClanInsuranceStore insurance;
+    private final ClanPillageStore pillageStore;
     private final Provider<CampPermissions> campPermissions;
     private final Provider<ClanBank> bank;
     private final ExecutorService reader = Executors.newSingleThreadExecutor(
@@ -110,6 +112,7 @@ public class ClanChangeFeed {
     ClanChangeFeed(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull ClanRepository repository,
                    @NotNull ClanMemberStore members, @NotNull ClanRelationStore relations,
                    @NotNull ClanTerritoryStore territories, @NotNull ClanInsuranceStore insurance,
+                   @NotNull ClanPillageStore pillageStore,
                    @NotNull Provider<CampPermissions> campPermissions,
                    @NotNull Provider<ClanBank> bank) {
         this.clans = clans;
@@ -119,6 +122,7 @@ public class ClanChangeFeed {
         this.relations = relations;
         this.territories = territories;
         this.insurance = insurance;
+        this.pillageStore = pillageStore;
         this.campPermissions = campPermissions;
         this.bank = bank;
     }
@@ -272,7 +276,7 @@ public class ClanChangeFeed {
             snapshot.territory(territories.getTerritoryChunks(id));
         }
         if (parts.contains(Part.PILLAGES)) {
-            snapshot.pillages(repository.getActivePillages(id));
+            snapshot.pillages(pillageStore.getActivePillages(id));
         }
         return snapshot.build();
     }

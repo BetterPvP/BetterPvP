@@ -95,7 +95,7 @@ public class Clans extends BPvPPlugin {
             component.clanChangeFeed().startFrom(clanManager.getRepository().getChangeSequence());
             clanManager.loadFromList(clanManager.getRepository().getAll());
             // A pillage keeps running across a restart of this server
-            component.clanChangeFeed().adoptPillages(clanManager.getRepository().getActivePillages());
+            component.clanChangeFeed().adoptPillages(component.clanPillageStore().getActivePillages());
             component.clanBank().sync(clanManager.getObjects().values());
 
             services.updateEventExecutor().loadPlugin(this);

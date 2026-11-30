@@ -24,4 +24,20 @@ public final class RepositoryFixtures {
         return new ClanMemberStore(database);
     }
 
+    public static @NotNull ClanRelationStore clanRelationStore(@NotNull Database database) {
+        return new ClanRelationStore(database);
+    }
+
+    public static @NotNull ClanTerritoryStore clanTerritoryStore(@NotNull Database database) {
+        return new ClanTerritoryStore(database);
+    }
+
+    public static @NotNull ClanInsuranceStore clanInsuranceStore(@NotNull Database database) {
+        return new ClanInsuranceStore(database);
+    }
+
+    public static @NotNull ClanPillageStore clanPillageStore(@NotNull Database database) {
+        return new ClanPillageStore(database);
+    }
+
 }

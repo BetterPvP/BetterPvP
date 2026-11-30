@@ -78,9 +78,11 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | ClanAuctionsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Shops |
 | ClanDisplayFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanLeaderboardFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClanLifecycleFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanQuestsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanTipsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanWritingFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| ClansChampionsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Champions |
 | ClansCombatFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClansItemsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ExplosionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |

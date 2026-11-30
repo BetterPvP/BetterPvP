@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.network;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.events.ClanPropertyUpdateEvent;
 import me.mykindos.betterpvp.clans.clans.listeners.ClanPropertyListener;
+import me.mykindos.betterpvp.clans.clans.listeners.ListenerFixtures;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -90,7 +91,7 @@ class ClanCountersTest {
 
     private static void change(ClanServer server, long id, int energy, double experience, int points) {
         final Clan clan = server.hold(id, 0);
-        final ClanPropertyListener listener = new ClanPropertyListener(server.clanManager, mock(ClientManager.class),
+        final ClanPropertyListener listener = ListenerFixtures.clanPropertyListener(server.clanManager, mock(ClientManager.class),
                 server.writer);
         listener.onSettingsUpdated(new ClanPropertyUpdateEvent(clan, "ENERGY", 1000 + energy, 1000));
         listener.onSettingsUpdated(new ClanPropertyUpdateEvent(clan, "EXPERIENCE", 10.0 + experience, 10.0));

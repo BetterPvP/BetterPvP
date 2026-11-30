@@ -2,8 +2,11 @@ package me.mykindos.betterpvp.core.framework.feature;
 
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.access.ItemAccessService;
+import me.mykindos.betterpvp.core.chat.network.NetworkChannels;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
+import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.client.stats.RealmManager;
 import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
 import me.mykindos.betterpvp.core.combat.delay.DamageDelayManager;
@@ -25,6 +28,7 @@ import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRu
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.hat.PacketHatController;
+import me.mykindos.betterpvp.core.framework.inviting.InviteHandler;
 import me.mykindos.betterpvp.core.framework.net.MessageBus;
 import me.mykindos.betterpvp.core.framework.net.NatsConnection;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
@@ -177,6 +181,8 @@ public interface CoreServices {
 
     IndicatorService indicatorService();
 
+    InviteHandler inviteHandler();
+
     ItemAccessService itemAccessService();
 
     ItemFactory itemFactory();
@@ -201,7 +207,11 @@ public interface CoreServices {
 
     NatsConnection natsConnection();
 
+    NetworkChannels networkChannels();
+
     NetworkRoster networkRoster();
+
+    OfflineMessagesHandler offlineMessagesHandler();
 
     PacketHatController packetHatController();
 
@@ -228,6 +238,8 @@ public interface CoreServices {
     QuestManager questManager();
 
     QuestPrimitiveHandlers questPrimitiveHandlers();
+
+    RealmManager realmManager();
 
     RecipeRegistries recipeRegistries();
 

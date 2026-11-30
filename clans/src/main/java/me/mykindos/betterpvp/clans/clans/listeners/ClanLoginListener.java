@@ -1,20 +1,18 @@
 package me.mykindos.betterpvp.clans.clans.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.client.stats.RealmManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 @Singleton
-@BPvPListener
 public class ClanLoginListener implements Listener {
     private final RealmManager realmManager;
 
     @Inject
-    public ClanLoginListener(RealmManager realmManager) {
+    ClanLoginListener(RealmManager realmManager) {
         this.realmManager = realmManager;
     }
 

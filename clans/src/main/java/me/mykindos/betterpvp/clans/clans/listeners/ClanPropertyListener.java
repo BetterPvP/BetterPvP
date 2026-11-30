@@ -1,26 +1,24 @@
 package me.mykindos.betterpvp.clans.clans.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.events.ClanPropertyUpdateEvent;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import me.mykindos.betterpvp.clans.protocol.ClanCounters;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 
 import java.math.BigDecimal;
 
-@BPvPListener
 @Singleton
 public class ClanPropertyListener extends ClanListener{
 
     private final ClanWriter writer;
 
     @Inject
-    public ClanPropertyListener(ClanManager clanManager, ClientManager clientManager, ClanWriter writer) {
+    ClanPropertyListener(ClanManager clanManager, ClientManager clientManager, ClanWriter writer) {
         super(clanManager, clientManager);
         this.writer = writer;
     }

@@ -1,17 +1,17 @@
 package me.mykindos.betterpvp.clans.clans.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.ClanRelation;
+import me.mykindos.betterpvp.clans.clans.ClanRulesConfig;
 import me.mykindos.betterpvp.clans.clans.core.ClanCore;
 import me.mykindos.betterpvp.clans.clans.core.mailbox.ClanMailbox;
 import me.mykindos.betterpvp.clans.clans.core.vault.ClanVault;
-import me.mykindos.betterpvp.clans.clans.data.ClanDefaultValues;
 import me.mykindos.betterpvp.clans.clans.events.ChunkClaimEvent;
 import me.mykindos.betterpvp.clans.clans.events.ChunkUnclaimEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanAllianceEvent;
@@ -46,10 +46,9 @@ import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.components.clans.data.ClanTerritory;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.framework.inviting.InviteHandler;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -89,9 +88,11 @@ import java.util.Optional;
 import static net.kyori.adventure.text.event.ClickCallback.UNLIMITED_USES;
 
 @CustomLog
-@BPvPListener
 @Singleton
 public class ClanEventListener extends ClanListener {
+
+    private final TypedConfig<ClanRulesConfig> clanRulesConfig;
+    private final TypedConfig<ClanEventConfig> clanEventConfig;
 
     private final InviteHandler inviteHandler;
     private final WorldBlockHandler blockHandler;
@@ -102,17 +103,11 @@ public class ClanEventListener extends ClanListener {
     private final ClanWriter writer;
 
     @Inject
-    @Config(path = "clans.members.max", defaultValue = "8")
-    private int maxClanMembers;
-
-    @Inject
-    @Config(path = "clans.core.maxY", defaultValue = "125")
-    private int maxCoreY;
-
-    @Inject
-    public ClanEventListener(final Clans clans, final ClanManager clanManager, final ClientManager clientManager, final InviteHandler inviteHandler,
-                             final WorldBlockHandler blockHandler, final CommandManager commandManager, final CooldownManager cooldownManager, OfflineMessagesHandler offlineMessagesHandler,
-                             final ClanWriter writer) {
+    ClanEventListener(final Clans clans, final ClanManager clanManager, final ClientManager clientManager, final InviteHandler inviteHandler,
+                      final WorldBlockHandler blockHandler, final CommandManager commandManager, final CooldownManager cooldownManager, OfflineMessagesHandler offlineMessagesHandler,
+                      final ClanWriter writer,
+                      TypedConfig<ClanRulesConfig> clanRulesConfig,
+                      TypedConfig<ClanEventConfig> clanEventConfig) {
         super(clanManager, clientManager);
         this.clans = clans;
         this.inviteHandler = inviteHandler;
@@ -121,6 +116,8 @@ public class ClanEventListener extends ClanListener {
         this.cooldownManager = cooldownManager;
         this.offlineMessagesHandler = offlineMessagesHandler;
         this.writer = writer;
+        this.clanRulesConfig = clanRulesConfig;
+        this.clanEventConfig = clanEventConfig;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -298,7 +295,7 @@ public class ClanEventListener extends ClanListener {
         });
         this.clanManager.getLeaderboard().forceUpdate();
 
-        final var defaultValues = this.clans.getInjector().getInstance(ClanDefaultValues.class);
+        final ClanEventConfig defaultValues = clanEventConfig.get();
         clan.saveProperty(ClanProperty.TIME_CREATED, System.currentTimeMillis());
         clan.saveProperty(ClanProperty.LAST_LOGIN, System.currentTimeMillis());
         clan.saveProperty(ClanProperty.POINTS, defaultValues.getDefaultPoints());
@@ -489,14 +486,14 @@ public class ClanEventListener extends ClanListener {
                 return;
             }
 
-            if (clan.getSquadCount() >= this.maxClanMembers) {
+            if (clan.getSquadCount() >= clanRulesConfig.get().getMaxMembers()) {
                 UtilMessage.message(player, "clans.prefix", "clans.command.clan.join.limit", Component.text(clan.getName(), NamedTextColor.YELLOW));
                 return;
             }
 
             boolean allySquadCountTooHigh = false;
             for (ClanAlliance clanAlliance : clan.getAlliances()) {
-                if (clanAlliance.getClan().getSquadCount() + 1 > maxClanMembers) {
+                if (clanAlliance.getClan().getSquadCount() + 1 > clanRulesConfig.get().getMaxMembers()) {
                     UtilMessage.message(player, "clans.prefix", "clans.command.clan.join.ally-limit",
                             Component.text(clan.getName(), NamedTextColor.YELLOW),
                             Component.text(clanAlliance.getClan().getName(), NamedTextColor.YELLOW));
@@ -990,8 +987,8 @@ public class ClanEventListener extends ClanListener {
         final Clan clan = event.getClan();
         final Player player = event.getPlayer();
 
-        if (event.getPlayer().getLocation().getY() > maxCoreY) {
-            UtilMessage.message(event.getPlayer(), "clans.prefix", "clans.command.clan.set-core.too-high", Component.text(maxCoreY, NamedTextColor.YELLOW));
+        if (event.getPlayer().getLocation().getY() > clanEventConfig.get().getMaxCoreY()) {
+            UtilMessage.message(event.getPlayer(), "clans.prefix", "clans.command.clan.set-core.too-high", Component.text(clanEventConfig.get().getMaxCoreY(), NamedTextColor.YELLOW));
             return;
         }
 

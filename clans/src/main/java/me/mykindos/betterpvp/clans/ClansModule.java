@@ -11,6 +11,9 @@ import me.mykindos.betterpvp.clans.auctionhouse.ClanAuctionsFeature;
 import me.mykindos.betterpvp.clans.clans.ClanRulesConfig;
 import me.mykindos.betterpvp.clans.clans.explosion.ExplosionFeature;
 import me.mykindos.betterpvp.clans.clans.leaderboard.ClanLeaderboardFeature;
+import me.mykindos.betterpvp.clans.clans.listeners.ClanEventConfig;
+import me.mykindos.betterpvp.clans.clans.listeners.ClanLifecycleFeature;
+import me.mykindos.betterpvp.clans.clans.listeners.ClansChampionsFeature;
 import me.mykindos.betterpvp.clans.clans.map.MapConfig;
 import me.mykindos.betterpvp.clans.clans.map.MapFeature;
 import me.mykindos.betterpvp.clans.clans.map.MapIconsFeature;
@@ -117,6 +120,11 @@ interface ClansModule {
 
     @Binds
     @IntoMap
+    @ClassKey(ClanLifecycleFeature.class)
+    Feature clanLifecycle(ClanLifecycleFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ClanQuestsFeature.class)
     Feature clanQuests(ClanQuestsFeature feature);
 
@@ -129,6 +137,11 @@ interface ClansModule {
     @IntoMap
     @ClassKey(ClanWritingFeature.class)
     Feature clanWriting(ClanWritingFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ClansChampionsFeature.class)
+    Feature clansChampions(ClansChampionsFeature feature);
 
     @Binds
     @IntoMap
@@ -244,6 +257,12 @@ interface ClansModule {
 
     @Binds
     CasualtyStore casualtyStore(DatabaseCasualtyStore store);
+
+    @Provides
+    @Singleton
+    static TypedConfig<ClanEventConfig> clanEventConfig(Clans plugin) {
+        return TypedConfig.of(plugin, "config", ClanEventConfig::read);
+    }
 
     @Provides
     @Singleton

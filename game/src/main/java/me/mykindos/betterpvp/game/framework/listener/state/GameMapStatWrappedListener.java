@@ -7,12 +7,10 @@ import me.mykindos.betterpvp.core.client.stats.events.WrapStatEvent;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
 import me.mykindos.betterpvp.core.client.stats.impl.game.GameTeamMapStat;
 import me.mykindos.betterpvp.core.client.stats.impl.game.GameTeamMapWrapperStat;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.game.framework.model.stats.StatManager;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
-@BPvPListener
 @Singleton
 @CustomLog
 public class GameMapStatWrappedListener implements Listener {

@@ -10,12 +10,15 @@ import java.util.stream.Collectors;
 
 /**
  * Announces that the service applied a mutation. It carries no clan state, only which clans to re-read, so losing
- * one costs a stale copy until the next change and never a wrong write.
+ * one costs a stale copy until the server notices the gap in {@link #getSequence()} and never a wrong write.
  */
 @Value
 public class ClanChange {
 
-    /** Increases by one per applied mutation, in the order the service applied them. */
+    /**
+     * Increases by one per applied mutation, in the order the service applied them, and carries on across service
+     * restarts. A server that sees a number skipped missed a change.
+     */
     long sequence;
     @NotNull ClanOp op;
     @NotNull List<Long> clans;

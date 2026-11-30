@@ -7,6 +7,8 @@ import org.apache.commons.math3.analysis.polynomials.PolynomialFunctionLagrangeF
 public class DynamicShopItem extends ShopItem {
 
     private final PolynomialData polynomialData;
+    /** Stock this server changed and has not yet added to the shared row. */
+    private int unsaved;
     private final PolynomialFunctionLagrangeForm buyPolynomial;
     private final PolynomialFunctionLagrangeForm sellPolynomial;
 
@@ -34,12 +36,31 @@ public class DynamicShopItem extends ShopItem {
         return (int) sellPolynomial.value(polynomialData.getCurrentStock());
     }
 
-    public int getCurrentStock() {
+    public synchronized int getCurrentStock() {
         return polynomialData.getCurrentStock();
     }
 
-    public void setCurrentStock(int amount) {
+    /** Changes this server's stock, remembering the change so it is added to the stock every server shares. */
+    public synchronized void setCurrentStock(int amount) {
+        unsaved += amount - polynomialData.getCurrentStock();
         polynomialData.setCurrentStock(amount);
+    }
+
+    /** Hands over what this server has changed since the last save, to be added to the shared stock. */
+    public synchronized int takeUnsaved() {
+        final int taken = unsaved;
+        unsaved = 0;
+        return taken;
+    }
+
+    /** Takes back a change that could not be saved, so the next save adds it. */
+    public synchronized void giveBackUnsaved(int change) {
+        unsaved += change;
+    }
+
+    /** Takes the shared stock as saved, keeping what this server has changed since. */
+    public synchronized void loadStock(int saved) {
+        polynomialData.setCurrentStock(saved + unsaved);
     }
 
     public int getBaseStock() {

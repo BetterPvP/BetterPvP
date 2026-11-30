@@ -39,8 +39,6 @@ public class ClanService {
     private final String origin = "clans-service-" + UUID.randomUUID();
     private Dispatcher dispatcher;
     private Dispatcher lookups;
-    /** Orders the changes of one run. It starts again from one when the service restarts. */
-    private long sequence;
 
     /** @param prefix the subject prefix the servers use, which keeps networks sharing a NATS cluster apart */
     public ClanService(@NotNull Connection nats, @NotNull ClanStore store, @NotNull String prefix) {
@@ -113,8 +111,9 @@ public class ClanService {
             return ClanReply.refused("Malformed mutation: " + ex.getMessage());
         }
 
+        final ClanStore.Applied applied;
         try {
-            store.apply(mutation);
+            applied = store.apply(mutation);
         } catch (ClanRefusal refusal) {
             return ClanReply.refused(refusal.getMessage());
         } catch (SQLException | RuntimeException ex) {
@@ -122,14 +121,13 @@ public class ClanService {
             return ClanReply.refused("The clan store failed");
         }
 
-        final long applied = ++sequence;
         final List<Long> clans = mutation.getOther() != null
                 ? List.of(mutation.getClan(), mutation.getOther())
                 : List.of(mutation.getClan());
-        final ClanChange change = new ClanChange(applied, mutation.getOp(), clans);
+        final ClanChange change = new ClanChange(applied.getSequence(), mutation.getOp(), clans);
         final NetworkEnvelope announcement = new NetworkEnvelope(ClanTopics.CHANGED, origin, null, false,
                 change.toPayload());
         nats.publish(Subjects.bus(prefix, ClanTopics.CHANGED), codec.encode(announcement));
-        return ClanReply.applied(applied);
+        return ClanReply.applied(applied.getSequence(), applied.getValue());
     }
 }

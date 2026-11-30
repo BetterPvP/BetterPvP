@@ -85,7 +85,7 @@ public abstract non-sealed class TeamGame<C extends TeamGameConfiguration> exten
         }
 
         // Update player tab color
-        GamePlugin.getPlugin(GamePlugin.class).getInjector().getInstance(PlayerListManager.class).updatePlayerTabColor(participant.getPlayer());
+        JavaPlugin.getPlugin(GamePlugin.class).getComponent().playerListManager().updatePlayerTabColor(participant.getPlayer());
         return true;
     }
 
@@ -97,8 +97,8 @@ public abstract non-sealed class TeamGame<C extends TeamGameConfiguration> exten
      */
     @Nullable
     public Team removePlayerFromTeam(Participant participant) {
-        final PlayerListManager playerListManager = JavaPlugin.getPlugin(GamePlugin.class).getInjector().getInstance(PlayerListManager.class);
-        final ClientManager clientManager = JavaPlugin.getPlugin(GamePlugin.class).getInjector().getInstance(ClientManager.class);
+        final PlayerListManager playerListManager = JavaPlugin.getPlugin(GamePlugin.class).getComponent().playerListManager();
+        final ClientManager clientManager = JavaPlugin.getPlugin(GamePlugin.class).getComponent().clientManager();
         for (Team team : teams.values()) {
             if (team.getParticipants().remove(participant)) {
                 // Update player tab color
@@ -119,8 +119,8 @@ public abstract non-sealed class TeamGame<C extends TeamGameConfiguration> exten
      */
     public void resetTeams() {
         teams.values().forEach(team -> team.getParticipants().clear());
-        final PlayerListManager playerListManager = JavaPlugin.getPlugin(GamePlugin.class).getInjector().getInstance(PlayerListManager.class);
-        final ClientManager clientManager = JavaPlugin.getPlugin(GamePlugin.class).getInjector().getInstance(ClientManager.class);
+        final PlayerListManager playerListManager = JavaPlugin.getPlugin(GamePlugin.class).getComponent().playerListManager();
+        final ClientManager clientManager = JavaPlugin.getPlugin(GamePlugin.class).getComponent().clientManager();
 
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
             playerListManager.updatePlayerTabColor(onlinePlayer);

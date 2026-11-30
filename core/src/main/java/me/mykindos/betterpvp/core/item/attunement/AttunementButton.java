@@ -241,11 +241,15 @@ public class AttunementButton extends ControlItem<Gui> {
             // Roll sockets and maxSockets
             RuneSlotDistribution.RuneSlotRoll roll = distribution.roll();
 
-            // Create new container with rolled values, preserving existing runes
+            // Create new container with rolled values, preserving existing runes. A roll never leaves fewer sockets
+            // than the runes already on the item.
+            final int runes = existingContainer.getSocketables().size() + existingContainer.getUnknownRunes().size();
+            final int sockets = Math.max(roll.getSockets(), runes);
             SocketableContainerComponent newContainer = new SocketableContainerComponent(
-                roll.getSockets(),
-                roll.getMaxSockets(),
-                existingContainer.getSocketables()
+                sockets,
+                Math.max(roll.getMaxSockets(), sockets),
+                existingContainer.getSocketables(),
+                existingContainer.getUnknownRunes()
             );
 
             // Apply the new container

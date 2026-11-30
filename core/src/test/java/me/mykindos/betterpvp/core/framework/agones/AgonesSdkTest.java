@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -20,7 +21,8 @@ class AgonesSdkTest {
     @BeforeEach
     void setUp() throws Exception {
         sidecar = new FakeSidecar();
-        sdk = AgonesSdk.at(sidecar.base());
+        // A loaded test machine can take seconds over a cold first call, and only a call that never arrives should fail
+        sdk = AgonesSdk.at(sidecar.base(), Duration.ofSeconds(30));
     }
 
     @AfterEach

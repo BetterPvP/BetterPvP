@@ -34,7 +34,11 @@ public class SocketableContainerComponent implements ItemComponent, LoreComponen
     private final int sockets;
     private final int maxSockets;
     private final List<Socketable> socketables;
-    
+    /**
+     * Saved rune keys that are not in this server's rune registry. They take sockets and are saved back unchanged.
+     */
+    private final List<NamespacedKey> unknownRunes;
+
     /**
      * Creates a new rune container with no rune sockets.
      */
@@ -82,6 +86,17 @@ public class SocketableContainerComponent implements ItemComponent, LoreComponen
      * @throws IllegalArgumentException if maxSockets is less than sockets
      */
     public SocketableContainerComponent(int sockets, int maxSockets, List<Socketable> socketables) {
+        this(sockets, maxSockets, socketables, List.of());
+    }
+
+    /**
+     * Creates a rune container that also keeps runes this server does not know.
+     *
+     * @param unknownRunes Saved rune keys that are not in the rune registry
+     * @throws IllegalArgumentException if maxSockets is less than sockets
+     */
+    public SocketableContainerComponent(int sockets, int maxSockets, List<Socketable> socketables,
+                                        List<NamespacedKey> unknownRunes) {
         if (maxSockets < sockets) {
             throw new IllegalArgumentException(
                 "maxSockets (" + maxSockets + ") cannot be less than sockets (" + sockets + ")"
@@ -90,6 +105,7 @@ public class SocketableContainerComponent implements ItemComponent, LoreComponen
         this.sockets = sockets;
         this.maxSockets = maxSockets;
         this.socketables = new ArrayList<>(socketables);
+        this.unknownRunes = List.copyOf(unknownRunes);
     }
     
     /**
@@ -107,7 +123,7 @@ public class SocketableContainerComponent implements ItemComponent, LoreComponen
      * @return Number of available sockets
      */
     public int getAvailablesockets() {
-        return sockets - socketables.size();
+        return sockets - socketables.size() - unknownRunes.size();
     }
 
     /**
@@ -125,7 +141,7 @@ public class SocketableContainerComponent implements ItemComponent, LoreComponen
      * @return true if there are available sockets
      */
     public boolean hasAvailableSockets() {
-        return socketables.size() < sockets;
+        return getAvailablesockets() > 0;
     }
 
     @Override
@@ -140,7 +156,7 @@ public class SocketableContainerComponent implements ItemComponent, LoreComponen
 
     @Override
     public @NotNull ItemComponent copy() {
-        return new SocketableContainerComponent(sockets, maxSockets, List.copyOf(socketables));
+        return new SocketableContainerComponent(sockets, maxSockets, List.copyOf(socketables), unknownRunes);
     }
 
     @Override
@@ -163,7 +179,8 @@ public class SocketableContainerComponent implements ItemComponent, LoreComponen
             }
         }
 
-        int unused = sockets - socketables.size();
+        // Unknown runes take their sockets without a line of their own
+        int unused = Math.max(0, getAvailablesockets());
         for (int i = 0; i < unused; i++) {
             loreLines.add(Component.text("[", NamedTextColor.GRAY)
                     .append(Component.text("✘", NamedTextColor.RED))

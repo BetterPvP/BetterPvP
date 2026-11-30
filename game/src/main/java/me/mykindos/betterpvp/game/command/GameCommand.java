@@ -4,9 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.game.framework.AbstractGame;
@@ -36,13 +34,17 @@ public class GameCommand extends Command {
     private final GameAttributeManager attributeManager;
 
     @Inject
-    GameCommand(ClientManager clientManager, ServerController serverController, GameRegistry gameRegistry, GameAttributeManager attributeManager) {
-        super();
+    GameCommand(ServerController serverController, GameRegistry gameRegistry, GameAttributeManager attributeManager,
+                GameStartCommand startCommand, GameEndCommand endCommand, GameSetCommand setCommand,
+                GameAttributeCommand attributeCommand) {
         this.serverController = serverController;
         this.gameRegistry = gameRegistry;
         this.attributeManager = attributeManager;
+        subCommands.add(startCommand);
+        subCommands.add(endCommand);
+        subCommands.add(setCommand);
+        subCommands.add(attributeCommand);
 
-        // Add aliases
         this.aliases.add("g");
     }
 
@@ -67,7 +69,6 @@ public class GameCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(GameCommand.class)
     public static class GameStartCommand extends Command {
 
         private final ServerController serverController;
@@ -106,7 +107,6 @@ public class GameCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(GameCommand.class)
     public static class GameEndCommand extends Command {
 
         private final ServerController serverController;
@@ -139,7 +139,6 @@ public class GameCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(GameCommand.class)
     public static class GameSetCommand extends Command {
 
         private final ServerController serverController;
@@ -217,7 +216,6 @@ public class GameCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(GameCommand.class)
     public static class GameAttributeCommand extends Command {
 
         private final GameAttributeManager attributeManager;

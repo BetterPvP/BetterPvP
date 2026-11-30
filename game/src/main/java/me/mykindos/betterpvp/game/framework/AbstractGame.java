@@ -1,11 +1,11 @@
 package me.mykindos.betterpvp.game.framework;
 
-import com.google.inject.Injector;
+import com.google.common.base.Preconditions;
 import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.game.framework.configuration.GenericGameConfiguration;
 import me.mykindos.betterpvp.game.framework.model.Lifecycled;
-import me.mykindos.betterpvp.game.framework.model.attribute.BoundAttribute;
+import me.mykindos.betterpvp.game.framework.match.Match;
 import me.mykindos.betterpvp.game.framework.model.stats.GameInfo;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
@@ -26,7 +26,7 @@ public abstract sealed class AbstractGame<C extends GenericGameConfiguration, W 
     @Getter
     private final C configuration;
 
-    protected Injector injector;
+    private Match match;
 
     @Setter @Getter
     private List<W> winners = new ArrayList<>();
@@ -39,11 +39,24 @@ public abstract sealed class AbstractGame<C extends GenericGameConfiguration, W 
     }
 
     /**
-     * Sets the injector for this game
-     * @param injector The injector to use
+     * Builds the objects of this game's next match.
      */
-    void bindInjector(Injector injector) {
-        this.injector = injector;
+    protected abstract Match createMatch();
+
+    void startMatch() {
+        match = createMatch();
+    }
+
+    void endMatch() {
+        match = null;
+    }
+
+    /**
+     * The objects of the match being played, from when the game is chosen until the next game is.
+     */
+    protected Match match() {
+        Preconditions.checkState(match != null, "%s has no match running", getClass().getSimpleName());
+        return match;
     }
 
     /**
@@ -59,10 +72,6 @@ public abstract sealed class AbstractGame<C extends GenericGameConfiguration, W 
     @Override
     public void tearDown() {
         // Default implementation
-    }
-
-    public <T extends BoundAttribute<?>> T getAttribute(Class<T> attributeClass) {
-        return injector.getInstance(attributeClass);
     }
 
     /**

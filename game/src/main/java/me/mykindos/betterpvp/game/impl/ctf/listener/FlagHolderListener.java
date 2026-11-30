@@ -11,7 +11,7 @@ import me.mykindos.betterpvp.core.effects.events.EffectReceiveEvent;
 import me.mykindos.betterpvp.game.framework.model.player.event.ParticipantStartSpectatingEvent;
 import me.mykindos.betterpvp.game.framework.model.stats.StatManager;
 import me.mykindos.betterpvp.game.framework.module.powerup.ParticipantPowerupEvent;
-import me.mykindos.betterpvp.game.guice.GameScoped;
+import me.mykindos.betterpvp.game.framework.match.MatchScope;
 import me.mykindos.betterpvp.game.impl.ctf.controller.GameController;
 import me.mykindos.betterpvp.game.impl.ctf.model.Flag;
 import org.bukkit.entity.Player;
@@ -22,7 +22,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 /**
  * Event listener for flag holders
  */
-@GameScoped
+@MatchScope
 @CustomLog
 public class FlagHolderListener implements Listener {
 

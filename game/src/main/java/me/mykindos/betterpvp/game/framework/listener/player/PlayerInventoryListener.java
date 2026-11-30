@@ -7,8 +7,6 @@ import me.mykindos.betterpvp.champions.champions.builds.menus.events.ApplyBuildE
 import me.mykindos.betterpvp.champions.champions.builds.menus.events.DeleteBuildEvent;
 import me.mykindos.betterpvp.champions.champions.npc.KitSelectorUseEvent;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.game.framework.ServerController;
 import me.mykindos.betterpvp.game.framework.listener.player.event.ParticipantRespawnEvent;
@@ -26,8 +24,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 /**
  * Handles player interactions with their hot bar, in the WAITING LOBBY
  */
-@PluginAdapter("Champions")
-@BPvPListener
 @Singleton
 public class PlayerInventoryListener implements Listener {
 

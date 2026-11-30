@@ -24,26 +24,33 @@ public final class AgonesSdk implements GameServerSdk {
     public static final String PORT_VARIABLE = "AGONES_SDK_HTTP_PORT";
 
     private final @Nullable URI base;
+    private final Duration timeout;
     private final HttpClient http;
     private final AtomicBoolean failing = new AtomicBoolean(false);
 
-    private AgonesSdk(@Nullable URI base) {
+    private AgonesSdk(@Nullable URI base, @NotNull Duration timeout) {
         this.base = base;
-        this.http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
+        this.timeout = timeout;
+        this.http = HttpClient.newBuilder().connectTimeout(timeout).build();
     }
 
     public static @NotNull AgonesSdk fromEnvironment(@NotNull Map<String, String> environment) {
         final String port = environment.get(PORT_VARIABLE);
         if (port == null || port.isBlank()) {
             log.info("No Agones sidecar ({} is unset), lifecycle reporting is off", PORT_VARIABLE).submit();
-            return new AgonesSdk(null);
+            return new AgonesSdk(null, Duration.ofSeconds(2));
         }
         log.info("Reporting lifecycle to the Agones sidecar on port {}", port).submit();
         return at(URI.create("http://localhost:" + port.trim() + "/"));
     }
 
     public static @NotNull AgonesSdk at(@NotNull URI base) {
-        return new AgonesSdk(base);
+        return at(base, Duration.ofSeconds(2));
+    }
+
+    /** With its own timeout, for a sidecar that may answer slowly, such as one in a busy test run. */
+    static @NotNull AgonesSdk at(@NotNull URI base, @NotNull Duration timeout) {
+        return new AgonesSdk(base, timeout);
     }
 
     @Override
@@ -94,7 +101,7 @@ public final class AgonesSdk implements GameServerSdk {
         }
 
         final HttpRequest request = HttpRequest.newBuilder(base.resolve(path))
-                .timeout(Duration.ofSeconds(2))
+                .timeout(timeout)
                 .header("Content-Type", "application/json")
                 .method(method, HttpRequest.BodyPublishers.ofString(body))
                 .build();

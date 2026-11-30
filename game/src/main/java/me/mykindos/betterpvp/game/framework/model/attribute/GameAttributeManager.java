@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.game.framework.model.attribute;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.game.framework.ServerController;
 import me.mykindos.betterpvp.game.framework.event.PreGameChangeEvent;
 import org.bukkit.event.EventHandler;
@@ -19,7 +18,6 @@ import java.util.Map;
  */
 @Singleton
 @CustomLog
-@BPvPListener
 public class GameAttributeManager implements Listener {
 
     private final Map<String, GameAttribute<?>> attributes = new HashMap<>();

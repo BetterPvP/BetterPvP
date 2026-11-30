@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.game.framework.listener.team;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.game.GamePlugin;
@@ -30,7 +29,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Comparator;
 import java.util.Objects;
 
-@BPvPListener
 @Singleton
 public class TeamBalancerHandler implements Listener {
 
@@ -103,7 +101,7 @@ public class TeamBalancerHandler implements Listener {
     @EventHandler
     public void onGameChange(GameChangeEvent event) {
         if (!(event.getNewGame() instanceof final TeamGame<?> teamGame)) return;
-        teamGame.getAttribute(AllowLateJoinsAttribute.class)
+        teamGame.getConfiguration().getAllowLateJoinsAttribute()
                 .addChangeListener((previous, next) -> {
                     if (Boolean.TRUE.equals(next) && Boolean.FALSE.equals(previous)) {
                         if (!teamGame.isBalanced()) {

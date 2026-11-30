@@ -56,7 +56,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ClanServiceTest {
 
     private static final Set<String> CLAN_TABLES = Set.of("clans", "clan_metadata", "clan_members", "clan_alliances",
-            "clan_enemies", "clan_camp_permissions", "clan_properties", "clan_territory");
+            "clan_enemies", "clan_camp_permissions", "clan_properties", "clan_territory", "clan_energy_drains",
+                "clan_change_sequence");
     private static final Path MIGRATIONS = Path.of("../clans/src/main/resources/clans-migrations/postgres");
 
     @Container
@@ -237,6 +238,65 @@ class ClanServiceTest {
     }
 
     @Test
+    void countersAddToWhatIsStoredAndStayInBounds() {
+        final Connection server = server();
+        assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
+        assertTrue(send(server, add(1L, Map.of("ENERGY", "99000", "POINTS", "5", "EXPERIENCE", "1.5"))).isApplied());
+
+        assertTrue(send(server, add(1L, Map.of("ENERGY", "2000", "POINTS", "-9", "EXPERIENCE", "2.25"))).isApplied());
+
+        assertEquals("100000", text("SELECT value FROM clan_properties WHERE clan = 1 AND property = 'ENERGY'"));
+        assertEquals("0", text("SELECT value FROM clan_properties WHERE clan = 1 AND property = 'POINTS'"));
+        assertEquals(3.75, Double.parseDouble(
+                text("SELECT value FROM clan_properties WHERE clan = 1 AND property = 'EXPERIENCE'")));
+        assertFalse(send(server, add(1L, Map.of("NO_DOMINANCE_COOLDOWN", "5"))).isApplied(),
+                "Only counters are added to");
+        assertFalse(send(server, add(1L, Map.of("ENERGY", "lots"))).isApplied());
+    }
+
+    @Test
+    void energyDrainsOncePerPeriodByTheClansTerritory() {
+        final Connection server = server();
+        assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
+        for (int chunk = 0; chunk < 3; chunk++) {
+            assertTrue(send(server, ClanMutation.builder().op(ClanOp.CLAIM).clan(1L).value("world/" + chunk + "/0")
+                    .build()).isApplied());
+        }
+
+        final ClanReply drained = send(server, drain(1L, "40"));
+        final ClanReply again = send(server(), drain(1L, "40"));
+        final ClanReply earlier = send(server, drain(1L, "39"));
+
+        // Three chunks drain 3 * 25 / 12 from the energy a clan has before any is stored
+        assertTrue(drained.isApplied());
+        assertEquals("9993", drained.getValue());
+        assertFalse(again.isApplied(), "A second server asking for the same period drains nothing");
+        assertFalse(earlier.isApplied());
+        assertEquals("9993", text("SELECT value FROM clan_properties WHERE clan = 1 AND property = 'ENERGY'"));
+        assertEquals("9987", send(server, drain(1L, "41")).getValue());
+        assertFalse(send(server, drain(1L, "soon")).isApplied());
+    }
+
+    @Test
+    void theChangeSequenceCarriesOnAfterTheServiceRestarts() throws Exception {
+        final Connection server = server();
+        final ClanReply before = send(server, create(1L, "Alpha", UUID.randomUUID()));
+        assertTrue(before.isApplied());
+
+        service.stop();
+        service = new ClanService(serviceConnection, new ClanStore(dataSource), PREFIX);
+        service.start();
+        serviceConnection.flush(Duration.ofSeconds(2));
+        final ClanReply after = send(server, create(2L, "Bravo", UUID.randomUUID()));
+        final ClanReply refused = send(server, create(3L, "Bravo", UUID.randomUUID()));
+
+        assertEquals(before.getSequence() + 1, after.getSequence(), "A restart does not start the count again");
+        assertFalse(refused.isApplied());
+        assertEquals(before.getSequence() + 2, send(server, create(3L, "Charlie", UUID.randomUUID())).getSequence(),
+                "A refused change takes no number, so it never looks like a missed one");
+    }
+
+    @Test
     void aKillMovesDominanceFromWhatIsStored() {
         final Connection server = server();
         assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
@@ -391,6 +451,14 @@ class ClanServiceTest {
             Thread.currentThread().interrupt();
             throw new IllegalStateException(ex);
         }
+    }
+
+    private static ClanMutation add(long clan, Map<String, String> amounts) {
+        return ClanMutation.builder().op(ClanOp.PROPERTIES_ADD).clan(clan).properties(amounts).build();
+    }
+
+    private static ClanMutation drain(long clan, String period) {
+        return ClanMutation.builder().op(ClanOp.ENERGY_DRAIN).clan(clan).value(period).build();
     }
 
     private static ClanMutation member(ClanOp op, long clan, UUID member, String rank) {

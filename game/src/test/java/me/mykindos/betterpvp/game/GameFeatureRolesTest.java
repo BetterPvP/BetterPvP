@@ -1,0 +1,31 @@
+package me.mykindos.betterpvp.game;
+
+import me.mykindos.betterpvp.core.framework.role.ServerRole;
+import org.junit.jupiter.api.Test;
+
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Set;
+
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresIn;
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresPerRole;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/**
+ * The servers each Game feature runs on. Game is only installed on minigame servers, which have no network role,
+ * so every feature runs everywhere. Changing where a feature runs changes this table.
+ */
+class GameFeatureRolesTest {
+
+    @Test
+    void everyFeatureRunsEverywhere() {
+        final Set<String> all = Set.of("CommandsFeature", "GameFlowFeature", "LobbyFeature", "PlayersFeature");
+        final Map<ServerRole, Set<String>> expected = new EnumMap<>(ServerRole.class);
+        for (ServerRole role : ServerRole.values()) {
+            expected.put(role, all);
+        }
+
+        assertEquals(expected, featuresPerRole(featuresIn(GameModule.class)));
+    }
+
+}

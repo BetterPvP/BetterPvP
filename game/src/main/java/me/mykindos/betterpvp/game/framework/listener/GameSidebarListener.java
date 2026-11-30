@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.framework.sidebar.Sidebar;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarType;
 import me.mykindos.betterpvp.core.framework.sidebar.events.SidebarBuildEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.game.framework.AbstractGame;
 import me.mykindos.betterpvp.game.framework.ServerController;
@@ -32,7 +31,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
-@BPvPListener
 @Singleton
 public class GameSidebarListener implements Listener {
 
@@ -92,9 +90,9 @@ public class GameSidebarListener implements Listener {
                 return Component.text(online + "/0");
             }
 
-            final int max = game.getAttribute(MaxPlayersAttribute.class).getValue();
+            final int max = game.getConfiguration().getMaxPlayersAttribute().getValue();
             TextComponent text = Component.text(online + "/" + max);
-            final int need = game.getAttribute(RequiredPlayersAttribute.class).getValue() - online;
+            final int need = game.getConfiguration().getRequiredPlayersAttribute().getValue() - online;
             if (need > 0) {
                 text = text.appendSpace().append(Translations.component("game.sidebar.need", Component.text(need)).color(TextColor.color(255, 158, 158)));
             }

@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.core.EnergyItem;
-import me.mykindos.betterpvp.clans.clans.events.ClanDisbandEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanGainEnergyEvent;
 import me.mykindos.betterpvp.clans.clans.events.EnergyCheckEvent;
 import me.mykindos.betterpvp.clans.clans.loot.ClanEnergyLoot;
@@ -60,6 +59,7 @@ public class ClanEnergyListener extends ClanListener {
     private final Clans clans;
     private final BlockTagManager blockTagManager;
     private final EffectManager effectManager;
+    private final ClanEnergyDrain drain;
 
     @Inject
     @Config(path = "clans.energy.enabled", defaultValue = "true")
@@ -77,11 +77,13 @@ public class ClanEnergyListener extends ClanListener {
     private int maxEnergy;
 
     @Inject
-    ClanEnergyListener(Clans clans, ClanManager clanManager, ClientManager clientManager, BlockTagManager blockTagManager, EffectManager effectManager) {
+    ClanEnergyListener(Clans clans, ClanManager clanManager, ClientManager clientManager, BlockTagManager blockTagManager,
+                       EffectManager effectManager, ClanEnergyDrain drain) {
         super(clanManager, clientManager);
         this.clans = clans;
         this.blockTagManager = blockTagManager;
         this.effectManager = effectManager;
+        this.drain = drain;
     }
 
     @UpdateEvent(delay = 300 * 1000, isAsync = true)
@@ -119,23 +121,7 @@ public class ClanEnergyListener extends ClanListener {
     @UpdateEvent(delay = 60_000 * 5)
     public void processClanEnergy() {
         if (!enabled) return;
-        clanManager.getObjects().forEach((name, clan) -> {
-            if (clan.isOnline()) {
-                return;
-            }
-
-            // Deplete their energy
-            final int depletion = (int) clan.getEnergyDepletionRatio() / 12;
-            clan.setEnergy(clan.getEnergy() - depletion);
-
-            if (clan.getEnergy() <= 0) {
-                // Disband the clan if energy is 0
-                UtilServer.runTaskLater(clans, () -> UtilServer.callEvent(new ClanDisbandEvent(null, clan)), 1);
-            } else if (clan.getEnergy() - depletion <= 0) {
-                // Otherwise, check if they will disband after next depletion
-                clan.messageClan("clans.energy.low-warning", null, null, true);
-            }
-        });
+        drain.drain(System.currentTimeMillis());
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

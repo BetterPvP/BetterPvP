@@ -50,6 +50,8 @@ public class PrivateMessages {
     private static final Duration REACH_TIMEOUT = Duration.ofSeconds(2);
     private static final String SENDER = "sender";
     private static final String SENDER_NAME = "senderName";
+    /** Whether the sender may reach a hidden recipient, which the server holding the recipient cannot look up in time. */
+    private static final String SENDER_SEES_HIDDEN = "senderSeesHidden";
     private static final String TARGET = "target";
     private static final String MESSAGE = "message";
 
@@ -117,7 +119,7 @@ public class PrivateMessages {
         }
 
         final Player here = Bukkit.getPlayer(targetClient.getUniqueId());
-        if (here != null && isHidden(here, senderClient)) {
+        if (here != null && isHidden(here, seesHidden(senderClient))) {
             return CompletableFuture.completedFuture(new Result(Outcome.NOT_FOUND, targetName));
         }
 
@@ -156,6 +158,7 @@ public class PrivateMessages {
         final Map<String, String> payload = new HashMap<>();
         payload.put(SENDER, senderClient.getUniqueId().toString());
         payload.put(SENDER_NAME, senderClient.getName());
+        payload.put(SENDER_SEES_HIDDEN, Boolean.toString(seesHidden(senderClient)));
         payload.put(TARGET, targetClient.getUniqueId().toString());
         payload.put(MESSAGE, message);
 
@@ -172,7 +175,7 @@ public class PrivateMessages {
         });
     }
 
-    /** Delivers a message from another server, and answers only when this server had the recipient. */
+    /** Delivers a message from another server, and answers only when this server had the recipient and could show them. */
     private @NotNull Optional<BusMessage> answer(@NotNull BusMessage incoming) {
         if (Core.getCurrentRealm().getServer().getName().equals(incoming.getOrigin())) {
             return Optional.empty();
@@ -185,7 +188,8 @@ public class PrivateMessages {
         }
 
         final Player target = Bukkit.getPlayer(UUID.fromString(targetId.get()));
-        if (target == null) {
+        if (target == null || isHidden(target, Boolean.parseBoolean(incoming.getOrDefault(SENDER_SEES_HIDDEN, "false")))) {
+            // Silence reads as offline to the sender, the same as when the recipient is hidden on the sender's server
             return Optional.empty();
         }
 
@@ -232,12 +236,16 @@ public class PrivateMessages {
      * Whether the recipient should read as offline to the sender. Overridable so the surrounding rules can be
      * tested without the effect registry, which needs a running server to initialise.
      */
-    protected boolean isHidden(@NotNull Player target, @NotNull Client senderClient) {
-        if (senderClient.hasRank(Rank.ADMIN)) {
+    protected boolean isHidden(@NotNull Player target, boolean senderSeesHidden) {
+        if (senderSeesHidden) {
             return false;
         }
         return effects.hasEffect(target, EffectTypes.VANISH)
                 || (target.isOp() && target.hasPotionEffect(PotionEffectType.INVISIBILITY));
+    }
+
+    private static boolean seesHidden(@NotNull Client senderClient) {
+        return senderClient.hasRank(Rank.ADMIN);
     }
 
     /** Builds a line in the form {@code [from -> to] message}. */

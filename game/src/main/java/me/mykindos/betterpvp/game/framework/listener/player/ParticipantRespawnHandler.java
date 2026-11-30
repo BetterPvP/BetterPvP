@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -38,7 +37,6 @@ import org.bukkit.scheduler.BukkitTask;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-@BPvPListener
 @Singleton
 public class ParticipantRespawnHandler implements Listener {
 
@@ -74,7 +72,7 @@ public class ParticipantRespawnHandler implements Listener {
         }
 
         final AbstractGame<?, ?> game = serverController.getCurrentGame();
-        final RespawnsAttribute respawnsAttribute = game.getAttribute(RespawnsAttribute.class);
+        final RespawnsAttribute respawnsAttribute = game.getConfiguration().getRespawnsAttribute();
         if (respawnsAttribute.getValue()) {
             final Player player = event.getPlayer();
             final Participant participant = playerController.getParticipant(player);
@@ -88,7 +86,7 @@ public class ParticipantRespawnHandler implements Listener {
 
             // Respawn later
             final Gamer gamer = clientManager.search().online(player).getGamer();
-            final RespawnTimerAttribute respawnTimerAttribute = game.getAttribute(RespawnTimerAttribute.class);
+            final RespawnTimerAttribute respawnTimerAttribute = game.getConfiguration().getRespawnTimerAttribute();
             BukkitTask task = new BukkitRunnable() {
                 long ticks = 0; // Start at 0 and count up
 

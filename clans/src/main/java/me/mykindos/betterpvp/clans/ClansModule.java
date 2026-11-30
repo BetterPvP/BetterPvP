@@ -10,6 +10,16 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.auctionhouse.ClanAuctionsFeature;
 import me.mykindos.betterpvp.clans.clans.ClanRulesConfig;
 import me.mykindos.betterpvp.clans.clans.explosion.ExplosionFeature;
+import me.mykindos.betterpvp.clans.clans.fatigue.BattleFatigueConfig;
+import me.mykindos.betterpvp.clans.clans.fatigue.BattleFatigueFeature;
+import me.mykindos.betterpvp.clans.clans.fatigue.factor.DeathFrequencyFactor;
+import me.mykindos.betterpvp.clans.clans.fatigue.factor.DeathLocalityFactor;
+import me.mykindos.betterpvp.clans.clans.fatigue.factor.DistanceFromSafetyFactor;
+import me.mykindos.betterpvp.clans.clans.fatigue.factor.FatigueFactor;
+import me.mykindos.betterpvp.clans.clans.fatigue.factor.PlayerDeathFactor;
+import me.mykindos.betterpvp.clans.clans.fatigue.factor.RepeatKillerFactor;
+import me.mykindos.betterpvp.clans.clans.fatigue.punishment.FatiguePunishment;
+import me.mykindos.betterpvp.clans.clans.fatigue.punishment.SlownessPunishment;
 import me.mykindos.betterpvp.clans.clans.leaderboard.ClanLeaderboardFeature;
 import me.mykindos.betterpvp.clans.clans.listeners.ClaimRulesConfig;
 import me.mykindos.betterpvp.clans.clans.listeners.ClaimsFeature;
@@ -82,6 +92,11 @@ interface ClansModule {
     @IntoMap
     @ClassKey(AldenmarkFeature.class)
     Feature aldenmark(AldenmarkFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(BattleFatigueFeature.class)
+    Feature battleFatigue(BattleFatigueFeature feature);
 
     @Binds
     @IntoMap
@@ -284,6 +299,31 @@ interface ClansModule {
     Feature worldRules(WorldRulesFeature feature);
 
     // What feeds a camp's settlers, and what else lifts them
+    // Battle fatigue factors, in the order they always combined
+    @Binds
+    @IntoSet
+    FatigueFactor repeatKiller(RepeatKillerFactor factor);
+
+    @Binds
+    @IntoSet
+    FatigueFactor deathLocality(DeathLocalityFactor factor);
+
+    @Binds
+    @IntoSet
+    FatigueFactor deathFrequency(DeathFrequencyFactor factor);
+
+    @Binds
+    @IntoSet
+    FatigueFactor distanceFromSafety(DistanceFromSafetyFactor factor);
+
+    @Binds
+    @IntoSet
+    FatigueFactor playerDeath(PlayerDeathFactor factor);
+
+    @Binds
+    @IntoSet
+    FatiguePunishment slowness(SlownessPunishment punishment);
+
     @Binds
     @IntoSet
     FoodSource feastTable(FeastTable feastTable);
@@ -326,6 +366,12 @@ interface ClansModule {
     @Singleton
     static TypedConfig<CoreCrystalConfig> coreCrystalConfig(Clans plugin) {
         return TypedConfig.of(plugin, "config", CoreCrystalConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<BattleFatigueConfig> battleFatigueConfig(Clans plugin) {
+        return TypedConfig.of(plugin, "config", BattleFatigueConfig::read);
     }
 
     @Provides

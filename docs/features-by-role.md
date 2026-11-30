@@ -69,6 +69,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | Feature | spawn | resource | camp | dungeon | event | Needs |
 |---|:-:|:-:|:-:|:-:|:-:|---|
 | AldenmarkFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
+| BattleFatigueFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | CampContentFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | CampHallFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | CampServerLimitFeature |  |  | ✓ |  |  | |

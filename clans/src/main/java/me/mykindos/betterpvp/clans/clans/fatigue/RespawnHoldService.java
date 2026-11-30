@@ -1,15 +1,14 @@
 package me.mykindos.betterpvp.clans.clans.fatigue;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.fatigue.punishment.FatiguePunishment;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.display.title.TitleComponent;
@@ -44,9 +43,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * cancels movement and damage for non-ops in the void world.
  */
 @Singleton
-@BPvPListener
 @CustomLog
 public class RespawnHoldService implements Listener {
+
+    private final TypedConfig<BattleFatigueConfig> battleFatigueConfig;
 
     /** Per-player active hold. */
     private static final class HoldSession {
@@ -68,21 +68,19 @@ public class RespawnHoldService implements Listener {
     private final World voidWorld;
 
     @Inject
-    @Config(path = "clans.fatigue.hold.secondsPerTier", defaultValue = "7.0")
-    private double holdSecondsPerTier;
-
-    @Inject
-    public RespawnHoldService(Clans plugin,
-                              ClientManager clientManager,
-                              BattleFatigueManager fatigueManager,
-                              Set<FatiguePunishment> punishments,
-                              BattleFatigueMessages messages) {
+    RespawnHoldService(Clans plugin,
+                       ClientManager clientManager,
+                       BattleFatigueManager fatigueManager,
+                       Set<FatiguePunishment> punishments,
+                       BattleFatigueMessages messages,
+                       TypedConfig<BattleFatigueConfig> battleFatigueConfig) {
         this.plugin = plugin;
         this.clientManager = clientManager;
         this.fatigueManager = fatigueManager;
         this.punishments = punishments;
         this.messages = messages;
         this.voidWorld = new BPvPWorld(BPvPWorld.VOID_WORLD_NAME).getWorld();
+        this.battleFatigueConfig = battleFatigueConfig;
     }
 
     public boolean isHeld(Player player) {
@@ -102,7 +100,7 @@ public class RespawnHoldService implements Listener {
 
         final HoldSession session = new HoldSession();
         session.tier = tier;
-        session.endTime = System.currentTimeMillis() + (long) (holdSecondsPerTier * tier.ordinal() * 1000L);
+        session.endTime = System.currentTimeMillis() + (long) (battleFatigueConfig.get().getHoldSecondsPerTier() * tier.ordinal() * 1000L);
         sessions.put(player.getUniqueId(), session);
         fatigueManager.getOrCreate(player.getUniqueId()).setRespawnHold(true);
 

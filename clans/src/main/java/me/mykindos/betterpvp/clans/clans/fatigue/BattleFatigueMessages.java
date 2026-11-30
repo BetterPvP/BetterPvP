@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.clans.clans.fatigue;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.fatigue.events.PlayerFatigueGainEvent;
 import me.mykindos.betterpvp.clans.clans.fatigue.events.PlayerFatigueTierChangeEvent;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.display.title.TitleComponent;
@@ -27,7 +26,6 @@ import java.util.concurrent.ThreadLocalRandom;
  * Scoring code fires events and forgets; this class decides how it <i>feels</i>.
  */
 @Singleton
-@BPvPListener
 public class BattleFatigueMessages implements Listener {
 
     // Minor accumulation — a low growl, chat only.
@@ -62,7 +60,7 @@ public class BattleFatigueMessages implements Listener {
     private final ClientManager clientManager;
 
     @Inject
-    public BattleFatigueMessages(ClientManager clientManager) {
+    BattleFatigueMessages(ClientManager clientManager) {
         this.clientManager = clientManager;
     }
 

@@ -1,11 +1,12 @@
 package me.mykindos.betterpvp.clans.clans.fatigue.factor;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.fatigue.BattleFatigue;
+import me.mykindos.betterpvp.clans.clans.fatigue.BattleFatigueConfig;
 import me.mykindos.betterpvp.clans.clans.fatigue.DeathContext;
 import me.mykindos.betterpvp.clans.clans.fatigue.DeathRecord;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 
 /**
  * Signals rapid re-queueing into death. Counts deaths in the short window
@@ -15,17 +16,12 @@ import me.mykindos.betterpvp.core.config.Config;
 @Singleton
 public class DeathFrequencyFactor implements FatigueFactor {
 
-    @Inject
-    @Config(path = "clans.fatigue.factor.frequency.windowSeconds", defaultValue = "120")
-    private int windowSeconds;
+    private final TypedConfig<BattleFatigueConfig> battleFatigueConfig;
 
     @Inject
-    @Config(path = "clans.fatigue.factor.frequency.saturationDeaths", defaultValue = "4")
-    private int saturationDeaths;
-
-    @Inject
-    @Config(path = "clans.fatigue.factor.frequency.weight", defaultValue = "15.0")
-    private double weight;
+    DeathFrequencyFactor(TypedConfig<BattleFatigueConfig> battleFatigueConfig) {
+        this.battleFatigueConfig = battleFatigueConfig;
+    }
 
     @Override
     public String getName() {
@@ -34,12 +30,12 @@ public class DeathFrequencyFactor implements FatigueFactor {
 
     @Override
     public double getWeight() {
-        return weight;
+        return battleFatigueConfig.get().getFrequencyWeight();
     }
 
     @Override
     public double evaluate(BattleFatigue state, DeathContext context) {
-        final long cutoff = context.timestamp() - (windowSeconds * 1000L);
+        final long cutoff = context.timestamp() - (battleFatigueConfig.get().getFrequencyWindowSeconds() * 1000L);
 
         long recent = 0;
         for (DeathRecord record : state.getDeathHistory()) {
@@ -48,7 +44,7 @@ public class DeathFrequencyFactor implements FatigueFactor {
             }
         }
 
-        final double ratio = Math.min(1.0, (double) recent / Math.max(1, saturationDeaths));
+        final double ratio = Math.min(1.0, (double) recent / Math.max(1, battleFatigueConfig.get().getFrequencySaturationDeaths()));
         // Super-linear: a single recent death is cheap, a cluster is punishing.
         return ratio * ratio;
     }

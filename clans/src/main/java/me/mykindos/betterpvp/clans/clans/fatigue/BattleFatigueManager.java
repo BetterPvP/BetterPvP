@@ -1,16 +1,14 @@
 package me.mykindos.betterpvp.clans.clans.fatigue;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import lombok.Getter;
 import me.mykindos.betterpvp.clans.clans.fatigue.events.PlayerFatigueGainEvent;
 import me.mykindos.betterpvp.clans.clans.fatigue.events.PlayerFatigueTierChangeEvent;
 import me.mykindos.betterpvp.clans.clans.fatigue.factor.FatigueFactor;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -35,60 +33,21 @@ import java.util.UUID;
  * score switches the whole feature off at one point.
  */
 @Singleton
-@BPvPListener
 @CustomLog
 public class BattleFatigueManager extends Manager<String, BattleFatigue> implements Listener {
 
+    private final TypedConfig<BattleFatigueConfig> battleFatigueConfig;
+
     private final Set<FatigueFactor> factors;
 
-    @Getter
     @Inject
-    @Config(path = "clans.fatigue.enabled", defaultValue = "false")
-    private boolean enabled;
-
-    @Inject
-    @Config(path = "clans.fatigue.decayPerSecond", defaultValue = "0.8")
-    private double decayPerSecond;
-
-    @Inject
-    @Config(path = "clans.fatigue.deathHistoryWindowSeconds", defaultValue = "60")
-    private long deathHistoryWindowSeconds;
-
-    @Inject
-    @Config(path = "clans.fatigue.threshold.worn", defaultValue = "30.0")
-    private double thresholdWorn;
-
-    @Inject
-    @Config(path = "clans.fatigue.threshold.weary", defaultValue = "65.0")
-    private double thresholdWeary;
-
-    @Inject
-    @Config(path = "clans.fatigue.threshold.exhausted", defaultValue = "90.0")
-    private double thresholdExhausted;
-
-    // --- combine() formula tunables (global to the algorithm, not per-factor) -------
-    @Inject
-    @Config(path = "clans.fatigue.combine.baseGain", defaultValue = "10.0")
-    private double baseGain;
-
-    /** A signal at/above this counts as an "active axis" for synergy. */
-    @Inject
-    @Config(path = "clans.fatigue.combine.synergy.activationThreshold", defaultValue = "0.35")
-    private double synergyActivationThreshold;
-
-    /** Each active axis beyond the first multiplies the weighted sum by this much more. */
-    @Inject
-    @Config(path = "clans.fatigue.combine.synergy.perExtraAxis", defaultValue = "0.55")
-    private double synergyPerExtraAxis;
-
-    /** Hard cap on a single death's gain, so one death can't skip a whole tier. */
-    @Inject
-    @Config(path = "clans.fatigue.combine.maxGainPerDeath", defaultValue = "50.0")
-    private double maxGainPerDeath;
-
-    @Inject
-    public BattleFatigueManager(Set<FatigueFactor> factors) {
+    BattleFatigueManager(Set<FatigueFactor> factors, TypedConfig<BattleFatigueConfig> battleFatigueConfig) {
         this.factors = factors;
+        this.battleFatigueConfig = battleFatigueConfig;
+    }
+
+    public boolean isEnabled() {
+        return battleFatigueConfig.get().isEnabled();
     }
 
     public BattleFatigue getOrCreate(UUID uuid) {
@@ -96,7 +55,7 @@ public class BattleFatigueManager extends Manager<String, BattleFatigue> impleme
     }
 
     public FatigueTier getTier(UUID uuid) {
-        if (!enabled) {
+        if (!battleFatigueConfig.get().isEnabled()) {
             return FatigueTier.FRESH;
         }
         return getObject(uuid).map(BattleFatigue::getTier).orElse(FatigueTier.FRESH);
@@ -111,12 +70,12 @@ public class BattleFatigueManager extends Manager<String, BattleFatigue> impleme
      * feature is disabled.
      */
     public FatigueTier recordDeath(Player player, DeathContext context) {
-        if (!enabled) {
+        if (!battleFatigueConfig.get().isEnabled()) {
             return FatigueTier.FRESH;
         }
 
         final BattleFatigue state = getOrCreate(player.getUniqueId());
-        state.pruneOlderThan(deathHistoryWindowSeconds * 1000L);
+        state.pruneOlderThan(battleFatigueConfig.get().getDeathHistoryWindowSeconds() * 1000L);
 
         final double previousScore = state.getScore();
         final FatigueTier previousTier = state.getTier();
@@ -161,24 +120,24 @@ public class BattleFatigueManager extends Manager<String, BattleFatigue> impleme
             // Defensive clamp: honor the [0,1] contract even if a factor misbehaves.
             final double signal = Math.max(0.0, Math.min(1.0, factor.evaluate(state, context)));
             weightedSum += factor.getWeight() * signal;
-            if (signal >= synergyActivationThreshold) {
+            if (signal >= battleFatigueConfig.get().getSynergyActivationThreshold()) {
                 activeAxes++;
             }
         }
 
-        final double synergyMultiplier = 1.0 + synergyPerExtraAxis * Math.max(0, activeAxes - 1);
-        final double gain = baseGain + weightedSum * synergyMultiplier;
-        return Math.min(gain, maxGainPerDeath);
+        final double synergyMultiplier = 1.0 + battleFatigueConfig.get().getSynergyPerExtraAxis() * Math.max(0, activeAxes - 1);
+        final double gain = battleFatigueConfig.get().getBaseGain() + weightedSum * synergyMultiplier;
+        return Math.min(gain, battleFatigueConfig.get().getMaxGainPerDeath());
     }
 
     private FatigueTier resolveTier(double score) {
-        if (score >= thresholdExhausted) {
+        if (score >= battleFatigueConfig.get().getThresholdExhausted()) {
             return FatigueTier.EXHAUSTED;
         }
-        if (score >= thresholdWeary) {
+        if (score >= battleFatigueConfig.get().getThresholdWeary()) {
             return FatigueTier.WEARY;
         }
-        if (score >= thresholdWorn) {
+        if (score >= battleFatigueConfig.get().getThresholdWorn()) {
             return FatigueTier.WORN;
         }
         return FatigueTier.FRESH;
@@ -193,7 +152,7 @@ public class BattleFatigueManager extends Manager<String, BattleFatigue> impleme
      */
     @UpdateEvent(delay = 1000)
     public void decay() {
-        if (!enabled) {
+        if (!battleFatigueConfig.get().isEnabled()) {
             objects.clear();
             return;
         }
@@ -206,7 +165,7 @@ public class BattleFatigueManager extends Manager<String, BattleFatigue> impleme
 
             if (state.getScore() > 0.0) {
                 final FatigueTier before = state.getTier();
-                state.addScore(-decayPerSecond);
+                state.addScore(-battleFatigueConfig.get().getDecayPerSecond());
                 final FatigueTier after = resolveTier(state.getScore());
                 if (after != before) {
                     state.setTier(after);
@@ -217,7 +176,7 @@ public class BattleFatigueManager extends Manager<String, BattleFatigue> impleme
                 }
             }
 
-            state.pruneOlderThan(deathHistoryWindowSeconds * 1000L);
+            state.pruneOlderThan(battleFatigueConfig.get().getDeathHistoryWindowSeconds() * 1000L);
             return state.isIdle();
         });
     }

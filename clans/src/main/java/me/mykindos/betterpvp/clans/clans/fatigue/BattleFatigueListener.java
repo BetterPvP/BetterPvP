@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.clans.clans.fatigue;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLog;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -23,7 +22,6 @@ import java.util.UUID;
  * demands it. No scoring, punishment, or presentation logic lives here.
  */
 @Singleton
-@BPvPListener
 public class BattleFatigueListener implements Listener {
 
     private final ClanManager clanManager;
@@ -32,10 +30,10 @@ public class BattleFatigueListener implements Listener {
     private final RespawnHoldService respawnHoldService;
 
     @Inject
-    public BattleFatigueListener(ClanManager clanManager,
-                                 DamageLogManager damageLogManager,
-                                 BattleFatigueManager fatigueManager,
-                                 RespawnHoldService respawnHoldService) {
+    BattleFatigueListener(ClanManager clanManager,
+                          DamageLogManager damageLogManager,
+                          BattleFatigueManager fatigueManager,
+                          RespawnHoldService respawnHoldService) {
         this.clanManager = clanManager;
         this.damageLogManager = damageLogManager;
         this.fatigueManager = fatigueManager;

@@ -1,10 +1,11 @@
 package me.mykindos.betterpvp.clans.clans.fatigue.factor;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.fatigue.BattleFatigue;
+import me.mykindos.betterpvp.clans.clans.fatigue.BattleFatigueConfig;
 import me.mykindos.betterpvp.clans.clans.fatigue.DeathContext;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 
 import java.util.UUID;
 
@@ -14,9 +15,12 @@ import java.util.UUID;
 @Singleton
 public class PlayerDeathFactor implements FatigueFactor {
 
+    private final TypedConfig<BattleFatigueConfig> battleFatigueConfig;
+
     @Inject
-    @Config(path = "clans.fatigue.factor.playerDeath.weight", defaultValue = "30.0")
-    private double weight;
+    PlayerDeathFactor(TypedConfig<BattleFatigueConfig> battleFatigueConfig) {
+        this.battleFatigueConfig = battleFatigueConfig;
+    }
 
     @Override
     public String getName() {
@@ -25,7 +29,7 @@ public class PlayerDeathFactor implements FatigueFactor {
 
     @Override
     public double getWeight() {
-        return weight;
+        return battleFatigueConfig.get().getPlayerDeathWeight();
     }
 
     @Override

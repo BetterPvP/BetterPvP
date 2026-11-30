@@ -6,11 +6,14 @@ import com.google.inject.Injector;
 import com.google.inject.Key;
 import com.google.inject.spi.Element;
 import com.google.inject.spi.Elements;
+import dagger.Binds;
+import dagger.Component;
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -122,34 +125,53 @@ class CoreBridgeTest {
         assertEquals(Set.of(), unbridged, "Dagger builds these, but Guice would build another copy for these classes");
     }
 
+    @Test
+    void everyListenerDaggerBuildsIsBridged() {
+        final Set<String> bridged = names(bridged());
+        final Set<String> unbridged = names(daggerBuilt().stream()
+                .filter(type -> type.isAnnotationPresent(BPvPListener.class))
+                .collect(Collectors.toSet()));
+        unbridged.removeAll(bridged);
+        assertEquals(Set.of(), unbridged, "Core's listener loader asks Guice for these, so Guice would build another copy");
+    }
+
     /**
-     * The core services Dagger builds, as {@link CoreServices} lists them. The plugin itself is handed to both
-     * Dagger and Guice, so neither builds it.
+     * The core services Dagger builds: those {@link CoreServices} lists, and the ones only {@link CoreComponent} hands
+     * out, for Guice consumers inside core. The plugin itself is handed to both Dagger and Guice, so neither builds it.
      */
     private static Set<Class<?>> movedServices() {
         final Set<Class<?>> guiceOwned = Arrays.stream(GuiceOwnedServices.class.getMethods())
                 .map(Method::getReturnType)
                 .collect(Collectors.toSet());
-        return Arrays.stream(CoreServices.class.getMethods())
+        final Set<Class<?>> moved = Arrays.stream(CoreServices.class.getMethods())
                 .map(Method::getReturnType)
                 .filter(type -> !guiceOwned.contains(type) && type != Core.class)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(HashSet::new));
+        Arrays.stream(CoreComponent.class.getDeclaredMethods())
+                .filter(method -> !method.isSynthetic() && method.getReturnType() != TypedConfig.class)
+                .map(Method::getReturnType)
+                .forEach(moved::add);
+        return moved;
     }
 
     /**
-     * Everything Dagger builds for those services: the services and what their injected constructors need from
-     * core, stopping at what Guice still owns.
+     * Everything Dagger builds for those services: the services, the implementations its modules bind them to and
+     * what their injected constructors need from core, stopping at what Guice still owns.
      */
     private static Set<Class<?>> daggerBuilt() {
         final Set<Class<?>> guiceOwned = Arrays.stream(GuiceOwnedServices.class.getMethods())
                 .map(Method::getReturnType)
                 .collect(Collectors.toSet());
+        final Map<Class<?>, Class<?>> implementations = implementations();
         final Set<Class<?>> seen = new HashSet<>();
         final Deque<Class<?>> queue = new ArrayDeque<>(movedServices());
         while (!queue.isEmpty()) {
             final Class<?> type = queue.pop();
             if (!type.getName().startsWith("me.mykindos.betterpvp.core.") || guiceOwned.contains(type) || type == Core.class || !seen.add(type)) {
                 continue;
+            }
+            if (implementations.containsKey(type)) {
+                queue.add(implementations.get(type));
             }
             for (Constructor<?> constructor : type.getDeclaredConstructors()) {
                 if (constructor.isAnnotationPresent(Inject.class)) {
@@ -158,6 +180,21 @@ class CoreBridgeTest {
             }
         }
         return seen;
+    }
+
+    /**
+     * Each interface the component's modules bind, and the class bound to it.
+     */
+    private static Map<Class<?>, Class<?>> implementations() {
+        final Map<Class<?>, Class<?>> implementations = new HashMap<>();
+        for (Class<?> module : CoreComponent.class.getAnnotation(Component.class).modules()) {
+            for (Method method : module.getDeclaredMethods()) {
+                if (method.isAnnotationPresent(Binds.class)) {
+                    implementations.put(method.getReturnType(), method.getParameterTypes()[0]);
+                }
+            }
+        }
+        return implementations;
     }
 
     private static Class<?> provided(Type type) {

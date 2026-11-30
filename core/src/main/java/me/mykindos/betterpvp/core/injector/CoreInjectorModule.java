@@ -9,12 +9,8 @@ import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.chat.filter.impl.DatabaseFilterService;
 import me.mykindos.betterpvp.core.chat.ignore.IIgnoreService;
 import me.mykindos.betterpvp.core.chat.ignore.impl.DefaultIgnoreService;
-import me.mykindos.betterpvp.core.database.connection.IDatabaseConnection;
-import me.mykindos.betterpvp.core.database.connection.PostgresDatabaseConnection;
 import me.mykindos.betterpvp.core.framework.agones.AgonesSdk;
 import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
-import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
-import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
 import me.mykindos.betterpvp.core.framework.blockbreak.packet.BlockBreakProgressService;
 import me.mykindos.betterpvp.core.framework.blockbreak.packet.BlockBreakProgressServiceImpl;
 import me.mykindos.betterpvp.core.framework.blockbreak.resolver.BlockBreakResolver;
@@ -50,13 +46,11 @@ public class CoreInjectorModule extends AbstractModule {
         install(new SiteModule());
         install(new PlayerStateModule());
 
-        bind(IDatabaseConnection.class).to(PostgresDatabaseConnection.class);
         bind(IFilterService.class).to(DatabaseFilterService.class);
         bind(IIgnoreService.class).to(DefaultIgnoreService.class);
         bind(CrossServerMessageService.class).to(BusCrossServerMessageService.class);
         bind(ReleaseMarkers.class).to(DatabaseReleaseMarkers.class);
         bind(Excursions.class).to(NetworkExcursions.class);
-        bind(GlobalBlockBreakRules.class).to(GlobalBlockBreakRulesImpl.class);
         bind(BlockBreakResolver.class).to(DefaultBlockBreakResolver.class);
         bind(BlockBreakProgressService.class).to(BlockBreakProgressServiceImpl.class);
         log.info("Using default integrations").submit();

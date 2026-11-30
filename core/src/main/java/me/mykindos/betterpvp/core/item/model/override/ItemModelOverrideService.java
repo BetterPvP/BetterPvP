@@ -14,10 +14,10 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSe
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetPlayerInventory;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWindowItems;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import net.kyori.adventure.key.Key;
@@ -55,7 +55,7 @@ public class ItemModelOverrideService implements PacketListener, Listener {
     private final Map<UUID, Map<Key, Key>> overrides = new ConcurrentHashMap<>();
 
     @Inject
-    private ItemModelOverrideService() {
+    ItemModelOverrideService() {
         // Runs after ItemPacketRemapper (LOW) so we rewrite the already-expanded view rather than the bare item
         PacketEvents.getAPI().getEventManager().registerListener(this, PacketListenerPriority.NORMAL);
     }

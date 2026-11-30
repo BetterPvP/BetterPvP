@@ -16,8 +16,15 @@ import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitTask;
 
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Predicate;
 
 @Singleton
 @Getter
@@ -27,6 +34,10 @@ public class BuildManager extends Manager<String, GamerBuilds> {
     private final BuildRepository buildRepository;
     private final Champions champions;
     private final ChampionsSkillManager championsSkillManager;
+    // The load each player's builds are waiting for. Loads run off the main thread, so a quit can land mid-load.
+    private final Map<String, Object> loads = new HashMap<>();
+    // Keyed by identity, because a build's equals changes as it is edited
+    private final Map<RoleBuild, BukkitTask> saves = new IdentityHashMap<>();
 
     @Inject
     BuildManager(ClientManager clientManager, BuildRepository buildRepository, Champions champions, ChampionsSkillManager championsSkillManager) {
@@ -37,11 +48,23 @@ public class BuildManager extends Manager<String, GamerBuilds> {
     }
 
     public void loadBuilds(Player player) {
+        final String key = player.getUniqueId().toString();
+        final Object load = new Object();
+        synchronized (loads) {
+            loads.put(key, load);
+        }
         GamerBuilds builds = new GamerBuilds(clientManager.search().online(player));
         getBuildRepository().loadBuilds(builds);
         getBuildRepository().loadDefaultBuilds(builds);
-        builds.activateMissingBuilds().forEach(getBuildRepository()::activate);
-        addObject(player.getUniqueId().toString(), builds);
+        final List<RoleBuild> activated = builds.activateMissingBuilds();
+        synchronized (loads) {
+            // A quit, or a newer join, since this load began owns the player's builds now
+            if (!loads.remove(key, load)) {
+                return;
+            }
+            addObject(key, builds);
+        }
+        activated.forEach(getBuildRepository()::activate);
         UtilServer.runTask(champions, () -> {
             UtilServer.callEvent(new ChampionsBuildLoadedEvent(player, builds));
         });
@@ -107,7 +130,58 @@ public class BuildManager extends Manager<String, GamerBuilds> {
         return newRoleBuild;
     }
 
+    /**
+     * Saves a build a moment after its last change, replacing any save still waiting for it. Quitting, a reload and
+     * disabling the plugin save it at once. Main thread only.
+     */
+    public void saveSoon(RoleBuild build) {
+        final BukkitTask waiting = saves.remove(build);
+        if (waiting != null) {
+            waiting.cancel();
+        }
+        saves.put(build, UtilServer.runTaskLater(champions, () -> {
+            saves.remove(build);
+            getBuildRepository().update(build);
+        }, 40L));
+    }
+
+    /** Saves at once every build of the player that is waiting to be saved. Main thread only. */
+    public void flushSaves(UUID player) {
+        flushSaves(build -> build.getClientUUID().equals(player));
+    }
+
+    /** Saves at once every build waiting to be saved. Main thread only. */
+    public void flushSaves() {
+        flushSaves(build -> true);
+    }
+
+    private void flushSaves(Predicate<RoleBuild> which) {
+        final Iterator<Map.Entry<RoleBuild, BukkitTask>> pending = saves.entrySet().iterator();
+        while (pending.hasNext()) {
+            final Map.Entry<RoleBuild, BukkitTask> entry = pending.next();
+            final RoleBuild build = entry.getKey();
+            final BukkitTask task = entry.getValue();
+            if (!which.test(build)) {
+                continue;
+            }
+            pending.remove();
+            if (task != null) {
+                task.cancel();
+            }
+            getBuildRepository().update(build);
+        }
+    }
+
+    /** Forgets the player's builds, and any load of them still reading the database. */
+    public void unload(String player) {
+        synchronized (loads) {
+            loads.remove(player);
+            removeObject(player);
+        }
+    }
+
     public void reloadBuilds() {
+        flushSaves();
         getObjects().clear();
         for (Player player : Bukkit.getOnlinePlayers()) {
             loadBuilds(player);

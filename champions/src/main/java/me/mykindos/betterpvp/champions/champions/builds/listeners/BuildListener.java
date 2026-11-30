@@ -21,6 +21,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Optional;
+import java.util.UUID;
 
 public class BuildListener implements Listener {
 
@@ -46,9 +47,11 @@ public class BuildListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void onPlayerQuit(ClientQuitEvent event) {
+        // Before the next server loads the player's builds
+        buildManager.flushSaves(UUID.fromString(event.getClient().getUuid()));
         //cleanup build after a player logouts, ensuring that this is still valid during the full ClientQuitEvent
         UtilServer.runTaskLater(JavaPlugin.getPlugin(Champions.class), () -> {
-            buildManager.removeObject(event.getClient().getUuid());
+            buildManager.unload(event.getClient().getUuid());
         }, 1L);
     }
 

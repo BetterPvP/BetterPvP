@@ -25,9 +25,11 @@ public final class BuildsFeature implements Feature {
     private final List<Listener> listeners;
     private final List<Command> commands;
     private final List<BaseItem> items;
+    private final BuildManager buildManager;
 
     @Inject
-    BuildsFeature(BuildListener buildListener,
+    BuildsFeature(BuildManager buildManager,
+            BuildListener buildListener,
             BuildCommand buildCommand,
             SkillsCommand skillsCommand,
             SendSkillsCommand sendSkillsCommand,
@@ -36,6 +38,12 @@ public final class BuildsFeature implements Feature {
         this.listeners = List.of(buildListener);
         this.commands = List.of(buildCommand, skillsCommand, sendSkillsCommand, skillDescription);
         this.items = List.of(buildSelector);
+        this.buildManager = buildManager;
+    }
+
+    @Override
+    public void disable() {
+        buildManager.flushSaves();
     }
 
     @Override

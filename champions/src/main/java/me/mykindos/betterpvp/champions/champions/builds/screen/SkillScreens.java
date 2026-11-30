@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.champions.champions.builds.screen;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.builds.BuildEdits;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
 import me.mykindos.betterpvp.champions.champions.builds.BuildSkill;
@@ -22,7 +21,6 @@ import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.utilities.Resources;
 import me.mykindos.betterpvp.core.utilities.UtilFont;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
@@ -31,7 +29,6 @@ import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -39,7 +36,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -74,19 +70,15 @@ public class SkillScreens {
     private final ChampionsSkillManager skillManager;
     private final RoleBowService roleBowService;
     private final RoleManager roleManager;
-    private final Champions champions;
-    /** One pending save per edited build, so a burst of clicks writes the build once, after the last click. */
-    private final Map<RoleBuild, BukkitTask> saves = new IdentityHashMap<>();
 
     @Inject
     SkillScreens(GuiScreens screens, BuildManager buildManager, ChampionsSkillManager skillManager,
-                        RoleBowService roleBowService, RoleManager roleManager, Champions champions) {
+                        RoleBowService roleBowService, RoleManager roleManager) {
         this.screens = screens;
         this.buildManager = buildManager;
         this.skillManager = skillManager;
         this.roleBowService = roleBowService;
         this.roleManager = roleManager;
-        this.champions = champions;
     }
 
     /** Opens the class screen with a tab for every class, starting on the class the player wears or wore last. */
@@ -167,7 +159,7 @@ public class SkillScreens {
                     .filter(candidate -> candidate.getName().equals(context.arg("skill")))
                     .findFirst().orElse(null);
             if (skill != null && BuildEdits.choose(context.getPlayer(), build, skill)) {
-                saveSoon(build);
+                buildManager.saveSoon(build);
                 SoundEffect.HIGH_PITCH_PLING.play(context.getPlayer());
             } else {
                 SoundEffect.WRONG_ACTION.play(context.getPlayer());
@@ -177,14 +169,14 @@ public class SkillScreens {
         bindings.put("reset", context -> {
             final RoleBuild build = edited(builds, context);
             BuildEdits.reset(context.getPlayer(), build);
-            saveSoon(build);
+            buildManager.saveSoon(build);
             SoundEffect.HIGH_PITCH_PLING.play(context.getPlayer());
             return editorUpdate(context, build);
         });
         bindings.put("randomize", context -> {
             final RoleBuild build = edited(builds, context);
             BuildEdits.randomize(context.getPlayer(), build, skills(build.getRole()));
-            saveSoon(build);
+            buildManager.saveSoon(build);
             SoundEffect.HIGH_PITCH_PLING.play(context.getPlayer());
             return editorUpdate(context, build);
         });
@@ -203,25 +195,13 @@ public class SkillScreens {
                 return ActionResult.error("champions.menu.rename.error");
             }
             build.setName(name);
-            saveSoon(build);
+            buildManager.saveSoon(build);
             SoundEffect.HIGH_PITCH_PLING.play(context.getPlayer());
             screens.open(context.getPlayer(), NAMESPACE + ":" + EDITOR,
                     editorState(context.getPlayer(), build, context.getState().get("tabs", true)), bindings(builds, extra));
             return ActionResult.none();
         });
         return bindings;
-    }
-
-    /** Saves a build a moment after its last change, replacing any save still waiting for it. */
-    private void saveSoon(RoleBuild build) {
-        final BukkitTask waiting = saves.remove(build);
-        if (waiting != null) {
-            waiting.cancel();
-        }
-        saves.put(build, UtilServer.runTaskLater(champions, () -> {
-            saves.remove(build);
-            buildManager.getBuildRepository().update(build);
-        }, 40L));
     }
 
     private ActionResult editorUpdate(ActionHandler.Context context, RoleBuild build) {

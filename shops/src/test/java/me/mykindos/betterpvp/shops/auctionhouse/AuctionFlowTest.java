@@ -15,6 +15,7 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,6 +32,8 @@ class AuctionFlowTest {
 
     private final List<UUID> itemsDeliveredTo = new CopyOnWriteArrayList<>();
     private final Map<UUID, Integer> proceeds = new ConcurrentHashMap<>();
+    /** Whether paying the seller lands, as when their account cannot be found. */
+    private volatile boolean proceedsLand = true;
 
     private PluginHarness<Shops, ShopsComponent> harness;
     private AuctionManager auctions;
@@ -52,6 +55,9 @@ class AuctionFlowTest {
 
             @Override
             public CompletableFuture<Boolean> deliverCurrency(UUID target, int amount, String reference) {
+                if (!proceedsLand) {
+                    return CompletableFuture.completedFuture(false);
+                }
                 proceeds.merge(target, amount, Integer::sum);
                 return CompletableFuture.completedFuture(true);
             }
@@ -108,4 +114,29 @@ class AuctionFlowTest {
         assertEquals(List.of(seller.getUniqueId()), itemsDeliveredTo);
     }
 
+    @Test
+    void aSaleStillOwingItsSellerIsReadBackFromTheDatabaseUntilPaid() {
+        proceedsLand = false;
+        auctions.buyAuction(buyer, auction);
+        harness.tick();
+
+        // What a restart reads, through the repository and the database rather than this server's memory
+        final Auction stored = storedListing().orElseThrow(() -> new AssertionError("the unpaid sale was not loaded"));
+        assertTrue(stored.isSold());
+        assertTrue(stored.isDelivered());
+        assertFalse(stored.isProceedsPaid());
+
+        proceedsLand = true;
+        auctions.payProceeds(auction);
+        harness.tick();
+
+        assertEquals((int) (PRICE * 0.95), proceeds.get(seller.getUniqueId()));
+        assertTrue(storedListing().isEmpty(), "a delivered and paid sale is off the books");
+    }
+
+    private Optional<Auction> storedListing() {
+        return auctions.getAuctionRepository().getAll().stream()
+                .filter(stored -> stored.getAuctionID() == auction.getAuctionID())
+                .findFirst();
+    }
 }

@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.framework.blockbreak.packet.BlockBreakProgress
 import me.mykindos.betterpvp.core.framework.blockbreak.packet.BlockBreakProgressServiceImpl;
 import me.mykindos.betterpvp.core.framework.blockbreak.resolver.BlockBreakResolver;
 import me.mykindos.betterpvp.core.framework.blockbreak.resolver.DefaultBlockBreakResolver;
-import me.mykindos.betterpvp.core.framework.net.NetModule;
 import me.mykindos.betterpvp.core.framework.release.DatabaseReleaseMarkers;
 import me.mykindos.betterpvp.core.framework.release.ReleaseMarkers;
 import me.mykindos.betterpvp.core.framework.server.BusCrossServerMessageService;
@@ -38,7 +37,6 @@ public class CoreInjectorModule extends AbstractModule {
     protected void configure() {
         bind(Core.class).toInstance(plugin);
 
-        install(new NetModule());
         install(new SiteModule());
         install(new PlayerStateModule());
 

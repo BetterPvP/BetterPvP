@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.punishments;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
@@ -35,7 +35,7 @@ public class PunishmentRepository implements IRepository<Punishment> {
     private final PlayerChanges changes;
 
     @Inject
-    public PunishmentRepository(Core core, Database database, RuleManager ruleManager, PlayerChanges changes) {
+    PunishmentRepository(Core core, Database database, RuleManager ruleManager, PlayerChanges changes) {
         this.core = core;
         this.database = database;
         this.ruleManager = ruleManager;

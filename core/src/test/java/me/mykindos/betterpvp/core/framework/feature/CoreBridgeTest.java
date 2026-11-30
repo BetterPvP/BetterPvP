@@ -179,6 +179,8 @@ class CoreBridgeTest {
         final Map<Class<?>, List<Type>> fromModules = fromModules();
         final Set<Class<?>> seen = new HashSet<>();
         final Deque<Class<?>> queue = new ArrayDeque<>(movedServices());
+        // A module builds its types whether or not a moved service asks for them
+        queue.addAll(fromModules.keySet());
         while (!queue.isEmpty()) {
             final Class<?> type = queue.pop();
             if (!type.getName().startsWith("me.mykindos.betterpvp.core.") || guiceOwned.contains(type) || type == Core.class || !seen.add(type)) {

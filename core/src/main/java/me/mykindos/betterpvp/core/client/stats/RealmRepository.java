@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.stats;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.server.Season;
@@ -23,7 +23,7 @@ public class RealmRepository {
     private final Database database;
 
     @Inject
-    public RealmRepository(Database database) {
+    RealmRepository(Database database) {
         this.database = database;
     }
 

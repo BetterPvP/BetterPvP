@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
@@ -39,6 +40,9 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 class SessionEndpointTest {
 
     private static final Duration TIMEOUT = Duration.ofSeconds(3);
+    // An instance drops requests once its last renewal is two thirds of this old, so a short lease made a
+    // stalled CI runner look like an outage. A standby still takes over within a quarter of it.
+    private static final Duration OWNER_TTL = Duration.ofSeconds(6);
     private static final AtomicInteger NETWORKS = new AtomicInteger();
 
     private static GenericContainer<?> nats;
@@ -171,15 +175,11 @@ class SessionEndpointTest {
             assertFalse(second.isServing());
 
             endpoint.close();
-            final long deadline = System.currentTimeMillis() + 5_000;
-            while (!second.isServing() && System.currentTimeMillis() < deadline) {
-                Thread.sleep(50);
-            }
+            final SessionCalls source = new SessionCalls(connect(), prefix, "Source");
+            awaitAnswering(source);
             assertTrue(second.isServing());
-            connection.flush(TIMEOUT);
 
             // It never saw the first instance's leases, so it holds back until holders have heartbeated
-            final SessionCalls source = new SessionCalls(connect(), prefix, "Source");
             final Map<String, String> answer = claim(source, UUID.randomUUID(), 0).join();
             assertEquals(SessionProtocol.HELD, answer.get(SessionProtocol.RESULT));
             assertFalse(answer.containsKey(SessionProtocol.HOLDER));
@@ -188,7 +188,8 @@ class SessionEndpointTest {
 
     @Test
     void aStandbyLearnsWhoHoldsAPlayerFromTheHoldersHeartbeat() throws Exception {
-        final SessionCalls source = new SessionCalls(connect(), prefix, "Source");
+        final Connection sourceConnection = connect();
+        final SessionCalls source = new SessionCalls(sourceConnection, prefix, "Source");
         final UUID player = UUID.randomUUID();
         final String epoch = claim(source, player, 0).join().get(SessionProtocol.EPOCH);
 
@@ -196,14 +197,13 @@ class SessionEndpointTest {
         try (SessionEndpoint second = instance(connection, "second", () -> { })) {
             second.start();
             endpoint.close();
-            final long deadline = System.currentTimeMillis() + 5_000;
-            while (!second.isServing() && System.currentTimeMillis() < deadline) {
-                Thread.sleep(50);
-            }
-            connection.flush(TIMEOUT);
+            // The standby reports serving before it subscribes, so a heartbeat sent then could reach nobody.
+            // ONLINE is its last subscription, so once it answers one the heartbeat's subscription is in place.
+            awaitAnswering(source);
 
             source.tell(SessionProtocol.HEARTBEAT, Map.of(SessionProtocol.SERVER, "Source",
                     SessionProtocol.LEASES, SessionProtocol.encodeLeases(Map.of(player, Long.parseLong(epoch)))));
+            sourceConnection.flush(TIMEOUT);
             final SessionCalls target = new SessionCalls(connect(), prefix, "Target");
             final Map<String, String> answer = claim(target, player, 300).join();
             assertEquals(SessionProtocol.HELD, answer.get(SessionProtocol.RESULT));
@@ -228,7 +228,11 @@ class SessionEndpointTest {
         final SessionCalls asker = new SessionCalls(connect(), prefix, "hub-abc");
         final UUID player = UUID.randomUUID();
 
+        // The service handles messages on more than one thread, so a connection that overtakes the heartbeat
+        // finds the account bound to no proxy and is dropped. The connection is sent once the binding is seen.
         proxy.heartbeat(Map.of(player, "Steve"), Map.of());
+        assertEventually(() -> List.of(new PlayerWhereabouts(player, "Steve", "proxy-1", null))
+                .equals(online(asker)));
         proxy.connected(player, "camp-2");
 
         assertEventually(() -> List.of(new PlayerWhereabouts(player, "Steve", "proxy-1", "camp-2"))
@@ -284,10 +288,23 @@ class SessionEndpointTest {
         }
     }
 
+    private static void awaitAnswering(SessionCalls calls) throws InterruptedException {
+        final long deadline = System.currentTimeMillis() + 5_000;
+        while (System.currentTimeMillis() < deadline) {
+            try {
+                calls.ask(SessionProtocol.ONLINE, Map.of(), Duration.ofMillis(500)).join();
+                return;
+            } catch (CompletionException nobodyYet) {
+                Thread.sleep(50);
+            }
+        }
+        throw new AssertionError("No sessions instance answered within 5 seconds");
+    }
+
     private SessionEndpoint instance(Connection connection, String name, Runnable onDeposed) throws Exception {
         return new SessionEndpoint(connection, prefix, new LeaseBook(10_000, 10_000, System::currentTimeMillis),
                 Executors.newScheduledThreadPool(2), 10_000,
-                OwnerLease.open(connection, prefix, "sessions", name, Duration.ofSeconds(2), 1), onDeposed);
+                OwnerLease.open(connection, prefix, "sessions", name, OWNER_TTL, 1), onDeposed);
     }
 
     private CompletableFuture<Map<String, String>> claim(SessionCalls calls, UUID player, long wait) {

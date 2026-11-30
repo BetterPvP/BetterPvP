@@ -50,7 +50,8 @@ subprojects {
     }
 
     repositories {
-
+        // Google's copy of Maven Central first, since Central rate-limits busy CI runners
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         gradlePluginPortal()
         mavenLocal()
         mavenCentral()

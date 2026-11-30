@@ -126,7 +126,7 @@ class InFlightMembershipTest {
 
     /** Re-reads the clan and waits for the read to be folded in. */
     private void reread() throws InterruptedException {
-        clearInvocations(repository);
+        clearInvocations(repository, relations);
         feed.refresh(List.of(1L), EnumSet.of(ClanChangeFeed.Part.CLAN));
         verify(relations, timeout(2_000).atLeastOnce()).getEnemyIds(1L);
         Thread.sleep(200);

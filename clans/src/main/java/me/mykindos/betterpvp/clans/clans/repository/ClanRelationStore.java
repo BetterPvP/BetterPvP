@@ -117,6 +117,7 @@ public class ClanRelationStore {
                     return null;
                 });
     }
+
     public void saveClanEnemy(IClan clan, ClanEnemy enemy) {
         database.getAsyncDslContext()
                 .executeAsyncVoid(ctx -> ctx.insertInto(CLAN_ENEMIES)
@@ -179,6 +180,7 @@ public class ClanRelationStore {
 
         return enemies;
     }
+
     public Map<Integer, Double> getDominanceScale() {
         HashMap<Integer, Double> dominanceScale = new HashMap<>();
 

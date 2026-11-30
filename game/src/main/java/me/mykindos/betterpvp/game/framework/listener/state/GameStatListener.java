@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.game.GameTeamMapNativeStat;
 import me.mykindos.betterpvp.core.client.stats.impl.game.GameTeamMapStat;
 import me.mykindos.betterpvp.core.client.stats.listeners.TimedStatListener;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.game.GamePlugin;
 import me.mykindos.betterpvp.game.framework.ServerController;
 import me.mykindos.betterpvp.game.framework.TeamGame;
@@ -31,7 +30,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.UUID;
 
 @Singleton
-@BPvPListener
 @CustomLog
 public class GameStatListener extends TimedStatListener {
     private final StatManager statManager;

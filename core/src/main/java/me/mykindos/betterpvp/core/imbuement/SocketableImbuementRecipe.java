@@ -160,7 +160,8 @@ public class SocketableImbuementRecipe extends ImbuementRecipe {
         SocketableContainerComponent newContainer = new SocketableContainerComponent(
                 existing.getSockets(),
                 existing.getMaxSockets(),
-                newSocketables
+                newSocketables,
+                existing.getUnknownRunes()
         );
 
         return targetItem.withComponent(newContainer);

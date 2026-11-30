@@ -13,7 +13,7 @@ import me.mykindos.betterpvp.game.framework.model.Lifecycled;
 import me.mykindos.betterpvp.game.framework.model.stats.StatManager;
 import me.mykindos.betterpvp.game.framework.model.team.Team;
 import me.mykindos.betterpvp.game.framework.state.GameState;
-import me.mykindos.betterpvp.game.guice.GameScoped;
+import me.mykindos.betterpvp.game.framework.match.MatchScope;
 import me.mykindos.betterpvp.game.impl.ctf.CaptureTheFlag;
 import me.mykindos.betterpvp.game.impl.ctf.model.Flag;
 import org.bukkit.Location;
@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-@GameScoped
+@MatchScope
 @CustomLog
 public class GameController implements Lifecycled {
     @Getter private final Map<Team, Flag> flags = new HashMap<>();

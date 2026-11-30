@@ -26,9 +26,11 @@ import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilInventory;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
+import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import me.mykindos.betterpvp.ledger.LedgerAccounts;
 import me.mykindos.betterpvp.ledger.LedgerStatus;
+import me.mykindos.betterpvp.shops.Shops;
 import me.mykindos.betterpvp.shops.shops.ShopManager;
 import me.mykindos.betterpvp.shops.shops.items.DynamicShopItem;
 import me.mykindos.betterpvp.shops.shops.items.ShopItem;
@@ -46,6 +48,7 @@ import org.bukkit.inventory.ItemStack;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -61,13 +64,15 @@ public class ShopListener implements Listener {
     private final ShopItemSellService shopItemSellService;
     private final ShopManager shopManager;
     private final Ledger ledger;
+    private final Shops plugin;
     /** Runs a payment sent again after the ledger's answer was lost. */
     Executor retryDelay = CompletableFuture.delayedExecutor(30, TimeUnit.SECONDS);
 
     @Inject
     ShopListener(ItemRegistry registry, ItemFactory itemFactory, ClientManager clientManager,
-                        ShopItemSellService shopItemSellService, ShopManager shopManager, Ledger ledger) {
+                        ShopItemSellService shopItemSellService, ShopManager shopManager, Ledger ledger, Shops plugin) {
         this.ledger = ledger;
+        this.plugin = plugin;
         this.registry = registry;
         this.itemFactory = itemFactory;
         this.clientManager = clientManager;
@@ -331,22 +336,32 @@ public class ShopListener implements Listener {
         shopManager.getShopItemRepository().updateStock(dynamicShopItems);
     }
 
-    @UpdateEvent(delay = 3_600_000) // 2 Hours
+    @UpdateEvent(delay = 3_600_000) // 1 hour
     public void refreshStocks() {
-        shopManager.getShopItems().get().values().forEach(shopItems -> {
-            shopItems.forEach(shopItem -> {
-                if (shopItem instanceof DynamicShopItem dynamicShopItem) {
-                    if (dynamicShopItem.getCurrentStock() < dynamicShopItem.getBaseStock()) {
-                        setCurrentStockAndNotify(dynamicShopItem, (int) (dynamicShopItem.getCurrentStock() + (dynamicShopItem.getBaseStock() / 15)));
-                    } else if (dynamicShopItem.getCurrentStock() > dynamicShopItem.getBaseStock()) {
-                        setCurrentStockAndNotify(dynamicShopItem, (int) (dynamicShopItem.getCurrentStock() - (dynamicShopItem.getBaseStock() / 15)));
-                    }
-                }
-            });
-        });
+        // Every server runs this, so the shared stock drifts only where no other server drifted it this hour. The
+        // guard is under an hour so a timer running a little early still finds the stock due.
+        shopManager.getShopItemRepository().driftStock(System.currentTimeMillis(), TimeUnit.MINUTES.toMillis(50))
+                .thenAccept(drifted -> UtilServer.runTask(plugin, () -> loadDrifted(drifted)))
+                .exceptionally(ex -> {
+                    log.error("Failed to drift dynamic shop stock", ex).submit();
+                    return null;
+                });
 
         UtilMessage.broadcast("shops.prefix", "shops.dynamic_prices.updated",
                 Component.text("This means that buy / sell prices on farming items have been adjusted to reflect the current market.", NamedTextColor.GRAY));
+    }
+
+    private void loadDrifted(Map<Integer, Integer> drifted) {
+        shopManager.getShopItems().get().values().forEach(shopItems -> shopItems.forEach(shopItem -> {
+            if (shopItem instanceof DynamicShopItem dynamicShopItem && drifted.containsKey(dynamicShopItem.getId())) {
+                final int oldBuyPrice = dynamicShopItem.getBuyPrice();
+                final int oldSellPrice = dynamicShopItem.getSellPrice();
+                dynamicShopItem.loadStock(drifted.get(dynamicShopItem.getId()));
+                if (oldBuyPrice != dynamicShopItem.getBuyPrice() || oldSellPrice != dynamicShopItem.getSellPrice()) {
+                    shopManager.notifyDynamicPriceChanged(dynamicShopItem);
+                }
+            }
+        }));
     }
 
     private void setCurrentStockAndNotify(DynamicShopItem shopItem, int currentStock) {

@@ -4,7 +4,6 @@ import com.google.common.base.Preconditions;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.Getter;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.game.GamePlugin;
@@ -37,7 +36,6 @@ import java.util.TimerTask;
  * <p>
  * Global scope, its lifecycle is that of the server.
  */
-@BPvPListener
 @Singleton
 public class TransitionHandler implements Listener {
 
@@ -106,7 +104,7 @@ public class TransitionHandler implements Listener {
     private void startGameTimer() {
         final AbstractGame<?, ?> game = controller.getCurrentGame();
         Preconditions.checkState(game != null, "Game is null");
-        final GameDurationAttribute gameDurationAttribute = game.getAttribute(GameDurationAttribute.class);
+        final GameDurationAttribute gameDurationAttribute = game.getConfiguration().getGameDurationAttribute();
         startCountdown(gameDurationAttribute.getValue(), GameState.ENDING, false);
     }
 
@@ -167,7 +165,7 @@ public class TransitionHandler implements Listener {
                     return false;
                 }
 
-                int requiredPlayers = game.getAttribute(RequiredPlayersAttribute.class).getValue();
+                int requiredPlayers = game.getConfiguration().getRequiredPlayersAttribute().getValue();
                 if (playerController.getParticipants().size() < requiredPlayers) {
                     // Not enough players, cancel countdown and return to waiting
                     cancelCurrentTask();
@@ -182,7 +180,7 @@ public class TransitionHandler implements Listener {
                     return false;
                 }
 
-                int requiredPlayers = game.getAttribute(RequiredPlayersAttribute.class).getValue();
+                int requiredPlayers = game.getConfiguration().getRequiredPlayersAttribute().getValue();
                 if ((bypassPause || !startPausedAttribute.getValue()) && playerController.getParticipants().size() >= requiredPlayers) {
                     // Enough players and start isnt paused, start countdown
                     controller.transitionTo(GameState.STARTING);
@@ -222,7 +220,7 @@ public class TransitionHandler implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onGame(GameChangeEvent event) {
         if (event.getNewGame() != null) {
-            event.getNewGame().getAttribute(RequiredPlayersAttribute.class).addChangeListener((old, newValue) -> checkStateRequirements());
+            event.getNewGame().getConfiguration().getRequiredPlayersAttribute().addChangeListener((old, newValue) -> checkStateRequirements());
         }
     }
 }

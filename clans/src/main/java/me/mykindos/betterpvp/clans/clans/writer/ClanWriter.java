@@ -1,12 +1,15 @@
 package me.mykindos.betterpvp.clans.clans.writer;
 
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.protocol.ClanCounters;
 import me.mykindos.betterpvp.core.components.clans.IClan;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import org.jetbrains.annotations.NotNull;
 
+import java.math.BigDecimal;
+import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -55,6 +58,20 @@ public interface ClanWriter {
 
     /** Persists a property the clan already holds. Writes may wait for {@link #flushProperties(boolean)}. */
     void saveProperty(@NotNull Clan clan, @NotNull String property, @NotNull Object value);
+
+    /**
+     * Persists a change to one of the {@link ClanCounters counters} as the amount
+     * this server added, so a change another server made at the same time is kept. Writes may wait for
+     * {@link #flushProperties(boolean)}.
+     */
+    void addToProperty(@NotNull Clan clan, @NotNull String property, @NotNull BigDecimal amount);
+
+    /**
+     * Drains the clan's energy for one drain period, once for the whole network however many servers ask.
+     *
+     * @return the energy left, when this call is the one that drained it, and empty otherwise
+     */
+    @NotNull CompletableFuture<OptionalInt> drainEnergy(@NotNull Clan clan, long period);
 
     /** Writes every property still waiting. */
     void flushProperties(boolean async);

@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerUseSkillEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.model.ProgressBar;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.display.component.PermanentComponent;
@@ -38,7 +37,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * Handles player teleportation and game start countdown when in IN_GAME state
  */
-@BPvPListener
 @CustomLog
 @Singleton
 public class GameStartHandler implements Listener {

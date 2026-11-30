@@ -2,7 +2,7 @@ package me.mykindos.betterpvp.game.impl.ctf.model.attribute;
 
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.game.framework.model.attribute.BoundAttribute;
-import me.mykindos.betterpvp.game.guice.GameScoped;
+import me.mykindos.betterpvp.game.framework.match.MatchScope;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -11,7 +11,7 @@ import java.time.Duration;
 /**
  * Attribute for configuring the sudden death duration in CTF.
  */
-@GameScoped
+@MatchScope
 public class SuddenDeathDurationAttribute extends BoundAttribute<Duration> {
 
     @Inject

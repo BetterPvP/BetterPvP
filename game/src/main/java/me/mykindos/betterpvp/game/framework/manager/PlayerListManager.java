@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.game.framework.manager;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.game.framework.ServerController;
 import me.mykindos.betterpvp.game.framework.TeamGame;
 import me.mykindos.betterpvp.game.framework.model.team.Team;
@@ -20,7 +19,6 @@ import org.bukkit.scoreboard.Scoreboard;
 /**
  * Manages player name colors in the tab list
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class PlayerListManager implements Listener {

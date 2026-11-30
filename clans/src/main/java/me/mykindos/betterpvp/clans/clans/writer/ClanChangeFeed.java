@@ -45,6 +45,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Keeps this server's clans in step with Postgres when the Clans service writes them.
@@ -53,6 +54,9 @@ import java.util.concurrent.Executors;
  * a time so reads land in the order the service applied them, and folded into the in-memory clans on the main thread.
  * Objects that already exist are updated in place, so code holding a {@link Clan} or {@link ClanMember} keeps a live
  * reference. Each change re-reads only the {@link Part}s its op touches.
+ * <p>
+ * Announcements are not guaranteed to arrive, so the feed counts them. A change whose number skips one, or a stored
+ * number that runs ahead of the last one heard, means a change was missed, and every clan is read again.
  */
 @CustomLog
 @Singleton
@@ -78,6 +82,10 @@ public class ClanChangeFeed {
     private final Provider<ClanBank> bank;
     private final ExecutorService reader = Executors.newSingleThreadExecutor(
             runnable -> Thread.ofPlatform().name("clans-change-feed").daemon().unstarted(runnable));
+    /** The highest change number heard or caught up to, or -1 before the first. */
+    private final AtomicLong seen = new AtomicLong(-1);
+    /** The stored number at the previous check, which tells a missed change from one still on its way. */
+    private final AtomicLong storedAtLastCheck = new AtomicLong(-1);
 
     @Inject
     public ClanChangeFeed(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull ClanRepository repository,
@@ -92,7 +100,7 @@ public class ClanChangeFeed {
     public static @NotNull Set<Part> partsOf(@NotNull ClanOp op) {
         return switch (op) {
             case CAMP_PERMISSION -> EnumSet.of(Part.CLAN, Part.CAMP);
-            case PROPERTIES -> EnumSet.of(Part.CLAN, Part.PROPERTIES);
+            case PROPERTIES, PROPERTIES_ADD, ENERGY_DRAIN -> EnumSet.of(Part.CLAN, Part.PROPERTIES);
             case CORE -> EnumSet.of(Part.CLAN, Part.HOME);
             case BANNER -> EnumSet.of(Part.CLAN, Part.BANNER);
             case VAULT -> EnumSet.of(Part.CLAN, Part.VAULT);
@@ -110,7 +118,51 @@ public class ClanChangeFeed {
             log.warn("Ignored an unreadable clan change {}", message.getPayload()).submit();
             return;
         }
+        final long previous = seen.getAndAccumulate(change.getSequence(), Math::max);
+        if (previous >= 0 && change.getSequence() > previous + 1) {
+            log.warn("Missed clan changes {} to {}, reading every clan again", previous + 1, change.getSequence() - 1)
+                    .submit();
+            resync();
+            return;
+        }
         refresh(change.getClans(), partsOf(change.getOp()));
+    }
+
+    /**
+     * Counts changes from the one stored now. Called before the clans are first read, so a change applied between
+     * that read and the subscription shows as a gap.
+     */
+    public void startFrom(long sequence) {
+        seen.set(sequence);
+    }
+
+    /**
+     * Compares the stored change number with the last one heard, and reads every clan again when a change was missed:
+     * during a NATS outage, or as the last announcement before a quiet spell. A change counts as missed only once the
+     * stored number has stayed ahead for two checks, so an announcement still on its way is not mistaken for one.
+     * Reads Postgres, so call it off the main thread.
+     */
+    public void checkForMissedChanges() {
+        final long stored = repository.getChangeSequence();
+        final long previous = storedAtLastCheck.getAndSet(stored);
+        if (stored == previous && stored > seen.get()) {
+            log.warn("Missed clan changes up to {}, reading every clan again", stored).submit();
+            seen.accumulateAndGet(stored, Math::max);
+            resync();
+        }
+    }
+
+    /** Reads every clan of this realm again, those this server holds and any it never heard were made. */
+    private void resync() {
+        reader.execute(() -> {
+            final Set<Long> ids = new HashSet<>(clanManager.getObjects().keySet());
+            try {
+                ids.addAll(repository.getIds());
+            } catch (RuntimeException ex) {
+                log.error("Failed to list the clans, reading only those held here", ex).submit();
+            }
+            refresh(ids, EnumSet.allOf(Part.class));
+        });
     }
 
     /** Re-reads {@code parts} of {@code clanIds} from Postgres and brings this server's copies in line with them. */

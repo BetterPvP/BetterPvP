@@ -4,6 +4,7 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.chat.ignore.IIgnoreService;
 import me.mykindos.betterpvp.core.client.Client;
+import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
@@ -102,8 +103,8 @@ class PrivateMessagesTest {
         messages = new PrivateMessages(bus, clientManager, filterService, ignoreService,
                 mock(EffectManager.class)) {
             @Override
-            protected boolean isHidden(@NotNull Player target, @NotNull Client senderClient) {
-                return hidden.contains(target);
+            protected boolean isHidden(@NotNull Player target, boolean senderSeesHidden) {
+                return !senderSeesHidden && hidden.contains(target);
             }
         };
     }
@@ -246,6 +247,37 @@ class PrivateMessagesTest {
     }
 
     @Test
+    @DisplayName("a recipient hidden on the server holding them reads as offline to a sender elsewhere")
+    void aRecipientHiddenElsewhereIsNotFound() {
+        final Player target = online(targetClient);
+        hidden.add(target);
+
+        assertTrue(bus.ask(question(THERE, targetClient.getUniqueId())).isEmpty(),
+                "an answer would tell the sender the hidden recipient is online");
+        verify(target, never()).sendMessage(any(Component.class));
+    }
+
+    @Test
+    @DisplayName("an admin elsewhere still reaches a hidden recipient")
+    void anAdminElsewhereReachesAHiddenRecipient() {
+        final Player target = online(targetClient);
+        hidden.add(target);
+        assertEquals(1, bus.ask(question(THERE, targetClient.getUniqueId(), true)).size());
+        verify(target).sendMessage(any(Component.class));
+    }
+
+    @Test
+    @DisplayName("the question tells the holding server whether the sender may see hidden players")
+    void theQuestionCarriesWhetherTheSenderSeesHidden() {
+        when(senderClient.hasRank(Rank.ADMIN)).thenReturn(true);
+        bus.replies = List.of();
+
+        send("Listener");
+
+        assertEquals("true", bus.requested.getFirst().getOrDefault("senderSeesHidden", ""));
+    }
+
+    @Test
     @DisplayName("a question this server asked is not answered by this server")
     void ourOwnQuestionIsNotAnsweredHere() {
         final Player target = online(targetClient);
@@ -270,7 +302,12 @@ class PrivateMessagesTest {
     }
 
     private BusMessage question(String origin, UUID target) {
+        return question(origin, target, false);
+    }
+
+    private BusMessage question(String origin, UUID target, boolean senderSeesHidden) {
         final Map<String, String> payload = new HashMap<>();
+        payload.put("senderSeesHidden", Boolean.toString(senderSeesHidden));
         payload.put("sender", senderClient.getUniqueId().toString());
         payload.put("senderName", "Speaker");
         payload.put("target", target.toString());

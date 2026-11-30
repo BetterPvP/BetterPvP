@@ -5,13 +5,13 @@ import me.mykindos.betterpvp.core.client.stats.impl.game.GameTeamMapNativeStat;
 import me.mykindos.betterpvp.core.combat.death.events.CustomDeathEvent;
 import me.mykindos.betterpvp.game.framework.listener.player.event.ParticipantPreRespawnEvent;
 import me.mykindos.betterpvp.game.framework.model.stats.StatManager;
-import me.mykindos.betterpvp.game.guice.GameScoped;
+import me.mykindos.betterpvp.game.framework.match.MatchScope;
 import me.mykindos.betterpvp.game.impl.ctf.controller.GameController;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
-@GameScoped
+@MatchScope
 public class SuddenDeathListener implements Listener {
 
     private final GameController gameController;

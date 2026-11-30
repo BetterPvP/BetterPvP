@@ -12,7 +12,7 @@ import me.mykindos.betterpvp.game.framework.model.player.PlayerController;
 import me.mykindos.betterpvp.game.framework.model.setting.hotbar.HotBarLayoutManager;
 import me.mykindos.betterpvp.game.framework.model.stats.StatManager;
 import me.mykindos.betterpvp.game.framework.module.powerup.impl.Restock;
-import me.mykindos.betterpvp.game.guice.GameScoped;
+import me.mykindos.betterpvp.game.framework.match.MatchScope;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.event.HandlerList;
@@ -30,7 +30,7 @@ import java.util.function.Function;
  * Manages powerup points that allow players to refresh their inventory
  */
 @CustomLog
-@GameScoped
+@MatchScope
 public class PowerupManager implements Lifecycled {
 
     private final Set<Powerup> powerups = new HashSet<>();

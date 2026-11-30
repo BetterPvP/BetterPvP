@@ -17,6 +17,16 @@ public enum ClanOp {
     CAMP_PERMISSION,
     /** Sets the clan properties named in {@link ClanMutation#getProperties()}. */
     PROPERTIES,
+    /**
+     * Adds each number in {@link ClanMutation#getProperties()} to what is stored for that {@link ClanCounters counter},
+     * so changes made on two servers at once both count.
+     */
+    PROPERTIES_ADD,
+    /**
+     * Drains the clan's energy for the drain period in {@link ClanMutation#getValue()}, once however many servers ask.
+     * The reply carries the energy left to the one request that drained it, and every other request is refused.
+     */
+    ENERGY_DRAIN,
     /** Moves the clan core to {@link ClanMutation#getValue()}, or removes it when that is empty. */
     CORE,
     BANNER,

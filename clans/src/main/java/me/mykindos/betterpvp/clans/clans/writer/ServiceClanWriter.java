@@ -20,9 +20,12 @@ import me.mykindos.betterpvp.core.framework.net.MessageBus;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.jetbrains.annotations.NotNull;
 
+import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -46,6 +49,7 @@ public class ServiceClanWriter implements ClanWriter {
     private final ClanChangeFeed feed;
     private final ClanRepository repository;
     private final Map<Long, Map<String, String>> queuedProperties = new ConcurrentHashMap<>();
+    private final Map<Long, Map<String, BigDecimal>> queuedAmounts = new ConcurrentHashMap<>();
 
     @Inject
     public ServiceClanWriter(@NotNull Clans clans, @NotNull MessageBus bus, @NotNull ClanChangeFeed feed,
@@ -73,6 +77,7 @@ public class ServiceClanWriter implements ClanWriter {
     public void disband(@NotNull Clan clan) {
         repository.forgetQueuedProperties(clan);
         queuedProperties.remove(clan.getId());
+        queuedAmounts.remove(clan.getId());
         send(mutation(ClanOp.DISBAND, clan).build());
     }
 
@@ -143,8 +148,40 @@ public class ServiceClanWriter implements ClanWriter {
         if (property.equals(ClanProperty.BALANCE.name())) {
             return;
         }
-        final boolean first = queuedProperties.isEmpty();
+        final boolean first = nothingQueued();
         queuedProperties.computeIfAbsent(clan.getId(), id -> new ConcurrentHashMap<>()).put(property, value.toString());
+        scheduleFlush(first);
+    }
+
+    @Override
+    public void addToProperty(@NotNull Clan clan, @NotNull String property, @NotNull BigDecimal amount) {
+        final boolean first = nothingQueued();
+        queuedAmounts.computeIfAbsent(clan.getId(), id -> new ConcurrentHashMap<>()).merge(property, amount,
+                BigDecimal::add);
+        scheduleFlush(first);
+    }
+
+    @Override
+    public @NotNull CompletableFuture<OptionalInt> drainEnergy(@NotNull Clan clan, long period) {
+        final ClanMutation drain = mutation(ClanOp.ENERGY_DRAIN, clan).value(Long.toString(period)).build();
+        // Every server asks and all but one are refused, so a refusal here is the usual answer, not a failed write.
+        return bus.request(BusMessage.of(ClanTopics.MUTATE, drain.toPayload()), Duration.ofSeconds(3))
+                .handle((replies, error) -> {
+                    if (error != null || replies.isEmpty()) {
+                        return OptionalInt.empty();
+                    }
+                    final ClanReply reply = ClanReply.fromPayload(replies.getFirst().getPayload());
+                    return reply.isApplied() && reply.getValue() != null
+                            ? OptionalInt.of(Integer.parseInt(reply.getValue()))
+                            : OptionalInt.empty();
+                });
+    }
+
+    private boolean nothingQueued() {
+        return queuedProperties.isEmpty() && queuedAmounts.isEmpty();
+    }
+
+    private void scheduleFlush(boolean first) {
         if (first && clans.isEnabled()) {
             UtilServer.runTaskLater(clans, () -> flushProperties(true), 5L);
         }
@@ -156,6 +193,15 @@ public class ServiceClanWriter implements ClanWriter {
             final Map<String, String> properties = queuedProperties.remove(clanId);
             if (properties != null && !properties.isEmpty()) {
                 send(ClanMutation.builder().op(ClanOp.PROPERTIES).clan(clanId).properties(Map.copyOf(properties))
+                        .build());
+            }
+        }
+        for (Long clanId : List.copyOf(queuedAmounts.keySet())) {
+            final Map<String, BigDecimal> amounts = queuedAmounts.remove(clanId);
+            if (amounts != null && !amounts.isEmpty()) {
+                final Map<String, String> added = new HashMap<>();
+                amounts.forEach((property, amount) -> added.put(property, amount.toPlainString()));
+                send(ClanMutation.builder().op(ClanOp.PROPERTIES_ADD).clan(clanId).properties(Map.copyOf(added))
                         .build());
             }
         }

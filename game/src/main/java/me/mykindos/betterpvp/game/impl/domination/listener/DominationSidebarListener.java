@@ -5,7 +5,7 @@ import me.mykindos.betterpvp.core.framework.sidebar.events.SidebarBuildEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.game.framework.model.team.Team;
 import me.mykindos.betterpvp.game.framework.model.team.TeamProperties;
-import me.mykindos.betterpvp.game.guice.GameScoped;
+import me.mykindos.betterpvp.game.framework.match.MatchScope;
 import me.mykindos.betterpvp.game.impl.domination.Domination;
 import me.mykindos.betterpvp.game.impl.domination.controller.GameController;
 import net.kyori.adventure.text.Component;
@@ -22,7 +22,7 @@ import java.util.Comparator;
 import java.util.Map;
 import java.util.Objects;
 
-@GameScoped
+@MatchScope
 public class DominationSidebarListener implements Listener {
 
     private final Domination game;

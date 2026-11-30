@@ -1,11 +1,15 @@
 package me.mykindos.betterpvp.clans.service;
 
+import lombok.Value;
+import me.mykindos.betterpvp.clans.protocol.ClanCounters;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
 import me.mykindos.betterpvp.clans.protocol.ClanRanks;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import javax.sql.DataSource;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -27,12 +31,22 @@ public class ClanStore {
         this.dataSource = dataSource;
     }
 
-    public void apply(@NotNull ClanMutation mutation) throws ClanRefusal, SQLException {
+    /** @return the change's number, one more than the change before it across restarts too, and what the op produced */
+    public @NotNull Applied apply(@NotNull ClanMutation mutation) throws ClanRefusal, SQLException {
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
             try {
-                write(connection, mutation);
+                final String result;
+                if (mutation.getOp() == ClanOp.ENERGY_DRAIN) {
+                    requireClan(connection, mutation.getClan());
+                    result = drainEnergy(connection, mutation.getClan(), required(mutation.getValue()));
+                } else {
+                    write(connection, mutation);
+                    result = null;
+                }
+                final long sequence = nextSequence(connection);
                 connection.commit();
+                return new Applied(sequence, result);
             } catch (ClanRefusal | SQLException | RuntimeException ex) {
                 connection.rollback();
                 throw ex;
@@ -70,6 +84,8 @@ public class ClanStore {
                     clan, required(mutation.getScope()), Objects.requireNonNullElse(mutation.getRank(), ""),
                     Objects.requireNonNullElse(mutation.getAction(), ""), Boolean.TRUE.equals(mutation.getFlag()));
             case PROPERTIES -> properties(connection, clan, required(mutation.getProperties()));
+            case PROPERTIES_ADD -> addProperties(connection, clan, required(mutation.getProperties()));
+            case ENERGY_DRAIN -> throw new IllegalStateException("An energy drain is applied on its own");
             case CORE -> update(connection, "UPDATE clans SET home = ? WHERE id = ?",
                     Objects.requireNonNullElse(mutation.getValue(), ""), clan);
             case BANNER -> update(connection, "UPDATE clan_metadata SET banner = ? WHERE clan = ?",
@@ -87,6 +103,24 @@ public class ClanStore {
         }
     }
 
+    /** A change the store applied: its number, and what the op produced for the ops that answer with something. */
+    @Value
+    public static class Applied {
+        long sequence;
+        @Nullable String value;
+    }
+
+    private static long nextSequence(@NotNull Connection connection) throws SQLException {
+        try (PreparedStatement statement = prepare(connection, """
+                INSERT INTO clan_change_sequence (id, sequence) VALUES (1, 1)
+                ON CONFLICT (id) DO UPDATE SET sequence = clan_change_sequence.sequence + 1
+                RETURNING sequence""");
+             ResultSet result = statement.executeQuery()) {
+            result.next();
+            return result.getLong(1);
+        }
+    }
+
     private void properties(@NotNull Connection connection, long clan, @NotNull Map<String, String> properties)
             throws SQLException {
         for (Map.Entry<String, String> property : properties.entrySet()) {
@@ -95,6 +129,61 @@ public class ClanStore {
                     ON CONFLICT (clan, property) DO UPDATE SET value = EXCLUDED.value""",
                     clan, property.getKey(), property.getValue());
         }
+    }
+
+    private void addProperties(@NotNull Connection connection, long clan, @NotNull Map<String, String> amounts)
+            throws ClanRefusal, SQLException {
+        for (Map.Entry<String, String> amount : amounts.entrySet()) {
+            final String property = amount.getKey();
+            if (!ClanCounters.isCounter(property)) {
+                throw new ClanRefusal(property + " is not a counted property");
+            }
+            final BigDecimal added;
+            try {
+                added = new BigDecimal(amount.getValue());
+            } catch (NumberFormatException ex) {
+                throw new ClanRefusal(property + " cannot grow by " + amount.getValue());
+            }
+            // LEAST and GREATEST skip a null bound, which is how a counter without one is left open.
+            update(connection, """
+                    INSERT INTO clan_properties (clan, property, value)
+                    VALUES (?, ?, LEAST(?::numeric, GREATEST(?::numeric, ?::numeric))::text)
+                    ON CONFLICT (clan, property) DO UPDATE SET value = LEAST(?::numeric, GREATEST(?::numeric,
+                        COALESCE(NULLIF(clan_properties.value, ''), '0')::numeric + ?::numeric))::text""",
+                    clan, property, ClanCounters.max(property), ClanCounters.min(property), added,
+                    ClanCounters.max(property), ClanCounters.min(property), added);
+        }
+    }
+
+    /** Drains the clan once for {@code period}, and answers with the energy left. */
+    private @NotNull String drainEnergy(@NotNull Connection connection, long clan, @NotNull String period)
+            throws ClanRefusal, SQLException {
+        final long drainPeriod;
+        try {
+            drainPeriod = Long.parseLong(period);
+        } catch (NumberFormatException ex) {
+            throw new ClanRefusal("Drain period " + period + " is not a number");
+        }
+        final int claimed = update(connection, """
+                INSERT INTO clan_energy_drains (clan, period) VALUES (?, ?)
+                ON CONFLICT (clan) DO UPDATE SET period = EXCLUDED.period
+                WHERE clan_energy_drains.period < EXCLUDED.period""", clan, drainPeriod);
+        if (claimed == 0) {
+            throw new ClanRefusal("Clan " + clan + " was already drained for period " + drainPeriod);
+        }
+
+        final int territory = Integer.parseInt(text(connection,
+                "SELECT COUNT(*) FROM clan_territory WHERE clan = ?", clan));
+        final String stored = text(connection,
+                "SELECT value FROM clan_properties WHERE clan = ? AND property = ? FOR UPDATE", clan, ClanCounters.ENERGY);
+        final int energy = stored == null || stored.isEmpty()
+                ? ClanCounters.DEFAULT_ENERGY
+                : new BigDecimal(stored).intValue();
+        final String left = Integer.toString(energy - ClanCounters.energyDrain(territory));
+        update(connection, """
+                INSERT INTO clan_properties (clan, property, value) VALUES (?, ?, ?)
+                ON CONFLICT (clan, property) DO UPDATE SET value = EXCLUDED.value""", clan, ClanCounters.ENERGY, left);
+        return left;
     }
 
     private void claim(@NotNull Connection connection, long clan, @NotNull String chunk)
@@ -252,6 +341,15 @@ public class ClanStore {
         try (PreparedStatement statement = prepare(connection, sql, arguments);
              ResultSet result = statement.executeQuery()) {
             return result.next();
+        }
+    }
+
+    /** The first column of the first row, or null when there is no row. */
+    private static @Nullable String text(@NotNull Connection connection, @NotNull String sql, Object... arguments)
+            throws SQLException {
+        try (PreparedStatement statement = prepare(connection, sql, arguments);
+             ResultSet result = statement.executeQuery()) {
+            return result.next() ? result.getString(1) : null;
         }
     }
 

@@ -82,8 +82,12 @@ public class StatContainerSerializer implements ComponentSerializer<StatContaine
                     continue;
                 }
 
-                ItemStat<?> stat = entry.getValue().deserialize(item, statContainer);
-                modifierStats.add(stat);
+                try {
+                    modifierStats.add(entry.getValue().deserialize(item, statContainer));
+                } catch (RuntimeException ex) {
+                    // A stat removed from the game or from this base item is dropped, so the rest still loads
+                    log.warn("Dropped a stat from {}: {}", item.getBaseItem(), ex.getMessage()).submit();
+                }
                 break;
             }
         }

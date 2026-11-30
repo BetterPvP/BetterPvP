@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.playerstate.session;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -13,6 +14,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class PlayerDataFlushes implements PlayerDataFlush {
 
     private final List<PlayerDataFlush> flushes = new CopyOnWriteArrayList<>();
+
+    @Inject
+    public PlayerDataFlushes() {
+    }
 
     public void register(@NotNull PlayerDataFlush flush) {
         flushes.add(flush);

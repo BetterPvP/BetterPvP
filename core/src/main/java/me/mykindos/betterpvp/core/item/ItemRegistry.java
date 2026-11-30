@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item;
 
 import com.google.common.base.Preconditions;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.item.adapter.BukkitMaterialAdapter;
@@ -50,7 +50,7 @@ public class ItemRegistry {
     private final CompletableFuture<Void> vanillaItems;
 
     @Inject
-    private ItemRegistry() {
+    ItemRegistry() {
         // Kick off async registration at startup
         vanillaItems = CompletableFuture.runAsync(() -> {
             BukkitMaterialAdapter.registerDefaults(fallbackItems, items, sortedItems);

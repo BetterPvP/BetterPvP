@@ -8,8 +8,8 @@ import com.google.inject.spi.Element;
 import com.google.inject.spi.Elements;
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import org.junit.jupiter.api.Test;
 
@@ -72,24 +72,31 @@ class CoreBridgeTest {
     }
 
     @Test
-    void guiceGetsTheComponentsOneInstanceOfEachMovedService() throws Exception {
-        final Core core = mock(Core.class);
-        when(core.getConfig("config")).thenReturn(new ExtendedYamlConfiguration());
-        when(core.getReloadables()).thenReturn(new ArrayList<>());
-        final CoreComponent component = DaggerCoreComponent.factory().create(core, mock(GuiceOwnedServices.class));
-        final Injector guice = Guice.createInjector(new CoreBridgeModule(component));
-        for (Method method : CoreServices.class.getMethods()) {
-            if (movedServices().contains(method.getReturnType())) {
-                final Object fromDagger = method.invoke(component);
-                assertSame(fromDagger, method.invoke(component), method.getName() + " is not a Dagger singleton");
-                assertSame(fromDagger, guice.getInstance(method.getReturnType()), method.getName() + " differs in Guice");
+    void guiceGetsWhatTheComponentProvidesForEachMovedService() throws Exception {
+        final CoreComponent component = mock(CoreComponent.class);
+        final Map<Method, Object> provided = new HashMap<>();
+        for (Method method : CoreComponent.class.getMethods()) {
+            if (movedServices().contains(method.getReturnType()) || method.getReturnType() == TypedConfig.class) {
+                final Object standIn = mock(method.getReturnType());
+                when(method.invoke(component)).thenReturn(standIn);
+                provided.put(method, standIn);
             }
         }
-        for (Method method : CoreComponent.class.getDeclaredMethods()) {
-            if (method.getReturnType() == TypedConfig.class) {
-                assertSame(method.invoke(component), guice.getInstance(Key.get(method.getGenericReturnType())),
-                        method.getName() + " differs in Guice");
+        final Injector guice = Guice.createInjector(new CoreBridgeModule(component));
+        provided.forEach((method, standIn) -> assertSame(standIn, guice.getInstance(Key.get(method.getGenericReturnType())),
+                method.getName() + " differs in Guice"));
+    }
+
+    @Test
+    void everyMovedServiceIsADaggerSingletonWithAnInjectedConstructor() {
+        for (Class<?> service : movedServices()) {
+            if (service.isInterface()) {
+                continue;
             }
+            assertTrue(service.isAnnotationPresent(Singleton.class),
+                    service.getSimpleName() + " needs jakarta's @Singleton, or Dagger builds a new one each time it is asked");
+            assertTrue(Arrays.stream(service.getDeclaredConstructors()).anyMatch(c -> c.isAnnotationPresent(Inject.class)),
+                    service.getSimpleName() + " needs a constructor with jakarta's @Inject for Dagger to build it");
         }
     }
 

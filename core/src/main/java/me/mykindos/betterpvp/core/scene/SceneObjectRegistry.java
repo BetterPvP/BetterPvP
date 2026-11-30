@@ -2,8 +2,8 @@ package me.mykindos.betterpvp.core.scene;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.scene.controller.SceneMaterializationController;
 import me.mykindos.betterpvp.core.scene.npc.HumanNpcInteractController;
 import me.mykindos.betterpvp.core.scene.npc.PlayerListPacketController;
@@ -47,7 +47,7 @@ public final class SceneObjectRegistry {
     private SceneMaterializationController materializationController;
 
     @Inject
-    private SceneObjectRegistry() {
+    SceneObjectRegistry() {
         PacketEvents.getAPI().getEventManager()
                 .registerListener(new PlayerListPacketController(this), PacketListenerPriority.NORMAL);
         PacketEvents.getAPI().getEventManager()

@@ -2,9 +2,6 @@ package me.mykindos.betterpvp.core.framework.feature;
 
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
-import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
-import me.mykindos.betterpvp.core.combat.delay.DamageDelayManager;
 import me.mykindos.betterpvp.core.combat.health.EntityHealthService;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatLeaderboard;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
@@ -20,9 +17,7 @@ import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
-import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.impl.ability.EndlessQuiverAbility;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerInteraction;
@@ -34,14 +29,9 @@ import me.mykindos.betterpvp.core.item.temper.TemperService;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.loot.session.LootSessionController;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
-import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
 import me.mykindos.betterpvp.core.quest.QuestManager;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationManager;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
-import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
-import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
-import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
-import me.mykindos.betterpvp.core.utilities.model.display.PlayerHeadProvider;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import me.mykindos.betterpvp.core.world.construction.ConstructionChecks;
 import me.mykindos.betterpvp.core.world.construction.ConstructionService;
@@ -54,9 +44,7 @@ import me.mykindos.betterpvp.core.world.construction.blueprint.BlueprintSessions
 import me.mykindos.betterpvp.core.world.construction.view.StructureViews;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSites;
-import me.mykindos.betterpvp.core.world.schematic.BlockBatchStore;
 import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
-import me.mykindos.betterpvp.core.world.schematic.SchematicService;
 import me.mykindos.betterpvp.core.world.schematic.ghost.GhostPreviews;
 import me.mykindos.betterpvp.core.world.settler.ProfessionRegistry;
 import me.mykindos.betterpvp.core.world.settler.SettlerGenerator;
@@ -74,8 +62,6 @@ import me.mykindos.betterpvp.core.world.site.PlayerWhereabouts;
 import me.mykindos.betterpvp.core.world.site.Residency;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteLandings;
-import me.mykindos.betterpvp.core.world.site.SiteOwners;
-import me.mykindos.betterpvp.core.world.site.SiteRegistry;
 import me.mykindos.betterpvp.core.world.site.SiteWorlds;
 import me.mykindos.betterpvp.core.world.site.crew.CrewService;
 import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
@@ -89,8 +75,6 @@ public interface GuiceOwnedServices {
 
     AgonesLifecycle agonesLifecycle();
 
-    BlockBatchStore blockBatchStore();
-
     BlockTagManager blockTagManager();
 
     BlueprintSessions blueprintSessions();
@@ -98,8 +82,6 @@ public interface GuiceOwnedServices {
     CannonService cannonService();
 
     ClientManager clientManager();
-
-    CombatFeaturesService combatFeaturesService();
 
     ComponentLookupService componentLookupService();
 
@@ -123,10 +105,6 @@ public interface GuiceOwnedServices {
 
     CutsceneManager cutsceneManager();
 
-    DamageDelayManager damageDelayManager();
-
-    DamageLogManager damageLogManager();
-
     Database database();
 
     EndlessQuiverAbility endlessQuiverAbility();
@@ -147,13 +125,9 @@ public interface GuiceOwnedServices {
 
     GuiScreens guiScreens();
 
-    IndicatorService indicatorService();
-
     ItemFactory itemFactory();
 
     ItemModelOverrideService itemModelOverrideService();
-
-    ItemRegistry itemRegistry();
 
     Ledger ledger();
 
@@ -171,10 +145,6 @@ public interface GuiceOwnedServices {
 
     Places places();
 
-    PlayerDataFlushes playerDataFlushes();
-
-    PlayerHeadProvider playerHeadProvider();
-
     PlayerWhereabouts playerWhereabouts();
 
     ProfessionRegistry professionRegistry();
@@ -191,11 +161,7 @@ public interface GuiceOwnedServices {
 
     RuneSlotDistributionRegistry runeSlotDistributionRegistry();
 
-    SceneObjectRegistry sceneObjectRegistry();
-
     SchematicRenderer schematicRenderer();
-
-    SchematicService schematicService();
 
     // Fully qualified, since the site package has a CrewService of its own
     me.mykindos.betterpvp.core.world.settler.crew.CrewService settlerCrewService();
@@ -214,10 +180,6 @@ public interface GuiceOwnedServices {
 
     SiteLandings siteLandings();
 
-    SiteOwners siteOwners();
-
-    SiteRegistry siteRegistry();
-
     SiteStorage siteStorage();
 
     SiteWorlds siteWorlds();
@@ -230,15 +192,11 @@ public interface GuiceOwnedServices {
 
     StructureViews structureViews();
 
-    TaskScheduler taskScheduler();
-
     TemperService temperService();
 
     TraitRegistry traitRegistry();
 
     TreeFellerInteraction treeFellerInteraction();
-
-    UpdateEventExecutor updateEventExecutor();
 
     WorldBlockHandler worldBlockHandler();
 

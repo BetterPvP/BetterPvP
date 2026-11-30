@@ -1,7 +1,8 @@
 package me.mykindos.betterpvp.core.combat;
 
 import com.google.common.collect.MapMaker;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.events.PlayerCombatFeatureStateChangeEvent;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.entity.Player;
@@ -13,6 +14,10 @@ import java.util.Set;
 public class CombatFeaturesService {
 
     private final Set<Player> inactive = Collections.newSetFromMap(new MapMaker().weakKeys().makeMap());
+
+    @Inject
+    CombatFeaturesService() {
+    }
 
     public boolean isActive(Player player) {
         return !inactive.contains(player);

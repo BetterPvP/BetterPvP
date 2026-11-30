@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,6 +22,10 @@ import java.util.concurrent.ConcurrentHashMap;
 public class SiteOwners {
 
     private final Map<String, SiteOwnership> ownership = new ConcurrentHashMap<>();
+
+    @Inject
+    public SiteOwners() {
+    }
 
     public void register(@NotNull String siteId, @NotNull SiteOwnership owner) {
         ownership.put(siteId.toLowerCase(Locale.ROOT), owner);

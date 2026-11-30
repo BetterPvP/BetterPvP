@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.settler.morale;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.settler.Roster;
@@ -33,7 +33,7 @@ public class MoraleEngine implements Listener {
     private final LongSupplier clock;
 
     @Inject
-    public MoraleEngine(@NotNull SettlerService settlers, @NotNull SiteInstances instances) {
+    MoraleEngine(@NotNull SettlerService settlers, @NotNull SiteInstances instances) {
         this(settlers, instances, System::currentTimeMillis);
     }
 

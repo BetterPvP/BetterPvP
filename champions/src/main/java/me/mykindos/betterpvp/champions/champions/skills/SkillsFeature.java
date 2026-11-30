@@ -2,8 +2,10 @@ package me.mykindos.betterpvp.champions.champions.skills;
 
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.RootedSkillListener;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillActivationListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillChatListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillListener;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillLoadoutListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillStatListener;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
 import org.bukkit.event.Listener;
@@ -24,8 +26,11 @@ public final class SkillsFeature implements Feature {
             RootedSkillListener rootedSkillListener,
             SkillChatListener skillChatListener,
             SkillListener skillListener,
+            SkillActivationListener skillActivationListener,
+            SkillLoadoutListener skillLoadoutListener,
             SkillStatListener skillStatListener) {
-        listeners.addAll(List.of(rootedSkillListener, skillChatListener, skillListener, skillStatListener));
+        listeners.addAll(List.of(rootedSkillListener, skillChatListener, skillListener, skillActivationListener,
+                skillLoadoutListener, skillStatListener));
         skills.getSkills().stream()
                 .filter(Listener.class::isInstance)
                 .map(Listener.class::cast)

@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.framework.economy.ledger;
 
-import com.google.inject.AbstractModule;
-import com.google.inject.Provides;
-import com.google.inject.Singleton;
+import dagger.Module;
+import dagger.Provides;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.net.NatsConnection;
@@ -28,12 +28,16 @@ import java.util.concurrent.CompletableFuture;
  * local ledger there would let two servers each hold a different balance for one player.
  */
 @CustomLog
-public class LedgerModule extends AbstractModule {
+@Module
+public final class LedgerModule {
+
+    private LedgerModule() {
+    }
 
     @Provides
     @Singleton
-    Ledger ledger(@NotNull RoleGate roles, @NotNull DatabaseLedgerJournal journal, @NotNull NatsConnection nats,
-                  @NotNull Core core) {
+    static Ledger ledger(@NotNull RoleGate roles, @NotNull DatabaseLedgerJournal journal, @NotNull NatsConnection nats,
+                         @NotNull Core core) {
         if (roles.getRole() == ServerRole.ALL) {
             return new InProcessLedger(journal);
         }

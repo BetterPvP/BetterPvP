@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.framework.net;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.network.protocol.DirectoryKeys;
@@ -40,8 +40,8 @@ public class NetworkLayer {
     private volatile LabelLeases duties;
 
     @Inject
-    public NetworkLayer(@NotNull Core core, @NotNull NetworkTransports transports, @NotNull NatsConnection nats,
-                        @NotNull Provider<LocalSiteDirectory> localDirectory) {
+    NetworkLayer(@NotNull Core core, @NotNull NetworkTransports transports, @NotNull NatsConnection nats,
+                 @NotNull Provider<LocalSiteDirectory> localDirectory) {
         this.core = core;
         this.transports = transports;
         this.nats = nats;

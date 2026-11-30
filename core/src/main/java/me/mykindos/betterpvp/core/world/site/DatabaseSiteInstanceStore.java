@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.database.Database;
@@ -23,7 +23,7 @@ public class DatabaseSiteInstanceStore implements SiteInstanceStore {
     private final Database database;
 
     @Inject
-    public DatabaseSiteInstanceStore(@NotNull Database database) {
+    DatabaseSiteInstanceStore(@NotNull Database database) {
         this.database = database;
     }
 

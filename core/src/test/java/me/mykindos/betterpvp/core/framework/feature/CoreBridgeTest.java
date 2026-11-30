@@ -8,18 +8,22 @@ import com.google.inject.spi.Element;
 import com.google.inject.spi.Elements;
 import dagger.Binds;
 import dagger.Component;
+import dagger.Provides;
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
+import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.nio.file.Files;
@@ -92,8 +96,9 @@ class CoreBridgeTest {
 
     @Test
     void everyMovedServiceIsADaggerSingletonWithAnInjectedConstructor() {
+        final Set<Class<?>> provided = providedByModules();
         for (Class<?> service : movedServices()) {
-            if (service.isInterface()) {
+            if (service.isInterface() || provided.contains(service)) {
                 continue;
             }
             assertTrue(service.isAnnotationPresent(Singleton.class),
@@ -126,13 +131,22 @@ class CoreBridgeTest {
     }
 
     @Test
-    void everyListenerDaggerBuildsIsBridged() {
+    void everyScannedClassDaggerBuildsIsBridged() {
         final Set<String> bridged = names(bridged());
         final Set<String> unbridged = names(daggerBuilt().stream()
-                .filter(type -> type.isAnnotationPresent(BPvPListener.class))
+                .filter(CoreBridgeTest::foundByScan)
                 .collect(Collectors.toSet()));
         unbridged.removeAll(bridged);
-        assertEquals(Set.of(), unbridged, "Core's listener loader asks Guice for these, so Guice would build another copy");
+        assertEquals(Set.of(), unbridged, "Core's loaders find these by scanning and ask Guice for them, so Guice would build another copy");
+    }
+
+    /**
+     * Whether core's loaders find a class by scanning: listeners, reload hooks and plugin adapters.
+     */
+    private static boolean foundByScan(Class<?> type) {
+        final boolean concrete = !type.isInterface() && !Modifier.isAbstract(type.getModifiers());
+        return type.isAnnotationPresent(BPvPListener.class) || type.isAnnotationPresent(PluginAdapter.class)
+                || (concrete && Reloadable.class.isAssignableFrom(type));
     }
 
     /**
@@ -155,24 +169,24 @@ class CoreBridgeTest {
     }
 
     /**
-     * Everything Dagger builds for those services: the services, the implementations its modules bind them to and
-     * what their injected constructors need from core, stopping at what Guice still owns.
+     * Everything Dagger builds for those services: the services, what its modules build them from and what their
+     * injected constructors need from core, stopping at what Guice still owns.
      */
     private static Set<Class<?>> daggerBuilt() {
         final Set<Class<?>> guiceOwned = Arrays.stream(GuiceOwnedServices.class.getMethods())
                 .map(Method::getReturnType)
                 .collect(Collectors.toSet());
-        final Map<Class<?>, Class<?>> implementations = implementations();
+        final Map<Class<?>, List<Type>> fromModules = fromModules();
         final Set<Class<?>> seen = new HashSet<>();
         final Deque<Class<?>> queue = new ArrayDeque<>(movedServices());
+        // A module builds its types whether or not a moved service asks for them
+        queue.addAll(fromModules.keySet());
         while (!queue.isEmpty()) {
             final Class<?> type = queue.pop();
             if (!type.getName().startsWith("me.mykindos.betterpvp.core.") || guiceOwned.contains(type) || type == Core.class || !seen.add(type)) {
                 continue;
             }
-            if (implementations.containsKey(type)) {
-                queue.add(implementations.get(type));
-            }
+            fromModules.getOrDefault(type, List.of()).stream().map(CoreBridgeTest::provided).forEach(queue::add);
             for (Constructor<?> constructor : type.getDeclaredConstructors()) {
                 if (constructor.isAnnotationPresent(Inject.class)) {
                     Arrays.stream(constructor.getGenericParameterTypes()).map(CoreBridgeTest::provided).forEach(queue::add);
@@ -183,18 +197,33 @@ class CoreBridgeTest {
     }
 
     /**
-     * Each interface the component's modules bind, and the class bound to it.
+     * Each type the component's modules bind or provide, and what its module method takes to build it.
      */
-    private static Map<Class<?>, Class<?>> implementations() {
-        final Map<Class<?>, Class<?>> implementations = new HashMap<>();
+    private static Map<Class<?>, List<Type>> fromModules() {
+        final Map<Class<?>, List<Type>> fromModules = new HashMap<>();
         for (Class<?> module : CoreComponent.class.getAnnotation(Component.class).modules()) {
             for (Method method : module.getDeclaredMethods()) {
-                if (method.isAnnotationPresent(Binds.class)) {
-                    implementations.put(method.getReturnType(), method.getParameterTypes()[0]);
+                if (method.isAnnotationPresent(Binds.class) || method.isAnnotationPresent(Provides.class)) {
+                    fromModules.put(method.getReturnType(), List.of(method.getGenericParameterTypes()));
                 }
             }
         }
-        return implementations;
+        return fromModules;
+    }
+
+    /**
+     * The types the component's modules build with a {@code @Provides} method, which need no injected constructor.
+     */
+    private static Set<Class<?>> providedByModules() {
+        final Set<Class<?>> provided = new HashSet<>();
+        for (Class<?> module : CoreComponent.class.getAnnotation(Component.class).modules()) {
+            for (Method method : module.getDeclaredMethods()) {
+                if (method.isAnnotationPresent(Provides.class)) {
+                    provided.add(method.getReturnType());
+                }
+            }
+        }
+        return provided;
     }
 
     private static Class<?> provided(Type type) {

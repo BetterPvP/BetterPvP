@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.framework.feature;
 import com.google.inject.Injector;
 import java.util.function.Supplier;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
-import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatLeaderboard;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
@@ -11,11 +10,7 @@ import me.mykindos.betterpvp.core.cooldowns.persistent.PersistentCooldownService
 import me.mykindos.betterpvp.core.cutscene.CutsceneManager;
 import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
-import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.hat.PacketHatController;
-import me.mykindos.betterpvp.core.framework.net.MessageBus;
-import me.mykindos.betterpvp.core.framework.net.NatsConnection;
-import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.serialization.StatSerializationRegistry;
@@ -32,22 +27,9 @@ import me.mykindos.betterpvp.core.playerstate.session.NetworkRoster;
 import me.mykindos.betterpvp.core.quest.QuestManager;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationManager;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
-import me.mykindos.betterpvp.core.world.construction.ConstructionChecks;
-import me.mykindos.betterpvp.core.world.construction.ConstructionService;
-import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
 import me.mykindos.betterpvp.core.world.construction.blueprint.BlueprintSessions;
-import me.mykindos.betterpvp.core.world.construction.view.StructureViews;
-import me.mykindos.betterpvp.core.world.settler.crew.CrewTallies;
-import me.mykindos.betterpvp.core.world.settler.morale.MoraleEngine;
-import me.mykindos.betterpvp.core.world.settler.presence.SettlerPresence;
-import me.mykindos.betterpvp.core.world.settler.wage.Payroll;
 import me.mykindos.betterpvp.core.world.site.Placement;
-import me.mykindos.betterpvp.core.world.site.Places;
-import me.mykindos.betterpvp.core.world.site.PlayerWhereabouts;
 import me.mykindos.betterpvp.core.world.site.Residency;
-import me.mykindos.betterpvp.core.world.site.SiteInstances;
-import me.mykindos.betterpvp.core.world.site.SiteWorlds;
-import me.mykindos.betterpvp.core.world.site.crew.CrewService;
 
 /**
  * {@link GuiceOwnedServices} answered from core's Guice injector. Core builds this before the injector exists, so
@@ -82,26 +64,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
-    public ClientManager clientManager() {
-        return guice().getInstance(ClientManager.class);
-    }
-
-    @Override
-    public ConstructionChecks constructionChecks() {
-        return guice().getInstance(ConstructionChecks.class);
-    }
-
-    @Override
-    public ConstructionService constructionService() {
-        return guice().getInstance(ConstructionService.class);
-    }
-
-    @Override
-    public ConstructionSites constructionSites() {
-        return guice().getInstance(ConstructionSites.class);
-    }
-
-    @Override
     public ConversationManager conversationManager() {
         return guice().getInstance(ConversationManager.class);
     }
@@ -114,16 +76,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     @Override
     public CraftingRecipeRegistry craftingRecipeRegistry() {
         return guice().getInstance(CraftingRecipeRegistry.class);
-    }
-
-    @Override
-    public CrewService crewService() {
-        return guice().getInstance(CrewService.class);
-    }
-
-    @Override
-    public CrewTallies crewTallies() {
-        return guice().getInstance(CrewTallies.class);
     }
 
     @Override
@@ -157,11 +109,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
-    public Ledger ledger() {
-        return guice().getInstance(Ledger.class);
-    }
-
-    @Override
     public LogRepository logRepository() {
         return guice().getInstance(LogRepository.class);
     }
@@ -169,21 +116,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     @Override
     public LootTableRegistry lootTableRegistry() {
         return guice().getInstance(LootTableRegistry.class);
-    }
-
-    @Override
-    public MessageBus messageBus() {
-        return guice().getInstance(MessageBus.class);
-    }
-
-    @Override
-    public MoraleEngine moraleEngine() {
-        return guice().getInstance(MoraleEngine.class);
-    }
-
-    @Override
-    public NatsConnection natsConnection() {
-        return guice().getInstance(NatsConnection.class);
     }
 
     @Override
@@ -197,11 +129,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
-    public Payroll payroll() {
-        return guice().getInstance(Payroll.class);
-    }
-
-    @Override
     public PersistentCooldownService persistentCooldownService() {
         return guice().getInstance(PersistentCooldownService.class);
     }
@@ -209,16 +136,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     @Override
     public Placement placement() {
         return guice().getInstance(Placement.class);
-    }
-
-    @Override
-    public Places places() {
-        return guice().getInstance(Places.class);
-    }
-
-    @Override
-    public PlayerWhereabouts playerWhereabouts() {
-        return guice().getInstance(PlayerWhereabouts.class);
     }
 
     @Override
@@ -237,38 +154,13 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
-    public RoleGate roleGate() {
-        return guice().getInstance(RoleGate.class);
-    }
-
-    @Override
     public RuneSlotDistributionRegistry runeSlotDistributionRegistry() {
         return guice().getInstance(RuneSlotDistributionRegistry.class);
     }
 
     @Override
-    public me.mykindos.betterpvp.core.world.settler.crew.CrewService settlerCrewService() {
-        return guice().getInstance(me.mykindos.betterpvp.core.world.settler.crew.CrewService.class);
-    }
-
-    @Override
-    public SettlerPresence settlerPresence() {
-        return guice().getInstance(SettlerPresence.class);
-    }
-
-    @Override
     public SidebarController sidebarController() {
         return guice().getInstance(SidebarController.class);
-    }
-
-    @Override
-    public SiteInstances siteInstances() {
-        return guice().getInstance(SiteInstances.class);
-    }
-
-    @Override
-    public SiteWorlds siteWorlds() {
-        return guice().getInstance(SiteWorlds.class);
     }
 
     @Override
@@ -279,11 +171,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     @Override
     public StatSerializationRegistry statSerializationRegistry() {
         return guice().getInstance(StatSerializationRegistry.class);
-    }
-
-    @Override
-    public StructureViews structureViews() {
-        return guice().getInstance(StructureViews.class);
     }
 
     @Override

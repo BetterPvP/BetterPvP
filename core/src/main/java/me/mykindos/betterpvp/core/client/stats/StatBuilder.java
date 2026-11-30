@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.client.stats;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
@@ -23,6 +24,7 @@ import java.util.stream.Collectors;
 public class StatBuilder {
     private final Set<Class<? extends IBuildableStat>> builderStats;
 
+    @Inject
     public StatBuilder() {
         this.builderStats = load();
     }

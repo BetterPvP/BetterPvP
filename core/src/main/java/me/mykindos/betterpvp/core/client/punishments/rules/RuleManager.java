@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.client.punishments.rules;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.punishments.menu.RuleItem;
@@ -44,6 +45,10 @@ public class RuleManager extends Manager<String, Rule> {
             }
         }
         log.info("Loaded {} Rules", getObjects().size()).submit();
+    }
+
+    @Inject
+    RuleManager() {
     }
 
     public void reload(Core core) {

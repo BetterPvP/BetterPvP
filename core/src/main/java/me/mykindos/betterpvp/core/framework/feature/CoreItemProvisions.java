@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegi
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDController;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
-import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
 import me.mykindos.betterpvp.core.item.impl.Blackroot;
 import me.mykindos.betterpvp.core.item.impl.CharcoalItem;
 import me.mykindos.betterpvp.core.item.impl.Cloth;
@@ -23,7 +22,6 @@ import me.mykindos.betterpvp.core.item.impl.EternalFlame;
 import me.mykindos.betterpvp.core.item.impl.RunicDust;
 import me.mykindos.betterpvp.core.item.impl.RunicPlate;
 import me.mykindos.betterpvp.core.item.impl.ShadowQuill;
-import me.mykindos.betterpvp.core.item.impl.cannon.CannonItem;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoRegistry;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonConfig;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonFactory;
@@ -67,8 +65,6 @@ public interface CoreItemProvisions {
 
     CannonFactory cannonFactory();
 
-    CannonItem cannonItem();
-
     CannonRideService cannonRideService();
 
     CannonStore cannonStore();
@@ -78,8 +74,6 @@ public interface CoreItemProvisions {
     CharcoalItem charcoalItem();
 
     Cloth cloth();
-
-    ComponentSerializationRegistry componentSerializationRegistry();
 
     CraftingManager craftingManager();
 

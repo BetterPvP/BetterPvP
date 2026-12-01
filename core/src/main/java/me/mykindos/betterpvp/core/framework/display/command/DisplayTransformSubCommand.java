@@ -1,20 +1,26 @@
 package me.mykindos.betterpvp.core.framework.display.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.framework.display.DisplayEditorManager;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.entity.Player;
 
+import java.util.List;
+
 @Singleton
-@SubCommand(DisplayCommand.class)
 public class DisplayTransformSubCommand extends Command {
 
+    private final DisplayEditorManager displayEditorManager;
+
     @Inject
-    private DisplayEditorManager displayEditorManager;
+    DisplayTransformSubCommand(DisplayEditorManager displayEditorManager, DisplayTranslateSubCommand translate,
+                               DisplayRotateSubCommand rotate, DisplayScaleSubCommand scale) {
+        this.displayEditorManager = displayEditorManager;
+        subCommands.addAll(List.of(translate, rotate, scale));
+    }
 
     @Override
     public String getName() {

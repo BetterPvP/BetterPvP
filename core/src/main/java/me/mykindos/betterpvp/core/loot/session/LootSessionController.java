@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.loot.session;
 import com.google.common.base.Preconditions;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.loot.LootTable;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -24,7 +23,6 @@ import java.util.function.Supplier;
  * Top of the stack has highest precedence.
  */
 @Singleton
-@BPvPListener
 public class LootSessionController implements Listener {
 
     public static final Map<String, LootSession> GLOBAL_SCOPE = new HashMap<>();

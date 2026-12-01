@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.settings.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
@@ -14,7 +14,7 @@ public class SettingsCommand extends Command {
     private final ClientManager clientManager;
 
     @Inject
-    public SettingsCommand(ClientManager clientManager) {
+    SettingsCommand(ClientManager clientManager) {
         this.clientManager = clientManager;
         this.aliases.add("prefs");
     }

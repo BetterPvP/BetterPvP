@@ -1,10 +1,17 @@
 package me.mykindos.betterpvp.core.chat.commands;
 
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import org.bukkit.entity.Player;
 
+@Singleton
 public class ChannelCommand extends Command {
+
+    @Inject
+    ChannelCommand() {
+    }
     @Override
     public String getName() {
         return "channel";

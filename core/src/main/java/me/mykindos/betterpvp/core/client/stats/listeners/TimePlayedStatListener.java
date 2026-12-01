@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.stats.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
@@ -11,7 +11,7 @@ import me.mykindos.betterpvp.core.listener.BPvPListener;
 @BPvPListener
 public class TimePlayedStatListener extends TimedStatListener {
     @Inject
-    protected TimePlayedStatListener(ClientManager clientManager) {
+    TimePlayedStatListener(ClientManager clientManager) {
         super(clientManager);
     }
 

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.client.stats.listeners;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.core.item.ItemStat;
 import me.mykindos.betterpvp.core.components.shops.events.FinalPlayerBuyItemEvent;
@@ -13,11 +14,12 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
 @BPvPListener
+@Singleton
 public class ItemStatListener implements Listener {
     private final ClientManager clientManager;
 
     @Inject
-    public ItemStatListener(ClientManager clientManager) {
+    ItemStatListener(ClientManager clientManager) {
         this.clientManager = clientManager;
     }
 

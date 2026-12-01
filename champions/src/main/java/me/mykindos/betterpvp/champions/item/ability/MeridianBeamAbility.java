@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.projectile.MeridianBeam;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.interaction.CooldownInteraction;
 import me.mykindos.betterpvp.core.interaction.DisplayedInteraction;
@@ -45,9 +46,11 @@ public class MeridianBeamAbility extends CooldownInteraction implements Displaye
     // Track active beams
     @EqualsAndHashCode.Exclude
     private final WeakHashMap<Player, List<MeridianBeam>> beams = new WeakHashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    MeridianBeamAbility(Champions champions, CooldownManager cooldownManager) {
+    MeridianBeamAbility(Champions champions, CooldownManager cooldownManager,
+                        DamageEventProcessor damageEventProcessor) {
         super("meridian_beam", cooldownManager);
         this.champions = champions;
 
@@ -57,6 +60,7 @@ public class MeridianBeamAbility extends CooldownInteraction implements Displaye
         this.speed = 4.0;
         this.hitbox = 0.5;
         this.travelSeconds = 0.3;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -93,8 +97,8 @@ public class MeridianBeamAbility extends CooldownInteraction implements Displaye
                 hitbox,
                 (long) (travelSeconds * 1000L),
                 damage,
-                this
-        );
+                this,
+                damageEventProcessor);
 
         beam.redirect(player.getLocation().getDirection().multiply(speed));
         beams.computeIfAbsent(player, p -> new ArrayList<>()).add(beam);

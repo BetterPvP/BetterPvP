@@ -15,11 +15,11 @@ import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.location.Teleports;
@@ -51,11 +51,14 @@ public class Slash extends Skill implements InteractSkill, CooldownSkill, Listen
     private double damageIncreasePerLevel;
 
     private final TeleportRules teleportRules;
+    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    Slash(Champions champions, ChampionsManager championsManager, TeleportRules teleportRules) {
+    Slash(Champions champions, ChampionsManager championsManager, TeleportRules teleportRules,
+          DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
         this.teleportRules = teleportRules;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -134,10 +137,10 @@ public class Slash extends Skill implements InteractSkill, CooldownSkill, Listen
         return true;
     }
 
-    private void hit(Player caster, int level, LivingEntity hit) {
+    void hit(Player caster, int level, LivingEntity hit) {
         DamageEvent cde = new DamageEvent(hit, caster, null, new SkillDamageCause(this), getDamage(level), "Slash");
         cde.setDamageDelay(0);
-        UtilDamage.doDamage(cde);
+        damageEventProcessor.processDamageEvent(cde);
 
         if (!cde.isCancelled()) {
             hit.getWorld().playSound(hit.getLocation().add(0, 1, 0), Sound.ENTITY_PLAYER_HURT, 0.8f, 2f);

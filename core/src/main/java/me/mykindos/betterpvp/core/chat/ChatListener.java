@@ -6,6 +6,7 @@ import io.papermc.paper.event.player.AsyncChatEvent;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.chat.channels.ChatChannel;
+import me.mykindos.betterpvp.core.chat.channels.ServerChannelAudience;
 import me.mykindos.betterpvp.core.chat.channels.ServerChatChannel;
 import me.mykindos.betterpvp.core.chat.channels.events.PlayerChangeChatChannelEvent;
 import me.mykindos.betterpvp.core.chat.network.NetworkChat;
@@ -37,6 +38,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.SignChangeEvent;
 
+import java.util.Collection;
 import java.util.Set;
 
 @CustomLog
@@ -50,16 +52,19 @@ public class ChatListener implements Listener {
     private final IFilterService filterService;
     private final IIgnoreService ignoreService;
     private final NetworkChat networkChat;
+    private final ServerChannelAudience serverChannelAudience;
 
     @Inject
     ChatListener(Core core, ClientManager clientManager, IFilterService filterService,
-                 IIgnoreService ignoreService, NetworkChat networkChat, TypedConfig<DiscordConfig> discordConfig) {
+                 IIgnoreService ignoreService, NetworkChat networkChat, TypedConfig<DiscordConfig> discordConfig,
+                 ServerChannelAudience serverChannelAudience) {
         this.discordConfig = discordConfig;
         this.core = core;
         this.clientManager = clientManager;
         this.filterService = filterService;
         this.ignoreService = ignoreService;
         this.networkChat = networkChat;
+        this.serverChannelAudience = serverChannelAudience;
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -93,7 +98,10 @@ public class ChatListener implements Listener {
         filterService.filterMessage(event.getMessage()).thenAccept(filteredMessage -> {
             networkChat.relay(player, event.getChannel(), event.getPrefix(), filteredMessage);
 
-            for (Player onlinePlayer : event.getChannel().getAudience(player)) {
+            final Collection<? extends Player> audience = event.getChannel().getChannel() == ChatChannel.SERVER
+                    ? serverChannelAudience.around(player)
+                    : event.getChannel().getAudience(player);
+            for (Player onlinePlayer : audience) {
                 // If a per-recipient renderer is provided (e.g. /showitem localizing its hover item into the
                 // recipient's locale), use it for this recipient; otherwise deliver the shared filtered message.
                 final Component recipientMessage = event.getMessageRenderer() != null

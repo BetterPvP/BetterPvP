@@ -2,9 +2,9 @@ package me.mykindos.betterpvp.champions.item.projectile;
 
 import lombok.Getter;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.interaction.Interaction;
 import me.mykindos.betterpvp.core.interaction.combat.InteractionDamageCause;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.projectile.Projectile;
 import org.bukkit.Color;
@@ -27,11 +27,14 @@ public class MeridianBeam extends Projectile {
     public static final String NAME = "Meridian Beam";
     private final double damage;
     private final Interaction interaction;
+    private final DamageEventProcessor damageEventProcessor;
 
-    public MeridianBeam(Player caster, final Location location, double hitboxSize, long expireTime, double damage, Interaction interaction) {
+    public MeridianBeam(Player caster, final Location location, double hitboxSize, long expireTime, double damage,
+                        Interaction interaction, DamageEventProcessor damageEventProcessor) {
         super(caster, hitboxSize, location, expireTime);
         this.damage = damage;
         this.interaction = interaction;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -72,7 +75,7 @@ public class MeridianBeam extends Projectile {
                 damage,
                 NAME
         );
-        UtilDamage.doDamage(event);
+        damageEventProcessor.processDamageEvent(event);
 
         if (!event.isCancelled() && (caster != null && caster.isOnline())) {
             new SoundEffect(Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 2f, 0.5f).play(caster);

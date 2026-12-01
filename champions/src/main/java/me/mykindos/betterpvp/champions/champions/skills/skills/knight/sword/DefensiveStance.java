@@ -16,11 +16,11 @@ import me.mykindos.betterpvp.champions.combat.damage.SkillDamageModifier;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
 import net.kyori.adventure.text.Component;
@@ -58,9 +58,12 @@ public class DefensiveStance extends ChannelSkill implements CooldownSkill, Inte
 
     private double frontalBlockAngleIncreasePerLevel;
 
+    private final DamageEventProcessor damageEventProcessor;
+
     @Inject
-    DefensiveStance(Champions champions, ChampionsManager championsManager) {
+    DefensiveStance(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
 
@@ -147,7 +150,7 @@ public class DefensiveStance extends ChannelSkill implements CooldownSkill, Inte
             event.getDamager().setVelocity(player.getEyeLocation().getDirection().add(new Vector(0, 0.5, 0)).multiply(1));
 
             DamageEvent DamageEvent = new DamageEvent(event.getDamager(), player, null, new SkillDamageCause(this), getDamage(level), getName());
-            UtilDamage.doDamage(DamageEvent);
+            damageEventProcessor.processDamageEvent(DamageEvent);
             event.addModifier(new SkillDamageModifier.Multiplier(this, (1.0 - getDamageReduction(level))));
             if (event.getDamage() <= 0) {
                 event.cancel(getName());

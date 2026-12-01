@@ -14,10 +14,10 @@ import me.mykindos.betterpvp.champions.champions.skills.types.PrepareArrowSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.VelocityType;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -60,10 +60,12 @@ public class ExplosiveArrow extends PrepareArrowSkill implements DamageSkill, Of
     private double yMax;
     private double yAdd;
     private final Map<UUID, Arrow> explosiveArrows = new HashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    ExplosiveArrow(Champions champions, ChampionsManager championsManager) {
+    ExplosiveArrow(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -105,7 +107,7 @@ public class ExplosiveArrow extends PrepareArrowSkill implements DamageSkill, Of
             Vector direction = enemy.getLocation().toVector().subtract(explosionCenter.toVector()).normalize();
             VelocityData velocityData = new VelocityData(direction, velocityMultiplier, false, 0.0D, yAdd, yMax, groundBoost);
             UtilVelocity.velocity(enemy, player, velocityData, VelocityType.CUSTOM);
-            UtilDamage.doDamage(new DamageEvent(enemy,
+            damageEventProcessor.processDamageEvent(new DamageEvent(enemy,
                     player,
                     null,
                     new SkillDamageCause(this).withBukkitCause(PROJECTILE),

@@ -14,6 +14,7 @@ import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -38,6 +39,7 @@ import java.util.WeakHashMap;
 public class WindDagger extends Skill implements InteractSkill, Listener, CooldownSkill, OffensiveSkill, DamageSkill {
 
     private final WeakHashMap<Player, DaggerProjectile> daggerDataMap = new WeakHashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
     private double baseDamage;
     private double damagePerLevel;
     private double baseCooldownReduction;
@@ -47,8 +49,9 @@ public class WindDagger extends Skill implements InteractSkill, Listener, Cooldo
     private double speed;
 
     @Inject
-    WindDagger(Champions champions, ChampionsManager championsManager) {
+    WindDagger(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -116,7 +119,7 @@ public class WindDagger extends Skill implements InteractSkill, Listener, Cooldo
                 swordItem,
                 getDamage(level),
                 this
-        );
+        , damageEventProcessor);
         data.redirect(player.getLocation().getDirection().multiply(getSpeed()));
 
         daggerDataMap.put(player, data);

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.item.thornfang;
 
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.locale.Translations;
 
 import lombok.EqualsAndHashCode;
@@ -19,7 +20,6 @@ import me.mykindos.betterpvp.core.interaction.combat.InteractionDamageCause;
 import me.mykindos.betterpvp.core.interaction.context.ExecutionKey;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
@@ -82,14 +82,17 @@ public class Vipersprint extends AbstractInteraction implements Listener, Displa
     private double damage;
     private double poisonSeconds;
     private int poisonAmplifier;
+    private final DamageEventProcessor damageEventProcessor;
 
-    public Vipersprint(Champions champions, CooldownManager cooldownManager, ClientManager clientManager, EffectManager effectManager) {
+    public Vipersprint(Champions champions, CooldownManager cooldownManager, ClientManager clientManager,
+                       EffectManager effectManager, DamageEventProcessor damageEventProcessor) {
         super("vipersprint");
         this.key = new NamespacedKey(champions, "vipersprint");
         this.cooldownManager = cooldownManager;
         this.clientManager = clientManager;
         this.effectManager = effectManager;
         Bukkit.getPluginManager().registerEvents(this, champions);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -152,14 +155,15 @@ public class Vipersprint extends AbstractInteraction implements Listener, Displa
                 continue;
             }
 
-            DamageEvent event = UtilDamage.doDamage(new DamageEvent(
+            final DamageEvent event = new DamageEvent(
                     enemy,
                     livingEntity,
                     livingEntity,
                     new InteractionDamageCause(this).withBukkitCause(EntityDamageEvent.DamageCause.POISON),
                     damage,
                     "Vipersprint"
-            ));
+            );
+            damageEventProcessor.processDamageEvent(event);
 
             if (!event.isCancelled()) {
                 effectManager.addEffect(enemy, livingEntity, EffectTypes.POISON, "Vipersprint", poisonAmplifier, (long) (poisonSeconds * 1000L));

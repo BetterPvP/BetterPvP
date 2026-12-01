@@ -17,8 +17,12 @@ public interface IChatChannel {
      * reaches whoever is around them, while the rest have a roster of their own.
      *
      * @param sender null when the message came from another server, which only a channel with a roster can be asked
+     * @throws UnsupportedOperationException for the server channel, whose audience {@link ServerChannelAudience}
+     *                                       answers
      */
-    Collection<? extends Player> getAudience(@Nullable Player sender);
+    default Collection<? extends Player> getAudience(@Nullable Player sender) {
+        throw new UnsupportedOperationException(getChannel() + " has no audience of its own");
+    }
 
     /**
      * What names this channel on another server, or empty when it does not leave this one.

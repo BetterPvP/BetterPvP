@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.item.ability;
 
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.locale.Translations;
 
 import lombok.EqualsAndHashCode;
@@ -48,14 +49,16 @@ public class Heavensplitter extends AbstractInteraction implements Listener, Dis
     private double airTime; // Seconds
     private final BaseItem heldItem;
     private final ItemFactory itemFactory;
+    private final DamageEventProcessor damageEventProcessor;
     private final Map<Player, BoomerangProjectile> projectiles = new HashMap<>();
 
-    public Heavensplitter(BaseItem heldItem, ItemFactory itemFactory) {
+    public Heavensplitter(BaseItem heldItem, ItemFactory itemFactory, DamageEventProcessor damageEventProcessor) {
         super("heavensplitter");
         this.heldItem = heldItem;
         this.itemFactory = itemFactory;
         Bukkit.getPluginManager().registerEvents(this, JavaPlugin.getPlugin(Champions.class));
         UtilServer.runTaskTimer(JavaPlugin.getPlugin(Champions.class), this::tickProjectiles, 0L, 1L);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -94,8 +97,8 @@ public class Heavensplitter extends AbstractInteraction implements Listener, Dis
                 damage,
                 impactVelocity,
                 itemInstance,
-                this
-        );
+                this,
+                damageEventProcessor);
         projectile.redirect(caster.getLocation().getDirection().multiply(velocity));
         projectile.playRedirectSound();
         projectiles.put(caster, projectile);

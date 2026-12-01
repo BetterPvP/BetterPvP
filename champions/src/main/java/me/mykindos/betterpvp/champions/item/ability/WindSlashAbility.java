@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.EntityCanHurtEntityEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.interaction.CooldownInteraction;
 import me.mykindos.betterpvp.core.interaction.DisplayedInteraction;
@@ -15,7 +16,6 @@ import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
@@ -57,14 +57,17 @@ public class WindSlashAbility extends CooldownInteraction implements DisplayedIn
 
     @EqualsAndHashCode.Exclude
     private final BaseItem heldItem;
+    private final DamageEventProcessor damageEventProcessor;
 
     // Active slashes
     @EqualsAndHashCode.Exclude
     private final Set<Slash> slashSet = new HashSet<>();
 
-    public WindSlashAbility(CooldownManager cooldownManager, BaseItem heldItem) {
+    public WindSlashAbility(CooldownManager cooldownManager, BaseItem heldItem,
+                            DamageEventProcessor damageEventProcessor) {
         super("wind_slash", cooldownManager);
         this.heldItem = heldItem;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -184,7 +187,7 @@ public class WindSlashAbility extends CooldownInteraction implements DisplayedIn
                     new InteractionDamageCause(WindSlashAbility.this).withCategory(RANGED),
                     slashDamage,
                     "Wind Slash");
-            UtilDamage.doDamage(event);
+            damageEventProcessor.processDamageEvent(event);
 
             if (event.isCancelled() || caster == null || !caster.isOnline()) {
                 return; // Cancelled or offline, dont do anything

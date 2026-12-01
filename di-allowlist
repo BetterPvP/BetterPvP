@@ -165,6 +165,7 @@ core/src/main/java/me/mykindos/betterpvp/core/world/WeatherListener.java
 core/src/main/java/me/mykindos/betterpvp/core/world/blocks/RestoreBlockListener.java
 core/src/main/java/me/mykindos/betterpvp/core/world/content/ModelContentListener.java
 core/src/main/java/me/mykindos/betterpvp/core/world/content/WorldContentListener.java
+core/src/main/java/me/mykindos/betterpvp/core/world/excursion/NetworkExcursions.java
 core/src/main/java/me/mykindos/betterpvp/core/world/site/HostedSiteSlots.java
 core/src/main/java/me/mykindos/betterpvp/core/world/site/Presence.java
 core/src/main/java/me/mykindos/betterpvp/core/world/site/PresenceListener.java

@@ -22,8 +22,8 @@ public class PortableRangerSelector extends PortableClassSelectorItem {
     private transient boolean registered;
 
     @Inject
-    PortableRangerSelector(Champions champions) {
-        super(champions, Role.RANGER, Material.LIME_HARNESS);
+    PortableRangerSelector(Champions champions, ItemFactory itemFactory) {
+        super(champions, itemFactory, Role.RANGER, Material.LIME_HARNESS);
     }
 
     @Inject

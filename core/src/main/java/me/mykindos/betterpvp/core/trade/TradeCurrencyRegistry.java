@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.trade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.trade.currency.BalanceCurrency;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -20,7 +20,7 @@ public class TradeCurrencyRegistry {
     private final Map<String, TradeCurrency> currencies = new LinkedHashMap<>();
 
     @Inject
-    public TradeCurrencyRegistry(BalanceCurrency balance) {
+    TradeCurrencyRegistry(BalanceCurrency balance) {
         register(balance);
     }
 

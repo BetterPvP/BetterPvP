@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.resourcepack;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
@@ -28,7 +28,7 @@ public class ResourcePackService {
     private final AtomicReference<PackRelease> current = new AtomicReference<>();
 
     @Inject
-    public ResourcePackService(Core core, PackReleaseStore store, PackServerReleaseStore packServer, TypedConfig<ResourcePackConfig> resourcePackConfig) {
+    ResourcePackService(Core core, PackReleaseStore store, PackServerReleaseStore packServer, TypedConfig<ResourcePackConfig> resourcePackConfig) {
         this.resourcePackConfig = resourcePackConfig;
         this.core = core;
         this.store = store;

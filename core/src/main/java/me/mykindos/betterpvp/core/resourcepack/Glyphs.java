@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.resourcepack;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.Resources;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -20,8 +20,11 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @CustomLog
 @Singleton
-@BPvPListener
 public class Glyphs implements Listener {
+
+    @Inject
+    Glyphs() {
+    }
 
     private static volatile Map<String, ReleasedGlyph> glyphs = Map.of();
     private static final Set<String> reported = ConcurrentHashMap.newKeySet();

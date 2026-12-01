@@ -112,6 +112,7 @@ import me.mykindos.betterpvp.core.recipe.minecraft.MinecraftCraftingRecipeAdapte
 import me.mykindos.betterpvp.core.repair.RepairConfig;
 import me.mykindos.betterpvp.core.repair.SalvageConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
+import me.mykindos.betterpvp.core.resourcepack.ResourcePackService;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactoryManager;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
@@ -300,6 +301,7 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(RealmManager.class).toProvider(component::realmManager);
         bind(RecipeRegistries.class).toProvider(component::recipeRegistries);
         bind(Residency.class).toProvider(component::residency);
+        bind(ResourcePackService.class).toProvider(component::resourcePackService);
         bind(RoleGate.class).toProvider(component::roleGate);
         bind(RuleManager.class).toProvider(component::ruleManager);
         bind(RuneSlotDistributionRegistry.class).toProvider(component::runeSlotDistributionRegistry);

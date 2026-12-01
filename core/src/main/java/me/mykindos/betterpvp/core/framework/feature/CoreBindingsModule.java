@@ -15,6 +15,8 @@ import me.mykindos.betterpvp.core.menu.dialog.BukkitDialogScheduler;
 import me.mykindos.betterpvp.core.menu.dialog.DialogScheduler;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSender;
 import me.mykindos.betterpvp.core.menu.dialog.PaperDialogSender;
+import me.mykindos.betterpvp.core.resourcepack.DatabasePackReleaseStore;
+import me.mykindos.betterpvp.core.resourcepack.PackReleaseStore;
 import me.mykindos.betterpvp.core.world.site.DatabaseResidencyStore;
 import me.mykindos.betterpvp.core.world.site.DatabaseSiteInstanceStore;
 import me.mykindos.betterpvp.core.world.site.LocalPlayerWhereabouts;
@@ -50,6 +52,9 @@ interface CoreBindingsModule {
 
     @Binds
     IDatabaseConnection databaseConnection(PostgresDatabaseConnection connection);
+
+    @Binds
+    PackReleaseStore packReleaseStore(DatabasePackReleaseStore store);
 
     @Binds
     PlayerWhereabouts playerWhereabouts(LocalPlayerWhereabouts whereabouts);

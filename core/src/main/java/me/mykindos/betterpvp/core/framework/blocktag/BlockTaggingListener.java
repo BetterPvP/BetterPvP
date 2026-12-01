@@ -1,13 +1,12 @@
 package me.mykindos.betterpvp.core.framework.blocktag;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import org.bukkit.Material;
@@ -41,7 +40,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-@BPvPListener
 @Singleton
 @CustomLog
 public class BlockTaggingListener implements Listener {
@@ -51,7 +49,7 @@ public class BlockTaggingListener implements Listener {
     private final BlockTagManager blockTagManager;
 
     @Inject
-    public BlockTaggingListener(Core core, ClientManager clientManager, BlockTagManager blockTagManager) {
+    BlockTaggingListener(Core core, ClientManager clientManager, BlockTagManager blockTagManager) {
         this.core = core;
         this.clientManager = clientManager;
         this.blockTagManager = blockTagManager;

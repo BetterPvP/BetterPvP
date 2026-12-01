@@ -1,13 +1,13 @@
 package me.mykindos.betterpvp.core.combat.throwables.listeners;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableHandler;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableItem;
 import me.mykindos.betterpvp.core.combat.throwables.events.ThrowableHitEntityEvent;
 import me.mykindos.betterpvp.core.combat.throwables.events.ThrowableHitEvent;
 import me.mykindos.betterpvp.core.combat.throwables.events.ThrowableHitGroundEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.block.Footing;
@@ -23,11 +23,15 @@ import org.bukkit.util.RayTraceResult;
 
 import java.util.List;
 
-@BPvPListener
+@Singleton
 public class ThrowableItemListener implements Listener {
 
+    private final ThrowableHandler throwableHandler;
+
     @Inject
-    private ThrowableHandler throwableHandler;
+    ThrowableItemListener(ThrowableHandler throwableHandler) {
+        this.throwableHandler = throwableHandler;
+    }
 
     @UpdateEvent(delay = 125)
     public void removeThrowables() {

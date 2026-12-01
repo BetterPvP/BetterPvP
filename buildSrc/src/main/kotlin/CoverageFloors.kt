@@ -5,8 +5,8 @@ import kotlin.math.floor
 import org.w3c.dom.Element
 
 /**
- * Compares JaCoCo line coverage with the floors in `coverage-floors.properties`, shows the targets from
- * `coverage-targets.properties` beside them, and writes a Markdown table of the result.
+ * Compares JaCoCo line coverage with each module's floor in `<module>/coverage-floor`, shows the target from
+ * `<module>/coverage-target` beside it, and writes a Markdown table of the result. See [ModuleLimits].
  *
  * A key is a module, such as `core`, or a package of one written `module.package`, such as `core.framework.economy`
  * for `me.mykindos.betterpvp.core.framework.economy` and everything below it.
@@ -20,9 +20,7 @@ object CoverageFloors {
         val module: Boolean = !name.contains('.')
     }
 
-    fun check(reports: Map<String, File>, floorsFile: File, targetsFile: File, summaryFile: File): List<Row> {
-        val floors = load(floorsFile)
-        val targets = load(targetsFile)
+    fun check(reports: Map<String, File>, floors: Properties, targets: Properties, summaryFile: File): List<Row> {
         val packages = (floors.stringPropertyNames() + targets.stringPropertyNames()).filter { it.contains('.') }.toSet()
 
         val rows = mutableListOf<Row>()
@@ -40,8 +38,6 @@ object CoverageFloors {
         summaryFile.writeText(markdown(rows))
         return rows
     }
-
-    private fun load(file: File): Properties = Properties().apply { if (file.isFile) file.reader().use { load(it) } }
 
     private fun Properties.intOrNull(key: String): Int? = getProperty(key)?.trim()?.toInt()
 

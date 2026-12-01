@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.framework.delayedactions;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -8,7 +9,6 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.framework.delayedactions.events.PlayerDelayedActionEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
@@ -26,14 +26,14 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 
 import java.util.WeakHashMap;
 
-@BPvPListener
+@Singleton
 public class DelayedActionListener implements Listener {
 
     private final Core core;
     private final ClientManager clientManager;
 
     @Inject
-    public DelayedActionListener(Core core, ClientManager clientManager) {
+    DelayedActionListener(Core core, ClientManager clientManager) {
         this.core = core;
         this.clientManager = clientManager;
     }

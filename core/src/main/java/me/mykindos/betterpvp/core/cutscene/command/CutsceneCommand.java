@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.cutscene.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.command.Command;
@@ -39,7 +39,7 @@ public class CutsceneCommand extends Command {
     private final CutsceneValidator validator;
 
     @Inject
-    private CutsceneCommand(CutsceneManager manager, CutsceneRegistry registry, CameraMarkers markers,
+    CutsceneCommand(CutsceneManager manager, CutsceneRegistry registry, CameraMarkers markers,
                             CutsceneViewStore views, CutsceneValidator validator) {
         this.manager = manager;
         this.registry = registry;

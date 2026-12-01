@@ -1,24 +1,22 @@
 package me.mykindos.betterpvp.core.combat.stats.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
 import me.mykindos.betterpvp.core.combat.stats.model.CombatStatsListener;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.stats.repository.StatsRepository;
 import org.bukkit.entity.Player;
 
 import java.util.concurrent.CompletableFuture;
 
-@BPvPListener
 @Singleton
 public class GlobalCombatListener extends CombatStatsListener<GlobalCombatData> {
 
     private final GlobalCombatStatsRepository repository;
 
     @Inject
-    protected GlobalCombatListener(DamageLogManager logManager, GlobalCombatStatsRepository repository, GlobalCombatLeaderboard leaderboard) {
+    GlobalCombatListener(DamageLogManager logManager, GlobalCombatStatsRepository repository, GlobalCombatLeaderboard leaderboard) {
         super(logManager, leaderboard);
         this.repository = repository;
     }

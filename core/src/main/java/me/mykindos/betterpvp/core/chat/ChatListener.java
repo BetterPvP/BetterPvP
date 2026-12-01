@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.chat;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
@@ -21,7 +21,6 @@ import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.discord.DiscordMessage;
 import me.mykindos.betterpvp.core.discord.DiscordWebhook;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.kyori.adventure.text.Component;
@@ -41,7 +40,6 @@ import org.bukkit.event.block.SignChangeEvent;
 import java.util.Set;
 
 @CustomLog
-@BPvPListener
 @Singleton
 public class ChatListener implements Listener {
 
@@ -54,8 +52,8 @@ public class ChatListener implements Listener {
     private final NetworkChat networkChat;
 
     @Inject
-    public ChatListener(Core core, ClientManager clientManager, IFilterService filterService,
-                        IIgnoreService ignoreService, NetworkChat networkChat, TypedConfig<DiscordConfig> discordConfig) {
+    ChatListener(Core core, ClientManager clientManager, IFilterService filterService,
+                 IIgnoreService ignoreService, NetworkChat networkChat, TypedConfig<DiscordConfig> discordConfig) {
         this.discordConfig = discordConfig;
         this.core = core;
         this.clientManager = clientManager;

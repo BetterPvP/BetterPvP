@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.combat.combatlog;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -9,6 +10,10 @@ import java.util.Optional;
 
 @Singleton
 public class CombatLogManager extends Manager<String, CombatLog> {
+
+    @Inject
+    CombatLogManager() {
+    }
 
     public void createCombatLog(Player player, long expiry){
         if(player.isDead()) {

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.combat.attack;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
@@ -19,7 +19,7 @@ public class AttackChargeService {
     private final MeleeCombatSettings settings;
 
     @Inject
-    private AttackChargeService(MeleeCombatSettings settings) {
+    AttackChargeService(MeleeCombatSettings settings) {
         this.settings = settings;
     }
 

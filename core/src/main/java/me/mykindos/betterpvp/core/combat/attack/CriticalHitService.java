@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.combat.attack;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import org.bukkit.Particle;
@@ -23,7 +23,7 @@ public class CriticalHitService {
     private final MeleeCombatSettings settings;
 
     @Inject
-    private CriticalHitService(MeleeCombatSettings settings) {
+    CriticalHitService(MeleeCombatSettings settings) {
         this.settings = settings;
     }
 

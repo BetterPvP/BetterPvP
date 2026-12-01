@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.block.data.manager;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
@@ -36,7 +36,7 @@ public class SmartBlockDataManager {
     private final SmartBlockDataProvider provider;
 
     @Inject
-    private SmartBlockDataManager(SmartBlockDataStorage dataStorage, Core plugin) {
+    SmartBlockDataManager(SmartBlockDataStorage dataStorage, Core plugin) {
         this.dataStorage = dataStorage;
         this.plugin = plugin;
         this.cache = new SmartBlockDataCache(dataStorage);

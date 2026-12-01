@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.block.custom;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.block.SmartBlock;
 import me.mykindos.betterpvp.core.block.SmartBlockBreakOverride;
 import me.mykindos.betterpvp.core.block.SmartBlockFactory;
@@ -69,8 +69,8 @@ public class PackSmartBlockFactory implements SmartBlockFactory {
     private final Set<Block> breaking = new HashSet<>();
 
     @Inject
-    public PackSmartBlockFactory(SmartBlockRegistry registry, SmartBlockDataManager dataManager, NoteBlockStates states,
-                                 ItemRegistry itemRegistry, Provider<ItemFactory> itemFactory, ClientManager clientManager) {
+    PackSmartBlockFactory(SmartBlockRegistry registry, SmartBlockDataManager dataManager, NoteBlockStates states,
+                          ItemRegistry itemRegistry, Provider<ItemFactory> itemFactory, ClientManager clientManager) {
         this.registry = registry;
         this.dataManager = dataManager;
         this.states = states;

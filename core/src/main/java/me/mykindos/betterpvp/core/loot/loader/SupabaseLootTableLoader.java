@@ -6,8 +6,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.loot.LootTable;
@@ -36,7 +36,7 @@ public class SupabaseLootTableLoader implements LootTableLoader {
     private final Gson gson;
 
     @Inject
-    public SupabaseLootTableLoader(Core plugin) {
+    SupabaseLootTableLoader(Core plugin) {
         this.plugin = plugin;
         // Initialize Gson with custom deserializer
         this.gson = new GsonBuilder()

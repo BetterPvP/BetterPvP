@@ -1,20 +1,18 @@
 package me.mykindos.betterpvp.core.supplycrate.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.loot.LootTable;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.supplycrate.SupplyCrateType;
 
 @Singleton
-@PluginAdapter("ModelEngine")
 public class CarePackageType implements SupplyCrateType {
 
     private final LootTableRegistry lootTableRegistry;
 
     @Inject
-    private CarePackageType(LootTableRegistry lootTableRegistry) {
+    CarePackageType(LootTableRegistry lootTableRegistry) {
         this.lootTableRegistry = lootTableRegistry;
     }
 

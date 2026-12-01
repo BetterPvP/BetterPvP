@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.loot;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.loot.loader.ContentLootTableLoader;
 import me.mykindos.betterpvp.core.loot.loader.LootTableLoader;
 import me.mykindos.betterpvp.core.loot.session.LootSession;
@@ -21,7 +20,6 @@ import static me.mykindos.betterpvp.core.loot.session.LootSessionController.GLOB
 /**
  * Registry for managing loot tables.
  */
-@PluginAdapter("Core")
 @Singleton
 @CustomLog
 public class LootTableRegistry implements Reloadable {

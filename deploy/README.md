@@ -43,7 +43,7 @@ Run it again only to change a setting below. A setting given once stays until a 
 
 | Variable | Default | What it is |
 |---|---|---|
-| `BPVP_TAG` | the commit CI pushed last | Pins every image to one tag CI pushed, such as a commit. `ci` follows CI again |
+| `BPVP_TAG` | the commit CI pushed last | Pins every image to one tag CI pushed. A full commit SHA (`git rev-parse <commit>`) also renders the charts from that commit, and a short SHA is refused. `ci` follows CI again and puts the charts back on the revision the box followed before |
 | `BPVP_REVISION` | `camps/main` | The branch Argo CD follows. A pushed branch, to try its manifests |
 | `BPVP_REPO` | `https://github.com/BetterPvP/BetterPvP.git` | The repository Argo CD follows |
 | `SERVICES` | `placement-service clans-service ledger-service sessions-service` | The services to run |
@@ -123,6 +123,8 @@ BPVP_BUILD_LOCAL=1 PLUGIN_DIR=~/Downloads/plugins deploy/up.sh
 `deploy/build-local.sh` builds the suite, the proxy and every service with Gradle, then their images, and the cluster runs those under a new tag each time. It needs no registry and no secrets. `BPVP_TAG=ci` goes back to the images CI pushed.
 
 The manifests still come from git. To try a change to them, push the branch and run `BPVP_REVISION=<branch> deploy/up.sh`, then `BPVP_REVISION=camps/main deploy/up.sh` to go back.
+
+To run a box on one commit as a whole, use `deploy/pin.sh <commit>`. It resolves the full SHA, pins the images and the charts to it, and adds a worktree of that commit beside the checkout (`pin-<sha>`), so its own `deploy/check.sh` checks it while the shared checkout stays where it is. `deploy/pin.sh ci` goes back to CI's images and the revision the box followed before, and removes those worktrees. The commit has to be pushed and built by CI.
 
 ### Managed Postgres
 

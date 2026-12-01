@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.block.listener;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.interaction.event.InteractionPreExecuteEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -21,7 +21,7 @@ public class SmartBlockInteractionListener implements Listener {
     private final SmartBlockFactory factory;
 
     @Inject
-    private SmartBlockInteractionListener(SmartBlockFactory factory) {
+    SmartBlockInteractionListener(SmartBlockFactory factory) {
         this.factory = factory;
     }
 

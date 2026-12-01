@@ -2,7 +2,9 @@ package me.mykindos.betterpvp.core.framework.feature;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.TypeLiteral;
+import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.block.SmartBlockRegistry;
+import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
 import me.mykindos.betterpvp.core.block.impl.anvil.operation.AnvilOperationResolver;
 import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategoryManager;
@@ -125,6 +127,8 @@ final class CoreItemBridge extends AbstractModule {
         bind(RunicPlate.class).toProvider(component::runicPlate);
         bind(SalvageService.class).toProvider(component::salvageService);
         bind(ShadowQuill.class).toProvider(component::shadowQuill);
+        bind(SmartBlockDataManager.class).toProvider(component::smartBlockDataManager);
+        bind(SmartBlockFactory.class).toProvider(component::smartBlockFactory);
         bind(SmartBlockRegistry.class).toProvider(component::smartBlockRegistry);
         bind(SmeltingRecipeRegistry.class).toProvider(component::smeltingRecipeRegistry);
         bind(SmeltingService.class).toProvider(component::smeltingService);

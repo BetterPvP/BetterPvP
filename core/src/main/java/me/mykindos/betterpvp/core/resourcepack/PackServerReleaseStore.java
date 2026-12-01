@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.resourcepack;
 
 import com.google.gson.Gson;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 
 import java.io.IOException;

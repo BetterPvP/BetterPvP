@@ -29,6 +29,7 @@ import me.mykindos.betterpvp.core.framework.server.CrossServerMessageService;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
+import me.mykindos.betterpvp.core.resourcepack.ResourcePackService;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
 import me.mykindos.betterpvp.core.tracking.PlayerActivityService;
@@ -71,6 +72,8 @@ public interface CoreSystemProvisions {
     PlayerTransfer playerTransfer();
 
     PrivateMessages privateMessages();
+
+    ResourcePackService resourcePackService();
 
     ServerLabel serverLabel();
 

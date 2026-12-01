@@ -29,10 +29,12 @@ import me.mykindos.betterpvp.core.framework.release.ReleaseWatchFeature;
 import me.mykindos.betterpvp.core.framework.server.ServerMessagesFeature;
 import me.mykindos.betterpvp.core.framework.startup.StartupSummaryFeature;
 import me.mykindos.betterpvp.core.framework.statusbar.StatusBarFeature;
+import me.mykindos.betterpvp.core.resourcepack.ResourcePacksFeature;
 import me.mykindos.betterpvp.core.scheduler.TaskSchedulerFeature;
 import me.mykindos.betterpvp.core.settings.SettingsFeature;
 import me.mykindos.betterpvp.core.tips.TipsFeature;
 import me.mykindos.betterpvp.core.tracking.ActivityTrackingFeature;
+import me.mykindos.betterpvp.core.trade.TradingFeature;
 
 /**
  * The features of core's commands, the framework, combat, effects, chat and the smaller systems: the packages every
@@ -159,6 +161,11 @@ interface CoreSystemFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(ResourcePacksFeature.class)
+    Feature resourcePacks(ResourcePacksFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ServerMessagesFeature.class)
     Feature serverMessages(ServerMessagesFeature feature);
 
@@ -186,5 +193,10 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(TipsFeature.class)
     Feature tips(TipsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(TradingFeature.class)
+    Feature trading(TradingFeature feature);
 
 }

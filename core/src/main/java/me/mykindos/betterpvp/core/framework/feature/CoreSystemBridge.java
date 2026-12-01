@@ -63,6 +63,7 @@ import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.playerstate.session.NetworkRoster;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
+import me.mykindos.betterpvp.core.resourcepack.ResourcePackService;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
 import me.mykindos.betterpvp.core.tips.TipConfig;
@@ -132,6 +133,7 @@ final class CoreSystemBridge extends AbstractModule {
         bind(PlayerTransfer.class).toProvider(component::playerTransfer);
         bind(PrivateMessages.class).toProvider(component::privateMessages);
         bind(PropertyMapper.class).toProvider(component::propertyMapper);
+        bind(ResourcePackService.class).toProvider(component::resourcePackService);
         bind(RoleGate.class).toProvider(component::roleGate);
         bind(ServerLabel.class).toProvider(component::serverLabel);
         bind(SidebarController.class).toProvider(component::sidebarController);

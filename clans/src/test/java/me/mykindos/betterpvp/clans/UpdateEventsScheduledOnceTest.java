@@ -51,7 +51,8 @@ class UpdateEventsScheduledOnceTest {
                 }
             });
             final FeatureRegistry registry = new FeatureRegistry(harness.getPlugin(),
-                    new CommandLoader(harness.getPlugin(), harness.getServices().commandManager()),
+                    new CommandLoader(harness.getPlugin(), harness.getServices().commandManager(),
+                            harness.getServices().clientManager()),
                     harness.getServices());
 
             // As Clans' enable does: its features, then every listener the plugin holds

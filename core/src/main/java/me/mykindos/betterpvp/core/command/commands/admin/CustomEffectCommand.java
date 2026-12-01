@@ -1,10 +1,12 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
+import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -13,10 +15,16 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+import java.util.List;
+
 @Singleton
 public class CustomEffectCommand extends Command {
 
-    @Singleton
+    @Inject
+    CustomEffectCommand(CustomEffectGiveSubCommand give, CustomEffectClearSubCommand clear) {
+        subCommands.addAll(List.of(give, clear));
+    }
+
     @Override
     public String getName() {
         return "customeffect";
@@ -41,8 +49,12 @@ public class CustomEffectCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(CustomEffectCommand.class)
-    private static class CustomEffectGiveSubCommand extends CustomEffectSubCommand {
+    static class CustomEffectGiveSubCommand extends CustomEffectSubCommand {
+
+        @Inject
+        CustomEffectGiveSubCommand(EffectManager effectManager, ClientManager gamerManager) {
+            super(effectManager, gamerManager);
+        }
 
         @Override
         public String getName() {
@@ -120,8 +132,12 @@ public class CustomEffectCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(CustomEffectCommand.class)
-    private static class CustomEffectClearSubCommand extends CustomEffectSubCommand {
+    static class CustomEffectClearSubCommand extends CustomEffectSubCommand {
+
+        @Inject
+        CustomEffectClearSubCommand(EffectManager effectManager, ClientManager gamerManager) {
+            super(effectManager, gamerManager);
+        }
         @Override
         public String getName() {
             return "clear";

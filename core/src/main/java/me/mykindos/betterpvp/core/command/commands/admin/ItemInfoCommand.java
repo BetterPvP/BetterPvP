@@ -1,8 +1,9 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
-import com.google.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentType;
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.command.Command;
@@ -19,6 +20,10 @@ import java.util.Objects;
 
 @Singleton
 public class ItemInfoCommand extends Command {
+
+    @Inject
+    ItemInfoCommand() {
+    }
 
 
     @Override

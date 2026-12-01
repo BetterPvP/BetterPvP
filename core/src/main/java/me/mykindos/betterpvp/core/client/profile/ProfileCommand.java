@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.profile;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.profile.menu.ProfileMenu;
@@ -16,7 +16,7 @@ public class ProfileCommand extends Command {
     private final RealmManager realmManager;
 
     @Inject
-    public ProfileCommand(AchievementManager achievementManager, RealmManager realmManager) {
+    ProfileCommand(AchievementManager achievementManager, RealmManager realmManager) {
         this.achievementManager = achievementManager;
         this.realmManager = realmManager;
     }

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.rewards;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientSQLLayer;
@@ -25,8 +25,8 @@ public class RewardsTestCommand extends Command {
     private final CrossServerMessageService crossServerMessageService;
 
     @Inject
-    public RewardsTestCommand(ClientSQLLayer clientSQLLayer, ItemFactory itemFactory,
-                              CrossServerMessageService crossServerMessageService) {
+    RewardsTestCommand(ClientSQLLayer clientSQLLayer, ItemFactory itemFactory,
+                       CrossServerMessageService crossServerMessageService) {
         this.clientSQLLayer = clientSQLLayer;
         this.itemFactory = itemFactory;
         this.crossServerMessageService = crossServerMessageService;

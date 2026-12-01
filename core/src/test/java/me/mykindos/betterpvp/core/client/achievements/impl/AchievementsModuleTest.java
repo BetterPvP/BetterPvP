@@ -59,7 +59,7 @@ class AchievementsModuleTest {
             categories.add((IAchievementCategory) constructor.newInstance());
         }
 
-        new AchievementsFeature(Set.of(), Set.of(), categories);
+        new AchievementsFeature(Set.of(), Set.of(), categories, null, null);
 
         for (IAchievementCategory category : categories) {
             final SubCategory sub = category.getClass().getAnnotation(SubCategory.class);

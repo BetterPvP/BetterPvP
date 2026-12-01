@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.punishments.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
@@ -25,7 +25,7 @@ public class PlayerPunishmentHistoryCommand extends Command {
     private final PunishmentHandler punishmentHandler;
 
     @Inject
-    public PlayerPunishmentHistoryCommand(Core core, PunishmentHandler punishmentHandler) {
+    PlayerPunishmentHistoryCommand(Core core, PunishmentHandler punishmentHandler) {
         this.core = core;
         this.punishmentHandler = punishmentHandler;
         aliases.addAll(List.of(

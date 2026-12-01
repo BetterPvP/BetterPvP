@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.logging;
 
-import com.google.inject.Singleton;
 import lombok.CustomLog;
 import lombok.SneakyThrows;
 import me.mykindos.betterpvp.core.logging.formatters.ILogFormatter;
@@ -67,7 +66,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
-@Singleton
 @CustomLog
 public class LoggerFactory {
 

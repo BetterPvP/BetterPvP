@@ -2,7 +2,6 @@
 // License: https://github.com/NichtStudioCode/InvUI?tab=MIT-1-ov-file#readme
 package me.mykindos.betterpvp.core.inventory;
 
-import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.inventory.inventoryaccess.util.ReflectionUtils;
 import org.bukkit.Bukkit;
@@ -22,7 +21,6 @@ import static me.mykindos.betterpvp.core.inventory.inventoryaccess.util.Reflecti
 import static me.mykindos.betterpvp.core.inventory.inventoryaccess.util.ReflectionRegistry.PLUGIN_CLASS_LOADER_CLASS;
 import static me.mykindos.betterpvp.core.inventory.inventoryaccess.util.ReflectionRegistry.PLUGIN_CLASS_LOADER_PLUGIN_FIELD;
 
-@Singleton
 @CustomLog
 public class InvUI implements Listener {
     

@@ -5,6 +5,7 @@ import dagger.Module;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import me.mykindos.betterpvp.core.access.ItemAccessFeature;
+import me.mykindos.betterpvp.core.block.worldedit.WorldEditSmartBlocksFeature;
 import me.mykindos.betterpvp.core.chat.ChatFeature;
 import me.mykindos.betterpvp.core.combat.CombatFeature;
 import me.mykindos.betterpvp.core.combat.adapters.ModelEngineDamageFeature;
@@ -253,5 +254,10 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(VotingCratesFeature.class)
     Feature votingCrates(VotingCratesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(WorldEditSmartBlocksFeature.class)
+    Feature worldEditSmartBlocks(WorldEditSmartBlocksFeature feature);
 
 }

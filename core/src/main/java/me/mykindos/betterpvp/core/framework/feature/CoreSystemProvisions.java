@@ -3,11 +3,15 @@ package me.mykindos.betterpvp.core.framework.feature;
 import me.mykindos.betterpvp.core.chat.ignore.IIgnoreService;
 import me.mykindos.betterpvp.core.chat.network.PrivateMessages;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
+import me.mykindos.betterpvp.core.combat.attack.MeleeCombatSettings;
+import me.mykindos.betterpvp.core.combat.cause.DamageCauseRegistry;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.effects.ProtectionConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
+import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
@@ -20,11 +24,13 @@ import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
+import me.mykindos.betterpvp.core.framework.server.CrossServerMessageService;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
+import me.mykindos.betterpvp.core.tracking.PlayerActivityService;
 import me.mykindos.betterpvp.core.trade.TradeConfig;
 
 /**
@@ -37,6 +43,12 @@ public interface CoreSystemProvisions {
 
     ChatCallbacks chatCallbacks();
 
+    CrossServerMessageService crossServerMessageService();
+
+    DamageCauseRegistry damageCauseRegistry();
+
+    DamageEventProcessor damageEventProcessor();
+
     DialogSessions dialogSessions();
 
     GameServerSdk gameServerSdk();
@@ -47,7 +59,11 @@ public interface CoreSystemProvisions {
 
     IIgnoreService ignoreService();
 
+    MeleeCombatSettings meleeCombatSettings();
+
     NetworkLayer networkLayer();
+
+    PlayerActivityService playerActivityService();
 
     PlayerTransfer playerTransfer();
 
@@ -58,6 +74,8 @@ public interface CoreSystemProvisions {
     SiteDirectory siteDirectory();
 
     SiteHosts siteHosts();
+
+    TeleportRules teleportRules();
 
     TypedConfig<ActivityConfig> activityConfig();
 

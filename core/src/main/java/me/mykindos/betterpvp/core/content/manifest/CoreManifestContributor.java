@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.core.content.manifest;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.cutscene.Cutscene;
 import me.mykindos.betterpvp.core.cutscene.CutsceneRegistry;
 import me.mykindos.betterpvp.core.cutscene.camera.Beat;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.quest.primitive.QuestPrimitiveRegistry;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactoryManager;
 import me.mykindos.betterpvp.core.world.zone.Zone;
@@ -23,7 +22,6 @@ import java.util.List;
  * own contributors the same way, so core never depends on them.
  */
 @Singleton
-@BPvPListener
 public class CoreManifestContributor implements Listener {
 
     private final ItemRegistry itemRegistry;
@@ -33,7 +31,7 @@ public class CoreManifestContributor implements Listener {
     private final CutsceneRegistry cutsceneRegistry;
 
     @Inject
-    public CoreManifestContributor(ItemRegistry itemRegistry, ZoneManager zoneManager,
+    CoreManifestContributor(ItemRegistry itemRegistry, ZoneManager zoneManager,
                                    QuestPrimitiveRegistry primitiveRegistry, SceneObjectFactoryManager factoryManager,
                                    CutsceneRegistry cutsceneRegistry) {
         this.itemRegistry = itemRegistry;

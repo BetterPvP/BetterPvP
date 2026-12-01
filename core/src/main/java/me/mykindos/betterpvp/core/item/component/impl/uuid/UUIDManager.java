@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.uuid;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
 
@@ -13,7 +13,7 @@ public class UUIDManager extends Manager<String, UUIDItem> {
     private final UUIDRepository uuidRepository;
 
     @Inject
-    public UUIDManager(UUIDRepository uuidRepository) {
+    UUIDManager(UUIDRepository uuidRepository) {
         this.uuidRepository = uuidRepository;
     }
 

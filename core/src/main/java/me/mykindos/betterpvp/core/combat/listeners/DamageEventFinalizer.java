@@ -1,7 +1,8 @@
 package me.mykindos.betterpvp.core.combat.listeners;
 
 import com.google.common.collect.Multimap;
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -49,6 +50,7 @@ import java.util.UUID;
  * Handles final damage application, effects, and cleanup
  */
 @CustomLog
+@Singleton
 public class DamageEventFinalizer {
     
     private final Core core;
@@ -59,8 +61,8 @@ public class DamageEventFinalizer {
     private final CriticalHitService criticalHitService;
 
     @Inject
-    private DamageEventFinalizer(Core core, DurabilityProcessor durabilityProcessor, DamageDelayManager delayManager,
-                                 ClientManager clientManager, CriticalHitService criticalHitService) {
+    DamageEventFinalizer(Core core, DurabilityProcessor durabilityProcessor, DamageDelayManager delayManager,
+                         ClientManager clientManager, CriticalHitService criticalHitService) {
         this.core = core;
         this.durabilityProcessor = durabilityProcessor;
         this.delayManager = delayManager;

@@ -1,14 +1,14 @@
 package me.mykindos.betterpvp.core.exceptions;
 
 import com.destroystokyo.paper.event.server.ServerExceptionEvent;
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.discord.DiscordMessage;
 import me.mykindos.betterpvp.core.discord.DiscordWebhook;
 import me.mykindos.betterpvp.core.discord.embeds.EmbedObject;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.bukkit.event.EventHandler;
@@ -16,7 +16,7 @@ import org.bukkit.event.Listener;
 
 import java.awt.Color;
 
-@BPvPListener
+@Singleton
 public class ExceptionListener implements Listener {
 
     private final TypedConfig<DiscordConfig> discordConfig;
@@ -24,7 +24,7 @@ public class ExceptionListener implements Listener {
     private final Core core;
 
     @Inject
-    public ExceptionListener(Core core, TypedConfig<DiscordConfig> discordConfig) {
+    ExceptionListener(Core core, TypedConfig<DiscordConfig> discordConfig) {
         this.discordConfig = discordConfig;
         this.core = core;
     }

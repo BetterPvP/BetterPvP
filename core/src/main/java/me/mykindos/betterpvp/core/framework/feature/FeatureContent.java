@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
 import lombok.Value;
+import me.mykindos.betterpvp.core.block.SmartBlock;
 import me.mykindos.betterpvp.core.client.achievements.IAchievement;
 import me.mykindos.betterpvp.core.client.achievements.category.IAchievementCategory;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -14,7 +15,8 @@ import java.util.List;
 /**
  * What a feature adds to core's registries. Each object is built already, so core only registers it.
  * <p>
- * Items take their key from {@code @ItemKey} on their class, as they do when core scans for them.
+ * Items take their key from {@code @ItemKey} on their class, as they do when core scans for them. Smart blocks take
+ * theirs from {@link SmartBlock#getKey()}.
  */
 @Value
 public class FeatureContent {
@@ -26,6 +28,7 @@ public class FeatureContent {
     Collection<Tip> tips;
     Collection<IAchievementCategory> achievementCategories;
     Collection<IAchievement> achievements;
+    Collection<SmartBlock> smartBlocks;
 
     public static Builder builder() {
         return new Builder();
@@ -38,6 +41,7 @@ public class FeatureContent {
         private final List<Tip> tips = new ArrayList<>();
         private final List<IAchievementCategory> achievementCategories = new ArrayList<>();
         private final List<IAchievement> achievements = new ArrayList<>();
+        private final List<SmartBlock> smartBlocks = new ArrayList<>();
 
         private Builder() {
         }
@@ -67,9 +71,14 @@ public class FeatureContent {
             return this;
         }
 
+        public Builder smartBlocks(SmartBlock... smartBlocks) {
+            this.smartBlocks.addAll(List.of(smartBlocks));
+            return this;
+        }
+
         public FeatureContent build() {
             return new FeatureContent(List.copyOf(items), List.copyOf(leaderboards), List.copyOf(tips),
-                    List.copyOf(achievementCategories), List.copyOf(achievements));
+                    List.copyOf(achievementCategories), List.copyOf(achievements), List.copyOf(smartBlocks));
         }
 
     }

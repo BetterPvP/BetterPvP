@@ -5,7 +5,11 @@ import dagger.Module;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import me.mykindos.betterpvp.core.chat.ChatFeature;
+import me.mykindos.betterpvp.core.combat.CombatFeature;
+import me.mykindos.betterpvp.core.cooldowns.CooldownsFeature;
 import me.mykindos.betterpvp.core.effects.EffectsFeature;
+import me.mykindos.betterpvp.core.energy.EnergyFeature;
+import me.mykindos.betterpvp.core.exceptions.ExceptionReportsFeature;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTaggingFeature;
 import me.mykindos.betterpvp.core.framework.chat.ChatCallbacksFeature;
 import me.mykindos.betterpvp.core.framework.delayedactions.DelayedActionsFeature;
@@ -13,8 +17,14 @@ import me.mykindos.betterpvp.core.framework.display.DisplayEditingFeature;
 import me.mykindos.betterpvp.core.framework.economy.CoinsFeature;
 import me.mykindos.betterpvp.core.framework.inviting.InvitesFeature;
 import me.mykindos.betterpvp.core.framework.patch.RecipeBookPatchFeature;
+import me.mykindos.betterpvp.core.framework.release.ReleaseWatchFeature;
+import me.mykindos.betterpvp.core.framework.server.ServerMessagesFeature;
+import me.mykindos.betterpvp.core.framework.startup.StartupSummaryFeature;
 import me.mykindos.betterpvp.core.framework.statusbar.StatusBarFeature;
+import me.mykindos.betterpvp.core.scheduler.TaskSchedulerFeature;
+import me.mykindos.betterpvp.core.settings.SettingsFeature;
 import me.mykindos.betterpvp.core.tips.TipsFeature;
+import me.mykindos.betterpvp.core.tracking.ActivityTrackingFeature;
 
 /**
  * The features of core's commands, the framework, combat, effects, chat and the smaller systems: the packages every
@@ -23,6 +33,11 @@ import me.mykindos.betterpvp.core.tips.TipsFeature;
  */
 @Module
 interface CoreSystemFeatures {
+
+    @Binds
+    @IntoMap
+    @ClassKey(ActivityTrackingFeature.class)
+    Feature activityTracking(ActivityTrackingFeature feature);
 
     @Binds
     @IntoMap
@@ -46,6 +61,16 @@ interface CoreSystemFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(CombatFeature.class)
+    Feature combat(CombatFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CooldownsFeature.class)
+    Feature cooldowns(CooldownsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(DelayedActionsFeature.class)
     Feature delayedActions(DelayedActionsFeature feature);
 
@@ -61,6 +86,16 @@ interface CoreSystemFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(EnergyFeature.class)
+    Feature energy(EnergyFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ExceptionReportsFeature.class)
+    Feature exceptionReports(ExceptionReportsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(InvitesFeature.class)
     Feature invites(InvitesFeature feature);
 
@@ -71,8 +106,33 @@ interface CoreSystemFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(ReleaseWatchFeature.class)
+    Feature releaseWatch(ReleaseWatchFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ServerMessagesFeature.class)
+    Feature serverMessages(ServerMessagesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(SettingsFeature.class)
+    Feature settings(SettingsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(StartupSummaryFeature.class)
+    Feature startupSummary(StartupSummaryFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(StatusBarFeature.class)
     Feature statusBar(StatusBarFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(TaskSchedulerFeature.class)
+    Feature taskScheduler(TaskSchedulerFeature feature);
 
     @Binds
     @IntoMap

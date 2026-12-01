@@ -1,10 +1,8 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
 import com.google.inject.Injector;
+
 import java.util.function.Supplier;
-import me.mykindos.betterpvp.core.anvil.AnvilRecipeRegistry;
-import me.mykindos.betterpvp.core.block.SmartBlockFactory;
-import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
 
 /**
  * {@link GuiceOwnedServices} answered from core's Guice injector. Core builds this before the injector exists, so
@@ -19,26 +17,12 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
-    public AnvilRecipeRegistry anvilRecipeRegistry() {
-        return guice().getInstance(AnvilRecipeRegistry.class);
-    }
-
-    @Override
-    public ImbuementRecipeRegistry imbuementRecipeRegistry() {
-        return guice().getInstance(ImbuementRecipeRegistry.class);
-    }
-
-    @Override
-    public SmartBlockFactory smartBlockFactory() {
-        return guice().getInstance(SmartBlockFactory.class);
-    }
-
-    private Injector guice() {
+    public <T> T guiceInstance(Class<T> type) {
         final Injector guice = injector.get();
         if (guice == null) {
             throw new IllegalStateException("A Guice-built core service was asked for before core's injector exists");
         }
-        return guice;
+        return guice.getInstance(type);
     }
 
 }

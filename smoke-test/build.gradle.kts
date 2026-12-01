@@ -30,6 +30,8 @@ tasks.register<Test>("smokeTest") {
     // Read by SmokeServer, so a CI run and a local run pick their own image
     systemProperty("smoke.image", providers.environmentVariable("SMOKE_IMAGE").getOrElse("ghcr.io/betterpvp/server:local"))
     systemProperty("smoke.logs", layout.buildDirectory.dir("smoke-logs").get().asFile.absolutePath)
+    systemProperty("smoke.baseline", file("startup-baseline.properties").absolutePath)
+    inputs.file("startup-baseline.properties")
     outputs.upToDateWhen { false }
     testLogging {
         events("passed", "failed", "skipped")

@@ -36,6 +36,7 @@ import me.mykindos.betterpvp.core.settings.SettingsFeature;
 import me.mykindos.betterpvp.core.tips.TipsFeature;
 import me.mykindos.betterpvp.core.tracking.ActivityTrackingFeature;
 import me.mykindos.betterpvp.core.trade.TradingFeature;
+import me.mykindos.betterpvp.core.vote.VotingCratesFeature;
 
 /**
  * The features of core's commands, the framework, combat, effects, chat and the smaller systems: the packages every
@@ -204,5 +205,10 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(TradingFeature.class)
     Feature trading(TradingFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(VotingCratesFeature.class)
+    Feature votingCrates(VotingCratesFeature feature);
 
 }

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
+import me.mykindos.betterpvp.core.anvil.AnvilRecipeRegistry;
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
 import me.mykindos.betterpvp.core.block.impl.anvil.operation.AnvilOperationResolver;
 import me.mykindos.betterpvp.core.client.ClientConfig;
@@ -10,6 +11,7 @@ import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
 import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeBootstrap;
+import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDController;
@@ -57,6 +59,8 @@ public interface CoreItemProvisions {
 
     AnvilOperationResolver anvilOperationResolver();
 
+    AnvilRecipeRegistry anvilRecipeRegistry();
+
     Blackroot blackroot();
 
     CannonAmmoRegistry cannonAmmoRegistry();
@@ -84,6 +88,8 @@ public interface CoreItemProvisions {
     EternalFlame eternalFlame();
 
     ImbuementRecipeBootstrap imbuementRecipeBootstrap();
+
+    ImbuementRecipeRegistry imbuementRecipeRegistry();
 
     LoreRotationClock loreRotationClock();
 

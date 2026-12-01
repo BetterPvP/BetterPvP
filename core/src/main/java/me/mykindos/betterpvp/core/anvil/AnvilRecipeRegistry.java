@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.anvil;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
@@ -30,7 +30,7 @@ public class AnvilRecipeRegistry implements RecipeRegistry<AnvilRecipe> {
     private final RecipeResolver<AnvilRecipe> resolver = new RecipeResolver<>(this);
 
     @Inject
-    private AnvilRecipeRegistry(RecipeRegistries registries) {
+    AnvilRecipeRegistry(RecipeRegistries registries) {
         registries.register(new NamespacedKey("betterpvp", "anvil"), this);
     }
 

@@ -156,6 +156,8 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
             this.services = proxy(CoreServices.class, known);
 
             when(core.getInjector()).thenReturn(proxy(Injector.class, known));
+            // Core code that looks a service up through Core#getServices() gets the same instances
+            when(core.getServices()).thenReturn(proxy(CoreComponent.class, known));
             this.plugin = load(builder.pluginClass);
             saveDefaultConfigs(plugin);
             TranslationService.registerGlobalTranslator();

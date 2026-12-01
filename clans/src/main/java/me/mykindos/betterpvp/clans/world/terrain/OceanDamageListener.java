@@ -7,8 +7,8 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.cause.EnvironmentalDamageCause;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import org.bukkit.Bukkit;
@@ -33,12 +33,15 @@ public class OceanDamageListener implements Listener {
     private final Clans clans;
     private final ZoneManager zoneManager;
     private final ClientManager clientManager;
+    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    OceanDamageListener(Clans clans, ZoneManager zoneManager, ClientManager clientManager) {
+    OceanDamageListener(Clans clans, ZoneManager zoneManager, ClientManager clientManager,
+                        DamageEventProcessor damageEventProcessor) {
         this.clans = clans;
         this.zoneManager = zoneManager;
         this.clientManager = clientManager;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @UpdateEvent(delay = 500)
@@ -67,7 +70,7 @@ public class OceanDamageListener implements Listener {
                     false);
             final DamageEvent event = new DamageEvent(player, null, null, cause, damage);
             event.setDamageDelay(0); // the update interval paces the damage; don't also throttle by cause delay
-            UtilDamage.doDamage(event);
+            damageEventProcessor.processDamageEvent(event);
         }
     }
 }

@@ -65,7 +65,7 @@ import java.util.function.LongSupplier;
  *     }
  *     @Override protected void registerComponents() {
  *         getAi().add(new TargetingComponent(this, TargetSelectors.nearestEnemy(40)));
- *         getAi().add(new MeleeAttackComponent(this));
+ *         getAi().add(new MeleeAttackComponent(this, damageEventProcessor));
  *     }
  * }
  * }</pre>

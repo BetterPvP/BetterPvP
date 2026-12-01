@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.scene.mob;
 
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.mob.ai.component.LookAtTargetComponent;
 import me.mykindos.betterpvp.core.scene.mob.ai.component.MeleeAttackComponent;
@@ -19,12 +20,15 @@ import java.util.function.LongSupplier;
  */
 public class StaffTestMob extends SceneMob {
 
-    public StaffTestMob(SceneObjectFactory factory) {
-        this(factory, System::currentTimeMillis);
+    private final DamageEventProcessor damageEventProcessor;
+
+    public StaffTestMob(SceneObjectFactory factory, DamageEventProcessor damageEventProcessor) {
+        this(factory, System::currentTimeMillis, damageEventProcessor);
     }
 
-    StaffTestMob(SceneObjectFactory factory, LongSupplier clock) {
+    StaffTestMob(SceneObjectFactory factory, LongSupplier clock, DamageEventProcessor damageEventProcessor) {
         super(factory, EntityType.VINDICATOR, Disposition.HOSTILE, clock);
+        this.damageEventProcessor = damageEventProcessor;
         setModelId("skeleton_warrior");
         setAnimation(MobAnimation.IDLE, "idle");
         setAnimation(MobAnimation.WALK, "walk");
@@ -38,7 +42,7 @@ public class StaffTestMob extends SceneMob {
         getAi().add(new RetaliateComponent(this));
         getAi().add(new TargetingComponent(this, TargetSelectors.nearestPlayer(16)));
         // The attack clip is 2.2s long and the blade lands about 0.8s in.
-        getAi().add(new MeleeAttackComponent(this, getClock()).windupMillis(800).cooldownMillis(2200));
+        getAi().add(new MeleeAttackComponent(this, getClock(), damageEventProcessor).windupMillis(800).cooldownMillis(2200));
         getAi().add(new LookAtTargetComponent(this));
         getAi().add(new WanderComponent(this, getClock()));
     }

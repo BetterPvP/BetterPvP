@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.core.quest;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.Resources;
 import me.mykindos.betterpvp.core.utilities.model.display.DisplayObject;
 import net.kyori.adventure.text.Component;
@@ -17,7 +16,6 @@ import org.bukkit.event.Listener;
  * they have no active quests.
  */
 @Singleton
-@BPvPListener
 public class QuestTrackerHud implements Listener {
 
     private static final Component SEPARATOR = Component.translatable("newlayer").font(Resources.Font.SPACE);

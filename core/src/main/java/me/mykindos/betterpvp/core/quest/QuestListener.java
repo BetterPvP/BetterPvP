@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.core.quest;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.events.KillContributionEvent;
 import me.mykindos.betterpvp.core.components.professions.PlayerProgressionExperienceEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.quest.model.PrimitiveData;
 import me.mykindos.betterpvp.core.world.zone.PlayerEnterZoneEvent;
 import me.mykindos.betterpvp.core.world.zone.PlayerExitZoneEvent;
@@ -25,14 +24,13 @@ import java.util.function.Predicate;
  * {@link QuestManager#recordEvent} the same way.
  */
 @Singleton
-@BPvPListener
 public class QuestListener implements Listener {
 
     private final QuestManager questManager;
     private final AtomicBoolean loaded = new AtomicBoolean(false);
 
     @Inject
-    public QuestListener(QuestManager questManager) {
+    QuestListener(QuestManager questManager) {
         this.questManager = questManager;
     }
 

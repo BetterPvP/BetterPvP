@@ -57,6 +57,7 @@ import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonStore;
 import me.mykindos.betterpvp.core.item.impl.cannon.ride.CannonRideService;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
+import me.mykindos.betterpvp.core.light.LightManager;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
 import me.mykindos.betterpvp.core.playerstate.NetworkRosterModule;
 import me.mykindos.betterpvp.core.quest.QuestRegistry;
@@ -65,6 +66,7 @@ import me.mykindos.betterpvp.core.recipe.minecraft.MinecraftCraftingRecipeAdapte
 import me.mykindos.betterpvp.core.repair.RepairConfig;
 import me.mykindos.betterpvp.core.repair.SalvageConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
+import me.mykindos.betterpvp.core.sound.SoundManager;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
 import me.mykindos.betterpvp.core.trade.TradeConfig;
@@ -131,6 +133,8 @@ public interface CoreComponent extends CoreServices {
 
     ImbuementRecipeBootstrap imbuementRecipeBootstrap();
 
+    LightManager lightManager();
+
     MinecraftCraftingRecipeAdapter minecraftCraftingRecipeAdapter();
 
     NetworkLayer networkLayer();
@@ -158,6 +162,8 @@ public interface CoreComponent extends CoreServices {
     SiteHosts siteHosts();
 
     SocketableRegistry socketableRegistry();
+
+    SoundManager soundManager();
 
     StatBuilder statBuilder();
 

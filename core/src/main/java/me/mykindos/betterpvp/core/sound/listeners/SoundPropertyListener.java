@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.core.sound.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.properties.ClientProperty;
 import me.mykindos.betterpvp.core.client.properties.ClientPropertyUpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.sound.SoundManager;
 import me.mykindos.betterpvp.core.sound.model.SoundCategory;
 import org.bukkit.Bukkit;
@@ -17,13 +16,12 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * Listens for property changes and player disconnects to manage sound playback
  */
 @Singleton
-@BPvPListener
 public class SoundPropertyListener implements Listener {
 
     private final SoundManager soundManager;
 
     @Inject
-    public SoundPropertyListener(SoundManager soundManager) {
+    SoundPropertyListener(SoundManager soundManager) {
         this.soundManager = soundManager;
     }
 

@@ -57,7 +57,6 @@ import me.mykindos.betterpvp.core.metal.casting.CastingMoldBootstrap;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.server.Season;
 import me.mykindos.betterpvp.core.server.Server;
-import me.mykindos.betterpvp.core.sound.SoundManager;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.OrientedVector;
 import net.megavex.scoreboardlibrary.api.ScoreboardLibrary;
@@ -233,9 +232,6 @@ public class Core extends BPvPPlugin {
         if (featureRegistry != null) {
             featureRegistry.disable();
         }
-
-        injector.getInstance(SoundManager.class).shutdown();
-        log.info("Sound manager shut down").submit();
 
         injector.getInstance(SmartBlockDataManager.class).saveWorlds().join();
         log.info("Saved all cust0om blocks").submit();

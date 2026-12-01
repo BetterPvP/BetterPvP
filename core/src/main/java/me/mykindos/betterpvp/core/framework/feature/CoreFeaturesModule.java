@@ -11,6 +11,8 @@ import me.mykindos.betterpvp.core.item.impl.buildersbox.BuildersBoxFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.CannonballsFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.CannonsFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.loader.CannonWorldFeature;
+import me.mykindos.betterpvp.core.light.LightFeature;
+import me.mykindos.betterpvp.core.sound.SoundFeature;
 
 import java.util.Map;
 
@@ -51,7 +53,17 @@ interface CoreFeaturesModule {
 
     @Binds
     @IntoMap
+    @ClassKey(LightFeature.class)
+    Feature light(LightFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(SocketablesFeature.class)
     Feature socketables(SocketablesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(SoundFeature.class)
+    Feature sound(SoundFeature feature);
 
 }

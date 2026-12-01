@@ -31,6 +31,7 @@ import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
+import me.mykindos.betterpvp.core.framework.agones.ServerDrain;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
@@ -64,6 +65,7 @@ import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.loot.chest.LootChestManager;
 import me.mykindos.betterpvp.core.loot.session.LootSessionController;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
+import me.mykindos.betterpvp.core.metal.Runesteel.OreBlock;
 import me.mykindos.betterpvp.core.playerstate.session.NetworkRoster;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
 import me.mykindos.betterpvp.core.quest.QuestManager;
@@ -100,6 +102,7 @@ import me.mykindos.betterpvp.core.world.construction.blueprint.BlueprintSessions
 import me.mykindos.betterpvp.core.world.construction.view.StructureViews;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSites;
+import me.mykindos.betterpvp.core.world.excursion.Excursions;
 import me.mykindos.betterpvp.core.world.schematic.BlockBatchStore;
 import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
 import me.mykindos.betterpvp.core.world.schematic.SchematicService;
@@ -205,6 +208,8 @@ public interface CoreServices {
 
     EntityHealthService entityHealthService();
 
+    Excursions excursions();
+
     IFilterService filterService();
 
     FitCheck fitCheck();
@@ -307,6 +312,8 @@ public interface CoreServices {
 
     RuneSlotDistributionRegistry runeSlotDistributionRegistry();
 
+    OreBlock runesteelOreBlock();
+
     SceneInteractionRegistry sceneInteractionRegistry();
 
     SceneObjectFactoryManager sceneObjectFactoryManager();
@@ -323,6 +330,8 @@ public interface CoreServices {
 
     // Fully qualified, since the site package has a CrewService of its own
     me.mykindos.betterpvp.core.world.settler.crew.CrewService settlerCrewService();
+
+    ServerDrain serverDrain();
 
     SettlerGenerator settlerGenerator();
 

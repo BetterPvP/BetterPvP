@@ -33,7 +33,6 @@ import me.mykindos.betterpvp.core.item.menu.viewer.RecipeBrowsing;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
 import me.mykindos.betterpvp.core.item.pagination.LoreRotationClock;
 import me.mykindos.betterpvp.core.item.purity.distribution.PurityDistributionRegistry;
-import me.mykindos.betterpvp.core.metal.Runesteel.OreBlock;
 import me.mykindos.betterpvp.core.metal.casting.CastingMoldRecipeRegistry;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingManager;
 import me.mykindos.betterpvp.core.recipe.crafting.menu.CraftingTableMenus;
@@ -94,8 +93,6 @@ public interface CoreItemProvisions {
 
     MinecraftCraftingRecipeAdapter minecraftCraftingRecipeAdapter();
 
-    OreBlock runesteelOreBlock();
-
     PlayerChanges playerChanges();
 
     PunishmentHandler punishmentHandler();
@@ -131,7 +128,6 @@ public interface CoreItemProvisions {
     StatTypeRegistry statTypeRegistry();
 
     UUIDController uuidController();
-
 
     TypedConfig<ClientConfig> clientConfig();
 

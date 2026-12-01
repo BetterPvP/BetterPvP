@@ -4,6 +4,7 @@ import dagger.Binds;
 import dagger.Module;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
+import me.mykindos.betterpvp.core.access.ItemAccessFeature;
 import me.mykindos.betterpvp.core.chat.ChatFeature;
 import me.mykindos.betterpvp.core.combat.CombatFeature;
 import me.mykindos.betterpvp.core.combat.adapters.ModelEngineDamageFeature;
@@ -25,14 +26,18 @@ import me.mykindos.betterpvp.core.framework.delayedactions.DelayedActionsFeature
 import me.mykindos.betterpvp.core.framework.display.DisplayEditingFeature;
 import me.mykindos.betterpvp.core.framework.economy.CoinsFeature;
 import me.mykindos.betterpvp.core.framework.inviting.InvitesFeature;
+import me.mykindos.betterpvp.core.framework.metrics.ServerMetricsFeature;
 import me.mykindos.betterpvp.core.framework.patch.RecipeBookPatchFeature;
 import me.mykindos.betterpvp.core.framework.release.ReleaseWatchFeature;
 import me.mykindos.betterpvp.core.framework.server.ServerMessagesFeature;
 import me.mykindos.betterpvp.core.framework.startup.StartupSummaryFeature;
 import me.mykindos.betterpvp.core.framework.statusbar.StatusBarFeature;
+import me.mykindos.betterpvp.core.menu.MenusFeature;
+import me.mykindos.betterpvp.core.menu.quick.QuickMenusFeature;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePacksFeature;
 import me.mykindos.betterpvp.core.scheduler.TaskSchedulerFeature;
 import me.mykindos.betterpvp.core.settings.SettingsFeature;
+import me.mykindos.betterpvp.core.stats.LeaderboardsFeature;
 import me.mykindos.betterpvp.core.tips.TipsFeature;
 import me.mykindos.betterpvp.core.tracking.ActivityTrackingFeature;
 import me.mykindos.betterpvp.core.trade.TradingFeature;
@@ -133,6 +138,21 @@ interface CoreSystemFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(ItemAccessFeature.class)
+    Feature itemAccess(ItemAccessFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(LeaderboardsFeature.class)
+    Feature leaderboards(LeaderboardsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(MenusFeature.class)
+    Feature menus(MenusFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(MobHealthBarsFeature.class)
     Feature mobHealthBars(MobHealthBarsFeature feature);
 
@@ -158,6 +178,11 @@ interface CoreSystemFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(QuickMenusFeature.class)
+    Feature quickMenus(QuickMenusFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(RecipeBookPatchFeature.class)
     Feature recipeBookPatch(RecipeBookPatchFeature feature);
 
@@ -175,6 +200,11 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(ServerMessagesFeature.class)
     Feature serverMessages(ServerMessagesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ServerMetricsFeature.class)
+    Feature serverMetrics(ServerMetricsFeature feature);
 
     @Binds
     @IntoMap

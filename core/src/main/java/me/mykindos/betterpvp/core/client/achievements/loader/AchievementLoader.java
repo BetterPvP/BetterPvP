@@ -43,6 +43,13 @@ public class AchievementLoader extends Loader {
     public void loadLoader(Class<? extends IConfigAchievementLoader> clazz) {
         IConfigAchievementLoader<?> achievementLoader = plugin.getInjector().getInstance(clazz);
         plugin.getInjector().injectMembers(achievementLoader);
+        loadLoader(achievementLoader);
+    }
+
+    /**
+     * Registers the achievements a loader that was already built reads from {@code achievements.yml}.
+     */
+    public void loadLoader(IConfigAchievementLoader<?> achievementLoader) {
         Collection<? extends IAchievement> achievements = achievementLoader.loadAchievements(plugin.getConfig("achievements"));
         plugin.saveConfig();
         for (IAchievement achievement : achievements) {

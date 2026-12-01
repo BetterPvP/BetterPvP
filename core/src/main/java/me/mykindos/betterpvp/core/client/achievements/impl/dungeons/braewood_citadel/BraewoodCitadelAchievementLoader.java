@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.dungeons.braewood_citadel;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
@@ -13,7 +13,7 @@ import org.bukkit.NamespacedKey;
 public class BraewoodCitadelAchievementLoader extends SingleSimpleAchievementConfigLoader<BraewoodCitadelPeriodAchievement> {
 
     @Inject
-    public BraewoodCitadelAchievementLoader(Core plugin) {
+    BraewoodCitadelAchievementLoader(Core plugin) {
         super(plugin);
     }
 

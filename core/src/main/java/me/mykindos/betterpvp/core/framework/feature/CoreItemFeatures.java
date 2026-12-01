@@ -6,6 +6,8 @@ import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import me.mykindos.betterpvp.core.block.SmartBlocksFeature;
 import me.mykindos.betterpvp.core.block.impl.CoreBlocksFeature;
+import me.mykindos.betterpvp.core.client.achievements.impl.AchievementsFeature;
+import me.mykindos.betterpvp.core.client.achievements.impl.AchievementsModule;
 import me.mykindos.betterpvp.core.interaction.InteractionsFeature;
 import me.mykindos.betterpvp.core.item.adapter.MythicItemsFeature;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketablesFeature;
@@ -24,8 +26,13 @@ import me.mykindos.betterpvp.core.item.remapper.ItemPacketsFeature;
  * and {@code client}. Each lane of the move to Dagger adds its features to its own file, one
  * {@code @Binds @IntoMap @ClassKey} block per feature in class-name order, so lanes don't conflict.
  */
-@Module
+@Module(includes = AchievementsModule.class)
 interface CoreItemFeatures {
+
+    @Binds
+    @IntoMap
+    @ClassKey(AchievementsFeature.class)
+    Feature achievements(AchievementsFeature feature);
 
     @Binds
     @IntoMap

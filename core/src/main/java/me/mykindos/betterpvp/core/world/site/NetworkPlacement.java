@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.net.RemoteInstance;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -34,7 +33,6 @@ import java.util.concurrent.CompletableFuture;
  * then a new one on the server {@link SiteHosts} chooses. An owned site goes wherever {@link SiteHosts} says holds it.
  * A site pinned to a server by its policy skips all of that. When no host can be decided, the party stays put.
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class NetworkPlacement implements Placement, Listener {

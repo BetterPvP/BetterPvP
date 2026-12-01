@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -31,7 +31,7 @@ public class Presence {
     private final SiteRegistry registry;
 
     @Inject
-    public Presence(@NotNull SiteInstances instances, @NotNull SiteRegistry registry) {
+    Presence(@NotNull SiteInstances instances, @NotNull SiteRegistry registry) {
         this.instances = instances;
         this.registry = registry;
     }

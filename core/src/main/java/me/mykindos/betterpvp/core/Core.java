@@ -7,7 +7,6 @@ import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
-import me.mykindos.betterpvp.core.client.achievements.loader.CoreAchievementLoader;
 import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
@@ -159,9 +158,6 @@ public class Core extends BPvPPlugin {
 
         var ruleManager = injector.getInstance(RuleManager.class);
         ruleManager.load(this);
-
-        var coreAchievementLoader = injector.getInstance(CoreAchievementLoader.class);
-        coreAchievementLoader.loadAll(PACKAGE);
 
         // Register AchievementManager as reloadable so achievements re-read their config on /reload
         getReloadables().add(injector.getInstance(me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager.class));

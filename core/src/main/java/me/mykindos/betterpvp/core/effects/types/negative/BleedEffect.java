@@ -3,9 +3,9 @@ package me.mykindos.betterpvp.core.effects.types.negative;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.effects.Effect;
+import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.VanillaEffectType;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -40,8 +40,8 @@ public class BleedEffect extends VanillaEffectType {
     }
 
     @Override
-    public void onTick(LivingEntity livingEntity, Effect effect) {
-        super.onTick(livingEntity, effect);
+    public void onTick(LivingEntity livingEntity, Effect effect, EffectContext context) {
+        super.onTick(livingEntity, effect, context);
 
         if (!livingEntity.hasPotionEffect(PotionEffectType.BAD_OMEN)) return;
 
@@ -57,7 +57,7 @@ public class BleedEffect extends VanillaEffectType {
                     new VanillaDamageCause(EntityDamageEvent.DamageCause.MAGIC).withTrueDamage(TriState.FALSE),
                     2.0,
                     "Bleed");
-            UtilDamage.doDamage(cde);
+            context.damageEventProcessor().processDamageEvent(cde);
 
             livingEntity.getWorld().playSound(livingEntity.getLocation().add(0, 1, 0), Sound.ENTITY_PLAYER_HURT_FREEZE, 1f, 2f);
             livingEntity.getWorld().playEffect(livingEntity.getLocation().add(0, 1, 0), org.bukkit.Effect.DESTROY_BLOCK, Material.REDSTONE_BLOCK.createBlockData());
@@ -67,8 +67,8 @@ public class BleedEffect extends VanillaEffectType {
     }
 
     @Override
-    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify) {
-        super.onExpire(livingEntity, effect, notify);
+    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify, EffectContext context) {
+        super.onExpire(livingEntity, effect, notify, context);
         lastBleedTimes.remove(livingEntity.getUniqueId());
     }
 

@@ -4,10 +4,9 @@ import lombok.experimental.UtilityClass;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
-import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.menu.viewer.GuiItemViewer;
+import me.mykindos.betterpvp.core.item.menu.viewer.RecipeBrowsing;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
 import me.mykindos.betterpvp.core.recipe.crafting.menu.CraftingTableMenus;
 import me.mykindos.betterpvp.core.recipe.crafting.menu.GuiCraftingTable;
 import me.mykindos.betterpvp.core.settings.menus.SettingsMenu;
@@ -77,9 +76,7 @@ public class QuickMenu {
             case 3 -> {
                 UtilServer.runTask(plugin, () -> {
                     swapCursor(player, () -> {
-                        final ItemFactory factory = plugin.getInjector().getInstance(ItemFactory.class);
-                        final RecipeRegistries registries = plugin.getInjector().getInstance(RecipeRegistries.class);
-                        new GuiItemViewer(factory, registries).show(player);
+                        new GuiItemViewer(plugin.getInjector().getInstance(RecipeBrowsing.class)).show(player);
                     });
                 });
                 yield true;

@@ -34,6 +34,7 @@ public class LootSessionController implements Listener {
 
     /** Push a new scope on top (takes precedence). */
     void pushScope(Player player, LootSession node) {
+        node.scopedBy(this);
         playerScopes
                 .computeIfAbsent(player.getUniqueId(), id -> new ArrayDeque<>())
                 .push(node);

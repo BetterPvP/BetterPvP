@@ -25,9 +25,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Pull requests from forks get no secrets, so they cannot see the private modules. A pull request builds against
-      # its own same-named private branch, its twin, or else camps/health. A merge queue group holds several pull
-      # requests whose twins aren't in camps/health yet, so it builds camps/health with each of their twins merged in.
+      # Pull requests from forks get no secrets, so they cannot see the private modules. A pull request builds private
+      # camps/health with its own same-named private branch, its twin, merged in. A merge queue group holds several
+      # pull requests whose twins aren't in camps/health yet, so it merges each of their twins in.
       - name: Pick the private branches
         id: private
         env:
@@ -35,7 +35,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           BRANCH: ${{ github.head_ref || github.ref_name }}
-          BASE_SHA: ${{ github.event.merge_group.base_sha }}
+          # A group stacks on the groups ahead of it, so its own base_sha would hide their pull requests. Comparing
+          # with the target branch lists every pull request not merged yet.
+          BASE_REF: ${{ github.event.merge_group.base_ref }}
           HEAD_SHA: ${{ github.event.merge_group.head_sha }}
         run: |
           if [[ -z $DEPLOY_KEY ]]; then
@@ -50,11 +52,15 @@ jobs:
           twins=""
           if [[ $EVENT == merge_group ]]; then
             # Each squash commit in the group ends with its pull request's number
-            for pr in $(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE_SHA...$HEAD_SHA" \
+            for pr in $(gh api "repos/$GITHUB_REPOSITORY/compare/${BASE_REF#refs/heads/}...$HEAD_SHA" \
                   --jq '.commits[].commit.message | split("\n")[0] | capture("[(]#(?<n>[0-9]+)[)]$") | .n'); do
               head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq .head.ref)
               if [[ $head != camps/health ]] && exists "$head"; then twins="$twins $head"; fi
             done
+          elif [[ $EVENT == pull_request ]]; then
+            # The public side is the pull request merged into camps/health, so the private side is the twin merged
+            # into camps/health too. A twin cut before later twins landed would otherwise miss their changes.
+            if exists "$BRANCH"; then twins=" $BRANCH"; fi
           elif exists "$BRANCH"; then
             branch=$BRANCH
           fi

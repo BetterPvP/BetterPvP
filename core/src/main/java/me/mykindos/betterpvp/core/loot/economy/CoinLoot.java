@@ -2,7 +2,9 @@ package me.mykindos.betterpvp.core.loot.economy;
 
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.economy.CoinItem;
+import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.loot.Loot;
 import me.mykindos.betterpvp.core.loot.LootContext;
 import me.mykindos.betterpvp.core.loot.ReplacementStrategy;
@@ -46,12 +48,12 @@ public abstract class CoinLoot<R> extends Loot<Integer, R> {
         return getClass().getSimpleName() + "{coinType=" + coinType + ", min=" + minAmount + ", max=" + maxAmount + "}";
     }
 
-    public static GivenCoinLoot given(CoinItem coinType, int minAmount, int maxAmount) {
-        return new GivenCoinLoot(coinType, ReplacementStrategy.UNSET, context -> true, minAmount, maxAmount);
+    public static GivenCoinLoot given(ClientManager clientManager, Ledger ledger, CoinItem coinType, int minAmount, int maxAmount) {
+        return new GivenCoinLoot(clientManager, ledger, coinType, ReplacementStrategy.UNSET, context -> true, minAmount, maxAmount);
     }
 
-    public static GivenCoinLoot given(CoinItem coinType, ReplacementStrategy replacementStrategy, int minAmount, int maxAmount) {
-        return new GivenCoinLoot(coinType, replacementStrategy, context -> true, minAmount, maxAmount);
+    public static GivenCoinLoot given(ClientManager clientManager, Ledger ledger, CoinItem coinType, ReplacementStrategy replacementStrategy, int minAmount, int maxAmount) {
+        return new GivenCoinLoot(clientManager, ledger, coinType, replacementStrategy, context -> true, minAmount, maxAmount);
     }
 
     public static DroppedCoinLoot dropped(CoinItem coinType, int minAmount, int maxAmount) {

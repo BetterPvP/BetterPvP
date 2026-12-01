@@ -1,6 +1,8 @@
 package me.mykindos.betterpvp.core.scene.mob;
 
 import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
@@ -12,9 +14,12 @@ import org.jetbrains.annotations.NotNull;
 @Singleton
 public class StaffTestMobFactory extends SceneObjectFactory {
 
+    private final Provider<ModelEngineScriptDispatcher> dispatcher;
+
     @Inject
-    StaffTestMobFactory(@NotNull SceneObjectRegistry registry) {
+    StaffTestMobFactory(@NotNull SceneObjectRegistry registry, Provider<ModelEngineScriptDispatcher> dispatcher) {
         super("testmob", registry);
+        this.dispatcher = dispatcher;
     }
 
     @Override
@@ -34,6 +39,6 @@ public class StaffTestMobFactory extends SceneObjectFactory {
             spawned.setPersistent(false);
             spawned.setRemoveWhenFarAway(false);
         });
-        return spawn(new StaffTestMob(this), body);
+        return spawn(new StaffTestMob(this, dispatcher), body);
     }
 }

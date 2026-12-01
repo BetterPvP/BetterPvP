@@ -47,6 +47,7 @@ import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonStore;
 import me.mykindos.betterpvp.core.item.impl.cannon.ride.CannonRideService;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerInteraction;
+import me.mykindos.betterpvp.core.item.menu.viewer.RecipeBrowsing;
 import me.mykindos.betterpvp.core.item.model.override.ItemModelOverrideService;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
 import me.mykindos.betterpvp.core.item.pagination.LoreRotationClock;
@@ -126,6 +127,7 @@ final class CoreItemBridge extends AbstractModule {
         bind(PurityDistributionRegistry.class).toProvider(component::purityDistributionRegistry);
         bind(PurityReforgeBiasRegistry.class).toProvider(component::purityReforgeBiasRegistry);
         bind(RealmManager.class).toProvider(component::realmManager);
+        bind(RecipeBrowsing.class).toProvider(component::recipeBrowsing);
         bind(RecipeRegistries.class).toProvider(component::recipeRegistries);
         bind(RepairService.class).toProvider(component::repairService);
         bind(RestrictedAccess.class).toProvider(component::restrictedAccess);

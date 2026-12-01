@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.effects.types.negative;
 
 import lombok.Getter;
 import me.mykindos.betterpvp.core.effects.Effect;
+import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.VanillaEffectType;
 import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.text.Component;
@@ -42,8 +43,8 @@ public class PinEffect extends VanillaEffectType {
     }
 
     @Override
-    public void onTick(LivingEntity livingEntity, Effect effect) {
-        super.onTick(livingEntity, effect);
+    public void onTick(LivingEntity livingEntity, Effect effect, EffectContext context) {
+        super.onTick(livingEntity, effect, context);
 
         final int remaining = interactionsLeft.getOrDefault(livingEntity.getUniqueId(), 0);
         if (!livingEntity.isValid() || !(livingEntity instanceof Player player) || remaining <= 0) {
@@ -76,8 +77,8 @@ public class PinEffect extends VanillaEffectType {
     }
 
     @Override
-    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify) {
-        super.onExpire(livingEntity, effect, notify);
+    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify, EffectContext context) {
+        super.onExpire(livingEntity, effect, notify, context);
 
         AttributeInstance noJumpAttr = livingEntity.getAttribute(Attribute.JUMP_STRENGTH);
         if (noJumpAttr != null) {
@@ -91,8 +92,8 @@ public class PinEffect extends VanillaEffectType {
     }
 
     @Override
-    public void onReceive(LivingEntity livingEntity, Effect effect) {
-        super.onReceive(livingEntity, effect);
+    public void onReceive(LivingEntity livingEntity, Effect effect, EffectContext context) {
+        super.onReceive(livingEntity, effect, context);
         AttributeInstance attribute = livingEntity.getAttribute(Attribute.JUMP_STRENGTH);
         if (attribute != null) {
             attribute.setBaseValue(0.1);

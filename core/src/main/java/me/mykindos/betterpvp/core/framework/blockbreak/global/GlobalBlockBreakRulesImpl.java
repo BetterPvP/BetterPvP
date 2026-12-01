@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.framework.blockbreak.global;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.blockbreak.rule.BlockBreakRule;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -18,7 +17,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-@BPvPListener
 @Singleton
 public class GlobalBlockBreakRulesImpl implements GlobalBlockBreakRules, Listener {
 

@@ -24,12 +24,15 @@ public class ClanDescriptions {
     private final ClanManager clanManager;
     private final ClanClaimRules claims;
     private final ClientManager clientManager;
+    private final ClanDominance clanDominance;
 
     @Inject
-    ClanDescriptions(ClanManager clanManager, ClanClaimRules claims, ClientManager clientManager) {
+    ClanDescriptions(ClanManager clanManager, ClanClaimRules claims, ClientManager clientManager,
+                     ClanDominance clanDominance) {
         this.clanManager = clanManager;
         this.claims = claims;
         this.clientManager = clientManager;
+        this.clanDominance = clanDominance;
     }
 
     /**
@@ -112,7 +115,8 @@ public class ClanDescriptions {
         if (!clan.getEnemies().isEmpty()) {
             for (ClanEnemy enemy : clan.getEnemies()) {
                 ClanRelation relation = clanManager.getRelation(playerClan, enemy.getClan());
-                enemies.add((relation.getPrimaryMiniColor() + enemy.getClan().getName() + " " + clanManager.getDominanceString(clan, enemy.getClan())).trim());
+                enemies.add((relation.getPrimaryMiniColor() + enemy.getClan().getName() + " "
+                        + clanDominance.getDominanceString(clan, enemy.getClan())).trim());
             }
         }
         return String.join("<gray>, ", enemies);

@@ -1,10 +1,8 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
-import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
 import me.mykindos.betterpvp.core.block.impl.anvil.operation.AnvilOperationResolver;
 import me.mykindos.betterpvp.core.client.ClientConfig;
-import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategoryManager;
 import me.mykindos.betterpvp.core.client.network.PlayerChanges;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentHandler;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentRepository;
@@ -55,8 +53,6 @@ import me.mykindos.betterpvp.core.repair.SalvageService;
  * through the bridge. Each lane adds its provisions here in type-name order, with its typed configs last.
  */
 public interface CoreItemProvisions {
-
-    AchievementCategoryManager achievementCategoryManager();
 
     AlloyRegistry alloyRegistry();
 
@@ -121,8 +117,6 @@ public interface CoreItemProvisions {
     ShadowQuill shadowQuill();
 
     SmartBlockDataManager smartBlockDataManager();
-
-    SmartBlockFactory smartBlockFactory();
 
     SmeltingRecipeRegistry smeltingRecipeRegistry();
 

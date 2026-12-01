@@ -8,7 +8,6 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.content.ContentRecord;
 import me.mykindos.betterpvp.core.content.ContentRepository;
 import me.mykindos.betterpvp.core.content.ContentType;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.quest.model.PrimitiveData;
 import me.mykindos.betterpvp.core.quest.model.QuestDefinition;
 import me.mykindos.betterpvp.core.quest.model.QuestNode;
@@ -26,7 +25,6 @@ import java.util.Optional;
  * (single source of truth). Reloaded by the framework at startup and by the
  * content publish notice.
  */
-@PluginAdapter("Core")
 @Singleton
 @CustomLog
 public class QuestRegistry implements Reloadable {

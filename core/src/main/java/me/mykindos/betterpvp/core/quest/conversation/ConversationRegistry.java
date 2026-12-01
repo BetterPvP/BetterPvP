@@ -8,7 +8,6 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.content.ContentRecord;
 import me.mykindos.betterpvp.core.content.ContentRepository;
 import me.mykindos.betterpvp.core.content.ContentType;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 
 import java.util.HashMap;
@@ -16,7 +15,6 @@ import java.util.Map;
 import java.util.Optional;
 
 /** Holds published conversations, loaded from the content table. */
-@PluginAdapter("Core")
 @Singleton
 @CustomLog
 public class ConversationRegistry implements Reloadable {

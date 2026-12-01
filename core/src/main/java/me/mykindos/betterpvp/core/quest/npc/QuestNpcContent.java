@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.core.quest.npc;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import dev.brauw.mapper.region.PointRegion;
 import dev.brauw.mapper.region.Region;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.scene.SceneEntity;
 import me.mykindos.betterpvp.core.scene.SceneObject;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
@@ -39,7 +38,6 @@ import java.util.List;
  */
 @Singleton
 @CustomLog
-@PluginAdapter("Mapper")
 public class QuestNpcContent implements WorldContent {
 
     private final SceneObjectRegistry registry;
@@ -47,19 +45,29 @@ public class QuestNpcContent implements WorldContent {
     private final QuestNpcFactory factory;
     private final QuestGiverService questGiverService;
     private final QuestNpcRegistry questNpcRegistry;
+    private final Core core;
+    private final WorldContentService contentService;
 
     /** Whether the NPC definitions have been read since the last reload, so they are read once and not per world. */
     private boolean definitionsRead;
 
     @Inject
-    public QuestNpcContent(Core core, SceneObjectRegistry registry, SceneObjectFactoryManager factoryManager,
-                           QuestNpcFactory factory, QuestGiverService questGiverService,
-                           QuestNpcRegistry questNpcRegistry, WorldContentService contentService) {
+    QuestNpcContent(Core core, SceneObjectRegistry registry, SceneObjectFactoryManager factoryManager,
+                    QuestNpcFactory factory, QuestGiverService questGiverService,
+                    QuestNpcRegistry questNpcRegistry, WorldContentService contentService) {
         this.registry = registry;
         this.factoryManager = factoryManager;
         this.factory = factory;
         this.questGiverService = questGiverService;
         this.questNpcRegistry = questNpcRegistry;
+        this.core = core;
+        this.contentService = contentService;
+    }
+
+    /**
+     * Adds the quest NPC factory and puts quest NPCs into every world as it loads.
+     */
+    void register() {
         factoryManager.addObject("quest", factory);
         contentService.register(core, new WorldContentBinding(WorldSelector.any(), () -> List.of(this))
                 .withOnReload(() -> definitionsRead = false));

@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.framework.display.command;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.framework.display.DisplayEditorManager;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.command.CommandSender;
@@ -16,11 +16,15 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-@SubCommand(DisplayTransformSubCommand.class)
+@Singleton
 public class DisplayTranslateSubCommand extends Command {
 
+    private final DisplayEditorManager displayEditorManager;
+
     @Inject
-    private DisplayEditorManager displayEditorManager;
+    DisplayTranslateSubCommand(DisplayEditorManager displayEditorManager) {
+        this.displayEditorManager = displayEditorManager;
+    }
 
     @Override
     public String getName() {

@@ -133,7 +133,7 @@ jobs:
           name: coverage-network-test
           path: "**/build/jacoco/networkTest.exec"
 
-  # Line coverage from both test runs, checked against coverage-floors.properties
+  # Line coverage from both test runs, checked against each module's coverage-floor file
   coverage:
     needs: [test, network-test]
     runs-on: ubuntu-latest

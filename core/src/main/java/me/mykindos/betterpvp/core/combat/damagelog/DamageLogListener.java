@@ -1,13 +1,12 @@
 package me.mykindos.betterpvp.core.combat.damagelog;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.combat.events.KillContributionEvent;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.kyori.adventure.text.Component;
@@ -26,14 +25,13 @@ import java.time.Duration;
 import java.util.concurrent.ConcurrentLinkedDeque;
 
 @Singleton
-@BPvPListener
 public class DamageLogListener implements Listener {
 
     private final DamageLogManager damageLogManager;
     private final TypedConfig<CombatConfig> combatConfig;
 
     @Inject
-    public DamageLogListener(DamageLogManager damageLogManager, TypedConfig<CombatConfig> combatConfig) {
+    DamageLogListener(DamageLogManager damageLogManager, TypedConfig<CombatConfig> combatConfig) {
         this.damageLogManager = damageLogManager;
         this.combatConfig = combatConfig;
     }

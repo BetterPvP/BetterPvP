@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.core.combat.health;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
 import me.mykindos.betterpvp.core.item.armor.ArmorEquipEvent;
 import me.mykindos.betterpvp.core.item.armor.ArmorUnequipEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
@@ -23,13 +22,12 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import java.util.Objects;
 
 @Singleton
-@BPvPListener
 public class HealthListener implements Listener {
 
     private final EntityHealthService entityHealthService;
 
     @Inject
-    private HealthListener(EntityHealthService entityHealthService) {
+    HealthListener(EntityHealthService entityHealthService) {
         this.entityHealthService = entityHealthService;
     }
 

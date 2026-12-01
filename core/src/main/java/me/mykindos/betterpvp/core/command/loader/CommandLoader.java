@@ -107,6 +107,7 @@ public class CommandLoader extends Loader {
         commandManager.addObject(command.getName().toLowerCase(), command);
 
         count++;
+        plugin.recordRegisteredCommand();
     }
 
     @Override

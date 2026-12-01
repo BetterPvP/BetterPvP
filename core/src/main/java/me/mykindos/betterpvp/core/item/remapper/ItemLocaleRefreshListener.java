@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.remapper;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -23,7 +23,7 @@ public class ItemLocaleRefreshListener implements Listener {
     private final Core core;
 
     @Inject
-    private ItemLocaleRefreshListener(Core core) {
+    ItemLocaleRefreshListener(Core core) {
         this.core = core;
     }
 

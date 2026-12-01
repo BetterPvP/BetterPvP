@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
 import me.mykindos.betterpvp.clans.clans.commands.ClanSubCommand;
+import me.mykindos.betterpvp.clans.clans.repository.ClanHistoryStore;
 import me.mykindos.betterpvp.clans.logging.menu.ClansOfPlayerMenu;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -22,11 +23,14 @@ public class GetClansOfPlayerSubCommand extends ClanSubCommand {
 
     // Passed in, since it schedules back onto the main thread from the thread a player search finishes on
     private final Clans clans;
+    private final ClanHistoryStore history;
 
     @Inject
-    GetClansOfPlayerSubCommand(ClanManager clanManager, ClientManager clientManager, Clans clans) {
+    GetClansOfPlayerSubCommand(ClanManager clanManager, ClientManager clientManager, Clans clans,
+                               ClanHistoryStore history) {
         super(clanManager, clientManager);
         this.clans = clans;
+        this.history = history;
     }
 
     @Override
@@ -58,7 +62,8 @@ public class GetClansOfPlayerSubCommand extends ClanSubCommand {
                 return;
             }
             Client targetClient = clientOptional.get();
-            ClansOfPlayerMenu clansOfPlayerMenu = new ClansOfPlayerMenu(targetClient, clanManager, clientManager, null);
+            ClansOfPlayerMenu clansOfPlayerMenu = new ClansOfPlayerMenu(targetClient, clanManager, clientManager,
+                    history, null);
             UtilServer.runTask(clans, () -> {
                 clansOfPlayerMenu.show(player);
             });

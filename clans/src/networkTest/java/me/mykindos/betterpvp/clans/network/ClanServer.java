@@ -21,7 +21,6 @@ import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.connection.IDatabaseConnection;
 import me.mykindos.betterpvp.core.database.mappers.PropertyMapper;
 import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerBalance;
-import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import me.mykindos.betterpvp.core.network.FakeServer;
 import me.mykindos.betterpvp.core.network.Network;
 import org.jetbrains.annotations.NotNull;
@@ -67,7 +66,7 @@ final class ClanServer {
         server = network.server(name);
         // The feed reads what it publishes from the same Postgres the repository writes, as on a real server
         final Database database = database(network.getDataSource());
-        repository = RepositoryFixtures.clanRepository(database, mock(PropertyMapper.class), mock(LogRepository.class));
+        repository = RepositoryFixtures.clanRepository(database, mock(PropertyMapper.class));
         pillageStore = RepositoryFixtures.clanPillageStore(database);
         when(clanManager.getObjects()).thenReturn(held);
         when(clanManager.getPillageHandler()).thenReturn(pillages);

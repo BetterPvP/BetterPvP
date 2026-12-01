@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.database.mappers.PropertyMapper;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
-import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import me.mykindos.betterpvp.core.loot.serialization.LootEntryRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,7 +18,6 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
 
 /**
  * A clan's members are read back from Postgres with their own UUIDs, ranks and names.
@@ -40,7 +38,7 @@ class ClanMembersLoadTest {
                 .migrations("classpath:clans-migrations/postgres/", "clans")
                 .boot((plugin, core) -> core, core -> Map.of());
         repository = RepositoryFixtures.clanRepository(harness.getDatabase(),
-                new PropertyMapper(harness.getDatabase()), mock(LogRepository.class));
+                new PropertyMapper(harness.getDatabase()));
         memberStore = RepositoryFixtures.clanMemberStore(harness.getDatabase());
     }
 

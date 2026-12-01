@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.logging.menu;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.repository.ClanHistoryStore;
 import me.mykindos.betterpvp.clans.logging.KillClanLog;
 import me.mykindos.betterpvp.clans.logging.button.ClanKillLogButton;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractPagedGui;
@@ -12,11 +13,11 @@ import me.mykindos.betterpvp.core.inventory.gui.structure.Markers;
 import me.mykindos.betterpvp.core.inventory.gui.structure.Structure;
 import me.mykindos.betterpvp.core.inventory.item.Item;
 import me.mykindos.betterpvp.core.inventory.item.impl.SimpleItem;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.logging.menu.button.RefreshButton;
 import me.mykindos.betterpvp.core.logging.menu.button.StringFilterButton;
 import me.mykindos.betterpvp.core.logging.menu.button.StringFilterValueButton;
 import me.mykindos.betterpvp.core.logging.menu.button.type.IRefreshButton;
-import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.logging.menu.button.type.IStringFilterValueButton;
 import me.mykindos.betterpvp.core.menu.Menu;
 import me.mykindos.betterpvp.core.menu.Windowed;
@@ -45,11 +46,12 @@ public class ClanKillLogMenu extends AbstractPagedGui<Item> implements Windowed 
 
     private final Clan clan;
     private final ClanManager clanManager;
+    private final ClanHistoryStore history;
 
     private IContextFilterButton<StringContext> categoryButton;
     private IStringFilterValueButton valueButton;
 
-    public ClanKillLogMenu(Clan clan, ClanManager clanManager) {
+    public ClanKillLogMenu(Clan clan, ClanManager clanManager, ClanHistoryStore history) {
         super(9, 5, false, new Structure(
                 "# # # # # # # C V",
                 "# x x x x x x x #",
@@ -67,6 +69,7 @@ public class ClanKillLogMenu extends AbstractPagedGui<Item> implements Windowed 
         );
         this.clan = clan;
         this.clanManager = clanManager;
+        this.history = history;
 
         if (getItem(8, 4) instanceof IRefreshButton refreshButton) {
             refreshButton.setRefresh(this::refresh);
@@ -93,7 +96,7 @@ public class ClanKillLogMenu extends AbstractPagedGui<Item> implements Windowed 
         valueButton.setSelectedContext(categoryButton.getSelectedFilter().getContext());
         valueButton.getContextValues().clear();
 
-        return clanManager.getRepository().getClanKillLogs(clan, clanManager).thenApply(logs -> {
+        return history.getClanKillLogs(clan, clanManager).thenApply(logs -> {
             // Populate filter values
             populateFilterValues(logs);
 

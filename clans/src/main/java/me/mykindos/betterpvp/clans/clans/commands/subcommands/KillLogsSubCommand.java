@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
 import me.mykindos.betterpvp.clans.clans.commands.ClanSubCommand;
+import me.mykindos.betterpvp.clans.clans.repository.ClanHistoryStore;
 import me.mykindos.betterpvp.clans.logging.menu.ClanKillLogMenu;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -15,9 +16,12 @@ import org.bukkit.entity.Player;
 @Singleton
 public class KillLogsSubCommand extends ClanSubCommand {
 
+    private final ClanHistoryStore history;
+
     @Inject
-    KillLogsSubCommand(ClanManager clanManager, ClientManager clientManager) {
+    KillLogsSubCommand(ClanManager clanManager, ClientManager clientManager, ClanHistoryStore history) {
         super(clanManager, clientManager);
+        this.history = history;
     }
 
     @Override
@@ -38,7 +42,7 @@ public class KillLogsSubCommand extends ClanSubCommand {
             UtilMessage.message(player, CLANS_PREFIX, "clans.command.clan.kill-logs.no-clan");
             return;
         }
-        new ClanKillLogMenu(clan, clanManager).show(player);
+        new ClanKillLogMenu(clan, clanManager, history).show(player);
     }
 
 }

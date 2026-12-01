@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.general.healingdealt;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
@@ -15,7 +15,7 @@ import org.bukkit.NamespacedKey;
  */
 public class HealingDealtAchievementLoader extends SingleSimpleAchievementConfigLoader<HealingDealtAchievement> {
     @Inject
-    public HealingDealtAchievementLoader(Core core) {
+    HealingDealtAchievementLoader(Core core) {
         super(core);
     }
 

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.dungeons;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
@@ -16,7 +16,7 @@ import org.bukkit.NamespacedKey;
  */
 public class BraewoodCavernsAchievementLoader extends SingleSimpleAchievementConfigLoader<BraewoodCavernsPeriodAchievement> {
     @Inject
-    public BraewoodCavernsAchievementLoader(Core plugin) {
+    BraewoodCavernsAchievementLoader(Core plugin) {
         super(plugin);
     }
 

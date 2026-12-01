@@ -103,6 +103,7 @@ public final class FeatureRegistry {
         content.getTips().forEach(tip -> registered.add(tip.getClass()));
         content.getAchievementCategories().forEach(category -> registered.add(category.getClass()));
         content.getAchievements().forEach(achievement -> registered.add(achievement.getClass()));
+        content.getAchievementLoaders().forEach(loader -> registered.add(loader.getClass()));
         content.getSmartBlocks().forEach(block -> registered.add(block.getClass()));
     }
 
@@ -125,8 +126,9 @@ public final class FeatureRegistry {
             content.getTips().forEach(tip -> services.tipManager().registerTip(plugin, tip));
             content.getAchievementCategories().forEach(achievements::loadCategory);
             content.getAchievements().forEach(achievements::load);
+            content.getAchievementLoaders().forEach(achievements::loadLoader);
             smartBlocks.addAll(content.getSmartBlocks());
-            readsAchievementSettings |= !content.getAchievements().isEmpty();
+            readsAchievementSettings |= !content.getAchievements().isEmpty() || !content.getAchievementLoaders().isEmpty();
         }
 
         if (!items.isEmpty()) {

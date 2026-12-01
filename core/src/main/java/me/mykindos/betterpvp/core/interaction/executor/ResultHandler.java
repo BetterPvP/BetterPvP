@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.interaction.executor;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.interaction.Interaction;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
@@ -40,7 +40,7 @@ public class ResultHandler {
     private final InteractionStateManager stateManager;
 
     @Inject
-    public ResultHandler(InteractionStateManager stateManager) {
+    ResultHandler(InteractionStateManager stateManager) {
         this.stateManager = stateManager;
     }
 

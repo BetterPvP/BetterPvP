@@ -14,11 +14,13 @@ import me.mykindos.betterpvp.core.combat.listeners.CombatStatisticsListener;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.combat.offhand.OffhandListener;
 import me.mykindos.betterpvp.core.combat.stats.KillEventListener;
+import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatLeaderboard;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatListener;
 import me.mykindos.betterpvp.core.combat.throwables.listeners.ThrowableItemListener;
 import me.mykindos.betterpvp.core.combat.weapon.listeners.WeaponListener;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
+import me.mykindos.betterpvp.core.framework.feature.FeatureContent;
 import org.bukkit.event.Listener;
 
 import java.util.Collection;
@@ -32,6 +34,7 @@ public final class CombatFeature implements Feature {
 
     private final List<Listener> listeners;
     private final LogoutCommand logout;
+    private final GlobalCombatLeaderboard leaderboard;
 
     @Inject
     CombatFeature(DamageEventProcessor damageEventProcessor,
@@ -49,8 +52,10 @@ public final class CombatFeature implements Feature {
             ThrowableItemListener throwableItemListener,
             WeaponListener weaponListener,
             OffhandListener offhandListener,
-            LogoutCommand logout) {
+            LogoutCommand logout,
+            GlobalCombatLeaderboard leaderboard) {
         this.logout = logout;
+        this.leaderboard = leaderboard;
         this.listeners = List.of(damageEventProcessor, meleeAttackChargeListener, weaponAttackSpeedListener,
                 rightClickListener, hitboxHandler, healthListener, damageLogListener, deathListener, killEventListener,
                 combatLogListener, combatStatisticsListener, globalCombatListener, throwableItemListener,
@@ -66,5 +71,11 @@ public final class CombatFeature implements Feature {
     @Override
     public Collection<Command> commands() {
         return List.of(logout);
+    }
+
+    /** The network-wide combat leaderboard the combat listener records into. */
+    @Override
+    public FeatureContent content() {
+        return FeatureContent.builder().leaderboards(leaderboard).build();
     }
 }

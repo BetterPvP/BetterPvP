@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -17,13 +18,14 @@ import org.bukkit.Sound;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+@Singleton
 public class BroadcastCommand extends Command implements IConsoleCommand {
 
     private final ClientManager clientManager;
     private final IFilterService filterService;
 
     @Inject
-    public BroadcastCommand(ClientManager clientManager, IFilterService filterService){
+    BroadcastCommand(ClientManager clientManager, IFilterService filterService) {
         this.clientManager = clientManager;
         this.filterService = filterService;
         aliases.add("bc");

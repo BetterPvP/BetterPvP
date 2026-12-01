@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
@@ -31,8 +31,8 @@ public class AdminMessageCommand extends Command {
     private final NetworkCompletions completions;
 
     @Inject
-    public AdminMessageCommand(Core core, ClientManager clientManager, CrossServerMessageService crossServerMessageService,
-                               NetworkCompletions completions) {
+    AdminMessageCommand(Core core, ClientManager clientManager, CrossServerMessageService crossServerMessageService,
+                        NetworkCompletions completions) {
         this.core = core;
         this.clientManager = clientManager;
         this.crossServerMessageService = crossServerMessageService;

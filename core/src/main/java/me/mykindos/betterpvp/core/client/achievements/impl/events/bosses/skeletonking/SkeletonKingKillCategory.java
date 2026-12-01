@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.events.bosses.skeletonking;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategory;
 import me.mykindos.betterpvp.core.client.achievements.category.SubCategory;
@@ -20,7 +21,8 @@ import org.jetbrains.annotations.Nullable;
 @SubCategory(EventCategory.class)
 public class SkeletonKingKillCategory extends AchievementCategory {
 
-    public SkeletonKingKillCategory() {
+    @Inject
+    SkeletonKingKillCategory() {
         super(AchievementCategories.EVENT_BOSS_SKELETON_KING);
     }
 

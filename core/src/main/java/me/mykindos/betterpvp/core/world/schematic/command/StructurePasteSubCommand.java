@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.world.schematic.command;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.schematic.SchematicPlacement;
 import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
@@ -21,7 +21,7 @@ import java.util.Optional;
  * registered, since they belong to whoever pasted the structure, not to the world's Mapper file. {@code /structure undo}
  * takes it back out.
  */
-@SubCommand(StructureCommand.class)
+@Singleton
 public class StructurePasteSubCommand extends Command {
 
     private final SchematicService schematics;
@@ -29,8 +29,8 @@ public class StructurePasteSubCommand extends Command {
     private final StructurePasteHistory history;
 
     @Inject
-    public StructurePasteSubCommand(SchematicService schematics, SchematicRenderer renderer,
-                                    StructurePasteHistory history) {
+    StructurePasteSubCommand(SchematicService schematics, SchematicRenderer renderer,
+                             StructurePasteHistory history) {
         this.schematics = schematics;
         this.renderer = renderer;
         this.history = history;

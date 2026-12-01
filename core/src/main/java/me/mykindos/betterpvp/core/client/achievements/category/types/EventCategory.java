@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.category.types;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategory;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -12,7 +13,8 @@ import java.util.List;
 
 @Singleton
 public class EventCategory extends AchievementCategory {
-    public EventCategory() {
+    @Inject
+    EventCategory() {
         super(AchievementCategories.EVENT);
     }
 

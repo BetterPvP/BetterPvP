@@ -5,7 +5,6 @@ import com.google.gson.JsonParser;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.dialog.DialogClick;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
@@ -52,7 +51,6 @@ import java.util.stream.Stream;
  * Loads screens and opens them for players. Each player has a stack of open screens, so {@code open} actions stack
  * and {@code back} returns. See {@code docs/core-gui-screens.md}.
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class GuiScreens implements Listener {

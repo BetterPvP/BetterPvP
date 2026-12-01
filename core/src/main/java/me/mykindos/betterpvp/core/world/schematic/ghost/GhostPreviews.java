@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.world.schematic.ghost;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.structure.Schematic;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -22,7 +21,6 @@ import java.util.UUID;
  * Whatever opens a ghost (a held blueprint, a builder command) decides where it goes and whether it fits. This only
  * makes sure a player never has two, and that none is left behind.
  */
-@BPvPListener
 @Singleton
 public class GhostPreviews implements Listener {
 

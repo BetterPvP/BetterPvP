@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.dungeons.global;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.types.SingleSimpleAchievement;
@@ -20,7 +20,7 @@ import java.util.List;
 public class OakmistValleyGlobalAchievement extends SingleSimpleAchievement {
 
     @Inject
-    public OakmistValleyGlobalAchievement() {
+    OakmistValleyGlobalAchievement() {
         super("Beat the Oakmist Valley",
                 new NamespacedKey("dungeons", "oakmist_valley_global_1"),
                 AchievementCategories.DUNGEONS,

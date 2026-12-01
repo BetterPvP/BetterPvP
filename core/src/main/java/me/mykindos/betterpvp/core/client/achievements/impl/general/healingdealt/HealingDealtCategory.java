@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.general.healingdealt;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategory;
 import me.mykindos.betterpvp.core.client.achievements.category.SubCategory;
@@ -16,7 +17,8 @@ import org.bukkit.Material;
  */
 @SubCategory(CombatCategory.class)
 public class HealingDealtCategory extends AchievementCategory {
-    public HealingDealtCategory() {
+    @Inject
+    HealingDealtCategory() {
         super(AchievementCategories.HEALING_DEALT_TYPE);
     }
 

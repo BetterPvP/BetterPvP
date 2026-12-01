@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.game.dom.capture;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategory;
 import me.mykindos.betterpvp.core.client.achievements.category.SubCategory;
@@ -16,7 +17,8 @@ import org.bukkit.Material;
  */
 @SubCategory(GameCategory.class)
 public class PointsCapturedCategory extends AchievementCategory {
-    public PointsCapturedCategory() {
+    @Inject
+    PointsCapturedCategory() {
         super(AchievementCategories.GAME_POINTS_CAPTURED);
         setParent(AchievementCategories.GAME);
     }

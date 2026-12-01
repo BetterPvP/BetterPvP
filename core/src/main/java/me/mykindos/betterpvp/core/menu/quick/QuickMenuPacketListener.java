@@ -14,12 +14,11 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSe
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWindowItems;
 import com.google.common.base.Preconditions;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.utilities.UtilInventory;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,14 +29,13 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 
-@PluginAdapter("packetevents")
 @Singleton
 public class QuickMenuPacketListener implements PacketListener {
 
     private final ClientManager clientManager;
 
     @Inject
-    private QuickMenuPacketListener(ClientManager clientManager) {
+    QuickMenuPacketListener(ClientManager clientManager) {
         this.clientManager = clientManager;
         PacketEvents.getAPI().getEventManager().registerListener(this, PacketListenerPriority.LOWEST);
     }

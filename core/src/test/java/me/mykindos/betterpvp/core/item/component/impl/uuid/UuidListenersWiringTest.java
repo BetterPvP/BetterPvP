@@ -5,18 +5,18 @@ import com.google.inject.Injector;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.reflections.Reflections;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 /**
- * The unique-item listeners are found by the listener scan and built by Guice. Each must be built once, share one
+ * The unique-item listeners are registered by {@link ItemUuidsFeature}. Each must be built once, share one
  * {@link UuidItemTrail}, and between them handle each event exactly once, as UUIDController did alone.
  */
 @DisplayName("Wiring the unique-item listeners")
@@ -58,11 +58,12 @@ class UuidListenersWiringTest {
     }
 
     @Test
-    @DisplayName("the listener scan finds each listener, and no event handler is declared twice")
+    @DisplayName("the feature takes each listener, and no event handler is declared twice")
     void eachHandlerOnce() {
-        final Set<Class<?>> scanned = new Reflections("me.mykindos.betterpvp.core.item.component.impl.uuid")
-                .getTypesAnnotatedWith(BPvPListener.class);
-        assertTrue(scanned.containsAll(LISTENERS), "The listener scan misses one of " + LISTENERS);
+        final Set<Class<?>> taken = Arrays.stream(ItemUuidsFeature.class.getDeclaredConstructors())
+                .flatMap(constructor -> Arrays.stream(constructor.getParameterTypes()))
+                .collect(Collectors.toSet());
+        assertTrue(taken.containsAll(LISTENERS), "ItemUuidsFeature misses one of " + LISTENERS);
 
         final List<String> handlers = new ArrayList<>();
         for (Class<?> listener : LISTENERS) {

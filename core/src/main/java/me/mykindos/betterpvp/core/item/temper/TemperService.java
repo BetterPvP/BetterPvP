@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.component.impl.temper.TemperComponent;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.model.ProgressBar;
 import me.mykindos.betterpvp.core.utilities.model.display.component.PermanentComponent;
 import net.kyori.adventure.text.Component;
@@ -52,7 +51,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * which returns the item closer to full rather than emptier.
  */
 @Singleton
-@BPvPListener
 public class TemperService implements Listener {
 
     /**

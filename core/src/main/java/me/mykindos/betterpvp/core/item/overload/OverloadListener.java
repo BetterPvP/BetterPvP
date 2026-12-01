@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemGroup;
 import me.mykindos.betterpvp.core.item.ItemRarity;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -51,7 +50,6 @@ import java.util.UUID;
  * and respawning snap the meter straight to its target instead of ramping, so relogging cannot buy a fresh
  * grace window.
  */
-@BPvPListener
 @Singleton
 public class OverloadListener implements Listener {
 

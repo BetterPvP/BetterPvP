@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.interaction.event.InteractionPreExecuteEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
@@ -14,7 +13,6 @@ import org.bukkit.util.RayTraceResult;
 
 import java.util.Objects;
 
-@BPvPListener
 @Singleton
 public class SmartBlockInteractionListener implements Listener {
 

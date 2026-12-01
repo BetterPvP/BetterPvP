@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.model.ProgressColor;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.display.title.TitleComponent;
@@ -50,7 +49,6 @@ import static me.mykindos.betterpvp.core.utilities.Resources.Font.SMALL_CAPS;
  *   active drop-protection statuses and updates the player's action bar with how
  *   many drops remain before protection is cleared.
  */
-@BPvPListener
 @Singleton
 public class DropProtectionListener implements Listener {
 

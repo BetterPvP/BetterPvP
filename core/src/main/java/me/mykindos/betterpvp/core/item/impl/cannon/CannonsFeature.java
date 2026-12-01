@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
 import me.mykindos.betterpvp.core.framework.feature.FeatureContent;
 import me.mykindos.betterpvp.core.item.impl.cannon.listener.CannonListener;
+import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import org.bukkit.event.Listener;
 
@@ -20,10 +21,12 @@ public final class CannonsFeature implements Feature {
 
     private final CannonItem cannon;
     private final List<Listener> listeners;
+    private final CannonService service;
 
     @Inject
-    CannonsFeature(CannonItem cannon, CannonListener listener) {
+    CannonsFeature(CannonItem cannon, CannonListener listener, CannonService service) {
         this.cannon = cannon;
+        this.service = service;
         this.listeners = List.of(listener);
     }
 
@@ -32,10 +35,10 @@ public final class CannonsFeature implements Feature {
         return listeners;
     }
 
-    /** The cannon's placing cooldown comes from its item settings. */
+    /** The cannon's placing cooldown comes from its item settings, and placed cannons refresh from theirs. */
     @Override
     public Collection<Reloadable> reloadables() {
-        return List.of(cannon);
+        return List.of(cannon, service);
     }
 
     @Override

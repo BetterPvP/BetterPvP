@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -36,7 +35,6 @@ import java.util.concurrent.atomic.AtomicInteger;
  * {@link UuidInventoryListener}, {@link UuidWorldListener} and {@link UuidHolderListener}, through {@link UuidItemTrail}.
  */
 @Singleton
-@BPvPListener
 @CustomLog
 public class UUIDController implements Listener {
 

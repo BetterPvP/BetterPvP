@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.framework.CurrentMode;
 import me.mykindos.betterpvp.core.framework.ModuleLoadedEvent;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
 import me.mykindos.betterpvp.core.framework.feature.FeatureRegistry;
-import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
 import me.mykindos.betterpvp.core.locale.TranslationService;
 import me.mykindos.betterpvp.core.loot.serialization.LootEntryRegistry;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
@@ -99,7 +98,7 @@ public class Clans extends BPvPPlugin {
             component.clanBank().sync(clanManager.getObjects().values());
 
             services.updateEventExecutor().loadPlugin(this);
-            core.getInjector().getInstance(UUIDManager.class).loadObjectsFromNamespace("clans");
+            services.uuidManager().loadObjectsFromNamespace("clans");
             // Writes the defaults the features and commands added
             saveConfig();
         }

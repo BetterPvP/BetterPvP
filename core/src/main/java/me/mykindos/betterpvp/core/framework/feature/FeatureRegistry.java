@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.listener.loader.ListenerLoader;
-import me.mykindos.betterpvp.core.stats.loader.LeaderboardLoader;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -115,14 +114,14 @@ public final class FeatureRegistry {
     private void registerContent(List<Feature> features) {
         final List<BaseItem> items = new ArrayList<>();
         final List<SmartBlock> smartBlocks = new ArrayList<>();
-        final LeaderboardLoader leaderboards = new LeaderboardLoader(services.leaderboardManager(), plugin);
         final AchievementLoader achievements = new AchievementLoader(plugin, services.achievementManager());
         boolean readsAchievementSettings = false;
 
         for (Feature feature : features) {
             final FeatureContent content = feature.content();
             items.addAll(content.getItems());
-            content.getLeaderboards().forEach(leaderboards::register);
+            content.getLeaderboards()
+                    .forEach(board -> services.leaderboardManager().addObject(board.getName(), board));
             content.getTips().forEach(tip -> services.tipManager().registerTip(plugin, tip));
             content.getAchievementCategories().forEach(achievements::loadCategory);
             content.getAchievements().forEach(achievements::load);

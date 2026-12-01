@@ -2,8 +2,7 @@ package me.mykindos.betterpvp.clans.clans.transport.commands;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.clans.clans.ClanManager;
-import me.mykindos.betterpvp.clans.clans.transport.ClanTravelHubMenu;
+import me.mykindos.betterpvp.clans.clans.transport.TravelHub;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import org.bukkit.entity.Player;
@@ -11,11 +10,11 @@ import org.bukkit.entity.Player;
 @Singleton
 public class TransportCommand extends Command {
 
-    private final ClanManager clanManager;
+    private final TravelHub travelHub;
 
     @Inject
-    TransportCommand(ClanManager clanManager) {
-        this.clanManager = clanManager;
+    TransportCommand(TravelHub travelHub) {
+        this.travelHub = travelHub;
     }
 
     @Override
@@ -30,6 +29,6 @@ public class TransportCommand extends Command {
 
     @Override
     public void execute(Player player, Client client, String... args) {
-        new ClanTravelHubMenu(player, client, clanManager).show(player);
+        travelHub.menu(player, client).show(player);
     }
 }

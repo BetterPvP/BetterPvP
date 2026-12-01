@@ -36,6 +36,7 @@ public class ClanTravelHubMenu extends AbstractGui implements Windowed {
     private final Client client;
     private final ClanManager clanManager;
     private final ZoneManager zoneManager;
+    private final TravelHub hub;
 
     /** True while a teleport press is "activating"; locks out further clicks and drives the waystone animation. */
     private boolean teleporting = false;
@@ -44,12 +45,13 @@ public class ClanTravelHubMenu extends AbstractGui implements Windowed {
     /** The slot-16 idle animation, hidden for the duration of the buffer. */
     private Item animationItem;
 
-    public ClanTravelHubMenu(Player player, Client client, ClanManager clanManager) {
+    ClanTravelHubMenu(Player player, Client client, TravelHub hub) {
         super(9, 6);
         this.player = player;
         this.client = client;
-        this.clanManager = clanManager;
-        this.zoneManager = JavaPlugin.getPlugin(Clans.class).getInjector().getInstance(ZoneManager.class);
+        this.hub = hub;
+        this.clanManager = hub.getClanManager();
+        this.zoneManager = hub.getZoneManager();
 
         loadMenu();
     }
@@ -62,11 +64,11 @@ public class ClanTravelHubMenu extends AbstractGui implements Windowed {
     private void loadMenu() {
         // Spawn waypoint
         zoneManager.getZone(ClanZones.regionKey("Spawn")).ifPresent(spawn ->
-                setItem(22, new SpawnTransportButton(spawn, client, Material.BLUE_WOOL, NamedTextColor.BLUE)));
+                setItem(22, new SpawnTransportButton(spawn, client, Material.BLUE_WOOL, NamedTextColor.BLUE, hub.getWorldHandler())));
 
         // Clan home waypoint
         clanManager.getClanByPlayer(player).ifPresent(clan ->
-                setItem(4, new CoreTransportButton(clan)));
+                setItem(4, new CoreTransportButton(clan, hub.getClientManager())));
 
         // Static frame detail
         setItem(0, new SimpleItem(ItemView.builder()

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.supplycrate.item;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.interaction.component.InteractionContainerComponent;
@@ -23,7 +23,7 @@ import java.util.Objects;
 public class CarePackageItem extends BaseItem {
 
     @Inject
-    private CarePackageItem(SupplyCrateController controller, CarePackageType type) {
+    CarePackageItem(SupplyCrateController controller, CarePackageType type) {
         super(translatableName("core.item.care-package.name"), Item.model("supply_crate", 1), ItemGroup.MISC, ItemRarity.EPIC);
         final DeployCrateAbility ability = new DeployCrateAbility(controller, type, "your current location", this::getLocation, false);
         ability.setConsumesItem(true);

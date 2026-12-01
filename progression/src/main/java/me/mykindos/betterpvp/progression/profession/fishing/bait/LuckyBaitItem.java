@@ -7,7 +7,7 @@ import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
-import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccessComponent;
+import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
 import me.mykindos.betterpvp.core.item.impl.MagicEssence;
 import me.mykindos.betterpvp.core.recipe.RecipeIngredient;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
@@ -36,9 +36,10 @@ public class LuckyBaitItem extends BaitItem {
      * @param ability The lucky bait ability
      */
     @Inject
-    public LuckyBaitItem(Progression progression, LuckyBaitAbility ability) {
-        super(progression, translatableName("progression.item.lucky-bait.name"), new ItemStack(Material.YELLOW_GLAZED_TERRACOTTA), ItemRarity.EPIC, ability);
-        addBaseComponent(new RestrictedAccessComponent(Set.of(AccessScope.CRAFT)));
+    public LuckyBaitItem(Progression progression, LuckyBaitAbility ability, RestrictedAccess restrictedAccess) {
+        super(progression, translatableName("progression.item.lucky-bait.name"),
+                new ItemStack(Material.YELLOW_GLAZED_TERRACOTTA), ItemRarity.EPIC, ability, restrictedAccess);
+        addBaseComponent(restrictedAccess.component(Set.of(AccessScope.CRAFT)));
     }
 
     @Inject

@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.core.supplycrate;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import com.ticxo.modelengine.api.events.BaseEntityInteractEvent;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import org.bukkit.Sound;
@@ -18,7 +17,6 @@ import org.bukkit.inventory.EquipmentSlot;
 import java.util.Iterator;
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 @PluginAdapter("ModelEngine")
 public class SupplyCrateListener implements Listener {
@@ -27,7 +25,7 @@ public class SupplyCrateListener implements Listener {
     private final Core core;
 
     @Inject
-    public SupplyCrateListener(SupplyCrateController supplyCrateController, Core core) {
+    SupplyCrateListener(SupplyCrateController supplyCrateController, Core core) {
         this.controller = supplyCrateController;
         this.core = core;
     }

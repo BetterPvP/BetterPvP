@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.core.light.LightFeature;
 import me.mykindos.betterpvp.core.loot.LootFeature;
 import me.mykindos.betterpvp.core.loot.chest.LootChestsFeature;
 import me.mykindos.betterpvp.core.sound.SoundFeature;
+import me.mykindos.betterpvp.core.supplycrate.SupplyCratesFeature;
 
 /**
  * The features of core's worlds, scenes, quests and their content: the packages {@code world}, {@code scene},
@@ -48,5 +49,10 @@ interface CoreWorldFeatures {
     @IntoMap
     @ClassKey(SoundFeature.class)
     Feature sound(SoundFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(SupplyCratesFeature.class)
+    Feature supplyCrates(SupplyCratesFeature feature);
 
 }

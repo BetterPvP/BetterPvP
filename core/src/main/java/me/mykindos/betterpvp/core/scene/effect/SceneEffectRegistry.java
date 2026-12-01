@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.scene.effect;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import net.kyori.adventure.key.Key;
@@ -51,7 +52,8 @@ public class SceneEffectRegistry {
 
     private final Map<String, Function<ScriptSpec, SceneEffect>> factories = new ConcurrentHashMap<>();
 
-    public SceneEffectRegistry() {
+    @Inject
+    SceneEffectRegistry() {
         register("sound", SceneEffectRegistry::sound);
         register("particle", SceneEffectRegistry::particle);
     }

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.general;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.chat.network.PrivateMessages;
 import me.mykindos.betterpvp.core.client.Client;
@@ -25,7 +25,7 @@ public class MessageCommand extends Command {
     private final NetworkCompletions completions;
 
     @Inject
-    public MessageCommand(PrivateMessages privateMessages, NetworkCompletions completions) {
+    MessageCommand(PrivateMessages privateMessages, NetworkCompletions completions) {
         this.privateMessages = privateMessages;
         this.completions = completions;
         aliases.addAll(List.of("m", "msg", "tell", "whisper", "w"));

@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.playerstate.session.NetworkRoster;
 import me.mykindos.betterpvp.sessions.PlayerWhereabouts;
 import org.bukkit.Bukkit;
@@ -33,7 +32,6 @@ import java.util.function.Supplier;
  * last fetch, so it never waits on the network and the first completion already has names.
  */
 @Singleton
-@BPvPListener
 @CustomLog
 public class NetworkCompletions implements Listener {
 
@@ -41,7 +39,7 @@ public class NetworkCompletions implements Listener {
     private final Snapshot players;
 
     @Inject
-    public NetworkCompletions(@NotNull NetworkLayer network, @NotNull NetworkRoster roster) {
+    NetworkCompletions(@NotNull NetworkLayer network, @NotNull NetworkRoster roster) {
         this.labels = new Snapshot("server labels", () -> CompletableFuture.supplyAsync(() -> {
             try {
                 return List.copyOf(network.labels().labelsByServer().values());

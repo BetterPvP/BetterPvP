@@ -1,11 +1,11 @@
 package me.mykindos.betterpvp.core.world.logger.commands.subcommands;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -28,7 +28,7 @@ import java.util.Map;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.WORLD_LOGS;
 
 @CustomLog
-@SubCommand(WorldLoggerCommand.class)
+@Singleton
 public class RestoreChunkSubCommand extends Command {
 
     private final Core core;
@@ -36,7 +36,7 @@ public class RestoreChunkSubCommand extends Command {
     private final Database database;
 
     @Inject
-    public RestoreChunkSubCommand(Core core, WorldLogHandler worldLogHandler, Database database) {
+    RestoreChunkSubCommand(Core core, WorldLogHandler worldLogHandler, Database database) {
         this.core = core;
         this.worldLogHandler = worldLogHandler;
         this.database = database;

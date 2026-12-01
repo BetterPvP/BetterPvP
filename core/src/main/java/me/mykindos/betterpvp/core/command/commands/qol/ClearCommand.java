@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.qol;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
@@ -33,7 +33,7 @@ public class ClearCommand extends Command {
     private final ClientManager clientManager;
 
     @Inject
-    public ClearCommand(ItemFactory itemFactory, ItemRegistry registry, ClientManager clientManager) {
+    ClearCommand(ItemFactory itemFactory, ItemRegistry registry, ClientManager clientManager) {
         this.itemFactory = itemFactory;
         this.registry = registry;
         this.clientManager = clientManager;

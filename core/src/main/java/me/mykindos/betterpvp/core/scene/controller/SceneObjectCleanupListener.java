@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.core.scene.controller;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -24,14 +23,13 @@ import org.jetbrains.annotations.NotNull;
  * worlds that open long after startup, and everything already loaded is swept once at startup. A chunk's load lists
  * every entity in it, including a body spawned just before, so an entity a registered object owns is left alone.
  */
-@BPvPListener
 @Singleton
 public class SceneObjectCleanupListener implements Listener {
 
     private final SceneObjectRegistry registry;
 
     @Inject
-    public SceneObjectCleanupListener(@NotNull SceneObjectRegistry registry) {
+    SceneObjectCleanupListener(@NotNull SceneObjectRegistry registry) {
         this.registry = registry;
     }
 

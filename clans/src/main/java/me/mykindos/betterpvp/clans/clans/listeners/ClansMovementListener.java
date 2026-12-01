@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanClaimRules;
 import me.mykindos.betterpvp.clans.clans.ClanDescriptions;
+import me.mykindos.betterpvp.clans.clans.ClanDominance;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanRelation;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
@@ -47,15 +48,17 @@ public class ClansMovementListener extends ClanListener {
     private final ClanManager clanManager;
     private final ClanClaimRules claims;
     private final ClanDescriptions descriptions;
+    private final ClanDominance clanDominance;
 
     @Inject
     ClansMovementListener(Clans clans, ClanManager clanManager, ClientManager clientManager, ClanClaimRules claims,
-                          ClanDescriptions descriptions) {
+                          ClanDescriptions descriptions, ClanDominance clanDominance) {
         super(clanManager, clientManager);
         this.clans = clans;
         this.clanManager = clanManager;
         this.claims = claims;
         this.descriptions = descriptions;
+        this.clanDominance = clanDominance;
     }
 
     @EventHandler
@@ -100,7 +103,7 @@ public class ClansMovementListener extends ClanListener {
                             .append(Translations.component("clans.territory.trusted").color(NamedTextColor.YELLOW))
                             .append(Component.text(")", NamedTextColor.GRAY));
                 } else if (relation == ClanRelation.ENEMY && self != null) {
-                    append = UtilMessage.deserialize(clanManager.getDominanceString(self, owner));
+                    append = UtilMessage.deserialize(clanDominance.getDominanceString(self, owner));
                 }
             }
         }

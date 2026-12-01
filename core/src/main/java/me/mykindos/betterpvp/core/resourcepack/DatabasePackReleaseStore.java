@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.resourcepack;
 
 import com.google.gson.Gson;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.database.Database;
 import org.jooq.Record;
 
@@ -18,7 +18,7 @@ public class DatabasePackReleaseStore implements PackReleaseStore {
     private final Gson gson = new Gson();
 
     @Inject
-    public DatabasePackReleaseStore(Database database) {
+    DatabasePackReleaseStore(Database database) {
         this.database = database;
     }
 

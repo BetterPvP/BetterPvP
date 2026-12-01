@@ -6,10 +6,19 @@ import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import me.mykindos.betterpvp.core.chat.ChatFeature;
 import me.mykindos.betterpvp.core.combat.CombatFeature;
+import me.mykindos.betterpvp.core.combat.adapters.ModelEngineDamageFeature;
+import me.mykindos.betterpvp.core.combat.adapters.MythicMobsDamageFeature;
+import me.mykindos.betterpvp.core.combat.listeners.CombatSoundsFeature;
+import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.DamageNumbersFeature;
+import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.MobHealthBarsFeature;
+import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.MythicMobsCombatFeature;
+import me.mykindos.betterpvp.core.command.commands.general.GeneralCommandsFeature;
+import me.mykindos.betterpvp.core.command.commands.qol.QualityOfLifeCommandsFeature;
 import me.mykindos.betterpvp.core.cooldowns.CooldownsFeature;
 import me.mykindos.betterpvp.core.effects.EffectsFeature;
 import me.mykindos.betterpvp.core.energy.EnergyFeature;
 import me.mykindos.betterpvp.core.exceptions.ExceptionReportsFeature;
+import me.mykindos.betterpvp.core.framework.blockbreak.BlockBreakFeature;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTaggingFeature;
 import me.mykindos.betterpvp.core.framework.chat.ChatCallbacksFeature;
 import me.mykindos.betterpvp.core.framework.delayedactions.DelayedActionsFeature;
@@ -21,10 +30,12 @@ import me.mykindos.betterpvp.core.framework.release.ReleaseWatchFeature;
 import me.mykindos.betterpvp.core.framework.server.ServerMessagesFeature;
 import me.mykindos.betterpvp.core.framework.startup.StartupSummaryFeature;
 import me.mykindos.betterpvp.core.framework.statusbar.StatusBarFeature;
+import me.mykindos.betterpvp.core.resourcepack.ResourcePacksFeature;
 import me.mykindos.betterpvp.core.scheduler.TaskSchedulerFeature;
 import me.mykindos.betterpvp.core.settings.SettingsFeature;
 import me.mykindos.betterpvp.core.tips.TipsFeature;
 import me.mykindos.betterpvp.core.tracking.ActivityTrackingFeature;
+import me.mykindos.betterpvp.core.trade.TradingFeature;
 
 /**
  * The features of core's commands, the framework, combat, effects, chat and the smaller systems: the packages every
@@ -38,6 +49,11 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(ActivityTrackingFeature.class)
     Feature activityTracking(ActivityTrackingFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(BlockBreakFeature.class)
+    Feature blockBreak(BlockBreakFeature feature);
 
     @Binds
     @IntoMap
@@ -66,8 +82,18 @@ interface CoreSystemFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(CombatSoundsFeature.class)
+    Feature combatSounds(CombatSoundsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(CooldownsFeature.class)
     Feature cooldowns(CooldownsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(DamageNumbersFeature.class)
+    Feature damageNumbers(DamageNumbersFeature feature);
 
     @Binds
     @IntoMap
@@ -96,8 +122,38 @@ interface CoreSystemFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(GeneralCommandsFeature.class)
+    Feature generalCommands(GeneralCommandsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(InvitesFeature.class)
     Feature invites(InvitesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(MobHealthBarsFeature.class)
+    Feature mobHealthBars(MobHealthBarsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ModelEngineDamageFeature.class)
+    Feature modelEngineDamage(ModelEngineDamageFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(MythicMobsCombatFeature.class)
+    Feature mythicMobsCombat(MythicMobsCombatFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(MythicMobsDamageFeature.class)
+    Feature mythicMobsDamage(MythicMobsDamageFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(QualityOfLifeCommandsFeature.class)
+    Feature qualityOfLifeCommands(QualityOfLifeCommandsFeature feature);
 
     @Binds
     @IntoMap
@@ -108,6 +164,11 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(ReleaseWatchFeature.class)
     Feature releaseWatch(ReleaseWatchFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ResourcePacksFeature.class)
+    Feature resourcePacks(ResourcePacksFeature feature);
 
     @Binds
     @IntoMap
@@ -138,5 +199,10 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(TipsFeature.class)
     Feature tips(TipsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(TradingFeature.class)
+    Feature trading(TradingFeature feature);
 
 }

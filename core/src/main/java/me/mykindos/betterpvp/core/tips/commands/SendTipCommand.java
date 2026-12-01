@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.tips.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.tips.Tip;
@@ -25,7 +25,7 @@ public class SendTipCommand extends Command {
     private final TipManager tipManager;
 
     @Inject
-    public SendTipCommand(TipManager tipManager) {
+    SendTipCommand(TipManager tipManager) {
         this.tipManager = tipManager;
     }
 

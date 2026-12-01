@@ -1,13 +1,12 @@
 package me.mykindos.betterpvp.core.effects.listeners.effects;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.events.CustomEntityVelocityEvent;
 import me.mykindos.betterpvp.core.combat.events.VelocityType;
 import me.mykindos.betterpvp.core.effects.Effect;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
@@ -17,13 +16,12 @@ import org.bukkit.event.Listener;
 import java.util.Optional;
 
 @Singleton
-@BPvPListener
 public class EntangledListener implements Listener {
 
     private final EffectManager effectManager;
 
     @Inject
-    private EntangledListener(EffectManager effectManager) {
+    EntangledListener(EffectManager effectManager) {
         this.effectManager = effectManager;
     }
 

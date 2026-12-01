@@ -1,15 +1,14 @@
 package me.mykindos.betterpvp.core.effects.listeners.effects;
 
 import com.destroystokyo.paper.event.player.PlayerJumpEvent;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.events.CustomEntityVelocityEvent;
 import me.mykindos.betterpvp.core.combat.events.VelocityType;
 import me.mykindos.betterpvp.core.effects.Effect;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.effects.types.negative.PinEffect;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
@@ -18,14 +17,13 @@ import org.bukkit.event.Listener;
 
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 public class PinListener implements Listener {
 
     private final EffectManager effectManager;
 
     @Inject
-    public PinListener(EffectManager effectManager) {
+    PinListener(EffectManager effectManager) {
         this.effectManager = effectManager;
     }
 

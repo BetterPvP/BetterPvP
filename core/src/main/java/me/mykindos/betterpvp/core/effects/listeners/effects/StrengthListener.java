@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.effects.listeners.effects;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.modifiers.DamageOperator;
@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.combat.modifiers.impl.GenericModifier;
 import me.mykindos.betterpvp.core.effects.Effect;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -18,14 +17,13 @@ import org.bukkit.event.Listener;
 
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 public class StrengthListener implements Listener {
 
     private final EffectManager effectManager;
 
     @Inject
-    public StrengthListener(EffectManager effectManager) {
+    StrengthListener(EffectManager effectManager) {
         this.effectManager = effectManager;
     }
 

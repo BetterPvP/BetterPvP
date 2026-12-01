@@ -16,6 +16,7 @@ import java.util.List;
 public final class AdminCommandsFeature implements Feature {
 
     private final List<Command> commands;
+    private final NetworkCompletions completions;
 
     @Inject
     AdminCommandsFeature(AdminMessageCommand adminMessageCommand,
@@ -36,7 +37,9 @@ public final class AdminCommandsFeature implements Feature {
             SendCommand sendCommand,
             ServerCommand serverCommand,
             SetSpawnCommand setSpawnCommand,
-            WhereAmICommand whereAmICommand) {
+            WhereAmICommand whereAmICommand,
+            NetworkCompletions completions) {
+        this.completions = completions;
         this.commands = List.of(adminMessageCommand, adminReplyCommand, adminVanishCommand, broadcastCommand,
                 coreCommand, customEffectCommand, customGiveCommand, dialogTestCommand, findCommand, freezeCommand,
                 invSeeCommand, itemInfoCommand, kickCommand, logPurgeCommand, searchCommand, sendCommand, serverCommand,
@@ -46,5 +49,11 @@ public final class AdminCommandsFeature implements Feature {
     @Override
     public Collection<Command> commands() {
         return commands;
+    }
+
+    /** Keeps the network-wide name and server completions the admin commands offer fresh. */
+    @Override
+    public Collection<Object> tickers() {
+        return List.of(completions);
     }
 }

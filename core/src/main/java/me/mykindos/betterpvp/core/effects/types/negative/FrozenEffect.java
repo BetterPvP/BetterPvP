@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.effects.types.negative;
 
 import me.mykindos.betterpvp.core.effects.Effect;
+import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.EffectType;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.GameMode;
@@ -30,8 +31,8 @@ public class FrozenEffect extends EffectType {
     }
 
     @Override
-    public void onReceive(LivingEntity livingEntity, Effect effect) {
-        super.onReceive(livingEntity, effect);
+    public void onReceive(LivingEntity livingEntity, Effect effect, EffectContext context) {
+        super.onReceive(livingEntity, effect, context);
         if (livingEntity instanceof Player player) {
             previousGamemode.putIfAbsent(player.getUniqueId(), player.getGameMode());
             player.setGameMode(GameMode.ADVENTURE);
@@ -40,8 +41,8 @@ public class FrozenEffect extends EffectType {
     }
 
     @Override
-    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify) {
-        super.onExpire(livingEntity, effect, notify);
+    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify, EffectContext context) {
+        super.onExpire(livingEntity, effect, notify, context);
         if (livingEntity instanceof Player player) {
             player.setGameMode(previousGamemode.remove(player.getUniqueId()));
             if (notify) {

@@ -42,7 +42,7 @@ class StaffTestMobTest {
     private final StaffTestMob mob = spawn();
 
     private StaffTestMob spawn() {
-        final StaffTestMob created = new StaffTestMob(mock(SceneObjectFactory.class), fixture.clock(),
+        final StaffTestMob created = new StaffTestMob(mock(SceneObjectFactory.class), fixture.clock(), () -> null,
                 mock(DamageEventProcessor.class));
         created.init(fixture.newBody());
         return created;

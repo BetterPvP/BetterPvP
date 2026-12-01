@@ -47,7 +47,8 @@ class BuiltInComponentsTest {
         assertEquals(EnumSet.of(AIControl.MOVE), new WanderComponent(mob).getControls());
         assertEquals(EnumSet.of(AIControl.MOVE), new ReturnHomeComponent(mob).getControls());
         assertEquals(EnumSet.of(AIControl.MOVE), new FollowOwnerComponent(mob).getControls());
-        assertEquals(EnumSet.of(AIControl.MOVE), new MeleeAttackComponent(mob, mock(DamageEventProcessor.class)).getControls());
+        assertEquals(EnumSet.of(AIControl.MOVE),
+                new MeleeAttackComponent(mob, () -> null, mock(DamageEventProcessor.class)).getControls());
     }
 
     @Test

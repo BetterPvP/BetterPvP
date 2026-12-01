@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.effects.types.negative;
 
 import me.mykindos.betterpvp.core.effects.Effect;
+import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.EffectType;
 import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
@@ -24,7 +25,7 @@ public class ShockEffect extends EffectType {
     }
 
     @Override
-    public void onTick(LivingEntity entity, Effect effect) {
+    public void onTick(LivingEntity entity, Effect effect, EffectContext context) {
         if(entity instanceof Player player) {
             player.playSound(net.kyori.adventure.sound.Sound.sound(Sound.ENTITY_PLAYER_HURT,
                     net.kyori.adventure.sound.Sound.Source.PLAYER,

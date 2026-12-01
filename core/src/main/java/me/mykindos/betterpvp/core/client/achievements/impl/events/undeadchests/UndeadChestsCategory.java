@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.events.undeadchests;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategory;
 import me.mykindos.betterpvp.core.client.achievements.category.SubCategory;
@@ -16,7 +17,8 @@ import org.bukkit.Material;
  */
 @SubCategory(EventCategory.class)
 public class UndeadChestsCategory extends AchievementCategory {
-    public UndeadChestsCategory() {
+    @Inject
+    UndeadChestsCategory() {
         super(AchievementCategories.EVENT_UNDEAD_CHESTS);
     }
 

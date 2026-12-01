@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.category.types;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import java.util.List;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategory;
@@ -14,7 +14,7 @@ import org.bukkit.Material;
 @Singleton
 public class CombatCategory extends AchievementCategory {
     @Inject
-    public CombatCategory() {
+    CombatCategory() {
         super(AchievementCategories.COMBAT_CATEGORY);
     }
 

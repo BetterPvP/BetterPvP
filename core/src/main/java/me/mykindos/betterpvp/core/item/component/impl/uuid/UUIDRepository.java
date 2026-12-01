@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.uuid;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.database.Database;
@@ -20,7 +20,7 @@ public class UUIDRepository implements IRepository<UUIDItem> {
     private final Database database;
 
     @Inject
-    public UUIDRepository(Database database) {
+    UUIDRepository(Database database) {
         this.database = database;
     }
 

@@ -2,7 +2,8 @@ package me.mykindos.betterpvp.core.item.pagination;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Value;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
@@ -27,6 +28,10 @@ public class LorePageService {
             .expireAfterAccess(Duration.ofMinutes(2))
             .maximumSize(10_000)
             .build();
+
+    @Inject
+    LorePageService() {
+    }
 
     /**
      * Resolve the page a viewer should currently see for an item. Defaults to the item's most

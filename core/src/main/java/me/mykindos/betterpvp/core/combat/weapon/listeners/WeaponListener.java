@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.combat.weapon.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.combat.combatlog.events.PlayerCombatLogEvent;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.framework.events.items.SpecialItemLootEvent;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.model.WeaponItem;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
@@ -26,7 +25,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 
 @Singleton
-@BPvPListener
 @CustomLog
 public class WeaponListener implements Listener {
 
@@ -35,7 +33,7 @@ public class WeaponListener implements Listener {
     private final EnergyService energyService;
 
     @Inject
-    public WeaponListener(ItemFactory itemFactory, CooldownManager cooldownManager, EnergyService energyService) {
+    WeaponListener(ItemFactory itemFactory, CooldownManager cooldownManager, EnergyService energyService) {
         this.itemFactory = itemFactory;
         this.cooldownManager = cooldownManager;
         this.energyService = energyService;

@@ -17,8 +17,8 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSe
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetPlayerInventory;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWindowItems;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.cutscene.CutsceneManager;
@@ -57,7 +57,7 @@ public class ItemPacketRemapper implements PacketListener, Listener {
     private final LorePageService lorePageService;
 
     @Inject
-    private ItemPacketRemapper(Core core, ItemFactory itemFactory, LorePageService lorePageService) {
+    ItemPacketRemapper(Core core, ItemFactory itemFactory, LorePageService lorePageService) {
         this.core = core;
         this.itemFactory = itemFactory;
         this.lorePageService = lorePageService;

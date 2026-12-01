@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.stats.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
@@ -27,7 +27,7 @@ public class LeaderboardCommand extends Command {
     private final LeaderboardManager leaderboards;
 
     @Inject
-    public LeaderboardCommand(LeaderboardManager leaderboards) {
+    LeaderboardCommand(LeaderboardManager leaderboards) {
         this.leaderboards = leaderboards;
         aliases.add("lb");
         aliases.add("top");

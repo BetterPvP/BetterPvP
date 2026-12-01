@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.world.schematic.command;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Value;
 import me.mykindos.betterpvp.structure.Schematic;
 import org.bukkit.World;
@@ -24,6 +25,10 @@ public class StructurePasteHistory {
     private static final int LIMIT = 10;
 
     private final Map<UUID, Deque<Paste>> pastes = new HashMap<>();
+
+    @Inject
+    StructurePasteHistory() {
+    }
 
     void record(@NotNull UUID builder, @NotNull World world, @NotNull List<Schematic.PlacedBlock> undo) {
         final Deque<Paste> history = pastes.computeIfAbsent(builder, key -> new ArrayDeque<>());

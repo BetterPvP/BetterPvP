@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.world.schematic.command;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
 import org.bukkit.Bukkit;
@@ -11,14 +11,14 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 
 /** {@code /structure undo} takes your most recent structure paste back out. */
-@SubCommand(StructureCommand.class)
+@Singleton
 public class StructureUndoSubCommand extends Command {
 
     private final SchematicRenderer renderer;
     private final StructurePasteHistory history;
 
     @Inject
-    public StructureUndoSubCommand(SchematicRenderer renderer, StructurePasteHistory history) {
+    StructureUndoSubCommand(SchematicRenderer renderer, StructurePasteHistory history) {
         this.renderer = renderer;
         this.history = history;
     }

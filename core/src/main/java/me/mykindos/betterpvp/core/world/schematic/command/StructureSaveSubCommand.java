@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.world.schematic.command;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.schematic.SchematicService;
 import me.mykindos.betterpvp.core.world.schematic.StructureAnchor;
@@ -20,14 +20,14 @@ import java.util.Optional;
  * Where you stand and which way you face becomes the structure's anchor, so stand on the block that should land on the
  * marker and face the way the build should point.
  */
-@SubCommand(StructureCommand.class)
+@Singleton
 public class StructureSaveSubCommand extends Command {
 
     private final StructureCapture capture;
     private final SchematicService schematics;
 
     @Inject
-    public StructureSaveSubCommand(StructureCapture capture, SchematicService schematics) {
+    StructureSaveSubCommand(StructureCapture capture, SchematicService schematics) {
         this.capture = capture;
         this.schematics = schematics;
     }

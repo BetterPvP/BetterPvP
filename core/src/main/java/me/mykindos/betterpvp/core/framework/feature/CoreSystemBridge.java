@@ -45,6 +45,7 @@ import me.mykindos.betterpvp.core.framework.hat.HatProtocol;
 import me.mykindos.betterpvp.core.framework.hat.PacketHatController;
 import me.mykindos.betterpvp.core.framework.inviting.InviteHandler;
 import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
+import me.mykindos.betterpvp.core.framework.metrics.ServerMetrics;
 import me.mykindos.betterpvp.core.framework.net.MessageBus;
 import me.mykindos.betterpvp.core.framework.net.NatsConnection;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
@@ -136,6 +137,7 @@ final class CoreSystemBridge extends AbstractModule {
         bind(ResourcePackService.class).toProvider(component::resourcePackService);
         bind(RoleGate.class).toProvider(component::roleGate);
         bind(ServerLabel.class).toProvider(component::serverLabel);
+        bind(ServerMetrics.class).toProvider(component::serverMetrics);
         bind(SidebarController.class).toProvider(component::sidebarController);
         bind(SiteDirectory.class).toProvider(component::siteDirectory);
         bind(SiteHosts.class).toProvider(component::siteHosts);

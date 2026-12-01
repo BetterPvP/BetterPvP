@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.world.schematic.command;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.schematic.LayerPlan;
 import me.mykindos.betterpvp.core.world.schematic.SchematicPlacement;
@@ -21,7 +21,7 @@ import java.util.Optional;
  * the way it would look part way through being built, so a builder can check how their {@code layer:<n>} markers order
  * it. Taken back out with {@code /structure undo}.
  */
-@SubCommand(StructureCommand.class)
+@Singleton
 public class StructureLayersSubCommand extends Command {
 
     private final SchematicService schematics;
@@ -29,8 +29,8 @@ public class StructureLayersSubCommand extends Command {
     private final StructurePasteHistory history;
 
     @Inject
-    public StructureLayersSubCommand(SchematicService schematics, SchematicRenderer renderer,
-                                     StructurePasteHistory history) {
+    StructureLayersSubCommand(SchematicService schematics, SchematicRenderer renderer,
+                              StructurePasteHistory history) {
         this.schematics = schematics;
         this.renderer = renderer;
         this.history = history;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.vote;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.interaction.component.InteractionContainerComponent;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -18,7 +18,7 @@ public class VotingCrateItem extends BaseItem {
     private final VotingCrateAbility votingCrateAbility;
 
     @Inject
-    public VotingCrateItem(VotingCrateAbility votingCrateAbility) {
+    VotingCrateItem(VotingCrateAbility votingCrateAbility) {
         super(translatableName("core.item.voting-crate.name"), ItemStack.of(Material.CHEST_MINECART),
                 ItemGroup.MISC,
                 ItemRarity.UNCOMMON

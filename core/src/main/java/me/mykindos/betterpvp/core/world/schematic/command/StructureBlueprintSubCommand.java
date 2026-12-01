@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.world.schematic.command;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.construction.ConstructionResult;
@@ -17,14 +17,14 @@ import org.bukkit.entity.Player;
 import java.util.Optional;
 
 /** {@code /structure blueprint <type>} gives you a blueprint for a structure type, to try building it. */
-@SubCommand(StructureCommand.class)
+@Singleton
 public class StructureBlueprintSubCommand extends Command {
 
     private final StructureCatalogue catalogue;
     private final BlueprintSessions blueprints;
 
     @Inject
-    public StructureBlueprintSubCommand(StructureCatalogue catalogue, BlueprintSessions blueprints) {
+    StructureBlueprintSubCommand(StructureCatalogue catalogue, BlueprintSessions blueprints) {
         this.catalogue = catalogue;
         this.blueprints = blueprints;
     }

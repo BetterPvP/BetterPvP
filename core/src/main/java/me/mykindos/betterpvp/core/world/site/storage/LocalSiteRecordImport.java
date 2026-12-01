@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.site.storage;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
@@ -30,7 +30,7 @@ public class LocalSiteRecordImport {
     private final Path root;
 
     @Inject
-    public LocalSiteRecordImport(@NotNull Core core, @NotNull SiteStorage storage) {
+    LocalSiteRecordImport(@NotNull Core core, @NotNull SiteStorage storage) {
         this(new File(core.getDataFolder(), "sites").toPath(), storage);
     }
 

@@ -24,6 +24,8 @@ import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.sound.SoundManager;
+import me.mykindos.betterpvp.core.supplycrate.item.CarePackageItem;
+import me.mykindos.betterpvp.core.supplycrate.item.RoyalCrateItem;
 import me.mykindos.betterpvp.core.world.WorldConfig;
 import me.mykindos.betterpvp.core.world.WorldHandler;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
@@ -86,6 +88,7 @@ final class CoreWorldBridge extends AbstractModule {
         bind(BlockBatchStore.class).toProvider(component::blockBatchStore);
         bind(BlueprintSessions.class).toProvider(component::blueprintSessions);
         bind(CameraMarkers.class).toProvider(component::cameraMarkers);
+        bind(CarePackageItem.class).toProvider(component::carePackageItem);
         bind(ConstructionChecks.class).toProvider(component::constructionChecks);
         bind(ConstructionService.class).toProvider(component::constructionService);
         bind(ConstructionSites.class).toProvider(component::constructionSites);
@@ -116,6 +119,7 @@ final class CoreWorldBridge extends AbstractModule {
         bind(QuestPrimitiveHandlers.class).toProvider(component::questPrimitiveHandlers);
         bind(QuestRegistry.class).toProvider(component::questRegistry);
         bind(Residency.class).toProvider(component::residency);
+        bind(RoyalCrateItem.class).toProvider(component::royalCrateItem);
         bind(SceneInteractionRegistry.class).toProvider(component::sceneInteractionRegistry);
         bind(SceneObjectFactoryManager.class).toProvider(component::sceneObjectFactoryManager);
         bind(SceneObjectRegistry.class).toProvider(component::sceneObjectRegistry);

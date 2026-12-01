@@ -6,6 +6,7 @@ import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import java.util.Map;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.block.SmartBlockModule;
 import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerModule;
 import me.mykindos.betterpvp.core.framework.net.NetModule;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketablesModule;
@@ -22,7 +23,7 @@ import me.mykindos.betterpvp.core.world.site.PlacementModule;
 @Component(dependencies = GuiceOwnedServices.class, modules = {
         CannonAmmoModule.class, CoreBindingsModule.class, CoreConfigModule.class, CoreFeaturesModule.class,
         ItemsModule.class, LedgerModule.class, NetModule.class, NetworkRosterModule.class, PlacementModule.class,
-        SocketablesModule.class})
+        SmartBlockModule.class, SocketablesModule.class})
 public interface CoreComponent extends CoreServices, CoreItemProvisions, CoreSystemProvisions, CoreWorldProvisions {
 
     /** Core's own features, which {@code Core} enables before its classpath scans. */

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.block.data.manager;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.block.SmartBlockInstance;
 import me.mykindos.betterpvp.core.block.data.DataHolder;
@@ -16,6 +17,10 @@ import java.util.concurrent.CompletableFuture;
 @Singleton
 @CustomLog
 public class SmartBlockDataSerializationService {
+
+    @Inject
+    SmartBlockDataSerializationService() {
+    }
 
     /**
      * Serializes data for a SmartBlock instance asynchronously.

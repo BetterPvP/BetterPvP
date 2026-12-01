@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
 import me.mykindos.betterpvp.core.anvil.AnvilRecipeRegistry;
-import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
 
 /**
@@ -20,10 +19,6 @@ public interface GuiceOwnedItem {
 
     default ImbuementRecipeRegistry imbuementRecipeRegistry() {
         return guiceInstance(ImbuementRecipeRegistry.class);
-    }
-
-    default SmartBlockFactory smartBlockFactory() {
-        return guiceInstance(SmartBlockFactory.class);
     }
 
 }

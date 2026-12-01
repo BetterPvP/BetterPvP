@@ -6,6 +6,12 @@ import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import me.mykindos.betterpvp.core.chat.ChatFeature;
 import me.mykindos.betterpvp.core.combat.CombatFeature;
+import me.mykindos.betterpvp.core.combat.adapters.ModelEngineDamageFeature;
+import me.mykindos.betterpvp.core.combat.adapters.MythicMobsDamageFeature;
+import me.mykindos.betterpvp.core.combat.listeners.CombatSoundsFeature;
+import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.DamageNumbersFeature;
+import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.MobHealthBarsFeature;
+import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.MythicMobsCombatFeature;
 import me.mykindos.betterpvp.core.command.commands.general.GeneralCommandsFeature;
 import me.mykindos.betterpvp.core.command.commands.qol.QualityOfLifeCommandsFeature;
 import me.mykindos.betterpvp.core.cooldowns.CooldownsFeature;
@@ -68,8 +74,18 @@ interface CoreSystemFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(CombatSoundsFeature.class)
+    Feature combatSounds(CombatSoundsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(CooldownsFeature.class)
     Feature cooldowns(CooldownsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(DamageNumbersFeature.class)
+    Feature damageNumbers(DamageNumbersFeature feature);
 
     @Binds
     @IntoMap
@@ -105,6 +121,26 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(InvitesFeature.class)
     Feature invites(InvitesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(MobHealthBarsFeature.class)
+    Feature mobHealthBars(MobHealthBarsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ModelEngineDamageFeature.class)
+    Feature modelEngineDamage(ModelEngineDamageFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(MythicMobsCombatFeature.class)
+    Feature mythicMobsCombat(MythicMobsCombatFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(MythicMobsDamageFeature.class)
+    Feature mythicMobsDamage(MythicMobsDamageFeature feature);
 
     @Binds
     @IntoMap

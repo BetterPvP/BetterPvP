@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.block.listener;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.block.SmartBlockFactory;
@@ -37,7 +37,7 @@ public class SmartBlockRemovalListener implements Listener {
     private final SmartBlockDataManager smartBlockDataManager;
 
     @Inject
-    private SmartBlockRemovalListener(Core core, SmartBlockFactory smartBlockFactory, SmartBlockDataManager smartBlockDataManager) {
+    SmartBlockRemovalListener(Core core, SmartBlockFactory smartBlockFactory, SmartBlockDataManager smartBlockDataManager) {
         this.core = core;
         this.smartBlockFactory = smartBlockFactory;
         this.smartBlockDataManager = smartBlockDataManager;

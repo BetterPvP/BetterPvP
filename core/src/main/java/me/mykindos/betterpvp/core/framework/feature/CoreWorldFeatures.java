@@ -4,6 +4,10 @@ import dagger.Binds;
 import dagger.Module;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
+import me.mykindos.betterpvp.core.content.ContentFeature;
+import me.mykindos.betterpvp.core.cutscene.CutscenesFeature;
+import me.mykindos.betterpvp.core.light.LightFeature;
+import me.mykindos.betterpvp.core.sound.SoundFeature;
 
 /**
  * The features of core's worlds, scenes, quests and their content: the packages {@code world}, {@code scene},
@@ -13,5 +17,24 @@ import dagger.multibindings.IntoMap;
  */
 @Module
 interface CoreWorldFeatures {
+    @Binds
+    @IntoMap
+    @ClassKey(ContentFeature.class)
+    Feature content(ContentFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CutscenesFeature.class)
+    Feature cutscenes(CutscenesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(LightFeature.class)
+    Feature light(LightFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(SoundFeature.class)
+    Feature sound(SoundFeature feature);
 
 }

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.recipe.smelting;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,6 +21,10 @@ public class AlloyRegistry {
     
     private final Map<String, Alloy> alloysByName = new HashMap<>();
     
+    @Inject
+    AlloyRegistry() {
+    }
+
     /**
      * Registers a new alloy type.
      * Validates that no duplicate alloy exists with the same name.

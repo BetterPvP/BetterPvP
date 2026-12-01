@@ -1,21 +1,19 @@
 package me.mykindos.betterpvp.core.scheduler;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.Listener;
 
 import java.util.ListIterator;
 
 @Singleton
-@BPvPListener
 public class TaskListener implements Listener {
 
     private final TaskScheduler taskScheduler;
 
     @Inject
-    public TaskListener(TaskScheduler taskScheduler) {
+    TaskListener(TaskScheduler taskScheduler) {
         this.taskScheduler = taskScheduler;
     }
 

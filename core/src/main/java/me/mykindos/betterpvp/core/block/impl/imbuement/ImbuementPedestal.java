@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.block.impl.imbuement;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.block.SmartBlock;
 import me.mykindos.betterpvp.core.block.SmartBlockInstance;
 import me.mykindos.betterpvp.core.block.data.DataHolder;
@@ -50,7 +50,7 @@ public class ImbuementPedestal extends SmartBlock implements FurnitureBlock, Dat
     private final ImbuementPedestalDataSerializer dataSerializer;
 
     @Inject
-    private ImbuementPedestal(ItemFactory itemFactory, ImbuementRecipeRegistry imbuementRecipeRegistry) {
+    ImbuementPedestal(ItemFactory itemFactory, ImbuementRecipeRegistry imbuementRecipeRegistry) {
         super("imbuement_pedestal", "Imbuement Pedestal");
         this.itemFactory = itemFactory;
         this.imbuementRecipeRegistry = imbuementRecipeRegistry;

@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.core.combat.attack;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -12,7 +11,6 @@ import org.bukkit.event.Listener;
 /**
  * Stamps attack strength and critical hit state onto melee damage before any modifier reads it.
  */
-@BPvPListener
 @Singleton
 public class MeleeAttackChargeListener implements Listener {
 
@@ -20,7 +18,7 @@ public class MeleeAttackChargeListener implements Listener {
     private final CriticalHitService criticalHitService;
 
     @Inject
-    private MeleeAttackChargeListener(AttackChargeService chargeService, CriticalHitService criticalHitService) {
+    MeleeAttackChargeListener(AttackChargeService chargeService, CriticalHitService criticalHitService) {
         this.chargeService = chargeService;
         this.criticalHitService = criticalHitService;
     }

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.block.impl.anvil;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.block.SmartBlock;
 import me.mykindos.betterpvp.core.block.SmartBlockInstance;
 import me.mykindos.betterpvp.core.block.data.DataHolder;
@@ -47,7 +47,7 @@ public class Anvil extends SmartBlock implements FurnitureBlock, DataHolder<Anvi
     private final AnvilDataSerializer dataSerializer;
 
     @Inject
-    private Anvil(ItemFactory itemFactory, AnvilOperationResolver operationResolver, ClientManager clientManager) {
+    Anvil(ItemFactory itemFactory, AnvilOperationResolver operationResolver, ClientManager clientManager) {
         super("anvil", "Anvil");
         this.itemFactory = itemFactory;
         this.clientManager = clientManager;

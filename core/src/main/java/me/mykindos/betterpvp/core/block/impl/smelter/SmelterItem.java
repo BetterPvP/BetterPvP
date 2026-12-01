@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.block.impl.smelter;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -36,7 +36,7 @@ public class SmelterItem extends BaseItem implements PlacesBlock {
     }
 
     @Inject
-    private SmelterItem() {
+    SmelterItem() {
         super(translatableName("core.item.smelter.name"), model, ItemGroup.BLOCK, ItemRarity.COMMON);
         addBaseComponent(DescriptionComponent.translatable(1, "core.item.smelter.lore"));
     }
@@ -47,7 +47,7 @@ public class SmelterItem extends BaseItem implements PlacesBlock {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, CharcoalItem charcoalItem, CutStone cutStone) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, CharcoalItem charcoalItem, CutStone cutStone) {
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

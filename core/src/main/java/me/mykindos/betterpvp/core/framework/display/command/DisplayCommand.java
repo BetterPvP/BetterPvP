@@ -1,13 +1,23 @@
 package me.mykindos.betterpvp.core.framework.display.command;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.entity.Player;
 
+import java.util.List;
+
 @Singleton
 public class DisplayCommand extends Command {
+
+    @Inject
+    DisplayCommand(DisplaySelectSubCommand select, DisplayDeselectSubCommand deselect, DisplaySummonSubCommand summon,
+                   DisplayRemoveSubCommand remove, DisplayTransformSubCommand transform,
+                   DisplayInterpolationSubCommand interpolation) {
+        subCommands.addAll(List.of(select, deselect, summon, remove, transform, interpolation));
+    }
 
     @Override
     public String getName() {

@@ -113,6 +113,11 @@ core/src/main/java/me/mykindos/betterpvp/core/listener/BPvPListener.java
 core/src/main/java/me/mykindos/betterpvp/core/listener/loader/CoreListenerLoader.java
 core/src/main/java/me/mykindos/betterpvp/core/listener/loader/ListenerLoader.java
 core/src/main/java/me/mykindos/betterpvp/core/logging/LoggerFactory.java
+core/src/main/java/me/mykindos/betterpvp/core/loot/chest/LootChest.java
+core/src/main/java/me/mykindos/betterpvp/core/loot/economy/GivenCoinLoot.java
+core/src/main/java/me/mykindos/betterpvp/core/loot/item/ItemLoot.java
+core/src/main/java/me/mykindos/betterpvp/core/loot/menu/LootTableMenu.java
+core/src/main/java/me/mykindos/betterpvp/core/loot/session/LootSession.java
 core/src/main/java/me/mykindos/betterpvp/core/menu/quick/QuickMenu.java
 core/src/main/java/me/mykindos/betterpvp/core/metal/FissureQuartz.java
 core/src/main/java/me/mykindos/betterpvp/core/metal/MetalRecipeBootstrap.java

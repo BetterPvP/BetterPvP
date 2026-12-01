@@ -53,8 +53,8 @@ public class ItemButton extends ControlItem<AbstractGui> implements LoreRotation
         this.itemInstance = item;
 
         Core core = JavaPlugin.getPlugin(Core.class);
-        RecipeRegistries registries = core.getInjector().getInstance(RecipeRegistries.class);
-        this.rotationClock = core.getInjector().getInstance(LoreRotationClock.class);
+        RecipeRegistries registries = core.getServices().recipeRegistries();
+        this.rotationClock = core.getServices().loreRotationClock();
 
         CompletableFuture<LinkedList<Recipe<?>>> recipesFuture =
                 registries.getResolver().lookup(new ExactResultParameter(item.getBaseItem()));

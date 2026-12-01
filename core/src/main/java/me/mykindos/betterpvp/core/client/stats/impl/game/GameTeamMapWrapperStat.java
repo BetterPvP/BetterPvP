@@ -40,7 +40,7 @@ public class GameTeamMapWrapperStat extends GameTeamMapStat implements IWrapperS
 
     public static final String TYPE = "GAME_WRAPPER";
 
-    private static final StatBuilder statBuilder = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(StatBuilder.class);
+    private static final StatBuilder statBuilder = JavaPlugin.getPlugin(Core.class).getServices().statBuilder();
 
     public static GameTeamMapWrapperStat fromData(String type, JSONObject object) {
         GameTeamMapWrapperStat.GameTeamMapWrapperStatBuilder<?, ?> builder = builder();

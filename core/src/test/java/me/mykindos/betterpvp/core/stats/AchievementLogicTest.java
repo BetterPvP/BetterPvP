@@ -84,7 +84,7 @@ class AchievementLogicTest {
         // Must happen BEFORE Achievement class is loaded (i.e. before any reference to TestAchievement)
         mockCore = mock(Core.class, Mockito.RETURNS_DEEP_STUBS);
         mockAchievementManager = mock(AchievementManager.class);
-        when(mockCore.getInjector().getInstance(AchievementManager.class))
+        when(mockCore.getServices().achievementManager())
                 .thenReturn(mockAchievementManager);
         // isEnabled() → false by default, so UtilServer.runTask will execute the runnable synchronously
         when(mockCore.isEnabled()).thenReturn(false);

@@ -173,7 +173,7 @@ public class ShapedCraftingRecipe implements CraftingRecipe {
         if (player == null || recipeKey == null) return true;
         try {
             ItemAccessService service = JavaPlugin.getPlugin(Core.class)
-                    .getInjector().getInstance(ItemAccessService.class);
+                    .getServices().itemAccessService();
             Key key = Key.key(recipeKey.namespace(), recipeKey.getKey());
             return service.isAllowed(player, result, key, AccessScope.CRAFT);
         } catch (Exception e) {

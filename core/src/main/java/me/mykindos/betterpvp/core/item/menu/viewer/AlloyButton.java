@@ -55,7 +55,7 @@ public class AlloyButton extends ControlItem<Gui> {
         this.millibucketPrefix = millibucketPrefix;
 
         RecipeRegistries registries = JavaPlugin.getPlugin(Core.class)
-                .getInjector().getInstance(RecipeRegistries.class);
+                .getServices().recipeRegistries();
 
         CompletableFuture<LinkedList<Recipe<?>>> recipesFuture =
                 registries.getResolver().lookup(recipe -> {

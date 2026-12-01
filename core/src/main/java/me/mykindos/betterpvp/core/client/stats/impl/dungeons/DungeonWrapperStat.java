@@ -37,7 +37,7 @@ public class DungeonWrapperStat extends DungeonStat implements IWrapperStat {
 
     public static final String TYPE = "DUNGEON_WRAPPER";
 
-    private static final StatBuilder statBuilder = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(StatBuilder.class);
+    private static final StatBuilder statBuilder = JavaPlugin.getPlugin(Core.class).getServices().statBuilder();
 
     public static DungeonWrapperStat fromData(String statType, JSONObject data) {
         DungeonWrapperStat.DungeonWrapperStatBuilder<?, ?> builder = builder();

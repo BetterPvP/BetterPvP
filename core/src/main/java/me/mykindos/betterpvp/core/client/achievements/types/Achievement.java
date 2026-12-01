@@ -47,7 +47,7 @@ import java.util.Set;
 @CustomLog
 public abstract class Achievement implements IAchievement, IStat {
 
-    protected static final AchievementManager achievementManager = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(AchievementManager.class);
+    protected static final AchievementManager achievementManager = JavaPlugin.getPlugin(Core.class).getServices().achievementManager();
     @Getter
     @Setter
     private String name;

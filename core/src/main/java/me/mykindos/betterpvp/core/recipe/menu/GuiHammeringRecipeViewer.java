@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.recipe.menu;
 
-import com.google.inject.Injector;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.anvil.AnvilRecipe;
+import me.mykindos.betterpvp.core.framework.feature.CoreServices;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
 import me.mykindos.betterpvp.core.inventory.item.impl.PaginatedLoreItem;
 import me.mykindos.betterpvp.core.inventory.item.impl.SimpleItem;
@@ -44,8 +44,8 @@ public class GuiHammeringRecipeViewer extends AbstractGui implements Windowed {
 
     public GuiHammeringRecipeViewer(AnvilRecipe recipe) {
         super(7, 5);
-        final Injector injector = JavaPlugin.getPlugin(Core.class).getInjector();
-        ItemFactory itemFactory = injector.getInstance(ItemFactory.class);
+        final CoreServices services = JavaPlugin.getPlugin(Core.class).getServices();
+        ItemFactory itemFactory = services.itemFactory();
 
         for (int x = 4; x <= 6; x++) {
             for (int y = 1; y <= 3; y++) {

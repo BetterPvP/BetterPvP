@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.item.ability;
 
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.locale.Translations;
 
 import com.destroystokyo.paper.ParticleBuilder;
@@ -21,7 +22,6 @@ import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.config.Config;
 import me.mykindos.betterpvp.core.item.config.ConfigEntry;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -68,10 +68,12 @@ public class BattoDoInteraction extends AbstractInteraction implements Displayed
     private double dashStrength = 3.0;
     private double radius = 4.0;
     private double fireSeconds = 4.0;
+    private final DamageEventProcessor damageEventProcessor;
 
-    public BattoDoInteraction(Config config) {
+    public BattoDoInteraction(Config config, DamageEventProcessor damageEventProcessor) {
         super("batto_do");
         this.config = config;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     public void loadConfig() {
@@ -93,7 +95,7 @@ public class BattoDoInteraction extends AbstractInteraction implements Displayed
     }
 
     private void onSelect(@NotNull InteractionActor actor, @NotNull InteractionContext context, LivingEntity livingEntity) {
-        UtilDamage.doDamage(new DamageEvent(
+        damageEventProcessor.processDamageEvent(new DamageEvent(
                 livingEntity,
                 actor.getEntity(),
                 actor.getEntity(),

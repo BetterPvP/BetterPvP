@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.item.ability;
 
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.locale.Translations;
 
 import com.destroystokyo.paper.ParticleBuilder;
@@ -17,7 +18,6 @@ import me.mykindos.betterpvp.core.interaction.combat.InteractionDamageCause;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.config.Config;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
@@ -53,10 +53,13 @@ public class HardSlashInteraction extends CooldownInteraction implements Display
     private double knockbackStrength = 2.0;
     private double fireSeconds = 2.0;
     private double cooldown = 8.0;
+    private final DamageEventProcessor damageEventProcessor;
 
-    public HardSlashInteraction(CooldownManager cooldownManager, Config config) {
+    public HardSlashInteraction(CooldownManager cooldownManager, Config config,
+                                DamageEventProcessor damageEventProcessor) {
         super("hard_slash", cooldownManager);
         this.config = config;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     public void loadConfig() {
@@ -137,7 +140,7 @@ public class HardSlashInteraction extends CooldownInteraction implements Display
     }
 
     private void onSelect(@NotNull InteractionActor actor, @NotNull InteractionContext context, LivingEntity livingEntity) {
-        UtilDamage.doDamage(new DamageEvent(
+        damageEventProcessor.processDamageEvent(new DamageEvent(
                 livingEntity,
                 actor.getEntity(),
                 actor.getEntity(),

@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.champions.item.ability.HardSlashInteraction;
 import me.mykindos.betterpvp.champions.item.ability.SelectorInteraction;
 import me.mykindos.betterpvp.champions.item.ability.VFXInteraction;
 import me.mykindos.betterpvp.core.combat.cause.DamageCause;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
@@ -60,7 +61,8 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
     private double primaryAttackReach;
 
     @Inject
-    KatanaHinokami(Champions champions, EffectManager effectManager, CooldownManager cooldownManager) {
+    KatanaHinokami(Champions champions, EffectManager effectManager, CooldownManager cooldownManager,
+                   DamageEventProcessor damageEventProcessor) {
         super(champions, translatableName("champions.item.hinokami-katana.name"), Item.model("hinokami_katana"), ItemRarity.MYTHICAL, List.of(Group.MELEE));
         this.config = Config.item(champions, this);
 
@@ -70,8 +72,9 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
 
         // Interactions with forked config
         this.dashInteraction = new DashInteraction(cooldownManager, effectManager, config.fork("dash"));
-        this.hardSlashInteraction = new HardSlashInteraction(cooldownManager, config.fork("hard-slash"));
-        this.battoDoInteraction = new BattoDoInteraction(config.fork("batto_do"));
+        this.hardSlashInteraction = new HardSlashInteraction(cooldownManager, config.fork("hard-slash"),
+                damageEventProcessor);
+        this.battoDoInteraction = new BattoDoInteraction(config.fork("batto_do"), damageEventProcessor);
 
         addBaseComponent(buildInteractions(cooldownManager));
         addBaseComponent(TooltipSpriteComponent.of("\uE006"));

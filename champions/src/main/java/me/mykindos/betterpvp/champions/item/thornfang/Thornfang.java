@@ -9,6 +9,7 @@ import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.interaction.component.InteractionContainerComponent;
@@ -50,13 +51,15 @@ public class Thornfang extends WeaponItem implements Reloadable {
     private final HuntersBrand huntersBrand;
 
     @Inject
-    Thornfang(Champions champions, CooldownManager cooldownManager, ClientManager clientManager, EffectManager effectManager, ItemFactory itemFactory) {
+    Thornfang(Champions champions, CooldownManager cooldownManager, ClientManager clientManager,
+              EffectManager effectManager, ItemFactory itemFactory, DamageEventProcessor damageEventProcessor) {
         super(champions, translatableName("champions.item.thornfang.name"), model, ItemRarity.MYTHICAL, List.of(Group.MELEE));
 
         // Create Hunter's Brand first
         this.huntersBrand = new HuntersBrand(champions, itemFactory, effectManager, this);
 
-        this.vipersprint = new Vipersprint(champions, cooldownManager, clientManager, effectManager);
+        this.vipersprint = new Vipersprint(champions, cooldownManager, clientManager, effectManager,
+                damageEventProcessor);
 
         // Pass huntersBrand to Needlegrasp
         this.needlegrasp = new Needlegrasp(champions, cooldownManager, huntersBrand);

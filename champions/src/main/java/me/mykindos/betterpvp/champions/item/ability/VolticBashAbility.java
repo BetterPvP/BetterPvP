@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.interaction.DisplayedInteraction;
@@ -21,7 +22,6 @@ import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.temper.TemperService;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -65,9 +65,11 @@ public class VolticBashAbility extends TemperInteraction implements DisplayedInt
     private final EffectManager effectManager;
     @EqualsAndHashCode.Exclude
     private final WeakHashMap<Player, AegisData> cache = new WeakHashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    VolticBashAbility(Champions champions, ClientManager clientManager, EffectManager effectManager, TemperService temperService) {
+    VolticBashAbility(Champions champions, ClientManager clientManager, EffectManager effectManager,
+                      TemperService temperService, DamageEventProcessor damageEventProcessor) {
         super("voltic_bash", temperService);
         this.champions = champions;
         this.clientManager = clientManager;
@@ -78,6 +80,7 @@ public class VolticBashAbility extends TemperInteraction implements DisplayedInt
         this.maxChargeTicks = 60;
         this.temperOnCollide = 0.25;
         this.chargeDamage = 7.0;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -215,7 +218,7 @@ public class VolticBashAbility extends TemperInteraction implements DisplayedInt
                 new InteractionDamageCause(this),
                 chargeDamage * charge,
                 "Voltic Bash");
-        UtilDamage.doDamage(event);
+        damageEventProcessor.processDamageEvent(event);
         data.getLastHit().put(hit, System.currentTimeMillis());
         if (event.isCancelled()) {
             return;

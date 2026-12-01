@@ -6,13 +6,13 @@ import lombok.Setter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
 import me.mykindos.betterpvp.core.interaction.actor.InteractionActor;
 import me.mykindos.betterpvp.core.interaction.combat.InteractionDamageCause;
 import me.mykindos.betterpvp.core.interaction.context.ChainKey;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
@@ -52,16 +52,18 @@ public class BladeSmashInteraction extends SelectorInteraction {
     private double radius;
     private double damage;
     private double fireSeconds;
+    private final DamageEventProcessor damageEventProcessor;
 
-    public BladeSmashInteraction() {
+    public BladeSmashInteraction(DamageEventProcessor damageEventProcessor) {
         super(null);
         this.setSelector(entity -> ShapeEntitySelector.cylinder(new EntityOrigin(entity, false), radius, 0.4)
                 .withFilter(EntityFilters.combatEnemies()));
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
     protected void onSelect(@NotNull InteractionActor actor, @NotNull InteractionContext context, LivingEntity livingEntity) {
-        UtilDamage.doDamage(new DamageEvent(
+        damageEventProcessor.processDamageEvent(new DamageEvent(
                 livingEntity,
                 actor.getEntity(),
                 actor.getEntity(),

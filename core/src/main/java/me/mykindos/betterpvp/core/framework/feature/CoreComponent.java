@@ -16,6 +16,7 @@ import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
 import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.content.manifest.ManifestPublisher;
 import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
 import me.mykindos.betterpvp.core.cutscene.camera.CameraMarkers;
 import me.mykindos.betterpvp.core.cutscene.skip.CutsceneViewStore;
@@ -130,6 +131,8 @@ public interface CoreComponent extends CoreServices {
     HatProtocol hatProtocol();
 
     ImbuementRecipeBootstrap imbuementRecipeBootstrap();
+
+    ManifestPublisher manifestPublisher();
 
     MinecraftCraftingRecipeAdapter minecraftCraftingRecipeAdapter();
 

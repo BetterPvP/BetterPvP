@@ -26,6 +26,7 @@ import me.mykindos.betterpvp.core.combat.throwables.ThrowableHandler;
 import me.mykindos.betterpvp.core.command.CommandManager;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
 import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.content.manifest.ManifestPublisher;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.cooldowns.persistent.PersistentCooldownService;
 import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
@@ -267,6 +268,7 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(LogRepository.class).toProvider(component::logRepository);
         bind(LootSessionController.class).toProvider(component::lootSessionController);
         bind(LootTableRegistry.class).toProvider(component::lootTableRegistry);
+        bind(ManifestPublisher.class).toProvider(component::manifestPublisher);
         bind(MessageBus.class).toProvider(component::messageBus);
         bind(MinecraftCraftingRecipeAdapter.class).toProvider(component::minecraftCraftingRecipeAdapter);
         bind(MoraleEngine.class).toProvider(component::moraleEngine);

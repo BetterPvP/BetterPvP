@@ -5,6 +5,7 @@ import dagger.Module;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import dagger.multibindings.Multibinds;
+import me.mykindos.betterpvp.core.content.ContentFeature;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketablesFeature;
 import me.mykindos.betterpvp.core.item.impl.ItemsFeature;
 import me.mykindos.betterpvp.core.item.impl.buildersbox.BuildersBoxFeature;
@@ -43,6 +44,11 @@ interface CoreFeaturesModule {
     @IntoMap
     @ClassKey(CannonWorldFeature.class)
     Feature cannonWorld(CannonWorldFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ContentFeature.class)
+    Feature content(ContentFeature feature);
 
     @Binds
     @IntoMap

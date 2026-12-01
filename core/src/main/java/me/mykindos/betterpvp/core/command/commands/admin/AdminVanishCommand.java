@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -21,7 +20,7 @@ import java.util.UUID;
 
 @Singleton
 @CustomLog
-public class AdminVanishCommand extends Command implements Listener {
+public class AdminVanishCommand extends Command {
 
     private final Set<UUID> vanished = new HashSet<>();
     private final EffectManager effectManager;

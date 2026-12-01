@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.stats.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.StatContainer;
@@ -18,7 +18,7 @@ import org.bukkit.event.player.PlayerStatisticIncrementEvent;
 public class MinecraftStatListener implements Listener {
     private final ClientManager clientManager;
     @Inject
-    public MinecraftStatListener(ClientManager clientManager) {
+    MinecraftStatListener(ClientManager clientManager) {
         this.clientManager = clientManager;
     }
 

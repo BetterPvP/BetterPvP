@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
 import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.Bukkit;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -31,9 +33,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -326,5 +330,199 @@ class SiteInstancesTest {
         assertEquals(SiteInstance.State.READY, camp.getState());
         assertSame(camp, locate("camp", Party.solo(owner)));
         assertEquals(1, instances.forKey(SiteKey.of("camp")).size());
+    }
+
+    @Test
+    @DisplayName("on server start the survivors of the last run are taken back and the warm sites are topped up")
+    void serverStartRecoversSurvivorsThenRefills() {
+        final SiteRecovery recovery = mock(SiteRecovery.class);
+        final SiteInstance survivor = new SiteInstance(UUID.randomUUID(), SiteKey.of("camp", 9L), "worlds/camp/old",
+                SiteInstance.State.DORMANT);
+        when(recovery.recover()).thenReturn(CompletableFuture.completedFuture(List.of(survivor)));
+        final SiteInstances recovering = new SiteInstances(registry, worlds, store, recovery, new SiteOwners());
+        assertFalse(recovering.whenRecovered().isDone());
+
+        recovering.onServerStart(new ServerStartEvent());
+
+        assertTrue(recovering.whenRecovered().isDone());
+        assertSame(survivor, recovering.find(survivor.getId()).orElseThrow());
+        assertEquals(1, recovering.forKey(SiteKey.of("isle")).size(), "recovery is followed by a refill");
+    }
+
+    @Test
+    @DisplayName("a failed recovery still lets startup carry on")
+    void failedRecoveryStillCompletes() {
+        final SiteRecovery recovery = mock(SiteRecovery.class);
+        when(recovery.recover()).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("no database")));
+        final SiteInstances recovering = new SiteInstances(registry, worlds, store, recovery, new SiteOwners());
+
+        recovering.onServerStart(new ServerStartEvent());
+
+        assertTrue(recovering.whenRecovered().isDone());
+        assertFalse(recovering.whenRecovered().isCompletedExceptionally());
+        assertEquals(1, recovering.forKey(SiteKey.of("isle")).size());
+    }
+
+    @Test
+    @DisplayName("lookups find an instance by id, world, occupant, site and id prefix")
+    void lookups() {
+        final UUID sailor = UUID.randomUUID();
+        final SiteInstance wreck = locate("wreck", Party.solo(sailor));
+
+        assertSame(wreck, instances.find(wreck.getId()).orElseThrow());
+        assertSame(wreck, instances.byWorld(wreck.getWorldName()).orElseThrow());
+        assertSame(wreck, instances.byOccupant(sailor).orElseThrow());
+        assertEquals(List.of(wreck), instances.forKey(SiteKey.of("wreck")));
+        assertEquals(List.of(wreck), instances.matchIdPrefix(wreck.getId().toString().substring(0, 6).toUpperCase()));
+        assertTrue(instances.all().contains(wreck));
+        assertTrue(instances.byWorld("nowhere").isEmpty());
+    }
+
+    @Test
+    @DisplayName("entering, exiting and abandoning change who an instance counts")
+    void enterExitAndAbandon() {
+        final UUID sailor = UUID.randomUUID();
+        final UUID friend = UUID.randomUUID();
+        final Party crew = Party.of(sailor, Set.of(friend));
+        final SiteInstance wreck = locate("wreck", crew);
+
+        instances.exit(wreck, friend);
+        assertEquals(Set.of(sailor), wreck.getOccupants());
+
+        instances.enter(wreck, friend);
+        assertEquals(Set.of(sailor, friend), wreck.getOccupants());
+
+        instances.abandon(wreck, crew);
+        assertTrue(wreck.isEmpty());
+        assertTrue(instances.byOccupant(sailor).isEmpty());
+    }
+
+    @Test
+    @DisplayName("sleeping unloads the world and records the instance as dormant")
+    void sleepUnloadsAndRecordsDormant() {
+        final UUID owner = UUID.randomUUID();
+        final SiteInstance camp = locate("camp", Party.solo(owner));
+        instances.exit(camp, owner);
+
+        instances.sleep(camp.getId()).join();
+
+        verify(worlds).unload(camp.getWorldName());
+        verify(store).updateState(camp.getId(), SiteInstance.State.DORMANT);
+        assertEquals(SiteInstance.State.DORMANT, camp.getState());
+        assertTrue(instances.find(camp.getId()).isPresent(), "a dormant instance stays known here");
+    }
+
+    @Test
+    @DisplayName("sleeping an instance that is not ready, or not known, does nothing")
+    void sleepIgnoresInstancesThatAreNotReady() {
+        final UUID owner = UUID.randomUUID();
+        final SiteInstance camp = locate("camp", Party.solo(owner));
+        instances.exit(camp, owner);
+        instances.sleep(camp.getId()).join();
+
+        instances.sleep(camp.getId()).join();
+        instances.sleep(UUID.randomUUID()).join();
+
+        verify(worlds, times(1)).unload(anyString());
+    }
+
+    @Test
+    @DisplayName("handing off closes the world and forgets the instance once its record is saved")
+    void handOffForgetsTheInstance() {
+        final SiteInstance camp = locate("camp", Party.solo(UUID.randomUUID()));
+
+        instances.handOff(camp.getId()).join();
+
+        verify(worlds).unload(camp.getWorldName());
+        verify(worlds, never()).destroy(anyString());
+        verify(store).delete(camp.getId());
+        assertTrue(instances.find(camp.getId()).isEmpty());
+    }
+
+    @Test
+    @DisplayName("a hand-off whose record was not saved keeps the instance here, dormant")
+    void handOffWithAFailedSaveStaysDormant() {
+        final PluginManager plugins = mock(PluginManager.class);
+        bukkitStatic.when(Bukkit::getPluginManager).thenReturn(plugins);
+        doAnswer(call -> {
+            if (call.getArgument(0) instanceof SiteInstanceHandoffEvent event) {
+                event.waitFor(CompletableFuture.failedFuture(new IllegalStateException("database down")));
+            }
+            return null;
+        }).when(plugins).callEvent(any());
+        final SiteInstance camp = locate("camp", Party.solo(UUID.randomUUID()));
+
+        assertThrows(CompletionException.class, () -> instances.handOff(camp.getId()).join());
+
+        assertSame(camp, instances.find(camp.getId()).orElseThrow());
+        assertEquals(SiteInstance.State.DORMANT, camp.getState());
+        verify(store).updateState(camp.getId(), SiteInstance.State.DORMANT);
+        verify(store, never()).delete(camp.getId());
+    }
+
+    @Test
+    @DisplayName("a release whose world cannot be destroyed leaves the instance as it was")
+    void aFailedReleaseRestoresTheInstance() {
+        final UUID sailor = UUID.randomUUID();
+        final SiteInstance wreck = locate("wreck", Party.solo(sailor));
+        instances.exit(wreck, sailor);
+        when(worlds.destroy(wreck.getWorldName())).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("locked")));
+
+        assertThrows(CompletionException.class, () -> instances.release(wreck.getId()).join());
+
+        assertEquals(SiteInstance.State.READY, wreck.getState());
+        assertTrue(instances.find(wreck.getId()).isPresent());
+        verify(store, never()).delete(wreck.getId());
+    }
+
+    @Test
+    @DisplayName("a world that fails to open is not left behind as an instance")
+    void aFailedProvisionIsForgotten() {
+        when(worlds.open(any(), anyString(), any())).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("no template")));
+
+        assertThrows(CompletionException.class, () -> locate("wreck", Party.solo(UUID.randomUUID())));
+
+        assertTrue(instances.forKey(SiteKey.of("wreck")).isEmpty());
+        verify(store, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("a dormant instance that fails to wake stays dormant")
+    void aFailedWakeStaysDormant() {
+        final UUID owner = UUID.randomUUID();
+        final SiteInstance camp = locate("camp", Party.solo(owner));
+        instances.exit(camp, owner);
+        instances.sleep(camp.getId()).join();
+        when(worlds.open(any(), anyString(), any())).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("corrupt")));
+
+        assertThrows(CompletionException.class, () -> locate("camp", Party.solo(owner)));
+
+        assertEquals(SiteInstance.State.DORMANT, camp.getState());
+        assertEquals(1, instances.forKey(SiteKey.of("camp")).size());
+    }
+
+    @Test
+    @DisplayName("a provisioned instance is saved once it is ready")
+    void aProvisionedInstanceIsSaved() {
+        final SiteInstance wreck = locate("wreck", Party.solo(UUID.randomUUID()));
+
+        assertEquals(SiteInstance.State.READY, wreck.getState());
+        verify(store).save(wreck);
+    }
+
+    @Test
+    @DisplayName("an unknown site refuses the party")
+    void unknownSiteRefuses() {
+        assertThrows(CompletionException.class, () -> locate("nowhere", Party.solo(UUID.randomUUID())));
+    }
+
+    @Test
+    @DisplayName("a site with no capacity set takes every party into its one instance")
+    void noCapacityMeansNoLimit() {
+        final SiteInstance first = locate("solo", Party.solo(UUID.randomUUID()));
+        final SiteInstance second = locate("solo", Party.solo(UUID.randomUUID()));
+
+        assertSame(first, second);
+        assertEquals(2, first.getOccupants().size());
     }
 }

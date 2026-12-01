@@ -10,7 +10,8 @@ import java.util.List;
 /**
  * Staff commands: messaging and replying across the network, vanish, broadcasts, custom effects and items, finding,
  * freezing, kicking and sending players, viewing inventories and item info, searching and purging logs, switching
- * servers, setting the spawn, testing dialogs, and showing which server and role a player is on.
+ * servers, setting the spawn, testing dialogs, showing which server and role a player is on, and /core for
+ * reloading core and republishing the content manifest.
  */
 public final class AdminCommandsFeature implements Feature {
 
@@ -21,6 +22,7 @@ public final class AdminCommandsFeature implements Feature {
             AdminReplyCommand adminReplyCommand,
             AdminVanishCommand adminVanishCommand,
             BroadcastCommand broadcastCommand,
+            CoreCommand coreCommand,
             CustomEffectCommand customEffectCommand,
             CustomGiveCommand customGiveCommand,
             DialogTestCommand dialogTestCommand,
@@ -36,8 +38,8 @@ public final class AdminCommandsFeature implements Feature {
             SetSpawnCommand setSpawnCommand,
             WhereAmICommand whereAmICommand) {
         this.commands = List.of(adminMessageCommand, adminReplyCommand, adminVanishCommand, broadcastCommand,
-                customEffectCommand, customGiveCommand, dialogTestCommand, findCommand, freezeCommand, invSeeCommand,
-                itemInfoCommand, kickCommand, logPurgeCommand, searchCommand, sendCommand, serverCommand,
+                coreCommand, customEffectCommand, customGiveCommand, dialogTestCommand, findCommand, freezeCommand,
+                invSeeCommand, itemInfoCommand, kickCommand, logPurgeCommand, searchCommand, sendCommand, serverCommand,
                 setSpawnCommand, whereAmICommand);
     }
 

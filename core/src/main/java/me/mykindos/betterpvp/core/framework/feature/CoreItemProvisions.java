@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDController;
-import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
 import me.mykindos.betterpvp.core.item.impl.Blackroot;
 import me.mykindos.betterpvp.core.item.impl.CharcoalItem;
 import me.mykindos.betterpvp.core.item.impl.Cloth;
@@ -133,7 +132,6 @@ public interface CoreItemProvisions {
 
     UUIDController uuidController();
 
-    UUIDManager uuidManager();
 
     TypedConfig<ClientConfig> clientConfig();
 

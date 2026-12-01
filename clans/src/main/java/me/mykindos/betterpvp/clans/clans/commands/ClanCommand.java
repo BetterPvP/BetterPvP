@@ -89,7 +89,7 @@ public class ClanCommand extends Command {
 
     private void openClanMenu(Player player, Clan playerClan, Clan clan) {
         // We swap back to main thread, because the menu is not thread-safe and can lead to players having a bugged inventory (dupe items)
-        UtilServer.runTask(clans, () -> new ClanMenu(player, playerClan, clan).show(player));
+        UtilServer.runTask(clans, () -> new ClanMenu(player, playerClan, clan, clientManager).show(player));
     }
 
 }

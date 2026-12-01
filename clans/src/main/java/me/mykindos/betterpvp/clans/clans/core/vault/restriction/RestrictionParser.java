@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.clans.clans.leveling.ClanPerk;
 import me.mykindos.betterpvp.clans.clans.leveling.ClanPerkManager;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemRarity;
+import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Material;
@@ -21,10 +22,12 @@ import java.util.Objects;
 public final class RestrictionParser {
 
     private final ItemRegistry itemRegistry;
+    private final ItemFactory itemFactory;
 
     @Inject
-    RestrictionParser(ItemRegistry itemRegistry) {
+    RestrictionParser(ItemRegistry itemRegistry, ItemFactory itemFactory) {
         this.itemRegistry = itemRegistry;
+        this.itemFactory = itemFactory;
     }
 
     public VaultRestriction parse(ConfigurationSection section) {
@@ -69,24 +72,24 @@ public final class RestrictionParser {
 
     private RarityRestriction createRarityRestriction(ConfigurationSection section, ItemRarity rarity) {
         if (!section.contains("allowed")) {
-            return new RarityRestriction(0, rarity);
+            return new RarityRestriction(0, rarity, itemFactory);
         }
         if (section.isInt("allowed")) {
-            return new RarityRestriction(section.getInt("allowed"), rarity);
+            return new RarityRestriction(section.getInt("allowed"), rarity, itemFactory);
         }
         final List<String> allowed = section.getStringList("allowed");
-        return new RarityRestriction(parsePerks(allowed), rarity);
+        return new RarityRestriction(parsePerks(allowed), rarity, itemFactory);
     }
 
     private ItemRestriction createItemRestriction(ConfigurationSection section, BaseItem item) {
         if (!section.contains("allowed")) {
-            return new ItemRestriction(0, item);
+            return new ItemRestriction(0, item, itemFactory);
         }
         if (section.isInt("allowed")) {
-            return new ItemRestriction(section.getInt("allowed"), item);
+            return new ItemRestriction(section.getInt("allowed"), item, itemFactory);
         }
         final List<String> allowed = section.getStringList("allowed");
-        return new ItemRestriction(parsePerks(allowed), item);
+        return new ItemRestriction(parsePerks(allowed), item, itemFactory);
     }
 
     private @NotNull Map<ClanPerk, @NotNull Integer> parsePerks(List<String> allowed) {

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.menus.buttons;
 
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.inventory.gui.TabGui;
 import me.mykindos.betterpvp.core.inventory.gui.structure.Markers;
@@ -35,12 +36,14 @@ public class ViewEnemiesButton extends ViewClanCollectionButton {
 
     private final Clan clan;
     private final Clan viewerClan;
+    private final ClientManager clientManager;
 
-    public ViewEnemiesButton(Clan clan, Windowed parent, Clan viewerClan) {
+    public ViewEnemiesButton(Clan clan, Windowed parent, Clan viewerClan, ClientManager clientManager) {
         super(ItemView.builder().material(Material.PAPER).itemModel(Key.key("betterpvp", "menu/icon/regular/sword_icon")).build(),
                 "Enemies", parent);
         this.clan = clan;
         this.viewerClan = viewerClan;
+        this.clientManager = clientManager;
     }
 
     @Override
@@ -73,7 +76,7 @@ public class ViewEnemiesButton extends ViewClanCollectionButton {
         sortedMap.forEach((key, value) -> {
             final List<Component> lore = List.of(Translations.component("clans.menu.clan.button.enemies.lore.dominance").color(NamedTextColor.GRAY)
                     .appendSpace().append(Component.text("-" + value.getDominance(), NamedTextColor.RED)));
-            negativeEnemies.add(new ViewClanButton(viewerClan, key, lore));
+            negativeEnemies.add(new ViewClanButton(viewerClan, key, lore, clientManager));
         });
 
 
@@ -83,7 +86,7 @@ public class ViewEnemiesButton extends ViewClanCollectionButton {
             final Clan enemyClan = (Clan) enemy.getClan();
             final List<Component> lore = List.of(Translations.component("clans.menu.clan.button.enemies.lore.dominance").color(NamedTextColor.GRAY)
                     .appendSpace().append(Component.text("+" + enemy.getDominance(), NamedTextColor.GREEN)));
-            return (Item) new ViewClanButton(viewerClan, enemyClan, lore);
+            return (Item) new ViewClanButton(viewerClan, enemyClan, lore, clientManager);
         }).toList();
 
         final ViewCollectionMenu positiveMenu = new ViewCollectionMenu("Enemies", positiveEnemies, parent);

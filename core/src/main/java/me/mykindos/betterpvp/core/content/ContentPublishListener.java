@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.content;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
 import me.mykindos.betterpvp.core.framework.net.MessageBus;
@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.framework.release.LastMarker;
 import me.mykindos.betterpvp.core.item.purity.bias.PurityReforgeBiasRegistry;
 import me.mykindos.betterpvp.core.item.purity.distribution.PurityDistributionRegistry;
 import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.quest.QuestRegistry;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationRegistry;
@@ -24,7 +23,6 @@ import org.bukkit.event.Listener;
  * Both are read again from Postgres, which the notices only point at.
  */
 @Singleton
-@BPvPListener
 public class ContentPublishListener implements Listener {
 
     private final Core core;
@@ -39,7 +37,7 @@ public class ContentPublishListener implements Listener {
     private final LastMarker tuning = new LastMarker();
 
     @Inject
-    public ContentPublishListener(Core core, MessageBus bus, LootTableRegistry lootTableRegistry,
+    ContentPublishListener(Core core, MessageBus bus, LootTableRegistry lootTableRegistry,
                                   QuestRegistry questRegistry, ConversationRegistry conversationRegistry,
                                   PurityDistributionRegistry purityDistributionRegistry,
                                   PurityReforgeBiasRegistry purityReforgeBiasRegistry,

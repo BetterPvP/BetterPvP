@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
+import me.mykindos.betterpvp.core.quest.primitive.QuestPrimitiveRegistry;
 import me.mykindos.betterpvp.core.world.site.Presence;
 
 /**
@@ -14,6 +15,10 @@ public interface GuiceOwnedWorld {
 
     default Presence presence() {
         return guiceInstance(Presence.class);
+    }
+
+    default QuestPrimitiveRegistry questPrimitiveRegistry() {
+        return guiceInstance(QuestPrimitiveRegistry.class);
     }
 
 }

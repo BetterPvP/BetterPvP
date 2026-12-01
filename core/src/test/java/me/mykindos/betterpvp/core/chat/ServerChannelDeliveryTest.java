@@ -12,8 +12,6 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,7 +22,6 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -39,18 +36,11 @@ import static org.mockito.Mockito.when;
  */
 class ServerChannelDeliveryTest {
 
-    private final List<Player> received = new CopyOnWriteArrayList<>();
     private ServerMock server;
 
     @BeforeEach
     void setUp() {
         server = MockBukkit.mock();
-        server.getPluginManager().registerEvents(new Listener() {
-            @EventHandler
-            public void onReceived(ChatReceivedEvent event) {
-                received.add(event.getTarget());
-            }
-        }, MockBukkit.createMockPlugin());
     }
 
     @AfterEach
@@ -80,6 +70,10 @@ class ServerChannelDeliveryTest {
         chat.start();
         chat.join();
 
-        assertEquals(Set.of(sender, near), received.stream().collect(Collectors.toSet()));
+        final Set<Player> received = server.getPluginManager().getFiredEvents()
+                .filter(ChatReceivedEvent.class::isInstance)
+                .map(event -> ((ChatReceivedEvent) event).getTarget())
+                .collect(Collectors.toSet());
+        assertEquals(Set.of(sender, near), received);
     }
 }

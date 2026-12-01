@@ -1,13 +1,11 @@
 package me.mykindos.betterpvp.core.tips;
 
-import com.google.inject.Singleton;
 import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 
-@Singleton
 @Getter
 public abstract class Tip {
 

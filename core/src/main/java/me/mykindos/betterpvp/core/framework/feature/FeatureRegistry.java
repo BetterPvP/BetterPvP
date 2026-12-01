@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.listener.loader.ListenerLoader;
 import me.mykindos.betterpvp.core.stats.loader.LeaderboardLoader;
-import me.mykindos.betterpvp.core.tips.TipLoader;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -112,7 +111,6 @@ public final class FeatureRegistry {
     private void registerContent(List<Feature> features) {
         final List<BaseItem> items = new ArrayList<>();
         final LeaderboardLoader leaderboards = new LeaderboardLoader(services.leaderboardManager(), plugin);
-        final TipLoader tips = new TipLoader(plugin, services.tipManager());
         final AchievementLoader achievements = new AchievementLoader(plugin, services.achievementManager());
         boolean readsAchievementSettings = false;
 
@@ -120,7 +118,7 @@ public final class FeatureRegistry {
             final FeatureContent content = feature.content();
             items.addAll(content.getItems());
             content.getLeaderboards().forEach(leaderboards::register);
-            content.getTips().forEach(tips::load);
+            content.getTips().forEach(tip -> services.tipManager().registerTip(plugin, tip));
             content.getAchievementCategories().forEach(achievements::loadCategory);
             content.getAchievements().forEach(achievements::load);
             readsAchievementSettings |= !content.getAchievements().isEmpty();

@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.core.effects.listeners.effects;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.events.EntityCanHurtEntityEvent;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -22,14 +21,13 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 
-@BPvPListener
 @Singleton
 public class FrozenListener implements Listener {
 
     private final EffectManager effectManager;
 
     @Inject
-    public FrozenListener(EffectManager effectManager) {
+    FrozenListener(EffectManager effectManager) {
         this.effectManager = effectManager;
     }
 

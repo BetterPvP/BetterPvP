@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.effects.listeners.effects;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.effects.events.EffectReceiveEvent;
 import me.mykindos.betterpvp.core.effects.types.negative.PoisonEffect;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import net.kyori.adventure.util.TriState;
 import org.bukkit.entity.LivingEntity;
@@ -25,14 +24,13 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 @Singleton
-@BPvPListener
 public class PoisonListener implements Listener {
 
     private final EffectManager effectManager;
     private final Map<LivingEntity, PoisonData> poisonTicks = new WeakHashMap<>();
 
     @Inject
-    public PoisonListener(EffectManager effectManager) {
+    PoisonListener(EffectManager effectManager) {
         this.effectManager = effectManager;
     }
 

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.tips.commands;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -12,6 +13,7 @@ import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.entity.Player;
 
+@Singleton
 public class TipCommand extends Command {
 
     private final ClientManager clientManager;
@@ -19,7 +21,7 @@ public class TipCommand extends Command {
     private final Core core;
 
     @Inject
-    public TipCommand(Core core, ClientManager clientManager) {
+    TipCommand(Core core, ClientManager clientManager) {
         this.clientManager = clientManager;
         this.core = core;
         this.aliases.add("tips");

@@ -37,6 +37,8 @@ import me.mykindos.betterpvp.core.framework.startup.StartupSummaryFeature;
 import me.mykindos.betterpvp.core.framework.statusbar.StatusBarFeature;
 import me.mykindos.betterpvp.core.menu.MenusFeature;
 import me.mykindos.betterpvp.core.menu.quick.QuickMenusFeature;
+import me.mykindos.betterpvp.core.playerstate.PlayerStateModule;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerHandoffFeature;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePacksFeature;
 import me.mykindos.betterpvp.core.scheduler.TaskSchedulerFeature;
 import me.mykindos.betterpvp.core.settings.SettingsFeature;
@@ -51,7 +53,7 @@ import me.mykindos.betterpvp.core.vote.VotingCratesFeature;
  * core package the item and world lists don't name. Each lane of the move to Dagger adds its features to its own file,
  * one {@code @Binds @IntoMap @ClassKey} block per feature in class-name order, so lanes don't conflict.
  */
-@Module
+@Module(includes = PlayerStateModule.class)
 interface CoreSystemFeatures {
 
     @Binds
@@ -183,6 +185,11 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(MythicMobsDamageFeature.class)
     Feature mythicMobsDamage(MythicMobsDamageFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(PlayerHandoffFeature.class)
+    Feature playerHandoff(PlayerHandoffFeature feature);
 
     @Binds
     @IntoMap

@@ -12,7 +12,7 @@ import me.mykindos.betterpvp.core.item.ItemGroup;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.component.impl.TooltipSpriteComponent;
-import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccessComponent;
+import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
 import me.mykindos.betterpvp.core.item.component.impl.durability.DurabilityComponent;
 import me.mykindos.betterpvp.core.item.component.impl.repair.RepairableComponent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
@@ -32,7 +32,7 @@ public class WillwoodAxe extends BaseItem {
     private transient boolean registered;
 
     @Inject
-    WillwoodAxe(TreeFellerInteraction interaction) {
+    WillwoodAxe(TreeFellerInteraction interaction, RestrictedAccess restrictedAccess) {
         super(translatableName("progression.item.willwood-axe.name"), Item.model(Material.IRON_AXE, "willwood_axe"), ItemGroup.TOOL, ItemRarity.RARE);
         addSerializableComponent(new DurabilityComponent(1000));
         addSerializableComponent(new RepairableComponent());
@@ -41,7 +41,7 @@ public class WillwoodAxe extends BaseItem {
                 .root(InteractionInputs.BLOCK_BREAK, interaction)
                 .build());
         addBaseComponent(TooltipSpriteComponent.of("\uE013"));
-        addBaseComponent(new RestrictedAccessComponent(Set.of(AccessScope.CRAFT, AccessScope.USE, AccessScope.DAMAGE)));
+        addBaseComponent(restrictedAccess.component(Set.of(AccessScope.CRAFT, AccessScope.USE, AccessScope.DAMAGE)));
     }
 
     @Inject

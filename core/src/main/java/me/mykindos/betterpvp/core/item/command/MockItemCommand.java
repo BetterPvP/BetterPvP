@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.persistence.PersistentDataContainerView;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -25,7 +25,7 @@ public class MockItemCommand extends Command {
     private final ItemRegistry registry;
 
     @Inject
-    public MockItemCommand(ItemFactory itemFactory, ItemRegistry registry) {
+    MockItemCommand(ItemFactory itemFactory, ItemRegistry registry) {
         this.itemFactory = itemFactory;
         this.registry = registry;
     }

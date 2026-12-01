@@ -62,7 +62,7 @@ public class DamageEventFinalizer {
 
     @Inject
     DamageEventFinalizer(Core core, DurabilityProcessor durabilityProcessor, DamageDelayManager delayManager,
-                                 ClientManager clientManager, CriticalHitService criticalHitService) {
+                         ClientManager clientManager, CriticalHitService criticalHitService) {
         this.core = core;
         this.durabilityProcessor = durabilityProcessor;
         this.delayManager = delayManager;

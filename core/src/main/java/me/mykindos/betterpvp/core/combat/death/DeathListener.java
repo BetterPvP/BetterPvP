@@ -48,7 +48,7 @@ public class DeathListener implements Listener {
 
     @Inject
     DeathListener(ItemFactory itemFactory, DamageLogManager damageLogManager, ClientManager clientManager,
-                         Presence presence) {
+                  Presence presence) {
         this.itemFactory = itemFactory;
         this.damageLogManager = damageLogManager;
         this.clientManager = clientManager;

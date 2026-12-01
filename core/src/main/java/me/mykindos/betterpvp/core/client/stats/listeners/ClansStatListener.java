@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.stats.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.StatContainer;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
@@ -17,7 +17,7 @@ public class ClansStatListener implements Listener {
     private final ClientManager clientManager;
 
     @Inject
-    public ClansStatListener(ClientManager clientManager) {
+    ClansStatListener(ClientManager clientManager) {
         this.clientManager = clientManager;
     }
 

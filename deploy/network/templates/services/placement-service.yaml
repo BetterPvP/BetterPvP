@@ -58,6 +58,10 @@ kind: Deployment
 metadata:
   name: placement-service
   namespace: bpvp
+  annotations:
+    # Argo applies server-side, which can't drop the rollingUpdate block the API server filled in while these ran
+    # as RollingUpdate, so the switch to Recreate is rejected. Replacing the object writes the whole spec instead.
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   # Promises and draining servers live in memory, so the old pod stops before the new one starts. The owner lease
   # fences any overlap left.

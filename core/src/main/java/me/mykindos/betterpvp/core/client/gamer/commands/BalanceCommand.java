@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.gamer.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerParty;
 import me.mykindos.betterpvp.ledger.LedgerAccounts;
 import me.mykindos.betterpvp.ledger.LedgerReceipt;
 import me.mykindos.betterpvp.ledger.LedgerStatus;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -32,8 +31,11 @@ public class BalanceCommand extends Command {
     private static final String ECONOMY_PREFIX = "core.prefix.economy";
 
     @Inject
-    public BalanceCommand() {
+    BalanceCommand(GiveBalanceSubCommand give, SetBalanceSubCommand set, GetBalanceSubCommand get) {
         aliases.addAll(List.of("bal", "money"));
+        subCommands.add(give);
+        subCommands.add(set);
+        subCommands.add(get);
     }
 
     @Override
@@ -76,14 +78,13 @@ public class BalanceCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(BalanceCommand.class)
-    private static class GiveBalanceSubCommand extends Command {
+    static final class GiveBalanceSubCommand extends Command {
 
         private final ClientManager clientManager;
         private final Ledger ledger;
 
         @Inject
-        public GiveBalanceSubCommand(ClientManager clientManager, Ledger ledger) {
+        GiveBalanceSubCommand(ClientManager clientManager, Ledger ledger) {
             this.clientManager = clientManager;
             this.ledger = ledger;
         }
@@ -154,14 +155,13 @@ public class BalanceCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(BalanceCommand.class)
-    private static class SetBalanceSubCommand extends Command {
+    static final class SetBalanceSubCommand extends Command {
 
         private final ClientManager clientManager;
         private final Ledger ledger;
 
         @Inject
-        public SetBalanceSubCommand(ClientManager clientManager, Ledger ledger) {
+        SetBalanceSubCommand(ClientManager clientManager, Ledger ledger) {
             this.clientManager = clientManager;
             this.ledger = ledger;
         }
@@ -225,13 +225,12 @@ public class BalanceCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(BalanceCommand.class)
-    private static class GetBalanceSubCommand extends Command {
+    static final class GetBalanceSubCommand extends Command {
 
         private final ClientManager clientManager;
 
         @Inject
-        public GetBalanceSubCommand(ClientManager clientManager) {
+        GetBalanceSubCommand(ClientManager clientManager) {
             this.clientManager = clientManager;
         }
 

@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.core.trade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -18,14 +17,13 @@ import org.bukkit.event.server.PluginDisableEvent;
  * Both handlers run at {@link EventPriority#MONITOR} while the player is still resolvable, so escrowed
  * items go back into an inventory that will still be saved.
  */
-@BPvPListener
 @Singleton
 public class TradeListener implements Listener {
 
     private final TradeManager tradeManager;
 
     @Inject
-    public TradeListener(TradeManager tradeManager) {
+    TradeListener(TradeManager tradeManager) {
         this.tradeManager = tradeManager;
     }
 

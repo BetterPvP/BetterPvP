@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.qol;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.framework.annotations.WithReflection;
@@ -15,7 +16,8 @@ import java.util.List;
 public class CenterSelfCommand extends Command {
 
     @WithReflection
-    public CenterSelfCommand() {
+    @Inject
+    CenterSelfCommand() {
     }
 
     @Override

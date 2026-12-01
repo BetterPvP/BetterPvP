@@ -9,8 +9,8 @@ import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientInteractEntity;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
@@ -90,9 +90,9 @@ public class InteractionListener implements Listener, PacketListener {
     private final Map<UUID, Long> lastAttackTime = new ConcurrentHashMap<>();
 
     @Inject
-    private InteractionListener(ItemFactory itemFactory, SmartBlockFactory smartBlockFactory,
-                                InteractionStateManager stateManager, InteractionExecutor executor,
-                                ActiveInteractionTracker activeInteractionTracker, HoldTracker holdTracker) {
+    InteractionListener(ItemFactory itemFactory, SmartBlockFactory smartBlockFactory,
+                        InteractionStateManager stateManager, InteractionExecutor executor,
+                        ActiveInteractionTracker activeInteractionTracker, HoldTracker holdTracker) {
         this.itemFactory = itemFactory;
         this.smartBlockFactory = smartBlockFactory;
         this.stateManager = stateManager;

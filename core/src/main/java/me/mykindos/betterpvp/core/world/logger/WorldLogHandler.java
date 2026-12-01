@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.logger;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
@@ -66,7 +66,7 @@ public class WorldLogHandler extends Manager<String, WorldLogSession> {
             ItemDispensedWorldLogFormatter.class);
 
     @Inject
-    public WorldLogHandler(WorldLogRepository worldLogRepository) {
+    WorldLogHandler(WorldLogRepository worldLogRepository) {
         this.worldLogRepository = worldLogRepository;
 
         for (Class<? extends WorldLogFormatter> clazz : FORMATTERS) {

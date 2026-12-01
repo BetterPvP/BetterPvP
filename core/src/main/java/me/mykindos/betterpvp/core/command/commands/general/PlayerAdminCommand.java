@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.general;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentTypes;
 import me.mykindos.betterpvp.core.command.Command;
@@ -21,8 +21,8 @@ public class PlayerAdminCommand extends Command {
     private final ServerLabel serverLabel;
 
     @Inject
-    public PlayerAdminCommand(CooldownManager cooldownManager, CrossServerMessageService crossServerMessageService,
-                              ServerLabel serverLabel) {
+    PlayerAdminCommand(CooldownManager cooldownManager, CrossServerMessageService crossServerMessageService,
+                       ServerLabel serverLabel) {
         this.cooldownManager = cooldownManager;
         this.crossServerMessageService = crossServerMessageService;
         this.serverLabel = serverLabel;

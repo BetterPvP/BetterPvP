@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.interaction.executor;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -48,9 +48,9 @@ public class InteractionExecutor {
     private final ResultHandler resultHandler;
 
     @Inject
-    public InteractionExecutor(ClientManager clientManager, EnergyService energyService,
-                               EffectManager effectManager, InputRouter router,
-                               ExecutionPipeline pipeline, ResultHandler resultHandler) {
+    InteractionExecutor(ClientManager clientManager, EnergyService energyService,
+                        EffectManager effectManager, InputRouter router,
+                        ExecutionPipeline pipeline, ResultHandler resultHandler) {
         this.clientManager = clientManager;
         this.energyService = energyService;
         this.effectManager = effectManager;

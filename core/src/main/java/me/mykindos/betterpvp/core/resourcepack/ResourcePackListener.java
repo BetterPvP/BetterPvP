@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.core.resourcepack;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.config.TypedConfig;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.resource.ResourcePackInfo;
@@ -35,7 +34,6 @@ import java.util.stream.Collectors;
  */
 @CustomLog
 @Singleton
-@BPvPListener
 public class ResourcePackListener implements Listener {
 
     private final TypedConfig<ResourcePackConfig> resourcePackConfig;
@@ -43,7 +41,7 @@ public class ResourcePackListener implements Listener {
     private final ResourcePackService service;
 
     @Inject
-    public ResourcePackListener(ResourcePackService service, TypedConfig<ResourcePackConfig> resourcePackConfig) {
+    ResourcePackListener(ResourcePackService service, TypedConfig<ResourcePackConfig> resourcePackConfig) {
         this.resourcePackConfig = resourcePackConfig;
         this.service = service;
     }

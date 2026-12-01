@@ -22,6 +22,7 @@ import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeBootstrap;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDController;
@@ -127,6 +128,7 @@ final class CoreItemBridge extends AbstractModule {
         bind(RealmManager.class).toProvider(component::realmManager);
         bind(RecipeRegistries.class).toProvider(component::recipeRegistries);
         bind(RepairService.class).toProvider(component::repairService);
+        bind(RestrictedAccess.class).toProvider(component::restrictedAccess);
         bind(RuleManager.class).toProvider(component::ruleManager);
         bind(RuneSlotDistributionRegistry.class).toProvider(component::runeSlotDistributionRegistry);
         bind(RunicDust.class).toProvider(component::runicDust);

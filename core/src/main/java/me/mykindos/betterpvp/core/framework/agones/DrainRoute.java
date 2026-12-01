@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.framework.agones;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
@@ -38,8 +38,8 @@ public class DrainRoute {
     private final ServerRole role;
 
     @Inject
-    public DrainRoute(@NotNull Core core, @NotNull SiteHosts hosts, @NotNull PlayerTransfer transfers,
-                      @NotNull RoleGate roles) {
+    DrainRoute(@NotNull Core core, @NotNull SiteHosts hosts, @NotNull PlayerTransfer transfers,
+               @NotNull RoleGate roles) {
         this.core = core;
         this.hosts = hosts;
         this.transfers = transfers;

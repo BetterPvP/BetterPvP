@@ -18,7 +18,7 @@ import me.mykindos.betterpvp.core.item.ItemGroup;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.component.impl.TooltipSpriteComponent;
-import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccessComponent;
+import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
 import me.mykindos.betterpvp.core.item.component.impl.durability.DurabilityComponent;
 import me.mykindos.betterpvp.core.item.component.impl.repair.RepairableComponent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
@@ -51,7 +51,7 @@ public class DeepResonator extends BaseItem implements Reloadable {
     private transient boolean registered;
 
     @Inject
-    DeepResonator(Progression progression, GlobalBlockBreakRules globalRules) {
+    DeepResonator(Progression progression, GlobalBlockBreakRules globalRules, RestrictedAccess restrictedAccess) {
         super(translatableName("progression.item.deep-resonator.name"),
                 Item.model(Material.DIAMOND_PICKAXE, "deep_resonator"),
                 ItemGroup.TOOL,
@@ -73,7 +73,7 @@ public class DeepResonator extends BaseItem implements Reloadable {
         addBaseComponent(new ToolComponent()
                 .addRule(BlockBreakRule.of(BlockGroups.STONES, BlockBreakProperties.breakable(180))));
 
-        addBaseComponent(new RestrictedAccessComponent(Set.of(AccessScope.CRAFT, AccessScope.USE, AccessScope.DAMAGE)));
+        addBaseComponent(restrictedAccess.component(Set.of(AccessScope.CRAFT, AccessScope.USE, AccessScope.DAMAGE)));
 
         addSerializableComponent(new DurabilityComponent(3584));
         addSerializableComponent(new RepairableComponent());

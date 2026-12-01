@@ -6,7 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.client.stats.StatContainer;
 import me.mykindos.betterpvp.core.client.stats.StatFilterType;
 import me.mykindos.betterpvp.core.client.stats.impl.IBuildableStat;
@@ -14,12 +14,10 @@ import me.mykindos.betterpvp.core.client.stats.impl.IStat;
 import me.mykindos.betterpvp.core.client.stats.impl.utility.Relation;
 import me.mykindos.betterpvp.core.client.stats.impl.utility.StatValueType;
 import me.mykindos.betterpvp.core.combat.cause.DamageCause;
-import me.mykindos.betterpvp.core.combat.cause.DamageCauseRegistry;
 import me.mykindos.betterpvp.core.combat.modifiers.DamageOperator;
 import me.mykindos.betterpvp.core.combat.modifiers.ModifierType;
 import me.mykindos.betterpvp.core.server.Period;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.json.JSONObject;
@@ -33,9 +31,8 @@ import java.util.Objects;
 @NoArgsConstructor
 public class DamageModifierStat implements IBuildableStat {
     public static final String STAT_TYPE = "DAMAGE_MODIFIER";
-    private static final DamageCauseRegistry damageCauseRegistry = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(DamageCauseRegistry.class);
 
-    public static DamageModifierStat fromData(String statType, JSONObject data) {
+    public static DamageModifierStat fromData(String statType, JSONObject data, StatBuilder stats) {
         DamageModifierStat.DamageModifierStatBuilder builder = builder();
         Preconditions.checkArgument(statType.equals(STAT_TYPE));
         builder.relation(Relation.valueOf(data.getString("relation")));
@@ -50,7 +47,7 @@ public class DamageModifierStat implements IBuildableStat {
             builder.damageOperand(data.getDouble("damageOperand"));
         }
         if (data.has("damageCause")) {
-            builder.damageCause(damageCauseRegistry.get(data.getString("damageCause")));
+            builder.damageCause(stats.damageCause(data.getString("damageCause")));
         }
         return builder.build();
     }
@@ -204,8 +201,9 @@ public class DamageModifierStat implements IBuildableStat {
     }
 
     @Override
-    public @NotNull IBuildableStat copyFromStatData(@NotNull String statType, JSONObject data) {
-        DamageModifierStat other = fromData(statType, data);
+    public @NotNull IBuildableStat copyFromStatData(@NotNull String statType, JSONObject data,
+                                                    @NotNull StatBuilder stats) {
+        DamageModifierStat other = fromData(statType, data, stats);
         this.relation = other.relation;
         this.name = other.name;
         this.damageOperator = other.damageOperator;

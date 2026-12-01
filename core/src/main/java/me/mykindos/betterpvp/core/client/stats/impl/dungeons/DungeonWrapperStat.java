@@ -8,7 +8,6 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.client.stats.StatContainer;
 import me.mykindos.betterpvp.core.client.stats.StatFilterType;
@@ -16,7 +15,6 @@ import me.mykindos.betterpvp.core.client.stats.impl.IBuildableStat;
 import me.mykindos.betterpvp.core.client.stats.impl.IStat;
 import me.mykindos.betterpvp.core.client.stats.impl.IWrapperStat;
 import me.mykindos.betterpvp.core.server.Period;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.json.JSONObject;
@@ -37,14 +35,13 @@ public class DungeonWrapperStat extends DungeonStat implements IWrapperStat {
 
     public static final String TYPE = "DUNGEON_WRAPPER";
 
-    private static final StatBuilder statBuilder = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(StatBuilder.class);
 
-    public static DungeonWrapperStat fromData(String statType, JSONObject data) {
+    public static DungeonWrapperStat fromData(String statType, JSONObject data, StatBuilder stats) {
         DungeonWrapperStat.DungeonWrapperStatBuilder<?, ?> builder = builder();
         Preconditions.checkArgument(statType.equals(TYPE));
         builder.dungeonName(data.getString("dungeonName"));
         JSONObject wrappedData = data.getJSONObject("wrappedStat");
-        builder.wrappedStat(statBuilder.getStatForStatData(wrappedData.getString("statType"), wrappedData));
+        builder.wrappedStat(stats.getStatForStatData(wrappedData.getString("statType"), wrappedData));
         return builder.build();
     }
 
@@ -132,8 +129,9 @@ public class DungeonWrapperStat extends DungeonStat implements IWrapperStat {
     }
 
     @Override
-    public @NotNull IBuildableStat copyFromStatData(@NotNull String statType, JSONObject data) {
-        final DungeonWrapperStat other = fromData(statType, data);
+    public @NotNull IBuildableStat copyFromStatData(@NotNull String statType, JSONObject data,
+                                                    @NotNull StatBuilder stats) {
+        final DungeonWrapperStat other = fromData(statType, data, stats);
         this.dungeonName = other.dungeonName;
         this.wrappedStat = other.wrappedStat;
         return this;

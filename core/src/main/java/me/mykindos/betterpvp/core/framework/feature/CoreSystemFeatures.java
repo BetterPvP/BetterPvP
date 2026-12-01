@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.DamageNumbersFeatu
 import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.MobHealthBarsFeature;
 import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.MythicMobsCombatFeature;
 import me.mykindos.betterpvp.core.command.commands.admin.AdminCommandsFeature;
+import me.mykindos.betterpvp.core.command.commands.admin.zone.ZoneCommandsFeature;
 import me.mykindos.betterpvp.core.command.commands.general.GeneralCommandsFeature;
 import me.mykindos.betterpvp.core.command.commands.qol.QualityOfLifeCommandsFeature;
 import me.mykindos.betterpvp.core.command.listener.CommandDispatchFeature;
@@ -271,5 +272,10 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(WorldEditSmartBlocksFeature.class)
     Feature worldEditSmartBlocks(WorldEditSmartBlocksFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ZoneCommandsFeature.class)
+    Feature zoneCommands(ZoneCommandsFeature feature);
 
 }

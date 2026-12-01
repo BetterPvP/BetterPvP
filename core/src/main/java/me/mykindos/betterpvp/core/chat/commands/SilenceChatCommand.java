@@ -1,13 +1,12 @@
 package me.mykindos.betterpvp.core.chat.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.chat.events.ChatSentEvent;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -15,14 +14,13 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
 @Singleton
-@BPvPListener
 public class SilenceChatCommand extends Command implements Listener  {
 
     private final ClientManager clientManager;
     private boolean isChatSilenced = false;
 
     @Inject
-    public SilenceChatCommand(ClientManager clientManager){
+    SilenceChatCommand(ClientManager clientManager){
         this.clientManager = clientManager;
     }
 

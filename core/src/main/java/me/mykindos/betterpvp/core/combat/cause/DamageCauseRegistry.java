@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.combat.cause;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.jetbrains.annotations.Nullable;
@@ -19,7 +20,8 @@ public class DamageCauseRegistry {
     private final Map<String, DamageCause> causes = new ConcurrentHashMap<>();
     private final Map<EntityDamageEvent.DamageCause, VanillaDamageCause> vanillaCauses = new ConcurrentHashMap<>();
     
-    public DamageCauseRegistry() {
+    @Inject
+    DamageCauseRegistry() {
         initializeVanillaCauses();
         initializeEnvironmentalCauses();
         

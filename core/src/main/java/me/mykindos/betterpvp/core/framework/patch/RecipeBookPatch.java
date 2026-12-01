@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.framework.patch;
 
 import com.destroystokyo.paper.event.player.PlayerRecipeBookClickEvent;
-import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -13,9 +13,12 @@ import org.bukkit.event.player.PlayerRecipeDiscoverEvent;
 /**
  * Disables recipe book
  */
-@BPvPListener
 @Singleton
 public class RecipeBookPatch implements Listener {
+
+    @Inject
+    RecipeBookPatch() {
+    }
 
     @EventHandler
     void onJoin(PlayerJoinEvent event) {

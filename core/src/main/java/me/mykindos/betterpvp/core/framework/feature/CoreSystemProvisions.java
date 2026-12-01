@@ -1,6 +1,11 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
+import me.mykindos.betterpvp.core.chat.ignore.IIgnoreService;
+import me.mykindos.betterpvp.core.chat.network.PrivateMessages;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
+import me.mykindos.betterpvp.core.combat.attack.MeleeCombatSettings;
+import me.mykindos.betterpvp.core.combat.cause.DamageCauseRegistry;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
@@ -9,11 +14,13 @@ import me.mykindos.betterpvp.core.energy.EnergyConfig;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
+import me.mykindos.betterpvp.core.framework.chat.ChatCallbacks;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
 import me.mykindos.betterpvp.core.framework.hat.HatProtocol;
 import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
+import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
@@ -31,6 +38,12 @@ import me.mykindos.betterpvp.core.trade.TradeConfig;
  */
 public interface CoreSystemProvisions {
 
+    ChatCallbacks chatCallbacks();
+
+    DamageCauseRegistry damageCauseRegistry();
+
+    DamageEventProcessor damageEventProcessor();
+
     DialogSessions dialogSessions();
 
     GameServerSdk gameServerSdk();
@@ -39,9 +52,17 @@ public interface CoreSystemProvisions {
 
     HatProtocol hatProtocol();
 
+    IIgnoreService ignoreService();
+
+    MeleeCombatSettings meleeCombatSettings();
+
     NetworkLayer networkLayer();
 
     PlayerTransfer playerTransfer();
+
+    PrivateMessages privateMessages();
+
+    ServerLabel serverLabel();
 
     SiteDirectory siteDirectory();
 

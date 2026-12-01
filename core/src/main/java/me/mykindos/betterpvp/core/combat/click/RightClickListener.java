@@ -1,14 +1,13 @@
 package me.mykindos.betterpvp.core.combat.click;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.click.events.RightClickEndEvent;
 import me.mykindos.betterpvp.core.combat.click.events.RightClickEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Bukkit;
@@ -31,7 +30,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.WeakHashMap;
 
-@BPvPListener
 @Singleton
 @CustomLog
 public class RightClickListener implements Listener {
@@ -54,7 +52,7 @@ public class RightClickListener implements Listener {
     private final WeakHashMap<Player, Long> suspectedRelease = new WeakHashMap<>();
 
     @Inject
-    public RightClickListener(ClientManager clientManager) {
+    RightClickListener(ClientManager clientManager) {
         this.clientManager = clientManager;
     }
 

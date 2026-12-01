@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.interaction.tracker;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
@@ -40,7 +40,7 @@ public class ActiveInteractionTracker implements Listener {
     private final InteractionStateManager stateManager;
 
     @Inject
-    public ActiveInteractionTracker(InteractionExecutor executor, InteractionStateManager stateManager) {
+    ActiveInteractionTracker(InteractionExecutor executor, InteractionStateManager stateManager) {
         this.executor = executor;
         this.stateManager = stateManager;
     }

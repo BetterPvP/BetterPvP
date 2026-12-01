@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.core.quest.conversation;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerUseItemEvent;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerUseSkillEvent;
 import me.mykindos.betterpvp.core.interaction.event.InteractionPreExecuteEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -26,13 +25,12 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * item abilities, and incoming damage are all cancelled.
  */
 @Singleton
-@BPvPListener
 public class ConversationListener implements Listener {
 
     private final ConversationManager manager;
 
     @Inject
-    public ConversationListener(ConversationManager manager) {
+    ConversationListener(ConversationManager manager) {
         this.manager = manager;
     }
 

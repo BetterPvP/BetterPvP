@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.uuid;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Value;
 import me.mykindos.betterpvp.core.Core;
@@ -46,7 +46,7 @@ public class UUIDController implements Listener {
     private final Set<UUID> uuidSet = new HashSet<>();
 
     @Inject
-    public UUIDController(ItemFactory itemFactory, ClientManager clientManager, UUIDManager uuidManager) {
+    UUIDController(ItemFactory itemFactory, ClientManager clientManager, UUIDManager uuidManager) {
         this.itemFactory = itemFactory;
         this.clientManager = clientManager;
         this.uuidManager = uuidManager;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.purity.distribution;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.item.component.impl.purity.ItemPurity;
 import me.mykindos.betterpvp.core.item.purity.loader.DatabasePurityDistributionLoader;
@@ -24,7 +24,7 @@ public class PurityDistributionRegistry {
     private final DatabasePurityDistributionLoader loader;
 
     @Inject
-    public PurityDistributionRegistry(DatabasePurityDistributionLoader loader) {
+    PurityDistributionRegistry(DatabasePurityDistributionLoader loader) {
         this.loader = loader;
         reload();
     }

@@ -14,6 +14,8 @@ import me.mykindos.betterpvp.core.client.punishments.PunishmentsFeature;
 import me.mykindos.betterpvp.core.client.stats.ClientStatsFeature;
 import me.mykindos.betterpvp.core.interaction.InteractionsFeature;
 import me.mykindos.betterpvp.core.item.adapter.MythicItemsFeature;
+import me.mykindos.betterpvp.core.item.command.ItemCommandsFeature;
+import me.mykindos.betterpvp.core.item.component.impl.ComponentItemsFeature;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketablesFeature;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.ItemUuidsFeature;
 import me.mykindos.betterpvp.core.item.impl.ItemsFeature;
@@ -22,9 +24,11 @@ import me.mykindos.betterpvp.core.item.impl.cannon.CannonballsFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.CannonsFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.loader.CannonWorldFeature;
 import me.mykindos.betterpvp.core.item.listener.ItemListenersFeature;
+import me.mykindos.betterpvp.core.item.reforging.powder.ReforgingPowdersFeature;
 import me.mykindos.betterpvp.core.item.remapper.ItemPacketsFeature;
 import me.mykindos.betterpvp.core.metal.MetalsFeature;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingFeature;
+import me.mykindos.betterpvp.core.repair.SalvageFeature;
 
 /**
  * The features of core's items, blocks, recipes, metals, repair, interactions and clients: the packages {@code item},
@@ -72,6 +76,11 @@ interface CoreItemFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(ComponentItemsFeature.class)
+    Feature componentItems(ComponentItemsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(CoreBlocksFeature.class)
     Feature coreBlocks(CoreBlocksFeature feature);
 
@@ -89,6 +98,11 @@ interface CoreItemFeatures {
     @IntoMap
     @ClassKey(InteractionsFeature.class)
     Feature interactions(InteractionsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ItemCommandsFeature.class)
+    Feature itemCommands(ItemCommandsFeature feature);
 
     @Binds
     @IntoMap
@@ -124,6 +138,16 @@ interface CoreItemFeatures {
     @IntoMap
     @ClassKey(PunishmentsFeature.class)
     Feature punishments(PunishmentsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ReforgingPowdersFeature.class)
+    Feature reforgingPowders(ReforgingPowdersFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(SalvageFeature.class)
+    Feature salvage(SalvageFeature feature);
 
     @Binds
     @IntoMap

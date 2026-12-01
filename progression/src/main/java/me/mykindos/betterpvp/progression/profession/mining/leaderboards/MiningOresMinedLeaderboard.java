@@ -5,13 +5,14 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.SneakyThrows;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.stats.LeaderboardCategory;
+import me.mykindos.betterpvp.core.stats.LeaderboardSync;
 import me.mykindos.betterpvp.core.stats.PlayerLeaderboard;
 import me.mykindos.betterpvp.core.stats.SearchOptions;
 import me.mykindos.betterpvp.core.utilities.model.description.Description;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
-import me.mykindos.betterpvp.progression.Progression;
 import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetTopMiningByOreRecord;
 import me.mykindos.betterpvp.progression.profession.mining.MiningHandler;
 import net.kyori.adventure.text.Component;
@@ -36,8 +37,9 @@ public class MiningOresMinedLeaderboard extends PlayerLeaderboard<Integer> {
     private final MiningHandler miningHandler;
 
     @Inject
-    public MiningOresMinedLeaderboard(Progression progression, MiningHandler miningHandler) {
-        super(progression);
+    public MiningOresMinedLeaderboard(Database database, LeaderboardSync leaderboardSync, ClientManager clientManager,
+                                      MiningHandler miningHandler) {
+        super(database, leaderboardSync, clientManager);
         this.miningHandler = miningHandler;
         init();
     }

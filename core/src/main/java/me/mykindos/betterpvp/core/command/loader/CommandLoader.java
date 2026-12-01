@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.command.loader;
 
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Rank;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.CommandManager;
 import me.mykindos.betterpvp.core.command.ICommand;
@@ -25,10 +26,12 @@ public class CommandLoader extends Loader {
 
     protected final CommandManager commandManager;
     protected final List<ICommand> tempCommands;
+    private final ClientManager clientManager;
 
-    public CommandLoader(BPvPPlugin plugin, CommandManager commandManager) {
+    public CommandLoader(BPvPPlugin plugin, CommandManager commandManager, ClientManager clientManager) {
         super(plugin);
         this.commandManager = commandManager;
+        this.clientManager = clientManager;
         this.tempCommands = new ArrayList<>();
     }
 
@@ -89,9 +92,8 @@ public class CommandLoader extends Loader {
         // description's translation key to English server-side here.
         final String description = PlainTextComponentSerializer.plainText()
                 .serialize(Translations.render(command.getDescriptionComponent(), (Locale) null));
-        SpigotCommandWrapper commandWrapper = new SpigotCommandWrapper(command, command.getName(),
+        SpigotCommandWrapper commandWrapper = new SpigotCommandWrapper(clientManager, command, command.getName(),
                 description, "", command.getAliases());
-        plugin.getInjector().injectMembers(commandWrapper);
         Bukkit.getCommandMap().register(command.getName(), commandWrapper);
 
         String enabledPath = "command." + command.getName().toLowerCase() + ".enabled";

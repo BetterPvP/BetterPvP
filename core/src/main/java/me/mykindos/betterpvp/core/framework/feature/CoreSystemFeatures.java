@@ -5,6 +5,7 @@ import dagger.Module;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import me.mykindos.betterpvp.core.chat.ChatFeature;
+import me.mykindos.betterpvp.core.combat.CombatFeature;
 import me.mykindos.betterpvp.core.effects.EffectsFeature;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTaggingFeature;
 import me.mykindos.betterpvp.core.framework.chat.ChatCallbacksFeature;
@@ -15,6 +16,7 @@ import me.mykindos.betterpvp.core.framework.inviting.InvitesFeature;
 import me.mykindos.betterpvp.core.framework.patch.RecipeBookPatchFeature;
 import me.mykindos.betterpvp.core.framework.release.ReleaseWatchFeature;
 import me.mykindos.betterpvp.core.framework.server.ServerMessagesFeature;
+import me.mykindos.betterpvp.core.framework.startup.StartupSummaryFeature;
 import me.mykindos.betterpvp.core.framework.statusbar.StatusBarFeature;
 import me.mykindos.betterpvp.core.tips.TipsFeature;
 
@@ -45,6 +47,11 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(CoinsFeature.class)
     Feature coins(CoinsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CombatFeature.class)
+    Feature combat(CombatFeature feature);
 
     @Binds
     @IntoMap
@@ -80,6 +87,11 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(ServerMessagesFeature.class)
     Feature serverMessages(ServerMessagesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(StartupSummaryFeature.class)
+    Feature startupSummary(StartupSummaryFeature feature);
 
     @Binds
     @IntoMap

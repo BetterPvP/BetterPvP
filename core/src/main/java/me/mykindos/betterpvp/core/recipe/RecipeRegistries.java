@@ -35,6 +35,11 @@ public class RecipeRegistries implements RecipeRegistry<Recipe<?>> {
         return Set.copyOf(registries.values());
     }
 
+    /** Each registry under the key it was registered with. */
+    public Map<NamespacedKey, RecipeRegistry<?>> getRegistries() {
+        return Map.copyOf(registries);
+    }
+
     @Override
     public void registerRecipe(NamespacedKey key, Recipe<?> recipe) {
         throw new UnsupportedOperationException("Cannot register recipes to this registry");

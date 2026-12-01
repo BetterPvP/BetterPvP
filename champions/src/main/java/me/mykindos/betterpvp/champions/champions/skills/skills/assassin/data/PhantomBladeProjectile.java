@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.data;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
@@ -38,10 +38,12 @@ public class PhantomBladeProjectile extends Projectile {
     private final double damage;
     private final Skill skill;
     private final long anchorTime;
+    private final DamageEventProcessor damageEventProcessor;
     private final Set<UUID> hitEntities = new HashSet<>();
 
     public PhantomBladeProjectile(Player caster, double hitboxSize, Location location, long flightTime, long anchorTime,
-                                  ItemStack blade, double damage, Skill skill) {
+                                  ItemStack blade, double damage, Skill skill,
+                                  DamageEventProcessor damageEventProcessor) {
         super(caster, hitboxSize, location, flightTime);
         this.damage = damage;
         this.skill = skill;
@@ -59,6 +61,7 @@ public class PhantomBladeProjectile extends Projectile {
             spawned.setTeleportDuration(1);
             spawned.setInterpolationDuration(1);
         });
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     /**
@@ -118,7 +121,7 @@ public class PhantomBladeProjectile extends Projectile {
     }
 
     private void pierce(LivingEntity target) {
-        UtilDamage.doDamage(new DamageEvent(target,
+        damageEventProcessor.processDamageEvent(new DamageEvent(target,
                 caster,
                 null,
                 new SkillDamageCause(skill).withBukkitCause(PROJECTILE),

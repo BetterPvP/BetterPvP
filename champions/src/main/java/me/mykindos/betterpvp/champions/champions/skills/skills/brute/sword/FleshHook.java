@@ -17,13 +17,13 @@ import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.VelocityType;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableItem;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableListener;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerCanUseSkillEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -57,13 +57,15 @@ import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.PROJECTILE;
 public class FleshHook extends ChargeSkill implements InteractSkill, CooldownSkill, ThrowableListener, DamageSkill, CrowdControlSkill {
     private final WeakHashMap<Player, Hook> hooks = new WeakHashMap<>();
     private final DisplayObject<Component> actionBarComponent = ChargeData.getActionBar(this, charging);
+    private final DamageEventProcessor damageEventProcessor;
 
     private double damage;
     private double damageIncreasePerLevel;
 
     @Inject
-    FleshHook(Champions champions, ChampionsManager championsManager) {
+    FleshHook(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -212,7 +214,7 @@ public class FleshHook extends ChargeSkill implements InteractSkill, CooldownSki
                 new SkillDamageCause(this).withBukkitCause(PROJECTILE),
                 damage,
                 getName());
-        UtilDamage.doDamage(ev);
+        damageEventProcessor.processDamageEvent(ev);
 
         // Cues
         UtilMessage.message(hit, getClassType().getDisplayName(), "champions.skill.brute.flesh-hook.pulled-by", Component.text(player.getName(), NamedTextColor.YELLOW), getDisplayName().color(NamedTextColor.GREEN).append(Component.text(" " + level, NamedTextColor.GREEN)));

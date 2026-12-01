@@ -6,7 +6,7 @@ import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.cause.DamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.EntityCanHurtEntityEvent;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -38,8 +38,10 @@ public class AxeProjectile extends Projectile {
     private final Skill skill;
     private final float yaw;
     private final double speed;
+    private final DamageEventProcessor damageEventProcessor;
 
-    public AxeProjectile(Player caster, double hitboxSize, Location location, long aliveTime, ItemStack axe, int slot, double damage, double speed, Skill skill) {
+    public AxeProjectile(Player caster, double hitboxSize, Location location, long aliveTime, ItemStack axe, int slot,
+                         double damage, double speed, Skill skill, DamageEventProcessor damageEventProcessor) {
         super(caster, hitboxSize, location, aliveTime);
         this.damage = damage;
         this.skill = skill;
@@ -62,6 +64,7 @@ public class AxeProjectile extends Projectile {
             spawned.setInterpolationDuration(1);
             spawned.setTeleportDuration(1);
         });
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     public void remove() {
@@ -129,7 +132,7 @@ public class AxeProjectile extends Projectile {
 
 
         damagee.getWorld().playSound(damagee.getLocation(), Sound.ITEM_MACE_SMASH_AIR, 2.0F, 1.0F);
-        UtilDamage.doDamage(new DamageEvent(damagee,
+        damageEventProcessor.processDamageEvent(new DamageEvent(damagee,
                 caster,
                 null,
                 new SkillDamageCause(skill, false, DamageCause.DEFAULT_DELAY, true).withBukkitCause(PROJECTILE),

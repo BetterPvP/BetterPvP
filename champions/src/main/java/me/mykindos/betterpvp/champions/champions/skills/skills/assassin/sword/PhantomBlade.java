@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -47,6 +48,7 @@ public class PhantomBlade extends Skill implements InteractSkill, CooldownSkill,
 
     private final WeakHashMap<Player, PhantomBladeProjectile> blades = new WeakHashMap<>();
     private final WeakHashMap<Player, Long> recallTime = new WeakHashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
 
     private double baseDamage;
     private double damageIncreasePerLevel;
@@ -59,8 +61,9 @@ public class PhantomBlade extends Skill implements InteractSkill, CooldownSkill,
     private double cooldownReductionPerLevel;
 
     @Inject
-    PhantomBlade(Champions champions, ChampionsManager championsManager) {
+    PhantomBlade(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -150,7 +153,7 @@ public class PhantomBlade extends Skill implements InteractSkill, CooldownSkill,
                 blade,
                 getDamage(level),
                 this
-        );
+        , damageEventProcessor);
         projectile.redirect(player.getLocation().getDirection().multiply(speed));
         blades.put(player, projectile);
 

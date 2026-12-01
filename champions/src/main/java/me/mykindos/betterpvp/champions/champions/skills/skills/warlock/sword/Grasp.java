@@ -13,13 +13,13 @@ import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.customtypes.CustomArmourStand;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
@@ -57,6 +57,7 @@ public class Grasp extends Skill implements InteractSkill, CooldownSkill, Listen
 
     private final WeakHashMap<Player, ArrayList<LivingEntity>> cooldownJump = new WeakHashMap<>();
     private final HashMap<ArmorStand, Long> stands = new HashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
 
     private double baseDistance;
 
@@ -70,8 +71,9 @@ public class Grasp extends Skill implements InteractSkill, CooldownSkill, Listen
     private double speedIncreasePerLevel;
 
     @Inject
-    Grasp(Champions champions, ChampionsManager championsManager) {
+    Grasp(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -125,7 +127,7 @@ public class Grasp extends Skill implements InteractSkill, CooldownSkill, Listen
 
             if (!cooldownJump.get(player).contains(target)) {
 
-                UtilDamage.doDamage(new DamageEvent(target,
+                damageEventProcessor.processDamageEvent(new DamageEvent(target,
                         player,
                         null,
                         new SkillDamageCause(this).withCategory(RANGED),

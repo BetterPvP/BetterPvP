@@ -14,11 +14,11 @@ import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.click.events.RightClickEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.VelocityType;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -59,9 +59,12 @@ public class ShieldSmash extends Skill implements InteractSkill, CooldownSkill, 
     @Getter
     private double fov;
 
+    private final DamageEventProcessor damageEventProcessor;
+
     @Inject
-    ShieldSmash(Champions champions, ChampionsManager championsManager) {
+    ShieldSmash(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -142,7 +145,8 @@ public class ShieldSmash extends Skill implements InteractSkill, CooldownSkill, 
             hit = true;
             VelocityData velocityData = new VelocityData(direction, strength, false, 0, 0.3, 0.8 + 0.25, true);
             UtilVelocity.velocity(ent, player, velocityData, VelocityType.KNOCKBACK_CUSTOM);
-            UtilDamage.doDamage(new DamageEvent(ent, player, null, new VanillaDamageCause(EntityDamageEvent.DamageCause.FALL), 0.0, getName()));
+            damageEventProcessor.processDamageEvent(new DamageEvent(ent, player, null,
+                    new VanillaDamageCause(EntityDamageEvent.DamageCause.FALL), 0.0, getName()));
 
             // Cancel fall damage if they're friendly
             if (bashedEntry.getValue() == EntityProperty.FRIENDLY && ent instanceof Player friendly) {

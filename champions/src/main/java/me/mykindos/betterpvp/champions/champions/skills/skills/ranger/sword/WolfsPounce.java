@@ -17,12 +17,12 @@ import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -50,6 +50,7 @@ import java.util.WeakHashMap;
 @Singleton
 public class WolfsPounce extends ChargeSkill implements InteractSkill, CooldownSkill, OffensiveSkill, MovementSkill, DamageSkill {
     private final WeakHashMap<Player, Pounce> pounces = new WeakHashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
     private final DisplayObject<Component> actionBarComponent = ChargeData.getActionBar(this,
             charging,
             gamer -> true);
@@ -61,8 +62,9 @@ public class WolfsPounce extends ChargeSkill implements InteractSkill, CooldownS
     private int slowStrength;
 
     @Inject
-    WolfsPounce(Champions champions, ChampionsManager championsManager) {
+    WolfsPounce(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -154,7 +156,8 @@ public class WolfsPounce extends ChargeSkill implements InteractSkill, CooldownS
         double damage = getDamage(level) * pounce.getData().getCharge();
 
         // Effects & Damage
-        UtilDamage.doDamage(new DamageEvent(damagee, damager, null, new SkillDamageCause(this), damage, getName()));
+        damageEventProcessor.processDamageEvent(new DamageEvent(damagee, damager, null, new SkillDamageCause(this),
+                damage, getName()));
         championsManager.getEffects().addEffect(damagee, damager, EffectTypes.SLOWNESS, slowStrength, (long) (getSlowDuration(level) * 1000));
 
         // Cues

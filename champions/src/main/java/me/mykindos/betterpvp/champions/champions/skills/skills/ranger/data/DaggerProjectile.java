@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.data;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -28,8 +28,10 @@ public class DaggerProjectile extends Projectile {
     private final ItemDisplay display;
     private final double damage;
     private final Skill skill;
+    private final DamageEventProcessor damageEventProcessor;
 
-    public DaggerProjectile(Player caster, double hitboxSize, Location location, long aliveTime, ItemStack sword, double damage, Skill skill) {
+    public DaggerProjectile(Player caster, double hitboxSize, Location location, long aliveTime, ItemStack sword,
+                            double damage, Skill skill, DamageEventProcessor damageEventProcessor) {
         super(caster, hitboxSize, location, aliveTime);
         this.damage = damage;
         this.skill = skill;
@@ -48,6 +50,7 @@ public class DaggerProjectile extends Projectile {
             spawned.setTeleportDuration(1);
             spawned.setInterpolationDuration(1);
         });
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -77,7 +80,7 @@ public class DaggerProjectile extends Projectile {
         }
 
         caster.getWorld().playSound(caster.getLocation(), Sound.ENTITY_ARROW_HIT_PLAYER, 1.0F, 2.0F);
-        UtilDamage.doDamage(new DamageEvent(((LivingEntity) hit),
+        damageEventProcessor.processDamageEvent(new DamageEvent(((LivingEntity) hit),
                 caster,
                 null,
                 new SkillDamageCause(skill).withCategory(RANGED),

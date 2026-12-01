@@ -16,6 +16,7 @@ import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.VelocityType;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -23,7 +24,6 @@ import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.block.BlockShapes;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -60,6 +60,7 @@ public class SeismicSlam extends Skill implements InteractSkill, CooldownSkill, 
 
     private final Map<Player, SeismicSlamData> slams = new WeakHashMap<>();
     private final Map<Player, BukkitTask> jumps = new WeakHashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
 
     private double baseRadius;
     private double radiusIncreasePerLevel;
@@ -68,8 +69,9 @@ public class SeismicSlam extends Skill implements InteractSkill, CooldownSkill, 
     private double bonusDamagePerTenBlocks;
 
     @Inject
-    SeismicSlam(Champions champions, ChampionsManager championsManager) {
+    SeismicSlam(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
 
@@ -169,7 +171,8 @@ public class SeismicSlam extends Skill implements InteractSkill, CooldownSkill, 
             UtilVelocity.velocity(target, player, velocityData);
 
             double damage = calculateDamage(player, target, data);
-            UtilDamage.doDamage(new DamageEvent(target, player, null, new SkillDamageCause(this), damage, getName()));
+            damageEventProcessor.processDamageEvent(new DamageEvent(target, player, null, new SkillDamageCause(this),
+                    damage, getName()));
             if (target instanceof Player damagee) {
                 UtilMessage.message(damagee, getClassType().getDisplayName(), "champions.skill.hit-by", Component.text(player.getName(), NamedTextColor.YELLOW), getDisplayName().color(NamedTextColor.GREEN).append(Component.text(" " + level, NamedTextColor.GREEN)));
             }

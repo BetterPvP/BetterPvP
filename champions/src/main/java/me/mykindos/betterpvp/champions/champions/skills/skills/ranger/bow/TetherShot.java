@@ -13,11 +13,11 @@ import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PrepareArrowSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -61,6 +61,7 @@ public class TetherShot extends PrepareArrowSkill implements InteractSkill, Cool
     private final Map<UUID, Arrow> tetherArrows = new HashMap<>();
     private final Map<UUID, Map<LivingEntity, Bat>> tetherCenters = new HashMap<>();
     private final Map<UUID, List<LivingEntity>> tetheredEnemies = new HashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
 
     private double baseDuration;
     private double durationIncreasePerLevel;
@@ -73,8 +74,9 @@ public class TetherShot extends PrepareArrowSkill implements InteractSkill, Cool
     private double slowDurationIncreasePerLevel;
 
     @Inject
-    TetherShot(Champions champions, ChampionsManager championsManager) {
+    TetherShot(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -355,7 +357,7 @@ public class TetherShot extends PrepareArrowSkill implements InteractSkill, Cool
                 new SkillDamageCause(this).withBukkitCause(PROJECTILE),
                 getDamage(level),
                 "Tether");
-        UtilDamage.doDamage(cde);
+        damageEventProcessor.processDamageEvent(cde);
         championsManager.getEffects().addEffect(enemy, player, EffectTypes.SLOWNESS, 1, (long) (getSlowDuration(level) * 1000));
         player.getWorld().playSound(enemy.getLocation(), Sound.ITEM_ARMOR_UNEQUIP_WOLF, 1.0F, 2.0F);
 

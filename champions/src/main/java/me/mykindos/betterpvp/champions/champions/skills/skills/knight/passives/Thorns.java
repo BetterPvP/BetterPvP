@@ -11,10 +11,10 @@ import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import net.kyori.adventure.text.Component;
@@ -30,6 +30,7 @@ import java.util.WeakHashMap;
 public class Thorns extends Skill implements PassiveSkill, Listener, DefensiveSkill, DamageSkill {
 
     private final WeakHashMap<LivingEntity, Long> cd = new WeakHashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
 
     private double internalCooldown;
 
@@ -37,8 +38,9 @@ public class Thorns extends Skill implements PassiveSkill, Listener, DefensiveSk
     private double damageIncreasePerLevel;
 
     @Inject
-    Thorns(Champions champions, ChampionsManager championsManager) {
+    Thorns(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -89,7 +91,8 @@ public class Thorns extends Skill implements PassiveSkill, Listener, DefensiveSk
                 cd.put(damager, System.currentTimeMillis());
             } else {
                 if(UtilTime.elapsed(cd.get(damager), (long) (internalCooldown * 1000L))){
-                    UtilDamage.doDamage(new DamageEvent(damager, p, null, new SkillDamageCause(this), getDamage(level), getName()));
+                    damageEventProcessor.processDamageEvent(new DamageEvent(damager, p, null,
+                            new SkillDamageCause(this), getDamage(level), getName()));
                     cd.put(damager, System.currentTimeMillis());
                 }
             }

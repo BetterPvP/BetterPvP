@@ -13,12 +13,12 @@ import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
@@ -53,14 +53,16 @@ public class Swarm extends ChannelSkill implements InteractSkill, EnergyChannelS
 
     private final WeakHashMap<Player, Long> batCD = new WeakHashMap<>();
     private final WeakHashMap<Player, ArrayList<BatData>> batData = new WeakHashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
 
     private double batLifespan;
 
     private double batDamage;
 
     @Inject
-    Swarm(Champions champions, ChampionsManager championsManager) {
+    Swarm(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -170,7 +172,7 @@ public class Swarm extends ChannelSkill implements InteractSkill, EnergyChannelS
                             new SkillDamageCause(this).withBukkitCause(PROJECTILE),
                             batDamage,
                             getName());
-                    UtilDamage.doDamage(event);
+                    damageEventProcessor.processDamageEvent(event);
 
                     if (!event.isCancelled()) {
                         Vector vector = bat.getLocation().getDirection();

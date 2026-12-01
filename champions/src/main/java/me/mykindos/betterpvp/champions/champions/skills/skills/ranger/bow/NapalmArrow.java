@@ -12,12 +12,12 @@ import me.mykindos.betterpvp.champions.champions.skills.types.PrepareArrowSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.cause.DamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableItem;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableListener;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -46,7 +46,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Random;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -69,10 +68,12 @@ public class NapalmArrow extends PrepareArrowSkill implements ThrowableListener,
     private int numFlames;
     private final WeakHashMap<UUID, Arrow> napalmArrows = new WeakHashMap<>();
     private final Random random = new Random();
+    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    NapalmArrow(Champions champions, ChampionsManager championsManager) {
+    NapalmArrow(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -168,7 +169,8 @@ public class NapalmArrow extends PrepareArrowSkill implements ThrowableListener,
                     getDamage(level),
                     "Napalm Arrow");
             cde.setDamageDelay(damageDelay);
-            if (!Objects.requireNonNull(UtilDamage.doDamage(cde)).isCancelled()) {
+            damageEventProcessor.processDamageEvent(cde);
+            if (!cde.isCancelled()) {
                 UtilEntity.setFire(hit, damager, (long) getBurnDuration(level) * 1000L);
             }
         }

@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.champions.champions.skills.data.SkillWeapons;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
@@ -20,7 +21,6 @@ import me.mykindos.betterpvp.core.combat.throwables.ThrowableListener;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import org.bukkit.Effect;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -48,10 +48,12 @@ public class GlacialBlade extends Skill implements PassiveSkill, CooldownSkill, 
     private double damage;
     private double damageIncreasePerLevel;
     private final List<Item> iceShards = new ArrayList<>();
+    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    GlacialBlade(Champions champions, ChampionsManager championsManager) {
+    GlacialBlade(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -150,7 +152,7 @@ public class GlacialBlade extends Skill implements PassiveSkill, CooldownSkill, 
                     getDamage(level),
                     "Glacial Blade");
             cde.setDamageDelay(0);
-            UtilDamage.doDamage(cde);
+            damageEventProcessor.processDamageEvent(cde);
             hit.getWorld().playEffect(hit.getLocation(), Effect.DESTROY_BLOCK, Material.GLASS.createBlockData());
             damager.playSound(damager.getLocation(), Sound.ENTITY_ARROW_HIT_PLAYER, SoundCategory.PLAYERS, 1.0F, 1.0F);
 

@@ -1,19 +1,17 @@
 package me.mykindos.betterpvp.core.combat.offhand;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 
-@BPvPListener
 @Singleton
 public class OffhandListener implements Listener {
 
@@ -22,7 +20,7 @@ public class OffhandListener implements Listener {
     private final ItemFactory itemFactory;
 
     @Inject
-    public OffhandListener(OffhandController offhandController, ClientManager clientManager, ItemFactory itemFactory) {
+    OffhandListener(OffhandController offhandController, ClientManager clientManager, ItemFactory itemFactory) {
         this.offhandController = offhandController;
         this.clientManager = clientManager;
         this.itemFactory = itemFactory;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.uuid;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -15,7 +15,7 @@ import java.util.Objects;
 public class UUIDBuilder implements Listener {
 
     @Inject
-    private UUIDBuilder(UUIDManager uuidManager, ItemFactory itemFactory, ItemRegistry itemRegistry) {
+    UUIDBuilder(UUIDManager uuidManager, ItemFactory itemFactory, ItemRegistry itemRegistry) {
         itemFactory.registerPersistentBuilder(instance -> {
             if (instance.getRarity().isImportant() && instance.getItemStack().getMaxStackSize() <= 1) {
                 final UUIDProperty property = new UUIDProperty();

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.pagination;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.renderer.LorePages;
@@ -35,7 +35,7 @@ public class LorePaginationListener implements Listener {
     private final LorePageService lorePageService;
 
     @Inject
-    public LorePaginationListener(ItemFactory itemFactory, LorePageService lorePageService) {
+    LorePaginationListener(ItemFactory itemFactory, LorePageService lorePageService) {
         this.itemFactory = itemFactory;
         this.lorePageService = lorePageService;
     }

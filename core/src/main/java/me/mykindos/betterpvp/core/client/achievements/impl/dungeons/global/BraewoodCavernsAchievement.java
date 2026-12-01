@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.dungeons.global;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.types.SingleSimpleAchievement;
@@ -19,7 +19,7 @@ import java.util.List;
 @Singleton
 public class BraewoodCavernsAchievement extends SingleSimpleAchievement {
     @Inject
-    public BraewoodCavernsAchievement() {
+    BraewoodCavernsAchievement() {
         super("Beat the Braewood Caverns",
                 new NamespacedKey("dungeons", "braewood_caverns_global_1"),
                 AchievementCategories.DUNGEONS,

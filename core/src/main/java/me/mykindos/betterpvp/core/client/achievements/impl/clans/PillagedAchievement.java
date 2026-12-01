@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.clans;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.types.SingleSimpleAchievement;
@@ -21,7 +21,7 @@ import java.util.List;
 @BPvPListener
 public class PillagedAchievement extends SingleSimpleAchievement {
     @Inject
-    public PillagedAchievement() {
+    PillagedAchievement() {
         super("Our Hour of Need",
                 new NamespacedKey("clans", "pillage_defend"),
                 AchievementCategories.CLANS,

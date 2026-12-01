@@ -3,16 +3,41 @@ package me.mykindos.betterpvp.core.client.achievements.impl;
 import dagger.Module;
 import dagger.Provides;
 import dagger.multibindings.ElementsIntoSet;
+import me.mykindos.betterpvp.core.client.achievements.IAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.champions.AgilityAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.champions.CastFireball;
+import me.mykindos.betterpvp.core.client.achievements.impl.champions.CloneAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.champions.FleshHookAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.champions.JackOfAllTradesAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.champions.LeapAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.champions.MagneticAxeAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.clans.CannoneerAchievement;
 import me.mykindos.betterpvp.core.client.achievements.impl.clans.CoreBreakerAchievementLoader;
 import me.mykindos.betterpvp.core.client.achievements.impl.clans.DemolisherAchievementLoader;
+import me.mykindos.betterpvp.core.client.achievements.impl.clans.DestroyCoreAchievement;
 import me.mykindos.betterpvp.core.client.achievements.impl.clans.DominatorAchievementLoader;
+import me.mykindos.betterpvp.core.client.achievements.impl.clans.PillageAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.clans.PillagedAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.clans.SetCoreAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.clans.TeleportHomeAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.clans.UnclaimOtherAchievement;
 import me.mykindos.betterpvp.core.client.achievements.impl.clans.UpkeeperAchievementLoader;
 import me.mykindos.betterpvp.core.client.achievements.impl.dungeons.BraewoodCavernsAchievementLoader;
 import me.mykindos.betterpvp.core.client.achievements.impl.dungeons.braewood_citadel.BraewoodCitadelAchievementLoader;
 import me.mykindos.betterpvp.core.client.achievements.impl.dungeons.duskmire.DuskmireAchievementLoader;
+import me.mykindos.betterpvp.core.client.achievements.impl.dungeons.global.BraewoodCavernsAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.dungeons.global.BraewoodCitadelGlobalAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.dungeons.global.DuskmirePinnacleGlobalAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.dungeons.global.OakmistValleyGlobalAchievement;
 import me.mykindos.betterpvp.core.client.achievements.impl.dungeons.oakmist.OakmistAchievementLoader;
+import me.mykindos.betterpvp.core.client.achievements.impl.events.DefeatAllBossesOnceAchievement;
 import me.mykindos.betterpvp.core.client.achievements.impl.events.bosses.deepcreature.DeepCreatureAchievementLoader;
 import me.mykindos.betterpvp.core.client.achievements.impl.events.bosses.dreadbeard.DreadbeardAchievementLoader;
+import me.mykindos.betterpvp.core.client.achievements.impl.events.bosses.global.DeepCreatureGlobalAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.events.bosses.global.DreadbeardGlobalAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.events.bosses.global.SkeletonKingGlobalAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.events.bosses.global.SoulKnightGlobalAchievement;
+import me.mykindos.betterpvp.core.client.achievements.impl.events.bosses.global.ZanzulGlobalAchievement;
 import me.mykindos.betterpvp.core.client.achievements.impl.events.bosses.skeletonking.SkeletonKingAchievementLoader;
 import me.mykindos.betterpvp.core.client.achievements.impl.events.bosses.zanzul.ZanzulAchievementLoader;
 import me.mykindos.betterpvp.core.client.achievements.impl.events.undeadchests.UndeadChestsAchievementLoader;
@@ -30,11 +55,45 @@ import me.mykindos.betterpvp.core.client.achievements.types.loaded.IConfigAchiev
 import java.util.Set;
 
 /**
- * Core's achievement loaders, which build achievements from {@code achievements.yml}. A new one in this package is
- * added here, and {@code AchievementsModuleTest} fails until it is.
+ * Core's achievements, and the loaders that build more of them from {@code achievements.yml}. A new one in this
+ * package is added here, and {@code AchievementsModuleTest} fails until it is.
  */
 @Module
 public interface AchievementsModule {
+
+    @Provides
+    @ElementsIntoSet
+    @CoreAchievements
+    static Set<IAchievement> achievements(AgilityAchievement agilityAchievement, CastFireball castFireball,
+                                          CloneAchievement cloneAchievement, FleshHookAchievement fleshHookAchievement,
+                                          JackOfAllTradesAchievement jackOfAllTradesAchievement,
+                                          LeapAchievement leapAchievement,
+                                          MagneticAxeAchievement magneticAxeAchievement,
+                                          CannoneerAchievement cannoneerAchievement,
+                                          DestroyCoreAchievement destroyCoreAchievement,
+                                          PillageAchievement pillageAchievement,
+                                          PillagedAchievement pillagedAchievement,
+                                          SetCoreAchievement setCoreAchievement,
+                                          TeleportHomeAchievement teleportHomeAchievement,
+                                          UnclaimOtherAchievement unclaimOtherAchievement,
+                                          BraewoodCavernsAchievement braewoodCavernsAchievement,
+                                          BraewoodCitadelGlobalAchievement braewoodCitadelGlobalAchievement,
+                                          DuskmirePinnacleGlobalAchievement duskmirePinnacleGlobalAchievement,
+                                          OakmistValleyGlobalAchievement oakmistValleyGlobalAchievement,
+                                          DeepCreatureGlobalAchievement deepCreatureGlobalAchievement,
+                                          DreadbeardGlobalAchievement dreadbeardGlobalAchievement,
+                                          SkeletonKingGlobalAchievement skeletonKingGlobalAchievement,
+                                          SoulKnightGlobalAchievement soulKnightGlobalAchievement,
+                                          ZanzulGlobalAchievement zanzulGlobalAchievement,
+                                          DefeatAllBossesOnceAchievement defeatAllBossesOnceAchievement) {
+        return Set.of(agilityAchievement, castFireball, cloneAchievement, fleshHookAchievement,
+                jackOfAllTradesAchievement, leapAchievement, magneticAxeAchievement, cannoneerAchievement,
+                destroyCoreAchievement, pillageAchievement, pillagedAchievement, setCoreAchievement,
+                teleportHomeAchievement, unclaimOtherAchievement, braewoodCavernsAchievement,
+                braewoodCitadelGlobalAchievement, duskmirePinnacleGlobalAchievement, oakmistValleyGlobalAchievement,
+                deepCreatureGlobalAchievement, dreadbeardGlobalAchievement, skeletonKingGlobalAchievement,
+                soulKnightGlobalAchievement, zanzulGlobalAchievement, defeatAllBossesOnceAchievement);
+    }
 
     @Provides
     @ElementsIntoSet

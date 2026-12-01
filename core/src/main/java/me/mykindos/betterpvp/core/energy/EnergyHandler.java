@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.energy;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.energy.events.DegenerateEnergyEvent;
 import me.mykindos.betterpvp.core.energy.events.EnergyEvent;
 import me.mykindos.betterpvp.core.energy.events.RegenerateEnergyEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.model.display.DisplayObject;
 import me.mykindos.betterpvp.core.utilities.model.display.experience.data.ExperienceBarData;
 import org.bukkit.event.EventHandler;
@@ -18,7 +17,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerExpChangeEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 
-@BPvPListener
 @Singleton
 public class EnergyHandler implements Listener {
 
@@ -28,7 +26,7 @@ public class EnergyHandler implements Listener {
     private final DisplayObject<ExperienceBarData> displayObject;
 
     @Inject
-    public EnergyHandler(EnergyService energyService, EffectManager effectManager) {
+    EnergyHandler(EnergyService energyService, EffectManager effectManager) {
         this.energyService = energyService;
         this.effectManager = effectManager;
         this.displayObject = new DisplayObject<>((gamer) -> {

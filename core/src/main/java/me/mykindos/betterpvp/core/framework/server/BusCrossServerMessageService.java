@@ -1,14 +1,13 @@
 package me.mykindos.betterpvp.core.framework.server;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
 import me.mykindos.betterpvp.core.framework.net.MessageBus;
 import me.mykindos.betterpvp.core.framework.server.events.ServerMessageReceivedEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.playerstate.session.NetworkRoster;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.event.EventHandler;
@@ -24,7 +23,6 @@ import java.util.concurrent.CompletableFuture;
  * {@link ServerMessageReceivedEvent}.
  */
 @Singleton
-@BPvPListener
 @CustomLog
 public class BusCrossServerMessageService implements CrossServerMessageService, Listener {
 
@@ -38,7 +36,7 @@ public class BusCrossServerMessageService implements CrossServerMessageService, 
     private final NetworkRoster roster;
 
     @Inject
-    public BusCrossServerMessageService(@NotNull Core core, @NotNull MessageBus bus, @NotNull NetworkRoster roster) {
+    BusCrossServerMessageService(@NotNull Core core, @NotNull MessageBus bus, @NotNull NetworkRoster roster) {
         this.core = core;
         this.bus = bus;
         this.roster = roster;

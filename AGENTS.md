@@ -97,6 +97,7 @@ All text a player sees is translated. Never hard-code English in a message, item
 - A merge only builds images. Nothing reaches the cluster until someone runs the "Roll out the network" action. The exception is a change to `deploy/` on its own, which applies as soon as it's merged.
 - Server roles are `spawn`, `resource`, `camp`, `dungeon` and `event`, set in `deploy/network/values.yaml`. Every server shares the `network` realm and the NATS prefix `bpvp`.
 - Don't run `kubectl`, `deploy/up.sh`, `deploy/down.sh` or the rollout action against a shared cluster unless you were asked to.
+- To check a commit on a box, pin the whole commit with `deploy/pin.sh <commit>`, never `BPVP_TAG` alone from another checkout: the images, the charts Argo CD renders and the check scripts then all come from that commit. Pins take the full SHA (`git rev-parse <commit>`), since short ones are refused. `deploy/pin.sh ci` puts the box back.
 - Staging is the `STAGING` server of the playtest service (BetterPvP/playtest). Each Itsaplan issue gets its own playtest server when it moves to the Playtest column. ClansTest-1 is retired.
 - Playtesting is done by people. Agents don't join a server or run in-game tests.
 

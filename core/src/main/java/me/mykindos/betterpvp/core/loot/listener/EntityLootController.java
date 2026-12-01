@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.core.loot.listener;
 
 import com.google.common.base.Preconditions;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.loot.LootBundle;
 import me.mykindos.betterpvp.core.loot.LootContext;
 import me.mykindos.betterpvp.core.loot.LootSource;
@@ -21,14 +20,13 @@ import org.bukkit.metadata.MetadataValue;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
-@BPvPListener
 @Singleton
 public class EntityLootController implements Listener {
 
     private final LootSessionController sessionController;
 
     @Inject
-    private EntityLootController(LootSessionController sessionController) {
+    EntityLootController(LootSessionController sessionController) {
         this.sessionController = sessionController;
     }
 

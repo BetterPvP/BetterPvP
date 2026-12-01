@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.command.commands.general;
 
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import io.papermc.paper.datacomponent.DataComponentTypes;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.chat.events.ChatSentEvent;
 import me.mykindos.betterpvp.core.client.Client;

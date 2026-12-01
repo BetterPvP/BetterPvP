@@ -1,0 +1,53 @@
+package me.mykindos.betterpvp.core.framework.feature;
+
+import dagger.Binds;
+import dagger.Module;
+import dagger.multibindings.ClassKey;
+import dagger.multibindings.IntoMap;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketablesFeature;
+import me.mykindos.betterpvp.core.item.impl.ItemsFeature;
+import me.mykindos.betterpvp.core.item.impl.buildersbox.BuildersBoxFeature;
+import me.mykindos.betterpvp.core.item.impl.cannon.CannonballsFeature;
+import me.mykindos.betterpvp.core.item.impl.cannon.CannonsFeature;
+import me.mykindos.betterpvp.core.item.impl.cannon.loader.CannonWorldFeature;
+
+/**
+ * The features of core's items, blocks, recipes, metals, repair, interactions and clients: the packages {@code item},
+ * {@code block}, {@code recipe}, {@code anvil}, {@code imbuement}, {@code metal}, {@code repair}, {@code interaction}
+ * and {@code client}. Each lane of the move to Dagger adds its features to its own file, one
+ * {@code @Binds @IntoMap @ClassKey} block per feature in class-name order, so lanes don't conflict.
+ */
+@Module
+interface CoreItemFeatures {
+
+    @Binds
+    @IntoMap
+    @ClassKey(BuildersBoxFeature.class)
+    Feature buildersBox(BuildersBoxFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CannonballsFeature.class)
+    Feature cannonballs(CannonballsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CannonsFeature.class)
+    Feature cannons(CannonsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CannonWorldFeature.class)
+    Feature cannonWorld(CannonWorldFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ItemsFeature.class)
+    Feature items(ItemsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(SocketablesFeature.class)
+    Feature socketables(SocketablesFeature feature);
+
+}

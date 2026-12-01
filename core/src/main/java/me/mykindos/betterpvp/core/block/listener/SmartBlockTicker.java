@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.block.listener;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.block.SmartBlockInstance;
 import me.mykindos.betterpvp.core.block.data.SmartBlockData;
@@ -19,7 +19,7 @@ public class SmartBlockTicker implements Listener {
     private final SmartBlockDataManager dataManager;
 
     @Inject
-    private SmartBlockTicker(SmartBlockDataManager dataManager) {
+    SmartBlockTicker(SmartBlockDataManager dataManager) {
         this.dataManager = dataManager;
     }
 

@@ -24,13 +24,14 @@ import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.coretips.CoreTip;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
+import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemKey;
-import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
-import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableItem;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.logging.formatters.ILogFormatter;
 import me.mykindos.betterpvp.core.stats.Leaderboard;
+import me.mykindos.betterpvp.core.tips.Tip;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
+import org.bukkit.event.Listener;
 import org.junit.jupiter.api.Test;
 import org.mockito.exceptions.base.MockitoException;
 
@@ -80,7 +81,14 @@ class CoreBridgeTest {
      */
     private static final List<Class<?>> SCANNED_SUPERTYPES = List.of(Command.class, CoreTip.class,
             IAchievement.class, IAchievementCategory.class, IConfigAchievementLoader.class, ILogFormatter.class,
-            Leaderboard.class, Reloadable.class, SmartBlock.class, Socketable.class, SocketableItem.class);
+            Leaderboard.class, Reloadable.class, SmartBlock.class);
+    /**
+     * What a feature can register, so core's scans skip it. A class of any other kind is scanned even when a feature
+     * builds it.
+     */
+    private static final List<Class<?>> FEATURE_REGISTERED = List.of(BaseItem.class, Command.class,
+            IAchievement.class, IAchievementCategory.class, Leaderboard.class, Listener.class, Reloadable.class,
+            Tip.class);
     private static final Pattern SET_PARAMETER = Pattern.compile("\\bSet<\\s*(\\w+)\\s*>");
     private static final Pattern LOOKUP = Pattern.compile("getInstance\\(\\s*([\\w.]+)\\.class\\s*\\)");
 
@@ -208,7 +216,7 @@ class CoreBridgeTest {
         final Set<String> bridged = names(bridged());
         final Set<Class<?>> featureOwned = featureOwned();
         final Set<String> unbridged = names(daggerBuilt().stream()
-                .filter(type -> !featureOwned.contains(type))
+                .filter(type -> !(featureOwned.contains(type) && registrableByFeature(type)))
                 .filter(CoreBridgeTest::foundByScan)
                 .collect(Collectors.toSet()));
         unbridged.removeAll(bridged);
@@ -220,9 +228,16 @@ class CoreBridgeTest {
      */
     private static boolean foundByScan(Class<?> type) {
         final boolean concrete = !type.isInterface() && !Modifier.isAbstract(type.getModifiers());
-        return type.isAnnotationPresent(BPvPListener.class) || type.isAnnotationPresent(PluginAdapter.class)
+        if (Feature.class.isAssignableFrom(type)) {
+            return false;
+        }
+        return type.isAnnotationPresent(BPvPListener.class) || type.getAnnotationsByType(PluginAdapter.class).length > 0
                 || type.isAnnotationPresent(ItemKey.class) || type.isAnnotationPresent(SubCommand.class)
                 || (concrete && SCANNED_SUPERTYPES.stream().anyMatch(supertype -> supertype.isAssignableFrom(type)));
+    }
+
+    private static boolean registrableByFeature(Class<?> type) {
+        return FEATURE_REGISTERED.stream().anyMatch(kind -> kind.isAssignableFrom(type));
     }
 
     /**

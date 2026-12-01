@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.logging.button;
 
 import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.repository.ClanHistoryStore;
 import me.mykindos.betterpvp.clans.logging.menu.ClansOfPlayerMenu;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -22,12 +23,15 @@ public class PlayerButton extends AbstractItem {
     private final Client client;
     private final ClanManager clanManager;
     private final ClientManager clientManager;
+    private final ClanHistoryStore history;
     private final Windowed previous;
 
-    public PlayerButton(Client client, ClanManager clanManager, ClientManager clientManager, Windowed previous) {
+    public PlayerButton(Client client, ClanManager clanManager, ClientManager clientManager, ClanHistoryStore history,
+                        Windowed previous) {
         this.client = client;
         this.clanManager = clanManager;
         this.clientManager = clientManager;
+        this.history = history;
         this.previous = previous;
     }
 
@@ -64,6 +68,6 @@ public class PlayerButton extends AbstractItem {
      */
     @Override
     public void handleClick(@NotNull ClickType clickType, @NotNull Player player, @NotNull InventoryClickEvent event) {
-        new ClansOfPlayerMenu(client, clanManager, clientManager, previous).show(player);
+        new ClansOfPlayerMenu(client, clanManager, clientManager, history, previous).show(player);
     }
 }

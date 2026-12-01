@@ -35,7 +35,9 @@ import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
+import me.mykindos.betterpvp.core.framework.agones.DrainRoute;
 import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
+import me.mykindos.betterpvp.core.framework.agones.ServerDrain;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
@@ -110,6 +112,7 @@ final class CoreSystemBridge extends AbstractModule {
         bind(DamageLogManager.class).toProvider(component::damageLogManager);
         bind(Database.class).toProvider(component::database);
         bind(DialogSessions.class).toProvider(component::dialogSessions);
+        bind(DrainRoute.class).toProvider(component::drainRoute);
         bind(EffectManager.class).toProvider(component::effectManager);
         bind(EnergyService.class).toProvider(component::energyService);
         bind(EntityHealthService.class).toProvider(component::entityHealthService);
@@ -146,6 +149,7 @@ final class CoreSystemBridge extends AbstractModule {
         bind(PropertyMapper.class).toProvider(component::propertyMapper);
         bind(ResourcePackService.class).toProvider(component::resourcePackService);
         bind(RoleGate.class).toProvider(component::roleGate);
+        bind(ServerDrain.class).toProvider(component::serverDrain);
         bind(ServerLabel.class).toProvider(component::serverLabel);
         bind(ServerMetrics.class).toProvider(component::serverMetrics);
         bind(SidebarController.class).toProvider(component::sidebarController);

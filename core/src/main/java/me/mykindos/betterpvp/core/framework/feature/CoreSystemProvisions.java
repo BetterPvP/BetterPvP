@@ -15,7 +15,9 @@ import me.mykindos.betterpvp.core.effects.ProtectionConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
 import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
+import me.mykindos.betterpvp.core.framework.agones.DrainRoute;
 import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
+import me.mykindos.betterpvp.core.framework.agones.ServerDrain;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
 import me.mykindos.betterpvp.core.framework.chat.ChatCallbacks;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
@@ -62,6 +64,8 @@ public interface CoreSystemProvisions {
 
     DialogSessions dialogSessions();
 
+    DrainRoute drainRoute();
+
     GameServerSdk gameServerSdk();
 
     GlobalBlockBreakRulesImpl globalBlockBreakRulesImpl();
@@ -81,6 +85,8 @@ public interface CoreSystemProvisions {
     PrivateMessages privateMessages();
 
     ResourcePackService resourcePackService();
+
+    ServerDrain serverDrain();
 
     ServerLabel serverLabel();
 

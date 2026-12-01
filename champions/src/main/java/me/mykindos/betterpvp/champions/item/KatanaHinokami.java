@@ -57,7 +57,6 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
     private final DashInteraction dashInteraction;
     private final HardSlashInteraction hardSlashInteraction;
     private final BattoDoInteraction battoDoInteraction;
-    private final DamageEventProcessor damageEventProcessor;
 
     private double primaryAttackReach;
 
@@ -74,9 +73,8 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
         // Interactions with forked config
         this.dashInteraction = new DashInteraction(cooldownManager, effectManager, config.fork("dash"));
         this.hardSlashInteraction = new HardSlashInteraction(cooldownManager, config.fork("hard-slash"),
-        damageEventProcessor);
+                damageEventProcessor);
         this.battoDoInteraction = new BattoDoInteraction(config.fork("batto_do"), damageEventProcessor);
-        this.damageEventProcessor = damageEventProcessor;
 
         addBaseComponent(buildInteractions(cooldownManager));
         addBaseComponent(TooltipSpriteComponent.of("\uE006"));

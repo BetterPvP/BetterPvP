@@ -97,8 +97,8 @@ public class MeridianBeamAbility extends CooldownInteraction implements Displaye
                 hitbox,
                 (long) (travelSeconds * 1000L),
                 damage,
-                this
-        , damageEventProcessor);
+                this,
+                damageEventProcessor);
 
         beam.redirect(player.getLocation().getDirection().multiply(speed));
         beams.computeIfAbsent(player, p -> new ArrayList<>()).add(beam);

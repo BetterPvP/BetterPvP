@@ -47,7 +47,6 @@ public class Mjolnir extends WeaponItem implements Reloadable {
     private final Heavensplitter heavensplitter;
     @EqualsAndHashCode.Exclude
     private final Champions champions;
-    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
     Mjolnir(Champions champions, CooldownManager cooldownManager, ItemFactory itemFactory, EffectManager effectManager,
@@ -56,7 +55,6 @@ public class Mjolnir extends WeaponItem implements Reloadable {
         this.champions = champions;
         this.skyforgedAscent = new SkyforgedAscent(effectManager, cooldownManager, itemFactory, clientManager);
         this.heavensplitter = new Heavensplitter(this, itemFactory, damageEventProcessor);
-        this.damageEventProcessor = damageEventProcessor;
 
         // Create and add the tilling tremor ability
         addBaseComponent(InteractionContainerComponent.builder()

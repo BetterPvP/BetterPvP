@@ -49,7 +49,6 @@ public class Thornfang extends WeaponItem implements Reloadable {
     private final Vipersprint vipersprint;
     private final Needlegrasp needlegrasp;
     private final HuntersBrand huntersBrand;
-    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
     Thornfang(Champions champions, CooldownManager cooldownManager, ClientManager clientManager,
@@ -60,11 +59,10 @@ public class Thornfang extends WeaponItem implements Reloadable {
         this.huntersBrand = new HuntersBrand(champions, itemFactory, effectManager, this);
 
         this.vipersprint = new Vipersprint(champions, cooldownManager, clientManager, effectManager,
-        damageEventProcessor);
+                damageEventProcessor);
 
         // Pass huntersBrand to Needlegrasp
         this.needlegrasp = new Needlegrasp(champions, cooldownManager, huntersBrand);
-        this.damageEventProcessor = damageEventProcessor;
 
         addBaseComponent(InteractionContainerComponent.builder()
                 .root(InteractionInputs.HOLD_RIGHT_CLICK, vipersprint)

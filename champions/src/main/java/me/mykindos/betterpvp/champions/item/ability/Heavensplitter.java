@@ -97,8 +97,8 @@ public class Heavensplitter extends AbstractInteraction implements Listener, Dis
                 damage,
                 impactVelocity,
                 itemInstance,
-                this
-        , damageEventProcessor);
+                this,
+                damageEventProcessor);
         projectile.redirect(caster.getLocation().getDirection().multiply(velocity));
         projectile.playRedirectSound();
         projectiles.put(caster, projectile);

@@ -7,7 +7,6 @@ import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
-import me.mykindos.betterpvp.core.block.impl.CoreBlockBootstrap;
 import me.mykindos.betterpvp.core.client.achievements.loader.CoreAchievementLoader;
 import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -50,8 +49,6 @@ import me.mykindos.betterpvp.core.locale.TranslationService;
 import me.mykindos.betterpvp.core.logging.LoggerFactory;
 import me.mykindos.betterpvp.core.logging.appenders.DatabaseAppender;
 import me.mykindos.betterpvp.core.logging.appenders.LegacyAppender;
-import me.mykindos.betterpvp.core.metal.MetalRecipeBootstrap;
-import me.mykindos.betterpvp.core.metal.casting.CastingMoldBootstrap;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.server.Season;
 import me.mykindos.betterpvp.core.server.Server;
@@ -197,9 +194,6 @@ public class Core extends BPvPPlugin {
         // Initialize purity reforge bias registry
         this.injector.getInstance(me.mykindos.betterpvp.core.item.purity.bias.PurityReforgeBiasRegistry.class);
 
-        this.injector.getInstance(CoreBlockBootstrap.class).register();
-        this.injector.getInstance(MetalRecipeBootstrap.class).register();
-        this.injector.getInstance(CastingMoldBootstrap.class).register();
         this.injector.getInstance(ImbuementRecipeBootstrap.class).register();
     }
 

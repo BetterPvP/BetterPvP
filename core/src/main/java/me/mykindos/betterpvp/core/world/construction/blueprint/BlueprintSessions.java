@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.display.component.PermanentComponent;
@@ -56,7 +55,6 @@ import java.util.UUID;
  * quarter, and right-click builds it there, using the blueprint up. A blueprint bound to a placed structure moves that
  * structure there instead.
  */
-@BPvPListener
 @Singleton
 public class BlueprintSessions implements Listener {
 

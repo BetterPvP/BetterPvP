@@ -1,8 +1,7 @@
 package me.mykindos.betterpvp.core.world.zone;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -25,14 +24,13 @@ import org.bukkit.inventory.EquipmentSlot;
  * Runs at {@link EventPriority#LOW} so a zone denial lands before later protection handlers (which early-return on an
  * already-cancelled event). With no rules and no {@code ZoneInteractEvent} handlers, this is a no-op.
  */
-@BPvPListener
 @Singleton
 public class ZoneInteractionListener implements Listener {
 
     private final ZoneManager zoneManager;
 
     @Inject
-    private ZoneInteractionListener(ZoneManager zoneManager) {
+    ZoneInteractionListener(ZoneManager zoneManager) {
         this.zoneManager = zoneManager;
     }
 

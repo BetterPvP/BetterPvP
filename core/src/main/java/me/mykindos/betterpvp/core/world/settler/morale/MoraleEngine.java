@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.world.settler.morale;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
 import me.mykindos.betterpvp.core.world.settler.SettlerLeaveReason;
@@ -24,7 +23,6 @@ import java.util.function.LongSupplier;
  * Keeps every settler's morale current, and sends away a settler that has been unhappy for too long. Like wages, only
  * the server holding a site's world settles it.
  */
-@BPvPListener
 @Singleton
 public class MoraleEngine implements Listener {
 

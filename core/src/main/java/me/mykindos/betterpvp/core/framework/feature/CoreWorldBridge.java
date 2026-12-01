@@ -72,6 +72,7 @@ import me.mykindos.betterpvp.core.world.site.crew.CrewService;
 import me.mykindos.betterpvp.core.world.site.storage.LocalSiteRecordImport;
 import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
+import me.mykindos.betterpvp.core.world.zone.discovery.ZoneDiscoveryService;
 
 /**
  * Hands Guice the instances {@link CoreComponent} builds for core's worlds, scenes, quests and their content
@@ -157,6 +158,7 @@ final class CoreWorldBridge extends AbstractModule {
         bind(WorldContentService.class).toProvider(component::worldContentService);
         bind(WorldHandler.class).toProvider(component::worldHandler);
         bind(WorldSites.class).toProvider(component::worldSites);
+        bind(ZoneDiscoveryService.class).toProvider(component::zoneDiscoveryService);
         bind(ZoneManager.class).toProvider(component::zoneManager);
         bind(new TypeLiteral<TypedConfig<CutsceneConfig>>() {}).toProvider(component::cutsceneConfig);
         bind(new TypeLiteral<TypedConfig<WorldConfig>>() {}).toProvider(component::worldConfig);

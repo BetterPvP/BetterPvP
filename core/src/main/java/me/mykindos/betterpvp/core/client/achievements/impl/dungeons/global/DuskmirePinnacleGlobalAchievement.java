@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.dungeons.global;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.types.SingleSimpleAchievement;
@@ -20,7 +20,7 @@ import java.util.List;
 public class DuskmirePinnacleGlobalAchievement extends SingleSimpleAchievement {
 
     @Inject
-    public DuskmirePinnacleGlobalAchievement() {
+    DuskmirePinnacleGlobalAchievement() {
         super("Beat the Duskmire Pinnacle",
                 new NamespacedKey("dungeons", "duskmire_pinnacle_global_1"),
                 AchievementCategories.DUNGEONS,

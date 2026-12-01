@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
@@ -19,7 +19,7 @@ public class SetSpawnCommand extends Command {
     private final WorldHandler worldHandler;
 
     @Inject
-    public SetSpawnCommand(Core core, WorldHandler worldHandler) {
+    SetSpawnCommand(Core core, WorldHandler worldHandler) {
         this.core = core;
         this.worldHandler = worldHandler;
     }

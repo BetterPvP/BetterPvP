@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.clans;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.types.SingleSimpleAchievement;
@@ -21,7 +21,7 @@ import java.util.List;
 @BPvPListener
 public class SetCoreAchievement extends SingleSimpleAchievement {
     @Inject
-    public SetCoreAchievement() {
+    SetCoreAchievement() {
         super("Set Core", new NamespacedKey("clans", "set_core"),
                 AchievementCategories.CLANS,
                 StatFilterType.ALL,

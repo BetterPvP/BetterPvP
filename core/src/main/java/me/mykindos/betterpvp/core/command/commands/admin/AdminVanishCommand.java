@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -9,21 +9,18 @@ import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
 @Singleton
-@BPvPListener
 @CustomLog
-public class AdminVanishCommand extends Command implements Listener {
+public class AdminVanishCommand extends Command {
 
     private final Set<UUID> vanished = new HashSet<>();
     private final EffectManager effectManager;
@@ -31,7 +28,7 @@ public class AdminVanishCommand extends Command implements Listener {
     private final String effectName;
 
     @Inject
-    public AdminVanishCommand(EffectManager effectManager, ClientManager clientManager) {
+    AdminVanishCommand(EffectManager effectManager, ClientManager clientManager) {
         this.effectManager = effectManager;
         this.clientManager = clientManager;
         this.effectName = "commandVanish";

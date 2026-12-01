@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.champions;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.types.SingleSimpleAchievement;
@@ -21,7 +21,7 @@ import java.util.List;
 @BPvPListener
 public class FleshHookAchievement extends SingleSimpleAchievement {
     @Inject
-    public FleshHookAchievement() {
+    FleshHookAchievement() {
         super("Come Back Here!",
                 new NamespacedKey("champions", "flesh_hook_100"),
                 AchievementCategories.CHAMPIONS,

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
@@ -25,7 +25,7 @@ public class AdminReplyCommand extends Command {
     private final CrossServerMessageService crossServerMessageService;
 
     @Inject
-    public AdminReplyCommand(Core core, ClientManager clientManager, CrossServerMessageService crossServerMessageService) {
+    AdminReplyCommand(Core core, ClientManager clientManager, CrossServerMessageService crossServerMessageService) {
         this.core = core;
         this.clientManager = clientManager;
         this.crossServerMessageService = crossServerMessageService;

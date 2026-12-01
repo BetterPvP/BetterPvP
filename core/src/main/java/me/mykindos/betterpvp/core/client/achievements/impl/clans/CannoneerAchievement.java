@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.clans;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.types.SingleSimpleAchievement;
@@ -22,7 +22,7 @@ import java.util.List;
 public class CannoneerAchievement extends SingleSimpleAchievement {
 
     @Inject
-    public CannoneerAchievement() {
+    CannoneerAchievement() {
         super("Cannoneer",
                 new NamespacedKey("clans", "cannoneer"),
                 AchievementCategories.CLANS,

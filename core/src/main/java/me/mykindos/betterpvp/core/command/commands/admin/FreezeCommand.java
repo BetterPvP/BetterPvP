@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -21,7 +21,7 @@ public class FreezeCommand extends Command implements IConsoleCommand {
     private final EffectManager effectManager;
 
     @Inject
-    public FreezeCommand(ClientManager clientManager, EffectManager effectManager) {
+    FreezeCommand(ClientManager clientManager, EffectManager effectManager) {
         this.clientManager = clientManager;
         this.effectManager = effectManager;
         this.aliases.add("unfreeze");

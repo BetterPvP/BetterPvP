@@ -1,13 +1,12 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDController;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDItem;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
@@ -30,6 +29,12 @@ import java.util.UUID;
 
 @Singleton
 public class SearchCommand extends Command {
+
+    @Inject
+    SearchCommand(SearchItemSubCommand item, SearchPlayerSubCommand player, SearchOnlineSubCommand online) {
+        subCommands.addAll(List.of(item, player, online));
+    }
+
     @Override
     public String getName() {
         return "search";
@@ -46,13 +51,12 @@ public class SearchCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(SearchCommand.class)
     public static class SearchItemSubCommand extends Command {
         private final UUIDManager uuidManager;
         private final LogRepository logRepository;
 
         @Inject
-        public SearchItemSubCommand(UUIDManager uuidManager, LogRepository logRepository) {
+        SearchItemSubCommand(UUIDManager uuidManager, LogRepository logRepository) {
             this.uuidManager = uuidManager;
             this.logRepository = logRepository;
         }
@@ -122,14 +126,13 @@ public class SearchCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(SearchCommand.class)
     public static class SearchPlayerSubCommand extends Command {
 
         private final ClientManager clientManager;
         private final LogRepository logRepository;
 
         @Inject
-        public SearchPlayerSubCommand(ClientManager clientManager, LogRepository logRepository) {
+        SearchPlayerSubCommand(ClientManager clientManager, LogRepository logRepository) {
             this.clientManager = clientManager;
             this.logRepository = logRepository;
         }
@@ -181,14 +184,16 @@ public class SearchCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(SearchCommand.class)
     public static class SearchOnlineSubCommand extends Command {
 
-        @Inject
-        ClientManager clientManager;
+        private final ClientManager clientManager;
+        private final UUIDController uuidController;
 
         @Inject
-        UUIDController uuidController;
+        SearchOnlineSubCommand(ClientManager clientManager, UUIDController uuidController) {
+            this.clientManager = clientManager;
+            this.uuidController = uuidController;
+        }
 
         @Override
         public String getName() {

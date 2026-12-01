@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.dungeons.braewood_citadel;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategory;
 import me.mykindos.betterpvp.core.client.achievements.category.SubCategory;
@@ -17,7 +18,8 @@ import org.bukkit.Material;
 @SubCategory(DungeonsCategory.class)
 public class BraewoodCitadelCategory extends AchievementCategory {
 
-    public BraewoodCitadelCategory() {
+    @Inject
+    BraewoodCitadelCategory() {
         super(AchievementCategories.DUNGEONS_BRAEWOOD_CITADEL_PERIOD);
     }
 

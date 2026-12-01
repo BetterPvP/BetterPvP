@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.stats.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
@@ -23,7 +23,7 @@ public class CombatStatListener implements Listener {
     private final DamageLogManager damageLogManager;
 
     @Inject
-    public CombatStatListener(ClientManager clientManager, DamageLogManager damageLogManager) {
+    CombatStatListener(ClientManager clientManager, DamageLogManager damageLogManager) {
         this.clientManager = clientManager;
         this.damageLogManager = damageLogManager;
     }

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.events.bosses.global;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.types.SingleSimpleAchievement;
@@ -20,7 +20,7 @@ import java.util.List;
 public class DeepCreatureGlobalAchievement extends SingleSimpleAchievement {
 
     @Inject
-    public DeepCreatureGlobalAchievement() {
+    DeepCreatureGlobalAchievement() {
         super("Kill the Deep Creature",
                 new NamespacedKey("events", "deep_creature_global_1"),
                 AchievementCategories.EVENT,

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.repair;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRarity;
@@ -41,11 +41,14 @@ import org.bukkit.inventory.ItemStack;
 @Singleton
 public class SalvageStationListener implements Listener {
 
-    @Inject
-    private ItemFactory itemFactory;
+    private final ItemFactory itemFactory;
+    private final SalvageService salvageService;
 
     @Inject
-    private SalvageService salvageService;
+    SalvageStationListener(ItemFactory itemFactory, SalvageService salvageService) {
+        this.itemFactory = itemFactory;
+        this.salvageService = salvageService;
+    }
 
     @EventHandler(ignoreCancelled = true)
     public void onInteract(PlayerInteractEvent event) {

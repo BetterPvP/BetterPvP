@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.block.data.storage;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Value;
 import me.mykindos.betterpvp.core.Core;
@@ -71,7 +71,8 @@ public class DatabaseSmartBlockDataStorage implements SmartBlockDataStorage {
             });
 
     private final Database database;
-    private final SmartBlockFactory smartBlockFactory;
+    // The factory loads block data through this storage, so it is fetched when first used
+    private final Provider<SmartBlockFactory> smartBlockFactory;
     private final Provider<SmartBlockDataManager> dataManagerProvider;
     private final SmartBlockDataSerializationService serializationService;
     private final SmartBlockChunkLoadingService chunkLoadingService;
@@ -81,12 +82,12 @@ public class DatabaseSmartBlockDataStorage implements SmartBlockDataStorage {
     private final Map<String, Class<?>> dataTypeClassCache = new ConcurrentHashMap<>();
 
     @Inject
-    public DatabaseSmartBlockDataStorage(Database database,
-                                         SmartBlockFactory smartBlockFactory,
-                                         Provider<SmartBlockDataManager> dataManagerProvider,
-                                         SmartBlockDataSerializationService serializationService,
-                                         SmartBlockChunkLoadingService chunkLoadingService,
-                                         Core plugin) {
+    DatabaseSmartBlockDataStorage(Database database,
+                                  Provider<SmartBlockFactory> smartBlockFactory,
+                                  Provider<SmartBlockDataManager> dataManagerProvider,
+                                  SmartBlockDataSerializationService serializationService,
+                                  SmartBlockChunkLoadingService chunkLoadingService,
+                                  Core plugin) {
         this.database = database;
         this.smartBlockFactory = smartBlockFactory;
         this.dataManagerProvider = dataManagerProvider;
@@ -252,7 +253,7 @@ public class DatabaseSmartBlockDataStorage implements SmartBlockDataStorage {
         final String expectedType = row.get(SMART_BLOCK_DATA.BLOCK_TYPE);
 
         final Block block = BlockKeys.getBlockByKey(blockKey, chunk);
-        final SmartBlockInstance instance = smartBlockFactory.load(block).orElse(null);
+        final SmartBlockInstance instance = smartBlockFactory.get().load(block).orElse(null);
         if (instance == null) {
             log.warn("No SmartBlock found at block_key {} in chunk {},{}, skipping",
                     blockKey, chunk.getX(), chunk.getZ()).submit();

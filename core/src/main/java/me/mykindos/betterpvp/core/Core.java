@@ -6,7 +6,6 @@ import com.google.inject.Injector;
 import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Setter;
-import me.mykindos.betterpvp.core.block.SmartBlockModule;
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
 import me.mykindos.betterpvp.core.block.impl.CoreBlockBootstrap;
 import me.mykindos.betterpvp.core.client.achievements.loader.CoreAchievementLoader;
@@ -125,7 +124,6 @@ public class Core extends BPvPPlugin {
         services = DaggerCoreComponent.factory().create(this, new GuiceCoreServices(guice::get));
         injector = Guice.createInjector(new CoreInjectorModule(this),
                 new ConfigInjectorModule(this, fields),
-                new SmartBlockModule(),
                 new CoreBridgeModule(services));
         guice.set(injector);
 

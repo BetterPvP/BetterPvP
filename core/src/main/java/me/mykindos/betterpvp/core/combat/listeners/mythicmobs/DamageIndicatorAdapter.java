@@ -2,18 +2,16 @@ package me.mykindos.betterpvp.core.combat.listeners.mythicmobs;
 
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.lumine.mythic.bukkit.MythicBukkit;
 import io.lumine.mythic.core.mobs.ActiveMob;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageIndicatorEvent;
 import me.mykindos.betterpvp.core.config.TypedConfig;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -39,10 +37,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-@PluginAdapter("ModelEngine")
-@PluginAdapter("MythicMobs")
-@PluginAdapter("PacketEvents")
-@BPvPListener
 @Singleton
 public class DamageIndicatorAdapter implements Listener {
 

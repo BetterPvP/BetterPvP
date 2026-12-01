@@ -1,20 +1,17 @@
 package me.mykindos.betterpvp.core.combat.adapters;
 
-import com.google.inject.Singleton;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.nms.entity.HitboxEntity;
 import io.lumine.mythic.api.adapters.AbstractEntity;
 import io.lumine.mythic.bukkit.MythicBukkit;
 import io.lumine.mythic.bukkit.utils.serialize.Optl;
 import io.lumine.mythic.core.mobs.ActiveMob;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.throwables.events.ThrowableHitEntityEvent;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
-import me.mykindos.betterpvp.core.framework.role.RunsOn;
-import me.mykindos.betterpvp.core.framework.role.ServerRole;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.events.FetchNearbyEntityEvent;
 import net.kyori.adventure.text.Component;
@@ -27,13 +24,13 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import java.util.HashSet;
 import java.util.Set;
 
-@RunsOn({ServerRole.RESOURCE, ServerRole.DUNGEON, ServerRole.EVENT})
-@PluginAdapter("ModelEngine")
-@PluginAdapter("MythicMobs")
 @Singleton
-@BPvPListener
 @CustomLog
 public class ModelEngineDamageAdapter implements Listener {
+
+    @Inject
+    ModelEngineDamageAdapter() {
+    }
 
     /**
      *  Super important!

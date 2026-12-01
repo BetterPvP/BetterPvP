@@ -1,20 +1,18 @@
 package me.mykindos.betterpvp.core.recipe.crafting;
 
 import lombok.Getter;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.access.AccessScope;
 import me.mykindos.betterpvp.core.access.ItemAccessService;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
+import me.mykindos.betterpvp.core.recipe.RecipeAccess;
 import me.mykindos.betterpvp.core.recipe.RecipeIngredient;
 import me.mykindos.betterpvp.core.recipe.RecipeType;
-import net.kyori.adventure.key.Key;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -39,13 +37,8 @@ public class ShapedCraftingRecipe implements CraftingRecipe {
     private final int height;
     private final boolean needsBlueprint;
 
-    /**
-     * The namespaced key under which this recipe is registered.
-     * Set by {@link CraftingRecipeRegistry#registerRecipe(NamespacedKey, CraftingRecipe)} after registration.
-     * Used by {@link #canCraft(Player)} to delegate to {@link ItemAccessService}.
-     */
-    @Nullable
-    private NamespacedKey recipeKey;
+    /** Bound by {@link CraftingRecipeRegistry#registerRecipe(NamespacedKey, CraftingRecipe)}, read by {@link #canCraft}. */
+    private final RecipeAccess access = new RecipeAccess();
 
     /**
      * Creates a new shaped recipe.
@@ -157,9 +150,9 @@ public class ShapedCraftingRecipe implements CraftingRecipe {
         return RecipeType.SHAPED_CRAFTING;
     }
 
-    /** Called by {@link CraftingRecipeRegistry} to store the key after registration. */
-    public void setRecipeKey(@NotNull NamespacedKey key) {
-        this.recipeKey = key;
+    /** Called once by {@link CraftingRecipeRegistry} when it registers this recipe. */
+    public void bind(@NotNull NamespacedKey key, @NotNull ItemAccessService accessService) {
+        access.bind(key, accessService);
     }
 
     /**
@@ -170,15 +163,7 @@ public class ShapedCraftingRecipe implements CraftingRecipe {
      */
     @Override
     public boolean canCraft(@Nullable Player player) {
-        if (player == null || recipeKey == null) return true;
-        try {
-            ItemAccessService service = JavaPlugin.getPlugin(Core.class)
-                    .getInjector().getInstance(ItemAccessService.class);
-            Key key = Key.key(recipeKey.namespace(), recipeKey.getKey());
-            return service.isAllowed(player, result, key, AccessScope.CRAFT);
-        } catch (Exception e) {
-            return true;
-        }
+        return access.allows(player, result);
     }
 
     @Override

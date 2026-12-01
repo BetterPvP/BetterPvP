@@ -19,7 +19,6 @@ clans/src/main/java/me/mykindos/betterpvp/clans/clans/transport/ClanTravelHubMen
 clans/src/main/java/me/mykindos/betterpvp/clans/clans/transport/CoreTransportButton.java
 clans/src/main/java/me/mykindos/betterpvp/clans/clans/transport/SpawnTransportButton.java
 core/src/main/java/me/mykindos/betterpvp/core/Core.java
-core/src/main/java/me/mykindos/betterpvp/core/anvil/AnvilRecipe.java
 core/src/main/java/me/mykindos/betterpvp/core/chat/channels/ServerChatChannel.java
 core/src/main/java/me/mykindos/betterpvp/core/client/achievements/category/loader/AchievementCategoryLoader.java
 core/src/main/java/me/mykindos/betterpvp/core/client/achievements/category/loader/CoreAchievementCategoryLoader.java
@@ -67,7 +66,6 @@ core/src/main/java/me/mykindos/betterpvp/core/framework/feature/CoreItemBridge.j
 core/src/main/java/me/mykindos/betterpvp/core/framework/feature/CoreSystemBridge.java
 core/src/main/java/me/mykindos/betterpvp/core/framework/feature/CoreWorldBridge.java
 core/src/main/java/me/mykindos/betterpvp/core/framework/feature/GuiceCoreServices.java
-core/src/main/java/me/mykindos/betterpvp/core/imbuement/ImbuementRecipe.java
 core/src/main/java/me/mykindos/betterpvp/core/injector/CoreInjectorModule.java
 core/src/main/java/me/mykindos/betterpvp/core/item/ItemLoader.java
 core/src/main/java/me/mykindos/betterpvp/core/item/attunement/GuiAttunement.java
@@ -108,8 +106,6 @@ core/src/main/java/me/mykindos/betterpvp/core/playerstate/session/PlayerHandoff.
 core/src/main/java/me/mykindos/betterpvp/core/playerstate/session/PlayerHandoffListener.java
 core/src/main/java/me/mykindos/betterpvp/core/playerstate/session/PlayerLocator.java
 core/src/main/java/me/mykindos/betterpvp/core/quest/primitive/QuestPrimitiveRegistry.java
-core/src/main/java/me/mykindos/betterpvp/core/recipe/crafting/ShapedCraftingRecipe.java
-core/src/main/java/me/mykindos/betterpvp/core/recipe/crafting/ShapelessCraftingRecipe.java
 core/src/main/java/me/mykindos/betterpvp/core/recipe/crafting/menu/AbstractCraftingGui.java
 core/src/main/java/me/mykindos/betterpvp/core/recipe/menu/GuiCastingRecipeViewer.java
 core/src/main/java/me/mykindos/betterpvp/core/recipe/menu/GuiCraftingRecipeViewer.java

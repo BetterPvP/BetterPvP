@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.discovery;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.world.site.crew.Crew;
 import me.mykindos.betterpvp.core.world.site.crew.CrewService;
 import me.mykindos.betterpvp.clans.world.travel.Destination;

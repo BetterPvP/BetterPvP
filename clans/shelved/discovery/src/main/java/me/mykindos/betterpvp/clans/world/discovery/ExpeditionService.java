@@ -1,8 +1,9 @@
 package me.mykindos.betterpvp.clans.world.discovery;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.site.crew.Crew;
 import me.mykindos.betterpvp.core.world.site.crew.CrewService;
@@ -23,11 +24,9 @@ import me.mykindos.betterpvp.clans.world.travel.ServerLocation;
 import me.mykindos.betterpvp.clans.world.travel.TravelHistory;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -72,7 +71,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * @see Expedition for the per-crew state
  * @see ShipFrame for the geometry that puts the virtual sea back beside the real hull
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class ExpeditionService implements Listener {
@@ -86,41 +84,7 @@ public class ExpeditionService implements Listener {
     /** Deliberately the lowest thing on the action bar: a speed readout should never hide a cooldown or a warning. */
     private static final int EXPEDITION_ACTION_BAR_PRIORITY = 1000;
 
-    /**
-     * The island template used for the open sea. Not a destination: it is allocated by this service and must never be
-     * offered as somewhere to visit.
-     */
-    @Inject
-    @Config(path = "clans.discovery.limbo-template", defaultValue = "limbo")
-    private String limboTemplate;
-
-    @Inject
-    @Config(path = "clans.discovery.base-speed", defaultValue = "2.0")
-    private double baseSpeed;
-
-    @Inject
-    @Config(path = "clans.discovery.rudder-in-rate", defaultValue = "0.9")
-    private double rudderInRate;
-
-    @Inject
-    @Config(path = "clans.discovery.rudder-out-rate", defaultValue = "0.12")
-    private double rudderOutRate;
-
-    @Inject
-    @Config(path = "clans.discovery.rudder-resistance", defaultValue = "0.65")
-    private double rudderResistance;
-
-    @Inject
-    @Config(path = "clans.discovery.max-yaw-rate", defaultValue = "14.0")
-    private double maxYawRate;
-
-    @Inject
-    @Config(path = "clans.discovery.hull-response", defaultValue = "1.6")
-    private double hullResponse;
-
-    @Inject
-    @Config(path = "clans.discovery.turn-drag", defaultValue = "0.35")
-    private double turnDrag;
+    private final TypedConfig<DiscoveryConfig> config;
 
     private final IslandTemplateRegistry templates;
     private final IslandInstanceManager instances;
@@ -158,7 +122,9 @@ public class ExpeditionService implements Listener {
                              @NotNull WorldHandler worldHandler, @NotNull IndicatorService indicators,
                              @NotNull SteeringService steering, @NotNull HazardService hazards,
                              @NotNull SightingService sightings, @NotNull WindService wind,
-                             @NotNull ContestedLandingPolicy contests, @NotNull VoyageService voyageService) {
+                             @NotNull ContestedLandingPolicy contests, @NotNull VoyageService voyageService,
+                             @NotNull TypedConfig<DiscoveryConfig> config) {
+        this.config = config;
         this.templates = templates;
         this.instances = instances;
         this.shipService = shipService;
@@ -179,7 +145,7 @@ public class ExpeditionService implements Listener {
 
     /** Whether expeditions are possible at all — false when the limbo template is missing from config. */
     public boolean canDepart() {
-        return templates.get(limboTemplate).isPresent();
+        return templates.get(config.get().getLimboTemplate()).isPresent();
     }
 
     /** The expedition {@code player} is on, if any. */
@@ -198,9 +164,9 @@ public class ExpeditionService implements Listener {
             return CompletableFuture.completedFuture(false);
         }
 
-        final Optional<IslandTemplate> template = templates.get(limboTemplate);
+        final Optional<IslandTemplate> template = templates.get(config.get().getLimboTemplate());
         if (template.isEmpty()) {
-            log.warn("No island template '{}' - expeditions cannot run", limboTemplate).submit();
+            log.warn("No island template '{}' - expeditions cannot run", config.get().getLimboTemplate()).submit();
             opening.remove(crew.getCaptain());
             return CompletableFuture.completedFuture(false);
         }
@@ -255,8 +221,10 @@ public class ExpeditionService implements Listener {
         }
 
         final Location anchor = moored.getAnchor();
-        final ShipDynamicsConfig handling = new ShipDynamicsConfig(baseSpeed, rudderInRate, rudderOutRate,
-                rudderResistance, maxYawRate, hullResponse, turnDrag);
+        final DiscoveryConfig knobs = config.get();
+        final ShipDynamicsConfig handling = new ShipDynamicsConfig(knobs.getBaseSpeed(), knobs.getRudderInRate(),
+                knobs.getRudderOutRate(), knobs.getRudderResistance(), knobs.getMaxYawRate(), knobs.getHullResponse(),
+                knobs.getTurnDrag());
         final Expedition expedition = new Expedition(crew, limbo,
                 new ShipDynamics(handling, anchor.getYaw()), new Ocean(0, 0),
                 moored.getHull(), anchor, waterLevelAt(anchor), System.currentTimeMillis());

@@ -8,7 +8,7 @@ import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemGroup;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import net.kyori.adventure.text.Component;
-import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccessComponent;
+import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
 import me.mykindos.betterpvp.core.item.config.Config;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import me.mykindos.betterpvp.progression.profession.fishing.bait.ability.BaitAbility;
@@ -33,7 +33,8 @@ public abstract class BaitItem extends BaseItem implements Reloadable {
      * @param rarity  The item rarity
      * @param ability The bait ability
      */
-    protected BaitItem(BPvPPlugin plugin, Component name, ItemStack model, ItemRarity rarity, BaitAbility ability) {
+    protected BaitItem(BPvPPlugin plugin, Component name, ItemStack model, ItemRarity rarity, BaitAbility ability,
+                       RestrictedAccess restrictedAccess) {
         super(name, model, ItemGroup.TOOL, rarity);
         this.ability = ability;
         this.plugin = plugin;
@@ -44,7 +45,7 @@ public abstract class BaitItem extends BaseItem implements Reloadable {
                 .build());
 
         // Gate crafting behind the Expert Baiter skill via ExpertBaiterAccessProvider.
-        addBaseComponent(new RestrictedAccessComponent(Set.of(AccessScope.CRAFT)));
+        addBaseComponent(restrictedAccess.component(Set.of(AccessScope.CRAFT)));
     }
     
     @Override

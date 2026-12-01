@@ -7,7 +7,7 @@ import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
-import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccessComponent;
+import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
 import me.mykindos.betterpvp.core.item.impl.MagicEssence;
 import me.mykindos.betterpvp.core.recipe.RecipeIngredient;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
@@ -36,9 +36,10 @@ public class SpeedyBaitItem extends BaitItem {
      * @param loreRenderer The lore renderer
      */
     @Inject
-    public SpeedyBaitItem(Progression progression, SpeedyBaitAbility ability) {
-        super(progression, translatableName("progression.item.speedy-bait.name"), new ItemStack(Material.ORANGE_GLAZED_TERRACOTTA), ItemRarity.UNCOMMON, ability);
-        addBaseComponent(new RestrictedAccessComponent(Set.of(AccessScope.CRAFT)));
+    public SpeedyBaitItem(Progression progression, SpeedyBaitAbility ability, RestrictedAccess restrictedAccess) {
+        super(progression, translatableName("progression.item.speedy-bait.name"),
+                new ItemStack(Material.ORANGE_GLAZED_TERRACOTTA), ItemRarity.UNCOMMON, ability, restrictedAccess);
+        addBaseComponent(restrictedAccess.component(Set.of(AccessScope.CRAFT)));
     }
 
 

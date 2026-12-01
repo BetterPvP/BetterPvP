@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.world.discovery.hazard;
 
-import com.google.inject.Provider;
+import jakarta.inject.Provider;
+import java.util.function.Supplier;
 import lombok.Value;
 import me.mykindos.betterpvp.clans.world.discovery.Expedition;
 import me.mykindos.betterpvp.clans.world.discovery.ExpeditionService;
@@ -52,11 +53,11 @@ public class Iceberg extends Hazard {
     /** How the archetype is registered, and everything one iceberg needs to end an expedition. */
     public static class Archetype implements HazardArchetype {
 
-        private final HazardConfig config;
+        private final Supplier<HazardConfig> config;
         private final EffectManager effects;
         private final Provider<ExpeditionService> expeditions;
 
-        public Archetype(@NotNull HazardConfig config, @NotNull EffectManager effects,
+        public Archetype(@NotNull Supplier<HazardConfig> config, @NotNull EffectManager effects,
                          @NotNull Provider<ExpeditionService> expeditions) {
             this.config = config;
             this.effects = effects;
@@ -79,7 +80,7 @@ public class Iceberg extends Hazard {
         }
     }
 
-    private final HazardConfig config;
+    private final Supplier<HazardConfig> config;
     private final EffectManager effects;
     private final Provider<ExpeditionService> expeditions;
 
@@ -88,7 +89,7 @@ public class Iceberg extends Hazard {
 
     private final List<BlockDisplay> shards = new ArrayList<>(SHARD_COUNT);
 
-    private Iceberg(@NotNull Archetype archetype, @NotNull OceanPoint at, @NotNull HazardConfig config,
+    private Iceberg(@NotNull Archetype archetype, @NotNull OceanPoint at, @NotNull Supplier<HazardConfig> config,
                     @NotNull EffectManager effects, @NotNull Provider<ExpeditionService> expeditions) {
         super(archetype, at);
         this.config = config;
@@ -123,8 +124,8 @@ public class Iceberg extends Hazard {
         if (limbo != null) {
             // Before the recall, while they are still aboard: the return teleport is what they are meant to spend it on.
             for (Player sailor : limbo.getPlayers()) {
-                effects.addEffect(sailor, EffectTypes.BLINDNESS, 1, config.getStrandedBlindnessMillis());
-                effects.addEffect(sailor, EffectTypes.NAUSEA, 1, config.getStrandedNauseaMillis());
+                effects.addEffect(sailor, EffectTypes.BLINDNESS, 1, config.get().getStrandedBlindnessMillis());
+                effects.addEffect(sailor, EffectTypes.NAUSEA, 1, config.get().getStrandedNauseaMillis());
 
                 // The hull itself giving way, loud and pitched right down.
                 new SoundEffect(Sound.ENTITY_ITEM_BREAK, 0.5f, 3f).play(sailor);

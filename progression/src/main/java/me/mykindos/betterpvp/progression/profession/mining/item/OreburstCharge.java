@@ -15,7 +15,7 @@ import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemGroup;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
-import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccessComponent;
+import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
 import me.mykindos.betterpvp.core.item.config.Config;
 import me.mykindos.betterpvp.core.item.impl.CoalBlockItem;
 import me.mykindos.betterpvp.core.recipe.RecipeIngredient;
@@ -57,7 +57,7 @@ public class OreburstCharge extends BaseItem implements Reloadable {
     OreburstCharge(Progression progression,
                            CooldownManager cooldownManager,
                            ThrowableHandler throwableHandler,
-                           BlockTagManager blockTagManager) {
+                           BlockTagManager blockTagManager, RestrictedAccess restrictedAccess) {
         super(translatableName("progression.item.oreburst-charge.name"), ItemStack.of(Material.FIREWORK_STAR), ItemGroup.CONSUMABLE, ItemRarity.RARE);
         this.progression = progression;
 
@@ -78,7 +78,7 @@ public class OreburstCharge extends BaseItem implements Reloadable {
                 .root(InteractionInputs.LEFT_CLICK, oreburstChargeInteraction)
                 .build());
 
-        addBaseComponent(new RestrictedAccessComponent(Set.of(AccessScope.CRAFT, AccessScope.USE, AccessScope.DAMAGE)));
+        addBaseComponent(restrictedAccess.component(Set.of(AccessScope.CRAFT, AccessScope.USE, AccessScope.DAMAGE)));
     }
 
     @Override

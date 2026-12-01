@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -16,7 +16,7 @@ public class ReforgeCommand extends Command {
     private final PurityReforgeBiasRegistry biasRegistry;
 
     @Inject
-    public ReforgeCommand(ItemFactory itemFactory, PurityReforgeBiasRegistry biasRegistry) {
+    ReforgeCommand(ItemFactory itemFactory, PurityReforgeBiasRegistry biasRegistry) {
         this.itemFactory = itemFactory;
         this.biasRegistry = biasRegistry;
     }

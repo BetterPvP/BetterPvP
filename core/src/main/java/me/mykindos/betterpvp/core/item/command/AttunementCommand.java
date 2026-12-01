@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -35,7 +35,7 @@ public class AttunementCommand extends Command {
     private final RuneSlotDistributionRegistry runeSlotRegistry;
 
     @Inject
-    public AttunementCommand(ItemFactory itemFactory, RuneSlotDistributionRegistry runeSlotRegistry) {
+    AttunementCommand(ItemFactory itemFactory, RuneSlotDistributionRegistry runeSlotRegistry) {
         this.itemFactory = itemFactory;
         this.runeSlotRegistry = runeSlotRegistry;
     }

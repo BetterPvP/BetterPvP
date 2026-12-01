@@ -1,42 +1,19 @@
 package me.mykindos.betterpvp.core;
 
-import com.google.inject.Guice;
-import com.google.inject.Inject;
-import com.google.inject.Injector;
 import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Setter;
-import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
-import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
-import me.mykindos.betterpvp.core.command.loader.CoreCommandLoader;
-import me.mykindos.betterpvp.core.config.Config;
-import me.mykindos.betterpvp.core.config.ConfigInjectorModule;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.feature.FeatureRegistry;
-import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
-import me.mykindos.betterpvp.core.framework.net.ServerLabel;
-import me.mykindos.betterpvp.core.world.site.storage.LocalSiteRecordImport;
-import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
 import me.mykindos.betterpvp.core.framework.CurrentMode;
-import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
-import me.mykindos.betterpvp.core.framework.agones.ServerDrain;
-import me.mykindos.betterpvp.core.framework.metrics.ServerMetrics;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
-import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeBootstrap;
-import me.mykindos.betterpvp.core.framework.feature.CoreBridgeModule;
 import me.mykindos.betterpvp.core.framework.feature.CoreComponent;
 import me.mykindos.betterpvp.core.framework.feature.DaggerCoreComponent;
-import me.mykindos.betterpvp.core.framework.feature.GuiceCoreServices;
-import me.mykindos.betterpvp.core.injector.CoreInjectorModule;
-import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.inventory.InvUI;
-import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypes;
-import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
 import me.mykindos.betterpvp.core.locale.TranslationService;
 import me.mykindos.betterpvp.core.logging.LoggerFactory;
 import me.mykindos.betterpvp.core.logging.appenders.DatabaseAppender;
@@ -50,22 +27,13 @@ import net.megavex.scoreboardlibrary.api.ScoreboardLibrary;
 import net.megavex.scoreboardlibrary.api.exception.NoPacketAdapterAvailableException;
 import net.megavex.scoreboardlibrary.api.noop.NoopScoreboardLibrary;
 import org.bukkit.configuration.serialization.ConfigurationSerialization;
-import org.reflections.Reflections;
-import org.reflections.scanners.Scanners;
 
-import java.lang.reflect.Field;
 import java.time.LocalDate;
-import java.util.Set;
-import java.util.concurrent.atomic.AtomicReference;
 
 @CustomLog
 public class Core extends BPvPPlugin {
 
     public static final String PACKAGE = Core.class.getPackageName();
-
-    @Getter
-    @Setter
-    private Injector injector;
 
     private Database database;
 
@@ -75,9 +43,6 @@ public class Core extends BPvPPlugin {
     private ClientManager clientManager;
 
     private FeatureRegistry featureRegistry;
-
-    @Inject
-    private UpdateEventExecutor updateEventExecutor;
 
     @Getter
     private ScoreboardLibrary scoreboardLibrary;
@@ -100,50 +65,38 @@ public class Core extends BPvPPlugin {
         // Add this appender first to ensure we still capture all logs before database is initialized
         LoggerFactory.getInstance().addAppender(new LegacyAppender());
 
-        Reflections fieldReflections = new Reflections(PACKAGE, Scanners.FieldsAnnotated);
-        Set<Field> fields = fieldReflections.getFieldsAnnotatedWith(Config.class);
+        services = DaggerCoreComponent.factory().create(this);
 
-        // Dagger and Guice each ask the other for the services the other builds, so each service exists once whichever
-        // side is asked.
-        final AtomicReference<Injector> guice = new AtomicReference<>();
-        services = DaggerCoreComponent.factory().create(this, new GuiceCoreServices(guice::get));
-        injector = Guice.createInjector(new CoreInjectorModule(this),
-                new ConfigInjectorModule(this, fields),
-                new CoreBridgeModule(services));
-        guice.set(injector);
-
-        this.database = injector.getInstance(Database.class);
+        this.database = services.database();
         database.getConnection().runDatabaseMigrations(getClass().getClassLoader(), "classpath:core-migrations/postgres/", "global");
 
         setupServerAndSeason();
-        injector.getInstance(ServerLabel.class).claim();
-        injector.getInstance(LocalSiteRecordImport.class).run();
-        injector.injectMembers(this);
+        services.serverLabel().claim();
+        services.localSiteRecordImport().run();
 
-        // Core's own features first, so the classpath scans below skip whatever they registered
-        featureRegistry = new FeatureRegistry(this, injector.getInstance(CoreCommandLoader.class), services);
+        featureRegistry = new FeatureRegistry(this, services.coreCommandLoader(), services);
         featureRegistry.enable(services.features());
-        setFeatureTypes(featureRegistry.registeredTypes());
 
         this.registerItems();
 
         LoggerFactory.getInstance().addAppender(new DatabaseAppender(database, this));
 
-        injector.getInstance(GuiScreens.class).load("core", Core.class);
+        services.guiScreens().load("core", Core.class);
 
-        clientManager = injector.getInstance(ClientManager.class);
+        clientManager = services.clientManager();
 
         this.saveConfig();
 
-        var ruleManager = injector.getInstance(RuleManager.class);
+        var ruleManager = services.ruleManager();
         ruleManager.load(this);
 
+        final UpdateEventExecutor updateEventExecutor = services.updateEventExecutor();
         updateEventExecutor.loadPlugin(this);
         updateEventExecutor.initialize();
 
         InvUI.getInstance().setPlugin(this);
 
-        var uuidManager = injector.getInstance(UUIDManager.class);
+        var uuidManager = services.uuidManager();
         uuidManager.loadObjectsFromNamespace("core");
 
         try {
@@ -158,12 +111,12 @@ public class Core extends BPvPPlugin {
     }
 
     private void registerItems() {
-        StatTypes.registerAll(this.injector.getInstance(StatTypeRegistry.class));
+        StatTypes.registerAll(services.statTypeRegistry());
 
-        // Initialize purity reforge bias registry
-        this.injector.getInstance(me.mykindos.betterpvp.core.item.purity.bias.PurityReforgeBiasRegistry.class);
+        // Built here so its loaders run at startup
+        services.purityReforgeBiasRegistry();
 
-        this.injector.getInstance(ImbuementRecipeBootstrap.class).register();
+        services.imbuementRecipeBootstrap().register();
     }
 
     private void setupServerAndSeason() {
@@ -184,36 +137,36 @@ public class Core extends BPvPPlugin {
     public void onDisable() {
         log.info("Shutting down...").submit();
 
-        injector.getInstance(ServerDrain.class).closeForShutdown();
+        services.serverDrain().closeForShutdown();
 
         if (featureRegistry != null) {
             featureRegistry.disable();
         }
 
-        injector.getInstance(SmartBlockDataManager.class).saveWorlds().join();
+        services.smartBlockDataManager().saveWorlds().join();
         log.info("Saved all cust0om blocks").submit();
 
         clientManager.processPropertyUpdates(false);
         log.info("Processed all pending stat updates and shut down client manager").submit();
 
-        injector.getInstance(GlobalCombatStatsRepository.class).shutdown();
+        services.globalCombatStatsRepository().shutdown();
         log.info("Global combat stats repository shut down").submit();
 
         scoreboardLibrary.close();
         log.info("Scoreboard library closed").submit();
 
-        injector.getInstance(ServerLabel.class).release();
+        services.serverLabel().release();
         log.info("Server label released").submit();
 
-        injector.getInstance(NetworkLayer.class).close();
+        services.networkLayer().close();
         log.info("Network layer closed").submit();
 
-        injector.getInstance(SiteStorage.class).close();
+        services.siteStorage().close();
         log.info("Site storage closed").submit();
 
-        injector.getInstance(ServerMetrics.class).close();
+        services.serverMetrics().close();
 
-        injector.getInstance(AgonesLifecycle.class).shutdown();
+        services.agonesLifecycle().shutdown();
 
         log.info("Closing logger factory...").submit();
         LoggerFactory.getInstance().close();

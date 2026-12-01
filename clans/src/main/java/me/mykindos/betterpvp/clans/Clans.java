@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.clans;
 
-import com.google.inject.Injector;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -104,14 +103,6 @@ public class Clans extends BPvPPlugin {
         }
     }
 
-    /**
-     * Core's injector. Clans builds nothing with Guice, so lookups through it reach core's services.
-     */
-    @Override
-    public Injector getInjector() {
-        return core.getInjector();
-    }
-
     private static void setupVoidWorld() {
         World voidWorld = UtilWorld.createWorld(new WorldCreator(BPvPWorld.VOID_WORLD_NAME));
         if (voidWorld != null) {
@@ -127,7 +118,6 @@ public class Clans extends BPvPPlugin {
             voidWorld.setGameRule(GameRules.KEEP_INVENTORY, true);
         }
     }
-
 
     @Override
     public void onDisable() {

@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.progression;
 
 import com.google.common.base.Preconditions;
-import com.google.inject.Injector;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
@@ -91,13 +90,4 @@ public class Progression extends BPvPPlugin {
     public void reloadCommands() {
         commandLoader.reload(getClass().getPackageName());
     }
-
-    /**
-     * Core's injector, which fills command wrappers and item loading.
-     */
-    @Override
-    public Injector getInjector() {
-        return core.getInjector();
-    }
-
 }

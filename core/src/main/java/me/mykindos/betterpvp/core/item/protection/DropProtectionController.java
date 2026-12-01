@@ -2,8 +2,8 @@ package me.mykindos.betterpvp.core.item.protection;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.ItemInstance;
@@ -41,7 +41,7 @@ public class DropProtectionController implements Reloadable {
      * @param core the main plugin/core instance used for configuration and services
      */
     @Inject
-    private DropProtectionController(Core core) {
+    DropProtectionController(Core core) {
         this.core = core;
     }
 

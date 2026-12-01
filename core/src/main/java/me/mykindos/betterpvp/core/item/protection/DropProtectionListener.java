@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.item.protection;
 
 import com.google.common.base.Preconditions;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.properties.ClientProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -77,7 +77,7 @@ public class DropProtectionListener implements Listener {
      * @param itemFactory  factory to map ItemStack -> ItemInstance
      */
     @Inject
-    private DropProtectionListener(DropProtectionController controller, ClientManager clientManager, ItemFactory itemFactory) {
+    DropProtectionListener(DropProtectionController controller, ClientManager clientManager, ItemFactory itemFactory) {
         this.controller = controller;
         this.clientManager = clientManager;
         this.itemFactory = itemFactory;

@@ -141,9 +141,6 @@ public class Core extends BPvPPlugin {
 
         injector.getInstance(GuiScreens.class).load("core", Core.class);
 
-        var coreCommandLoader = injector.getInstance(CoreCommandLoader.class);
-        coreCommandLoader.loadCommands(PACKAGE);
-
         clientManager = injector.getInstance(ClientManager.class);
 
         this.saveConfig();

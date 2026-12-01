@@ -16,6 +16,7 @@ import me.mykindos.betterpvp.core.world.WorldConfig;
 import me.mykindos.betterpvp.core.world.WorldHandler;
 import me.mykindos.betterpvp.core.world.construction.blueprint.StructureBlueprintItem;
 import me.mykindos.betterpvp.core.world.site.NetworkPlacement;
+import me.mykindos.betterpvp.core.world.zone.discovery.ZoneDiscoveryService;
 
 /**
  * What {@link CoreComponent} hands out for core's worlds, scenes, quests and their content ({@code world},
@@ -50,6 +51,9 @@ public interface CoreWorldProvisions {
     StructureBlueprintItem structureBlueprintItem();
 
     WorldHandler worldHandler();
+
+    ZoneDiscoveryService zoneDiscoveryService();
+
 
     TypedConfig<CutsceneConfig> cutsceneConfig();
 

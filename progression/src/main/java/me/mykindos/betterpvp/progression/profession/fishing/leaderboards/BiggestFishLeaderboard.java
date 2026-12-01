@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.framework.profiles.PlayerProfiles;
 import me.mykindos.betterpvp.core.stats.Leaderboard;
 import me.mykindos.betterpvp.core.stats.LeaderboardCategory;
+import me.mykindos.betterpvp.core.stats.LeaderboardSync;
 import me.mykindos.betterpvp.core.stats.SearchOptions;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardEntry;
 import me.mykindos.betterpvp.core.stats.sort.SortType;
@@ -18,7 +19,6 @@ import me.mykindos.betterpvp.core.stats.sort.TemporalSort;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.model.description.Description;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
-import me.mykindos.betterpvp.progression.Progression;
 import me.mykindos.betterpvp.progression.profession.fishing.data.CaughtFish;
 import me.mykindos.betterpvp.progression.profession.fishing.repository.FishingRepository;
 import net.kyori.adventure.text.Component;
@@ -45,8 +45,9 @@ public class BiggestFishLeaderboard extends Leaderboard<UUID, CaughtFish> implem
     private final FishingRepository fishingRepository;
 
     @Inject
-    public BiggestFishLeaderboard(Progression progression, ClientManager clientManager, FishingRepository fishingRepository) {
-        super(progression);
+    public BiggestFishLeaderboard(Database database, LeaderboardSync leaderboardSync, ClientManager clientManager,
+                                  FishingRepository fishingRepository) {
+        super(database, leaderboardSync);
         this.clientManager = clientManager;
         this.fishingRepository = fishingRepository;
         init();

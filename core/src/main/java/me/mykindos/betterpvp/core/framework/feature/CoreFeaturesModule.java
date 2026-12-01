@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.core.item.impl.buildersbox.BuildersBoxFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.CannonballsFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.CannonsFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.loader.CannonWorldFeature;
+import me.mykindos.betterpvp.core.supplycrate.SupplyCratesFeature;
 import me.mykindos.betterpvp.core.tips.TipsFeature;
 
 import java.util.Map;
@@ -54,6 +55,11 @@ interface CoreFeaturesModule {
     @IntoMap
     @ClassKey(SocketablesFeature.class)
     Feature socketables(SocketablesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(SupplyCratesFeature.class)
+    Feature supplyCrates(SupplyCratesFeature feature);
 
     @Binds
     @IntoMap

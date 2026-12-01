@@ -116,6 +116,8 @@ import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
+import me.mykindos.betterpvp.core.supplycrate.item.CarePackageItem;
+import me.mykindos.betterpvp.core.supplycrate.item.RoyalCrateItem;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
@@ -215,6 +217,7 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(CannonRideService.class).toProvider(component::cannonRideService);
         bind(CannonService.class).toProvider(component::cannonService);
         bind(CannonStore.class).toProvider(component::cannonStore);
+        bind(CarePackageItem.class).toProvider(component::carePackageItem);
         bind(CharcoalItem.class).toProvider(component::charcoalItem);
         bind(ClientManager.class).toProvider(component::clientManager);
         bind(ClientSQLLayer.class).toProvider(component::clientSQLLayer);
@@ -297,6 +300,7 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(RecipeRegistries.class).toProvider(component::recipeRegistries);
         bind(Residency.class).toProvider(component::residency);
         bind(RoleGate.class).toProvider(component::roleGate);
+        bind(RoyalCrateItem.class).toProvider(component::royalCrateItem);
         bind(RuleManager.class).toProvider(component::ruleManager);
         bind(RuneSlotDistributionRegistry.class).toProvider(component::runeSlotDistributionRegistry);
         bind(RunicDust.class).toProvider(component::runicDust);

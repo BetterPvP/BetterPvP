@@ -65,6 +65,8 @@ import me.mykindos.betterpvp.core.recipe.minecraft.MinecraftCraftingRecipeAdapte
 import me.mykindos.betterpvp.core.repair.RepairConfig;
 import me.mykindos.betterpvp.core.repair.SalvageConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
+import me.mykindos.betterpvp.core.supplycrate.item.CarePackageItem;
+import me.mykindos.betterpvp.core.supplycrate.item.RoyalCrateItem;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
 import me.mykindos.betterpvp.core.trade.TradeConfig;
@@ -105,6 +107,8 @@ public interface CoreComponent extends CoreServices {
 
     CannonStore cannonStore();
 
+    CarePackageItem carePackageItem();
+
     CharcoalItem charcoalItem();
 
     ClientSQLLayer clientSQLLayer();
@@ -144,6 +148,8 @@ public interface CoreComponent extends CoreServices {
     PunishmentRepository punishmentRepository();
 
     QuestRegistry questRegistry();
+
+    RoyalCrateItem royalCrateItem();
 
     RuleManager ruleManager();
 

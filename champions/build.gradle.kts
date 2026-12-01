@@ -1,3 +1,5 @@
+import org.gradle.kotlin.dsl.support.serviceOf
+
 plugins {
     id("org.flywaydb.flyway")
     id("io.papermc.paperweight.userdev")
@@ -32,6 +34,11 @@ dependencies {
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.dagger)
     testImplementation("org.mockito:mockito-core:5.23.0")
+    // Some skills are built with classes of the optional plugins Champions compiles against, so the real component
+    // needs them to create every skill
+    testRuntimeOnly(libs.libsdisguises)
+    testRuntimeOnly(libs.packetevents)
+    testRuntimeOnly(libs.modelengine)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -43,4 +50,22 @@ val jooqTestRuntime: Configuration = configurations.detachedConfiguration(
 
 tasks.test {
     classpath += jooqTestRuntime
+}
+
+// The server is only compiled against, as in Clans. Some skills load its game classes, but its service files would
+// replace MockBukkit's, so the server jar is unpacked without them and put after MockBukkit.
+val serverForTests: Configuration by configurations.creating
+paperweight {
+    addServerDependencyTo = configurations.named(JavaPlugin.COMPILE_ONLY_CONFIGURATION_NAME)
+        .zip(configurations.named("serverForTests")) { compile, tests -> setOf(compile, tests) }
+}
+val serverClassesForTests = tasks.register<Sync>("serverClassesForTests") {
+    val archives = project.serviceOf<ArchiveOperations>()
+    val server = configurations.getByName("serverForTests").elements
+    from(server.map { jars -> jars.filter { it.asFile.name == "mappedServerJar.jar" }.map { archives.zipTree(it) } })
+    exclude("META-INF/**")
+    into(layout.buildDirectory.dir("server-classes-for-tests"))
+}
+tasks.test {
+    classpath += files(serverClassesForTests)
 }

@@ -35,7 +35,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           BRANCH: ${{ github.head_ref || github.ref_name }}
-          BASE_SHA: ${{ github.event.merge_group.base_sha }}
+          # A group stacks on the groups ahead of it, so its own base_sha would hide their pull requests. Comparing
+          # with the target branch lists every pull request not merged yet.
+          BASE_REF: ${{ github.event.merge_group.base_ref }}
           HEAD_SHA: ${{ github.event.merge_group.head_sha }}
         run: |
           if [[ -z $DEPLOY_KEY ]]; then
@@ -50,7 +52,7 @@ jobs:
           twins=""
           if [[ $EVENT == merge_group ]]; then
             # Each squash commit in the group ends with its pull request's number
-            for pr in $(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE_SHA...$HEAD_SHA" \
+            for pr in $(gh api "repos/$GITHUB_REPOSITORY/compare/${BASE_REF#refs/heads/}...$HEAD_SHA" \
                   --jq '.commits[].commit.message | split("\n")[0] | capture("[(]#(?<n>[0-9]+)[)]$") | .n'); do
               head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq .head.ref)
               if [[ $head != camps/health ]] && exists "$head"; then twins="$twins $head"; fi

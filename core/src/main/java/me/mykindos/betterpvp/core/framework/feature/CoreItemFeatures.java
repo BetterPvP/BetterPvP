@@ -19,6 +19,8 @@ import me.mykindos.betterpvp.core.item.impl.cannon.CannonsFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.loader.CannonWorldFeature;
 import me.mykindos.betterpvp.core.item.listener.ItemListenersFeature;
 import me.mykindos.betterpvp.core.item.remapper.ItemPacketsFeature;
+import me.mykindos.betterpvp.core.metal.MetalsFeature;
+import me.mykindos.betterpvp.core.recipe.crafting.CraftingFeature;
 
 /**
  * The features of core's items, blocks, recipes, metals, repair, interactions and clients: the packages {@code item},
@@ -61,6 +63,11 @@ interface CoreItemFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(CraftingFeature.class)
+    Feature crafting(CraftingFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(InteractionsFeature.class)
     Feature interactions(InteractionsFeature feature);
 
@@ -83,6 +90,11 @@ interface CoreItemFeatures {
     @IntoMap
     @ClassKey(ItemUuidsFeature.class)
     Feature itemUuids(ItemUuidsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(MetalsFeature.class)
+    Feature metals(MetalsFeature feature);
 
     @Binds
     @IntoMap

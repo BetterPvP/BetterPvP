@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
@@ -23,7 +23,7 @@ public class SiteExitService {
     private final Residency residency;
 
     @Inject
-    public SiteExitService(@NotNull SiteInstances instances, @NotNull Residency residency) {
+    SiteExitService(@NotNull SiteInstances instances, @NotNull Residency residency) {
         this.instances = instances;
         this.residency = residency;
     }

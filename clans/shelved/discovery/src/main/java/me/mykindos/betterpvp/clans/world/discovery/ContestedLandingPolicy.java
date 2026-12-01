@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.clans.world.discovery;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
-import lombok.Getter;
-import me.mykindos.betterpvp.core.config.Config;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import java.util.function.LongSupplier;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -28,18 +28,22 @@ public class ContestedLandingPolicy {
     private static final int CREW_SIZE_TOLERANCE = 1;
 
     /** How long a landing stays contestable. */
-    @Inject
-    @Config(path = "clans.discovery.contest-window", defaultValue = "300000")
-    @Getter
-    private long windowMillis;
+    private final LongSupplier windowMillis;
 
     private final List<ContestedLanding> recent = new CopyOnWriteArrayList<>();
 
-    public ContestedLandingPolicy() {
+    @Inject
+    ContestedLandingPolicy(TypedConfig<DiscoveryConfig> config) {
+        this.windowMillis = () -> config.get().getContestWindowMillis();
     }
 
     ContestedLandingPolicy(long windowMillis) {
-        this.windowMillis = windowMillis;
+        this.windowMillis = () -> windowMillis;
+    }
+
+    /** How long a landing stays contestable. */
+    public long getWindowMillis() {
+        return windowMillis.getAsLong();
     }
 
     /** Notes a crew as being ashore, and drops anything that has since gone cold. */
@@ -70,6 +74,6 @@ public class ContestedLandingPolicy {
 
     /** Records are dropped as they age out rather than kept, so a long-running server does not accumulate a history. */
     private void expire(long now) {
-        recent.removeIf(landing -> now - landing.getAt() > windowMillis);
+        recent.removeIf(landing -> now - landing.getAt() > getWindowMillis());
     }
 }

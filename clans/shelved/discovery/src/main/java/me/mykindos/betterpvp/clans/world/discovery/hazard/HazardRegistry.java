@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.world.discovery.hazard;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -23,6 +24,10 @@ public class HazardRegistry {
 
     /** Insertion-ordered so a uniform draw over {@link #all()} is reproducible rather than hash-order. */
     private final Map<String, HazardArchetype> archetypes = new LinkedHashMap<>();
+
+    @Inject
+    HazardRegistry() {
+    }
 
     public void register(@NotNull HazardArchetype archetype) {
         archetypes.put(archetype.key().toLowerCase(Locale.ROOT), archetype);

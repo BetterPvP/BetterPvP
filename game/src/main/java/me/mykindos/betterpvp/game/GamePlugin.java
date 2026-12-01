@@ -46,7 +46,8 @@ public final class GamePlugin extends BPvPPlugin {
 
         TranslationService.registerBundle(this, "translations.game");
 
-        featureRegistry = new FeatureRegistry(this, new CommandLoader(this, services.commandManager()), services);
+        featureRegistry = new FeatureRegistry(this,
+                new CommandLoader(this, services.commandManager(), services.clientManager()), services);
         featureRegistry.enable(component.features());
         // Commands write their missing defaults into config.yml
         saveConfig();

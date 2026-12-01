@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.shops.npc.impl.reforger;
 import com.ticxo.modelengine.api.animation.property.IAnimationProperty;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptBehavior;
+import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
 import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
@@ -17,8 +18,8 @@ public class ReforgerScriptBehavior extends ModelEngineScriptBehavior {
     private final ReforgerNPC reforgerNPC;
     private final Shops plugin;
 
-    public ReforgerScriptBehavior(ReforgerNPC reforgerNPC, Shops plugin, ActiveModel model) {
-        super(model);
+    public ReforgerScriptBehavior(ReforgerNPC reforgerNPC, Shops plugin, ActiveModel model, ModelEngineScriptDispatcher dispatcher) {
+        super(model, dispatcher);
         this.plugin = plugin;
         this.reforgerNPC = reforgerNPC;
     }

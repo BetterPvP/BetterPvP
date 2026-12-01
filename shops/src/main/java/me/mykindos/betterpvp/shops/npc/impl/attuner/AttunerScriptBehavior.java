@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.shops.npc.impl.attuner;
 import com.ticxo.modelengine.api.animation.property.IAnimationProperty;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptBehavior;
+import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.shops.Shops;
@@ -14,8 +15,8 @@ public class AttunerScriptBehavior extends ModelEngineScriptBehavior {
     private final AttunerNPC attunerNPC;
     private final Shops plugin;
 
-    public AttunerScriptBehavior(AttunerNPC attunerNPC, Shops plugin, ActiveModel model) {
-        super(model);
+    public AttunerScriptBehavior(AttunerNPC attunerNPC, Shops plugin, ActiveModel model, ModelEngineScriptDispatcher dispatcher) {
+        super(model, dispatcher);
         this.attunerNPC = attunerNPC;
         this.plugin = plugin;
     }

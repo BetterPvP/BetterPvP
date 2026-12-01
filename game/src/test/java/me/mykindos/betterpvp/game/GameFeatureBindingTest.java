@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.foreignSingletonCopies;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.unboundHandlers;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -56,6 +57,12 @@ class GameFeatureBindingTest {
         } catch (ClassNotFoundException e) {
             throw new AssertionError(e);
         }
+    }
+
+    @Test
+    void noSingletonOfAnotherPluginIsCopied() {
+        assertEquals(Set.of(), foreignSingletonCopies(GameComponent.class),
+                "Injected but not offered by a component dependency, so this component builds its own copy");
     }
 
 }

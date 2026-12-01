@@ -9,16 +9,16 @@ public abstract class VanillaEffectType extends EffectType {
 
 
     @Override
-    public void onReceive(LivingEntity livingEntity, Effect effect) {
+    public void onReceive(LivingEntity livingEntity, Effect effect, EffectContext context) {
         UtilEffect.applyCraftEffect(livingEntity, new PotionEffect(getVanillaPotionType(), effect.getVanillaDuration(), effect.getAmplifier() - 1, false, effect.isShowParticles()));
     }
 
     @Override
-    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify) {
+    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify, EffectContext context) {
         livingEntity.removePotionEffect(getVanillaPotionType());
     }
 
-    public void checkActive(LivingEntity livingEntity, Effect effect) {
+    public void checkActive(LivingEntity livingEntity, Effect effect, EffectContext context) {
         UtilEffect.applyCraftEffect(livingEntity, new PotionEffect(getVanillaPotionType(), effect.getRemainingVanillaDuration(), effect.getAmplifier() - 1, false, effect.isShowParticles()));
     }
 

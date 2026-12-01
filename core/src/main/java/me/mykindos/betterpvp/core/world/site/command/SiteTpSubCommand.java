@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.core.world.site.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
@@ -24,13 +23,12 @@ import java.util.Optional;
  * {@code /site tp <id>}: teleports to an instance's world by id prefix.
  */
 @Singleton
-@SubCommand(SiteCommand.class)
 public class SiteTpSubCommand extends Command {
 
     private final SiteInstances instances;
 
     @Inject
-    public SiteTpSubCommand(@NotNull SiteInstances instances) {
+    SiteTpSubCommand(@NotNull SiteInstances instances) {
         this.instances = instances;
     }
 

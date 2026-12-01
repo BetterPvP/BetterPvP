@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.playerstate;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.database.Database;
 import org.jetbrains.annotations.NotNull;
 import org.jooq.Field;
@@ -33,7 +33,7 @@ public class DatabasePlayerStateStore implements PlayerStateStore {
     private final PlayerStateCodec codec;
 
     @Inject
-    public DatabasePlayerStateStore(@NotNull Database database, @NotNull PlayerStateCodec codec) {
+    DatabasePlayerStateStore(@NotNull Database database, @NotNull PlayerStateCodec codec) {
         this.database = database;
         this.codec = codec;
     }

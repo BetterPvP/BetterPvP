@@ -1,7 +1,5 @@
 package me.mykindos.betterpvp.core.recipe.menu;
 
-import com.google.inject.Injector;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.inventory.item.impl.AutoCycleItem;
@@ -11,6 +9,7 @@ import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.component.impl.fuel.FuelComponent;
 import me.mykindos.betterpvp.core.item.menu.viewer.AlloyButton;
 import me.mykindos.betterpvp.core.item.menu.viewer.ItemButton;
+import me.mykindos.betterpvp.core.item.menu.viewer.RecipeBrowsing;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.Menu;
 import me.mykindos.betterpvp.core.menu.Windowed;
@@ -24,7 +23,6 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.MalformedURLException;
@@ -49,10 +47,9 @@ public class GuiSmeltingRecipeViewer extends AbstractGui implements Windowed {
         }
     }
 
-    public GuiSmeltingRecipeViewer(SmeltingRecipe recipe) {
+    public GuiSmeltingRecipeViewer(RecipeBrowsing browsing, SmeltingRecipe recipe) {
         super(7, 5);
-        final Injector injector = JavaPlugin.getPlugin(Core.class).getInjector();
-        ItemFactory itemFactory = injector.getInstance(ItemFactory.class);
+        final ItemFactory itemFactory = browsing.getItemFactory();
 
         int index = 0;
         int[] contentSlots = { 11, 12, 13, 18, 19, 20 };
@@ -61,7 +58,7 @@ public class GuiSmeltingRecipeViewer extends AbstractGui implements Windowed {
             final int amount = ingredient.getAmount();
             final ItemInstance instance = itemFactory.createPreview(item);
             instance.getItemStack().setAmount(amount);
-            setItem(contentSlots[index++], new ItemButton(instance));
+            setItem(contentSlots[index++], new ItemButton(browsing, instance));
         }
 
         // Fuel indicator
@@ -96,7 +93,7 @@ public class GuiSmeltingRecipeViewer extends AbstractGui implements Windowed {
         setItem(33, new AutoCycleItem(10, fuelItems.toArray(new ItemProvider[0])));
 
         final SmeltingResult result = recipe.previewResult();
-        setItem(15, new AlloyButton(result.getPrimaryResult().getAlloyType(), result.getTotalMillibuckets(), true, Translations.component("core.menu.alloy.prefix.yields")));
+        setItem(15, new AlloyButton(browsing, result.getPrimaryResult().getAlloyType(), result.getTotalMillibuckets(), true, Translations.component("core.menu.alloy.prefix.yields")));
         setItem(5, InfoTabButton.builder()
                 // todo: wiki entry
                 .icon(itemFactory.createPreview(itemFactory.getItemRegistry().getItem("core:smelter")).createItemStack())

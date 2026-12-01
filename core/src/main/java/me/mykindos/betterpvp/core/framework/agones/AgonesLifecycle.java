@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -19,7 +18,6 @@ import java.util.concurrent.TimeUnit;
  * Tells Agones when this server is ready, that it is still alive, and how much room it has. Camp servers report
  * camps as the {@code camp-slots} counter, every other role reports players as {@code players}.
  */
-@BPvPListener
 @Singleton
 public class AgonesLifecycle implements Listener {
 

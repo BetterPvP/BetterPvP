@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.repair;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.FallbackItem;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -25,7 +25,7 @@ import org.bukkit.inventory.ItemStack;
 public class SalvageStation extends BaseItem {
 
     @Inject
-    public SalvageStation() {
+    SalvageStation() {
         super(translatableName("core.item.salvage-station.name"), ItemStack.of(Material.STONECUTTER), ItemGroup.BLOCK, ItemRarity.UNCOMMON);
         addBaseComponent(DescriptionComponent.translatable(1, "core.item.salvage-station.lore"));
     }

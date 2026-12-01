@@ -1,8 +1,10 @@
 package me.mykindos.betterpvp.shops.npc;
 
 import jakarta.inject.Inject;
+import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
 import me.mykindos.betterpvp.core.item.purity.bias.PurityReforgeBiasRegistry;
 import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
@@ -34,10 +36,13 @@ public class ShopkeeperNPCFactory extends SceneObjectFactory {
     private final RuneSlotDistributionRegistry runeDistributionRegistry;
     private final PurityReforgeBiasRegistry biasRegistry;
 
+    private final Provider<ModelEngineScriptDispatcher> dispatcher;
+
     @Inject
     ShopkeeperNPCFactory(SceneObjectRegistry registry, ShopManager shopManager, AuctionManager auctionManager,
                          ItemFactory itemFactory, RuneSlotDistributionRegistry runeDistributionRegistry,
-                         PurityReforgeBiasRegistry biasRegistry) {
+                         PurityReforgeBiasRegistry biasRegistry, Provider<ModelEngineScriptDispatcher> dispatcher) {
+        this.dispatcher = dispatcher;
         super("shops", registry);
         this.shopManager = shopManager;
         this.auctionManager = auctionManager;
@@ -86,9 +91,9 @@ public class ShopkeeperNPCFactory extends SceneObjectFactory {
                     spawn(new ShopkeeperSitNPC(this, shopManager, "Lumberjack", "Tim Burr", "skin_lumberjack"), backingEntity(location));
             case "auctioneer" ->
                     spawn(new AuctionHouseNPC(this, auctionManager, "Auctioneer", "Baxter", "skin_auctioneer"), backingEntity(location));
-            case "attuner" -> spawn(new AttunerNPC(this, runeDistributionRegistry, itemFactory, "Attuner", "Josh", "skin_attuner"), backingEntity(location));
+            case "attuner" -> spawn(new AttunerNPC(this, dispatcher, runeDistributionRegistry, itemFactory, "Attuner", "Josh", "skin_attuner"), backingEntity(location));
             case "reforger" ->
-                    spawn(new ReforgerNPC(this, biasRegistry, itemFactory, "Reforger", "Ragnar", "skin_reforger"), backingEntity(location));
+                    spawn(new ReforgerNPC(this, dispatcher, biasRegistry, itemFactory, "Reforger", "Ragnar", "skin_reforger"), backingEntity(location));
             default -> throw new IllegalArgumentException("Invalid shopkeeper type: " + type);
         };
     }

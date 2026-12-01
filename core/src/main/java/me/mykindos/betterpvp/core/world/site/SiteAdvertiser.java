@@ -1,13 +1,12 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.net.RemoteInstance;
 import me.mykindos.betterpvp.core.framework.net.ServerRoom;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.Bukkit;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
@@ -21,7 +20,6 @@ import java.util.List;
  * Repeating the whole set rather than reporting changes is what makes a server's entries expire when it stops
  * reporting, so a server that dies leaves nothing behind and nothing has to notice that it died.
  */
-@BPvPListener
 @Singleton
 public class SiteAdvertiser implements Listener {
 
@@ -29,7 +27,7 @@ public class SiteAdvertiser implements Listener {
     private final SiteDirectory directory;
 
     @Inject
-    public SiteAdvertiser(@NotNull SiteInstances instances, @NotNull SiteDirectory directory) {
+    SiteAdvertiser(@NotNull SiteInstances instances, @NotNull SiteDirectory directory) {
         this.instances = instances;
         this.directory = directory;
     }

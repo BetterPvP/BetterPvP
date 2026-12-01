@@ -26,6 +26,7 @@ import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
 import me.mykindos.betterpvp.core.item.component.impl.durability.DurabilityComponentSerializer;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
 import me.mykindos.betterpvp.core.item.component.serialization.impl.UUIDPropertySerializer;
@@ -137,6 +138,10 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
                 known.putIfAbsent(ItemRegistry.class, registry);
                 known.putIfAbsent(ItemFactory.class, items.getInstance(ItemFactory.class));
             }
+            // Items build their access components from it, so it has to be real, over the harness's item registry
+            known.computeIfAbsent(RestrictedAccess.class, type -> Guice.createInjector(binder -> binder
+                            .bind(ItemRegistry.class).toInstance((ItemRegistry) known.get(ItemRegistry.class)))
+                    .getInstance(RestrictedAccess.class));
             this.clientManager = (ClientManager) known.computeIfAbsent(ClientManager.class, type -> onlineClients());
             this.services = proxy(CoreServices.class, known);
 
@@ -150,7 +155,8 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
                 TranslationService.registerBundle(plugin, builder.translations);
             }
             this.component = factory.apply(plugin, services);
-            this.features = new FeatureRegistry(plugin, new CommandLoader(plugin, services.commandManager()), services);
+            this.features = new FeatureRegistry(plugin,
+                    new CommandLoader(plugin, services.commandManager(), services.clientManager()), services);
             final Map<Class<?>, Provider<Feature>> all = featuresOf.apply(component);
             features.enable(builder.only.isEmpty() ? all : Maps.filterKeys(all, builder.only::contains));
         } catch (RuntimeException | Error e) {

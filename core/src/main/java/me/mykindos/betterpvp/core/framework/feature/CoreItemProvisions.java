@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.client.network.PlayerChanges;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentHandler;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentRepository;
 import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
-import me.mykindos.betterpvp.core.client.repository.ClientSQLLayer;
 import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeBootstrap;
@@ -17,7 +16,6 @@ import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegi
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDController;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
-import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
 import me.mykindos.betterpvp.core.item.impl.Blackroot;
 import me.mykindos.betterpvp.core.item.impl.CharcoalItem;
 import me.mykindos.betterpvp.core.item.impl.Cloth;
@@ -26,14 +24,13 @@ import me.mykindos.betterpvp.core.item.impl.EternalFlame;
 import me.mykindos.betterpvp.core.item.impl.RunicDust;
 import me.mykindos.betterpvp.core.item.impl.RunicPlate;
 import me.mykindos.betterpvp.core.item.impl.ShadowQuill;
-import me.mykindos.betterpvp.core.item.impl.buildersbox.BuildersBox;
-import me.mykindos.betterpvp.core.item.impl.cannon.CannonItem;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoRegistry;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonConfig;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonFactory;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonStore;
 import me.mykindos.betterpvp.core.item.impl.cannon.ride.CannonRideService;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
+import me.mykindos.betterpvp.core.item.menu.viewer.RecipeBrowsing;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
 import me.mykindos.betterpvp.core.item.pagination.LoreRotationClock;
 import me.mykindos.betterpvp.core.item.purity.distribution.PurityDistributionRegistry;
@@ -66,15 +63,11 @@ public interface CoreItemProvisions {
 
     Blackroot blackroot();
 
-    BuildersBox buildersBox();
-
     CannonAmmoRegistry cannonAmmoRegistry();
 
     CannonConfig cannonConfig();
 
     CannonFactory cannonFactory();
-
-    CannonItem cannonItem();
 
     CannonRideService cannonRideService();
 
@@ -84,11 +77,7 @@ public interface CoreItemProvisions {
 
     CharcoalItem charcoalItem();
 
-    ClientSQLLayer clientSQLLayer();
-
     Cloth cloth();
-
-    ComponentSerializationRegistry componentSerializationRegistry();
 
     CraftingManager craftingManager();
 
@@ -115,6 +104,8 @@ public interface CoreItemProvisions {
     PunishmentRepository punishmentRepository();
 
     PurityDistributionRegistry purityDistributionRegistry();
+
+    RecipeBrowsing recipeBrowsing();
 
     RepairService repairService();
 

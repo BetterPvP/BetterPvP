@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.effects.types.negative;
 
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.effects.Effect;
+import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.VanillaEffectType;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.location.Teleports;
@@ -130,8 +131,8 @@ public class FrenzyEffect extends VanillaEffectType {
     }
 
     @Override
-    public void onReceive(LivingEntity livingEntity, Effect effect) {
-        super.onReceive(livingEntity, effect);
+    public void onReceive(LivingEntity livingEntity, Effect effect, EffectContext context) {
+        super.onReceive(livingEntity, effect, context);
 
         // set their gravity
         livingEntity.setVelocity(new Vector());
@@ -146,8 +147,8 @@ public class FrenzyEffect extends VanillaEffectType {
     }
 
     @Override
-    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify) {
-        super.onExpire(livingEntity, effect, notify);
+    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify, EffectContext context) {
+        super.onExpire(livingEntity, effect, notify, context);
 
         // give them back gravity
         clear(livingEntity);

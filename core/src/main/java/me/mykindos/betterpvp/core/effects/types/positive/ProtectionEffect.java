@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.effects.types.positive;
 
 import me.mykindos.betterpvp.core.effects.Effect;
+import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.EffectType;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.entity.LivingEntity;
@@ -21,8 +22,8 @@ public class ProtectionEffect extends EffectType {
     }
 
     @Override
-    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify) {
-        super.onExpire(livingEntity, effect, notify);
+    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify, EffectContext context) {
+        super.onExpire(livingEntity, effect, notify, context);
         if (notify) {
             UtilMessage.message(livingEntity, "core.prefix.protection", "core.effect.protection.expired");
         }

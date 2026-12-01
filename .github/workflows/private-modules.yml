@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   private:
@@ -24,13 +25,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Pull requests from forks get no secrets, so they cannot see the private modules
-      - name: Pick the private branch
+      # Pull requests from forks get no secrets, so they cannot see the private modules. A pull request builds private
+      # camps/health with its own same-named private branch, its twin, merged in. A merge queue group holds several
+      # pull requests whose twins aren't in camps/health yet, so it merges each of their twins in.
+      - name: Pick the private branches
         id: private
         env:
           DEPLOY_KEY: ${{ secrets.PRIVATE_DEPLOY_KEY }}
-          # A pull request's own branch name. A merge queue's branch never exists in the private repository.
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
           BRANCH: ${{ github.head_ref || github.ref_name }}
+          # A group stacks on the groups ahead of it, so its own base_sha would hide their pull requests. Comparing
+          # with the target branch lists every pull request not merged yet.
+          BASE_REF: ${{ github.event.merge_group.base_ref }}
+          HEAD_SHA: ${{ github.event.merge_group.head_sha }}
         run: |
           if [[ -z $DEPLOY_KEY ]]; then
             echo "::warning::No PRIVATE_DEPLOY_KEY, so the private modules are not checked"
@@ -39,14 +47,27 @@ jobs:
           fi
           key=$(mktemp) && printf '%s\n' "$DEPLOY_KEY" > "$key" && chmod 600 "$key"
           export GIT_SSH_COMMAND="ssh -i $key -o StrictHostKeyChecking=accept-new"
-          # The same-named branch, or else camps/health
+          exists() { git ls-remote --exit-code --heads git@github.com:BetterPvP/BetterPvP-Private.git "$1" >/dev/null; }
           branch=camps/health
-          if git ls-remote --exit-code --heads git@github.com:BetterPvP/BetterPvP-Private.git "$BRANCH" >/dev/null; then
+          twins=""
+          if [[ $EVENT == merge_group ]]; then
+            # Each squash commit in the group ends with its pull request's number
+            for pr in $(gh api "repos/$GITHUB_REPOSITORY/compare/${BASE_REF#refs/heads/}...$HEAD_SHA" \
+                  --jq '.commits[].commit.message | split("\n")[0] | capture("[(]#(?<n>[0-9]+)[)]$") | .n'); do
+              head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq .head.ref)
+              if [[ $head != camps/health ]] && exists "$head"; then twins="$twins $head"; fi
+            done
+          elif [[ $EVENT == pull_request ]]; then
+            # The public side is the pull request merged into camps/health, so the private side is the twin merged
+            # into camps/health too. A twin cut before later twins landed would otherwise miss their changes.
+            if exists "$BRANCH"; then twins=" $BRANCH"; fi
+          elif exists "$BRANCH"; then
             branch=$BRANCH
           fi
           rm -f "$key"
-          echo "private branch: $branch"
+          echo "private branch: $branch${twins:+, with twins:$twins}"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "twins=$twins" >> "$GITHUB_OUTPUT"
           echo "ready=true" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
@@ -56,6 +77,23 @@ jobs:
           ref: ${{ steps.private.outputs.branch }}
           path: private
           ssh-key: ${{ secrets.PRIVATE_DEPLOY_KEY }}
+          fetch-depth: 0
+
+      - name: Merge the queued pull requests' private twins
+        if: steps.private.outputs.ready == 'true' && steps.private.outputs.twins != ''
+        working-directory: private
+        env:
+          TWINS: ${{ steps.private.outputs.twins }}
+        run: |
+          git config user.name ci && git config user.email ci@localhost
+          for twin in $TWINS; do
+            git fetch -q origin "$twin"
+            if ! git merge -q --no-edit FETCH_HEAD; then
+              echo "::error::The private twin $twin conflicts with camps/health or an earlier twin in this group"
+              exit 1
+            fi
+            echo "merged twin $twin"
+          done
 
       - uses: actions/setup-java@v4
         if: steps.private.outputs.ready == 'true'

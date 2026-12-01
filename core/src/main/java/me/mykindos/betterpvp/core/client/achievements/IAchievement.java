@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.client.achievements;
 
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategory;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementCompletion;
+import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.achievements.types.Achievement;
 import me.mykindos.betterpvp.core.client.stats.StatContainer;
 import me.mykindos.betterpvp.core.client.stats.StatFilterType;
@@ -263,6 +264,11 @@ public interface IAchievement {
      * {@link Optional#empty() empty} if not
      */
     Optional<AchievementCompletion> getAchievementCompletion(final StatContainer container);
+
+    /**
+     * Called once by {@link AchievementManager} when it registers this achievement. A second call fails.
+     */
+    void bind(AchievementManager manager);
 
     /**
      * Complete this {@link IAchievement} for the given {@link PropertyContainer}

@@ -1,19 +1,32 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
 import dagger.Binds;
+import dagger.BindsInstance;
+import dagger.Component;
+import dagger.Lazy;
+import dagger.Provides;
 import dagger.multibindings.ClassKey;
 import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
+import me.mykindos.betterpvp.core.item.BaseItem;
 import org.bukkit.event.EventHandler;
 import org.reflections.Reflections;
 import org.reflections.scanners.Scanners;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Deque;
 import java.util.EnumMap;
@@ -89,6 +102,170 @@ public final class FeatureChecks {
             table.put(role, running);
         }
         return table;
+    }
+
+    /**
+     * The features that register items but don't run on every server role.
+     * <p>
+     * Players carry items from one server to the next, and a server only knows the items registered on it. An item
+     * whose feature runs only on, say, event servers is an unknown item everywhere else. A feature registers an item
+     * by taking it in its injected constructor and returning it from {@link Feature#content()}, so each such feature
+     * must run everywhere: {@code @RunsOn(ServerRole.ALL)}, or no {@code @RunsOn} on it or its packages.
+     */
+    public static Set<String> itemFeaturesNotOnEveryRole(Collection<Class<?>> features) {
+        final Set<String> gated = new TreeSet<>();
+        for (Class<?> feature : features) {
+            final boolean registersItems = Arrays.stream(feature.getDeclaredConstructors())
+                    .filter(constructor -> constructor.isAnnotationPresent(Inject.class))
+                    .flatMap(constructor -> Arrays.stream(constructor.getParameterTypes()))
+                    .anyMatch(BaseItem.class::isAssignableFrom);
+            if (!registersItems) {
+                continue;
+            }
+            for (ServerRole role : ServerRole.values()) {
+                if (!new RoleGate(role).allows(feature)) {
+                    gated.add(feature.getSimpleName() + " (not on " + role + ")");
+                    break;
+                }
+            }
+        }
+        return gated;
+    }
+
+    /**
+     * The singletons of another plugin that this component would build a second copy of.
+     * <p>
+     * A component reaches another plugin's services through the interfaces in its {@code @Component(dependencies)},
+     * such as {@link CoreServices}. If one of its classes injects a type from that plugin that the interface doesn't
+     * offer, Dagger doesn't fail: it builds the type itself from its {@code @Inject} constructor, and the plugin ends
+     * up with its own copy of, say, core's light manager, with its own state. Each entry names the injecting class
+     * and the type it would copy. A type the component's modules provide or bind themselves is not a copy.
+     */
+    public static Set<String> foreignSingletonCopies(Class<?> component) {
+        final Component annotation = component.getAnnotation(Component.class);
+        if (annotation == null) {
+            throw new AssertionError(component.getName() + " is not a Dagger component");
+        }
+
+        final Map<String, Set<String>> offered = new HashMap<>();
+        for (Class<?> dependency : annotation.dependencies()) {
+            final String root = pluginRoot(dependency.getPackageName());
+            for (Method method : dependency.getMethods()) {
+                if (method.getParameterCount() == 0 && method.getReturnType() != void.class) {
+                    offered.computeIfAbsent(root, key -> new HashSet<>()).add(method.getGenericReturnType().getTypeName());
+                }
+            }
+        }
+
+        final Set<String> provided = new HashSet<>();
+        final Deque<Class<?>> modules = new ArrayDeque<>(List.of(annotation.modules()));
+        final Set<Class<?>> seenModules = new HashSet<>();
+        while (!modules.isEmpty()) {
+            final Class<?> module = modules.pop();
+            if (!seenModules.add(module)) {
+                continue;
+            }
+            modules.addAll(List.of(module.getAnnotation(dagger.Module.class).includes()));
+            for (Method method : module.getDeclaredMethods()) {
+                if (method.isAnnotationPresent(Provides.class) || method.isAnnotationPresent(Binds.class)) {
+                    provided.add(method.getGenericReturnType().getTypeName());
+                }
+            }
+        }
+        for (Class<?> nested : component.getDeclaredClasses()) {
+            for (Method method : nested.getDeclaredMethods()) {
+                for (int i = 0; i < method.getParameterCount(); i++) {
+                    if (method.getParameters()[i].isAnnotationPresent(BindsInstance.class)) {
+                        provided.add(method.getGenericParameterTypes()[i].getTypeName());
+                    }
+                }
+            }
+        }
+
+        final Reflections reflections = new Reflections(component.getPackageName(),
+                Scanners.ConstructorsAnnotated, Scanners.FieldsAnnotated, Scanners.MethodsAnnotated);
+        final Set<String> owners = new TreeSet<>();
+        reflections.get(Scanners.ConstructorsAnnotated.with(Inject.class))
+                .forEach(member -> owners.add(member.substring(0, member.indexOf(".<init>("))));
+        reflections.get(Scanners.FieldsAnnotated.with(Inject.class))
+                .forEach(member -> owners.add(member.substring(0, member.lastIndexOf('.'))));
+        reflections.get(Scanners.MethodsAnnotated.with(Provides.class))
+                .forEach(member -> owners.add(declaringClass(member)));
+
+        final Map<String, List<Type>> injected = new HashMap<>();
+        for (String owner : owners) {
+            final List<Type> types = new ArrayList<>();
+            try {
+                final Class<?> type = Class.forName(owner, false, component.getClassLoader());
+                for (Constructor<?> constructor : type.getDeclaredConstructors()) {
+                    if (constructor.isAnnotationPresent(Inject.class)) {
+                        types.addAll(List.of(constructor.getGenericParameterTypes()));
+                    }
+                }
+                for (Field field : type.getDeclaredFields()) {
+                    if (field.isAnnotationPresent(Inject.class)) {
+                        types.add(field.getGenericType());
+                    }
+                }
+                for (Method method : type.getDeclaredMethods()) {
+                    if (method.isAnnotationPresent(Provides.class)) {
+                        types.addAll(List.of(method.getGenericParameterTypes()));
+                    }
+                }
+            } catch (ClassNotFoundException | LinkageError optionalPluginMissing) {
+                // An adapter for a plugin that isn't on the test classpath. It only ever injects that plugin's types
+                continue;
+            }
+            injected.put(owner, types);
+        }
+
+        final Set<String> copies = new TreeSet<>();
+        injected.forEach((owner, types) -> {
+            for (Type type : types) {
+                final Type key = unwrapProvider(type);
+                if (!(rawClass(key) instanceof Class<?> raw)) {
+                    continue;
+                }
+                final Set<String> fromThatPlugin = offered.get(pluginRoot(raw.getPackageName()));
+                if (fromThatPlugin == null || fromThatPlugin.contains(key.getTypeName())
+                        || provided.contains(key.getTypeName()) || !daggerBuildsItself(raw)) {
+                    continue;
+                }
+                copies.add(owner + " -> " + key.getTypeName());
+            }
+        });
+        return copies;
+    }
+
+    /** {@code me.mykindos.betterpvp.core} for anything in core, and the same depth for each plugin. */
+    private static String pluginRoot(String packageName) {
+        final String[] parts = packageName.split("\\.");
+        return String.join(".", List.of(parts).subList(0, Math.min(4, parts.length)));
+    }
+
+    private static Type unwrapProvider(Type type) {
+        if (type instanceof ParameterizedType parameterized && parameterized.getRawType() instanceof Class<?> raw
+                && (raw == Provider.class || raw == Lazy.class)) {
+            return parameterized.getActualTypeArguments()[0];
+        }
+        return type;
+    }
+
+    private static Class<?> rawClass(Type type) {
+        if (type instanceof Class<?> raw) {
+            return raw;
+        }
+        if (type instanceof ParameterizedType parameterized && parameterized.getRawType() instanceof Class<?> raw) {
+            return raw;
+        }
+        return null;
+    }
+
+    // Only a singleton Dagger can build on its own is copied silently. Anything else either fails to compile or is
+    // meant to be made fresh for each user.
+    private static boolean daggerBuildsItself(Class<?> type) {
+        return type.isAnnotationPresent(Singleton.class)
+                && Arrays.stream(type.getDeclaredConstructors()).anyMatch(c -> c.isAnnotationPresent(Inject.class));
     }
 
     private static Set<String> reachableFrom(Reflections reflections, String packageName, Set<String> roots) {

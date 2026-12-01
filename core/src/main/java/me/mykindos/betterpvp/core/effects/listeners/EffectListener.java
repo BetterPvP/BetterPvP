@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.effects.Effect;
+import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.effects.VanillaEffectType;
@@ -37,13 +38,14 @@ public class EffectListener implements Listener {
     private final Core core;
     private final EffectManager effectManager;
     private final ClientManager clientManager;
-
+    private final EffectContext context;
 
     @Inject
-    EffectListener(Core core, EffectManager effectManager, ClientManager clientManager) {
+    EffectListener(Core core, EffectManager effectManager, ClientManager clientManager, EffectContext context) {
         this.core = core;
         this.effectManager = effectManager;
         this.clientManager = clientManager;
+        this.context = context;
     }
 
     @EventHandler
@@ -90,7 +92,7 @@ public class EffectListener implements Listener {
                     if (!hasTicked) {
                         updateActiveEffect(livingEntity, effect);
                         // Perform effect tick on the highest amplifier
-                        effect.getEffectType().onTick(livingEntity, effect);
+                        effect.getEffectType().onTick(livingEntity, effect, context);
                         hasTicked = true;
                     }
                 }
@@ -127,7 +129,7 @@ public class EffectListener implements Listener {
         }
         // Check vanilla effect type
         else if (effect.getEffectType() instanceof VanillaEffectType vanillaEffectType) {
-            vanillaEffectType.checkActive(livingEntity, effect);
+            vanillaEffectType.checkActive(livingEntity, effect, context);
         }
     }
 
@@ -150,7 +152,7 @@ public class EffectListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onExpire(EffectExpireEvent event) {
         Effect effect = event.getEffect();
-        effect.getEffectType().onExpire(event.getTarget(), effect, event.isNotify());
+        effect.getEffectType().onExpire(event.getTarget(), effect, event.isNotify(), context);
     }
 
     @EventHandler
@@ -175,7 +177,8 @@ public class EffectListener implements Listener {
         Optional<ConcurrentHashMap<String, List<Effect>>> effectsOptional = effectManager.getObject(event.getPlayer().getUniqueId().toString());
 
         effectsOptional.ifPresent(effects -> {
-            effects.values().forEach(effectList -> effectList.forEach(effect -> effect.getEffectType().onReceive(event.getPlayer(), effect)));
+            effects.values().forEach(effectList -> effectList.forEach(effect -> effect.getEffectType()
+                    .onReceive(event.getPlayer(), effect, context)));
         });
     }
 

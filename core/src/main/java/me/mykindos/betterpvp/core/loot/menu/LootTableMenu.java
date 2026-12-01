@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.loot.menu;
 
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractPagedGui;
 import me.mykindos.betterpvp.core.inventory.gui.SlotElement;
 import me.mykindos.betterpvp.core.inventory.gui.structure.Markers;
@@ -8,7 +7,6 @@ import me.mykindos.betterpvp.core.inventory.gui.structure.Structure;
 import me.mykindos.betterpvp.core.inventory.item.Item;
 import me.mykindos.betterpvp.core.inventory.item.ItemWrapper;
 import me.mykindos.betterpvp.core.inventory.item.impl.SimpleItem;
-import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.loot.Loot;
 import me.mykindos.betterpvp.core.loot.LootTable;
 import me.mykindos.betterpvp.core.menu.Menu;
@@ -24,7 +22,6 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -67,9 +64,6 @@ public class LootTableMenu extends AbstractPagedGui<Item> implements Windowed {
 
         // Sort items by chance in descending order (highest chance = most common first)
         sortedItems.sort(Map.Entry.<Loot<? ,?>, Float>comparingByValue().reversed());
-
-        Core core = JavaPlugin.getPlugin(Core.class);
-        ItemFactory itemFactory = core.getInjector().getInstance(ItemFactory.class);
 
         // Add the sorted items to the inventory
         sortedItems.forEach(entry -> {

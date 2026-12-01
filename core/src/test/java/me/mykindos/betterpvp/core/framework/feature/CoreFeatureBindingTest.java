@@ -55,4 +55,15 @@ class CoreFeatureBindingTest {
         return modules;
     }
 
+    /**
+     * Items are carried between servers, so every core feature that registers one runs on every role.
+     */
+    @Test
+    void everyCoreFeatureRegisteringItemsRunsOnEveryRole() {
+        final List<Class<?>> features = componentModules().stream()
+                .flatMap(module -> FeatureChecks.featuresIn(module).stream())
+                .toList();
+        assertEquals(Set.of(), FeatureChecks.itemFeaturesNotOnEveryRole(features));
+    }
+
 }

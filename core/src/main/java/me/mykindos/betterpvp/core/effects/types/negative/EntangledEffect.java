@@ -3,15 +3,16 @@ package me.mykindos.betterpvp.core.effects.types.negative;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import me.mykindos.betterpvp.core.effects.Effect;
+import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.EffectType;
 import me.mykindos.betterpvp.core.effects.projectile.VineProjectile;
 import me.mykindos.betterpvp.core.locale.Translations;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.location.Surfaces;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -63,7 +64,7 @@ public class EntangledEffect extends EffectType {
     }
 
     @Override
-    public void onReceive(LivingEntity livingEntity, Effect effect) {
+    public void onReceive(LivingEntity livingEntity, Effect effect, EffectContext context) {
         // Get immediate highest location below location
         final Optional<Location> closestSurfaceBelow = Surfaces.getClosestSurfaceBelow(livingEntity.getLocation());
         if (closestSurfaceBelow.isEmpty()) {
@@ -78,7 +79,7 @@ public class EntangledEffect extends EffectType {
         // we want it to reach in half a second
         final double length = distance.length();
         final double speed = Math.min(250, length);
-        final VineProjectile projectile = new VineProjectile(null,
+        final VineProjectile projectile = new VineProjectile(context.effectManager(), null,
                 1.5,
                 vineLocation.add(0, 1.1, 0).setDirection(new Vector()),
                 livingEntity,
@@ -94,7 +95,7 @@ public class EntangledEffect extends EffectType {
     }
 
     @Override
-    public void onTick(LivingEntity livingEntity, Effect effect) {
+    public void onTick(LivingEntity livingEntity, Effect effect, EffectContext context) {
         if (!livingEntity.isValid()) {
             final VineProjectile existing = this.vines.remove(effect);
             if (existing != null) {
@@ -156,7 +157,7 @@ public class EntangledEffect extends EffectType {
     }
 
     @Override
-    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify) {
+    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify, EffectContext context) {
         // Remove attribute modifier
         Objects.requireNonNull(livingEntity.getAttribute(Attribute.MOVEMENT_SPEED)).removeModifier(NAMESPACED_KEY);
         Objects.requireNonNull(livingEntity.getAttribute(Attribute.JUMP_STRENGTH)).removeModifier(NAMESPACED_KEY);

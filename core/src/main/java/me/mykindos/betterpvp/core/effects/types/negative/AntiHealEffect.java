@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.effects.types.negative;
 
 import me.mykindos.betterpvp.core.effects.Effect;
+import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.VanillaEffectType;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.Location;
@@ -26,8 +27,8 @@ public class AntiHealEffect extends VanillaEffectType {
     }
 
     @Override
-    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify) {
-        super.onExpire(livingEntity, effect, notify);
+    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify, EffectContext context) {
+        super.onExpire(livingEntity, effect, notify, context);
         UtilMessage.message(livingEntity, "core.prefix.anti-heal", "core.effect.antiheal.expired");
     }
 
@@ -37,8 +38,8 @@ public class AntiHealEffect extends VanillaEffectType {
     }
 
     @Override
-    public void onTick(LivingEntity livingEntity, Effect effect) {
-        super.onTick(livingEntity, effect);
+    public void onTick(LivingEntity livingEntity, Effect effect, EffectContext context) {
+        super.onTick(livingEntity, effect, context);
 
         Location entityLoc = livingEntity.getLocation();
         livingEntity.getWorld().spawnParticle(Particle.GLOW, entityLoc, 1, 0.4, 0.4, 0.4, 0);

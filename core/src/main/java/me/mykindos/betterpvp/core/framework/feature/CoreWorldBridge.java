@@ -22,6 +22,7 @@ import me.mykindos.betterpvp.core.quest.primitive.QuestPrimitiveHandlers;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactoryManager;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
+import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
 import me.mykindos.betterpvp.core.scene.effect.SceneEffectRegistry;
 import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
@@ -61,6 +62,7 @@ import me.mykindos.betterpvp.core.world.site.NetworkPlacement;
 import me.mykindos.betterpvp.core.world.site.Placement;
 import me.mykindos.betterpvp.core.world.site.Places;
 import me.mykindos.betterpvp.core.world.site.PlayerWhereabouts;
+import me.mykindos.betterpvp.core.world.site.Presence;
 import me.mykindos.betterpvp.core.world.site.Residency;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteLandings;
@@ -68,6 +70,7 @@ import me.mykindos.betterpvp.core.world.site.SiteOwners;
 import me.mykindos.betterpvp.core.world.site.SiteRegistry;
 import me.mykindos.betterpvp.core.world.site.SiteWorlds;
 import me.mykindos.betterpvp.core.world.site.crew.CrewService;
+import me.mykindos.betterpvp.core.world.site.storage.LocalSiteRecordImport;
 import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import me.mykindos.betterpvp.core.world.zone.discovery.ZoneDiscoveryService;
@@ -107,6 +110,7 @@ final class CoreWorldBridge extends AbstractModule {
         bind(GhostPreviews.class).toProvider(component::ghostPreviews);
         bind(IndicatorService.class).toProvider(component::indicatorService);
         bind(LightManager.class).toProvider(component::lightManager);
+        bind(LocalSiteRecordImport.class).toProvider(component::localSiteRecordImport);
         bind(LootChestManager.class).toProvider(component::lootChestManager);
         bind(LootSessionController.class).toProvider(component::lootSessionController);
         bind(LootTableRegistry.class).toProvider(component::lootTableRegistry);
@@ -118,6 +122,7 @@ final class CoreWorldBridge extends AbstractModule {
         bind(Placement.class).toProvider(component::placement);
         bind(Places.class).toProvider(component::places);
         bind(PlayerWhereabouts.class).toProvider(component::playerWhereabouts);
+        bind(Presence.class).toProvider(component::presence);
         bind(ProfessionRegistry.class).toProvider(component::professionRegistry);
         bind(QuestManager.class).toProvider(component::questManager);
         bind(QuestPrimitiveHandlers.class).toProvider(component::questPrimitiveHandlers);
@@ -131,6 +136,7 @@ final class CoreWorldBridge extends AbstractModule {
         bind(SchematicRenderer.class).toProvider(component::schematicRenderer);
         bind(SchematicService.class).toProvider(component::schematicService);
         bind(ScopeResolver.class).toProvider(component::scopeResolver);
+        bind(ScriptEffects.class).toProvider(component::scriptEffects);
         // Fully qualified, since the site package has a CrewService of its own
         bind(me.mykindos.betterpvp.core.world.settler.crew.CrewService.class).toProvider(component::settlerCrewService);
         bind(SettlerGenerator.class).toProvider(component::settlerGenerator);

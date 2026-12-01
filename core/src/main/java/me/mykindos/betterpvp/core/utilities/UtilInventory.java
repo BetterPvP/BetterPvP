@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.utilities;
 import com.mojang.authlib.GameProfile;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -32,7 +31,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Map;
 import java.util.UUID;
@@ -84,10 +82,9 @@ public class UtilInventory {
         return count >= required || player.getGameMode() == GameMode.CREATIVE;
     }
 
-    public static void remove(Player player, BaseItem baseItem, int amount) {
+    public static void remove(ItemFactory itemFactory, Player player, BaseItem baseItem, int amount) {
         if (player.getGameMode() == GameMode.CREATIVE) return;
 
-        ItemFactory itemFactory = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(ItemFactory.class);
         int amountToRemove = amount;
         for (ItemStack item : player.getInventory().getContents()) {
             if (item == null || item.getType().isAir()) continue;

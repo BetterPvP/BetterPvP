@@ -5,7 +5,6 @@ import com.google.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.agones.CampSlotsChangedEvent;
 import me.mykindos.betterpvp.core.framework.agones.ServerDrain;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
@@ -16,7 +15,6 @@ import org.jetbrains.annotations.NotNull;
  * A dormant one is not counted, since its world is closed. While the server drains it reports no room at all, so
  * nothing new is sent to it.
  */
-@BPvPListener
 @Singleton
 public class HostedSiteSlots implements Listener {
 

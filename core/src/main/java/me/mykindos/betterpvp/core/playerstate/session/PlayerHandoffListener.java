@@ -6,7 +6,6 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.agones.ServerDrainEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Bukkit;
@@ -27,7 +26,6 @@ import java.util.stream.Collectors;
 /** Runs the {@link PlayerHandoff} around logins, joins and quits. Does nothing while players are not shared. */
 @CustomLog
 @Singleton
-@BPvPListener
 public class PlayerHandoffListener implements Listener {
 
     private final Core core;

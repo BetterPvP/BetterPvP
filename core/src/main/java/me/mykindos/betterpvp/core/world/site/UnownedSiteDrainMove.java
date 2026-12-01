@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.framework.agones.DrainRoute;
 import me.mykindos.betterpvp.core.framework.agones.ServerDrainEvent;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -25,7 +24,6 @@ import java.util.concurrent.CompletableFuture;
  * who cannot be placed goes by the {@link DrainRoute} like everyone else. Without a shared directory there is no other
  * server, so nobody is moved.
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class UnownedSiteDrainMove implements Listener {

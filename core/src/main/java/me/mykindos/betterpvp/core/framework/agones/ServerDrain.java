@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -35,7 +34,6 @@ import java.util.List;
  * present and when Placement says this server runs an older version of its fleet. Players no site moves go by the
  * {@link DrainRoute}.
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class ServerDrain implements Listener {

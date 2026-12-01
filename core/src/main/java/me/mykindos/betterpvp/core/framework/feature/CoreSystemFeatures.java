@@ -22,6 +22,7 @@ import me.mykindos.betterpvp.core.cooldowns.CooldownsFeature;
 import me.mykindos.betterpvp.core.effects.EffectsFeature;
 import me.mykindos.betterpvp.core.energy.EnergyFeature;
 import me.mykindos.betterpvp.core.exceptions.ExceptionReportsFeature;
+import me.mykindos.betterpvp.core.framework.HatsAndSidebarsFeature;
 import me.mykindos.betterpvp.core.framework.blockbreak.BlockBreakFeature;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTaggingFeature;
 import me.mykindos.betterpvp.core.framework.chat.ChatCallbacksFeature;
@@ -143,6 +144,11 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(GeneralCommandsFeature.class)
     Feature generalCommands(GeneralCommandsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(HatsAndSidebarsFeature.class)
+    Feature hatsAndSidebars(HatsAndSidebarsFeature feature);
 
     @Binds
     @IntoMap

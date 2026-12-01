@@ -60,7 +60,6 @@ import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
 import me.mykindos.betterpvp.core.leaderboards.CoreLeaderboardLoader;
-import me.mykindos.betterpvp.core.listener.loader.CoreListenerLoader;
 import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
@@ -101,7 +100,6 @@ final class CoreSystemBridge extends AbstractModule {
         bind(CooldownManager.class).toProvider(component::cooldownManager);
         bind(CoreCommandLoader.class).toProvider(component::coreCommandLoader);
         bind(CoreLeaderboardLoader.class).toProvider(component::coreLeaderboardLoader);
-        bind(CoreListenerLoader.class).toProvider(component::coreListenerLoader);
         bind(CrossServerMessageService.class).toProvider(component::crossServerMessageService);
         bind(DamageCauseRegistry.class).toProvider(component::damageCauseRegistry);
         bind(DamageDelayManager.class).toProvider(component::damageDelayManager);

@@ -5,7 +5,6 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.renderer.LorePages;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -27,7 +26,6 @@ import java.util.Optional;
  * Only the player's own inventory slots are handled, so this never fights InvUI's own offhand-key
  * handling for menu (top) inventories, and only multi-page items are intercepted.
  */
-@BPvPListener
 @Singleton
 public class LorePaginationListener implements Listener {
 

@@ -19,7 +19,6 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import net.kyori.adventure.key.Key;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -48,7 +47,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * a crash mid-state leaves the real item untouched.
  */
 @Singleton
-@BPvPListener
 @PluginAdapter("packetevents")
 public class ItemModelOverrideService implements PacketListener, Listener {
 

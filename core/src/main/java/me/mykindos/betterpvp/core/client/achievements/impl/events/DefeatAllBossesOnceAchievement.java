@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.client.stats.StatFilterType;
 import me.mykindos.betterpvp.core.client.stats.impl.GenericStat;
 import me.mykindos.betterpvp.core.client.stats.impl.events.BossStat;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.properties.PropertyContainer;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.server.Period;
@@ -24,7 +23,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Singleton
-@BPvPListener
 public class DefeatAllBossesOnceAchievement extends NSingleGoalSimpleAchievement {
     @Inject
     DefeatAllBossesOnceAchievement() {

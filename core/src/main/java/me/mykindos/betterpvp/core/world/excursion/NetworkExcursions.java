@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.WorldConfig;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
@@ -41,7 +40,6 @@ import java.util.function.LongSupplier;
  * Excursions over the {@link NetworkLayer}: Placement picks the server, the bus tells it who is coming, and the
  * transfer moves them. Each server keeps the spot its own players left from, so it can put them back on return.
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class NetworkExcursions implements Excursions, Listener {

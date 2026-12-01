@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.block.custom;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.resourcepack.PackReleaseChangedEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -20,7 +19,6 @@ import java.util.Optional;
  */
 @CustomLog
 @Singleton
-@BPvPListener
 public class NoteBlockStates implements Listener {
 
     private volatile Map<String, BlockData> byBlock = Map.of();

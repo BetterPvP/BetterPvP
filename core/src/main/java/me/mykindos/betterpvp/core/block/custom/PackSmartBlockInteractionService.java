@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.block.SmartBlockInteractEvent;
 import me.mykindos.betterpvp.core.block.SmartBlockInteractionService;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -37,7 +36,6 @@ import java.util.Optional;
  * them, and custom note blocks never change state, play or move.
  */
 @Singleton
-@BPvPListener
 public class PackSmartBlockInteractionService implements SmartBlockInteractionService, Listener {
 
     private final PackSmartBlockFactory factory;

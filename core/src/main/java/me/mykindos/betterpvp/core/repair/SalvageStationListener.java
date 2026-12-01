@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.component.impl.purity.ItemPurity;
 import me.mykindos.betterpvp.core.item.component.impl.purity.PurityComponent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.impl.ConfirmationMenu;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
@@ -37,7 +36,6 @@ import org.bukkit.inventory.ItemStack;
  * {@code BuildListener} treats any enchanting table as a build editor on this server,
  * and keeps us out of the persistent-block-storage path for what's a stateless action.
  */
-@BPvPListener
 @Singleton
 public class SalvageStationListener implements Listener {
 

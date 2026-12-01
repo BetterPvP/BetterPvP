@@ -4,7 +4,6 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -22,7 +21,6 @@ import java.util.Locale;
  * another, so everyone is moved on instead of disconnected by Paper's shutdown kick. The drain stops the server once it
  * is empty. Only a sender allowed the command itself starts it.
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class StopCommandDrain implements Listener {

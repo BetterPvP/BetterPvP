@@ -6,7 +6,6 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.item.impl.cannon.ride.CannonRideService;
 import me.mykindos.betterpvp.core.item.impl.cannon.ride.RidePhase;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -19,7 +18,6 @@ import org.bukkit.event.player.PlayerTeleportEvent;
  * Wires the human-cannonball ride into the server tick and the player lifecycle. Kept separate from
  * {@link CannonListener} so the ride stays a feature layered on top of cannons rather than part of every cannon.
  */
-@BPvPListener
 @Singleton
 public class CannonRideListener implements Listener {
 

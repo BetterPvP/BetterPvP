@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.framework.agones.DrainRoute;
 import me.mykindos.betterpvp.core.framework.agones.ServerDrainEvent;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -30,7 +29,6 @@ import java.util.concurrent.CompletableFuture;
  * here and nothing changes after the save. Its players are then sent there. Anybody who cannot be placed goes by the
  * {@link DrainRoute} like everyone else. Without a shared directory there is no other server, so nothing is handed off.
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class SiteDrainHandoff implements Listener {

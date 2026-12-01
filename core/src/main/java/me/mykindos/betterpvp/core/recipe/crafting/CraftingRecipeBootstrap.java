@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.core.recipe.crafting;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -16,7 +15,6 @@ import org.bukkit.event.server.ServerLoadEvent;
  * pin to transient {@code VanillaItem} instances and recipes like minecraft:torch would silently
  * produce no output at craft time.
  */
-@BPvPListener
 @Singleton
 public class CraftingRecipeBootstrap implements Listener {
 

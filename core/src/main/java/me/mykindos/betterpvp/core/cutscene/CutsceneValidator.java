@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.core.cutscene;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.cutscene.camera.Beat;
 import me.mykindos.betterpvp.core.cutscene.camera.CameraMarkers;
 import me.mykindos.betterpvp.core.cutscene.signal.Signal;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.quest.conversation.ConvNode;
 import me.mykindos.betterpvp.core.quest.conversation.ConvResponse;
 import org.bukkit.World;
@@ -34,7 +33,6 @@ import java.util.Set;
  * in the world being authored - which is also where the answer is actually wanted.
  */
 @Singleton
-@BPvPListener
 @CustomLog
 public class CutsceneValidator implements Listener {
 
@@ -42,7 +40,7 @@ public class CutsceneValidator implements Listener {
     private final CameraMarkers markers;
 
     @Inject
-    public CutsceneValidator(CutsceneRegistry registry, CameraMarkers markers) {
+    CutsceneValidator(CutsceneRegistry registry, CameraMarkers markers) {
         this.registry = registry;
         this.markers = markers;
     }

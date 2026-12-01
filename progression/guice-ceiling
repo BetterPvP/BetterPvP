@@ -1,0 +1,2 @@
+# Lines in this module's main sources that still use Guice. Checked by ./gradlew guiceCeilings. Only lower it.
+progression=3

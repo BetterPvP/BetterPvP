@@ -76,6 +76,7 @@ public final class FeatureRegistry {
             enabled.add(feature);
         }
         updateEventExecutor.sort();
+        plugin.recordEnabledFeatures(enabled.size());
         log.info("Enabled {} of {} features for {}", enabled.size(), features.size(), plugin.getName()).submit();
     }
 

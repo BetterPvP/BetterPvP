@@ -154,18 +154,21 @@ subprojects {
 }
 
 tasks.register("coverageFloors") {
-    description = "Fails when line coverage drops below a floor in coverage-floors.properties, and shows each target."
+    description = "Fails when line coverage drops below a module's floor in <module>/coverage-floor, and shows its " +
+            "target from <module>/coverage-target."
     group = "verification"
     val modules = subprojects.filter { it.name != "private" }
     dependsOn(modules.map { "${it.path}:jacocoTestReport" })
     val reports = modules.associate {
         it.name to it.layout.buildDirectory.file("reports/jacoco/jacocoTestReport.xml").get().asFile
     }
-    val floorsFile = file("coverage-floors.properties")
-    val targetsFile = file("coverage-targets.properties")
+    val moduleDirs = modules.associate { it.name to it.projectDir }
+    inputs.files(modules.flatMap { listOf(it.file("coverage-floor"), it.file("coverage-target")) }.filter { it.isFile })
     val summaryFile = layout.buildDirectory.file("reports/coverage/summary.md").get().asFile
     doLast {
-        val rows = CoverageFloors.check(reports, floorsFile, targetsFile, summaryFile)
+        val floors = ModuleLimits.load(moduleDirs, "coverage-floor")
+        val targets = ModuleLimits.load(moduleDirs, "coverage-target")
+        val rows = CoverageFloors.check(reports, floors, targets, summaryFile)
         logger.lifecycle(summaryFile.readText())
         val failed = rows.filter { it.failed }.map { it.name }
         if (failed.isNotEmpty()) {
@@ -175,15 +178,14 @@ tasks.register("coverageFloors") {
 }
 
 tasks.register("guiceCeilings") {
-    description = "Fails when a module uses Guice on more lines than its ceiling in guice-ceilings.properties. " +
+    description = "Fails when a module uses Guice on more lines than its ceiling in <module>/guice-ceiling. " +
             "-PupdateGuiceCeilings lowers the ceilings to the current counts."
     group = "verification"
-    val sources = subprojects.associate { it.name to it.file("src/main") }
-    val ceilingsFile = file("guice-ceilings.properties")
+    val moduleDirs = subprojects.associate { it.name to it.projectDir }
     val summaryFile = layout.buildDirectory.file("reports/guice/summary.md").get().asFile
     val update = providers.gradleProperty("updateGuiceCeilings").isPresent
     doLast {
-        val rows = GuiceCeilings.check(sources, ceilingsFile, summaryFile)
+        val rows = GuiceCeilings.check(moduleDirs, summaryFile)
         logger.lifecycle(summaryFile.readText())
         val over = rows.filter { it.over }.map { it.module }
         if (over.isNotEmpty()) {
@@ -191,7 +193,7 @@ tasks.register("guiceCeilings") {
         }
         val below = rows.filter { it.stale }
         if (update) {
-            GuiceCeilings.lower(ceilingsFile, below)
+            GuiceCeilings.lower(moduleDirs, below)
             below.forEach { logger.lifecycle("guice: lowered ${it.module} to ${it.count}") }
         } else {
             below.forEach {

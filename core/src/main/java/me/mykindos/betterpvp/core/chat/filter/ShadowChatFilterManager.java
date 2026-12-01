@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.chat.filter;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.database.Database;
@@ -24,7 +24,7 @@ public class ShadowChatFilterManager extends Manager<String, String> {
     private final Set<String> filteredWords = ConcurrentHashMap.newKeySet();
 
     @Inject
-    public ShadowChatFilterManager(Database database) {
+    ShadowChatFilterManager(Database database) {
         this.database = database;
         loadFilteredWords();
     }

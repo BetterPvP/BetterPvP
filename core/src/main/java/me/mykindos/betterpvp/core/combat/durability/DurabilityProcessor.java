@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.combat.durability;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
@@ -23,7 +23,7 @@ public class DurabilityProcessor {
     private final ItemFactory itemFactory;
 
     @Inject
-    private DurabilityProcessor(ItemFactory itemFactory) {
+    DurabilityProcessor(ItemFactory itemFactory) {
         this.itemFactory = itemFactory;
     }
 

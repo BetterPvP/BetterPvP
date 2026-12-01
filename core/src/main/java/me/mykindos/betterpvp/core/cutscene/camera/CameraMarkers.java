@@ -8,7 +8,6 @@ import dev.brauw.mapper.tag.TagRegistry;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.MapperHelper;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
@@ -37,7 +36,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * index rather than an error, which is the normal case for most worlds on the server.
  */
 @Singleton
-@BPvPListener
 @CustomLog
 public class CameraMarkers implements Reloadable, Listener {
 

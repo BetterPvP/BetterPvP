@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.framework.chat;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 
@@ -11,6 +12,10 @@ import java.util.function.Consumer;
 
 @Singleton
 public final class ChatCallbacks {
+
+    @Inject
+    ChatCallbacks() {
+    }
 
     private final Map<UUID, Consumer<Component>> callbacks = new HashMap<>();
 

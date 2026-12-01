@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.combat.combatlog;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.events.ClientQuitEvent;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.combat.combatlog.events.PlayerCombatLogEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.WorldHandler;
@@ -31,7 +30,6 @@ import org.bukkit.inventory.EquipmentSlot;
 import java.util.List;
 
 @Singleton
-@BPvPListener
 public class CombatLogListener implements Listener {
 
     private final CombatLogManager combatLogManager;
@@ -41,7 +39,7 @@ public class CombatLogListener implements Listener {
     private final TypedConfig<CombatConfig> combatConfig;
 
     @Inject
-    public CombatLogListener(CombatLogManager combatLogManager, WorldHandler worldHandler, OfflineMessagesHandler offlineMessagesHandler, ClientManager clientManager, TypedConfig<CombatConfig> combatConfig) {
+    CombatLogListener(CombatLogManager combatLogManager, WorldHandler worldHandler, OfflineMessagesHandler offlineMessagesHandler, ClientManager clientManager, TypedConfig<CombatConfig> combatConfig) {
         this.combatLogManager = combatLogManager;
         this.worldHandler = worldHandler;
         this.offlineMessagesHandler = offlineMessagesHandler;

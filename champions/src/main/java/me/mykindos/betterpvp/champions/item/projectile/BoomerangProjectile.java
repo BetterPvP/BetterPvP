@@ -3,10 +3,10 @@ package me.mykindos.betterpvp.champions.item.projectile;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.VelocityType;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.interaction.Interaction;
 import me.mykindos.betterpvp.core.interaction.combat.InteractionDamageCause;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
@@ -39,17 +39,11 @@ public class BoomerangProjectile extends Projectile {
     private final ItemDisplay itemDisplay;
     private final Interaction ability;
     private long recallTime = 0;
+    private final DamageEventProcessor damageEventProcessor;
 
-    public BoomerangProjectile(
-            String name,
-            @NotNull Player caster,
-            double hitboxSize,
-            Location location,
-            long aliveTime,
-            double damage,
-            double impactVelocity,
-            ItemInstance hammer,
-            Interaction ability) {
+    public BoomerangProjectile(String name, @NotNull Player caster, double hitboxSize, Location location,
+                               long aliveTime, double damage, double impactVelocity, ItemInstance hammer,
+                               Interaction ability, DamageEventProcessor damageEventProcessor) {
         super(caster, hitboxSize, location, aliveTime);
         this.name = name;
         this.damage = damage;
@@ -66,6 +60,7 @@ public class BoomerangProjectile extends Projectile {
             // So we use HEAD (this also works for throwing it with a Trident)
             spawned.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.HEAD);
         });
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -165,7 +160,7 @@ public class BoomerangProjectile extends Projectile {
         );
 
         // Apply the damage
-        UtilDamage.doDamage(damageEvent);
+        damageEventProcessor.processDamageEvent(damageEvent);
         if (damageEvent.isCancelled()) {
             return CollisionResult.CONTINUE;
         }

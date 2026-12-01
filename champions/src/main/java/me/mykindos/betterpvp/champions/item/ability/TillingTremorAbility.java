@@ -5,6 +5,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.interaction.CooldownInteraction;
 import me.mykindos.betterpvp.core.interaction.DisplayedInteraction;
@@ -13,7 +14,6 @@ import me.mykindos.betterpvp.core.interaction.actor.InteractionActor;
 import me.mykindos.betterpvp.core.interaction.combat.InteractionDamageCause;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -54,11 +54,14 @@ public class TillingTremorAbility extends CooldownInteraction implements Display
 
     @EqualsAndHashCode.Exclude
     private final WorldBlockHandler worldBlockHandler;
+    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    TillingTremorAbility(CooldownManager cooldownManager, WorldBlockHandler worldBlockHandler) {
+    TillingTremorAbility(CooldownManager cooldownManager, WorldBlockHandler worldBlockHandler,
+                         DamageEventProcessor damageEventProcessor) {
         super("tilling_tremor", cooldownManager);
         this.worldBlockHandler = worldBlockHandler;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -94,7 +97,7 @@ public class TillingTremorAbility extends CooldownInteraction implements Display
 
         int radius = 5;
         for (LivingEntity target : UtilEntity.getNearbyEnemies(entity, playerLocation, radius)) {
-            UtilDamage.doDamage(new DamageEvent(target, entity, null,
+            damageEventProcessor.processDamageEvent(new DamageEvent(target, entity, null,
                     new InteractionDamageCause(this), damage, "Tilling Tremor"));
 
             Vector trajectory = UtilVelocity.getTrajectory2d(entity.getLocation().toVector(), target.getLocation().toVector());

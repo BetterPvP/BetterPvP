@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.ability.Heavensplitter;
 import me.mykindos.betterpvp.champions.item.ability.SkyforgedAscent;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.interaction.component.InteractionContainerComponent;
@@ -46,13 +47,16 @@ public class Mjolnir extends WeaponItem implements Reloadable {
     private final Heavensplitter heavensplitter;
     @EqualsAndHashCode.Exclude
     private final Champions champions;
+    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    Mjolnir(Champions champions, CooldownManager cooldownManager, ItemFactory itemFactory, EffectManager effectManager, ClientManager clientManager) {
+    Mjolnir(Champions champions, CooldownManager cooldownManager, ItemFactory itemFactory, EffectManager effectManager,
+            ClientManager clientManager, DamageEventProcessor damageEventProcessor) {
         super(champions, translatableName("champions.item.mjolnir.name"), Item.model(Material.TRIDENT, "mjolnir"), ItemRarity.MYTHICAL, List.of(Group.MELEE, Group.RANGED));
         this.champions = champions;
         this.skyforgedAscent = new SkyforgedAscent(effectManager, cooldownManager, itemFactory, clientManager);
-        this.heavensplitter = new Heavensplitter(this, itemFactory);
+        this.heavensplitter = new Heavensplitter(this, itemFactory, damageEventProcessor);
+        this.damageEventProcessor = damageEventProcessor;
 
         // Create and add the tilling tremor ability
         addBaseComponent(InteractionContainerComponent.builder()

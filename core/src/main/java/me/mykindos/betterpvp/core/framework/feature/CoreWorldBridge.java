@@ -43,6 +43,7 @@ import me.mykindos.betterpvp.core.world.construction.blueprint.StructureBlueprin
 import me.mykindos.betterpvp.core.world.construction.view.StructureViews;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSites;
+import me.mykindos.betterpvp.core.world.excursion.Excursions;
 import me.mykindos.betterpvp.core.world.schematic.BlockBatchStore;
 import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
 import me.mykindos.betterpvp.core.world.schematic.SchematicService;
@@ -102,6 +103,7 @@ final class CoreWorldBridge extends AbstractModule {
         bind(CutsceneManager.class).toProvider(component::cutsceneManager);
         bind(CutsceneRegistry.class).toProvider(component::cutsceneRegistry);
         bind(CutsceneViewStore.class).toProvider(component::cutsceneViewStore);
+        bind(Excursions.class).toProvider(component::excursions);
         bind(FitCheck.class).toProvider(component::fitCheck);
         bind(GhostPreviews.class).toProvider(component::ghostPreviews);
         bind(IndicatorService.class).toProvider(component::indicatorService);

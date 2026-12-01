@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.core.supplycrate.item.RoyalCrateItem;
 import me.mykindos.betterpvp.core.world.WorldConfig;
 import me.mykindos.betterpvp.core.world.WorldHandler;
 import me.mykindos.betterpvp.core.world.construction.blueprint.StructureBlueprintItem;
+import me.mykindos.betterpvp.core.world.excursion.Excursions;
 import me.mykindos.betterpvp.core.world.site.NetworkPlacement;
 
 /**
@@ -34,6 +35,8 @@ public interface CoreWorldProvisions {
     ConversationRegistry conversationRegistry();
 
     CutsceneViewStore cutsceneViewStore();
+
+    Excursions excursions();
 
     LightManager lightManager();
 

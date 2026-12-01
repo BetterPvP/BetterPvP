@@ -16,6 +16,7 @@ import me.mykindos.betterpvp.core.scene.behavior.SceneScriptsFeature;
 import me.mykindos.betterpvp.core.scene.mob.SceneMobsFeature;
 import me.mykindos.betterpvp.core.sound.SoundFeature;
 import me.mykindos.betterpvp.core.supplycrate.SupplyCratesFeature;
+import me.mykindos.betterpvp.core.world.excursion.ExcursionsFeature;
 import me.mykindos.betterpvp.core.world.logger.WorldLoggerFeature;
 
 /**
@@ -35,6 +36,11 @@ interface CoreWorldFeatures {
     @IntoMap
     @ClassKey(CutscenesFeature.class)
     Feature cutscenes(CutscenesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ExcursionsFeature.class)
+    Feature excursions(ExcursionsFeature feature);
 
     @Binds
     @IntoMap

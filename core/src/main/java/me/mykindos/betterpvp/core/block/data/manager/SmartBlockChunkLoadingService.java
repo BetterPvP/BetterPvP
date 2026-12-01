@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.block.data.manager;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import org.bukkit.Chunk;
 import org.jetbrains.annotations.NotNull;
@@ -31,7 +32,8 @@ public class SmartBlockChunkLoadingService {
     // Track in-flight loading futures to avoid duplicate work
     private final Map<Long, CompletableFuture<?>> loadingFutures = new ConcurrentHashMap<>();
 
-    public SmartBlockChunkLoadingService() {
+    @Inject
+    SmartBlockChunkLoadingService() {
         // Limit to 10 concurrent chunk loading operations to prevent thread pool exhaustion
         this.chunkLoadingSemaphore = new AsyncSemaphore(10);
     }

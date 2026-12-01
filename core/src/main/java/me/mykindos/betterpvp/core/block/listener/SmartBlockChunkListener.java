@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.block.listener;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
@@ -22,7 +22,7 @@ public class SmartBlockChunkListener implements Listener {
     private final Core plugin;
 
     @Inject
-    private SmartBlockChunkListener(SmartBlockDataManager dataManager, Core plugin) {
+    SmartBlockChunkListener(SmartBlockDataManager dataManager, Core plugin) {
         this.dataManager = dataManager;
         this.plugin = plugin;
     }

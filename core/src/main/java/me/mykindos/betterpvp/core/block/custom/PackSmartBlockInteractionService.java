@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.block.custom;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.block.SmartBlock;
 import me.mykindos.betterpvp.core.block.SmartBlockInstance;
 import me.mykindos.betterpvp.core.block.SmartBlockInteractEvent;
@@ -45,7 +45,7 @@ public class PackSmartBlockInteractionService implements SmartBlockInteractionSe
     private final ItemFactory itemFactory;
 
     @Inject
-    public PackSmartBlockInteractionService(PackSmartBlockFactory factory, NoteBlockStates states, ItemFactory itemFactory) {
+    PackSmartBlockInteractionService(PackSmartBlockFactory factory, NoteBlockStates states, ItemFactory itemFactory) {
         this.factory = factory;
         this.states = states;
         this.itemFactory = itemFactory;

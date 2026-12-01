@@ -1,5 +1,7 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
+import me.mykindos.betterpvp.core.block.SmartBlockFactory;
+import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
 import me.mykindos.betterpvp.core.block.impl.anvil.operation.AnvilOperationResolver;
 import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategoryManager;
@@ -114,6 +116,10 @@ public interface CoreItemProvisions {
     SalvageService salvageService();
 
     ShadowQuill shadowQuill();
+
+    SmartBlockDataManager smartBlockDataManager();
+
+    SmartBlockFactory smartBlockFactory();
 
     SmeltingRecipeRegistry smeltingRecipeRegistry();
 

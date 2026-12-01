@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.combat.adapters;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.lumine.mythic.api.adapters.AbstractEntity;
 import io.lumine.mythic.api.adapters.AbstractPlayer;
 import io.lumine.mythic.bukkit.BukkitAdapter;
@@ -10,11 +10,7 @@ import io.lumine.mythic.core.mobs.ActiveMob;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.data.SoundProvider;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
-import me.mykindos.betterpvp.core.framework.role.RunsOn;
-import me.mykindos.betterpvp.core.framework.role.ServerRole;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.events.FetchNearbyEntityEvent;
@@ -33,16 +29,13 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-@RunsOn({ServerRole.RESOURCE, ServerRole.DUNGEON, ServerRole.EVENT})
-@PluginAdapter("MythicMobs")
 @Singleton
-@BPvPListener
 public class MythicMobsDamageAdapter implements Listener {
 
     private final Core core;
 
     @Inject
-    public MythicMobsDamageAdapter(Core core) {
+    MythicMobsDamageAdapter(Core core) {
         this.core = core;
     }
 

@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.core.cutscene.camera.CameraMarkers;
 import me.mykindos.betterpvp.core.cutscene.skip.CutsceneViewStore;
 import me.mykindos.betterpvp.core.quest.QuestRegistry;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationRegistry;
-import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
 import me.mykindos.betterpvp.core.scene.effect.SceneEffectRegistry;
 import me.mykindos.betterpvp.core.sound.SoundManager;
 import me.mykindos.betterpvp.core.world.WorldConfig;
@@ -31,8 +30,6 @@ public interface CoreWorldProvisions {
     CutsceneViewStore cutsceneViewStore();
 
     ManifestPublisher manifestPublisher();
-
-    ModelEngineScriptDispatcher modelEngineScriptDispatcher();
 
     NetworkPlacement networkPlacement();
 

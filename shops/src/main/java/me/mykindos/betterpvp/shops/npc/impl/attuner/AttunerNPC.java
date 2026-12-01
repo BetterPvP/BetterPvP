@@ -1,5 +1,7 @@
 package me.mykindos.betterpvp.shops.npc.impl.attuner;
 
+import jakarta.inject.Provider;
+import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.animation.ModelState;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
@@ -25,14 +27,16 @@ public class AttunerNPC extends ModeledNPC implements Actor {
     private final RuneSlotDistributionRegistry runeDistributionRegistry;
     private final ItemFactory itemFactory;
     private final Shops plugin;
+    private final Provider<ModelEngineScriptDispatcher> dispatcher;
     private final String roleName;
     private final String shopkeeperName;
     private final String skinBlueprint;
     private ActiveModel model;
 
-    public AttunerNPC(SceneObjectFactory factory, RuneSlotDistributionRegistry runeDistributionRegistry, ItemFactory itemFactory, String roleName, String shopkeeperName, String skinBlueprint) {
+    public AttunerNPC(SceneObjectFactory factory, Provider<ModelEngineScriptDispatcher> dispatcher, RuneSlotDistributionRegistry runeDistributionRegistry, ItemFactory itemFactory, String roleName, String shopkeeperName, String skinBlueprint) {
         super(factory);
         this.plugin = JavaPlugin.getPlugin(Shops.class);
+        this.dispatcher = dispatcher;
         this.runeDistributionRegistry = runeDistributionRegistry;
         this.itemFactory = itemFactory;
         this.roleName = roleName;
@@ -55,7 +59,7 @@ public class AttunerNPC extends ModeledNPC implements Actor {
                 shopkeeperName,
                 Component.text(roleName, NamedTextColor.YELLOW));
 
-        this.addBehavior(new AttunerScriptBehavior(this, plugin, this.model));
+        this.addBehavior(new AttunerScriptBehavior(this, plugin, this.model, dispatcher.get()));
     }
 
     @Override

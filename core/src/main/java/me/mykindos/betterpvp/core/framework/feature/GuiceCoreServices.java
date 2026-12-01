@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import me.mykindos.betterpvp.core.anvil.AnvilRecipeRegistry;
 import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerLocator;
 import me.mykindos.betterpvp.core.world.site.Presence;
 
 /**
@@ -27,6 +28,11 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     @Override
     public ImbuementRecipeRegistry imbuementRecipeRegistry() {
         return guice().getInstance(ImbuementRecipeRegistry.class);
+    }
+
+    @Override
+    public PlayerLocator playerLocator() {
+        return guice().getInstance(PlayerLocator.class);
     }
 
     @Override

@@ -8,8 +8,8 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Quick commands for moving and fixing up players: teleporting in its four forms, centring on a block, healing,
- * clearing inventories, and changing game mode and view distance.
+ * Quick commands for moving and fixing up players and worlds: teleporting in its four forms, centring on a block,
+ * healing, clearing inventories, changing game mode and view distance, and managing the server's worlds.
  */
 public final class QualityOfLifeCommandsFeature implements Feature {
 
@@ -24,9 +24,10 @@ public final class QualityOfLifeCommandsFeature implements Feature {
             TeleportCommand teleportCommand,
             TeleportHereCommand teleportHereCommand,
             TeleportPositionCommand teleportPositionCommand,
-            TeleportWorldCommand teleportWorldCommand) {
+            TeleportWorldCommand teleportWorldCommand,
+            WorldCommand worldCommand) {
         this.commands = List.of(centerSelfCommand, clearCommand, gamemodeCommand, healCommand, setViewDistanceCommand,
-                teleportCommand, teleportHereCommand, teleportPositionCommand, teleportWorldCommand);
+                teleportCommand, teleportHereCommand, teleportPositionCommand, teleportWorldCommand, worldCommand);
     }
 
     @Override

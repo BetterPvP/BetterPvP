@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.general;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
@@ -41,7 +41,7 @@ public class ListCommand extends Command {
     private final PlayerLocator locator;
 
     @Inject
-    public ListCommand(ClientManager clientManager, SiteRegistry registry, Presence presence, PlayerLocator locator) {
+    ListCommand(ClientManager clientManager, SiteRegistry registry, Presence presence, PlayerLocator locator) {
         this.clientManager = clientManager;
         this.registry = registry;
         this.presence = presence;

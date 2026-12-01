@@ -2,10 +2,7 @@ package me.mykindos.betterpvp.core.command.commands;
 
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.commands.general.GeneralCommandsFeature;
-import me.mykindos.betterpvp.core.command.commands.general.ListCommand;
-import me.mykindos.betterpvp.core.command.commands.general.PlayerAdminCommand;
 import me.mykindos.betterpvp.core.command.commands.qol.QualityOfLifeCommandsFeature;
-import me.mykindos.betterpvp.core.command.commands.qol.WorldCommand;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.reflections.Reflections;
@@ -26,9 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class PlayerCommandsFeaturesTest {
 
-    /** Still scanned and built by Guice, until the world area and cross-server messages move. */
-    private static final Set<Class<?>> STILL_ON_GUICE = Set.of(ListCommand.class, PlayerAdminCommand.class,
-            WorldCommand.class);
 
     @ParameterizedTest
     @ValueSource(classes = {GeneralCommandsFeature.class, QualityOfLifeCommandsFeature.class})
@@ -38,7 +32,6 @@ class PlayerCommandsFeaturesTest {
         final Set<String> found = new Reflections(pkg).getSubTypesOf(Command.class).stream()
                 .filter(type -> type.getPackageName().equals(pkg))
                 .filter(type -> !Modifier.isAbstract(type.getModifiers()) && !type.isAnonymousClass())
-                .filter(type -> !STILL_ON_GUICE.contains(type))
                 .filter(type -> !built.contains(type.getEnclosingClass()))
                 .map(Class::getName)
                 .collect(Collectors.toCollection(TreeSet::new));

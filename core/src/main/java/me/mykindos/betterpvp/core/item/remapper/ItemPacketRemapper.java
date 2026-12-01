@@ -18,6 +18,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSe
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWindowItems;
 import jakarta.inject.Inject;
+import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import me.mykindos.betterpvp.core.Core;
@@ -53,12 +54,15 @@ import java.util.Optional;
 public class ItemPacketRemapper implements PacketListener, Listener {
 
     private final Core core;
+    private final Provider<CutsceneManager> cutscenes;
     private final ItemFactory itemFactory;
     private final LorePageService lorePageService;
 
     @Inject
-    ItemPacketRemapper(Core core, ItemFactory itemFactory, LorePageService lorePageService) {
+    ItemPacketRemapper(Core core, ItemFactory itemFactory, LorePageService lorePageService,
+                       Provider<CutsceneManager> cutscenes) {
         this.core = core;
+        this.cutscenes = cutscenes;
         this.itemFactory = itemFactory;
         this.lorePageService = lorePageService;
         PacketEvents.getAPI().getEventManager().registerListener(this, PacketListenerPriority.LOW);
@@ -174,7 +178,7 @@ public class ItemPacketRemapper implements PacketListener, Listener {
     private void onSetPlayerInventory(PacketSendEvent event) {
         final WrapperPlayServerSetPlayerInventory packet = new WrapperPlayServerSetPlayerInventory(event);
         final Player viewer = event.getPlayer() instanceof Player player ? player : null;
-        if (viewer != null && core.getInjector().getInstance(CutsceneManager.class).isWatching(viewer)) {
+        if (viewer != null && cutscenes.get().isWatching(viewer)) {
             packet.setStack(ItemStack.EMPTY);
             return;
         }
@@ -194,7 +198,7 @@ public class ItemPacketRemapper implements PacketListener, Listener {
         // rather than by emptying the inventory, because nothing that is never moved can be lost: a crash costs the
         // view and never the items, and there is no restore step to get wrong. Only their own window is touched.
         if (viewer != null && packet.getWindowId() == 0
-                && core.getInjector().getInstance(CutsceneManager.class).isWatching(viewer)) {
+                && cutscenes.get().isWatching(viewer)) {
             packet.setItems(new ArrayList<>(Collections.nCopies(packet.getItems().size(), ItemStack.EMPTY)));
             packet.setCarriedItem(ItemStack.EMPTY);
             return;
@@ -216,7 +220,7 @@ public class ItemPacketRemapper implements PacketListener, Listener {
 
         final Player viewer = event.getPlayer() instanceof Player player ? player : null;
         if (viewer != null && (packet.getWindowId() == 0 || packet.getWindowId() == -2)
-                && core.getInjector().getInstance(CutsceneManager.class).isWatching(viewer)) {
+                && cutscenes.get().isWatching(viewer)) {
             packet.setItem(ItemStack.EMPTY);
             return;
         }

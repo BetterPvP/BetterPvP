@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.clans.listeners;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.ClanDominance;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanRelation;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageConfig;
@@ -38,13 +39,15 @@ public class ClansDeathListener extends ClanListener implements Listener {
     private final TypedConfig<PillageConfig> pillageConfig;
 
     private final DamageLogManager damageLogManager;
+    private final ClanDominance clanDominance;
 
     @Inject
     ClansDeathListener(ClanManager clanManager, ClientManager clientManager, DamageLogManager damageLogManager,
-                       TypedConfig<PillageConfig> pillageConfig) {
+                       TypedConfig<PillageConfig> pillageConfig, ClanDominance clanDominance) {
         super(clanManager, clientManager);
         this.damageLogManager = damageLogManager;
         this.pillageConfig = pillageConfig;
+        this.clanDominance = clanDominance;
     }
 
     @EventHandler(priority = EventPriority.LOW)
@@ -139,7 +142,7 @@ public class ClansDeathListener extends ClanListener implements Listener {
             int killerSize = killerClan.getMembers().size();
             int killedSize = killedClan.getMembers().size();
 
-            double dominance = clanManager.getDominanceForKill(killedSize, killerSize);
+            double dominance = clanDominance.getDominanceForKill(killedSize, killerSize);
             Optional<ClanEnemy> enemyOptional = killerClan.getEnemy(killedClan);
             if (enemyOptional.isPresent()) {
                 ClanEnemy enemy = enemyOptional.get();
@@ -149,7 +152,7 @@ public class ClansDeathListener extends ClanListener implements Listener {
             }
         }
 
-        double dominance = clanManager.applyDominance(killedClan, killerClan);
+        double dominance = clanDominance.applyDominance(killedClan, killerClan);
         if (killer != null) {
             killer.getStatContainer().incrementStat(ClientStat.CLANS_DOMINANCE_GAINED,  dominance);
         }

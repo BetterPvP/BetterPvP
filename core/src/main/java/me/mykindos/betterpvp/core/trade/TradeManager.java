@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.trade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -75,8 +75,8 @@ public class TradeManager {
     private final Map<UUID, Consumer<Boolean>> waiters = new HashMap<>();
 
     @Inject
-    public TradeManager(TradeSettlement settlement, ClientManager clientManager, TradeCurrencyRegistry currencyRegistry,
-                        SceneInteractionRegistry sceneInteractions, TypedConfig<TradeConfig> tradeConfig) {
+    TradeManager(TradeSettlement settlement, ClientManager clientManager, TradeCurrencyRegistry currencyRegistry,
+                 SceneInteractionRegistry sceneInteractions, TypedConfig<TradeConfig> tradeConfig) {
         this.settlement = settlement;
         this.clientManager = clientManager;
         this.currencyRegistry = currencyRegistry;

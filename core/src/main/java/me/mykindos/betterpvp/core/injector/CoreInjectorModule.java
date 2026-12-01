@@ -3,10 +3,6 @@ package me.mykindos.betterpvp.core.injector;
 import com.google.inject.AbstractModule;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.framework.blockbreak.packet.BlockBreakProgressService;
-import me.mykindos.betterpvp.core.framework.blockbreak.packet.BlockBreakProgressServiceImpl;
-import me.mykindos.betterpvp.core.framework.blockbreak.resolver.BlockBreakResolver;
-import me.mykindos.betterpvp.core.framework.blockbreak.resolver.DefaultBlockBreakResolver;
 import me.mykindos.betterpvp.core.playerstate.PlayerStateModule;
 import me.mykindos.betterpvp.core.world.excursion.Excursions;
 import me.mykindos.betterpvp.core.world.excursion.NetworkExcursions;
@@ -27,8 +23,6 @@ public class CoreInjectorModule extends AbstractModule {
         install(new PlayerStateModule());
 
         bind(Excursions.class).to(NetworkExcursions.class);
-        bind(BlockBreakResolver.class).to(DefaultBlockBreakResolver.class);
-        bind(BlockBreakProgressService.class).to(BlockBreakProgressServiceImpl.class);
         log.info("Using default integrations").submit();
     }
 }

@@ -19,6 +19,7 @@ import me.mykindos.betterpvp.core.cooldowns.CooldownsFeature;
 import me.mykindos.betterpvp.core.effects.EffectsFeature;
 import me.mykindos.betterpvp.core.energy.EnergyFeature;
 import me.mykindos.betterpvp.core.exceptions.ExceptionReportsFeature;
+import me.mykindos.betterpvp.core.framework.blockbreak.BlockBreakFeature;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTaggingFeature;
 import me.mykindos.betterpvp.core.framework.chat.ChatCallbacksFeature;
 import me.mykindos.betterpvp.core.framework.delayedactions.DelayedActionsFeature;
@@ -30,10 +31,12 @@ import me.mykindos.betterpvp.core.framework.release.ReleaseWatchFeature;
 import me.mykindos.betterpvp.core.framework.server.ServerMessagesFeature;
 import me.mykindos.betterpvp.core.framework.startup.StartupSummaryFeature;
 import me.mykindos.betterpvp.core.framework.statusbar.StatusBarFeature;
+import me.mykindos.betterpvp.core.resourcepack.ResourcePacksFeature;
 import me.mykindos.betterpvp.core.scheduler.TaskSchedulerFeature;
 import me.mykindos.betterpvp.core.settings.SettingsFeature;
 import me.mykindos.betterpvp.core.tips.TipsFeature;
 import me.mykindos.betterpvp.core.tracking.ActivityTrackingFeature;
+import me.mykindos.betterpvp.core.trade.TradingFeature;
 
 /**
  * The features of core's commands, the framework, combat, effects, chat and the smaller systems: the packages every
@@ -52,6 +55,11 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(AdminCommandsFeature.class)
     Feature adminCommands(AdminCommandsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(BlockBreakFeature.class)
+    Feature blockBreak(BlockBreakFeature feature);
 
     @Binds
     @IntoMap
@@ -165,6 +173,11 @@ interface CoreSystemFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(ResourcePacksFeature.class)
+    Feature resourcePacks(ResourcePacksFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ServerMessagesFeature.class)
     Feature serverMessages(ServerMessagesFeature feature);
 
@@ -192,5 +205,10 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(TipsFeature.class)
     Feature tips(TipsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(TradingFeature.class)
+    Feature trading(TradingFeature feature);
 
 }

@@ -174,7 +174,7 @@ public class ClansWorldListener extends ClanListener {
             return;
         }
 
-        new CoreMenu(clan, event.getPlayer(), itemFactory).show(event.getPlayer());
+        new CoreMenu(clan, event.getPlayer(), itemFactory, clientManager).show(event.getPlayer());
     }
 
     /*

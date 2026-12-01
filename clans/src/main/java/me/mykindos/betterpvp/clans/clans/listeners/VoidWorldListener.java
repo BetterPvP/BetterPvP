@@ -6,7 +6,7 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.fatigue.RespawnHoldService;
-import me.mykindos.betterpvp.clans.clans.transport.ClanTravelHubMenu;
+import me.mykindos.betterpvp.clans.clans.transport.TravelHub;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
@@ -35,14 +35,17 @@ public class VoidWorldListener implements Listener {
 
     private final ClientManager clientManager;
     private final ClanManager clanManager;
+    private final TravelHub travelHub;
     private final World voidWorld;
     private final RespawnHoldService respawnHoldService;
     private final boolean travelHubOnJoin;
 
     @Inject
-    VoidWorldListener(ClientManager clientManager, ClanManager clanManager, RespawnHoldService respawnHoldService, RoleGate roleGate) {
+    VoidWorldListener(ClientManager clientManager, ClanManager clanManager, RespawnHoldService respawnHoldService,
+                      RoleGate roleGate, TravelHub travelHub) {
         this.clientManager = clientManager;
         this.clanManager = clanManager;
+        this.travelHub = travelHub;
         this.respawnHoldService = respawnHoldService;
         // The network routes joining players itself, so only the all-in-one server parks them at the travel hub.
         this.travelHubOnJoin = roleGate.getRole() == ServerRole.ALL;
@@ -74,7 +77,7 @@ public class VoidWorldListener implements Listener {
             }
             player.teleport(voidWorld.getSpawnLocation());
             player.setGameMode(GameMode.ADVENTURE);
-            new ClanTravelHubMenu(player, client, clanManager).show(player);
+            travelHub.menu(player, client).show(player);
         }
     }
 
@@ -87,7 +90,7 @@ public class VoidWorldListener implements Listener {
                 }
 
                 if (travelHubOnJoin && player.getOpenInventory().getType() == InventoryType.CRAFTING) {
-                    new ClanTravelHubMenu(player, clientManager.search().online(player), clanManager).show(player);
+                    travelHub.menu(player, clientManager.search().online(player)).show(player);
                 }
 
                 if (player.getGameMode() != GameMode.ADVENTURE) {

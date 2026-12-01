@@ -3,13 +3,11 @@ package me.mykindos.betterpvp.clans.clans.core.vault.restriction;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
-import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.leveling.ClanPerk;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -22,16 +20,17 @@ public final class RarityRestriction extends VaultRestriction {
     private final ItemRarity rarity;
     private final ItemFactory itemFactory;
 
-    public RarityRestriction(int allowedCount, ItemRarity clazz) {
+    public RarityRestriction(int allowedCount, ItemRarity clazz, ItemFactory itemFactory) {
         super(allowedCount);
         this.rarity = clazz;
-        this.itemFactory = JavaPlugin.getPlugin(Clans.class).getInjector().getInstance(ItemFactory.class);
+        this.itemFactory = itemFactory;
     }
 
-    public RarityRestriction(@NotNull Map<@NotNull ClanPerk, @NotNull Integer> allowedPerks, ItemRarity rarity) {
+    public RarityRestriction(@NotNull Map<@NotNull ClanPerk, @NotNull Integer> allowedPerks, ItemRarity rarity,
+                             ItemFactory itemFactory) {
         super(allowedPerks);
         this.rarity = rarity;
-        this.itemFactory = JavaPlugin.getPlugin(Clans.class).getInjector().getInstance(ItemFactory.class);
+        this.itemFactory = itemFactory;
     }
 
     @Override

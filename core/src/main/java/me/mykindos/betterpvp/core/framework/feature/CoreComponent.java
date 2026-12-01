@@ -49,6 +49,8 @@ import me.mykindos.betterpvp.core.item.impl.ItemsModule;
 import me.mykindos.betterpvp.core.item.impl.RunicDust;
 import me.mykindos.betterpvp.core.item.impl.RunicPlate;
 import me.mykindos.betterpvp.core.item.impl.ShadowQuill;
+import me.mykindos.betterpvp.core.item.impl.buildersbox.BuildersBox;
+import me.mykindos.betterpvp.core.item.impl.cannon.CannonItem;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoModule;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoRegistry;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonConfig;
@@ -93,6 +95,8 @@ public interface CoreComponent extends CoreServices {
 
     Blackroot blackroot();
 
+    BuildersBox buildersBox();
+
     CameraMarkers cameraMarkers();
 
     CannonAmmoRegistry cannonAmmoRegistry();
@@ -100,6 +104,8 @@ public interface CoreComponent extends CoreServices {
     CannonConfig cannonConfig();
 
     CannonFactory cannonFactory();
+
+    CannonItem cannonItem();
 
     CannonRideService cannonRideService();
 

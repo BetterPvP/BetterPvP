@@ -181,7 +181,7 @@ public class VotingCrateMenu extends AbstractGui {
                     cancel();
                 }
             }
-        }.runTaskTimer(me.mykindos.betterpvp.core.Core.getPlugin(me.mykindos.betterpvp.core.Core.class), 0, 1);
+        }.runTaskTimer(Core.getPlugin(Core.class), 0, 1);
     }
 
     private void roll() {

@@ -69,6 +69,7 @@ import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
 import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
+import me.mykindos.betterpvp.core.stats.LeaderboardSync;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
 import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.tracking.PlayerActivityService;
@@ -205,6 +206,8 @@ public interface CoreServices {
     ItemRegistry itemRegistry();
 
     LeaderboardManager leaderboardManager();
+
+    LeaderboardSync leaderboardSync();
 
     Ledger ledger();
 

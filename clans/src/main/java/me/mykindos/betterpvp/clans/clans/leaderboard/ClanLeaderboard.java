@@ -1,13 +1,13 @@
 package me.mykindos.betterpvp.clans.clans.leaderboard;
 
 import jakarta.inject.Inject;
-import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.menus.ClanMenu;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.stats.Leaderboard;
 import me.mykindos.betterpvp.core.stats.LeaderboardCategory;
+import me.mykindos.betterpvp.core.stats.LeaderboardSync;
 import me.mykindos.betterpvp.core.stats.SearchOptions;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardEntry;
 import me.mykindos.betterpvp.core.stats.sort.SortType;
@@ -42,8 +42,8 @@ public class ClanLeaderboard extends Leaderboard<Long, Clan> implements Sorted {
     private final ClanManager clanManager;
 
     @Inject
-    ClanLeaderboard(Clans clans, ClanManager clanManager) {
-        super(clans);
+    ClanLeaderboard(Database database, LeaderboardSync leaderboardSync, ClanManager clanManager) {
+        super(database, leaderboardSync);
         this.clanManager = clanManager;
         init();
     }

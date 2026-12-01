@@ -85,6 +85,9 @@ jobs:
           fi
           echo "::group::What failed"
           grep -E '^> Task .* FAILED|^\S+\.java:[0-9]+: error: ' "$out" | sed -E 's#^.*/private/#private/#' | head -60
+          # Gradle's own account, for a failure that is neither a compile error nor the bridge test. It names tasks and
+          # causes, not source, and paths into private/ are shortened.
+          awk '/^\* What went wrong:/ {show = 1} /^\* Try:/ {show = 0} show' "$out" | sed -E 's#[^ ]*/private/#private/#g' | head -80
           grep -E 'CoreBridgeTest > .* FAILED' "$out" | head -10
           # The assertion names the classes to bridge. Gradle's console leaves it out, so it is read from the report.
           python3 - <<'PY'

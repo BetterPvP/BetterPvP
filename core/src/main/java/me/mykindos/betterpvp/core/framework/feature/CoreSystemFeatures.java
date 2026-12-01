@@ -16,6 +16,7 @@ import me.mykindos.betterpvp.core.framework.display.DisplayEditingFeature;
 import me.mykindos.betterpvp.core.framework.economy.CoinsFeature;
 import me.mykindos.betterpvp.core.framework.inviting.InvitesFeature;
 import me.mykindos.betterpvp.core.framework.patch.RecipeBookPatchFeature;
+import me.mykindos.betterpvp.core.framework.startup.StartupSummaryFeature;
 import me.mykindos.betterpvp.core.framework.statusbar.StatusBarFeature;
 import me.mykindos.betterpvp.core.scheduler.TaskSchedulerFeature;
 import me.mykindos.betterpvp.core.settings.SettingsFeature;
@@ -99,6 +100,11 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(SettingsFeature.class)
     Feature settings(SettingsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(StartupSummaryFeature.class)
+    Feature startupSummary(StartupSummaryFeature feature);
 
     @Binds
     @IntoMap

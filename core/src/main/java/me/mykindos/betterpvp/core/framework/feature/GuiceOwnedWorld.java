@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.core.framework.feature;
 
 import me.mykindos.betterpvp.core.framework.agones.DrainRoute;
 import me.mykindos.betterpvp.core.framework.agones.ServerDrain;
-import me.mykindos.betterpvp.core.quest.primitive.QuestPrimitiveRegistry;
 
 /**
  * Core services of the world lane (worlds, scenes, quests and their content) that Guice still builds, which
@@ -16,10 +15,6 @@ public interface GuiceOwnedWorld {
 
     default DrainRoute drainRoute() {
         return guiceInstance(DrainRoute.class);
-    }
-
-    default QuestPrimitiveRegistry questPrimitiveRegistry() {
-        return guiceInstance(QuestPrimitiveRegistry.class);
     }
 
     default ServerDrain serverDrain() {

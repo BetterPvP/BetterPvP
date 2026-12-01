@@ -14,6 +14,10 @@ import me.mykindos.betterpvp.core.framework.agones.AgonesSdk;
 import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
+import me.mykindos.betterpvp.core.framework.blockbreak.packet.BlockBreakProgressService;
+import me.mykindos.betterpvp.core.framework.blockbreak.packet.BlockBreakProgressServiceImpl;
+import me.mykindos.betterpvp.core.framework.blockbreak.resolver.BlockBreakResolver;
+import me.mykindos.betterpvp.core.framework.blockbreak.resolver.DefaultBlockBreakResolver;
 import me.mykindos.betterpvp.core.framework.release.DatabaseReleaseMarkers;
 import me.mykindos.betterpvp.core.framework.release.ReleaseMarkers;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
@@ -42,6 +46,12 @@ import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
  */
 @Module
 interface CoreBindingsModule {
+
+    @Binds
+    BlockBreakProgressService blockBreakProgressService(BlockBreakProgressServiceImpl service);
+
+    @Binds
+    BlockBreakResolver blockBreakResolver(DefaultBlockBreakResolver resolver);
 
     @Binds
     CrossServerMessageService crossServerMessageService(BusCrossServerMessageService service);

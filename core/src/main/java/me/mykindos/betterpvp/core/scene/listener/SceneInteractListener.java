@@ -1,8 +1,7 @@
 package me.mykindos.betterpvp.core.scene.listener;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.scene.SceneObject;
 import me.mykindos.betterpvp.core.scene.SceneObjectInteractEvent;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
@@ -28,14 +27,13 @@ import java.util.Objects;
  * Any registered scene object (NPC or otherwise) that opts into interaction by implementing
  * {@link Actor} will receive the event via {@link Actor#act(org.bukkit.entity.Player)}.
  */
-@BPvPListener
 @Singleton
 public class SceneInteractListener implements Listener {
 
     private final SceneObjectRegistry registry;
 
     @Inject
-    private SceneInteractListener(SceneObjectRegistry registry) {
+    SceneInteractListener(SceneObjectRegistry registry) {
         this.registry = registry;
     }
 

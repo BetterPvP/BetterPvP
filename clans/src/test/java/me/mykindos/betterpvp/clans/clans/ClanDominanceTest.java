@@ -21,12 +21,14 @@ class ClanDominanceTest {
 
     private PluginHarness<Clans, ClansComponent> harness;
     private ClanManager manager;
+    private ClanDominance dominance;
     private long nextId = 1;
 
     @BeforeEach
     void setUp() {
         harness = ClansHarness.boot();
         manager = harness.getComponent().clanManager();
+        dominance = harness.getComponent().clanDominance();
     }
 
     @AfterEach
@@ -41,7 +43,7 @@ class ClanDominanceTest {
         final ClanEnemy wolvesOnBears = enemies(wolves, bears);
         final ClanEnemy bearsOnWolves = bears.getEnemy(wolves).orElseThrow();
 
-        assertEquals(5.0, manager.applyDominance(bears, wolves));
+        assertEquals(5.0, dominance.applyDominance(bears, wolves));
 
         assertEquals(5.0, wolvesOnBears.getDominance(), "The killers gain");
         assertEquals(0.0, bearsOnWolves.getDominance(), "Nothing to take from the killed");
@@ -55,7 +57,7 @@ class ClanDominanceTest {
         final ClanEnemy bearsOnWolves = bears.getEnemy(wolves).orElseThrow();
         bearsOnWolves.setDominance(20);
 
-        assertEquals(5.0, manager.applyDominance(bears, wolves));
+        assertEquals(5.0, dominance.applyDominance(bears, wolves));
 
         assertEquals(15.0, bearsOnWolves.getDominance(), "The killed lose what they had");
         assertEquals(0.0, wolvesOnBears.getDominance(), "The killers gain nothing until the killed are back to none");
@@ -69,7 +71,7 @@ class ClanDominanceTest {
         final ClanEnemy wolvesOnBears = enemies(wolves, bears);
         wolvesOnBears.setDominance(97);
 
-        assertEquals(5.0, manager.applyDominance(bears, wolves), "The kill is still worth its dominance");
+        assertEquals(5.0, dominance.applyDominance(bears, wolves), "The kill is still worth its dominance");
         assertEquals(97.0, wolvesOnBears.getDominance(), "But none of it is applied");
     }
 
@@ -80,20 +82,20 @@ class ClanDominanceTest {
         final ClanEnemy wolvesOnBears = enemies(wolves, bears);
         final ClanEnemy bearsOnWolves = bears.getEnemy(wolves).orElseThrow();
 
-        assertEquals(Component.text(" 0", NamedTextColor.WHITE), manager.getSimpleDominanceString(wolves, bears));
+        assertEquals(Component.text(" 0", NamedTextColor.WHITE), dominance.getSimpleDominanceString(wolves, bears));
 
         bearsOnWolves.setDominance(40);
         assertEquals(Component.text(" +40.0%", NamedTextColor.GREEN),
-                manager.getSimpleDominanceString(wolves, bears));
+                dominance.getSimpleDominanceString(wolves, bears));
         bearsOnWolves.setDominance(96);
         assertEquals(Component.text(" +96.0%", NamedTextColor.LIGHT_PURPLE),
-                manager.getSimpleDominanceString(wolves, bears), "Their next kill pillages");
+                dominance.getSimpleDominanceString(wolves, bears), "Their next kill pillages");
 
         bearsOnWolves.setDominance(0);
         wolvesOnBears.setDominance(40);
         assertEquals(Component.text(" -40.0%", NamedTextColor.DARK_RED),
-                manager.getSimpleDominanceString(wolves, bears));
-        assertEquals(Component.empty(), manager.getSimpleDominanceString(wolves, clan("Foxes")), "Not enemies");
+                dominance.getSimpleDominanceString(wolves, bears));
+        assertEquals(Component.empty(), dominance.getSimpleDominanceString(wolves, clan("Foxes")), "Not enemies");
     }
 
     /** Makes the two clans enemies of each other at no dominance, returning the first's entry on the second. */

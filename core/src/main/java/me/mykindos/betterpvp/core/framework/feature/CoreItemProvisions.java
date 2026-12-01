@@ -29,6 +29,7 @@ import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonStore;
 import me.mykindos.betterpvp.core.item.impl.cannon.ride.CannonRideService;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
+import me.mykindos.betterpvp.core.item.pagination.LoreRotationClock;
 import me.mykindos.betterpvp.core.recipe.minecraft.MinecraftCraftingRecipeAdapter;
 import me.mykindos.betterpvp.core.repair.RepairConfig;
 import me.mykindos.betterpvp.core.repair.SalvageConfig;
@@ -72,6 +73,8 @@ public interface CoreItemProvisions {
     EternalFlame eternalFlame();
 
     ImbuementRecipeBootstrap imbuementRecipeBootstrap();
+
+    LoreRotationClock loreRotationClock();
 
     MinecraftCraftingRecipeAdapter minecraftCraftingRecipeAdapter();
 

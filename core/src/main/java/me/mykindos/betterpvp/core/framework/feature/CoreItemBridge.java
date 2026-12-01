@@ -41,6 +41,7 @@ import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerInteraction;
 import me.mykindos.betterpvp.core.item.model.override.ItemModelOverrideService;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
+import me.mykindos.betterpvp.core.item.pagination.LoreRotationClock;
 import me.mykindos.betterpvp.core.item.purity.bias.PurityReforgeBiasRegistry;
 import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
@@ -92,6 +93,7 @@ final class CoreItemBridge extends AbstractModule {
         bind(ItemFactory.class).toProvider(component::itemFactory);
         bind(ItemModelOverrideService.class).toProvider(component::itemModelOverrideService);
         bind(ItemRegistry.class).toProvider(component::itemRegistry);
+        bind(LoreRotationClock.class).toProvider(component::loreRotationClock);
         bind(MinecraftCraftingRecipeAdapter.class).toProvider(component::minecraftCraftingRecipeAdapter);
         bind(OfflineMessagesHandler.class).toProvider(component::offlineMessagesHandler);
         bind(PlayerChanges.class).toProvider(component::playerChanges);

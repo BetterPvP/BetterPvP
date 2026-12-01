@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.durability;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;

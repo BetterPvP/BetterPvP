@@ -1,13 +1,12 @@
 package me.mykindos.betterpvp.core.framework.economy;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerParty;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -22,7 +21,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.ItemStack;
 
-@BPvPListener
 @Singleton
 public class CoinDeathListener implements Listener {
 
@@ -31,7 +29,7 @@ public class CoinDeathListener implements Listener {
     private final TypedConfig<CoinDropConfig> coinDropConfig;
 
     @Inject
-    public CoinDeathListener(ClientManager clientManager, Ledger ledger, TypedConfig<CoinDropConfig> coinDropConfig) {
+    CoinDeathListener(ClientManager clientManager, Ledger ledger, TypedConfig<CoinDropConfig> coinDropConfig) {
         this.clientManager = clientManager;
         this.ledger = ledger;
         this.coinDropConfig = coinDropConfig;

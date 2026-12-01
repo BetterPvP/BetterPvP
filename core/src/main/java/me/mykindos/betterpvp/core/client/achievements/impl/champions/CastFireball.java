@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.champions;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.types.SingleSimpleAchievement;
 import me.mykindos.betterpvp.core.client.stats.StatContainer;
@@ -27,7 +27,7 @@ import java.util.List;
 @BPvPListener
 public class CastFireball extends SingleSimpleAchievement {
     @Inject
-    public CastFireball() {
+    CastFireball() {
         super("I Cast Fireball",
                 new NamespacedKey("champions", "cast_fireball_100"),
                 AchievementCategories.CHAMPIONS,

@@ -5,6 +5,7 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.ClanClaimRules;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.tips.ClanTip;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -18,12 +19,14 @@ import org.bukkit.entity.Player;
 public class ClanClaimTip extends ClanTip implements ISuggestCommand {
 
     private final ClanManager clanManager;
+    private final ClanClaimRules claims;
 
     @Inject
-    ClanClaimTip(Clans clans, ClanManager clanManager) {
+    ClanClaimTip(Clans clans, ClanManager clanManager, ClanClaimRules claims) {
         super(clans, 1, 2);
         this.clanManager = clanManager;
         setComponent(generateComponent());
+        this.claims = claims;
     }
 
     @Override
@@ -42,6 +45,6 @@ public class ClanClaimTip extends ClanTip implements ISuggestCommand {
         if (clan == null) {
             return false;
         }
-        return clan.getAdminsAsPlayers().contains(player) && (clan.getTerritory().size() < clanManager.getMaximumClaimsForClan(clan));
+        return clan.getAdminsAsPlayers().contains(player) && (clan.getTerritory().size() < claims.getMaximumClaimsForClan(clan));
     }
 }

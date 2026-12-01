@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.ClanClaimRules;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
 import me.mykindos.betterpvp.clans.clans.commands.ClanSubCommand;
@@ -32,12 +33,15 @@ import java.util.Optional;
 public class ClaimSubCommand extends ClanSubCommand {
 
     private final ZoneManager zoneManager;
+    private final ClanClaimRules claims;
 
     @Inject
-    ClaimSubCommand(ClanManager clanManager, ClientManager clientManager, ZoneManager zoneManager) {
+    ClaimSubCommand(ClanManager clanManager, ClientManager clientManager, ZoneManager zoneManager,
+                    ClanClaimRules claims) {
         super(clanManager, clientManager);
         this.zoneManager = zoneManager;
         aliases.add("c");
+        this.claims = claims;
     }
 
     @Override
@@ -66,7 +70,7 @@ public class ClaimSubCommand extends ClanSubCommand {
             return;
         }
 
-        if (clan.getTerritory().size() >= clanManager.getMaximumClaimsForClan(clan)) {
+        if (clan.getTerritory().size() >= claims.getMaximumClaimsForClan(clan)) {
             if (!client.isAdministrating()) {
                 UtilMessage.message(player, CLANS_PREFIX, "clans.command.clan.claim.limit");
                 return;
@@ -118,12 +122,12 @@ public class ClaimSubCommand extends ClanSubCommand {
             }
         }
 
-        if (clanManager.adjacentToWorldBorder(chunk)) {
+        if (claims.adjacentToWorldBorder(chunk)) {
             UtilMessage.message(player, CLANS_PREFIX, "clans.command.clan.claim.world-border");
             return;
         }
 
-        if (clanManager.adjacentOtherClans(player.getChunk(), clan)) {
+        if (claims.adjacentOtherClans(player.getChunk(), clan)) {
             UtilMessage.message(player, CLANS_PREFIX, "clans.command.clan.claim.adjacent-enemy");
             return;
         }
@@ -133,12 +137,12 @@ public class ClaimSubCommand extends ClanSubCommand {
             return;
         }
 
-        if (!clan.getTerritory().isEmpty() && !clanManager.adjacentToOwnClan(player.getChunk(), clan)) {
+        if (!clan.getTerritory().isEmpty() && !claims.adjacentToOwnClan(player.getChunk(), clan)) {
             UtilMessage.message(player, CLANS_PREFIX, "clans.command.clan.claim.not-adjacent-own");
             return;
         }
 
-        long claimCooldown = clanManager.getRemainingClaimCooldown(chunk);
+        long claimCooldown = claims.getRemainingClaimCooldown(chunk);
         if (claimCooldown > 0) {
             if (!client.isAdministrating()) {
                 UtilMessage.message(player, CLANS_PREFIX, "clans.command.clan.claim.cooldown", Component.text(UtilTime.getTime(claimCooldown, 1), NamedTextColor.GREEN));

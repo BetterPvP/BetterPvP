@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.clans.clans.listeners;
 
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.ClanClaimRules;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.events.ClanCreateEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandedElsewhereEvent;
@@ -12,6 +13,7 @@ import me.mykindos.betterpvp.clans.clans.writer.ServiceClanWriter;
 import me.mykindos.betterpvp.clans.clans.writer.WriterFixtures;
 import me.mykindos.betterpvp.clans.protocol.ClanReply;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
+import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.CommandManager;
 import me.mykindos.betterpvp.core.command.ICommand;
@@ -20,7 +22,6 @@ import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
 import me.mykindos.betterpvp.core.framework.net.MessageBus;
-import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
@@ -103,7 +104,8 @@ class ClanCreateRefusedTest {
         when(commands.getCommand("clan")).thenReturn(Optional.of(clanCommand));
         when(cooldowns.use(any(Player.class), eq("Create Clan"), anyDouble(), anyBoolean())).thenReturn(true);
         listener = new ClanEventListener(clans, clanManager, mock(ClientManager.class), commands, cooldowns,
-                mock(OfflineMessagesHandler.class), writer, fixed(ClanEventConfig.read(new ExtendedYamlConfiguration())));
+                mock(OfflineMessagesHandler.class), writer, fixed(ClanEventConfig.read(new ExtendedYamlConfiguration())),
+                mock(ClanClaimRules.class));
     }
 
     @SuppressWarnings("unchecked")

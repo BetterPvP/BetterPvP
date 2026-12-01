@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.ClanClaimRules;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
 import me.mykindos.betterpvp.clans.clans.commands.ClanSubCommand;
@@ -24,10 +25,12 @@ import java.util.Optional;
 
 @Singleton
 public class UnclaimSubCommand extends ClanSubCommand {
+    private final ClanClaimRules claims;
 
     @Inject
-    UnclaimSubCommand(ClanManager clanManager, ClientManager clientManager) {
+    UnclaimSubCommand(ClanManager clanManager, ClientManager clientManager, ClanClaimRules claims) {
         super(clanManager, clientManager);
+        this.claims = claims;
     }
 
     @Override
@@ -68,7 +71,7 @@ public class UnclaimSubCommand extends ClanSubCommand {
             }
         } else {
             if (!client.isAdministrating()) {
-                if (locationClan.getTerritory().size() <= clanManager.getMaximumClaimsForClan(locationClan) && !client.isAdministrating()) {
+                if (locationClan.getTerritory().size() <= claims.getMaximumClaimsForClan(locationClan) && !client.isAdministrating()) {
                     UtilMessage.message(player, CLANS_PREFIX, "clans.command.clan.unclaim.not-enough-members",
                             Component.text(locationClan.getName(), NamedTextColor.YELLOW));
                     return;

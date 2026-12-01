@@ -4,6 +4,8 @@ on:
   push:
     branches: ["master", "season-3", "camps", "camps/main", "camps/health"]
   pull_request:
+  # The merge queue runs the same jobs on each queued group before it lands on camps/health
+  merge_group:
   workflow_dispatch:
 
 concurrency:
@@ -57,7 +59,7 @@ jobs:
       # This job resolves every module, so its pushes save the dependencies for the pull requests that target the
       # branch. They resolved even when a test failed.
       - name: Save Gradle dependencies
-        if: always() && github.event_name != 'pull_request' && steps.dependencies.outputs.cache-hit != 'true'
+        if: always() && github.event_name != 'pull_request' && github.event_name != 'merge_group' && steps.dependencies.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: |

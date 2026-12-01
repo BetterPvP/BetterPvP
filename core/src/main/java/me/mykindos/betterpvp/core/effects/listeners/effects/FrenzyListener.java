@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.effects.listeners.effects;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.CustomEntityVelocityEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.effects.events.EffectExpireEvent;
 import me.mykindos.betterpvp.core.effects.events.EffectReceiveEvent;
 import me.mykindos.betterpvp.core.effects.types.negative.FrenzyEffect;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -34,14 +33,13 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Singleton
-@BPvPListener
 public class FrenzyListener implements Listener {
 
     private final EffectManager effectManager;
     private final Map<Effect, Integer> hitCounter = new ConcurrentHashMap<>();
 
     @Inject
-    private FrenzyListener(EffectManager effectManager) {
+    FrenzyListener(EffectManager effectManager) {
         this.effectManager = effectManager;
     }
 

@@ -4,6 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.util.Optional;
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.ClanClaimRules;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
 import me.mykindos.betterpvp.clans.clans.commands.ClanSubCommand;
@@ -26,12 +27,15 @@ public class StuckSubCommand extends ClanSubCommand {
 
     private final CooldownManager cooldownManager;
     private final ZoneManager zoneManager;
+    private final ClanClaimRules claims;
 
     @Inject
-    StuckSubCommand(ClanManager clanManager, ClientManager clientManager, CooldownManager cooldownManager, ZoneManager zoneManager) {
+    StuckSubCommand(ClanManager clanManager, ClientManager clientManager, CooldownManager cooldownManager,
+                    ZoneManager zoneManager, ClanClaimRules claims) {
         super(clanManager, clientManager);
         this.cooldownManager = cooldownManager;
         this.zoneManager = zoneManager;
+        this.claims = claims;
     }
 
     @Override
@@ -58,7 +62,7 @@ public class StuckSubCommand extends ClanSubCommand {
         }
 
 
-        Optional<Location> nearestWilderness = clanManager.closestWilderness(player);
+        Optional<Location> nearestWilderness = claims.closestWilderness(player);
         if (nearestWilderness.isEmpty()) {
             UtilMessage.message(player, CLANS_PREFIX, "clans.command.clan.stuck.no-wilderness");
             return;

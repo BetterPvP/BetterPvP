@@ -5,6 +5,7 @@ import jakarta.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.ClanClaimRules;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -37,15 +38,17 @@ public class ClansProtectionListener implements Listener {
     private final EffectManager effectManager;
     private final ZoneManager zoneManager;
     private final TypedConfig<ProtectionConfig> config;
+    private final ClanClaimRules claims;
 
     @Inject
     ClansProtectionListener(ClientManager clientManager, ClanManager clanManager, EffectManager effectManager,
-                            ZoneManager zoneManager, TypedConfig<ProtectionConfig> config) {
+                            ZoneManager zoneManager, TypedConfig<ProtectionConfig> config, ClanClaimRules claims) {
         this.config = config;
         this.clientManager = clientManager;
         this.clanManager = clanManager;
         this.effectManager = effectManager;
         this.zoneManager = zoneManager;
+        this.claims = claims;
     }
 
     //if leaving a safezone, resume the protection timer
@@ -106,7 +109,7 @@ public class ClansProtectionListener implements Listener {
         UtilMessage.message(player, "core.prefix.protection", "clans.protection.remaining-current",
                 Component.text(UtilTime.getTime(duration, 1), NamedTextColor.GREEN));
         EffectTypes.disableProtectionReminder(player);
-        clanManager.closestWilderness(player).ifPresent(location -> player.teleportAsync(location));
+        claims.closestWilderness(player).ifPresent(location -> player.teleportAsync(location));
     }
 
     @UpdateEvent(delay = 240 * 1000L)

@@ -5,6 +5,7 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.ClanClaimRules;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.ClanRelation;
@@ -64,12 +65,13 @@ public class ClanEventListener extends ClanListener {
     private final CooldownManager cooldownManager;
     private final OfflineMessagesHandler offlineMessagesHandler;
     private final ClanWriter writer;
+    private final ClanClaimRules claims;
 
     @Inject
     ClanEventListener(final Clans clans, final ClanManager clanManager, final ClientManager clientManager,
                       final CommandManager commandManager, final CooldownManager cooldownManager,
                       final OfflineMessagesHandler offlineMessagesHandler, final ClanWriter writer,
-                      final TypedConfig<ClanEventConfig> clanEventConfig) {
+                      final TypedConfig<ClanEventConfig> clanEventConfig, final ClanClaimRules claims) {
         super(clanManager, clientManager);
         this.clans = clans;
         this.commandManager = commandManager;
@@ -77,6 +79,7 @@ public class ClanEventListener extends ClanListener {
         this.offlineMessagesHandler = offlineMessagesHandler;
         this.writer = writer;
         this.clanEventConfig = clanEventConfig;
+        this.claims = claims;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -201,7 +204,7 @@ public class ClanEventListener extends ClanListener {
             log.error("Failed to clean up clan core on disband", ex).submit();
         }
 
-        clan.getTerritory().forEach(clanManager::applyDisbandClaimCooldown);
+        clan.getTerritory().forEach(claims::applyDisbandClaimCooldown);
         if (event.getPlayer() != null) {
             clan.getMembers().forEach(clanMember -> {
                 if (!clanMember.isOnline()) {

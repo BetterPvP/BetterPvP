@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.tips;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.core.client.properties.ClientProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
@@ -28,24 +27,19 @@ import org.bukkit.event.Listener;
 
 @CustomLog
 @Singleton
-@BPvPListener
 public class TipListener implements Listener {
 
+    private final Core core;
+    private final ClientManager clientManager;
+    private final TipManager tipManager;
     private final TypedConfig<TipConfig> tipConfig;
 
-    public final Core core;
-
-    public final TipManager tipManager;
-
-    public final ClientManager clientManager;
-
     @Inject
-    public TipListener(Core core, ClientManager clientManager, TipManager tipManager, TypedConfig<TipConfig> tipConfig) {
-        this.tipConfig = tipConfig;
-        super();
+    TipListener(Core core, ClientManager clientManager, TipManager tipManager, TypedConfig<TipConfig> tipConfig) {
         this.core = core;
         this.clientManager = clientManager;
         this.tipManager = tipManager;
+        this.tipConfig = tipConfig;
     }
 
     @EventHandler(priority = EventPriority.LOW)

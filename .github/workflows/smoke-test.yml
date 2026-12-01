@@ -5,6 +5,9 @@ on:
     branches: [ "camps/main", "camps/health" ]
     # edited covers a stacked pull request that GitHub moves onto one of those branches when its base merges
     types: [ opened, synchronize, reopened, edited ]
+  # The merge queue runs the bots on each queued group before it lands on camps/health
+  merge_group:
+    branches: [ "camps/health" ]
   workflow_dispatch:
 
 permissions:

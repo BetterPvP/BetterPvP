@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.clans.clans.listeners;
 
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.ClanClaimRules;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanRulesConfig;
 import me.mykindos.betterpvp.clans.clans.core.ClanCore;
@@ -157,7 +158,7 @@ class ClanEventPinsTest {
                 new ClanTerritoryListener(clanManager, clientManager, mock(WorldBlockHandler.class), writer),
                 new ClanCoreListener(clanManager, clientManager, writer, events),
                 new ClanEventListener(clans, clanManager, clientManager, commands, cooldowns,
-                        mock(OfflineMessagesHandler.class), writer, events));
+                        mock(OfflineMessagesHandler.class), writer, events, mock(ClanClaimRules.class)));
     }
 
     @Test

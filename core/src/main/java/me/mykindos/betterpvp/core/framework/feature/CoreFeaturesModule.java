@@ -6,12 +6,14 @@ import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import dagger.multibindings.Multibinds;
 import me.mykindos.betterpvp.core.content.ContentFeature;
+import me.mykindos.betterpvp.core.effects.EffectsFeature;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketablesFeature;
 import me.mykindos.betterpvp.core.item.impl.ItemsFeature;
 import me.mykindos.betterpvp.core.item.impl.buildersbox.BuildersBoxFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.CannonballsFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.CannonsFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.loader.CannonWorldFeature;
+import me.mykindos.betterpvp.core.tips.TipsFeature;
 
 import java.util.Map;
 
@@ -52,6 +54,11 @@ interface CoreFeaturesModule {
 
     @Binds
     @IntoMap
+    @ClassKey(EffectsFeature.class)
+    Feature effects(EffectsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ItemsFeature.class)
     Feature items(ItemsFeature feature);
 
@@ -59,5 +66,10 @@ interface CoreFeaturesModule {
     @IntoMap
     @ClassKey(SocketablesFeature.class)
     Feature socketables(SocketablesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(TipsFeature.class)
+    Feature tips(TipsFeature feature);
 
 }

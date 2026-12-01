@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.clans.clans.listeners;
 
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.ClanClaimRules;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
 import me.mykindos.betterpvp.clans.clans.commands.CommandFixtures;
@@ -88,7 +89,7 @@ class ClanNameReservedTest {
 
         final ClanEventListener listener = new ClanEventListener(clans, clanManager, clientManager, commands,
                 cooldowns, mock(OfflineMessagesHandler.class), mock(ClanWriter.class),
-                fixed(ClanEventConfig.read(new ExtendedYamlConfiguration())));
+                fixed(ClanEventConfig.read(new ExtendedYamlConfiguration())), mock(ClanClaimRules.class));
         final Player creator = mock(Player.class, RETURNS_DEEP_STUBS);
         final Clan clan = mock(Clan.class, RETURNS_DEEP_STUBS);
         when(clan.getName()).thenReturn(clanName);

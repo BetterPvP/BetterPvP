@@ -4,6 +4,8 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.ClanClaimRules;
+import me.mykindos.betterpvp.clans.clans.ClanDescriptions;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanRelation;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
@@ -43,12 +45,17 @@ public class ClansMovementListener extends ClanListener {
 
     private final Clans clans;
     private final ClanManager clanManager;
+    private final ClanClaimRules claims;
+    private final ClanDescriptions descriptions;
 
     @Inject
-    ClansMovementListener(Clans clans, ClanManager clanManager, ClientManager clientManager) {
+    ClansMovementListener(Clans clans, ClanManager clanManager, ClientManager clientManager, ClanClaimRules claims,
+                          ClanDescriptions descriptions) {
         super(clanManager, clientManager);
         this.clans = clans;
         this.clanManager = clanManager;
+        this.claims = claims;
+        this.descriptions = descriptions;
     }
 
     @EventHandler
@@ -118,7 +125,7 @@ public class ClansMovementListener extends ClanListener {
             final Clan finalOwner = owner;
             UtilServer.runTaskAsync(clans, () ->
                     UtilMessage.message(player, Translations.component("core.prefix.territory"),
-                            message.hoverEvent(HoverEvent.showText(clanManager.getClanTooltip(player, finalOwner)))));
+                            message.hoverEvent(HoverEvent.showText(descriptions.getClanTooltip(player, finalOwner)))));
         } else {
             UtilMessage.message(player, "core.prefix.territory", message);
         }
@@ -220,7 +227,7 @@ public class ClansMovementListener extends ClanListener {
             return;
         }
 
-        Optional<Location> nearestWilderness = clanManager.closestWilderness(player);
+        Optional<Location> nearestWilderness = claims.closestWilderness(player);
 
         if (nearestWilderness.isEmpty()) {
             UtilMessage.message(player, "clans.prefix", "clans.command.clan.stuck.no-wilderness");

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.repository;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
@@ -58,7 +58,8 @@ public class ClientListener implements Listener {
     private final Set<UUID> usersLoading = Collections.synchronizedSet(new HashSet<>());
 
     @Inject
-    public ClientListener(Core core, ClientManager clientManager, MeleeCombatSettings meleeCombatSettings, TypedConfig<ClientConfig> clientConfig) {
+    ClientListener(Core core, ClientManager clientManager, MeleeCombatSettings meleeCombatSettings,
+                   TypedConfig<ClientConfig> clientConfig) {
         this.core = core;
         this.clientManager = clientManager;
         this.meleeCombatSettings = meleeCombatSettings;

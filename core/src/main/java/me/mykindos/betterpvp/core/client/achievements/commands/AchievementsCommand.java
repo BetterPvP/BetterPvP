@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.achievements.display.AchievementScopeMenu;
@@ -19,7 +19,7 @@ public class AchievementsCommand extends Command implements IConsoleCommand {
     private final RealmManager realmManager;
 
     @Inject
-    public AchievementsCommand(AchievementManager achievementManager, RealmManager realmManager) {
+    AchievementsCommand(AchievementManager achievementManager, RealmManager realmManager) {
         this.achievementManager = achievementManager;
         this.realmManager = realmManager;
     }

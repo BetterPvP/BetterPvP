@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
 import me.mykindos.betterpvp.core.cutscene.camera.CameraMarkers;
 import me.mykindos.betterpvp.core.cutscene.skip.CutsceneViewStore;
 import me.mykindos.betterpvp.core.light.LightManager;
-import me.mykindos.betterpvp.core.loot.chest.LootChestManager;
 import me.mykindos.betterpvp.core.quest.QuestRegistry;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationRegistry;
 import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
@@ -19,6 +18,7 @@ import me.mykindos.betterpvp.core.world.WorldHandler;
 import me.mykindos.betterpvp.core.world.construction.blueprint.StructureBlueprintItem;
 import me.mykindos.betterpvp.core.world.excursion.Excursions;
 import me.mykindos.betterpvp.core.world.site.NetworkPlacement;
+import me.mykindos.betterpvp.core.world.zone.discovery.ZoneDiscoveryService;
 
 /**
  * What {@link CoreComponent} hands out for core's worlds, scenes, quests and their content ({@code world},
@@ -40,8 +40,6 @@ public interface CoreWorldProvisions {
 
     LightManager lightManager();
 
-    LootChestManager lootChestManager();
-
     ManifestPublisher manifestPublisher();
 
     ModelEngineScriptDispatcher modelEngineScriptDispatcher();
@@ -59,6 +57,8 @@ public interface CoreWorldProvisions {
     StructureBlueprintItem structureBlueprintItem();
 
     WorldHandler worldHandler();
+
+    ZoneDiscoveryService zoneDiscoveryService();
 
     TypedConfig<CutsceneConfig> cutsceneConfig();
 

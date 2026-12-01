@@ -2,11 +2,11 @@ package me.mykindos.betterpvp.core.world.blocks;
 
 import com.google.common.graph.GraphBuilder;
 import com.google.common.graph.MutableGraph;
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -31,15 +31,15 @@ import java.util.Objects;
 import java.util.Optional;
 
 @SuppressWarnings("UnstableApiUsage")
-@BPvPListener
 @CustomLog
+@Singleton
 public class RestoreBlockListener implements Listener {
 
     private final MutableGraph<Block> collidingBlocks = GraphBuilder.undirected().build();
     private final WorldBlockHandler blockHandler;
 
     @Inject
-    public RestoreBlockListener(WorldBlockHandler blockHandler) {
+    RestoreBlockListener(WorldBlockHandler blockHandler) {
         this.blockHandler = blockHandler;
     }
 

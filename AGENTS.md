@@ -56,6 +56,7 @@ BetterPvP is a Minecraft network: Paper plugins for the game servers, a Velocity
 - Each module keeps its floor, target and Guice ceiling in files of its own, so pull requests for different modules don't conflict. A file may only name its own module's keys.
 - Floors only rise. When the table says a floor can rise, raise it in the same pull request. Lowering a floor needs a reason in the pull request description.
 - `./gradlew guiceCeilings` counts the lines that still use Guice (`com.google.inject` or `getInjector()`) in shops, progression, champions, game, clans and core. It fails when a module goes over its ceiling in `<module>/guice-ceiling`. When a count is below its ceiling it only prints a hint, and `./gradlew guiceCeilings -PupdateGuiceCeilings` lowers the ceilings to the current counts. CI runs it on every pull request.
+- `./gradlew diAllowlist` fails when a main source imports `com.google.inject` or `org.reflections`, or calls `getInjector()`, and isn't listed in `di-allowlist` at the repository root. The list only shrinks: never add to it. When a listed file is free of all three, the check prints a hint, and `./gradlew diAllowlist -PupdateDiAllowlist` drops it. The proxy's Velocity entry point stays on the list for good. CI runs it on every pull request.
 - On Windows, git needs `core.longpaths` set to check out the whole tree.
 
 ## Code conventions

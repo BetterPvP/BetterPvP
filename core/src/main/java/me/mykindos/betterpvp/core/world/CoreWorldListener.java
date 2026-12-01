@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.papermc.paper.configuration.GlobalConfiguration;
 import io.papermc.paper.configuration.WorldConfiguration;
 import io.papermc.paper.configuration.type.number.DoubleOr;
@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.events.kill.PlayerSuicideEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
@@ -41,7 +40,6 @@ import java.util.EnumSet;
 import java.util.OptionalDouble;
 import java.util.Set;
 
-@BPvPListener
 @Singleton
 @CustomLog
 public class CoreWorldListener implements Listener {
@@ -50,7 +48,7 @@ public class CoreWorldListener implements Listener {
     private final WorldHandler worldHandler;
 
     @Inject
-    public CoreWorldListener(ClientManager clientManager, WorldHandler worldHandler) {
+    CoreWorldListener(ClientManager clientManager, WorldHandler worldHandler) {
         this.clientManager = clientManager;
         this.worldHandler = worldHandler;
         ((CraftServer) Bukkit.getServer()).getServer().setAllowFlight(true);

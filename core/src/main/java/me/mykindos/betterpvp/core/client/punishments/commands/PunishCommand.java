@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.punishments.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentHandler;
@@ -23,7 +23,7 @@ public class PunishCommand extends Command {
     private final PunishmentHandler punishmentHandler;
 
     @Inject
-    public PunishCommand(Core core, ClientManager clientManager, PunishmentHandler punishmentHandler) {
+    PunishCommand(Core core, ClientManager clientManager, PunishmentHandler punishmentHandler) {
         this.core = core;
         this.clientManager = clientManager;
         this.punishmentHandler = punishmentHandler;

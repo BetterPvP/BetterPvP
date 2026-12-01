@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.listener;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.client.achievements.IAchievement;
@@ -28,7 +28,8 @@ public class AchievementListener implements Listener {
     private final ClientManager clientManager;
 
     @Inject
-    public AchievementListener(AchievementManager achievementManager, ClientManager clientManager, TypedConfig<ClientConfig> clientConfig) {
+    AchievementListener(AchievementManager achievementManager, ClientManager clientManager,
+                        TypedConfig<ClientConfig> clientConfig) {
         this.achievementManager = achievementManager;
         this.clientManager = clientManager;
         this.clientConfig = clientConfig;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.punishments.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.client.punishments.types.IPunishmentType;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.IConsoleCommand;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
 import me.mykindos.betterpvp.core.utilities.SnowflakeIdGenerator;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -32,7 +31,6 @@ import java.util.Optional;
 
 @Singleton
 @CustomLog
-@SubCommand(LegacyPunishmentCommand.class)
 public class PunishmentAddCommand extends Command implements IConsoleCommand {
 
     private final ClientManager clientManager;
@@ -40,7 +38,8 @@ public class PunishmentAddCommand extends Command implements IConsoleCommand {
     private final PunishmentRepository punishmentRepository;
 
     @Inject
-    public PunishmentAddCommand(ClientManager clientManager, RuleManager ruleManager, PunishmentRepository punishmentRepository) {
+    PunishmentAddCommand(ClientManager clientManager, RuleManager ruleManager,
+                         PunishmentRepository punishmentRepository) {
         this.clientManager = clientManager;
         this.ruleManager = ruleManager;
         this.punishmentRepository = punishmentRepository;

@@ -86,7 +86,7 @@ public class Clans extends BPvPPlugin {
 
             Bukkit.getPluginManager().callEvent(new ModuleLoadedEvent("Clans"));
 
-            commandLoader = new CommandLoader(this, services.commandManager());
+            commandLoader = new CommandLoader(this, services.commandManager(), services.clientManager());
             featureRegistry = new FeatureRegistry(this, commandLoader, services);
             featureRegistry.enable(component.features());
 

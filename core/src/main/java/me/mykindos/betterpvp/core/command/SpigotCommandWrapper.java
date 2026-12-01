@@ -1,7 +1,5 @@
 package me.mykindos.betterpvp.core.command;
 
-
-import com.google.inject.Inject;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import org.bukkit.Location;
@@ -17,13 +15,13 @@ import java.util.Optional;
 
 public class SpigotCommandWrapper extends org.bukkit.command.Command {
 
-    @Inject
-    private ClientManager clientManager;
-
+    private final ClientManager clientManager;
     private final Command command;
 
-    public SpigotCommandWrapper(Command command, @NotNull String name, @NotNull String description, @NotNull String usageMessage, @NotNull List<String> aliases) {
+    public SpigotCommandWrapper(ClientManager clientManager, Command command, @NotNull String name,
+            @NotNull String description, @NotNull String usageMessage, @NotNull List<String> aliases) {
         super(name, description, usageMessage, aliases);
+        this.clientManager = clientManager;
         this.command = command;
     }
 

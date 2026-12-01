@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.quest.npc;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.database.Database;
 import org.jooq.Record;
@@ -21,7 +21,7 @@ public class QuestNpcRegistry {
     private final Map<String, QuestNpcDefinition> npcs = new HashMap<>();
 
     @Inject
-    public QuestNpcRegistry(Database database) {
+    QuestNpcRegistry(Database database) {
         this.database = database;
     }
 

@@ -4,6 +4,8 @@ import dagger.Binds;
 import dagger.Module;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
+import me.mykindos.betterpvp.core.quest.QuestsFeature;
+import me.mykindos.betterpvp.core.quest.npc.QuestNpcsFeature;
 
 /**
  * The features of core's worlds, scenes, quests and their content: the packages {@code world}, {@code scene},
@@ -13,5 +15,14 @@ import dagger.multibindings.IntoMap;
  */
 @Module
 interface CoreWorldFeatures {
+    @Binds
+    @IntoMap
+    @ClassKey(QuestNpcsFeature.class)
+    Feature questNpcs(QuestNpcsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(QuestsFeature.class)
+    Feature quests(QuestsFeature feature);
 
 }

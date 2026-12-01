@@ -28,7 +28,6 @@ import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
 import me.mykindos.betterpvp.core.framework.server.CrossServerMessageService;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
-import me.mykindos.betterpvp.core.leaderboards.CoreLeaderboardLoader;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerLocator;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
@@ -48,8 +47,6 @@ public interface CoreSystemProvisions {
     ChatCallbacks chatCallbacks();
 
     CoreCommandLoader coreCommandLoader();
-
-    CoreLeaderboardLoader coreLeaderboardLoader();
 
     CrossServerMessageService crossServerMessageService();
 

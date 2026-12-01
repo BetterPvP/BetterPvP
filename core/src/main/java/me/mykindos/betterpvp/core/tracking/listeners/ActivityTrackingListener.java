@@ -1,13 +1,13 @@
 package me.mykindos.betterpvp.core.tracking.listeners;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLog;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
 import me.mykindos.betterpvp.core.tracking.ActivitySnapshot;
 import me.mykindos.betterpvp.core.tracking.PlayerActivityService;
@@ -26,7 +26,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import java.util.HashMap;
 import java.util.Map;
 
-@BPvPListener
+@Singleton
 public class ActivityTrackingListener implements Listener {
 
     private final TypedConfig<ActivityConfig> activityConfig;
@@ -37,8 +37,9 @@ public class ActivityTrackingListener implements Listener {
     private final DamageLogManager damageLogManager;
 
     @Inject
-    public ActivityTrackingListener(Core core, PlayerActivityService activityService,
-                                    ActivitySnapshotRepository repository, DamageLogManager damageLogManager, TypedConfig<ActivityConfig> activityConfig) {
+    ActivityTrackingListener(Core core, PlayerActivityService activityService,
+                             ActivitySnapshotRepository repository, DamageLogManager damageLogManager,
+                             TypedConfig<ActivityConfig> activityConfig) {
         this.activityConfig = activityConfig;
         this.core = core;
         this.activityService = activityService;

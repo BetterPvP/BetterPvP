@@ -1,13 +1,12 @@
 package me.mykindos.betterpvp.core.chat.filter.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.chat.filter.impl.DatabaseFilterService;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.text.Component;
@@ -24,8 +23,10 @@ public class ChatFilterCommand extends Command {
     private final IFilterService filterService;
 
     @Inject
-    public ChatFilterCommand(IFilterService filterService) {
+    ChatFilterCommand(IFilterService filterService, ChatFilterAddCommand add, ChatFilterRemoveCommand remove,
+            ChatFilterListCommand list, ChatFilterReloadCommand reload) {
         this.filterService = filterService;
+        subCommands.addAll(List.of(add, remove, list, reload));
     }
 
     @Override
@@ -50,12 +51,11 @@ public class ChatFilterCommand extends Command {
 
 
     @Singleton
-    @SubCommand(ChatFilterCommand.class)
     public static class ChatFilterAddCommand extends Command {
         private final IFilterService filterService;
 
         @Inject
-        public ChatFilterAddCommand(IFilterService filterService) {
+        ChatFilterAddCommand(IFilterService filterService) {
             this.filterService = filterService;
         }
 
@@ -91,12 +91,11 @@ public class ChatFilterCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(ChatFilterCommand.class)
     public static class ChatFilterRemoveCommand extends Command {
         private final IFilterService filterService;
 
         @Inject
-        public ChatFilterRemoveCommand(IFilterService filterService) {
+        ChatFilterRemoveCommand(IFilterService filterService) {
             this.filterService = filterService;
         }
 
@@ -132,12 +131,11 @@ public class ChatFilterCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(ChatFilterCommand.class)
     public static class ChatFilterListCommand extends Command {
         private final IFilterService filterService;
 
         @Inject
-        public ChatFilterListCommand(IFilterService filterService) {
+        ChatFilterListCommand(IFilterService filterService) {
             this.filterService = filterService;
         }
 
@@ -174,12 +172,11 @@ public class ChatFilterCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(ChatFilterCommand.class)
     public static class ChatFilterReloadCommand extends Command {
         private final IFilterService filterService;
 
         @Inject
-        public ChatFilterReloadCommand(IFilterService filterService) {
+        ChatFilterReloadCommand(IFilterService filterService) {
             this.filterService = filterService;
         }
 

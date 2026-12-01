@@ -4,6 +4,7 @@ import dagger.Binds;
 import dagger.Module;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
+import me.mykindos.betterpvp.core.chat.ChatFeature;
 import me.mykindos.betterpvp.core.effects.EffectsFeature;
 import me.mykindos.betterpvp.core.tips.TipsFeature;
 
@@ -14,6 +15,11 @@ import me.mykindos.betterpvp.core.tips.TipsFeature;
  */
 @Module
 interface CoreSystemFeatures {
+
+    @Binds
+    @IntoMap
+    @ClassKey(ChatFeature.class)
+    Feature chat(ChatFeature feature);
 
     @Binds
     @IntoMap

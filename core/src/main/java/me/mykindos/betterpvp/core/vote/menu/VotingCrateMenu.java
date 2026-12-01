@@ -26,7 +26,6 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.ArrayList;
@@ -80,7 +79,6 @@ public class VotingCrateMenu extends AbstractGui {
         ItemStack displayItem = loot.getIcon().get();
         ItemStack rewardItem = displayItem.clone();
         if (loot instanceof ItemLoot<?> itemLoot) {
-            ItemFactory itemFactory = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(ItemFactory.class);
             final BaseItem baseItem = itemRegistry.getItem(itemLoot.getItemKey());
             if (baseItem != null) {
                 rewardItem = itemFactory.create(baseItem).createItemStack();
@@ -183,7 +181,7 @@ public class VotingCrateMenu extends AbstractGui {
                     cancel();
                 }
             }
-        }.runTaskTimer(me.mykindos.betterpvp.core.Core.getPlugin(me.mykindos.betterpvp.core.Core.class), 0, 1);
+        }.runTaskTimer(Core.getPlugin(Core.class), 0, 1);
     }
 
     private void roll() {

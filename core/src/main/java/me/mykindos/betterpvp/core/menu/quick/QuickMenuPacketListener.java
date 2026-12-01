@@ -33,10 +33,12 @@ import java.util.List;
 public class QuickMenuPacketListener implements PacketListener {
 
     private final ClientManager clientManager;
+    private final QuickMenu quickMenu;
 
     @Inject
-    QuickMenuPacketListener(ClientManager clientManager) {
+    QuickMenuPacketListener(ClientManager clientManager, QuickMenu quickMenu) {
         this.clientManager = clientManager;
+        this.quickMenu = quickMenu;
         PacketEvents.getAPI().getEventManager().registerListener(this, PacketListenerPriority.LOWEST);
     }
 
@@ -76,7 +78,7 @@ public class QuickMenuPacketListener implements PacketListener {
 
         final Client client = clientManager.search().online(player);
 
-        if (QuickMenu.useQuickMenuButton(client, player, packet.getSlot())) {
+        if (quickMenu.useQuickMenuButton(client, player, packet.getSlot())) {
             event.setCancelled(true);
             player.updateInventory();
         }

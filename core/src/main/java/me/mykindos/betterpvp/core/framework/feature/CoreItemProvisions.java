@@ -28,6 +28,7 @@ import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonFactory;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonStore;
 import me.mykindos.betterpvp.core.item.impl.cannon.ride.CannonRideService;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
+import me.mykindos.betterpvp.core.item.menu.viewer.RecipeBrowsing;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
 import me.mykindos.betterpvp.core.item.pagination.LoreRotationClock;
 import me.mykindos.betterpvp.core.item.purity.distribution.PurityDistributionRegistry;
@@ -97,6 +98,8 @@ public interface CoreItemProvisions {
     PunishmentRepository punishmentRepository();
 
     PurityDistributionRegistry purityDistributionRegistry();
+
+    RecipeBrowsing recipeBrowsing();
 
     RepairService repairService();
 

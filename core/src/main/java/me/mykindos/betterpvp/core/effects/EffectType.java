@@ -23,15 +23,15 @@ public abstract class EffectType {
         return 1;
     }
 
-    public void onReceive(LivingEntity livingEntity, Effect effect) {
+    public void onReceive(LivingEntity livingEntity, Effect effect, EffectContext context) {
 
     }
 
-    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify) {
+    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify, EffectContext context) {
 
     }
 
-    public void onTick(LivingEntity livingEntity, Effect effect) {
+    public void onTick(LivingEntity livingEntity, Effect effect, EffectContext context) {
 
     }
 

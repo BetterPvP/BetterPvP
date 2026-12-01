@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.gamer.repository;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
@@ -45,7 +45,8 @@ public class GamerListener implements Listener {
     private final Ledger ledger;
 
     @Inject
-    public GamerListener(ServerLabel serverLabel, ClientManager manager, Ledger ledger, TypedConfig<ClientConfig> clientConfig) {
+    GamerListener(ServerLabel serverLabel, ClientManager manager, Ledger ledger,
+                  TypedConfig<ClientConfig> clientConfig) {
         this.manager = manager;
         this.ledger = ledger;
 

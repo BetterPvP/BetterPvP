@@ -40,6 +40,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.eq;
@@ -84,8 +85,6 @@ class AchievementLogicTest {
         // Must happen BEFORE Achievement class is loaded (i.e. before any reference to TestAchievement)
         mockCore = mock(Core.class, Mockito.RETURNS_DEEP_STUBS);
         mockAchievementManager = mock(AchievementManager.class);
-        when(mockCore.getInjector().getInstance(AchievementManager.class))
-                .thenReturn(mockAchievementManager);
         // isEnabled() → false by default, so UtilServer.runTask will execute the runnable synchronously
         when(mockCore.isEnabled()).thenReturn(false);
 
@@ -144,6 +143,12 @@ class AchievementLogicTest {
 
     /** Concrete achievement: complete when watchedStat >= goal. */
     private TestAchievement makeAchievement(long goal) {
+        final TestAchievement achievement = unregistered(goal);
+        achievement.bind(mockAchievementManager);
+        return achievement;
+    }
+
+    private TestAchievement unregistered(long goal) {
         return new TestAchievement(
                 "Test Achievement",
                 new NamespacedKey("test", "test_achievement"),
@@ -441,6 +446,24 @@ class AchievementLogicTest {
     // ─────────────────────────────────────────────────────────────────────────
     // Concrete test subclass
     // ─────────────────────────────────────────────────────────────────────────
+
+    @Test
+    void bindingTwiceFailsAndNamesTheAchievement() {
+        final TestAchievement achievement = makeAchievement(100L);
+
+        final IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> achievement.bind(mockAchievementManager));
+        assertTrue(e.getMessage().contains("test:test_achievement"), e.getMessage());
+    }
+
+    @Test
+    void completingBeforeRegistrationFailsAndSavesNothing() {
+        final TestAchievement achievement = unregistered(100L);
+
+        final IllegalStateException e = assertThrows(IllegalStateException.class, () -> achievement.complete(container));
+        assertTrue(e.getMessage().contains("test:test_achievement"), e.getMessage());
+        verify(mockAchievementManager, never()).saveCompletion(any(), any(), any());
+    }
 
     static class TestAchievement extends Achievement {
         private final long goal;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.chat.network;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Value;
 import me.mykindos.betterpvp.core.Core;
@@ -78,7 +78,7 @@ public class PrivateMessages {
     private final EffectManager effects;
 
     @Inject
-    public PrivateMessages(@NotNull MessageBus bus, @NotNull ClientManager clientManager,
+    PrivateMessages(@NotNull MessageBus bus, @NotNull ClientManager clientManager,
                            @NotNull IFilterService filterService, @NotNull IIgnoreService ignoreService,
                            @NotNull EffectManager effects) {
         this.bus = bus;

@@ -6,6 +6,8 @@ import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import java.util.Map;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.chat.ignore.IIgnoreService;
+import me.mykindos.betterpvp.core.chat.network.PrivateMessages;
 import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategoryManager;
 import me.mykindos.betterpvp.core.client.network.PlayerChanges;
@@ -32,6 +34,7 @@ import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
 import me.mykindos.betterpvp.core.framework.net.NetModule;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
+import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
@@ -129,6 +132,8 @@ public interface CoreComponent extends CoreServices {
 
     HatProtocol hatProtocol();
 
+    IIgnoreService iIgnoreService();
+
     ImbuementRecipeBootstrap imbuementRecipeBootstrap();
 
     MinecraftCraftingRecipeAdapter minecraftCraftingRecipeAdapter();
@@ -141,6 +146,8 @@ public interface CoreComponent extends CoreServices {
 
     PlayerTransfer playerTransfer();
 
+    PrivateMessages privateMessages();
+
     PunishmentRepository punishmentRepository();
 
     QuestRegistry questRegistry();
@@ -150,6 +157,8 @@ public interface CoreComponent extends CoreServices {
     RunicDust runicDust();
 
     RunicPlate runicPlate();
+
+    ServerLabel serverLabel();
 
     ShadowQuill shadowQuill();
 

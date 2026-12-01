@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.chat.network;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.chat.channels.ChatChannel;
@@ -50,7 +50,7 @@ public class NetworkChat {
     private final ServerLabel serverLabel;
 
     @Inject
-    public NetworkChat(@NotNull MessageBus bus, @NotNull NetworkChannels channels,
+    NetworkChat(@NotNull MessageBus bus, @NotNull NetworkChannels channels,
                        @NotNull ClientManager clientManager, @NotNull ServerLabel serverLabel) {
         this.bus = bus;
         this.channels = channels;

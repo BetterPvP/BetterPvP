@@ -1,14 +1,13 @@
 package me.mykindos.betterpvp.core.chat;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.server.events.ServerMessageReceivedEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -26,7 +25,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-@BPvPListener
 @Singleton
 @CustomLog
 public class AdminChatListener implements Listener {
@@ -35,7 +33,7 @@ public class AdminChatListener implements Listener {
     private final ClientManager clientManager;
 
     @Inject
-    public AdminChatListener(Core core, ClientManager clientManager) {
+    AdminChatListener(Core core, ClientManager clientManager) {
         this.core = core;
         this.clientManager = clientManager;
     }

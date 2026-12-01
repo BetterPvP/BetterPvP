@@ -3,7 +3,10 @@ package me.mykindos.betterpvp.core.framework.feature;
 import com.google.inject.AbstractModule;
 import com.google.inject.TypeLiteral;
 import me.mykindos.betterpvp.core.access.ItemAccessService;
+import me.mykindos.betterpvp.core.chat.filter.IFilterService;
+import me.mykindos.betterpvp.core.chat.ignore.IIgnoreService;
 import me.mykindos.betterpvp.core.chat.network.NetworkChannels;
+import me.mykindos.betterpvp.core.chat.network.PrivateMessages;
 import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategoryManager;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
@@ -56,6 +59,7 @@ import me.mykindos.betterpvp.core.framework.net.MessageBus;
 import me.mykindos.betterpvp.core.framework.net.NatsConnection;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
+import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
@@ -255,6 +259,8 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(GlobalCombatStatsRepository.class).toProvider(component::globalCombatStatsRepository);
         bind(GuiScreens.class).toProvider(component::guiScreens);
         bind(HatProtocol.class).toProvider(component::hatProtocol);
+        bind(IFilterService.class).toProvider(component::filterService);
+        bind(IIgnoreService.class).toProvider(component::iIgnoreService);
         bind(ImbuementRecipeBootstrap.class).toProvider(component::imbuementRecipeBootstrap);
         bind(IndicatorService.class).toProvider(component::indicatorService);
         bind(InviteHandler.class).toProvider(component::inviteHandler);
@@ -286,6 +292,7 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(PlayerHeadProvider.class).toProvider(component::playerHeadProvider);
         bind(PlayerTransfer.class).toProvider(component::playerTransfer);
         bind(PlayerWhereabouts.class).toProvider(component::playerWhereabouts);
+        bind(PrivateMessages.class).toProvider(component::privateMessages);
         bind(ProfessionRegistry.class).toProvider(component::professionRegistry);
         bind(PropertyMapper.class).toProvider(component::propertyMapper);
         bind(PunishmentRepository.class).toProvider(component::punishmentRepository);
@@ -307,6 +314,7 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(SchematicRenderer.class).toProvider(component::schematicRenderer);
         bind(SchematicService.class).toProvider(component::schematicService);
         bind(ScopeResolver.class).toProvider(component::scopeResolver);
+        bind(ServerLabel.class).toProvider(component::serverLabel);
         // Fully qualified, since the site package has a CrewService of its own
         bind(me.mykindos.betterpvp.core.world.settler.crew.CrewService.class).toProvider(component::settlerCrewService);
         bind(SettlerGenerator.class).toProvider(component::settlerGenerator);

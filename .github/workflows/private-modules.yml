@@ -1,0 +1,91 @@
+name: Private modules
+
+# Public CI builds without private/, so a change that breaks the private modules, or that leaves a Dagger-built
+# service Guice-built for them, passes there. This job checks both with BetterPvP-Private checked out.
+on:
+  pull_request:
+    branches: [ "camps/health" ]
+  merge_group:
+    branches: [ "camps/health" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  private:
+    # The name a branch rule requires
+    name: Private modules
+    concurrency:
+      group: private-modules-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # Pull requests from forks get no secrets, so they cannot see the private modules
+      - name: Pick the private branch
+        id: private
+        env:
+          DEPLOY_KEY: ${{ secrets.PRIVATE_DEPLOY_KEY }}
+          # A pull request's own branch name. A merge queue's branch never exists in the private repository.
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          if [[ -z $DEPLOY_KEY ]]; then
+            echo "::warning::No PRIVATE_DEPLOY_KEY, so the private modules are not checked"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          key=$(mktemp) && printf '%s\n' "$DEPLOY_KEY" > "$key" && chmod 600 "$key"
+          export GIT_SSH_COMMAND="ssh -i $key -o StrictHostKeyChecking=accept-new"
+          # The same-named branch, or else camps/health
+          branch=camps/health
+          if git ls-remote --exit-code --heads git@github.com:BetterPvP/BetterPvP-Private.git "$BRANCH" >/dev/null; then
+            branch=$BRANCH
+          fi
+          rm -f "$key"
+          echo "private branch: $branch"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.private.outputs.ready == 'true'
+        with:
+          repository: BetterPvP/BetterPvP-Private
+          ref: ${{ steps.private.outputs.branch }}
+          path: private
+          ssh-key: ${{ secrets.PRIVATE_DEPLOY_KEY }}
+
+      - uses: actions/setup-java@v4
+        if: steps.private.outputs.ready == 'true'
+        with:
+          java-version: '25'
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@v6
+        if: steps.private.outputs.ready == 'true'
+        with:
+          cache-disabled: true
+
+      - name: Restore Gradle dependencies
+        if: steps.private.outputs.ready == 'true'
+        uses: ./.github/actions/gradle-dependencies
+
+      # Gradle's output stays in a file, since compiler errors quote private source. Only the failing tests'
+      # messages and the compiler's error lines are printed, never a source excerpt, and nothing is uploaded.
+      - name: Compile the private modules and check the Dagger bridge
+        if: steps.private.outputs.ready == 'true'
+        run: |
+          tasks=$(grep -oE 'include\(":private:[A-Za-z-]+"\)' settings.gradle.kts | sed -E 's/include\("(.*)"\)/\1:compileJava/')
+          out=$(mktemp)
+          if ./gradlew --console=plain --continue :core:test --tests '*CoreBridgeTest*' $tasks > "$out" 2>&1; then
+            echo "The private modules compile and every Dagger-built service they use is bridged"
+            exit 0
+          fi
+          echo "::group::What failed"
+          grep -E '^> Task .* FAILED|^\S+\.java:[0-9]+: error: ' "$out" | sed -E 's#^.*/private/#private/#' | head -60
+          grep -E 'CoreBridgeTest > .* FAILED|AssertionFailedError: ' "$out" | cut -c1-600 | head -20
+          echo "::endgroup::"
+          rm -f "$out"
+          exit 1

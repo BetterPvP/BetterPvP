@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.core.chat.filter.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.chat.filter.ShadowChatFilterManager;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
@@ -23,8 +22,10 @@ public class ShadowFilterCommand extends Command {
     private final ShadowChatFilterManager filterManager;
 
     @Inject
-    public ShadowFilterCommand(ShadowChatFilterManager filterManager) {
+    ShadowFilterCommand(ShadowChatFilterManager filterManager, ShadowFilterAddCommand add,
+            ShadowFilterRemoveCommand remove, ShadowFilterListCommand list, ShadowFilterReloadCommand reload) {
         this.filterManager = filterManager;
+        subCommands.addAll(List.of(add, remove, list, reload));
     }
 
     @Override
@@ -49,12 +50,11 @@ public class ShadowFilterCommand extends Command {
 
 
     @Singleton
-    @SubCommand(ShadowFilterCommand.class)
     public static class ShadowFilterAddCommand extends Command {
         private final ShadowChatFilterManager filterManager;
 
         @Inject
-        public ShadowFilterAddCommand(ShadowChatFilterManager filterManager) {
+        ShadowFilterAddCommand(ShadowChatFilterManager filterManager) {
             this.filterManager = filterManager;
         }
 
@@ -88,12 +88,11 @@ public class ShadowFilterCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(ShadowFilterCommand.class)
     public static class ShadowFilterRemoveCommand extends Command {
         private final ShadowChatFilterManager filterManager;
 
         @Inject
-        public ShadowFilterRemoveCommand(ShadowChatFilterManager filterManager) {
+        ShadowFilterRemoveCommand(ShadowChatFilterManager filterManager) {
             this.filterManager = filterManager;
         }
 
@@ -127,12 +126,11 @@ public class ShadowFilterCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(ShadowFilterCommand.class)
     public static class ShadowFilterListCommand extends Command {
         private final ShadowChatFilterManager filterManager;
 
         @Inject
-        public ShadowFilterListCommand(ShadowChatFilterManager filterManager) {
+        ShadowFilterListCommand(ShadowChatFilterManager filterManager) {
             this.filterManager = filterManager;
         }
 
@@ -169,12 +167,11 @@ public class ShadowFilterCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(ShadowFilterCommand.class)
     public static class ShadowFilterReloadCommand extends Command {
         private final ShadowChatFilterManager filterManager;
 
         @Inject
-        public ShadowFilterReloadCommand(ShadowChatFilterManager filterManager) {
+        ShadowFilterReloadCommand(ShadowChatFilterManager filterManager) {
             this.filterManager = filterManager;
         }
 

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.block;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -16,7 +16,7 @@ public class SmartBlockRegistry {
     private final Map<String, SmartBlock> blocks = new HashMap<>();
 
     @Inject
-    public SmartBlockRegistry() {
+    SmartBlockRegistry() {
     }
 
     /**

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
+import me.mykindos.betterpvp.core.block.impl.anvil.operation.AnvilOperationResolver;
 import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategoryManager;
 import me.mykindos.betterpvp.core.client.network.PlayerChanges;
@@ -33,9 +34,16 @@ import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
 import me.mykindos.betterpvp.core.item.pagination.LoreRotationClock;
 import me.mykindos.betterpvp.core.item.purity.distribution.PurityDistributionRegistry;
+import me.mykindos.betterpvp.core.metal.casting.CastingMoldRecipeRegistry;
+import me.mykindos.betterpvp.core.recipe.crafting.CraftingManager;
 import me.mykindos.betterpvp.core.recipe.minecraft.MinecraftCraftingRecipeAdapter;
+import me.mykindos.betterpvp.core.recipe.smelting.AlloyRegistry;
+import me.mykindos.betterpvp.core.recipe.smelting.SmeltingRecipeRegistry;
+import me.mykindos.betterpvp.core.recipe.smelting.SmeltingService;
 import me.mykindos.betterpvp.core.repair.RepairConfig;
+import me.mykindos.betterpvp.core.repair.RepairService;
 import me.mykindos.betterpvp.core.repair.SalvageConfig;
+import me.mykindos.betterpvp.core.repair.SalvageService;
 
 /**
  * What {@link CoreComponent} hands out for core's items, blocks, recipes, metals, repair, interactions and clients
@@ -46,6 +54,10 @@ import me.mykindos.betterpvp.core.repair.SalvageConfig;
 public interface CoreItemProvisions {
 
     AchievementCategoryManager achievementCategoryManager();
+
+    AlloyRegistry alloyRegistry();
+
+    AnvilOperationResolver anvilOperationResolver();
 
     Blackroot blackroot();
 
@@ -63,6 +75,8 @@ public interface CoreItemProvisions {
 
     CannonStore cannonStore();
 
+    CastingMoldRecipeRegistry castingMoldRecipeRegistry();
+
     CharcoalItem charcoalItem();
 
     ClientSQLLayer clientSQLLayer();
@@ -70,6 +84,8 @@ public interface CoreItemProvisions {
     Cloth cloth();
 
     ComponentSerializationRegistry componentSerializationRegistry();
+
+    CraftingManager craftingManager();
 
     CutStone cutStone();
 
@@ -87,13 +103,21 @@ public interface CoreItemProvisions {
 
     PurityDistributionRegistry purityDistributionRegistry();
 
+    RepairService repairService();
+
     RuleManager ruleManager();
 
     RunicDust runicDust();
 
     RunicPlate runicPlate();
 
+    SalvageService salvageService();
+
     ShadowQuill shadowQuill();
+
+    SmeltingRecipeRegistry smeltingRecipeRegistry();
+
+    SmeltingService smeltingService();
 
     SocketableRegistry socketableRegistry();
 

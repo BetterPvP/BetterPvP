@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.tracking.repository;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.tracking.ActivitySnapshot;
@@ -18,7 +18,7 @@ public class ActivitySnapshotRepository {
     private final Database database;
 
     @Inject
-    public ActivitySnapshotRepository(Database database) {
+    ActivitySnapshotRepository(Database database) {
         this.database = database;
     }
 

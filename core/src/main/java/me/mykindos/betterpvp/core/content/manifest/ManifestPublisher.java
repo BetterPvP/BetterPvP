@@ -1,14 +1,13 @@
 package me.mykindos.betterpvp.core.content.manifest;
 
 import com.google.gson.Gson;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.database.Database;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.quest.primitive.QuestPrimitive;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.kyori.adventure.text.Component;
@@ -40,7 +39,6 @@ import static org.jooq.impl.DSL.*;
  * after startup, so all modules have registered their content.
  */
 @Singleton
-@BPvPListener
 @CustomLog
 public class ManifestPublisher implements Listener {
 
@@ -50,7 +48,7 @@ public class ManifestPublisher implements Listener {
     private final Gson gson = new Gson();
 
     @Inject
-    public ManifestPublisher(Core core, ClientManager clientManager, Database database) {
+    ManifestPublisher(Core core, ClientManager clientManager, Database database) {
         this.core = core;
         this.clientManager = clientManager;
         this.database = database;

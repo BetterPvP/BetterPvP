@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.net.RemoteInstance;
 import me.mykindos.betterpvp.core.framework.net.ServerRoom;
@@ -27,7 +27,7 @@ public class SiteAdvertiser implements Listener {
     private final SiteDirectory directory;
 
     @Inject
-    public SiteAdvertiser(@NotNull SiteInstances instances, @NotNull SiteDirectory directory) {
+    SiteAdvertiser(@NotNull SiteInstances instances, @NotNull SiteDirectory directory) {
         this.instances = instances;
         this.directory = directory;
     }

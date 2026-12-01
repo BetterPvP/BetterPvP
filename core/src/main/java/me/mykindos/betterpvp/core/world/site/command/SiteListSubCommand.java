@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.core.world.site.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.site.Site;
 import me.mykindos.betterpvp.core.world.site.SiteInstance;
@@ -19,14 +18,13 @@ import org.jetbrains.annotations.NotNull;
  * {@code /site list}: every configured site, and under each one its live instances.
  */
 @Singleton
-@SubCommand(SiteCommand.class)
 public class SiteListSubCommand extends Command {
 
     private final SiteRegistry registry;
     private final SiteInstances instances;
 
     @Inject
-    public SiteListSubCommand(@NotNull SiteRegistry registry, @NotNull SiteInstances instances) {
+    SiteListSubCommand(@NotNull SiteRegistry registry, @NotNull SiteInstances instances) {
         this.registry = registry;
         this.instances = instances;
     }

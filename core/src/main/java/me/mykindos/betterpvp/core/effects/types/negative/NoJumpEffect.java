@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.effects.types.negative;
 
 import me.mykindos.betterpvp.core.effects.Effect;
+import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.EffectType;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
@@ -20,7 +21,7 @@ public class NoJumpEffect extends EffectType {
 
 
     @Override
-    public void onReceive(LivingEntity livingEntity, Effect effect) {
+    public void onReceive(LivingEntity livingEntity, Effect effect, EffectContext context) {
         AttributeInstance attribute = livingEntity.getAttribute(Attribute.JUMP_STRENGTH);
         if(attribute != null) {
             attribute.setBaseValue(0);
@@ -28,7 +29,7 @@ public class NoJumpEffect extends EffectType {
     }
 
     @Override
-    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify) {
+    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify, EffectContext context) {
         AttributeInstance attribute = livingEntity.getAttribute(Attribute.JUMP_STRENGTH);
         if (attribute != null) {
             attribute.setBaseValue(attribute.getDefaultValue());

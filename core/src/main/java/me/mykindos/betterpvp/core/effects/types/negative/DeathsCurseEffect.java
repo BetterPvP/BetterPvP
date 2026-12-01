@@ -3,8 +3,8 @@ package me.mykindos.betterpvp.core.effects.types.negative;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.cause.EnvironmentalDamageCause;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLog;
-import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
 import me.mykindos.betterpvp.core.effects.Effect;
+import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.VanillaEffectType;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -36,7 +36,7 @@ public class DeathsCurseEffect extends VanillaEffectType {
     }
 
     @Override
-    public void onTick(LivingEntity livingEntity, Effect effect) {
+    public void onTick(LivingEntity livingEntity, Effect effect, EffectContext context) {
         Particle.SOUL.builder()
                 .location(livingEntity.getLocation().add(0, livingEntity.getHeight() / 2, 0))
                 .count(1)
@@ -67,8 +67,8 @@ public class DeathsCurseEffect extends VanillaEffectType {
     }
 
     @Override
-    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify) {
-        super.onExpire(livingEntity, effect, notify);
+    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify, EffectContext context) {
+        super.onExpire(livingEntity, effect, notify, context);
         // Only if the effect has expired
         if (effect.hasExpired()) {
             // Set the killer
@@ -84,9 +84,7 @@ public class DeathsCurseEffect extends VanillaEffectType {
                     0L,
                     false);
 
-            final Core plugin = JavaPlugin.getPlugin(Core.class);
-            final DamageLogManager logManager = plugin.getInjector().getInstance(DamageLogManager.class);
-            logManager.add(livingEntity, new DamageLog(
+            context.damageLogManager().add(livingEntity, new DamageLog(
                     entity, cause, Double.POSITIVE_INFINITY, new String[] { "Death's Curse" }
             ));
 

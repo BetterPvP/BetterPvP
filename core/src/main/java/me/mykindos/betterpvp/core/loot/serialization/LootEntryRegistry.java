@@ -1,12 +1,6 @@
 package me.mykindos.betterpvp.core.loot.serialization;
 
 import com.google.common.base.Preconditions;
-import me.mykindos.betterpvp.core.framework.economy.CoinItem;
-import me.mykindos.betterpvp.core.loot.economy.CoinLoot;
-import me.mykindos.betterpvp.core.loot.entity.EntitySpawnLoot;
-import me.mykindos.betterpvp.core.loot.item.ItemLoot;
-import org.bukkit.NamespacedKey;
-import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -16,8 +10,8 @@ import java.util.Optional;
 /**
  * Static registry mapping loot entry type strings to their {@link LootEntryParser}s.
  * <p>
- * Core registers built-in types ("dropped_item", "given_item", "dropped_coin", "given_coin")
- * automatically in the static initialiser. Other modules should register their custom types
+ * Core's own types ("dropped_item", "given_item", "dropped_coin", "given_coin", "entity_spawn") are
+ * parsed by {@link LootTableDeserializer}, which holds the services they need. Other modules register their types
  * in {@code onLoad()} to guarantee they are present before loot tables are loaded during
  * Core's {@code onEnable()}.
  * <p>
@@ -32,47 +26,6 @@ import java.util.Optional;
 public final class LootEntryRegistry {
 
     private static final Map<String, LootEntryParser> PARSERS = new HashMap<>();
-
-    static {
-        LootEntryRegistry.register("dropped_item", (obj, strategy) -> {
-            String itemId = obj.get("itemId").getAsString();
-            int minYield = obj.get("minYield").getAsInt();
-            int maxYield = obj.get("maxYield").getAsInt();
-            NamespacedKey key = NamespacedKey.fromString(itemId);
-            Preconditions.checkNotNull(key, "Invalid item ID: " + itemId);
-            return ItemLoot.dropped(key, strategy, minYield, maxYield);
-        });
-
-        LootEntryRegistry.register("given_item", (obj, strategy) -> {
-            String itemId = obj.get("itemId").getAsString();
-            int minYield = obj.get("minYield").getAsInt();
-            int maxYield = obj.get("maxYield").getAsInt();
-            NamespacedKey key = NamespacedKey.fromString(itemId);
-            Preconditions.checkNotNull(key, "Invalid item ID: " + itemId);
-            return ItemLoot.given(key, strategy, minYield, maxYield);
-        });
-
-        LootEntryRegistry.register("given_coin", (obj, strategy) -> {
-            CoinItem coinType = CoinItem.valueOf(obj.get("coinType").getAsString());
-            int minAmount = obj.get("minAmount").getAsInt();
-            int maxAmount = obj.get("maxAmount").getAsInt();
-            return CoinLoot.given(coinType, strategy, minAmount, maxAmount);
-        });
-
-        LootEntryRegistry.register("entity_spawn", (obj, strategy) -> {
-            EntityType entityType = EntityType.valueOf(obj.get("entityType").getAsString().toUpperCase());
-            boolean launchAtSource = obj.has("launchAtSource") && obj.get("launchAtSource").getAsBoolean();
-            String pdcMarkerKey = obj.has("pdcMarkerKey") ? obj.get("pdcMarkerKey").getAsString() : null;
-            return new EntitySpawnLoot(entityType, launchAtSource, pdcMarkerKey, strategy, ctx -> true);
-        });
-
-        LootEntryRegistry.register("dropped_coin", (obj, strategy) -> {
-            CoinItem coinType = CoinItem.valueOf(obj.get("coinType").getAsString());
-            int minAmount = obj.get("minAmount").getAsInt();
-            int maxAmount = obj.get("maxAmount").getAsInt();
-            return CoinLoot.dropped(coinType, strategy, minAmount, maxAmount);
-        });
-    }
 
     private LootEntryRegistry() {
     }

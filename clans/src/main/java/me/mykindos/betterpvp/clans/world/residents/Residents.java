@@ -29,7 +29,7 @@ import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
 import me.mykindos.betterpvp.core.scene.behavior.ItemShowcaseBehavior;
 import me.mykindos.betterpvp.core.scene.behavior.PathfindNavigator;
 import me.mykindos.betterpvp.core.scene.behavior.PatrolMode;
-import me.mykindos.betterpvp.core.scene.behavior.ScriptEffectBehavior;
+import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
 import me.mykindos.betterpvp.core.scene.behavior.Waypoint;
 import me.mykindos.betterpvp.core.scene.behavior.WaypointPatrolBehavior;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
@@ -102,13 +102,16 @@ public class Residents implements WorldContent {
     private final SceneInteractionRegistry sceneInteractions;
     private final WorldContentService contentService;
     private final Clans clans;
+    private final ScriptEffects scriptEffects;
 
     private boolean tagsRegistered;
 
     @Inject
     Residents(@NotNull ClansSceneObjectFactory objectFactory,
               @NotNull SceneInteractionRegistry sceneInteractions,
-              @NotNull WorldContentService contentService, @NotNull Clans clans) {
+              @NotNull WorldContentService contentService, @NotNull Clans clans,
+              @NotNull ScriptEffects scriptEffects) {
+        this.scriptEffects = scriptEffects;
         this.objectFactory = objectFactory;
         this.sceneInteractions = sceneInteractions;
         this.contentService = contentService;
@@ -256,7 +259,7 @@ public class Residents implements WorldContent {
                     Component.text(role, NamedTextColor.YELLOW));
 
             // Footsteps, hammer taps, sparks: whatever the animations themselves ask for.
-            resident.addBehavior(new ScriptEffectBehavior(resident, model));
+            resident.addBehavior(scriptEffects.on(resident, model));
 
             if (!wares.isEmpty()) {
                 resident.addBehavior(new ItemShowcaseBehavior(resident, wares));

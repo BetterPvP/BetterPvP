@@ -7,7 +7,6 @@ import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
-import me.mykindos.betterpvp.core.client.achievements.loader.CoreAchievementLoader;
 import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
@@ -104,7 +103,6 @@ public class Core extends BPvPPlugin {
         TranslationService.registerGlobalTranslator();
         TranslationService.registerBundle(this, "translations.core");
 
-
         // Add this appender first to ensure we still capture all logs before database is initialized
         LoggerFactory.getInstance().addAppender(new LegacyAppender());
 
@@ -155,10 +153,6 @@ public class Core extends BPvPPlugin {
 
         var ruleManager = injector.getInstance(RuleManager.class);
         ruleManager.load(this);
-
-        var coreAchievementLoader = injector.getInstance(CoreAchievementLoader.class);
-        coreAchievementLoader.loadAll(PACKAGE);
-
 
         updateEventExecutor.loadPlugin(this);
         updateEventExecutor.initialize();

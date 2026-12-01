@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.agones.DrainRoute;
@@ -41,8 +41,8 @@ public class SiteDrainHandoff implements Listener {
 
     @Inject
     public SiteDrainHandoff(@NotNull SiteInstances instances, @NotNull SiteDirectory directory,
-                            @NotNull SiteHosts hosts, @NotNull Placement placement,
-                            @NotNull DrainRoute route) {
+                     @NotNull SiteHosts hosts, @NotNull Placement placement,
+                     @NotNull DrainRoute route) {
         this.instances = instances;
         this.directory = directory;
         this.hosts = hosts;

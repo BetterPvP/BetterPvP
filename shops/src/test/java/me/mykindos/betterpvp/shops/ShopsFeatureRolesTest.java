@@ -10,6 +10,7 @@ import java.util.Set;
 
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresIn;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresPerRole;
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.itemFeaturesNotOnEveryRole;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
@@ -32,6 +33,12 @@ class ShopsFeatureRolesTest {
     @Test
     void docsFeaturesByRoleIsCurrent() {
         FeatureRoleDoc.assertCurrent("Shops", featuresIn(ShopsModule.class));
+    }
+
+    @Test
+    void everyFeatureRegisteringItemsRunsOnEveryRole() {
+        assertEquals(Set.of(), itemFeaturesNotOnEveryRole(featuresIn(ShopsModule.class)),
+                "Items are carried between servers, so a feature registering one needs @RunsOn(ServerRole.ALL)");
     }
 
 }

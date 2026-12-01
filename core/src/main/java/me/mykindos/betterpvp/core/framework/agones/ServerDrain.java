@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.framework.agones;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
@@ -55,7 +55,8 @@ public class ServerDrain implements Listener {
     private BukkitTask waiting;
 
     @Inject
-    public ServerDrain(Core core, AgonesLifecycle lifecycle, GameServerSdk sdk, NetworkLayer network, DrainRoute route, TypedConfig<AgonesConfig> agonesConfig) {
+    ServerDrain(Core core, AgonesLifecycle lifecycle, GameServerSdk sdk, NetworkLayer network, DrainRoute route,
+                TypedConfig<AgonesConfig> agonesConfig) {
         this.core = core;
         this.lifecycle = lifecycle;
         this.sdk = sdk;

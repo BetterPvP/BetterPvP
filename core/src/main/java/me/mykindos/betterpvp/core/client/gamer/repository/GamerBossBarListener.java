@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.gamer.repository;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import org.bukkit.entity.Player;
@@ -14,6 +14,7 @@ public class GamerBossBarListener implements Listener {
 
     private final ClientManager manager;
 
+    // Public for HudRejoinTest, which lives in the gamer package
     @Inject
     public GamerBossBarListener(ClientManager manager) {
         this.manager = manager;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import org.bukkit.Bukkit;
@@ -27,7 +27,7 @@ public class PresenceListener implements Listener {
     private final EffectManager effects;
 
     @Inject
-    public PresenceListener(@NotNull Presence presence, @NotNull EffectManager effects) {
+    PresenceListener(@NotNull Presence presence, @NotNull EffectManager effects) {
         this.presence = presence;
         this.effects = effects;
     }

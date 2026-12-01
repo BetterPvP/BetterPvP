@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.client.stats.StatContainer;
 import me.mykindos.betterpvp.core.client.stats.StatFilterType;
 import me.mykindos.betterpvp.core.client.stats.impl.IBuildableStat;
@@ -51,7 +52,8 @@ public class ItemStat implements IBuildableStat {
      * @throws IllegalArgumentException if this statName does not represent this stat
      */
     @Override
-    public @NotNull IBuildableStat copyFromStatData(@NotNull String statType, JSONObject data) {
+    public @NotNull IBuildableStat copyFromStatData(@NotNull String statType, JSONObject data,
+                                                    @NotNull StatBuilder stats) {
         ItemStat other = fromData(statType, data);
         this.itemStack = other.itemStack;
         this.action = other.action;

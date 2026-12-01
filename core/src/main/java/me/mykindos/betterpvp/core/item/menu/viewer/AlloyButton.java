@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.item.menu.viewer;
 
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.inventory.gui.Gui;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.inventory.item.impl.controlitem.ControlItem;
@@ -29,7 +28,6 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.LinkedList;
@@ -37,6 +35,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class AlloyButton extends ControlItem<Gui> {
 
+    private final RecipeBrowsing browsing;
     private final Alloy alloy;
     private final int millibuckets;
     private final Component millibucketPrefix;
@@ -48,14 +47,15 @@ public class AlloyButton extends ControlItem<Gui> {
 
     private record Result(LinkedList<Recipe<?>> recipes, LinkedList<Recipe<?>> usages) {}
 
-    public AlloyButton(Alloy alloy, int millibuckets, boolean viewOnly, Component millibucketPrefix) {
+    public AlloyButton(RecipeBrowsing browsing, Alloy alloy, int millibuckets, boolean viewOnly,
+                       Component millibucketPrefix) {
+        this.browsing = browsing;
         this.viewOnly = viewOnly;
         this.millibuckets = millibuckets;
         this.alloy = alloy;
         this.millibucketPrefix = millibucketPrefix;
 
-        RecipeRegistries registries = JavaPlugin.getPlugin(Core.class)
-                .getInjector().getInstance(RecipeRegistries.class);
+        final RecipeRegistries registries = browsing.getRecipeRegistries();
 
         CompletableFuture<LinkedList<Recipe<?>>> recipesFuture =
                 registries.getResolver().lookup(recipe -> {
@@ -91,7 +91,7 @@ public class AlloyButton extends ControlItem<Gui> {
                         }
                         cachedProvider = builder.build();
                     }
-                    Bukkit.getScheduler().runTask(JavaPlugin.getPlugin(Core.class), this::notifyWindows);
+                    Bukkit.getScheduler().runTask(browsing.getPlugin(), this::notifyWindows);
                 });
     }
 
@@ -163,6 +163,6 @@ public class AlloyButton extends ControlItem<Gui> {
         for (Player viewer : getGui().findAllCurrentViewers()) {
             new SoundEffect(Sound.ITEM_BOOK_PAGE_TURN).play(viewer);
         }
-        new GuiRecipeViewer(result, previous).show(player);
+        new GuiRecipeViewer(browsing, result, previous).show(player);
     }
 }

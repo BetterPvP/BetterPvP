@@ -9,7 +9,7 @@ import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.scene.behavior.AmbientParticleBehavior;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
-import me.mykindos.betterpvp.core.scene.behavior.ScriptEffectBehavior;
+import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
 import me.mykindos.betterpvp.core.scene.behavior.TagBehavior;
 import me.mykindos.betterpvp.core.scene.mob.animation.MobAnimation;
 import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
@@ -68,18 +68,22 @@ public class SettlerPresence implements Listener {
     private final ProfessionRegistry professions;
     private final SiteInstances instances;
     private final SettlerFactory factory;
+    private final ScriptEffects scriptEffects;
     private final LongSupplier clock;
     private final Map<String, Loaded> worlds = new HashMap<>();
     private final Set<String> missingModels = new HashSet<>();
 
     @Inject
     SettlerPresence(@NotNull SettlerService service, @NotNull ProfessionRegistry professions,
-                    @NotNull SiteInstances instances, @NotNull SettlerFactory factory) {
-        this(service, professions, instances, factory, System::currentTimeMillis);
+                    @NotNull SiteInstances instances, @NotNull SettlerFactory factory,
+                    @NotNull ScriptEffects scriptEffects) {
+        this(service, professions, instances, factory, scriptEffects, System::currentTimeMillis);
     }
 
     SettlerPresence(@NotNull SettlerService service, @NotNull ProfessionRegistry professions,
-                    @NotNull SiteInstances instances, @NotNull SettlerFactory factory, @NotNull LongSupplier clock) {
+                    @NotNull SiteInstances instances, @NotNull SettlerFactory factory,
+                    @NotNull ScriptEffects scriptEffects, @NotNull LongSupplier clock) {
+        this.scriptEffects = scriptEffects;
         this.service = service;
         this.professions = professions;
         this.instances = instances;
@@ -203,7 +207,7 @@ public class SettlerPresence implements Listener {
         final ActiveModel model = model(npc, look);
         if (model != null) {
             BoneTagAnchor.addNameplate(npc, model, "head", name, role);
-            npc.addBehavior(new ScriptEffectBehavior(npc, model));
+            npc.addBehavior(scriptEffects.on(npc, model));
         } else {
             TagBehavior.addNameplate(npc, name, role);
         }

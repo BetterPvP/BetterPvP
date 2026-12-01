@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.agones.CampSlotsChangedEvent;
 import me.mykindos.betterpvp.core.framework.agones.ServerDrain;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -24,7 +24,7 @@ public class HostedSiteSlots implements Listener {
     private boolean reportedDraining;
 
     @Inject
-    public HostedSiteSlots(@NotNull SiteInstances instances, @NotNull ServerDrain drain) {
+    HostedSiteSlots(@NotNull SiteInstances instances, @NotNull ServerDrain drain) {
         this.instances = instances;
         this.drain = drain;
     }

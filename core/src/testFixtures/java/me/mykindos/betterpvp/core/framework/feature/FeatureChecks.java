@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
+import me.mykindos.betterpvp.core.item.BaseItem;
 import org.bukkit.event.EventHandler;
 import org.reflections.Reflections;
 import org.reflections.scanners.Scanners;
@@ -101,6 +102,34 @@ public final class FeatureChecks {
             table.put(role, running);
         }
         return table;
+    }
+
+    /**
+     * The features that register items but don't run on every server role.
+     * <p>
+     * Players carry items from one server to the next, and a server only knows the items registered on it. An item
+     * whose feature runs only on, say, event servers is an unknown item everywhere else. A feature registers an item
+     * by taking it in its injected constructor and returning it from {@link Feature#content()}, so each such feature
+     * must run everywhere: {@code @RunsOn(ServerRole.ALL)}, or no {@code @RunsOn} on it or its packages.
+     */
+    public static Set<String> itemFeaturesNotOnEveryRole(Collection<Class<?>> features) {
+        final Set<String> gated = new TreeSet<>();
+        for (Class<?> feature : features) {
+            final boolean registersItems = Arrays.stream(feature.getDeclaredConstructors())
+                    .filter(constructor -> constructor.isAnnotationPresent(Inject.class))
+                    .flatMap(constructor -> Arrays.stream(constructor.getParameterTypes()))
+                    .anyMatch(BaseItem.class::isAssignableFrom);
+            if (!registersItems) {
+                continue;
+            }
+            for (ServerRole role : ServerRole.values()) {
+                if (!new RoleGate(role).allows(feature)) {
+                    gated.add(feature.getSimpleName() + " (not on " + role + ")");
+                    break;
+                }
+            }
+        }
+        return gated;
     }
 
     /**

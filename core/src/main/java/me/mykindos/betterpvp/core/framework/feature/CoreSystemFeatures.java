@@ -16,6 +16,7 @@ import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.MythicMobsCombatFe
 import me.mykindos.betterpvp.core.command.commands.admin.AdminCommandsFeature;
 import me.mykindos.betterpvp.core.command.commands.general.GeneralCommandsFeature;
 import me.mykindos.betterpvp.core.command.commands.qol.QualityOfLifeCommandsFeature;
+import me.mykindos.betterpvp.core.command.listener.CommandDispatchFeature;
 import me.mykindos.betterpvp.core.cooldowns.CooldownsFeature;
 import me.mykindos.betterpvp.core.effects.EffectsFeature;
 import me.mykindos.betterpvp.core.energy.EnergyFeature;
@@ -96,6 +97,11 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(CombatSoundsFeature.class)
     Feature combatSounds(CombatSoundsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CommandDispatchFeature.class)
+    Feature commandDispatch(CommandDispatchFeature feature);
 
     @Binds
     @IntoMap

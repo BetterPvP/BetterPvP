@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.champions.champions.skills.types.MovementSkill;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
+import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -37,14 +38,16 @@ public class Blink extends Skill implements InteractSkill, CooldownSkill, Listen
 
     private final WeakHashMap<Player, Location> loc = new WeakHashMap<>();
     private final WeakHashMap<Player, Long> blinkTime = new WeakHashMap<>();
+    private final TeleportRules teleportRules;
     private int maxTravelDistance;
     private int distanceIncreasePerLevel;
     private int deblinkTime;
     private int deblinkTimeIncreasePerLevel;
 
     @Inject
-    Blink(Champions champions, ChampionsManager championsManager) {
+    Blink(Champions champions, ChampionsManager championsManager, TeleportRules teleportRules) {
         super(champions, championsManager);
+        this.teleportRules = teleportRules;
     }
 
 
@@ -153,7 +156,7 @@ public class Blink extends Skill implements InteractSkill, CooldownSkill, Listen
     public boolean activate(Player player, int level) {
         double maxDistance = getMaxTravelDistance(level);
         final Location origin = player.getLocation();
-        Teleports.teleportForward(player, maxDistance, false, success -> {
+        Teleports.teleportForward(teleportRules, player, maxDistance, false, success -> {
             if (!Boolean.TRUE.equals(success)) {
                 return;
             }

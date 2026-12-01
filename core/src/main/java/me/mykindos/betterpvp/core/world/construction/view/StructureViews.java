@@ -5,7 +5,6 @@ import jakarta.inject.Singleton;
 import lombok.AccessLevel;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -61,7 +60,6 @@ import java.util.UUID;
  * The module that owns a kind of site binds {@link #content()} to that site's worlds, alongside
  * {@link me.mykindos.betterpvp.core.world.construction.BuildZones}.
  */
-@BPvPListener
 @Singleton
 public class StructureViews implements Listener {
 

@@ -1,21 +1,28 @@
 package me.mykindos.betterpvp.core.block.worldedit;
 
-import com.google.inject.Inject;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.event.extent.EditSessionEvent;
 import com.sk89q.worldedit.util.eventbus.Subscribe;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.block.SmartBlockFactory;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 
-@PluginAdapter("WorldEdit")
+@Singleton
 public class WorldEditSmartBlockAdapter {
 
     private final SmartBlockFactory factory;
 
     @Inject
-    private WorldEditSmartBlockAdapter(SmartBlockFactory factory) {
+    WorldEditSmartBlockAdapter(SmartBlockFactory factory) {
         this.factory = factory;
+    }
+
+    void register() {
         WorldEdit.getInstance().getEventBus().register(this);
+    }
+
+    void unregister() {
+        WorldEdit.getInstance().getEventBus().unregister(this);
     }
 
     // This is a hook to disable smart blocks changes in WorldEdit.

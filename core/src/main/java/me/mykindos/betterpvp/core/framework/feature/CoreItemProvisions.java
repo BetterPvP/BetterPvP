@@ -37,8 +37,10 @@ import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
 import me.mykindos.betterpvp.core.item.pagination.LoreRotationClock;
 import me.mykindos.betterpvp.core.item.purity.distribution.PurityDistributionRegistry;
+import me.mykindos.betterpvp.core.metal.Runesteel.OreBlock;
 import me.mykindos.betterpvp.core.metal.casting.CastingMoldRecipeRegistry;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingManager;
+import me.mykindos.betterpvp.core.recipe.crafting.menu.CraftingTableMenus;
 import me.mykindos.betterpvp.core.recipe.minecraft.MinecraftCraftingRecipeAdapter;
 import me.mykindos.betterpvp.core.recipe.smelting.AlloyRegistry;
 import me.mykindos.betterpvp.core.recipe.smelting.SmeltingRecipeRegistry;
@@ -90,6 +92,8 @@ public interface CoreItemProvisions {
 
     CraftingManager craftingManager();
 
+    CraftingTableMenus craftingTableMenus();
+
     CutStone cutStone();
 
     EternalFlame eternalFlame();
@@ -101,6 +105,8 @@ public interface CoreItemProvisions {
     LoreRotationClock loreRotationClock();
 
     MinecraftCraftingRecipeAdapter minecraftCraftingRecipeAdapter();
+
+    OreBlock runesteelOreBlock();
 
     PlayerChanges playerChanges();
 

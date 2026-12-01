@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.world;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.TypedConfig;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -11,14 +11,14 @@ import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 
-@BPvPListener
+@Singleton
 public class HungerListener implements Listener {
 
     private final Core core;
     private final TypedConfig<WorldConfig> worldConfig;
 
     @Inject
-    public HungerListener(Core core, TypedConfig<WorldConfig> worldConfig) {
+    HungerListener(Core core, TypedConfig<WorldConfig> worldConfig) {
         this.core = core;
         this.worldConfig = worldConfig;
     }

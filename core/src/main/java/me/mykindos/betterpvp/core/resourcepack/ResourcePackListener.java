@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.resourcepack;
 
+import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.locale.Translations;

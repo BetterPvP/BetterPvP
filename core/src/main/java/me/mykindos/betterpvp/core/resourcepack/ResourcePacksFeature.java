@@ -11,7 +11,8 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Sending players the current resource packs, swapping them when a new release lands, and the glyphs that release carries.
+ * Sending players the current resource packs and swapping them when a new release lands, the glyphs that release
+ * carries, and the commands that reload the packs and send them again.
  */
 public final class ResourcePacksFeature implements Feature {
 

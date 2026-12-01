@@ -28,7 +28,8 @@ public class ResourcePackService {
     private final AtomicReference<PackRelease> current = new AtomicReference<>();
 
     @Inject
-    ResourcePackService(Core core, PackReleaseStore store, PackServerReleaseStore packServer, TypedConfig<ResourcePackConfig> resourcePackConfig) {
+    ResourcePackService(Core core, PackReleaseStore store, PackServerReleaseStore packServer,
+                        TypedConfig<ResourcePackConfig> resourcePackConfig) {
         this.resourcePackConfig = resourcePackConfig;
         this.core = core;
         this.store = store;

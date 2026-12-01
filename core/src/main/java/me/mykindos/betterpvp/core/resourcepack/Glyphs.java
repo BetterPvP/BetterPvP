@@ -22,12 +22,12 @@ import java.util.concurrent.ConcurrentHashMap;
 @Singleton
 public class Glyphs implements Listener {
 
+    private static volatile Map<String, ReleasedGlyph> glyphs = Map.of();
+    private static final Set<String> reported = ConcurrentHashMap.newKeySet();
+
     @Inject
     Glyphs() {
     }
-
-    private static volatile Map<String, ReleasedGlyph> glyphs = Map.of();
-    private static final Set<String> reported = ConcurrentHashMap.newKeySet();
 
     @EventHandler
     public void onReleaseChanged(PackReleaseChangedEvent event) {

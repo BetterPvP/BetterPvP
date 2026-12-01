@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.resourcepack;
 
-
 import java.util.Optional;
 
 /**

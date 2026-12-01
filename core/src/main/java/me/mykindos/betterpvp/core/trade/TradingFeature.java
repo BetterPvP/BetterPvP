@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Trades between players, started at the broker, and ending them when a player leaves or dies.
+ * Keeping live trades ticking, and ending a trade when a player leaves or dies or the plugin stops.
  */
 public final class TradingFeature implements Feature {
 

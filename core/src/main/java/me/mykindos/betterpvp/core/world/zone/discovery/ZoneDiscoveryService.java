@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.zone.discovery;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -46,7 +46,7 @@ public class ZoneDiscoveryService {
     private final Map<String, Long> zoneIdByKey = new ConcurrentHashMap<>();
 
     @Inject
-    public ZoneDiscoveryService(ZoneDiscoveryRepository repository, ClientManager clientManager) {
+    ZoneDiscoveryService(ZoneDiscoveryRepository repository, ClientManager clientManager) {
         this.repository = repository;
         this.clientManager = clientManager;
     }

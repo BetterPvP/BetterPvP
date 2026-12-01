@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.world.settler.wage;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.settler.Roster;
 import me.mykindos.betterpvp.core.world.settler.Settler;
@@ -33,7 +32,6 @@ import java.util.function.LongSupplier;
  * <p>
  * Only the server holding a site's world settles it, so two servers never charge the same fund.
  */
-@BPvPListener
 @Singleton
 public class Payroll implements Listener {
 

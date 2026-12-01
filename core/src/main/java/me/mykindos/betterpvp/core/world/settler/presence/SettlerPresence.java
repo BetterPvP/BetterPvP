@@ -6,7 +6,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.scene.behavior.AmbientParticleBehavior;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
@@ -61,7 +60,6 @@ import java.util.function.LongSupplier;
  * <p>
  * The module that owns a kind of site binds {@link #content()} to that site's worlds.
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class SettlerPresence implements Listener {

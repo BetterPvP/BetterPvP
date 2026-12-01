@@ -16,8 +16,14 @@ import me.mykindos.betterpvp.core.scene.behavior.SceneScriptsFeature;
 import me.mykindos.betterpvp.core.scene.mob.SceneMobsFeature;
 import me.mykindos.betterpvp.core.sound.SoundFeature;
 import me.mykindos.betterpvp.core.supplycrate.SupplyCratesFeature;
+import me.mykindos.betterpvp.core.world.WorldFeature;
+import me.mykindos.betterpvp.core.world.construction.ConstructionFeature;
+import me.mykindos.betterpvp.core.world.content.ModelContentFeature;
+import me.mykindos.betterpvp.core.world.content.WorldContentFeature;
 import me.mykindos.betterpvp.core.world.logger.WorldLoggerFeature;
 import me.mykindos.betterpvp.core.world.schematic.SchematicFeature;
+import me.mykindos.betterpvp.core.world.settler.SettlersFeature;
+import me.mykindos.betterpvp.core.world.zone.ZonesFeature;
 
 /**
  * The features of core's worlds, scenes, quests and their content: the packages {@code world}, {@code scene},
@@ -27,6 +33,11 @@ import me.mykindos.betterpvp.core.world.schematic.SchematicFeature;
  */
 @Module
 interface CoreWorldFeatures {
+    @Binds
+    @IntoMap
+    @ClassKey(ConstructionFeature.class)
+    Feature construction(ConstructionFeature feature);
+
     @Binds
     @IntoMap
     @ClassKey(ContentFeature.class)
@@ -51,6 +62,11 @@ interface CoreWorldFeatures {
     @IntoMap
     @ClassKey(LootFeature.class)
     Feature loot(LootFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ModelContentFeature.class)
+    Feature modelContent(ModelContentFeature feature);
 
     @Binds
     @IntoMap
@@ -84,6 +100,11 @@ interface CoreWorldFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(SettlersFeature.class)
+    Feature settlers(SettlersFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(SoundFeature.class)
     Feature sound(SoundFeature feature);
 
@@ -94,7 +115,22 @@ interface CoreWorldFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(WorldContentFeature.class)
+    Feature worldContent(WorldContentFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(WorldFeature.class)
+    Feature world(WorldFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(WorldLoggerFeature.class)
     Feature worldLogger(WorldLoggerFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ZonesFeature.class)
+    Feature zones(ZonesFeature feature);
 
 }

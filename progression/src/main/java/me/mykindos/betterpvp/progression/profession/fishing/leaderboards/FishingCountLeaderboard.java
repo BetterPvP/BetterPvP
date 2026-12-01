@@ -4,8 +4,10 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.SneakyThrows;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.stats.LeaderboardCategory;
+import me.mykindos.betterpvp.core.stats.LeaderboardSync;
 import me.mykindos.betterpvp.core.stats.PlayerLeaderboard;
 import me.mykindos.betterpvp.core.stats.SearchOptions;
 import me.mykindos.betterpvp.core.stats.sort.SortType;
@@ -13,7 +15,6 @@ import me.mykindos.betterpvp.core.stats.sort.Sorted;
 import me.mykindos.betterpvp.core.stats.sort.TemporalSort;
 import me.mykindos.betterpvp.core.utilities.model.description.Description;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
-import me.mykindos.betterpvp.progression.Progression;
 import me.mykindos.betterpvp.progression.profession.fishing.repository.FishingRepository;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -32,8 +33,9 @@ public class FishingCountLeaderboard extends PlayerLeaderboard<Long> implements 
     private final FishingRepository fishingRepository;
 
     @Inject
-    public FishingCountLeaderboard(Progression progression, FishingRepository fishingRepository) {
-        super(progression);
+    public FishingCountLeaderboard(Database database, LeaderboardSync leaderboardSync, ClientManager clientManager,
+                                   FishingRepository fishingRepository) {
+        super(database, leaderboardSync, clientManager);
         this.fishingRepository = fishingRepository;
         init();
     }

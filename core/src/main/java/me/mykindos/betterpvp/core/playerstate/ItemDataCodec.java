@@ -3,9 +3,9 @@ package me.mykindos.betterpvp.core.playerstate;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.persistence.PersistentDataContainerView;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -34,7 +34,7 @@ public class ItemDataCodec {
     private final ItemFactory itemFactory;
 
     @Inject
-    public ItemDataCodec(@NotNull ItemFactory itemFactory) {
+    ItemDataCodec(@NotNull ItemFactory itemFactory) {
         this.itemFactory = itemFactory;
     }
 

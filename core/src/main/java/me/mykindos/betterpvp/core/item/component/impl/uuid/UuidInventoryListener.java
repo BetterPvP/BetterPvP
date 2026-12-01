@@ -5,7 +5,6 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -28,7 +27,6 @@ import java.util.Objects;
 
 /** Follows unique items through inventory clicks, hoppers and pickups, and keeps them out of fuel slots and clones. */
 @Singleton
-@BPvPListener
 @CustomLog
 public class UuidInventoryListener implements Listener {
 

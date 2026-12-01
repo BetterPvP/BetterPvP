@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.effects.types.positive;
 
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.effects.Effect;
+import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.VanillaEffectType;
 import me.mykindos.betterpvp.core.utilities.UtilEffect;
 import org.bukkit.Bukkit;
@@ -35,7 +36,7 @@ public class VanishEffect extends VanillaEffectType {
     }
 
     @Override
-    public void onReceive(LivingEntity livingEntity, Effect effect) {
+    public void onReceive(LivingEntity livingEntity, Effect effect, EffectContext context) {
         UtilEffect.applyCraftEffect(livingEntity, new PotionEffect(PotionEffectType.INVISIBILITY, effect.getVanillaDuration(), 0, false, false, true));
 
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
@@ -49,8 +50,8 @@ public class VanishEffect extends VanillaEffectType {
     }
 
     @Override
-    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify) {
-        super.onExpire(livingEntity, effect, notify);
+    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify, EffectContext context) {
+        super.onExpire(livingEntity, effect, notify, context);
 
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
             onlinePlayer.showEntity(core, livingEntity);
@@ -61,7 +62,7 @@ public class VanishEffect extends VanillaEffectType {
     }
 
     @Override
-    public void checkActive(LivingEntity livingEntity, Effect effect) {
+    public void checkActive(LivingEntity livingEntity, Effect effect, EffectContext context) {
         UtilEffect.applyCraftEffect(livingEntity, new PotionEffect(PotionEffectType.INVISIBILITY, effect.getVanillaDuration(), 0, false, false, true));
 
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {

@@ -1,10 +1,8 @@
 package me.mykindos.betterpvp.core.effects.types.positive;
 
-import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
-import me.mykindos.betterpvp.core.combat.health.EntityHealthService;
 import me.mykindos.betterpvp.core.effects.Effect;
+import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.VanillaEffectType;
 import me.mykindos.betterpvp.core.utilities.UtilEffect;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
@@ -12,21 +10,14 @@ import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.Map;
 import java.util.WeakHashMap;
 
 public class RegenerationEffect extends VanillaEffectType {
-    private final ClientManager clientManager = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(ClientManager.class);
 
     public final Map<LivingEntity, Long> lastHeal = new WeakHashMap<>();
-    private final EntityHealthService healthService;
-
-    public RegenerationEffect() {
-        this.healthService = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(EntityHealthService.class);
-    }
 
     @Override
     public String getName() {
@@ -52,27 +43,27 @@ public class RegenerationEffect extends VanillaEffectType {
     }
 
     @Override
-    public void onReceive(LivingEntity livingEntity, Effect effect) {
+    public void onReceive(LivingEntity livingEntity, Effect effect, EffectContext context) {
         UtilEffect.sendPacketPotionEffect(livingEntity, PotionEffectType.REGENERATION, effect.getAmplifier() - 1, effect.getVanillaDuration(), false, effect.isShowParticles(), true);
     }
 
     @Override
-    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify) {
+    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify, EffectContext context) {
         UtilEffect.sendPacketPotionEffectRemove(livingEntity, PotionEffectType.REGENERATION);
     }
 
     @Override
-    public void checkActive(LivingEntity livingEntity, Effect effect) {
+    public void checkActive(LivingEntity livingEntity, Effect effect, EffectContext context) {
         UtilEffect.sendPacketPotionEffect(livingEntity, PotionEffectType.REGENERATION, effect.getAmplifier() - 1, effect.getRemainingVanillaDuration(), false, effect.isShowParticles(), true);
     }
 
     @Override
-    public void onTick(LivingEntity livingEntity, Effect effect) {
-        super.onTick(livingEntity, effect);
+    public void onTick(LivingEntity livingEntity, Effect effect, EffectContext context) {
+        super.onTick(livingEntity, effect, context);
 
         Long lastHealTime = lastHeal.computeIfAbsent(livingEntity, k -> 0L);
         if (lastHealTime - System.currentTimeMillis() <= 0) {
-            final double maxHealth = healthService.getMaxHealth(livingEntity);
+            final double maxHealth = context.entityHealthService().getMaxHealth(livingEntity);
             double actualHeal = UtilEntity.health(livingEntity, maxHealth * 0.05, EntityRegainHealthEvent.RegainReason.MAGIC_REGEN);
 
 
@@ -81,18 +72,18 @@ public class RegenerationEffect extends VanillaEffectType {
                 if (effect.getApplier() instanceof Player applier) {
                     if (!applier.getUniqueId().equals(livingEntity.getUniqueId())) {
                         //if applier does not equal target, applier might be offline
-                        clientManager.search().offline(applier.getUniqueId()).thenAccept(applierOptional ->
+                        context.clientManager().search().offline(applier.getUniqueId()).thenAccept(applierOptional ->
                                 applierOptional.ifPresent(applierClient -> applierClient.getStatContainer().incrementStat(ClientStat.REGENERATION_EFFECT_TO_OTHERS, actualHeal)
                                 )
                         );
                     } else {
-                        clientManager.search().online(applier).getStatContainer().incrementStat(ClientStat.REGENERATION_EFFECT_SELF, actualHeal);
+                        context.clientManager().search().online(applier).getStatContainer().incrementStat(ClientStat.REGENERATION_EFFECT_SELF, actualHeal);
                     }
                 }
                 if (livingEntity instanceof Player target) {
                     LivingEntity applier = effect.getApplier().get();
                     if (!(applier != null && applier.getUniqueId().equals(target.getUniqueId()))) {
-                        clientManager.search().online(target).getStatContainer().incrementStat(ClientStat.REGENERATION_EFFECT_FROM_OTHERS,actualHeal);
+                        context.clientManager().search().online(target).getStatContainer().incrementStat(ClientStat.REGENERATION_EFFECT_FROM_OTHERS,actualHeal);
                     }
                 }
             }

@@ -5,7 +5,6 @@ import me.mykindos.betterpvp.core.chat.network.PrivateMessages;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.combat.attack.MeleeCombatSettings;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseRegistry;
-import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
 import me.mykindos.betterpvp.core.command.commands.admin.NetworkCompletions;
 import me.mykindos.betterpvp.core.command.loader.CoreCommandLoader;
@@ -13,9 +12,10 @@ import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.effects.ProtectionConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
-import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
+import me.mykindos.betterpvp.core.framework.agones.DrainRoute;
 import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
+import me.mykindos.betterpvp.core.framework.agones.ServerDrain;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
 import me.mykindos.betterpvp.core.framework.chat.ChatCallbacks;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
@@ -28,8 +28,9 @@ import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
 import me.mykindos.betterpvp.core.framework.server.CrossServerMessageService;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
-import me.mykindos.betterpvp.core.listener.loader.CoreListenerLoader;
+import me.mykindos.betterpvp.core.leaderboards.CoreLeaderboardLoader;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerLocator;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackService;
 import me.mykindos.betterpvp.core.tips.TipConfig;
@@ -48,15 +49,15 @@ public interface CoreSystemProvisions {
 
     CoreCommandLoader coreCommandLoader();
 
-    CoreListenerLoader coreListenerLoader();
+    CoreLeaderboardLoader coreLeaderboardLoader();
 
     CrossServerMessageService crossServerMessageService();
 
     DamageCauseRegistry damageCauseRegistry();
 
-    DamageEventProcessor damageEventProcessor();
-
     DialogSessions dialogSessions();
+
+    DrainRoute drainRoute();
 
     GameServerSdk gameServerSdk();
 
@@ -70,11 +71,15 @@ public interface CoreSystemProvisions {
 
     NetworkCompletions networkCompletions();
 
+    PlayerLocator playerLocator();
+
     PlayerTransfer playerTransfer();
 
     PrivateMessages privateMessages();
 
     ResourcePackService resourcePackService();
+
+    ServerDrain serverDrain();
 
     ServerLabel serverLabel();
 
@@ -83,8 +88,6 @@ public interface CoreSystemProvisions {
     SiteDirectory siteDirectory();
 
     SiteHosts siteHosts();
-
-    TeleportRules teleportRules();
 
     TypedConfig<ActivityConfig> activityConfig();
 

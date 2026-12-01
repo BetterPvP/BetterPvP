@@ -6,13 +6,13 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.effects.Effect;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.effects.events.EffectReceiveEvent;
 import me.mykindos.betterpvp.core.effects.types.negative.PoisonEffect;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import net.kyori.adventure.util.TriState;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
@@ -28,10 +28,12 @@ public class PoisonListener implements Listener {
 
     private final EffectManager effectManager;
     private final Map<LivingEntity, PoisonData> poisonTicks = new WeakHashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    PoisonListener(EffectManager effectManager) {
+    PoisonListener(EffectManager effectManager, DamageEventProcessor damageEventProcessor) {
         this.effectManager = effectManager;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @EventHandler
@@ -89,7 +91,7 @@ public class PoisonListener implements Listener {
                     damage = Math.min(damagee.getHealth(), damage);
                 }
 
-                UtilDamage.doDamage(new DamageEvent(
+                damageEventProcessor.processDamageEvent(new DamageEvent(
                         damagee,
                         poison.getApplier().get(),
                         null,

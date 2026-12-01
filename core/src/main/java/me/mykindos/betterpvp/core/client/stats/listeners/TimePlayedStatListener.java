@@ -5,10 +5,8 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 
 @Singleton
-@BPvPListener
 public class TimePlayedStatListener extends TimedStatListener {
     @Inject
     TimePlayedStatListener(ClientManager clientManager) {

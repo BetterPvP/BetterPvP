@@ -1,20 +1,18 @@
 package me.mykindos.betterpvp.core.client.gamer.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.client.events.ClientQuitEvent;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 
 @Singleton
-@BPvPListener
 public class GamerProtectionListener implements Listener {
 
     private final EffectManager effectManager;
@@ -22,7 +20,7 @@ public class GamerProtectionListener implements Listener {
 
 
     @Inject
-    public GamerProtectionListener(EffectManager effectManager, ClientManager clientManager) {
+    GamerProtectionListener(EffectManager effectManager, ClientManager clientManager) {
         this.effectManager = effectManager;
         this.clientManager = clientManager;
     }

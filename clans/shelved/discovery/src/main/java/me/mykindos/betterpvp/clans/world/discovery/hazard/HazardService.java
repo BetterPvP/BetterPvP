@@ -1,12 +1,14 @@
 package me.mykindos.betterpvp.clans.world.discovery.hazard;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
+import java.util.function.Supplier;
 import me.mykindos.betterpvp.clans.world.discovery.Expedition;
 import me.mykindos.betterpvp.clans.world.discovery.ExpeditionService;
 import me.mykindos.betterpvp.clans.world.discovery.HazardSpawnPolicy;
 import me.mykindos.betterpvp.clans.world.discovery.Ocean;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -28,12 +30,12 @@ import java.util.concurrent.ThreadLocalRandom;
 public class HazardService {
 
     private final HazardRegistry registry;
-    private final HazardConfig config;
+    private final Supplier<HazardConfig> config;
 
     private final Map<UUID, HazardField> fields = new ConcurrentHashMap<>();
 
     @Inject
-    public HazardService(@NotNull HazardRegistry registry, @NotNull HazardConfig config,
+    public HazardService(@NotNull HazardRegistry registry, @NotNull TypedConfig<HazardConfig> config,
                          @NotNull EffectManager effects, @NotNull Provider<ExpeditionService> expeditions) {
         this.registry = registry;
         this.config = config;
@@ -77,7 +79,7 @@ public class HazardService {
         });
 
         field.sweep(point -> ocean.localOf(point, heading), expedition::render,
-                        expedition.getHull(), config.getDespawnRadius())
+                        expedition.getHull(), config.get().getDespawnRadius())
                 .ifPresent(hazard -> hazard.onCollide(expedition));
     }
 

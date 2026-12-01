@@ -5,18 +5,15 @@ import me.mykindos.betterpvp.core.content.manifest.ManifestPublisher;
 import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
 import me.mykindos.betterpvp.core.cutscene.camera.CameraMarkers;
 import me.mykindos.betterpvp.core.cutscene.skip.CutsceneViewStore;
-import me.mykindos.betterpvp.core.light.LightManager;
 import me.mykindos.betterpvp.core.quest.QuestRegistry;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationRegistry;
-import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
 import me.mykindos.betterpvp.core.scene.effect.SceneEffectRegistry;
-import me.mykindos.betterpvp.core.sound.SoundManager;
-import me.mykindos.betterpvp.core.supplycrate.item.CarePackageItem;
-import me.mykindos.betterpvp.core.supplycrate.item.RoyalCrateItem;
 import me.mykindos.betterpvp.core.world.WorldConfig;
-import me.mykindos.betterpvp.core.world.WorldHandler;
 import me.mykindos.betterpvp.core.world.construction.blueprint.StructureBlueprintItem;
+import me.mykindos.betterpvp.core.world.excursion.Excursions;
 import me.mykindos.betterpvp.core.world.site.NetworkPlacement;
+import me.mykindos.betterpvp.core.world.site.Presence;
+import me.mykindos.betterpvp.core.world.site.storage.LocalSiteRecordImport;
 import me.mykindos.betterpvp.core.world.zone.discovery.ZoneDiscoveryService;
 
 /**
@@ -29,31 +26,25 @@ public interface CoreWorldProvisions {
 
     CameraMarkers cameraMarkers();
 
-    CarePackageItem carePackageItem();
-
     ConversationRegistry conversationRegistry();
 
     CutsceneViewStore cutsceneViewStore();
 
-    LightManager lightManager();
+    Excursions excursions();
+
+    LocalSiteRecordImport localSiteRecordImport();
 
     ManifestPublisher manifestPublisher();
 
-    ModelEngineScriptDispatcher modelEngineScriptDispatcher();
-
     NetworkPlacement networkPlacement();
+
+    Presence presence();
 
     QuestRegistry questRegistry();
 
-    RoyalCrateItem royalCrateItem();
-
     SceneEffectRegistry sceneEffectRegistry();
 
-    SoundManager soundManager();
-
     StructureBlueprintItem structureBlueprintItem();
-
-    WorldHandler worldHandler();
 
     ZoneDiscoveryService zoneDiscoveryService();
 

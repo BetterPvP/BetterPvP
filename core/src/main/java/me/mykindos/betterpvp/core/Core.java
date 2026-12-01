@@ -7,7 +7,6 @@ import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
-import me.mykindos.betterpvp.core.client.achievements.loader.CoreAchievementLoader;
 import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
@@ -38,13 +37,10 @@ import me.mykindos.betterpvp.core.framework.feature.GuiceCoreServices;
 import me.mykindos.betterpvp.core.injector.CoreInjectorModule;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.inventory.InvUI;
-import me.mykindos.betterpvp.core.item.ItemKey;
-import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypes;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
 import me.mykindos.betterpvp.core.leaderboards.CoreLeaderboardLoader;
-import me.mykindos.betterpvp.core.listener.loader.CoreListenerLoader;
 import me.mykindos.betterpvp.core.locale.TranslationService;
 import me.mykindos.betterpvp.core.logging.LoggerFactory;
 import me.mykindos.betterpvp.core.logging.appenders.DatabaseAppender;
@@ -105,7 +101,6 @@ public class Core extends BPvPPlugin {
         TranslationService.registerGlobalTranslator();
         TranslationService.registerBundle(this, "translations.core");
 
-
         // Add this appender first to ensure we still capture all logs before database is initialized
         LoggerFactory.getInstance().addAppender(new LegacyAppender());
 
@@ -136,19 +131,11 @@ public class Core extends BPvPPlugin {
         featureRegistry.enable(services.features());
         setFeatureTypes(featureRegistry.registeredTypes());
 
-        final ItemLoader itemLoader = new ItemLoader(this);
-        itemLoader.load(adapters, notRegisteredByFeature(reflections.getTypesAnnotatedWith(ItemKey.class)));
         this.registerItems();
 
         LoggerFactory.getInstance().addAppender(new DatabaseAppender(database, this));
 
-        var coreListenerLoader = injector.getInstance(CoreListenerLoader.class);
-        coreListenerLoader.registerListeners(PACKAGE);
-
         injector.getInstance(GuiScreens.class).load("core", Core.class);
-
-        var coreCommandLoader = injector.getInstance(CoreCommandLoader.class);
-        coreCommandLoader.loadCommands(PACKAGE);
 
         clientManager = injector.getInstance(ClientManager.class);
 
@@ -159,12 +146,6 @@ public class Core extends BPvPPlugin {
 
         var ruleManager = injector.getInstance(RuleManager.class);
         ruleManager.load(this);
-
-        var coreAchievementLoader = injector.getInstance(CoreAchievementLoader.class);
-        coreAchievementLoader.loadAll(PACKAGE);
-
-        // Register AchievementManager as reloadable so achievements re-read their config on /reload
-        getReloadables().add(injector.getInstance(me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager.class));
 
         updateEventExecutor.loadPlugin(this);
         updateEventExecutor.initialize();

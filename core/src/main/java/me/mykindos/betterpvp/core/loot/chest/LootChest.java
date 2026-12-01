@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.loot.chest;
 
 import io.lumine.mythic.bukkit.MythicBukkit;
+import jakarta.inject.Provider;
 import io.lumine.mythic.core.mobs.ActiveMob;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.loot.AwardStrategy;
@@ -23,12 +24,14 @@ import java.util.Objects;
 // Only usable with MythicMobs on
 public class LootChest extends AwardStrategy {
 
+    private final Provider<LootChestManager> manager;
     private final String mythicMobName;
     private final SoundEffect dropSound;
     private final long dropDelay;
     private final long dropInterval;
 
-    public LootChest(String mythicMobName, SoundEffect dropSound, long dropDelay, long dropInterval) {
+    public LootChest(Provider<LootChestManager> manager, String mythicMobName, SoundEffect dropSound, long dropDelay, long dropInterval) {
+        this.manager = manager;
         this.mythicMobName = mythicMobName;
         this.dropSound = dropSound;
         this.dropDelay = dropDelay;
@@ -45,9 +48,7 @@ public class LootChest extends AwardStrategy {
         final Entity entity = activeMob.getEntity().getBukkitEntity();
         entity.setInvisible(true);
         entity.setMetadata("bundle", new FixedMetadataValue(JavaPlugin.getPlugin(Core.class), bundle));
-
-        final Core plugin = JavaPlugin.getPlugin(Core.class);
-        plugin.getInjector().getInstance(LootChestManager.class).addLootChest(this, activeMob);
+        manager.get().addLootChest(this, activeMob);
     }
 
     // Start the dropping animation

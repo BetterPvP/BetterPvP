@@ -1,11 +1,15 @@
 package me.mykindos.betterpvp.core.command.commands.admin.zone;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.command.SubCommand;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
+import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import me.mykindos.betterpvp.core.world.zone.discovery.ZoneDiscoveryRecord;
+import me.mykindos.betterpvp.core.world.zone.discovery.ZoneDiscoveryService;
 import org.bukkit.entity.Player;
 
 import java.time.format.DateTimeFormatter;
@@ -15,8 +19,13 @@ import java.util.List;
  * {@code /zone discovery list <player>} — prints the zones a player has discovered, with timestamps.
  */
 @Singleton
-@SubCommand(ZoneDiscoverySubCommand.class)
 public class ZoneDiscoveryListSubCommand extends AbstractZoneDiscoverySubCommand {
+
+    @Inject
+    ZoneDiscoveryListSubCommand(ClientManager clientManager, ZoneDiscoveryService discoveryService,
+                                ZoneManager zoneManager, Core core) {
+        super(clientManager, discoveryService, zoneManager, core);
+    }
 
     private static final DateTimeFormatter TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 

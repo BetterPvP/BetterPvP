@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.item.component.impl.access;
 
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.access.AccessRequirement;
 import me.mykindos.betterpvp.core.access.AccessScope;
 import me.mykindos.betterpvp.core.access.ItemAccessService;
@@ -13,7 +12,6 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.NamespacedKey;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,10 +29,16 @@ import java.util.Set;
 public class RestrictedAccessComponent extends AbstractItemComponent implements LoreComponent {
 
     private final Set<AccessScope> enforcedScopes;
+    private final ItemAccessService accessService;
+    private final ItemRegistry itemRegistry;
 
-    public RestrictedAccessComponent(Set<AccessScope> enforcedScopes) {
+    /** Built by {@link RestrictedAccess}, which supplies the services. */
+    RestrictedAccessComponent(Set<AccessScope> enforcedScopes, ItemAccessService accessService,
+                              ItemRegistry itemRegistry) {
         super("restricted_access");
         this.enforcedScopes = Set.copyOf(enforcedScopes);
+        this.accessService = accessService;
+        this.itemRegistry = itemRegistry;
     }
 
     public Set<AccessScope> getEnforcedScopes() {
@@ -43,26 +47,21 @@ public class RestrictedAccessComponent extends AbstractItemComponent implements 
 
     @Override
     public ItemComponent copy() {
-        return new RestrictedAccessComponent(enforcedScopes);
+        return new RestrictedAccessComponent(enforcedScopes, accessService, itemRegistry);
     }
 
     @Override
     public List<Component> getLines(ItemInstance item) {
-        NamespacedKey nsk = resolveKey(item);
+        NamespacedKey nsk = itemRegistry.getKey(item.getBaseItem());
         if (nsk == null) {
             return List.of();
         }
 
         Key key = Key.key(nsk.namespace(), nsk.getKey());
 
-        ItemAccessService service = resolveService();
-        if (service == null) {
-            return List.of();
-        }
-
         // No Player available at lore-render time — render requirement text without ✓/✗.
         // Satisfaction indicators are provided at interaction time via listener denial messages.
-        List<AccessRequirement> requirements = service.getRequirements(null, key);
+        List<AccessRequirement> requirements = accessService.getRequirements(null, key);
         if (requirements.isEmpty()) {
             return List.of();
         }
@@ -83,22 +82,5 @@ public class RestrictedAccessComponent extends AbstractItemComponent implements 
     @Override
     public int getRenderPriority() {
         return Integer.MAX_VALUE;
-    }
-
-    private NamespacedKey resolveKey(ItemInstance item) {
-        try {
-            ItemRegistry registry = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(ItemRegistry.class);
-            return registry.getKey(item.getBaseItem());
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private ItemAccessService resolveService() {
-        try {
-            return JavaPlugin.getPlugin(Core.class).getInjector().getInstance(ItemAccessService.class);
-        } catch (Exception e) {
-            return null;
-        }
     }
 }

@@ -18,7 +18,6 @@ import me.mykindos.betterpvp.core.combat.attack.MeleeCombatSettings;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarMode;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.kyori.adventure.text.Component;
@@ -41,7 +40,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-@BPvPListener
 @CustomLog
 @Singleton
 public class ClientListener implements Listener {

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.currency;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -13,7 +13,7 @@ import me.mykindos.betterpvp.core.item.ItemRarity;
 public class GoldBars extends BaseItem {
 
     @Inject
-    private GoldBars() {
+    GoldBars() {
         super(translatableName("core.item.gold-bars.name"), Item.model("gold_bars", 99), ItemGroup.MATERIAL, ItemRarity.UNCOMMON);
         addBaseComponent(new CurrencyComponent(1));
     }

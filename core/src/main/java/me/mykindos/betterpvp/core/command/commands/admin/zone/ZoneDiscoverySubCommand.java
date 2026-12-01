@@ -1,10 +1,10 @@
 package me.mykindos.betterpvp.core.command.commands.admin.zone;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.ICommand;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -19,8 +19,16 @@ import java.util.List;
  * only auto-descends one level, so this group descends to its own children explicitly).
  */
 @Singleton
-@SubCommand(ZoneCommand.class)
 public class ZoneDiscoverySubCommand extends Command {
+
+    @Inject
+    ZoneDiscoverySubCommand(ZoneDiscoveryListSubCommand list, ZoneDiscoveryAddSubCommand add,
+                            ZoneDiscoveryRemoveSubCommand remove, ZoneDiscoveryResetSubCommand reset) {
+        subCommands.add(list);
+        subCommands.add(add);
+        subCommands.add(remove);
+        subCommands.add(reset);
+    }
 
     @Override
     public String getName() {

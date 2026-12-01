@@ -47,7 +47,8 @@ import java.util.Set;
 @CustomLog
 public abstract class Achievement implements IAchievement, IStat {
 
-    protected static final AchievementManager achievementManager = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(AchievementManager.class);
+    /** Bound by {@link AchievementManager} when it registers this achievement, which saves its completions. */
+    private AchievementManager manager;
     @Getter
     @Setter
     private String name;
@@ -224,8 +225,19 @@ public abstract class Achievement implements IAchievement, IStat {
     }
 
     @Override
+    public void bind(AchievementManager manager) {
+        if (this.manager != null) {
+            throw new IllegalStateException("Achievement " + namespacedKey + " is already registered");
+        }
+        this.manager = manager;
+    }
+
+    @Override
     public void complete(StatContainer container) {
-        achievementManager.saveCompletion(container, this, getPeriod());
+        if (manager == null) {
+            throw new IllegalStateException("Achievement " + namespacedKey + " was completed before it was registered");
+        }
+        manager.saveCompletion(container, this, getPeriod());
     }
 
     @Override

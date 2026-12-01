@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.gamer.repository;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.model.display.component.PermanentComponent;
 import me.mykindos.betterpvp.core.utilities.model.display.playerlist.PlayerListType;
@@ -32,7 +31,6 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
-@BPvPListener
 @Singleton
 @CustomLog
 public class GamerListener implements Listener {
@@ -45,7 +43,8 @@ public class GamerListener implements Listener {
     private final Ledger ledger;
 
     @Inject
-    public GamerListener(ServerLabel serverLabel, ClientManager manager, Ledger ledger, TypedConfig<ClientConfig> clientConfig) {
+    GamerListener(ServerLabel serverLabel, ClientManager manager, Ledger ledger,
+                  TypedConfig<ClientConfig> clientConfig) {
         this.manager = manager;
         this.ledger = ledger;
 

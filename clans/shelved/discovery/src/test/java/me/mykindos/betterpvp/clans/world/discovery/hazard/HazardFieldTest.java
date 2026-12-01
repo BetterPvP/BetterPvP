@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.clans.world.discovery.hazard;
 import me.mykindos.betterpvp.clans.world.discovery.HazardSpawnPolicy;
 import me.mykindos.betterpvp.clans.world.discovery.OceanOffset;
 import me.mykindos.betterpvp.clans.world.discovery.OceanPoint;
-import me.mykindos.betterpvp.core.config.Config;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import org.bukkit.Location;
 import org.bukkit.util.BoundingBox;
 import org.junit.jupiter.api.DisplayName;
@@ -79,11 +79,8 @@ class HazardFieldTest {
 
     @Test
     @DisplayName("the configured despawn radius stands clear of every range hazards are spawned at")
-    void despawnRadiusClearsTheSpawnRanges() throws NoSuchFieldException {
-        final Config annotation = HazardConfig.class.getDeclaredField("despawnRadius").getAnnotation(Config.class);
-        assertNotNull(annotation);
-
-        final double despawnRadius = Double.parseDouble(annotation.defaultValue());
+    void despawnRadiusClearsTheSpawnRanges() {
+        final double despawnRadius = HazardConfig.read(new ExtendedYamlConfiguration()).getDespawnRadius();
         assertTrue(despawnRadius > HazardSpawnPolicy.DEFAULT.getAheadDistance(),
                 "hazards ahead spawn at " + HazardSpawnPolicy.DEFAULT.getAheadDistance()
                         + " and would be culled on arrival");

@@ -29,6 +29,8 @@ import me.mykindos.betterpvp.core.menu.dialog.DialogSender;
 import me.mykindos.betterpvp.core.menu.dialog.PaperDialogSender;
 import me.mykindos.betterpvp.core.resourcepack.DatabasePackReleaseStore;
 import me.mykindos.betterpvp.core.resourcepack.PackReleaseStore;
+import me.mykindos.betterpvp.core.world.excursion.Excursions;
+import me.mykindos.betterpvp.core.world.excursion.NetworkExcursions;
 import me.mykindos.betterpvp.core.world.site.DatabaseResidencyStore;
 import me.mykindos.betterpvp.core.world.site.DatabaseSiteInstanceStore;
 import me.mykindos.betterpvp.core.world.site.LocalPlayerWhereabouts;
@@ -61,6 +63,9 @@ interface CoreBindingsModule {
 
     @Binds
     DialogSender dialogSender(PaperDialogSender sender);
+
+    @Binds
+    Excursions excursions(NetworkExcursions excursions);
 
     @Provides
     @Singleton

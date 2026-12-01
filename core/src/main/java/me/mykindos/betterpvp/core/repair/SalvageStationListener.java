@@ -1,13 +1,12 @@
 package me.mykindos.betterpvp.core.repair;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.component.impl.purity.ItemPurity;
 import me.mykindos.betterpvp.core.item.component.impl.purity.PurityComponent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.impl.ConfirmationMenu;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
@@ -37,15 +36,17 @@ import org.bukkit.inventory.ItemStack;
  * {@code BuildListener} treats any enchanting table as a build editor on this server,
  * and keeps us out of the persistent-block-storage path for what's a stateless action.
  */
-@BPvPListener
 @Singleton
 public class SalvageStationListener implements Listener {
 
-    @Inject
-    private ItemFactory itemFactory;
+    private final ItemFactory itemFactory;
+    private final SalvageService salvageService;
 
     @Inject
-    private SalvageService salvageService;
+    SalvageStationListener(ItemFactory itemFactory, SalvageService salvageService) {
+        this.itemFactory = itemFactory;
+        this.salvageService = salvageService;
+    }
 
     @EventHandler(ignoreCancelled = true)
     public void onInteract(PlayerInteractEvent event) {

@@ -3,12 +3,17 @@ package me.mykindos.betterpvp.core.loot.loader;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import jakarta.inject.Inject;
+import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.content.ContentRecord;
 import me.mykindos.betterpvp.core.content.ContentRepository;
 import me.mykindos.betterpvp.core.content.ContentType;
+import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
+import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.loot.LootTable;
+import me.mykindos.betterpvp.core.loot.chest.LootChestManager;
 import me.mykindos.betterpvp.core.loot.serialization.LootTableDeserializer;
 
 import java.util.ArrayList;
@@ -17,9 +22,7 @@ import java.util.List;
 
 /**
  * Loads loot tables from the shared {@code content} table (the single source of
- * truth authored in the admin console). Replaces {@link SupabaseLootTableLoader}
- * — the loot JSON shape is identical, so the existing {@link LootTableDeserializer}
- * is reused unchanged; only the data source moves from Supabase to the game DB.
+ * truth authored in the admin console), parsed by {@link LootTableDeserializer}.
  */
 @Singleton
 @CustomLog
@@ -29,10 +32,11 @@ public class ContentLootTableLoader implements LootTableLoader {
     private final Gson gson;
 
     @Inject
-    ContentLootTableLoader(ContentRepository contentRepository) {
+    ContentLootTableLoader(ContentRepository contentRepository, ItemFactory itemFactory, ClientManager clientManager,
+                           Ledger ledger, Provider<LootChestManager> lootChests) {
         this.contentRepository = contentRepository;
         this.gson = new GsonBuilder()
-                .registerTypeAdapter(LootTable.class, new LootTableDeserializer())
+                .registerTypeAdapter(LootTable.class, new LootTableDeserializer(itemFactory, clientManager, ledger, lootChests))
                 .create();
     }
 

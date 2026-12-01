@@ -1,9 +1,8 @@
 package me.mykindos.betterpvp.clans.world.discovery;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
@@ -16,7 +15,6 @@ import org.bukkit.inventory.EquipmentSlot;
  * long as the button is down, which is what {@link SteeringInput}'s grace window reads as somebody still holding on —
  * the same trick the cannon uses to be aimed by holding the mouse.
  */
-@BPvPListener
 @Singleton
 @PluginAdapter("ModelEngine")
 public class SteeringListener implements Listener {

@@ -23,7 +23,6 @@ import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.interaction.state.InteractionState;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilInventory;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Material;
@@ -46,7 +45,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * Manages held items and HOLD_RIGHT_CLICK lifecycle.
  */
 @CustomLog
-@BPvPListener
 @Singleton
 public class HoldTracker implements Listener {
 

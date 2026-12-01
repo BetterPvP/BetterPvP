@@ -20,9 +20,11 @@ import me.mykindos.betterpvp.core.world.WorldFeature;
 import me.mykindos.betterpvp.core.world.construction.ConstructionFeature;
 import me.mykindos.betterpvp.core.world.content.ModelContentFeature;
 import me.mykindos.betterpvp.core.world.content.WorldContentFeature;
+import me.mykindos.betterpvp.core.world.excursion.ExcursionsFeature;
 import me.mykindos.betterpvp.core.world.logger.WorldLoggerFeature;
 import me.mykindos.betterpvp.core.world.schematic.SchematicFeature;
 import me.mykindos.betterpvp.core.world.settler.SettlersFeature;
+import me.mykindos.betterpvp.core.world.site.SitesFeature;
 import me.mykindos.betterpvp.core.world.zone.ZonesFeature;
 
 /**
@@ -47,6 +49,11 @@ interface CoreWorldFeatures {
     @IntoMap
     @ClassKey(CutscenesFeature.class)
     Feature cutscenes(CutscenesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ExcursionsFeature.class)
+    Feature excursions(ExcursionsFeature feature);
 
     @Binds
     @IntoMap
@@ -102,6 +109,11 @@ interface CoreWorldFeatures {
     @IntoMap
     @ClassKey(SettlersFeature.class)
     Feature settlers(SettlersFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(SitesFeature.class)
+    Feature sites(SitesFeature feature);
 
     @Binds
     @IntoMap

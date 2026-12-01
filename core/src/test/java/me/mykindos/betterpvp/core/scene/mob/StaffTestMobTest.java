@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.scene.mob;
 
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import org.bukkit.GameMode;
@@ -41,7 +42,8 @@ class StaffTestMobTest {
     private final StaffTestMob mob = spawn();
 
     private StaffTestMob spawn() {
-        final StaffTestMob created = new StaffTestMob(mock(SceneObjectFactory.class), fixture.clock());
+        final StaffTestMob created = new StaffTestMob(mock(SceneObjectFactory.class), fixture.clock(), () -> null,
+                mock(DamageEventProcessor.class));
         created.init(fixture.newBody());
         return created;
     }

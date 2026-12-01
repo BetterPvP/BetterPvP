@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.scene.mob.ai.component;
 
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.scene.mob.MobFixture;
 import me.mykindos.betterpvp.core.scene.mob.MobFixture.TestMob;
 import me.mykindos.betterpvp.core.scene.mob.ai.AIControl;
@@ -22,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -45,7 +47,8 @@ class BuiltInComponentsTest {
         assertEquals(EnumSet.of(AIControl.MOVE), new WanderComponent(mob).getControls());
         assertEquals(EnumSet.of(AIControl.MOVE), new ReturnHomeComponent(mob).getControls());
         assertEquals(EnumSet.of(AIControl.MOVE), new FollowOwnerComponent(mob).getControls());
-        assertEquals(EnumSet.of(AIControl.MOVE), new MeleeAttackComponent(mob).getControls());
+        assertEquals(EnumSet.of(AIControl.MOVE),
+                new MeleeAttackComponent(mob, () -> null, mock(DamageEventProcessor.class)).getControls());
     }
 
     @Test

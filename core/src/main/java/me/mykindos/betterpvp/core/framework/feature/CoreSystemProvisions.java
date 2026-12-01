@@ -14,6 +14,7 @@ import me.mykindos.betterpvp.core.energy.EnergyConfig;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
+import me.mykindos.betterpvp.core.framework.chat.ChatCallbacks;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
 import me.mykindos.betterpvp.core.framework.hat.HatProtocol;
 import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
@@ -36,6 +37,8 @@ import me.mykindos.betterpvp.core.trade.TradeConfig;
  * configs last.
  */
 public interface CoreSystemProvisions {
+
+    ChatCallbacks chatCallbacks();
 
     DamageCauseRegistry damageCauseRegistry();
 

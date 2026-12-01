@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.framework.statusbar;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
 import me.mykindos.betterpvp.core.combat.health.EntityHealthService;
@@ -17,7 +17,8 @@ public class StatusBarController {
     private final EffectManager effectManager;
 
     @Inject
-    private StatusBarController(EntityHealthService healthService, EnergyService energyService, CombatFeaturesService combatFeaturesService, EffectManager effectManager) {
+    StatusBarController(EntityHealthService healthService, EnergyService energyService,
+                        CombatFeaturesService combatFeaturesService, EffectManager effectManager) {
         this.healthService = healthService;
         this.energyService = energyService;
         this.combatFeaturesService = combatFeaturesService;

@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 import com.google.inject.Injector;
 import java.util.function.Supplier;
 import me.mykindos.betterpvp.core.anvil.AnvilRecipeRegistry;
+import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
 import me.mykindos.betterpvp.core.world.site.Presence;
 
@@ -31,6 +32,11 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     @Override
     public Presence presence() {
         return guice().getInstance(Presence.class);
+    }
+
+    @Override
+    public SmartBlockFactory smartBlockFactory() {
+        return guice().getInstance(SmartBlockFactory.class);
     }
 
     private Injector guice() {

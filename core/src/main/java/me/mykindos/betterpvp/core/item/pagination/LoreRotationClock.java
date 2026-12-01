@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.item.pagination;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.Listener;
@@ -31,6 +32,10 @@ public class LoreRotationClock implements Listener {
     }
 
     private final Set<Rotatable> rotatables = ConcurrentHashMap.newKeySet();
+
+    @Inject
+    LoreRotationClock() {
+    }
 
     public void register(Rotatable rotatable) {
         rotatables.add(rotatable);

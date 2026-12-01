@@ -1,10 +1,9 @@
 import java.io.File
-import java.util.Properties
 
 /**
  * Counts the lines in each module's main sources that still use Guice and compares them with the module's ceiling in
- * `guice-ceilings.properties`. Going over a ceiling fails. A count below its ceiling only prints a hint, so pull
- * requests that remove Guice don't all edit the same file. `-PupdateGuiceCeilings` lowers the ceilings, never raises.
+ * `<module>/guice-ceiling`. Going over a ceiling fails. A count below its ceiling only prints a hint, so pull requests
+ * that remove Guice don't have to touch it. `-PupdateGuiceCeilings` lowers the ceilings, never raises.
  */
 object GuiceCeilings {
 
@@ -15,24 +14,20 @@ object GuiceCeilings {
         val stale: Boolean = count < ceiling
     }
 
-    fun check(sources: Map<String, File>, ceilingsFile: File, summaryFile: File): List<Row> {
-        val ceilings = Properties().apply { ceilingsFile.reader().use { load(it) } }
+    const val FILE = "guice-ceiling"
+
+    fun check(moduleDirs: Map<String, File>, summaryFile: File): List<Row> {
+        val ceilings = ModuleLimits.load(moduleDirs, FILE)
         val rows = ceilings.stringPropertyNames().sorted().map { module ->
-            val root = sources[module] ?: error("guice-ceilings.properties names $module, which is not a module")
-            Row(module, count(root), ceilings.getProperty(module).trim().toInt())
+            Row(module, count(moduleDirs.getValue(module).resolve("src/main")), ceilings.getProperty(module).toInt())
         }
         summaryFile.parentFile.mkdirs()
         summaryFile.writeText(markdown(rows))
         return rows
     }
 
-    fun lower(ceilingsFile: File, rows: List<Row>) {
-        val counts = rows.associate { it.module to it.count }
-        val lines = ceilingsFile.readLines().map { line ->
-            val module = line.substringBefore('=').trim()
-            counts[module]?.let { "$module=$it" } ?: line
-        }
-        ceilingsFile.writeText(lines.joinToString("\n", postfix = "\n"))
+    fun lower(moduleDirs: Map<String, File>, rows: List<Row>) {
+        rows.forEach { ModuleLimits.write(moduleDirs.getValue(it.module), FILE, it.module, it.count) }
     }
 
     private fun count(root: File): Int = root.walkTopDown()

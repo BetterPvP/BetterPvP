@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.overload;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;

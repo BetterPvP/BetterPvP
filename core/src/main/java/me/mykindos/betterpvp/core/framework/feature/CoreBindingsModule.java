@@ -10,7 +10,11 @@ import me.mykindos.betterpvp.core.framework.agones.AgonesSdk;
 import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
+import me.mykindos.betterpvp.core.framework.release.DatabaseReleaseMarkers;
+import me.mykindos.betterpvp.core.framework.release.ReleaseMarkers;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
+import me.mykindos.betterpvp.core.framework.server.BusCrossServerMessageService;
+import me.mykindos.betterpvp.core.framework.server.CrossServerMessageService;
 import me.mykindos.betterpvp.core.menu.dialog.BukkitDialogScheduler;
 import me.mykindos.betterpvp.core.menu.dialog.DialogScheduler;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSender;
@@ -34,6 +38,9 @@ import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
 interface CoreBindingsModule {
 
     @Binds
+    CrossServerMessageService crossServerMessageService(BusCrossServerMessageService service);
+
+    @Binds
     DialogScheduler dialogScheduler(BukkitDialogScheduler scheduler);
 
     @Binds
@@ -53,6 +60,9 @@ interface CoreBindingsModule {
 
     @Binds
     PlayerWhereabouts playerWhereabouts(LocalPlayerWhereabouts whereabouts);
+
+    @Binds
+    ReleaseMarkers releaseMarkers(DatabaseReleaseMarkers markers);
 
     @Binds
     ResidencyStore residencyStore(DatabaseResidencyStore store);

@@ -6,6 +6,8 @@ import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import dagger.multibindings.Multibinds;
 import me.mykindos.betterpvp.core.effects.EffectsFeature;
+import me.mykindos.betterpvp.core.framework.release.ReleaseWatchFeature;
+import me.mykindos.betterpvp.core.framework.server.ServerMessagesFeature;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketablesFeature;
 import me.mykindos.betterpvp.core.item.impl.ItemsFeature;
 import me.mykindos.betterpvp.core.item.impl.buildersbox.BuildersBoxFeature;
@@ -55,6 +57,16 @@ interface CoreFeaturesModule {
     @IntoMap
     @ClassKey(ItemsFeature.class)
     Feature items(ItemsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ReleaseWatchFeature.class)
+    Feature releaseWatch(ReleaseWatchFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ServerMessagesFeature.class)
+    Feature serverMessages(ServerMessagesFeature feature);
 
     @Binds
     @IntoMap

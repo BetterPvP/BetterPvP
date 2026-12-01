@@ -22,6 +22,7 @@ import me.mykindos.betterpvp.core.cutscene.skip.CutsceneViewStore;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.effects.ProtectionConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
+import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
@@ -34,6 +35,7 @@ import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
+import me.mykindos.betterpvp.core.framework.server.CrossServerMessageService;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeBootstrap;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
@@ -121,6 +123,8 @@ public interface CoreComponent extends CoreServices {
 
     ConversationRegistry conversationRegistry();
 
+    CrossServerMessageService crossServerMessageService();
+
     CutsceneViewStore cutsceneViewStore();
 
     CutStone cutStone();
@@ -170,6 +174,8 @@ public interface CoreComponent extends CoreServices {
     StatTypeRegistry statTypeRegistry();
 
     StructureBlueprintItem structureBlueprintItem();
+
+    TeleportRules teleportRules();
 
     WorldHandler worldHandler();
 

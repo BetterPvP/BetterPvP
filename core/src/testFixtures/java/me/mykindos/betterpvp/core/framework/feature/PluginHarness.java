@@ -148,7 +148,8 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
                 TranslationService.registerBundle(plugin, builder.translations);
             }
             this.component = factory.apply(plugin, services);
-            this.features = new FeatureRegistry(plugin, new CommandLoader(plugin, services.commandManager()), services);
+            this.features = new FeatureRegistry(plugin,
+                    new CommandLoader(plugin, services.commandManager(), services.clientManager()), services);
             final Map<Class<?>, Provider<Feature>> all = featuresOf.apply(component);
             features.enable(builder.only.isEmpty() ? all : Maps.filterKeys(all, builder.only::contains));
         } catch (RuntimeException | Error e) {

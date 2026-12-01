@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.stats;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.database.Database;
-import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.profiles.PlayerProfiles;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardEntry;
 import me.mykindos.betterpvp.core.utilities.model.description.Description;
@@ -25,9 +24,9 @@ public abstract class PlayerLeaderboard<T> extends Leaderboard<UUID, T> {
 
     protected ClientManager clientManager;
 
-    protected PlayerLeaderboard(BPvPPlugin plugin) {
-        super(plugin);
-        this.clientManager = plugin.getInjector().getInstance(ClientManager.class);
+    protected PlayerLeaderboard(Database database, LeaderboardSync sync, ClientManager clientManager) {
+        super(database, sync);
+        this.clientManager = clientManager;
     }
 
     @Override

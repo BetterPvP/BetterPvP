@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Set;
 
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.foreignSingletonCopies;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.unboundHandlers;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -43,6 +44,12 @@ class ChampionsFeatureBindingTest {
         } catch (ClassNotFoundException e) {
             return false;
         }
+    }
+
+    @Test
+    void noSingletonOfAnotherPluginIsCopied() {
+        assertEquals(Set.of(), foreignSingletonCopies(ChampionsComponent.class),
+                "Injected but not offered by a component dependency, so this component builds its own copy");
     }
 
 }

@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.stats.loader;
 
-import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.Loader;
@@ -9,7 +8,6 @@ import me.mykindos.betterpvp.core.stats.Leaderboard;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
 
 @CustomLog
-@Singleton
 public class LeaderboardLoader extends Loader {
 
     private final LeaderboardManager leaderboardManager;

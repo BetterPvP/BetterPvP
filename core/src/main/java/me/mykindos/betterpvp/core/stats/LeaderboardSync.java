@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.stats;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
@@ -44,8 +44,7 @@ public class LeaderboardSync {
     private final Map<String, Long> lastAnnounced = new ConcurrentHashMap<>();
 
     @Inject
-    public LeaderboardSync(@NotNull Core core, @NotNull MessageBus bus,
-                           @NotNull LeaderboardManager leaderboardManager) {
+    LeaderboardSync(@NotNull Core core, @NotNull MessageBus bus, @NotNull LeaderboardManager leaderboardManager) {
         this.core = core;
         this.bus = bus;
         this.leaderboardManager = leaderboardManager;

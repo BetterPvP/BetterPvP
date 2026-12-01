@@ -37,8 +37,6 @@ import me.mykindos.betterpvp.core.framework.feature.GuiceCoreServices;
 import me.mykindos.betterpvp.core.injector.CoreInjectorModule;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.inventory.InvUI;
-import me.mykindos.betterpvp.core.item.ItemKey;
-import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypes;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
@@ -133,8 +131,6 @@ public class Core extends BPvPPlugin {
         featureRegistry.enable(services.features());
         setFeatureTypes(featureRegistry.registeredTypes());
 
-        final ItemLoader itemLoader = new ItemLoader(this);
-        itemLoader.load(adapters, notRegisteredByFeature(reflections.getTypesAnnotatedWith(ItemKey.class)));
         this.registerItems();
 
         LoggerFactory.getInstance().addAppender(new DatabaseAppender(database, this));

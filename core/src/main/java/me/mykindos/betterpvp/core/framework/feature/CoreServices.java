@@ -40,6 +40,7 @@ import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.impl.ability.EndlessQuiverAbility;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
@@ -198,6 +199,8 @@ public interface CoreServices {
     ItemAccessService itemAccessService();
 
     ItemFactory itemFactory();
+
+    ItemLoader itemLoader();
 
     ItemModelOverrideService itemModelOverrideService();
 

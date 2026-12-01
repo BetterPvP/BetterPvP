@@ -24,6 +24,7 @@ import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.FallbackItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemKey;
+import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.durability.DurabilityComponentSerializer;
@@ -31,6 +32,7 @@ import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializ
 import me.mykindos.betterpvp.core.item.component.serialization.impl.UUIDPropertySerializer;
 import me.mykindos.betterpvp.core.item.model.VanillaItem;
 import me.mykindos.betterpvp.core.locale.TranslationService;
+import me.mykindos.betterpvp.core.recipe.minecraft.MinecraftCraftingRecipeAdapter;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.server.Season;
 import me.mykindos.betterpvp.core.server.Server;
@@ -137,6 +139,12 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
                 known.putIfAbsent(ItemRegistry.class, registry);
                 known.putIfAbsent(ItemFactory.class, items.getInstance(ItemFactory.class));
             }
+            // Features register their items through it, so it has to be real, over the harness's item registry
+            known.computeIfAbsent(ItemLoader.class, type -> Guice.createInjector(binder -> {
+                binder.bind(ItemRegistry.class).toInstance((ItemRegistry) known.get(ItemRegistry.class));
+                binder.bind(MinecraftCraftingRecipeAdapter.class).toInstance((MinecraftCraftingRecipeAdapter)
+                        known.computeIfAbsent(MinecraftCraftingRecipeAdapter.class, Mockito::mock));
+            }).getInstance(ItemLoader.class));
             this.clientManager = (ClientManager) known.computeIfAbsent(ClientManager.class, type -> onlineClients());
             this.services = proxy(CoreServices.class, known);
 

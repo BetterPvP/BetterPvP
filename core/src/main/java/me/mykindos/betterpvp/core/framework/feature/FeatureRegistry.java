@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.framework.adapter.Adapters;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.item.BaseItem;
-import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.listener.loader.ListenerLoader;
 import me.mykindos.betterpvp.core.stats.loader.LeaderboardLoader;
 
@@ -133,7 +132,7 @@ public final class FeatureRegistry {
         }
 
         if (!items.isEmpty()) {
-            new ItemLoader(plugin).load(items);
+            services.itemLoader().load(plugin, items);
         }
         if (!smartBlocks.isEmpty()) {
             final SmartBlockRegistry blockRegistry = services.smartBlockRegistry();

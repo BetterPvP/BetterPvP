@@ -33,7 +33,7 @@ import java.util.Objects;
 @NoArgsConstructor
 public class DamageModifierStat implements IBuildableStat {
     public static final String STAT_TYPE = "DAMAGE_MODIFIER";
-    private static final DamageCauseRegistry damageCauseRegistry = JavaPlugin.getPlugin(Core.class).getServices().damageCauseRegistry();
+    private static final DamageCauseRegistry damageCauseRegistry = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(DamageCauseRegistry.class);
 
     public static DamageModifierStat fromData(String statType, JSONObject data) {
         DamageModifierStat.DamageModifierStatBuilder builder = builder();

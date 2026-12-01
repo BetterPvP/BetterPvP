@@ -34,7 +34,7 @@ import java.util.Objects;
 public class ClanWrapperStat extends ClansStat implements IWrapperStat {
     public static final String TYPE = "CLANS_WRAPPER";
 
-    private static final StatBuilder statBuilder = JavaPlugin.getPlugin(Core.class).getServices().statBuilder();
+    private static final StatBuilder statBuilder = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(StatBuilder.class);
 
     public ClanWrapperStat fromData(String statType, JSONObject data) {
         ClanWrapperStat.ClanWrapperStatBuilder<?, ?> builder = builder();

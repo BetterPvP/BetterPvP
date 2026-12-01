@@ -87,7 +87,7 @@ public class RestrictedAccessComponent extends AbstractItemComponent implements 
 
     private NamespacedKey resolveKey(ItemInstance item) {
         try {
-            ItemRegistry registry = JavaPlugin.getPlugin(Core.class).getServices().itemRegistry();
+            ItemRegistry registry = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(ItemRegistry.class);
             return registry.getKey(item.getBaseItem());
         } catch (Exception e) {
             return null;
@@ -96,7 +96,7 @@ public class RestrictedAccessComponent extends AbstractItemComponent implements 
 
     private ItemAccessService resolveService() {
         try {
-            return JavaPlugin.getPlugin(Core.class).getServices().itemAccessService();
+            return JavaPlugin.getPlugin(Core.class).getInjector().getInstance(ItemAccessService.class);
         } catch (Exception e) {
             return null;
         }

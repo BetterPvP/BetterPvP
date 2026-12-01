@@ -21,6 +21,7 @@ import me.mykindos.betterpvp.core.cooldowns.CooldownsFeature;
 import me.mykindos.betterpvp.core.effects.EffectsFeature;
 import me.mykindos.betterpvp.core.energy.EnergyFeature;
 import me.mykindos.betterpvp.core.exceptions.ExceptionReportsFeature;
+import me.mykindos.betterpvp.core.framework.agones.AgonesFeature;
 import me.mykindos.betterpvp.core.framework.blockbreak.BlockBreakFeature;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTaggingFeature;
 import me.mykindos.betterpvp.core.framework.chat.ChatCallbacksFeature;
@@ -62,6 +63,11 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(AdminCommandsFeature.class)
     Feature adminCommands(AdminCommandsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(AgonesFeature.class)
+    Feature agones(AgonesFeature feature);
 
     @Binds
     @IntoMap

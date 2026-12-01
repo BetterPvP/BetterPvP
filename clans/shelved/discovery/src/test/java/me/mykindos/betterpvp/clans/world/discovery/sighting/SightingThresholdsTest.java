@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.world.discovery.sighting;
 
-import me.mykindos.betterpvp.core.config.Config;
+import java.lang.reflect.Field;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -13,10 +14,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SightingThresholdsTest {
 
+    private static final SightingConfig DEFAULTS = SightingConfig.read(new ExtendedYamlConfiguration());
+
     private static double configured(String field) throws NoSuchFieldException {
-        final Config annotation = SightingConfig.class.getDeclaredField(field).getAnnotation(Config.class);
-        assertNotNull(annotation, field + " is no longer configurable");
-        return Double.parseDouble(annotation.defaultValue());
+        final Field value = SightingConfig.class.getDeclaredField(field);
+        value.setAccessible(true);
+        try {
+            return value.getDouble(DEFAULTS);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError(e);
+        }
     }
 
     @Test

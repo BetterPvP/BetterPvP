@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.reforging.powder;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -18,7 +18,7 @@ import java.util.List;
 public class ForcePowder extends BaseItem {
 
     @Inject
-    public ForcePowder() {
+    ForcePowder() {
         super(translatableName("core.item.force-powder.name"), Item.model("force_powder", 64), ItemGroup.MATERIAL, ItemRarity.UNCOMMON);
         addBaseComponent(new StatAugmentationComponent(List.of(
                 new StatAugmentation(StatTypes.MELEE_DAMAGE, 1, 0.01, StatAugmentation.Operation.ADD)

@@ -4,6 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.CommandManager;
 import me.mykindos.betterpvp.core.command.SubCommand;
@@ -16,8 +17,8 @@ import java.util.Set;
 public class CoreCommandLoader extends CommandLoader {
 
     @Inject
-    CoreCommandLoader(Core plugin, CommandManager commandManager) {
-        super(plugin, commandManager);
+    CoreCommandLoader(Core plugin, CommandManager commandManager, ClientManager clientManager) {
+        super(plugin, commandManager, clientManager);
     }
 
     public void loadCommands(String packageName) {

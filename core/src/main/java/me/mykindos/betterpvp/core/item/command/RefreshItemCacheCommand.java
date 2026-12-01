@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.item.command;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.command.Command;
@@ -10,6 +11,10 @@ import org.bukkit.entity.Player;
 
 @Singleton
 public class RefreshItemCacheCommand extends Command {
+
+    @Inject
+    RefreshItemCacheCommand() {
+    }
 
     @Override
     public String getName() {

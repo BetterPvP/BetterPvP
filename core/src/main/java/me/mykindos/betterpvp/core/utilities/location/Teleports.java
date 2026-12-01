@@ -4,7 +4,6 @@ import com.google.common.base.Predicate;
 import lombok.AccessLevel;
 import lombok.CustomLog;
 import lombok.NoArgsConstructor;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.utilities.block.BlockShapes;
 import org.bukkit.Location;
@@ -49,14 +48,16 @@ public final class Teleports {
      * The teleportation may involve collision checks, world border validation, and optional post-teleport
      * handling.
      *
+     * @param rules            where the entity may land.
      * @param entity           the {@link LivingEntity} to be teleported. Must not be null.
      * @param teleportDistance the distance (in blocks) to teleport the entity forward.
      * @param fallDamage       whether the entity should take fall damage as a result of the teleport.
      * @param then             an optional {@link Consumer} that receives a boolean indicating whether the teleportation
      *                         was successful. Can be null.
      */
-    public static void teleportForward(final @NotNull LivingEntity entity, double teleportDistance, boolean fallDamage, @Nullable Consumer<Boolean> then) {
-        teleportToward(entity, entity.getEyeLocation().getDirection(), teleportDistance, fallDamage, then);
+    public static void teleportForward(final @NotNull TeleportRules rules, final @NotNull LivingEntity entity,
+                                       double teleportDistance, boolean fallDamage, @Nullable Consumer<Boolean> then) {
+        teleportToward(rules, entity, entity.getEyeLocation().getDirection(), teleportDistance, fallDamage, then);
     }
 
     /**
@@ -64,15 +65,19 @@ public final class Teleports {
      * and collision rules. The teleportation process checks for obstacles, suffocation, and line of sight,
      * and adjusts the final location to avoid phasing or getting stuck in blocks.
      *
+     * @param rules            Where the entity may land.
      * @param entity           The entity to be teleported. Must not be null.
      * @param direction        The direction vector determining the teleportation direction. Must not be null.
      * @param teleportDistance The maximum distance the entity can be teleported.
      * @param fallDamage       Whether the entity should take fall damage upon teleportation.
      * @param then             An optional callback to handle the result of the teleportation operation (true if successful, false otherwise).
      */
-    public static void teleportToward(final @NotNull LivingEntity entity, final @NotNull Vector direction, double teleportDistance, boolean fallDamage, @Nullable Consumer<Boolean> then) {
+    public static void teleportToward(final @NotNull TeleportRules rules, final @NotNull LivingEntity entity,
+                                      final @NotNull Vector direction, double teleportDistance, boolean fallDamage,
+                                      @Nullable Consumer<Boolean> then) {
         // Stop raying if we don't have line of sight
-        Optional<Location> teleportLocationOpt = gracefulRayTrace(entity, entity.getLocation(), direction, teleportDistance, entity.getBoundingBox(), entity::hasLineOfSight);
+        Optional<Location> teleportLocationOpt = gracefulRayTrace(rules, entity, entity.getLocation(), direction,
+                teleportDistance, entity.getBoundingBox(), entity::hasLineOfSight);
 
         if (teleportLocationOpt.isEmpty()) {
             // prevent teleport at all
@@ -107,10 +112,16 @@ public final class Teleports {
     }
 
     public static Optional<Location> gracefulRayTrace(final @NotNull Location origin, final @NotNull Vector direction, double teleportDistance, final @NotNull BoundingBox boundingBox, final @NotNull Predicate<@NotNull Location> predicate) {
-        return gracefulRayTrace(null, origin, direction, teleportDistance, boundingBox, predicate);
+        return gracefulRayTrace(null, null, origin, direction, teleportDistance, boundingBox, predicate);
     }
 
-    public static Optional<Location> gracefulRayTrace(final @Nullable LivingEntity entity, final @NotNull Location origin,
+    /**
+     * Traces from {@code origin} toward {@code direction} for where an entity can land. With an entity, the rules
+     * decide where it may land, and both may be null for a trace that no entity takes.
+     */
+    public static Optional<Location> gracefulRayTrace(final @Nullable TeleportRules rules,
+                                                      final @Nullable LivingEntity entity,
+                                                      final @NotNull Location origin,
                                                       final @NotNull Vector direction, double teleportDistance,
                                                       final @NotNull BoundingBox boundingBox,
                                                       final @NotNull Predicate<@NotNull Location> predicate) {
@@ -174,7 +185,8 @@ public final class Teleports {
                     break;
                 }
 
-                if (!validateTeleportLocation(entity, newTeleportLocation) || !validateTeleportLocation(entity, headBlock)) {
+                if (!validateTeleportLocation(rules, entity, newTeleportLocation)
+                        || !validateTeleportLocation(rules, entity, headBlock)) {
                     break;
                 }
 
@@ -186,22 +198,23 @@ public final class Teleports {
         }
 
         teleportLocation = Teleports.shiftOutOfBlocks(teleportLocation, boundingBox);
-        teleportLocation = constrainToTeleportRules(entity, teleportLocation, direction, boundingBox);
+        teleportLocation = constrainToTeleportRules(rules, entity, teleportLocation, direction, boundingBox);
         return Optional.of(teleportLocation);
     }
 
-    private static boolean validateTeleportLocation(@Nullable LivingEntity entity, @NotNull Location location) {
-        if (entity == null) {
+    private static boolean validateTeleportLocation(@Nullable TeleportRules rules, @Nullable LivingEntity entity,
+                                                    @NotNull Location location) {
+        if (entity == null || rules == null) {
             return true;
         }
 
-        final TeleportRules gate = Core.getPlugin(Core.class).getInjector().getInstance(TeleportRules.class);
-        return gate.allows(entity, location);
+        return rules.allows(entity, location);
     }
 
-    private static @NotNull Location constrainToTeleportRules(@Nullable LivingEntity entity, @NotNull Location location,
+    private static @NotNull Location constrainToTeleportRules(@Nullable TeleportRules rules,
+                                                              @Nullable LivingEntity entity, @NotNull Location location,
                                                               @NotNull Vector direction, @NotNull BoundingBox boundingBox) {
-        if (entity == null) {
+        if (entity == null || rules == null) {
             return location;
         }
 
@@ -213,7 +226,8 @@ public final class Teleports {
 
         for (int i = 0; i < 20; i++) {
             final Location headBlock = adjusted.clone().add(0.0, boundingBox.getHeight(), 0.0);
-            if (validateTeleportLocation(entity, adjusted) && validateTeleportLocation(entity, headBlock)) {
+            if (validateTeleportLocation(rules, entity, adjusted)
+                    && validateTeleportLocation(rules, entity, headBlock)) {
                 return adjusted;
             }
 

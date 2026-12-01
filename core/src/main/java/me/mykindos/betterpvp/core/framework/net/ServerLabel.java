@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.framework.net;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
@@ -34,7 +34,7 @@ public class ServerLabel {
     private volatile String label;
 
     @Inject
-    public ServerLabel(@NotNull NetworkLayer network, @NotNull RoleGate roleGate, @NotNull GameServerSdk sdk) {
+    ServerLabel(@NotNull NetworkLayer network, @NotNull RoleGate roleGate, @NotNull GameServerSdk sdk) {
         this.network = network;
         this.roleGate = roleGate;
         this.sdk = sdk;

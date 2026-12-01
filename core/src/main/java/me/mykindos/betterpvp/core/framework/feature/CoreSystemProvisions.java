@@ -1,5 +1,7 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
+import me.mykindos.betterpvp.core.chat.ignore.IIgnoreService;
+import me.mykindos.betterpvp.core.chat.network.PrivateMessages;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.combat.attack.MeleeCombatSettings;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseRegistry;
@@ -17,6 +19,7 @@ import me.mykindos.betterpvp.core.framework.hat.HatProtocol;
 import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
+import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
@@ -46,11 +49,17 @@ public interface CoreSystemProvisions {
 
     HatProtocol hatProtocol();
 
+    IIgnoreService ignoreService();
+
     MeleeCombatSettings meleeCombatSettings();
 
     NetworkLayer networkLayer();
 
     PlayerTransfer playerTransfer();
+
+    PrivateMessages privateMessages();
+
+    ServerLabel serverLabel();
 
     SiteDirectory siteDirectory();
 

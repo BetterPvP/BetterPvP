@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.chat.filter;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.chat.channels.ChatChannel;
 import me.mykindos.betterpvp.core.chat.channels.IChatChannel;
@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.chat.events.ChatSentEvent;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
@@ -20,7 +19,6 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 @CustomLog
-@BPvPListener
 @Singleton
 public class ChatFilterListener implements Listener {
 
@@ -28,7 +26,7 @@ public class ChatFilterListener implements Listener {
     private final ClientManager clientManager;
 
     @Inject
-    public ChatFilterListener(ShadowChatFilterManager filterManager, ClientManager clientManager) {
+    ChatFilterListener(ShadowChatFilterManager filterManager, ClientManager clientManager) {
         this.filterManager = filterManager;
         this.clientManager = clientManager;
     }

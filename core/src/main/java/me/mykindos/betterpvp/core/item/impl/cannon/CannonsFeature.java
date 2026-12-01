@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
 import me.mykindos.betterpvp.core.framework.feature.FeatureContent;
 import me.mykindos.betterpvp.core.item.impl.cannon.listener.CannonListener;
+import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonFactory;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import org.bukkit.event.Listener;
@@ -23,8 +24,12 @@ public final class CannonsFeature implements Feature {
     private final List<Listener> listeners;
     private final CannonService service;
 
+    /**
+     * Takes the cannon factory so it is built at startup: its constructor registers it as the scene factory saved
+     * cannons are re-created through.
+     */
     @Inject
-    CannonsFeature(CannonItem cannon, CannonListener listener, CannonService service) {
+    CannonsFeature(CannonItem cannon, CannonListener listener, CannonService service, CannonFactory factory) {
         this.cannon = cannon;
         this.service = service;
         this.listeners = List.of(listener);

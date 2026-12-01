@@ -29,7 +29,6 @@ import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonProp;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonState;
 import me.mykindos.betterpvp.core.item.impl.cannon.ride.CannonRideService;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
@@ -72,7 +71,6 @@ import java.util.UUID;
 /**
  * Bridges Bukkit events to cannons: interaction, damage, destruction, and the flight of shots already in the air.
  */
-@BPvPListener
 @Singleton
 @PluginAdapter("ModelEngine")
 public class CannonListener implements Listener {

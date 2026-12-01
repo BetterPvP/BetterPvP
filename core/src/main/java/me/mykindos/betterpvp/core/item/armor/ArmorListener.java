@@ -5,7 +5,6 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.item.armor.ArmorEvent.ArmorAction;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -32,7 +31,6 @@ import java.util.Objects;
 /**
  * <a href="https://github.com/Unp1xelt/ArmorChangeEvent/">Taken from GitHub</a> with some of our own changes
  */
-@BPvPListener
 @Singleton
 public class ArmorListener implements Listener {
 

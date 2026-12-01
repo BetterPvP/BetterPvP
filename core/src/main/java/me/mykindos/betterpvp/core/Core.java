@@ -43,7 +43,6 @@ import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypes;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
 import me.mykindos.betterpvp.core.leaderboards.CoreLeaderboardLoader;
-import me.mykindos.betterpvp.core.listener.loader.CoreListenerLoader;
 import me.mykindos.betterpvp.core.locale.TranslationService;
 import me.mykindos.betterpvp.core.logging.LoggerFactory;
 import me.mykindos.betterpvp.core.logging.appenders.DatabaseAppender;
@@ -104,7 +103,6 @@ public class Core extends BPvPPlugin {
         TranslationService.registerGlobalTranslator();
         TranslationService.registerBundle(this, "translations.core");
 
-
         // Add this appender first to ensure we still capture all logs before database is initialized
         LoggerFactory.getInstance().addAppender(new LegacyAppender());
 
@@ -141,9 +139,6 @@ public class Core extends BPvPPlugin {
 
         LoggerFactory.getInstance().addAppender(new DatabaseAppender(database, this));
 
-        var coreListenerLoader = injector.getInstance(CoreListenerLoader.class);
-        coreListenerLoader.registerListeners(PACKAGE);
-
         injector.getInstance(GuiScreens.class).load("core", Core.class);
 
         var coreCommandLoader = injector.getInstance(CoreCommandLoader.class);
@@ -158,9 +153,6 @@ public class Core extends BPvPPlugin {
 
         var ruleManager = injector.getInstance(RuleManager.class);
         ruleManager.load(this);
-
-        // Register AchievementManager as reloadable so achievements re-read their config on /reload
-        getReloadables().add(injector.getInstance(me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager.class));
 
         updateEventExecutor.loadPlugin(this);
         updateEventExecutor.initialize();

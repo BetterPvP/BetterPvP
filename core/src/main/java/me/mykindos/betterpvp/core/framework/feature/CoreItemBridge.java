@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 
 import com.google.inject.AbstractModule;
 import com.google.inject.TypeLiteral;
+import me.mykindos.betterpvp.core.anvil.AnvilRecipeRegistry;
 import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.block.SmartBlockRegistry;
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
@@ -20,7 +21,9 @@ import me.mykindos.betterpvp.core.client.stats.RealmManager;
 import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeBootstrap;
+import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
 import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
@@ -91,6 +94,7 @@ final class CoreItemBridge extends AbstractModule {
         bind(AchievementManager.class).toProvider(component::achievementManager);
         bind(AlloyRegistry.class).toProvider(component::alloyRegistry);
         bind(AnvilOperationResolver.class).toProvider(component::anvilOperationResolver);
+        bind(AnvilRecipeRegistry.class).toProvider(component::anvilRecipeRegistry);
         bind(Blackroot.class).toProvider(component::blackroot);
         bind(BuildersBox.class).toProvider(component::buildersBox);
         bind(CannonAmmoRegistry.class).toProvider(component::cannonAmmoRegistry);
@@ -114,7 +118,9 @@ final class CoreItemBridge extends AbstractModule {
         bind(EndlessQuiverAbility.class).toProvider(component::endlessQuiverAbility);
         bind(EternalFlame.class).toProvider(component::eternalFlame);
         bind(ImbuementRecipeBootstrap.class).toProvider(component::imbuementRecipeBootstrap);
+        bind(ImbuementRecipeRegistry.class).toProvider(component::imbuementRecipeRegistry);
         bind(ItemFactory.class).toProvider(component::itemFactory);
+        bind(ItemLoader.class).toProvider(component::itemLoader);
         bind(ItemModelOverrideService.class).toProvider(component::itemModelOverrideService);
         bind(ItemRegistry.class).toProvider(component::itemRegistry);
         bind(LoreRotationClock.class).toProvider(component::loreRotationClock);

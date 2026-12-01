@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.interaction.event.InteractionChainTimeoutEvent
 import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
 import me.mykindos.betterpvp.core.interaction.executor.ResultHandler;
 import me.mykindos.betterpvp.core.interaction.state.InteractionStateManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilInventory;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Bukkit;
@@ -31,7 +30,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * Manages running (duration-based) interactions that need to be ticked.
  */
 @CustomLog
-@BPvPListener
 @Singleton
 public class ActiveInteractionTracker implements Listener {
 

@@ -5,7 +5,6 @@ import jakarta.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -16,7 +15,6 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Optional;
 
 @SuppressWarnings("UnstableApiUsage")
-@BPvPListener
 @Singleton
 public class DurabilityComponentHandler implements Listener {
 

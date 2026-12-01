@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.core.block.SmartBlocksFeature;
 import me.mykindos.betterpvp.core.block.impl.CoreBlocksFeature;
 import me.mykindos.betterpvp.core.client.achievements.impl.AchievementsFeature;
 import me.mykindos.betterpvp.core.client.achievements.impl.AchievementsModule;
+import me.mykindos.betterpvp.core.client.punishments.PunishmentsFeature;
 import me.mykindos.betterpvp.core.client.stats.ClientStatsFeature;
 import me.mykindos.betterpvp.core.interaction.InteractionsFeature;
 import me.mykindos.betterpvp.core.item.adapter.MythicItemsFeature;
@@ -94,6 +95,11 @@ interface CoreItemFeatures {
     @IntoMap
     @ClassKey(MythicItemsFeature.class)
     Feature mythicItems(MythicItemsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(PunishmentsFeature.class)
+    Feature punishments(PunishmentsFeature feature);
 
     @Binds
     @IntoMap

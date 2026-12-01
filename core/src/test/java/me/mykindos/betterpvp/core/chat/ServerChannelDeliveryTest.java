@@ -68,7 +68,8 @@ class ServerChannelDeliveryTest {
         final IFilterService filter = mock(IFilterService.class);
         when(filter.filterMessage(any(Component.class)))
                 .thenAnswer(call -> CompletableFuture.completedFuture(call.getArgument(0)));
-        when(filter.filterMessage(anyString())).thenAnswer(call -> CompletableFuture.completedFuture(call.getArgument(0)));
+        when(filter.filterMessage(anyString()))
+                .thenAnswer(call -> CompletableFuture.completedFuture(call.getArgument(0)));
         final ChatListener listener = new ChatListener(mock(Core.class), mock(ClientManager.class, RETURNS_DEEP_STUBS),
                 filter, mock(IIgnoreService.class), mock(NetworkChat.class), mock(TypedConfig.class), audience);
         final ChatSentEvent sent = new ChatSentEvent(sender, ServerChatChannel.getInstance(), Component.empty(),

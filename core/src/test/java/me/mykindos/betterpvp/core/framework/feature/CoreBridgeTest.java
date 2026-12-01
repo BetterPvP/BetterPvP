@@ -87,8 +87,8 @@ class CoreBridgeTest {
      * builds it.
      */
     private static final List<Class<?>> FEATURE_REGISTERED = List.of(BaseItem.class, Command.class,
-            IAchievement.class, IAchievementCategory.class, Leaderboard.class, Listener.class, Reloadable.class,
-            SmartBlock.class, Tip.class);
+            IAchievement.class, IAchievementCategory.class, IConfigAchievementLoader.class, Leaderboard.class,
+            Listener.class, Reloadable.class, SmartBlock.class, Tip.class);
     private static final Pattern SET_PARAMETER = Pattern.compile("\\bSet<\\s*(\\w+)\\s*>");
     private static final Pattern LOOKUP = Pattern.compile("getInstance\\(\\s*([\\w.]+)\\.class\\s*\\)");
 
@@ -219,7 +219,9 @@ class CoreBridgeTest {
                     elements.add(method.getReturnType().getSimpleName());
                 } else if (method.isAnnotationPresent(ElementsIntoSet.class)
                         && method.getGenericReturnType() instanceof ParameterizedType set) {
-                    elements.add(((Class<?>) set.getActualTypeArguments()[0]).getSimpleName());
+                    final Type element = set.getActualTypeArguments()[0];
+                    elements.add(((Class<?>) (element instanceof ParameterizedType generic ? generic.getRawType() : element))
+                            .getSimpleName());
                 }
             }
         }

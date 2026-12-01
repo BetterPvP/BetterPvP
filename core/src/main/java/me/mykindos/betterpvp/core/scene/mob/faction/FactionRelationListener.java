@@ -1,9 +1,8 @@
 package me.mykindos.betterpvp.core.scene.mob.faction;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.mob.Disposition;
 import me.mykindos.betterpvp.core.scene.mob.SceneMob;
@@ -34,7 +33,6 @@ import org.jetbrains.annotations.Nullable;
  * Runs at {@link EventPriority#HIGH} so it overrides the default clan classification for any
  * pairing that involves one of our mobs (the clans listener only classifies player-vs-player).
  */
-@BPvPListener
 @Singleton
 public class FactionRelationListener implements Listener {
 
@@ -42,7 +40,7 @@ public class FactionRelationListener implements Listener {
     private final FactionService factionService;
 
     @Inject
-    private FactionRelationListener(SceneObjectRegistry registry, FactionService factionService) {
+    FactionRelationListener(SceneObjectRegistry registry, FactionService factionService) {
         this.registry = registry;
         this.factionService = factionService;
     }

@@ -1,9 +1,8 @@
 package me.mykindos.betterpvp.core.scene.npc;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -23,14 +22,13 @@ import java.util.Collection;
  * leaving range, and invalidates the shown state when the client silently discards entities
  * (world change, respawn) so the next pass re-sends them.
  */
-@BPvPListener
 @Singleton
 public class HumanNpcVisibilityListener implements Listener {
 
     private final SceneObjectRegistry registry;
 
     @Inject
-    public HumanNpcVisibilityListener(SceneObjectRegistry registry) {
+    HumanNpcVisibilityListener(SceneObjectRegistry registry) {
         this.registry = registry;
     }
 

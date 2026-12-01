@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.chat.network.NetworkChannels;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
+import me.mykindos.betterpvp.core.client.punishments.PunishmentHandler;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.RealmManager;
 import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
@@ -236,6 +237,8 @@ public interface CoreServices {
     ProfessionRegistry professionRegistry();
 
     PropertyMapper propertyMapper();
+
+    PunishmentHandler punishmentHandler();
 
     PurityReforgeBiasRegistry purityReforgeBiasRegistry();
 

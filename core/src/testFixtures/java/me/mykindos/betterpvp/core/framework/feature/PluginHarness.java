@@ -24,6 +24,7 @@ import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.FallbackItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemKey;
+import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
@@ -32,6 +33,7 @@ import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializ
 import me.mykindos.betterpvp.core.item.component.serialization.impl.UUIDPropertySerializer;
 import me.mykindos.betterpvp.core.item.model.VanillaItem;
 import me.mykindos.betterpvp.core.locale.TranslationService;
+import me.mykindos.betterpvp.core.recipe.minecraft.MinecraftCraftingRecipeAdapter;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.server.Season;
 import me.mykindos.betterpvp.core.server.Server;
@@ -142,10 +144,20 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
             known.computeIfAbsent(RestrictedAccess.class, type -> Guice.createInjector(binder -> binder
                             .bind(ItemRegistry.class).toInstance((ItemRegistry) known.get(ItemRegistry.class)))
                     .getInstance(RestrictedAccess.class));
+            // Features register their items through it, so it has to be real, over the harness's item registry. The
+            // recipe adapter is looked up first: the map can't be updated from inside its own computeIfAbsent
+            final MinecraftCraftingRecipeAdapter recipeAdapter = (MinecraftCraftingRecipeAdapter)
+                    known.computeIfAbsent(MinecraftCraftingRecipeAdapter.class, Mockito::mock);
+            known.computeIfAbsent(ItemLoader.class, type -> Guice.createInjector(binder -> {
+                binder.bind(ItemRegistry.class).toInstance((ItemRegistry) known.get(ItemRegistry.class));
+                binder.bind(MinecraftCraftingRecipeAdapter.class).toInstance(recipeAdapter);
+            }).getInstance(ItemLoader.class));
             this.clientManager = (ClientManager) known.computeIfAbsent(ClientManager.class, type -> onlineClients());
             this.services = proxy(CoreServices.class, known);
 
             when(core.getInjector()).thenReturn(proxy(Injector.class, known));
+            // Core code that looks a service up through Core#getServices() gets the same instances
+            when(core.getServices()).thenReturn(proxy(CoreComponent.class, known));
             this.plugin = load(builder.pluginClass);
             saveDefaultConfigs(plugin);
             TranslationService.registerGlobalTranslator();

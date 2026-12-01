@@ -1,5 +1,7 @@
 package me.mykindos.betterpvp.core.item;
 
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.adapter.Adapters;
@@ -10,13 +12,30 @@ import org.bukkit.NamespacedKey;
 import java.util.Collection;
 import java.util.Set;
 
+/**
+ * Registers items with the item registry. Features' items come through {@link #load(BPvPPlugin, Collection)} on the
+ * instance in {@code CoreServices}.
+ */
 @CustomLog
+@Singleton
 public final class ItemLoader {
 
     private final ItemRegistry itemRegistry;
     private final MinecraftCraftingRecipeAdapter adapter;
     private final BPvPPlugin plugin;
 
+    @Inject
+    ItemLoader(ItemRegistry itemRegistry, MinecraftCraftingRecipeAdapter adapter) {
+        this.itemRegistry = itemRegistry;
+        this.adapter = adapter;
+        this.plugin = null;
+    }
+
+    /**
+     * A loader for one plugin's classpath scan. Only the private plugins that still scan for items use it, and it
+     * goes when they register their items through features.
+     */
+    @Deprecated
     public ItemLoader(BPvPPlugin plugin) {
         this.itemRegistry = plugin.getInjector().getInstance(ItemRegistry.class);
         this.adapter = plugin.getInjector().getInstance(MinecraftCraftingRecipeAdapter.class);
@@ -65,9 +84,10 @@ public final class ItemLoader {
     }
 
     /**
-     * Registers items that were already built, keyed by the {@code @ItemKey} on each class.
+     * Registers items that were already built, keyed by the {@code @ItemKey} on each class, and applies
+     * {@code plugin}'s recipe disables.
      */
-    public void load(Collection<BaseItem> items) {
+    public void load(BPvPPlugin plugin, Collection<BaseItem> items) {
         for (BaseItem item : items) {
             final Class<?> itemClazz = item.getClass();
             final ItemKey itemKey = itemClazz.getAnnotation(ItemKey.class);

@@ -16,6 +16,7 @@ import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
 import me.mykindos.betterpvp.core.combat.delay.DamageDelayManager;
 import me.mykindos.betterpvp.core.combat.health.EntityHealthService;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatLeaderboard;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableHandler;
@@ -187,6 +188,8 @@ public interface CoreServices {
     CutsceneRegistry cutsceneRegistry();
 
     DamageDelayManager damageDelayManager();
+
+    DamageEventProcessor damageEventProcessor();
 
     DamageLogManager damageLogManager();
 

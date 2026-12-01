@@ -4,9 +4,9 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.cause.EnvironmentalDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.game.GamePlugin;
 import me.mykindos.betterpvp.game.framework.AbstractGame;
@@ -41,15 +41,18 @@ public class PlayerLocationListener implements Listener {
     private final ServerController serverController;
     private final EffectManager effectManager;
     private final MapManager mapManager;
+    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    PlayerLocationListener(GamePlugin plugin, PlayerController playerController, ServerController serverController, EffectManager effectManager,
-                                  MapManager mapManager) {
+    PlayerLocationListener(GamePlugin plugin, PlayerController playerController, ServerController serverController,
+                           EffectManager effectManager, MapManager mapManager,
+                           DamageEventProcessor damageEventProcessor) {
         this.plugin = plugin;
         this.playerController = playerController;
         this.serverController = serverController;
         this.effectManager = effectManager;
         this.mapManager = mapManager;
+        this.damageEventProcessor = damageEventProcessor;
         setupStateHandlers();
     }
 
@@ -132,7 +135,7 @@ public class PlayerLocationListener implements Listener {
                                 new EnvironmentalDamageCause("border", "Border", VOID),
                                 Integer.MAX_VALUE,
                                 "Border");
-                        UtilDamage.doDamage(damage);
+                        damageEventProcessor.processDamageEvent(damage);
                     } else {
                         teleportToSpawnPoint(player);
                     }

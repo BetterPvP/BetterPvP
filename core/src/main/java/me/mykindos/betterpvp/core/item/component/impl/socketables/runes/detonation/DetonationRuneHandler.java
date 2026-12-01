@@ -7,9 +7,9 @@ import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLog;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import net.kyori.adventure.util.TriState;
@@ -35,12 +35,15 @@ public class DetonationRuneHandler implements Listener {
     private final DetonationRune detonationRune;
     private final DamageLogManager damageLogManager;
     private final ComponentLookupService componentLookupService;
+    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    DetonationRuneHandler(DetonationRune detonationRune, DamageLogManager damageLogManager, ComponentLookupService lookupService) {
+    DetonationRuneHandler(DetonationRune detonationRune, DamageLogManager damageLogManager,
+                          ComponentLookupService lookupService, DamageEventProcessor damageEventProcessor) {
         this.detonationRune = detonationRune;
         this.damageLogManager = damageLogManager;
         this.componentLookupService = lookupService;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -95,7 +98,7 @@ public class DetonationRuneHandler implements Listener {
         // Get nearby enemies and damage them
         for (LivingEntity enemy : UtilEntity.getNearbyEnemies(damager, location, radius)) {
             // Create and apply damage event
-            UtilDamage.doDamage(new DamageEvent(
+            damageEventProcessor.processDamageEvent(new DamageEvent(
                     enemy,
                     damager,
                     null,

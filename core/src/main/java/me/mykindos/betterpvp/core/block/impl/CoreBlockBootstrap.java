@@ -27,7 +27,7 @@ public class CoreBlockBootstrap {
     public void register() {
         final Reflections reflections = new Reflections(PACKAGE);
         final Adapters adapters = new Adapters(core);
-        for (Class<? extends SmartBlock> clazz : reflections.getSubTypesOf(SmartBlock.class)) {
+        for (Class<? extends SmartBlock> clazz : core.notRegisteredByFeature(reflections.getSubTypesOf(SmartBlock.class))) {
             if (clazz.isInterface() || Modifier.isAbstract(clazz.getModifiers()) || !adapters.hasDependencies(clazz)) {
                 continue;
             }

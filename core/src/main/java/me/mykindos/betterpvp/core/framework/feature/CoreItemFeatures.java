@@ -4,6 +4,7 @@ import dagger.Binds;
 import dagger.Module;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
+import me.mykindos.betterpvp.core.block.impl.CoreBlocksFeature;
 import me.mykindos.betterpvp.core.item.adapter.MythicItemsFeature;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketablesFeature;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.ItemUuidsFeature;
@@ -43,6 +44,11 @@ interface CoreItemFeatures {
     @IntoMap
     @ClassKey(CannonWorldFeature.class)
     Feature cannonWorld(CannonWorldFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CoreBlocksFeature.class)
+    Feature coreBlocks(CoreBlocksFeature feature);
 
     @Binds
     @IntoMap

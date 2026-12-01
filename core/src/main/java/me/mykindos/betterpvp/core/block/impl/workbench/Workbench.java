@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.block.impl.workbench;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.block.SmartBlock;
 import me.mykindos.betterpvp.core.block.SmartBlockInstance;
@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.inventory.window.WindowManager;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingManager;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -50,14 +49,13 @@ public class Workbench extends SmartBlock implements Listener, FurnitureBlock, D
     private final Core core;
 
     @Inject
-    private Workbench(CraftingManager craftingManager, ClientManager clientManager, ItemFactory itemFactory, Core core) {
+    Workbench(CraftingManager craftingManager, ClientManager clientManager, ItemFactory itemFactory, Core core) {
         super("workbench", "Workbench");
         this.craftingManager = craftingManager;
         this.clientManager = clientManager;
         this.serializer = new StorageBlockDataSerializer<>(WorkbenchData.class, itemFactory, WorkbenchData::new);
         this.itemFactory = itemFactory;
         this.core = core;
-        Bukkit.getPluginManager().registerEvents(this, core);
     }
 
     @Override

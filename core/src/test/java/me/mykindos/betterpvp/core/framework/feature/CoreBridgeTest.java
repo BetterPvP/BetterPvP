@@ -88,7 +88,7 @@ class CoreBridgeTest {
      */
     private static final List<Class<?>> FEATURE_REGISTERED = List.of(BaseItem.class, Command.class,
             IAchievement.class, IAchievementCategory.class, Leaderboard.class, Listener.class, Reloadable.class,
-            Tip.class);
+            SmartBlock.class, Tip.class);
     private static final Pattern SET_PARAMETER = Pattern.compile("\\bSet<\\s*(\\w+)\\s*>");
     private static final Pattern LOOKUP = Pattern.compile("getInstance\\(\\s*([\\w.]+)\\.class\\s*\\)");
 

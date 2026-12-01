@@ -1,0 +1,106 @@
+package me.mykindos.betterpvp.core.framework.feature;
+
+import me.mykindos.betterpvp.core.client.ClientConfig;
+import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategoryManager;
+import me.mykindos.betterpvp.core.client.network.PlayerChanges;
+import me.mykindos.betterpvp.core.client.punishments.PunishmentRepository;
+import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
+import me.mykindos.betterpvp.core.client.repository.ClientSQLLayer;
+import me.mykindos.betterpvp.core.client.stats.StatBuilder;
+import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeBootstrap;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
+import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
+import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
+import me.mykindos.betterpvp.core.item.impl.Blackroot;
+import me.mykindos.betterpvp.core.item.impl.CharcoalItem;
+import me.mykindos.betterpvp.core.item.impl.Cloth;
+import me.mykindos.betterpvp.core.item.impl.CutStone;
+import me.mykindos.betterpvp.core.item.impl.EternalFlame;
+import me.mykindos.betterpvp.core.item.impl.RunicDust;
+import me.mykindos.betterpvp.core.item.impl.RunicPlate;
+import me.mykindos.betterpvp.core.item.impl.ShadowQuill;
+import me.mykindos.betterpvp.core.item.impl.buildersbox.BuildersBox;
+import me.mykindos.betterpvp.core.item.impl.cannon.CannonItem;
+import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoRegistry;
+import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonConfig;
+import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonFactory;
+import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonStore;
+import me.mykindos.betterpvp.core.item.impl.cannon.ride.CannonRideService;
+import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
+import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
+import me.mykindos.betterpvp.core.recipe.minecraft.MinecraftCraftingRecipeAdapter;
+import me.mykindos.betterpvp.core.repair.RepairConfig;
+import me.mykindos.betterpvp.core.repair.SalvageConfig;
+
+/**
+ * What {@link CoreComponent} hands out for core's items, blocks, recipes, metals, repair, interactions and clients
+ * ({@code item}, {@code block}, {@code recipe}, {@code anvil}, {@code imbuement}, {@code metal}, {@code repair},
+ * {@code interaction} and {@code client}) beyond {@link CoreServices}. Only classes Guice still builds ask for these,
+ * through the bridge. Each lane adds its provisions here in type-name order, with its typed configs last.
+ */
+public interface CoreItemProvisions {
+
+    AchievementCategoryManager achievementCategoryManager();
+
+    Blackroot blackroot();
+
+    BuildersBox buildersBox();
+
+    CannonAmmoRegistry cannonAmmoRegistry();
+
+    CannonConfig cannonConfig();
+
+    CannonFactory cannonFactory();
+
+    CannonItem cannonItem();
+
+    CannonRideService cannonRideService();
+
+    CannonStore cannonStore();
+
+    CharcoalItem charcoalItem();
+
+    ClientSQLLayer clientSQLLayer();
+
+    Cloth cloth();
+
+    ComponentSerializationRegistry componentSerializationRegistry();
+
+    CutStone cutStone();
+
+    EternalFlame eternalFlame();
+
+    ImbuementRecipeBootstrap imbuementRecipeBootstrap();
+
+    MinecraftCraftingRecipeAdapter minecraftCraftingRecipeAdapter();
+
+    PlayerChanges playerChanges();
+
+    PunishmentRepository punishmentRepository();
+
+    RuleManager ruleManager();
+
+    RunicDust runicDust();
+
+    RunicPlate runicPlate();
+
+    ShadowQuill shadowQuill();
+
+    SocketableRegistry socketableRegistry();
+
+    StatBuilder statBuilder();
+
+    StatTypeRegistry statTypeRegistry();
+
+    TypedConfig<ClientConfig> clientConfig();
+
+    TypedConfig<OverloadConfig> overloadConfig();
+
+    TypedConfig<RepairConfig> repairConfig();
+
+    TypedConfig<SalvageConfig> salvageConfig();
+
+    TypedConfig<TreeFellerConfig> treeFellerConfig();
+
+}

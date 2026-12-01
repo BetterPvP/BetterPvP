@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * One embedded Postgres for the whole test run, handing each harness an empty database of its own. Needs no Docker.
  */
-final class TestPostgres {
+public final class TestPostgres {
 
     private static final AtomicInteger DATABASES = new AtomicInteger();
     private static EmbeddedPostgres postgres;
@@ -29,10 +29,11 @@ final class TestPostgres {
     }
 
     /**
-     * A new database with core's migrations and the plugin's at {@code location} applied, behind a {@link Database} whose queries
-     * run on the calling thread so a test sees their results as soon as the call returns.
+     * A new database with core's migrations and the plugin's at {@code location} applied, or core's alone when it is null,
+     * behind a {@link Database} whose queries run on the calling thread so a test sees their results as soon as the call
+     * returns.
      */
-    static Database create(@NotNull String location, @NotNull String table) {
+    public static Database create(@Nullable String location, @NotNull String table) {
         final DataSource source = migrated(location, table);
         final IDatabaseConnection connection = new IDatabaseConnection() {
             @Override

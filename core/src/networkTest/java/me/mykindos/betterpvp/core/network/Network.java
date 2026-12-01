@@ -35,6 +35,7 @@ import me.mykindos.betterpvp.sessions.service.SessionEndpoint;
 import org.jetbrains.annotations.NotNull;
 import org.postgresql.ds.PGSimpleDataSource;
 import org.testcontainers.DockerClientFactory;
+import org.testcontainers.containers.ContainerLaunchException;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
@@ -77,8 +78,8 @@ public final class Network implements AutoCloseable {
 
     @Getter
     private final String prefix = "it" + NETWORKS.incrementAndGet();
-    private final int natsPort = freePort();
-    private final int postgresPort = freePort();
+    private final int natsPort;
+    private final int postgresPort;
     private final GenericContainer<?> nats;
     private final GenericContainer<?> postgres;
 
@@ -103,14 +104,14 @@ public final class Network implements AutoCloseable {
             assertTrue(docker, "Docker is not running");
         }
         assumeTrue(docker, "Docker is not running");
-        nats = pinned(new GenericContainer<>(DockerImageName.parse("nats:2.11-alpine"))
+        nats = new GenericContainer<>(DockerImageName.parse("nats:2.11-alpine"))
                 .withCommand("-js", "-sd", "/data")
-                .waitingFor(Wait.forLogMessage(".*Server is ready.*", 1)), 4222, natsPort);
-        postgres = pinned(new GenericContainer<>(DockerImageName.parse("postgres:16-alpine"))
+                .waitingFor(Wait.forLogMessage(".*Server is ready.*", 1));
+        postgres = new GenericContainer<>(DockerImageName.parse("postgres:16-alpine"))
                 .withEnv("POSTGRES_PASSWORD", "test")
-                .waitingFor(Wait.forLogMessage(".*database system is ready to accept connections.*", 2)), 5432, postgresPort);
-        nats.start();
-        postgres.start();
+                .waitingFor(Wait.forLogMessage(".*database system is ready to accept connections.*", 2));
+        natsPort = startPinned(nats, 4222);
+        postgresPort = startPinned(postgres, 5432);
 
         dataSource = new PGSimpleDataSource();
         dataSource.setUrl(jdbcUrl());
@@ -371,11 +372,42 @@ public final class Network implements AutoCloseable {
         return "jdbc:postgresql://localhost:" + postgresPort + "/" + database;
     }
 
-    private static @NotNull GenericContainer<?> pinned(@NotNull GenericContainer<?> container, int containerPort,
-                                                      int hostPort) {
-        return container.withExposedPorts(containerPort)
+    /**
+     * Starts a container with its port bound to a fixed host port, which a stop and start keeps, so a test can take a
+     * service down and bring it back at the same address. A port that was free when picked can be taken before Docker
+     * binds it, often by another container, and Docker then refuses every attempt with that port, so each attempt
+     * picks a new one.
+     *
+     * @return the host port the container is bound to
+     */
+    private static int startPinned(@NotNull GenericContainer<?> container, int containerPort) {
+        final AtomicInteger hostPort = new AtomicInteger();
+        container.withExposedPorts(containerPort)
+                .withStartupAttempts(1)
                 .withCreateContainerCmdModifier(command -> command.getHostConfig().withPortBindings(
-                        new PortBinding(Ports.Binding.bindPort(hostPort), new ExposedPort(containerPort))));
+                        new PortBinding(Ports.Binding.bindPort(hostPort.get()), new ExposedPort(containerPort))));
+        for (int attempt = 1; ; attempt++) {
+            hostPort.set(freePort());
+            try {
+                container.start();
+                return hostPort.get();
+            } catch (ContainerLaunchException ex) {
+                container.stop();
+                if (attempt == 5) {
+                    throw ex;
+                }
+                System.err.println("Could not start " + container.getDockerImageName() + " on port " + hostPort.get()
+                        + ", trying another: " + rootMessage(ex));
+            }
+        }
+    }
+
+    private static String rootMessage(@NotNull Throwable error) {
+        Throwable cause = error;
+        while (cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+        return cause.getClass().getSimpleName() + ": " + cause.getMessage();
     }
 
     private static @NotNull DockerClient docker() {

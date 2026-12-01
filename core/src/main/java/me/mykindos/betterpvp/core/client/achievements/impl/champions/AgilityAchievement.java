@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.champions;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.types.SingleSimpleAchievement;
@@ -21,7 +21,7 @@ import java.util.List;
 @BPvPListener
 public class AgilityAchievement extends SingleSimpleAchievement {
     @Inject
-    public AgilityAchievement() {
+    AgilityAchievement() {
         super("Can't Get Me!",
                 new NamespacedKey("champions", "agility_100"),
                 AchievementCategories.CHAMPIONS,

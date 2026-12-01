@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -23,8 +23,12 @@ import java.util.Objects;
 @Singleton
 public class KickCommand extends Command implements IConsoleCommand {
 
+    private final ClientManager clientManager;
+
     @Inject
-    private ClientManager clientManager;
+    KickCommand(ClientManager clientManager) {
+        this.clientManager = clientManager;
+    }
 
     @Override
     public String getName() {

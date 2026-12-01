@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
@@ -40,7 +40,7 @@ public class CustomGiveCommand extends Command {
 
 
     @Inject
-    public CustomGiveCommand(ItemFactory itemFactory, ItemRegistry itemRegistry, ClientManager clientManager) {
+    CustomGiveCommand(ItemFactory itemFactory, ItemRegistry itemRegistry, ClientManager clientManager) {
         this.itemFactory = itemFactory;
         this.itemRegistry = itemRegistry;
         this.clientManager = clientManager;

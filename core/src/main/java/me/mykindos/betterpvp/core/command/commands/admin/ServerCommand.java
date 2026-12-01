@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
@@ -37,8 +37,8 @@ public class ServerCommand extends Command {
     private final NetworkCompletions completions;
 
     @Inject
-    public ServerCommand(Core core, ServerLabel serverLabel, SiteHosts hosts, PlayerTransfer transfer,
-                         NetworkCompletions completions) {
+    ServerCommand(Core core, ServerLabel serverLabel, SiteHosts hosts, PlayerTransfer transfer,
+                  NetworkCompletions completions) {
         this.core = core;
         this.serverLabel = serverLabel;
         this.hosts = hosts;

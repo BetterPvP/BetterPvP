@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.dungeons;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategory;
 import me.mykindos.betterpvp.core.client.achievements.category.SubCategory;
@@ -16,7 +17,8 @@ import org.bukkit.Material;
  */
 @SubCategory(DungeonsCategory.class)
 public class BraewoodCavernsCategory extends AchievementCategory {
-    public BraewoodCavernsCategory() {
+    @Inject
+    BraewoodCavernsCategory() {
         super(AchievementCategories.DUNGEONS_BRAEWOOD_CAVERNS_PERIOD);
     }
 

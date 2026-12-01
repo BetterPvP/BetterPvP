@@ -3,8 +3,8 @@ package me.mykindos.betterpvp.core.access.listener;
 import com.destroystokyo.paper.event.player.PlayerArmorChangeEvent;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.access.AccessRequirement;
 import me.mykindos.betterpvp.core.access.AccessScope;
@@ -16,7 +16,6 @@ import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.model.display.actionbar.ActionBar;
 import me.mykindos.betterpvp.core.utilities.model.display.component.TimedComponent;
 import net.kyori.adventure.key.Key;
@@ -49,7 +48,6 @@ import java.util.function.Consumer;
  * <p>USE is detected via {@link PlayerInteractEvent} before the interaction system fires — we hook at
  * LOW priority so any cancellation from here stops the chain at HIGHEST in InteractionListener.</p>
  */
-@BPvPListener
 @Singleton
 public class ItemAccessListener implements Listener {
 
@@ -69,7 +67,8 @@ public class ItemAccessListener implements Listener {
             .build();
 
     @Inject
-    public ItemAccessListener(ClientManager clientManager, ItemAccessService itemAccessService, ItemFactory itemFactory, ItemRegistry itemRegistry) {
+    ItemAccessListener(ClientManager clientManager, ItemAccessService itemAccessService, ItemFactory itemFactory,
+                       ItemRegistry itemRegistry) {
         this.clientManager = clientManager;
         this.itemAccessService = itemAccessService;
         this.itemFactory = itemFactory;

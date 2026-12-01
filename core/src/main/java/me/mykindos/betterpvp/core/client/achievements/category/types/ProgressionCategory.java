@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.category.types;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategory;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -15,7 +15,7 @@ import java.util.List;
 public class ProgressionCategory extends AchievementCategory {
 
     @Inject
-    public ProgressionCategory() {
+    ProgressionCategory() {
         super(AchievementCategories.PROGRESSION);
     }
 

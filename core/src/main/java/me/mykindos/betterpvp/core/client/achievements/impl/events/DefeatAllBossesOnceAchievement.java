@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.events;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.types.NSingleGoalSimpleAchievement;
 import me.mykindos.betterpvp.core.client.stats.StatContainer;
@@ -27,7 +27,7 @@ import java.util.List;
 @BPvPListener
 public class DefeatAllBossesOnceAchievement extends NSingleGoalSimpleAchievement {
     @Inject
-    public DefeatAllBossesOnceAchievement() {
+    DefeatAllBossesOnceAchievement() {
         super("Defeat All Bosses",
                 new NamespacedKey("events", "defeat_all_bosses"),
                 AchievementCategories.EVENT,

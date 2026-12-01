@@ -1,12 +1,16 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
+import me.mykindos.betterpvp.core.access.ItemAccessFeature;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.cooldowns.CooldownsFeature;
 import me.mykindos.betterpvp.core.energy.EnergyFeature;
 import me.mykindos.betterpvp.core.exceptions.ExceptionReportsFeature;
+import me.mykindos.betterpvp.core.framework.metrics.ServerMetricsFeature;
+import me.mykindos.betterpvp.core.menu.MenusFeature;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePacksFeature;
 import me.mykindos.betterpvp.core.scheduler.TaskSchedulerFeature;
 import me.mykindos.betterpvp.core.settings.SettingsFeature;
+import me.mykindos.betterpvp.core.stats.LeaderboardsFeature;
 import me.mykindos.betterpvp.core.tracking.ActivityTrackingFeature;
 import me.mykindos.betterpvp.core.trade.TradingFeature;
 import org.bukkit.event.Listener;
@@ -32,7 +36,8 @@ class AreaFeaturesTest {
 
     @ParameterizedTest
     @ValueSource(classes = {ActivityTrackingFeature.class, CooldownsFeature.class, EnergyFeature.class,
-            ExceptionReportsFeature.class, ResourcePacksFeature.class, SettingsFeature.class,
+            ExceptionReportsFeature.class, ItemAccessFeature.class, LeaderboardsFeature.class, MenusFeature.class,
+            ResourcePacksFeature.class, ServerMetricsFeature.class, SettingsFeature.class,
             TaskSchedulerFeature.class, TradingFeature.class})
     void theFeatureBuildsEveryListenerAndCommandInItsArea(Class<?> feature) {
         final String pkg = feature.getPackageName();

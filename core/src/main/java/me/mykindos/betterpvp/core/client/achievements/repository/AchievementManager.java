@@ -64,6 +64,7 @@ public class AchievementManager extends Manager<NamespacedKey, IAchievement> imp
      * Builds the stat-to-achievement index from the achievement watched stats.
      */
     public void addObject(NamespacedKey key, IAchievement achievement, BPvPPlugin plugin) {
+        achievement.bind(this);
         super.addObject(key, achievement);
         achievementPlugins.put(key, plugin);
         for (IStat watchedStat : achievement.getWatchedStats()) {

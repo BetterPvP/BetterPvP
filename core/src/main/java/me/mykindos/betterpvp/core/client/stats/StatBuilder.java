@@ -22,6 +22,8 @@ import me.mykindos.betterpvp.core.client.stats.impl.events.BossStat;
 import me.mykindos.betterpvp.core.client.stats.impl.game.GameTeamMapNativeStat;
 import me.mykindos.betterpvp.core.client.stats.impl.game.GameTeamMapWrapperStat;
 import me.mykindos.betterpvp.core.client.stats.impl.utility.StatValueType;
+import me.mykindos.betterpvp.core.combat.cause.DamageCause;
+import me.mykindos.betterpvp.core.combat.cause.DamageCauseRegistry;
 import me.mykindos.betterpvp.core.server.Period;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -51,8 +53,16 @@ public class StatBuilder {
             MinecraftStat.class,
             RoleStat.class);
 
+    private final DamageCauseRegistry damageCauseRegistry;
+
     @Inject
-    public StatBuilder() {
+    StatBuilder(DamageCauseRegistry damageCauseRegistry) {
+        this.damageCauseRegistry = damageCauseRegistry;
+    }
+
+    /** The damage cause a saved damage stat names, or {@code null} for a cause no longer registered. */
+    public @Nullable DamageCause damageCause(String key) {
+        return damageCauseRegistry.get(key);
     }
 
     public IStat getStatForStatData(@NotNull String statType, JSONObject data) {
@@ -61,7 +71,7 @@ public class StatBuilder {
             IBuildableStat newInstance = null;
             try {
                 newInstance = buildableStat.getConstructor().newInstance();
-                return newInstance.copyFromStatData(statType, data);
+                return newInstance.copyFromStatData(statType, data, this);
             } catch (IllegalArgumentException | JSONException exception) {
                 if (newInstance != null && statType.equals(newInstance.getStatType())) {
                     log.error("Error creating a stat of type {} data {} ", statType, data, exception).submit();

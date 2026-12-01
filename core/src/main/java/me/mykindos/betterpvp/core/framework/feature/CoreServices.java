@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.access.ItemAccessService;
+import me.mykindos.betterpvp.core.block.SmartBlockRegistry;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.chat.network.NetworkChannels;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
@@ -288,6 +289,8 @@ public interface CoreServices {
     SiteStorage siteStorage();
 
     SiteWorlds siteWorlds();
+
+    SmartBlockRegistry smartBlockRegistry();
 
     StructureCatalogue structureCatalogue();
 

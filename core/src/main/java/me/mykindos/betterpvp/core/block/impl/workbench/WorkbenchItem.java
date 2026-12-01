@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.block.impl.workbench;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -35,7 +35,7 @@ public class WorkbenchItem extends BaseItem implements PlacesBlock {
     }
 
     @Inject
-    private WorkbenchItem() {
+    WorkbenchItem() {
         super(translatableName("core.item.workbench.name"), model, ItemGroup.BLOCK, ItemRarity.COMMON);
         addBaseComponent(DescriptionComponent.translatable(1, "core.item.workbench.lore"));
     }
@@ -46,7 +46,7 @@ public class WorkbenchItem extends BaseItem implements PlacesBlock {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, Cloth cloth) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, Cloth cloth) {
         if (registered) return;
         registered = true;
         String[] pattern = new String[] {

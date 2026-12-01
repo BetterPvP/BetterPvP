@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.block.impl.anvil.operation;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.anvil.AnvilRecipe;
 import me.mykindos.betterpvp.core.anvil.AnvilRecipeRegistry;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -27,7 +27,7 @@ public class AnvilOperationResolver {
     private final RepairService repairService;
 
     @Inject
-    private AnvilOperationResolver(AnvilRecipeRegistry anvilRecipeRegistry,
+    AnvilOperationResolver(AnvilRecipeRegistry anvilRecipeRegistry,
                                    ItemFactory itemFactory,
                                    ClientManager clientManager,
                                    RepairService repairService) {

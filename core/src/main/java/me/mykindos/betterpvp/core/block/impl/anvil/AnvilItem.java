@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.block.impl.anvil;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -34,7 +34,7 @@ public class AnvilItem extends BaseItem implements PlacesBlock {
     }
 
     @Inject
-    private AnvilItem() {
+    AnvilItem() {
         super(translatableName("core.item.anvil.name"), model, ItemGroup.BLOCK, ItemRarity.COMMON);
         addBaseComponent(DescriptionComponent.translatable(1, "core.item.anvil.lore"));
     }
@@ -45,7 +45,7 @@ public class AnvilItem extends BaseItem implements PlacesBlock {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
         if (registered) return;
         registered = true;
 

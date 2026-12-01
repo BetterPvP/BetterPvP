@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
@@ -39,7 +38,6 @@ import java.util.concurrent.CompletableFuture;
  * }</pre>
  */
 @Singleton
-@BPvPListener
 public class PersistentCooldownService implements Listener {
 
     private final PersistentCooldownRepository repository;

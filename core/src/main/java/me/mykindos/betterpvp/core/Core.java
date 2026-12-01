@@ -6,7 +6,6 @@ import com.google.inject.Injector;
 import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Setter;
-import me.mykindos.betterpvp.core.block.SmartBlockModule;
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
 import me.mykindos.betterpvp.core.block.impl.CoreBlockBootstrap;
 import me.mykindos.betterpvp.core.client.achievements.loader.CoreAchievementLoader;
@@ -56,7 +55,6 @@ import me.mykindos.betterpvp.core.metal.casting.CastingMoldBootstrap;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.server.Season;
 import me.mykindos.betterpvp.core.server.Server;
-import me.mykindos.betterpvp.core.sound.SoundManager;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.OrientedVector;
 import net.megavex.scoreboardlibrary.api.ScoreboardLibrary;
@@ -125,7 +123,6 @@ public class Core extends BPvPPlugin {
         services = DaggerCoreComponent.factory().create(this, new GuiceCoreServices(guice::get));
         injector = Guice.createInjector(new CoreInjectorModule(this),
                 new ConfigInjectorModule(this, fields),
-                new SmartBlockModule(),
                 new CoreBridgeModule(services));
         guice.set(injector);
 
@@ -229,9 +226,6 @@ public class Core extends BPvPPlugin {
         if (featureRegistry != null) {
             featureRegistry.disable();
         }
-
-        injector.getInstance(SoundManager.class).shutdown();
-        log.info("Sound manager shut down").submit();
 
         injector.getInstance(SmartBlockDataManager.class).saveWorlds().join();
         log.info("Saved all cust0om blocks").submit();

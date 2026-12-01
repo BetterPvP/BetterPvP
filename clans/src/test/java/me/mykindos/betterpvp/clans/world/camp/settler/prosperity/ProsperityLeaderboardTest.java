@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.prosperity;
 
-import com.google.inject.Injector;
-import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.stats.LeaderboardCategory;
+import me.mykindos.betterpvp.core.stats.LeaderboardSync;
 import me.mykindos.betterpvp.core.stats.SearchOptions;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardEntry;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,12 +42,10 @@ class ProsperityLeaderboardTest {
 
     @BeforeEach
     void setUp() {
-        final Clans clans = mock(Clans.class);
-        when(clans.getInjector()).thenReturn(mock(Injector.class));
         when(clanManager.getClanByPlayer(any(UUID.class))).thenReturn(Optional.empty());
         try (MockedStatic<Executors> executors = mockStatic(Executors.class, Mockito.CALLS_REAL_METHODS)) {
             executors.when(Executors::newSingleThreadScheduledExecutor).thenReturn(scheduler);
-            leaderboard = new ProsperityLeaderboard(clans, clanManager, store);
+            leaderboard = new ProsperityLeaderboard(database, mock(LeaderboardSync.class), clanManager, store);
         }
     }
 

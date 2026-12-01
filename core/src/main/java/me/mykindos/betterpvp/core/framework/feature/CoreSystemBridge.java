@@ -68,6 +68,7 @@ import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackService;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
+import me.mykindos.betterpvp.core.stats.LeaderboardSync;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tips.TipManager;
@@ -121,6 +122,7 @@ final class CoreSystemBridge extends AbstractModule {
         bind(InviteHandler.class).toProvider(component::inviteHandler);
         bind(ItemAccessService.class).toProvider(component::itemAccessService);
         bind(LeaderboardManager.class).toProvider(component::leaderboardManager);
+        bind(LeaderboardSync.class).toProvider(component::leaderboardSync);
         bind(Ledger.class).toProvider(component::ledger);
         bind(LogRepository.class).toProvider(component::logRepository);
         bind(MeleeCombatSettings.class).toProvider(component::meleeCombatSettings);

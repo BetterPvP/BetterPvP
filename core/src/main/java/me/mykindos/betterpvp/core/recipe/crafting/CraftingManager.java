@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.recipe.crafting;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
@@ -28,7 +28,7 @@ public class CraftingManager {
     private final ItemFactory itemFactory;
     
     @Inject
-    public CraftingManager(CraftingRecipeRegistry craftingRecipeRegistry, ItemFactory itemFactory) {
+    CraftingManager(CraftingRecipeRegistry craftingRecipeRegistry, ItemFactory itemFactory) {
         this.craftingRecipeRegistry = craftingRecipeRegistry;
         this.itemFactory = itemFactory;
     }

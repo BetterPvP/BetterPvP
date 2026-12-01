@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.block.impl.smelter;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.block.SmartBlock;
 import me.mykindos.betterpvp.core.block.SmartBlockInstance;
 import me.mykindos.betterpvp.core.block.data.DataHolder;
@@ -39,7 +39,7 @@ public class Smelter extends SmartBlock implements FurnitureBlock, DataHolder<Sm
     private final SmelterDataSerializer dataSerializer;
 
     @Inject
-    private Smelter(ItemFactory itemFactory, SmeltingService smeltingService, AlloyRegistry alloyRegistry, CastingMoldRecipeRegistry castingMoldRecipeRegistry) {
+    Smelter(ItemFactory itemFactory, SmeltingService smeltingService, AlloyRegistry alloyRegistry, CastingMoldRecipeRegistry castingMoldRecipeRegistry) {
         super("smelter", "Smelter");
         this.itemFactory = itemFactory;
         this.smeltingService = smeltingService;

@@ -2,6 +2,8 @@ package me.mykindos.betterpvp.core.framework.feature;
 
 import jakarta.inject.Provider;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.core.block.SmartBlock;
+import me.mykindos.betterpvp.core.block.SmartBlockRegistry;
 import me.mykindos.betterpvp.core.client.achievements.loader.AchievementLoader;
 import me.mykindos.betterpvp.core.command.ICommand;
 import me.mykindos.betterpvp.core.command.loader.CommandLoader;
@@ -101,6 +103,7 @@ public final class FeatureRegistry {
         content.getTips().forEach(tip -> registered.add(tip.getClass()));
         content.getAchievementCategories().forEach(category -> registered.add(category.getClass()));
         content.getAchievements().forEach(achievement -> registered.add(achievement.getClass()));
+        content.getSmartBlocks().forEach(block -> registered.add(block.getClass()));
     }
 
     private void recordCommand(ICommand command) {
@@ -110,6 +113,7 @@ public final class FeatureRegistry {
 
     private void registerContent(List<Feature> features) {
         final List<BaseItem> items = new ArrayList<>();
+        final List<SmartBlock> smartBlocks = new ArrayList<>();
         final LeaderboardLoader leaderboards = new LeaderboardLoader(services.leaderboardManager(), plugin);
         final AchievementLoader achievements = new AchievementLoader(plugin, services.achievementManager());
         boolean readsAchievementSettings = false;
@@ -121,11 +125,16 @@ public final class FeatureRegistry {
             content.getTips().forEach(tip -> services.tipManager().registerTip(plugin, tip));
             content.getAchievementCategories().forEach(achievements::loadCategory);
             content.getAchievements().forEach(achievements::load);
+            smartBlocks.addAll(content.getSmartBlocks());
             readsAchievementSettings |= !content.getAchievements().isEmpty();
         }
 
         if (!items.isEmpty()) {
             new ItemLoader(plugin).load(items);
+        }
+        if (!smartBlocks.isEmpty()) {
+            final SmartBlockRegistry blockRegistry = services.smartBlockRegistry();
+            smartBlocks.forEach(blockRegistry::registerBlock);
         }
         // Achievements write their missing defaults into achievements.yml
         if (readsAchievementSettings) {

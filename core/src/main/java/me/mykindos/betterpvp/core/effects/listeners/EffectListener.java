@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.effects.listeners;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -11,7 +12,6 @@ import me.mykindos.betterpvp.core.effects.VanillaEffectType;
 import me.mykindos.betterpvp.core.effects.events.EffectClearEvent;
 import me.mykindos.betterpvp.core.effects.events.EffectExpireEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Bukkit;
@@ -31,7 +31,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-@BPvPListener
+@Singleton
 public class EffectListener implements Listener {
 
     private final Core core;
@@ -40,7 +40,7 @@ public class EffectListener implements Listener {
 
 
     @Inject
-    public EffectListener(Core core, EffectManager effectManager, ClientManager clientManager) {
+    EffectListener(Core core, EffectManager effectManager, ClientManager clientManager) {
         this.core = core;
         this.effectManager = effectManager;
         this.clientManager = clientManager;

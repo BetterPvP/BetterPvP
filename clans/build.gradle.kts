@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.kotlin.dsl.support.serviceOf
 
 project.ext["jooqPackageName"] = "me.mykindos.betterpvp.clans.database.jooq"
@@ -97,6 +98,11 @@ tasks.register<Test>("networkTest") {
     classpath = networkTest.runtimeClasspath + jooqTestRuntime
     useJUnitPlatform()
     shouldRunAfter(tasks.test)
+    // A failure prints its causes, so a Docker refusal shows its own message
+    testLogging {
+        events("failed")
+        exceptionFormat = TestExceptionFormat.FULL
+    }
 }
 
 // The server is only compiled against. Tests need its game classes, such as the map colours ClanRelation holds, but its

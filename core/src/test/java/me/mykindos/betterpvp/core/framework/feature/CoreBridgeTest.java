@@ -8,6 +8,7 @@ import com.google.inject.spi.Element;
 import com.google.inject.spi.Elements;
 import dagger.Binds;
 import dagger.Component;
+import dagger.Module;
 import dagger.Provides;
 import dagger.multibindings.ElementsIntoSet;
 import dagger.multibindings.IntoSet;
@@ -22,7 +23,6 @@ import me.mykindos.betterpvp.core.client.achievements.types.loaded.IConfigAchiev
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.config.TypedConfig;
-import me.mykindos.betterpvp.core.coretips.CoreTip;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemKey;
@@ -79,9 +79,9 @@ class CoreBridgeTest {
     /**
      * What core's loaders scan for by supertype, each built through Guice.
      */
-    private static final List<Class<?>> SCANNED_SUPERTYPES = List.of(Command.class, CoreTip.class,
-            IAchievement.class, IAchievementCategory.class, IConfigAchievementLoader.class, ILogFormatter.class,
-            Leaderboard.class, Reloadable.class, SmartBlock.class);
+    private static final List<Class<?>> SCANNED_SUPERTYPES = List.of(Command.class, IAchievement.class,
+            IAchievementCategory.class, IConfigAchievementLoader.class, ILogFormatter.class, Leaderboard.class,
+            Reloadable.class, SmartBlock.class);
     /**
      * What a feature can register, so core's scans skip it. A class of any other kind is scanned even when a feature
      * builds it.
@@ -102,7 +102,7 @@ class CoreBridgeTest {
     @Test
     void theBridgeBindsEveryTypedConfigTheComponentProvides() {
         final Set<Key<?>> keys = bridgedKeys();
-        for (Method method : CoreComponent.class.getDeclaredMethods()) {
+        for (Method method : componentOnlyMethods()) {
             if (method.getReturnType() == TypedConfig.class) {
                 assertTrue(keys.contains(Key.get(method.getGenericReturnType())), method.getName() + " is not bridged");
             }
@@ -198,7 +198,7 @@ class CoreBridgeTest {
      */
     private static Set<String> multiboundElements() {
         final Set<String> elements = new HashSet<>();
-        for (Class<?> module : CoreComponent.class.getAnnotation(Component.class).modules()) {
+        for (Class<?> module : componentModules()) {
             for (Method method : module.getDeclaredMethods()) {
                 if (method.isAnnotationPresent(IntoSet.class)) {
                     elements.add(method.getReturnType().getSimpleName());
@@ -252,7 +252,7 @@ class CoreBridgeTest {
                 .map(Method::getReturnType)
                 .filter(type -> !guiceOwned.contains(type) && type != Core.class)
                 .collect(Collectors.toCollection(HashSet::new));
-        Arrays.stream(CoreComponent.class.getDeclaredMethods())
+        componentOnlyMethods().stream()
                 .filter(method -> !method.isSynthetic() && method.getReturnType() != TypedConfig.class
                         && method.getReturnType() != Map.class)
                 .map(Method::getReturnType)
@@ -347,7 +347,7 @@ class CoreBridgeTest {
      */
     private static Map<Class<?>, List<Type>> fromModules() {
         final Map<Class<?>, List<Type>> fromModules = new HashMap<>();
-        for (Class<?> module : CoreComponent.class.getAnnotation(Component.class).modules()) {
+        for (Class<?> module : componentModules()) {
             for (Method method : module.getDeclaredMethods()) {
                 if (method.isAnnotationPresent(Binds.class) || method.isAnnotationPresent(Provides.class)) {
                     fromModules.computeIfAbsent(method.getReturnType(), type -> new ArrayList<>())
@@ -363,7 +363,7 @@ class CoreBridgeTest {
      */
     private static Set<Class<?>> providedByModules() {
         final Set<Class<?>> provided = new HashSet<>();
-        for (Class<?> module : CoreComponent.class.getAnnotation(Component.class).modules()) {
+        for (Class<?> module : componentModules()) {
             for (Method method : module.getDeclaredMethods()) {
                 if (method.isAnnotationPresent(Provides.class)) {
                     provided.add(method.getReturnType());
@@ -381,6 +381,34 @@ class CoreBridgeTest {
             return (Class<?>) parameterized.getRawType();
         }
         return (Class<?>) type;
+    }
+
+    /**
+     * The modules the component lists, with each one's includes, since every lane keeps its features in a module of
+     * its own that {@link CoreFeaturesModule} includes.
+     */
+    private static List<Class<?>> componentModules() {
+        final List<Class<?>> modules = new ArrayList<>();
+        final Deque<Class<?>> pending = new ArrayDeque<>(
+                List.of(CoreComponent.class.getAnnotation(Component.class).modules()));
+        while (!pending.isEmpty()) {
+            final Class<?> module = pending.poll();
+            if (!modules.contains(module)) {
+                modules.add(module);
+                pending.addAll(List.of(module.getAnnotation(Module.class).includes()));
+            }
+        }
+        return modules;
+    }
+
+    /**
+     * What the component hands out beyond {@link CoreServices}: its own methods and those of each lane's provisions
+     * interface.
+     */
+    private static List<Method> componentOnlyMethods() {
+        return Arrays.stream(CoreComponent.class.getMethods())
+                .filter(method -> method.getDeclaringClass() != CoreServices.class)
+                .toList();
     }
 
     private static Set<Class<?>> bridged() {

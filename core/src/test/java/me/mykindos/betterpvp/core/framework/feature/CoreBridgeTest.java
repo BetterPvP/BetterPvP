@@ -88,9 +88,24 @@ class CoreBridgeTest {
      */
     private static final List<Class<?>> FEATURE_REGISTERED = List.of(BaseItem.class, Command.class,
             IAchievement.class, IAchievementCategory.class, Leaderboard.class, Listener.class, Reloadable.class,
-            Tip.class);
+            SmartBlock.class, Tip.class);
     private static final Pattern SET_PARAMETER = Pattern.compile("\\bSet<\\s*(\\w+)\\s*>");
     private static final Pattern LOOKUP = Pattern.compile("getInstance\\(\\s*([\\w.]+)\\.class\\s*\\)");
+
+    /**
+     * A service Dagger takes from Guice must not also be bridged into Guice: Dagger would ask Guice for it, and Guice
+     * would hand the question straight back to Dagger. Two lanes can end up there when one moves a service to Dagger
+     * while the other still lists it as Guice-built.
+     */
+    @Test
+    void noServiceIsTakenFromGuiceAndBridgedToGuice() {
+        final Set<String> both = names(Arrays.stream(GuiceOwnedServices.class.getMethods())
+                .filter(method -> method.getParameterCount() == 0)
+                .map(Method::getReturnType)
+                .collect(Collectors.toSet()));
+        both.retainAll(names(bridged()));
+        assertEquals(Set.of(), both, "These are listed as Guice-built and also bridged from Dagger into Guice");
+    }
 
     @Test
     void theBridgeBindsExactlyTheServicesThatMoved() {
@@ -246,6 +261,7 @@ class CoreBridgeTest {
      */
     private static Set<Class<?>> movedServices() {
         final Set<Class<?>> guiceOwned = Arrays.stream(GuiceOwnedServices.class.getMethods())
+                .filter(method -> method.getParameterCount() == 0)
                 .map(Method::getReturnType)
                 .collect(Collectors.toSet());
         final Set<Class<?>> moved = Arrays.stream(CoreServices.class.getMethods())
@@ -282,6 +298,7 @@ class CoreBridgeTest {
 
     private static Set<Class<?>> reachableFrom(Set<Class<?>> roots) {
         final Set<Class<?>> guiceOwned = Arrays.stream(GuiceOwnedServices.class.getMethods())
+                .filter(method -> method.getParameterCount() == 0)
                 .map(Method::getReturnType)
                 .collect(Collectors.toSet());
         final Map<Class<?>, List<Type>> fromModules = fromModules();

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.framework.release;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.database.Database;
 import org.jetbrains.annotations.NotNull;
 import org.jooq.DSLContext;
@@ -21,7 +21,7 @@ public class DatabaseReleaseMarkers implements ReleaseMarkers {
     private final Supplier<DSLContext> database;
 
     @Inject
-    public DatabaseReleaseMarkers(@NotNull Database database) {
+    DatabaseReleaseMarkers(@NotNull Database database) {
         this(database::getDslContext);
     }
 

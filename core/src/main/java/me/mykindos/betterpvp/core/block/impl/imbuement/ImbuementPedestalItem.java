@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.block.impl.imbuement;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -38,7 +38,7 @@ public class ImbuementPedestalItem extends BaseItem implements PlacesBlock {
     }
 
     @Inject
-    private ImbuementPedestalItem() {
+    ImbuementPedestalItem() {
         super(translatableName("core.item.imbuement-pedestal.name"), model, ItemGroup.BLOCK, ItemRarity.RARE);
         addBaseComponent(DescriptionComponent.translatable(1, "core.item.imbuement-pedestal.lore"));
     }
@@ -49,7 +49,7 @@ public class ImbuementPedestalItem extends BaseItem implements PlacesBlock {
     }
 
     @Inject
-    private void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, ShadowQuill shadowQuill,
+    void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, ShadowQuill shadowQuill,
                                 CutStone cutStone, RunicPlate runicPlate, EternalFlame eternalFlame) {
         if (registered) return;
         registered = true;

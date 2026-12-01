@@ -1,8 +1,9 @@
 package me.mykindos.betterpvp.core.playerstate;
 
-import com.google.inject.AbstractModule;
-import com.google.inject.Provides;
-import com.google.inject.Singleton;
+import dagger.Binds;
+import dagger.Module;
+import dagger.Provides;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.net.NatsConnection;
@@ -20,17 +21,18 @@ import java.time.Duration;
  * this server, and {@code auto}, the default, takes NATS when it is configured.
  */
 @CustomLog
-public class PlayerStateModule extends AbstractModule {
+@Module
+public abstract class PlayerStateModule {
 
-    @Override
-    protected void configure() {
-        bind(PlayerStateStore.class).to(DatabasePlayerStateStore.class);
-        bind(PlayerDataFlush.class).to(PlayerDataFlushes.class);
-    }
+    @Binds
+    abstract PlayerStateStore store(DatabasePlayerStateStore store);
+
+    @Binds
+    abstract PlayerDataFlush flush(PlayerDataFlushes flushes);
 
     @Provides
     @Singleton
-    PlayerLeases leases(Core core, NatsConnection nats) {
+    static PlayerLeases leases(Core core, NatsConnection nats) {
         if (!usesSessions(core, nats)) {
             return new LocalPlayerLeases();
         }

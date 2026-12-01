@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.recipe.crafting;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.core.access.ItemAccessService;
 import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
 import me.mykindos.betterpvp.core.recipe.RecipeRegistry;
 import me.mykindos.betterpvp.core.recipe.RecipeType;
@@ -28,12 +29,15 @@ public class CraftingRecipeRegistry implements RecipeRegistry<CraftingRecipe> {
 
     private final RecipeResolver<CraftingRecipe> resolver;
     private final MinecraftCraftingRecipeAdapter minecraftAdapter;
+    private final ItemAccessService accessService;
     private final Map<NamespacedKey, CraftingRecipe> craftingRecipes = new HashMap<>();
 
     @Inject
-    CraftingRecipeRegistry(RecipeRegistries registries, MinecraftCraftingRecipeAdapter minecraftAdapter) {
+    CraftingRecipeRegistry(RecipeRegistries registries, MinecraftCraftingRecipeAdapter minecraftAdapter,
+                           ItemAccessService accessService) {
         this.resolver = new RecipeResolver<>(this);
         this.minecraftAdapter = minecraftAdapter;
+        this.accessService = accessService;
         registries.register(new NamespacedKey("betterpvp", "crafting"), this);
     }
 
@@ -81,9 +85,9 @@ public class CraftingRecipeRegistry implements RecipeRegistry<CraftingRecipe> {
 
         // Store the key on the recipe so canCraft can delegate to ItemAccessService.
         if (craftingRecipe instanceof ShapedCraftingRecipe shaped) {
-            shaped.setRecipeKey(key);
+            shaped.bind(key, accessService);
         } else if (craftingRecipe instanceof ShapelessCraftingRecipe shapeless) {
-            shapeless.setRecipeKey(key);
+            shapeless.bind(key, accessService);
         }
 
         craftingRecipes.put(key, craftingRecipe);

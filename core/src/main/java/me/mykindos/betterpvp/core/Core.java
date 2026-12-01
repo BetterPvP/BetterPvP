@@ -40,7 +40,6 @@ import me.mykindos.betterpvp.core.inventory.InvUI;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypes;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
-import me.mykindos.betterpvp.core.leaderboards.CoreLeaderboardLoader;
 import me.mykindos.betterpvp.core.locale.TranslationService;
 import me.mykindos.betterpvp.core.logging.LoggerFactory;
 import me.mykindos.betterpvp.core.logging.appenders.DatabaseAppender;
@@ -140,9 +139,6 @@ public class Core extends BPvPPlugin {
         clientManager = injector.getInstance(ClientManager.class);
 
         this.saveConfig();
-
-        var leaderboardLoader = injector.getInstance(CoreLeaderboardLoader.class);
-        leaderboardLoader.registerLeaderboards(PACKAGE);
 
         var ruleManager = injector.getInstance(RuleManager.class);
         ruleManager.load(this);

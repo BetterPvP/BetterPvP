@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.clans.clans.transport;
 
-import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -20,7 +19,6 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import static me.mykindos.betterpvp.clans.clans.core.ClanCore.CORE_BLOCK;
@@ -28,8 +26,10 @@ import static me.mykindos.betterpvp.clans.clans.core.ClanCore.CORE_BLOCK;
 public class CoreTransportButton extends ControlItem<ClanTravelHubMenu> {
 
     private final Clan clan;
+    private final ClientManager clientManager;
 
-    public CoreTransportButton(Clan clan) {
+    public CoreTransportButton(Clan clan, ClientManager clientManager) {
+        this.clientManager = clientManager;
         this.clan = clan;
     }
 
@@ -59,7 +59,7 @@ public class CoreTransportButton extends ControlItem<ClanTravelHubMenu> {
         }
 
         getGui().beginTeleport(this, () -> {
-            final Client client = JavaPlugin.getPlugin(Clans.class).getInjector().getInstance(ClientManager.class).search().online(player);
+            final Client client = clientManager.search().online(player);
             UtilServer.callEvent(new ClanCoreTeleportEvent(player, () -> clan.getCore().teleport(player, client, true)));
             player.closeInventory();
         });

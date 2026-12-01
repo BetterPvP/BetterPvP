@@ -1,20 +1,17 @@
 package me.mykindos.betterpvp.core.anvil;
 
 import lombok.Getter;
-import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.access.AccessScope;
 import me.mykindos.betterpvp.core.access.ItemAccessService;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.recipe.Recipe;
+import me.mykindos.betterpvp.core.recipe.RecipeAccess;
 import me.mykindos.betterpvp.core.recipe.RecipeIngredient;
 import me.mykindos.betterpvp.core.recipe.RecipeType;
-import net.kyori.adventure.key.Key;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,8 +34,7 @@ public class AnvilRecipe implements Recipe<AnvilRecipeResult> {
     private final int hammerSwings;
     private final @NotNull ItemFactory itemFactory;
 
-    @Nullable
-    private NamespacedKey recipeKey;
+    private final RecipeAccess access = new RecipeAccess();
 
     /**
      * Creates a new anvil recipe with primary and secondary results.
@@ -159,22 +155,14 @@ public class AnvilRecipe implements Recipe<AnvilRecipeResult> {
         return consumedSlots;
     }
 
-    /** Called by {@link AnvilRecipeRegistry} to store the key after registration. */
-    public void setRecipeKey(@NotNull NamespacedKey key) {
-        this.recipeKey = key;
+    /** Called once by {@link AnvilRecipeRegistry} when it registers this recipe. */
+    public void bind(@NotNull NamespacedKey key, @NotNull ItemAccessService accessService) {
+        access.bind(key, accessService);
     }
 
     @Override
     public boolean canCraft(@Nullable Player player) {
-        if (player == null || recipeKey == null) return true;
-        try {
-            ItemAccessService service = JavaPlugin.getPlugin(Core.class)
-                    .getInjector().getInstance(ItemAccessService.class);
-            Key key = Key.key(recipeKey.namespace(), recipeKey.getKey());
-            return service.isAllowed(player, primaryBaseItem, key, AccessScope.CRAFT);
-        } catch (Exception e) {
-            return true;
-        }
+        return access.allows(player, primaryBaseItem);
     }
 
     /**

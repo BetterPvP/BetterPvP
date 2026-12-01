@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.clans.clans.core.mailbox.ClanMailbox;
 import me.mykindos.betterpvp.clans.clans.core.mailbox.ClanMailboxButton;
 import me.mykindos.betterpvp.clans.clans.core.vault.ClanVault;
 import me.mykindos.betterpvp.clans.clans.menus.buttons.EnergyButton;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
 import me.mykindos.betterpvp.core.inventory.item.impl.SimpleItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -29,17 +30,19 @@ public class CoreMenu extends AbstractGui implements Windowed {
     private final Clan clan;
     private final Player player;
     private final ItemFactory itemFactory;
+    private final ClientManager clientManager;
 
-    public CoreMenu(Clan clan, Player player, ItemFactory itemFactory) {
+    public CoreMenu(Clan clan, Player player, ItemFactory itemFactory, ClientManager clientManager) {
         super(9, 3);
         this.clan = clan;
         this.player = player;
         this.itemFactory = itemFactory;
+        this.clientManager = clientManager;
         populate();
     }
 
     private void populate() {
-        setItem(11, new EnergyButton(clan, true, null));
+        setItem(11, new EnergyButton(clan, true, null, clientManager));
 
         final TextColor highlight2 = TextColor.color(115, 140, 255);
         final ItemView.ItemViewBuilder vaultItem = ItemView.builder()

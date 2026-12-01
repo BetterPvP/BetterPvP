@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.clans.clans.menus.buttons;
 
 import lombok.Getter;
-import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.core.EnergyItem;
 import me.mykindos.betterpvp.core.client.Client;
@@ -25,7 +24,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.text.NumberFormat;
@@ -37,11 +35,13 @@ public class EnergyButton extends AbstractItem {
     private final Clan clan;
     private final Windowed parent;
     private final boolean deposit;
+    private final ClientManager clientManager;
 
-    public EnergyButton(Clan clan, boolean deposit, Windowed parent) {
+    public EnergyButton(Clan clan, boolean deposit, Windowed parent, ClientManager clientManager) {
         this.clan = clan;
         this.parent = parent;
         this.deposit = deposit;
+        this.clientManager = clientManager;
     }
 
     @Override
@@ -104,7 +104,7 @@ public class EnergyButton extends AbstractItem {
         final int energy = energyAmount;
         clan.grantEnergy(player, energy, "Deposit");
 
-        final Client client = JavaPlugin.getPlugin(Clans.class).getInjector().getInstance(ClientManager.class).search().online(player);
+        final Client client = clientManager.search().online(player);
         client.getStatContainer().incrementStat(ClientStat.CLANS_ENERGY_COLLECTED, energy);
 
         new SoundEffect(Sound.BLOCK_AMETHYST_CLUSTER_BREAK, 1f, 2f).play(player);

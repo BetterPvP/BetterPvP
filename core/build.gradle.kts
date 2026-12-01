@@ -1,4 +1,5 @@
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 plugins {
     id("org.flywaydb.flyway")
@@ -212,6 +213,11 @@ tasks.register<Test>("networkTest") {
     classpath = networkTest.runtimeClasspath
     useJUnitPlatform()
     shouldRunAfter(tasks.test)
+    // A failure prints its causes, so a Docker refusal shows its own message
+    testLogging {
+        events("failed")
+        exceptionFormat = TestExceptionFormat.FULL
+    }
 }
 
 // The network and its fixtures, for the cross-service tests of modules that build on core

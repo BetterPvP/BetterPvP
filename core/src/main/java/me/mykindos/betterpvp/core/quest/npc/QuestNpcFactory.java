@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.quest.npc;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.scene.SceneObject;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
@@ -16,7 +16,7 @@ import org.jetbrains.annotations.NotNull;
 public class QuestNpcFactory extends SceneObjectFactory {
 
     @Inject
-    public QuestNpcFactory(SceneObjectRegistry registry) {
+    QuestNpcFactory(SceneObjectRegistry registry) {
         super("quest", registry);
     }
 

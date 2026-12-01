@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.trade;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Value;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -33,7 +33,7 @@ public class TradeSettlement {
     private final ClientManager clientManager;
 
     @Inject
-    public TradeSettlement(ClientManager clientManager) {
+    TradeSettlement(ClientManager clientManager) {
         this.clientManager = clientManager;
     }
 

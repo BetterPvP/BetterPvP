@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.interaction.state;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -68,8 +68,8 @@ public class InteractionStateManager implements Listener {
     private final EffectManager effectManager;
 
     @Inject
-    public InteractionStateManager(ClientManager clientManager, EnergyService energyService,
-                                   EffectManager effectManager) {
+    InteractionStateManager(ClientManager clientManager, EnergyService energyService,
+                            EffectManager effectManager) {
         this.clientManager = clientManager;
         this.energyService = energyService;
         this.effectManager = effectManager;

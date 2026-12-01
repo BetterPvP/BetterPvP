@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.general;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.effects.Effect;
@@ -22,7 +22,7 @@ public class ShowEffectsCommand extends Command {
     private final EffectManager effectManager;
 
     @Inject
-    public ShowEffectsCommand(EffectManager effectManager) {
+    ShowEffectsCommand(EffectManager effectManager) {
         this.effectManager = effectManager;
     }
 

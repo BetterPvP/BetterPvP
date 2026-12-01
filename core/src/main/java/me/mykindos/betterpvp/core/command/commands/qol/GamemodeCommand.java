@@ -1,21 +1,25 @@
 package me.mykindos.betterpvp.core.command.commands.qol;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.framework.annotations.WithReflection;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 
+import java.util.List;
+
 @Singleton
 public class GamemodeCommand extends Command {
 
     @WithReflection
-    public GamemodeCommand() {
+    @Inject
+    GamemodeCommand() {
         aliases.add("gm");
-
+        subCommands.addAll(List.of(new SurvivalSubCommand(), new CreativeSubCommand(), new AdventureSubCommand(),
+                new SpectatorSubCommand()));
     }
 
     @Override
@@ -33,8 +37,6 @@ public class GamemodeCommand extends Command {
         UtilMessage.message(player, "core.prefix.command", "core.command.gamemode.invalid");
     }
 
-    @Singleton
-    @SubCommand(GamemodeCommand.class)
     private static class SurvivalSubCommand extends Command {
 
         public SurvivalSubCommand() {
@@ -58,8 +60,6 @@ public class GamemodeCommand extends Command {
         }
     }
 
-    @Singleton
-    @SubCommand(GamemodeCommand.class)
     private static class CreativeSubCommand extends Command {
 
         public CreativeSubCommand() {
@@ -83,8 +83,6 @@ public class GamemodeCommand extends Command {
         }
     }
 
-    @Singleton
-    @SubCommand(GamemodeCommand.class)
     private static class AdventureSubCommand extends Command {
 
         public AdventureSubCommand() {
@@ -108,8 +106,6 @@ public class GamemodeCommand extends Command {
         }
     }
 
-    @Singleton
-    @SubCommand(GamemodeCommand.class)
     private static class SpectatorSubCommand extends Command {
 
         public SpectatorSubCommand() {

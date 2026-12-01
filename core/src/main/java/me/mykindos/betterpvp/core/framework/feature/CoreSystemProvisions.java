@@ -19,6 +19,7 @@ import me.mykindos.betterpvp.core.framework.chat.ChatCallbacks;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
 import me.mykindos.betterpvp.core.framework.hat.HatProtocol;
 import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
+import me.mykindos.betterpvp.core.framework.metrics.ServerMetrics;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.net.ServerLabel;
@@ -70,6 +71,8 @@ public interface CoreSystemProvisions {
     PrivateMessages privateMessages();
 
     ServerLabel serverLabel();
+
+    ServerMetrics serverMetrics();
 
     SiteDirectory siteDirectory();
 

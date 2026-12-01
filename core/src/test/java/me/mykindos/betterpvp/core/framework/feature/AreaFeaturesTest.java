@@ -1,11 +1,15 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
+import me.mykindos.betterpvp.core.access.ItemAccessFeature;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.cooldowns.CooldownsFeature;
 import me.mykindos.betterpvp.core.energy.EnergyFeature;
 import me.mykindos.betterpvp.core.exceptions.ExceptionReportsFeature;
+import me.mykindos.betterpvp.core.framework.metrics.ServerMetricsFeature;
+import me.mykindos.betterpvp.core.menu.MenusFeature;
 import me.mykindos.betterpvp.core.scheduler.TaskSchedulerFeature;
 import me.mykindos.betterpvp.core.settings.SettingsFeature;
+import me.mykindos.betterpvp.core.stats.LeaderboardsFeature;
 import me.mykindos.betterpvp.core.tracking.ActivityTrackingFeature;
 import org.bukkit.event.Listener;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -30,7 +34,8 @@ class AreaFeaturesTest {
 
     @ParameterizedTest
     @ValueSource(classes = {ActivityTrackingFeature.class, CooldownsFeature.class, EnergyFeature.class,
-            ExceptionReportsFeature.class, SettingsFeature.class, TaskSchedulerFeature.class})
+            ExceptionReportsFeature.class, ItemAccessFeature.class, LeaderboardsFeature.class,
+            MenusFeature.class, ServerMetricsFeature.class, SettingsFeature.class, TaskSchedulerFeature.class})
     void theFeatureBuildsEveryListenerAndCommandInItsArea(Class<?> feature) {
         final String pkg = feature.getPackageName();
         final Reflections reflections = new Reflections(pkg);

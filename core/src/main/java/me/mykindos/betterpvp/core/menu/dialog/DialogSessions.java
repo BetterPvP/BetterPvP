@@ -6,7 +6,6 @@ import io.papermc.paper.event.player.PlayerCustomClickEvent;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -28,7 +27,6 @@ import java.util.concurrent.atomic.AtomicInteger;
  * initial values when the screen is re-rendered. After a click the screen re-renders, unless the callback already
  * re-rendered it, opened another screen or closed it.
  */
-@BPvPListener
 @Singleton
 public class DialogSessions implements Listener {
 

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.adapter;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.lumine.mythic.api.skills.placeholders.PlaceholderString;
 import io.lumine.mythic.bukkit.events.MythicMobItemGenerateEvent;
 import io.lumine.mythic.core.utils.jnbt.Tag;
@@ -28,7 +28,7 @@ public class MythicItemAdapter implements Listener {
     private final ItemFactory itemFactory;
 
     @Inject
-    private MythicItemAdapter(ItemFactory itemFactory) {
+    MythicItemAdapter(ItemFactory itemFactory) {
         this.itemFactory = itemFactory;
     }
 

@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 import com.google.inject.Injector;
 import java.util.function.Supplier;
 import me.mykindos.betterpvp.core.anvil.AnvilRecipeRegistry;
+import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
 
@@ -31,6 +32,11 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     @Override
     public ImbuementRecipeRegistry imbuementRecipeRegistry() {
         return guice().getInstance(ImbuementRecipeRegistry.class);
+    }
+
+    @Override
+    public SmartBlockFactory smartBlockFactory() {
+        return guice().getInstance(SmartBlockFactory.class);
     }
 
     private Injector guice() {

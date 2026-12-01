@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
 import me.mykindos.betterpvp.core.anvil.AnvilRecipeRegistry;
+import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
 
@@ -14,5 +15,7 @@ public interface GuiceOwnedServices {
     IFilterService filterService();
 
     ImbuementRecipeRegistry imbuementRecipeRegistry();
+
+    SmartBlockFactory smartBlockFactory();
 
 }

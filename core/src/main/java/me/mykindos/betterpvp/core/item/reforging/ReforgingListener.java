@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.item.reforging;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import org.bukkit.Particle;
@@ -13,6 +14,10 @@ import org.bukkit.event.Listener;
 @BPvPListener
 @Singleton
 public class ReforgingListener implements Listener {
+
+    @Inject
+    ReforgingListener() {
+    }
 
     @EventHandler(priority = EventPriority.MONITOR)
     void onReforge(PlayerReforgeItemEvent event) {

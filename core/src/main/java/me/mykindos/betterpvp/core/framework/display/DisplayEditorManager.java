@@ -2,12 +2,11 @@ package me.mykindos.betterpvp.core.framework.display;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.LoadingCache;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.papermc.paper.event.player.PlayerArmSwingEvent;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
@@ -32,7 +31,6 @@ import java.util.Collection;
 import java.util.WeakHashMap;
 
 @Singleton
-@BPvPListener
 public class DisplayEditorManager implements Listener {
 
     private static final Object DUMMY = new Object();
@@ -56,8 +54,12 @@ public class DisplayEditorManager implements Listener {
         );
     }
 
+    private final ClientManager clientManager;
+
     @Inject
-    private ClientManager clientManager;
+    DisplayEditorManager(ClientManager clientManager) {
+        this.clientManager = clientManager;
+    }
 
     private final WeakHashMap<Player, Display> selectedDisplays = new WeakHashMap<>();
     private final LoadingCache<Player, Object> selecting = Caffeine.newBuilder()

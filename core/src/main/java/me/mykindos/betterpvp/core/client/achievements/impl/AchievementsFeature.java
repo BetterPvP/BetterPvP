@@ -4,29 +4,41 @@ import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.client.achievements.IAchievement;
 import me.mykindos.betterpvp.core.client.achievements.category.IAchievementCategory;
 import me.mykindos.betterpvp.core.client.achievements.category.SubCategory;
+import me.mykindos.betterpvp.core.client.achievements.commands.AchievementsCommand;
+import me.mykindos.betterpvp.core.client.achievements.listener.AchievementListener;
 import me.mykindos.betterpvp.core.client.achievements.types.loaded.IConfigAchievementLoader;
+import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
 import me.mykindos.betterpvp.core.framework.feature.FeatureContent;
+import org.bukkit.event.Listener;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 
 /**
  * Core's achievements across champions, clans, dungeons, events, games and professions, the ones built from
- * {@code achievements.yml}, and the categories they are shown in.
+ * {@code achievements.yml}, the categories they are shown in, tracking progress towards them, and
+ * {@code /achievements}.
  */
 public final class AchievementsFeature implements Feature {
 
     private final Set<IAchievement> achievements;
     private final Set<IConfigAchievementLoader<?>> loaders;
     private final Set<IAchievementCategory> categories;
+    private final AchievementListener listener;
+    private final AchievementsCommand command;
 
     @Inject
     AchievementsFeature(@CoreAchievements Set<IAchievement> achievements,
                         @CoreAchievements Set<IConfigAchievementLoader<?>> loaders,
-                        @CoreAchievements Set<IAchievementCategory> categories) {
+                        @CoreAchievements Set<IAchievementCategory> categories, AchievementListener listener,
+                        AchievementsCommand command) {
         this.achievements = achievements;
         this.loaders = loaders;
         this.categories = categories;
+        this.listener = listener;
+        this.command = command;
         nestSubCategories();
     }
 
@@ -48,6 +60,16 @@ public final class AchievementsFeature implements Feature {
             category.setParent(parent.getNamespacedKey());
             parent.addChild(category);
         }
+    }
+
+    @Override
+    public Collection<Listener> listeners() {
+        return List.of(listener);
+    }
+
+    @Override
+    public Collection<Command> commands() {
+        return List.of(command);
     }
 
     @Override

@@ -6,6 +6,7 @@ import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import me.mykindos.betterpvp.core.block.SmartBlocksFeature;
 import me.mykindos.betterpvp.core.block.impl.CoreBlocksFeature;
+import me.mykindos.betterpvp.core.client.ClientsFeature;
 import me.mykindos.betterpvp.core.client.achievements.impl.AchievementsFeature;
 import me.mykindos.betterpvp.core.client.achievements.impl.AchievementsModule;
 import me.mykindos.betterpvp.core.interaction.InteractionsFeature;
@@ -53,6 +54,11 @@ interface CoreItemFeatures {
     @IntoMap
     @ClassKey(CannonWorldFeature.class)
     Feature cannonWorld(CannonWorldFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ClientsFeature.class)
+    Feature clients(ClientsFeature feature);
 
     @Binds
     @IntoMap

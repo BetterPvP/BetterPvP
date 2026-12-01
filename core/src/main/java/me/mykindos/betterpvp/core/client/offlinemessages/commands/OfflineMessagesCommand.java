@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.offlinemessages.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
 import me.mykindos.betterpvp.core.command.Command;
@@ -15,7 +15,7 @@ public class OfflineMessagesCommand extends Command {
     private final OfflineMessagesHandler offlineMessagesHandler;
 
     @Inject
-    public OfflineMessagesCommand(OfflineMessagesHandler offlineMessagesHandler) {
+    OfflineMessagesCommand(OfflineMessagesHandler offlineMessagesHandler) {
         this.offlineMessagesHandler = offlineMessagesHandler;
         aliases.add("om");
     }

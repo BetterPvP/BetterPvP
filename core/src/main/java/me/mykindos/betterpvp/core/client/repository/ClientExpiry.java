@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.repository;
 
 import com.github.benmanes.caffeine.cache.Expiry;
-import com.google.inject.Singleton;
+import jakarta.inject.Singleton;
 import org.bukkit.Bukkit;
 import org.checkerframework.checker.index.qual.NonNegative;
 

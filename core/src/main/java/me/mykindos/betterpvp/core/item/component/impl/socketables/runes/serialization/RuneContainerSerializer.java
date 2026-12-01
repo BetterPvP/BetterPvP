@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.serialization;
 
 import com.google.common.base.Preconditions;
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;

@@ -24,7 +24,7 @@ import org.bukkit.projectiles.ProjectileSource;
  * whenever it takes damage from another entity, so threat-based targeting reflects who has been
  * hurting the mob most. Projectile damage is attributed to the shooter rather than the projectile.
  * <p>
- * Auto-registered by the module's {@code ListenerLoader} via {@link BPvPListener}; no manual wiring
+ * Registered by its feature, with no manual wiring
  * is required.
  */
 @Singleton

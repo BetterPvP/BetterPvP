@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.quest.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.quest.QuestInstance;
@@ -21,7 +21,7 @@ public class QuestCommand extends Command {
     private final QuestRegistry questRegistry;
 
     @Inject
-    private QuestCommand(QuestManager questManager, QuestRegistry questRegistry) {
+    QuestCommand(QuestManager questManager, QuestRegistry questRegistry) {
         this.questManager = questManager;
         this.questRegistry = questRegistry;
     }

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.stat.handler;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.item.component.impl.stat.ItemStat;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatContainerComponent;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypes;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
-import me.mykindos.betterpvp.core.listener.loader.CoreListenerLoader;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -26,9 +25,8 @@ public class MeleeDamageStatHandler implements Listener {
     private final ItemFactory itemFactory;
 
     @Inject
-    private MeleeDamageStatHandler(ItemFactory itemFactory, CoreListenerLoader listenerLoader) {
+    MeleeDamageStatHandler(ItemFactory itemFactory) {
         this.itemFactory = itemFactory;
-        listenerLoader.register(this);
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

@@ -1,14 +1,13 @@
 package me.mykindos.betterpvp.core.framework.economy;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerParty;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Movement;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.display.component.TimedComponent;
@@ -36,7 +35,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-@BPvPListener
 @Singleton
 public class CoinPickupListener implements Listener {
 
@@ -57,7 +55,7 @@ public class CoinPickupListener implements Listener {
     private final Set<UUID> collecting = ConcurrentHashMap.newKeySet();
 
     @Inject
-    public CoinPickupListener(ClientManager clientManager, Ledger ledger) {
+    CoinPickupListener(ClientManager clientManager, Ledger ledger) {
         this.clientManager = clientManager;
         this.ledger = ledger;
     }

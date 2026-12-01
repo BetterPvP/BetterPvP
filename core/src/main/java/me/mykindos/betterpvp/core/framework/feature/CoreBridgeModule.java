@@ -119,6 +119,7 @@ import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
+import me.mykindos.betterpvp.core.tracking.PlayerActivityService;
 import me.mykindos.betterpvp.core.trade.TradeConfig;
 import me.mykindos.betterpvp.core.utilities.model.display.PlayerHeadProvider;
 import me.mykindos.betterpvp.core.world.WorldConfig;
@@ -281,6 +282,7 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(PersistentCooldownService.class).toProvider(component::persistentCooldownService);
         bind(Placement.class).toProvider(component::placement);
         bind(Places.class).toProvider(component::places);
+        bind(PlayerActivityService.class).toProvider(component::playerActivityService);
         bind(PlayerChanges.class).toProvider(component::playerChanges);
         bind(PlayerDataFlushes.class).toProvider(component::playerDataFlushes);
         bind(PlayerHeadProvider.class).toProvider(component::playerHeadProvider);

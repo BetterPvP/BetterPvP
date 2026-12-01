@@ -5,12 +5,18 @@ import dagger.Module;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import dagger.multibindings.Multibinds;
+import me.mykindos.betterpvp.core.cooldowns.CooldownsFeature;
+import me.mykindos.betterpvp.core.energy.EnergyFeature;
+import me.mykindos.betterpvp.core.exceptions.ExceptionReportsFeature;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketablesFeature;
 import me.mykindos.betterpvp.core.item.impl.ItemsFeature;
 import me.mykindos.betterpvp.core.item.impl.buildersbox.BuildersBoxFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.CannonballsFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.CannonsFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.loader.CannonWorldFeature;
+import me.mykindos.betterpvp.core.scheduler.TaskSchedulerFeature;
+import me.mykindos.betterpvp.core.settings.SettingsFeature;
+import me.mykindos.betterpvp.core.tracking.ActivityTrackingFeature;
 
 import java.util.Map;
 
@@ -23,6 +29,11 @@ interface CoreFeaturesModule {
 
     @Multibinds
     Map<Class<?>, Feature> features();
+
+    @Binds
+    @IntoMap
+    @ClassKey(ActivityTrackingFeature.class)
+    Feature activityTracking(ActivityTrackingFeature feature);
 
     @Binds
     @IntoMap
@@ -46,12 +57,37 @@ interface CoreFeaturesModule {
 
     @Binds
     @IntoMap
+    @ClassKey(CooldownsFeature.class)
+    Feature cooldowns(CooldownsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(EnergyFeature.class)
+    Feature energy(EnergyFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ExceptionReportsFeature.class)
+    Feature exceptionReports(ExceptionReportsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ItemsFeature.class)
     Feature items(ItemsFeature feature);
 
     @Binds
     @IntoMap
+    @ClassKey(SettingsFeature.class)
+    Feature settings(SettingsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(SocketablesFeature.class)
     Feature socketables(SocketablesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(TaskSchedulerFeature.class)
+    Feature taskScheduler(TaskSchedulerFeature feature);
 
 }

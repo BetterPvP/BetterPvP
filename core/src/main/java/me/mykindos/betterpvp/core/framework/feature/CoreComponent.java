@@ -67,6 +67,7 @@ import me.mykindos.betterpvp.core.repair.SalvageConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
+import me.mykindos.betterpvp.core.tracking.PlayerActivityService;
 import me.mykindos.betterpvp.core.trade.TradeConfig;
 import me.mykindos.betterpvp.core.world.WorldConfig;
 import me.mykindos.betterpvp.core.world.WorldHandler;
@@ -136,6 +137,8 @@ public interface CoreComponent extends CoreServices {
     NetworkLayer networkLayer();
 
     NetworkPlacement networkPlacement();
+
+    PlayerActivityService playerActivityService();
 
     PlayerChanges playerChanges();
 

@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.cutscene.skip.CutsceneViewStore;
 import me.mykindos.betterpvp.core.light.LightManager;
 import me.mykindos.betterpvp.core.quest.QuestRegistry;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationRegistry;
-import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
 import me.mykindos.betterpvp.core.scene.effect.SceneEffectRegistry;
 import me.mykindos.betterpvp.core.sound.SoundManager;
 import me.mykindos.betterpvp.core.supplycrate.item.CarePackageItem;
@@ -38,8 +37,6 @@ public interface CoreWorldProvisions {
     LightManager lightManager();
 
     ManifestPublisher manifestPublisher();
-
-    ModelEngineScriptDispatcher modelEngineScriptDispatcher();
 
     NetworkPlacement networkPlacement();
 

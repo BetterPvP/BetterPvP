@@ -64,6 +64,8 @@ import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactoryManager;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
+import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
+import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
 import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
@@ -216,6 +218,8 @@ public interface CoreServices {
 
     MessageBus messageBus();
 
+    ModelEngineScriptDispatcher modelEngineScriptDispatcher();
+
     MoraleEngine moraleEngine();
 
     NatsConnection natsConnection();
@@ -277,6 +281,8 @@ public interface CoreServices {
     SchematicService schematicService();
 
     ScopeResolver scopeResolver();
+
+    ScriptEffects scriptEffects();
 
     // Fully qualified, since the site package has a CrewService of its own
     me.mykindos.betterpvp.core.world.settler.crew.CrewService settlerCrewService();

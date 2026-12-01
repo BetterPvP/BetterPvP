@@ -22,6 +22,7 @@ import me.mykindos.betterpvp.core.quest.primitive.QuestPrimitiveHandlers;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactoryManager;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
+import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
 import me.mykindos.betterpvp.core.scene.effect.SceneEffectRegistry;
 import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
@@ -131,6 +132,7 @@ final class CoreWorldBridge extends AbstractModule {
         bind(SchematicRenderer.class).toProvider(component::schematicRenderer);
         bind(SchematicService.class).toProvider(component::schematicService);
         bind(ScopeResolver.class).toProvider(component::scopeResolver);
+        bind(ScriptEffects.class).toProvider(component::scriptEffects);
         // Fully qualified, since the site package has a CrewService of its own
         bind(me.mykindos.betterpvp.core.world.settler.crew.CrewService.class).toProvider(component::settlerCrewService);
         bind(SettlerGenerator.class).toProvider(component::settlerGenerator);

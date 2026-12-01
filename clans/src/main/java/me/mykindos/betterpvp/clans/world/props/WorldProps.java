@@ -28,7 +28,7 @@ import me.mykindos.betterpvp.core.scene.behavior.AmbientSoundBehavior;
 import me.mykindos.betterpvp.core.scene.behavior.BobBehavior;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
 import me.mykindos.betterpvp.core.scene.behavior.ProximityGate;
-import me.mykindos.betterpvp.core.scene.behavior.ScriptEffectBehavior;
+import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
 import me.mykindos.betterpvp.core.scene.behavior.SpinBehavior;
 import me.mykindos.betterpvp.core.scene.behavior.TagBehavior;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
@@ -108,6 +108,7 @@ public class WorldProps implements WorldContent {
     private final PropArchetypeRegistry archetypes;
     private final WorldContentService contentService;
     private final Clans clans;
+    private final ScriptEffects scriptEffects;
 
     private boolean tagsRegistered;
 
@@ -115,7 +116,9 @@ public class WorldProps implements WorldContent {
     WorldProps(@NotNull ClansSceneObjectFactory objectFactory,
                @NotNull SceneInteractionRegistry sceneInteractions,
                @NotNull PropArchetypeRegistry archetypes,
-               @NotNull WorldContentService contentService, @NotNull Clans clans) {
+               @NotNull WorldContentService contentService, @NotNull Clans clans,
+               @NotNull ScriptEffects scriptEffects) {
+        this.scriptEffects = scriptEffects;
         this.objectFactory = objectFactory;
         this.sceneInteractions = sceneInteractions;
         this.archetypes = archetypes;
@@ -250,7 +253,7 @@ public class WorldProps implements WorldContent {
         }
 
         // Particles and sounds the animations themselves ask for, so a forge can spark on the hammer-fall frame.
-        prop.addBehavior(new ScriptEffectBehavior(prop, model));
+        prop.addBehavior(scriptEffects.on(prop, model));
         return model;
     }
 

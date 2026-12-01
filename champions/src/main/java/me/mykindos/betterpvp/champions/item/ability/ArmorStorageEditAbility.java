@@ -31,7 +31,6 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -43,10 +42,12 @@ import me.mykindos.betterpvp.core.resourcepack.Glyphs;
 public class ArmorStorageEditAbility extends AbstractInteraction implements DisplayedInteraction {
 
     private final Champions champions;
+    private final ItemFactory itemFactory;
 
-    public ArmorStorageEditAbility() {
+    public ArmorStorageEditAbility(Champions champions, ItemFactory itemFactory) {
         super("replace_armor");
-        this.champions = JavaPlugin.getPlugin(Champions.class);
+        this.champions = champions;
+        this.itemFactory = itemFactory;
     }
 
     @Override
@@ -70,7 +71,7 @@ public class ArmorStorageEditAbility extends AbstractInteraction implements Disp
                 .orElseThrow(() -> new IllegalStateException("Item does not have armor storage component"));
 
         final Player player = (Player) actor.getEntity();
-        Editor editor = new Editor(component, itemInstance);
+        Editor editor = new Editor(component, itemInstance, itemFactory);
         Window window = editor.show(player);
         window.setDropItemHandler(event -> {
 
@@ -84,10 +85,12 @@ public class ArmorStorageEditAbility extends AbstractInteraction implements Disp
 
         private final SuppliedItem observedItem;
         private final ItemInstance itemInstance;
+        private final ItemFactory itemFactory;
 
-        private Editor(ArmorStorageComponent component, ItemInstance item) {
+        private Editor(ArmorStorageComponent component, ItemInstance item, ItemFactory itemFactory) {
             super(9, 3);
             this.itemInstance = item;
+            this.itemFactory = itemFactory;
             // Armor storage
             VirtualInventory helmet = createSlot(EquipmentSlot.HEAD, component, item);
             VirtualInventory chestplate = createSlot(EquipmentSlot.CHEST, component, item);
@@ -140,7 +143,6 @@ public class ArmorStorageEditAbility extends AbstractInteraction implements Disp
                 }
 
                 // Item isn't allowed
-                final ItemFactory itemFactory = JavaPlugin.getPlugin(Champions.class).getInjector().getInstance(ItemFactory.class);
                 if (newItem != null && !component.canStore(itemFactory.fromItemStack(newItem).orElseThrow())) {
                     event.setCancelled(true);
                 }

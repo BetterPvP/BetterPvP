@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.item.component.storage;
 
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentDeserializer;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializer;
@@ -13,6 +14,12 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Objects;
 
 public class ArmorStorageComponentSerializer implements ComponentSerializer<ArmorStorageComponent>, ComponentDeserializer<ArmorStorageComponent> {
+
+    private final ItemFactory itemFactory;
+
+    public ArmorStorageComponentSerializer(ItemFactory itemFactory) {
+        this.itemFactory = itemFactory;
+    }
 
     private static final NamespacedKey KEY = new NamespacedKey("betterpvp", "armor-storage");
     private static final NamespacedKey DATA = new NamespacedKey("betterpvp", "data");
@@ -69,6 +76,6 @@ public class ArmorStorageComponentSerializer implements ComponentSerializer<Armo
         final Role role = Role.valueOf(Objects.requireNonNull(parent.get(ROLE, PersistentDataType.STRING)));
         final boolean exclusive = Objects.requireNonNull(parent.get(EXCLUSIVE, PersistentDataType.BYTE)) == 1;
 
-        return new ArmorStorageComponent(items, role, exclusive);
+        return new ArmorStorageComponent(items, role, exclusive, itemFactory);
     }
 }

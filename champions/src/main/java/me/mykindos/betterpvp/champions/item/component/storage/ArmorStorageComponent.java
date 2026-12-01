@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.champions.item.component.storage;
 
 import com.google.common.base.Preconditions;
+import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.component.armor.RoleArmorComponent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -15,7 +15,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
 import java.util.Optional;
@@ -28,17 +27,22 @@ public class ArmorStorageComponent extends AbstractItemComponent implements Lore
     private final ItemStack[] items;
     private final Role role;
     private final boolean exclusive;
+    // Names the stored pieces in the lore
+    @Getter(AccessLevel.NONE)
+    @EqualsAndHashCode.Exclude
+    private final ItemFactory itemFactory;
 
-    public ArmorStorageComponent(ItemStack[] items, Role role, boolean exclusive) {
+    public ArmorStorageComponent(ItemStack[] items, Role role, boolean exclusive, ItemFactory itemFactory) {
         super("armor_storage");
+        this.itemFactory = itemFactory;
         this.role = role;
         this.exclusive = exclusive;
         Preconditions.checkArgument(items.length == 4, "ArmorStorageComponent must have exactly 4 items");
         this.items = items;
     }
 
-    public ArmorStorageComponent(Role role, boolean exclusive) {
-        this(new ItemStack[4], role, exclusive);
+    public ArmorStorageComponent(Role role, boolean exclusive, ItemFactory itemFactory) {
+        this(new ItemStack[4], role, exclusive, itemFactory);
     }
 
     public ItemStack[] getItems() {
@@ -77,7 +81,7 @@ public class ArmorStorageComponent extends AbstractItemComponent implements Lore
     @Override
     public ArmorStorageComponent copy() {
         final ItemStack[] copy = getItems();
-        return new ArmorStorageComponent(copy, role, exclusive);
+        return new ArmorStorageComponent(copy, role, exclusive, itemFactory);
     }
 
     @Override
@@ -100,7 +104,6 @@ public class ArmorStorageComponent extends AbstractItemComponent implements Lore
                     .append(Component.text("No " + placeholder, NamedTextColor.GRAY));
         }
 
-        final ItemFactory itemFactory = JavaPlugin.getPlugin(Champions.class).getInjector().getInstance(ItemFactory.class);
         return Component.text("[", NamedTextColor.GRAY)
                 .append(Component.text("✔", NamedTextColor.GREEN))
                 .append(Component.text("] ", NamedTextColor.GRAY))

@@ -22,8 +22,8 @@ public class PortableWarlockSelector extends PortableClassSelectorItem {
     private transient boolean registered;
 
     @Inject
-    PortableWarlockSelector(Champions champions) {
-        super(champions, Role.WARLOCK, Material.BLACK_HARNESS);
+    PortableWarlockSelector(Champions champions, ItemFactory itemFactory) {
+        super(champions, itemFactory, Role.WARLOCK, Material.BLACK_HARNESS);
     }
 
     @Inject

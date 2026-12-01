@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.core.interaction.component.InteractionContainerComp
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.Item;
+import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemGroup;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.config.Config;
@@ -22,7 +23,7 @@ public abstract class PortableClassSelectorItem extends BaseItem implements Relo
     private transient final Champions plugin;
     private final PortableClassAbility ability;
 
-    protected PortableClassSelectorItem(Champions champions, Role role, Material material) {
+    protected PortableClassSelectorItem(Champions champions, ItemFactory itemFactory, Role role, Material material) {
         super(Translations.component("champions.item.portable-class-selector.name", role.getDisplayName()),
                 Item.builder(material).maxStackSize(1).build(),
                 ItemGroup.CONSUMABLE,
@@ -30,10 +31,10 @@ public abstract class PortableClassSelectorItem extends BaseItem implements Relo
         this.plugin = champions;
         this.ability = new PortableClassAbility(role);
         this.ability.setConsumesItem(true);
-        addSerializableComponent(new ArmorStorageComponent(role, false));
+        addSerializableComponent(new ArmorStorageComponent(role, false, itemFactory));
         addBaseComponent(InteractionContainerComponent.builder()
                 .root(InteractionInputs.RIGHT_CLICK, this.ability)
-                .root(InteractionInputs.SHIFT_RIGHT_CLICK, new ArmorStorageEditAbility())
+                .root(InteractionInputs.SHIFT_RIGHT_CLICK, new ArmorStorageEditAbility(champions, itemFactory))
                 .build());
     }
 

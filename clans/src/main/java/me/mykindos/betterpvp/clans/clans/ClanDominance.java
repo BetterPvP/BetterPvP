@@ -66,11 +66,12 @@ public class ClanDominance {
      *
      * This method determines the dominance impact when one clan (killed) is defeated by another clan (killer).
      * It checks multiple conditions, such as whether both clans are valid, are enemies, and whether dominance settings
-     * allow for an increase. Dominance is then adjusted accordingly for both clans, triggering events and updating the
-     * repository as necessary.
+     * allow for an increase. Dominance is then adjusted accordingly for both clans, triggering events and recording the
+     * change through the clan writer.
      *
      * @param killed the clan that was defeated in the kill event; must not be null.
      * @param killer the clan that initiated the kill and gains dominance; must not be null.
+     * @return the dominance the kill is worth, or 0 when dominance doesn't apply to these two clans
      */
     public double applyDominance(IClan killed, IClan killer) {
         if (!rules.get().isDominanceEnabled()) return 0;

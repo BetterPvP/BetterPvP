@@ -3,10 +3,6 @@ package me.mykindos.betterpvp.core.injector;
 import com.google.inject.AbstractModule;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.chat.filter.IFilterService;
-import me.mykindos.betterpvp.core.chat.filter.impl.DatabaseFilterService;
-import me.mykindos.betterpvp.core.chat.ignore.IIgnoreService;
-import me.mykindos.betterpvp.core.chat.ignore.impl.DefaultIgnoreService;
 import me.mykindos.betterpvp.core.framework.blockbreak.packet.BlockBreakProgressService;
 import me.mykindos.betterpvp.core.framework.blockbreak.packet.BlockBreakProgressServiceImpl;
 import me.mykindos.betterpvp.core.framework.blockbreak.resolver.BlockBreakResolver;
@@ -30,8 +26,6 @@ public class CoreInjectorModule extends AbstractModule {
 
         install(new PlayerStateModule());
 
-        bind(IFilterService.class).to(DatabaseFilterService.class);
-        bind(IIgnoreService.class).to(DefaultIgnoreService.class);
         bind(Excursions.class).to(NetworkExcursions.class);
         bind(BlockBreakResolver.class).to(DefaultBlockBreakResolver.class);
         bind(BlockBreakProgressService.class).to(BlockBreakProgressServiceImpl.class);

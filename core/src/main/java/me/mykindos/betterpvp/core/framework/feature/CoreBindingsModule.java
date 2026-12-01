@@ -4,6 +4,10 @@ import dagger.Binds;
 import dagger.Module;
 import dagger.Provides;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.core.chat.filter.IFilterService;
+import me.mykindos.betterpvp.core.chat.filter.impl.DatabaseFilterService;
+import me.mykindos.betterpvp.core.chat.ignore.IIgnoreService;
+import me.mykindos.betterpvp.core.chat.ignore.impl.DefaultIgnoreService;
 import me.mykindos.betterpvp.core.database.connection.IDatabaseConnection;
 import me.mykindos.betterpvp.core.database.connection.PostgresDatabaseConnection;
 import me.mykindos.betterpvp.core.framework.agones.AgonesSdk;
@@ -57,6 +61,12 @@ interface CoreBindingsModule {
 
     @Binds
     IDatabaseConnection databaseConnection(PostgresDatabaseConnection connection);
+
+    @Binds
+    IFilterService filterService(DatabaseFilterService service);
+
+    @Binds
+    IIgnoreService ignoreService(DefaultIgnoreService service);
 
     @Binds
     PlayerWhereabouts playerWhereabouts(LocalPlayerWhereabouts whereabouts);

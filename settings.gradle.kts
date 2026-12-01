@@ -57,7 +57,8 @@ dependencyResolutionManagement {
     versionCatalogs {
         create("libs") {
             // Versions
-            version("paper", "26.3.build.+")
+            // Exact builds, so every build uses the same Paper and none has to list the repository's versions to pick one
+            version("paper", "26.3.build.272-stable")
             version("paperweight", "2.0.0-beta.24")
             version("jackson", "2.17.2")
             version("sidebar", "2.8.3")
@@ -88,7 +89,7 @@ dependencyResolutionManagement {
             library("reflections", "org.reflections:reflections:0.10.2")
             library("mockbukkit", "org.mockbukkit.mockbukkit", "mockbukkit-v26.2").versionRef("mockbukkit")
             // MockBukkit carries 26.2 registry data, so tests run on the matching API.
-            library("paper-api-test", "io.papermc.paper", "paper-api").version("26.2.build.+")
+            library("paper-api-test", "io.papermc.paper", "paper-api").version("26.2.build.135-stable")
 
             // Library - Paper
             library("paper-api", "io.papermc.paper", "paper-api").versionRef("paper")

@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.framework.display.command;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.framework.display.DisplayEditorManager;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -19,11 +19,15 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-@SubCommand(DisplayTransformSubCommand.class)
+@Singleton
 public class DisplayRotateSubCommand extends Command {
 
+    private final DisplayEditorManager displayEditorManager;
+
     @Inject
-    private DisplayEditorManager displayEditorManager;
+    DisplayRotateSubCommand(DisplayEditorManager displayEditorManager) {
+        this.displayEditorManager = displayEditorManager;
+    }
 
     @Override
     public String getName() {

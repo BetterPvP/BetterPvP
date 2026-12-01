@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.core.framework.display.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.framework.display.DisplayEditorManager;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -13,11 +12,14 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 
 @Singleton
-@SubCommand(DisplayCommand.class)
 public class DisplaySelectSubCommand extends Command {
 
+    private final DisplayEditorManager displayEditorManager;
+
     @Inject
-    private DisplayEditorManager displayEditorManager;
+    DisplaySelectSubCommand(DisplayEditorManager displayEditorManager) {
+        this.displayEditorManager = displayEditorManager;
+    }
 
     @Override
     public String getName() {

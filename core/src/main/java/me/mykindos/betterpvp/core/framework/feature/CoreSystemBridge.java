@@ -33,6 +33,7 @@ import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
+import me.mykindos.betterpvp.core.framework.chat.ChatCallbacks;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.hat.HatProtocol;
@@ -81,6 +82,7 @@ final class CoreSystemBridge extends AbstractModule {
     protected void configure() {
         bind(AgonesLifecycle.class).toProvider(component::agonesLifecycle);
         bind(BlockTagManager.class).toProvider(component::blockTagManager);
+        bind(ChatCallbacks.class).toProvider(component::chatCallbacks);
         bind(CombatFeaturesService.class).toProvider(component::combatFeaturesService);
         bind(CommandManager.class).toProvider(component::commandManager);
         bind(CooldownManager.class).toProvider(component::cooldownManager);

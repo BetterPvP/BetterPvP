@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.quest.npc;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.quest.QuestManager;
 import org.bukkit.entity.Player;
 
@@ -24,7 +24,7 @@ public class QuestGiverService {
     private final Map<Integer, QuestGiverBinding> bindings = new ConcurrentHashMap<>();
 
     @Inject
-    public QuestGiverService(QuestManager questManager) {
+    QuestGiverService(QuestManager questManager) {
         this.questManager = questManager;
     }
 

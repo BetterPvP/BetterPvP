@@ -9,6 +9,8 @@ import me.mykindos.betterpvp.core.cutscene.CutscenesFeature;
 import me.mykindos.betterpvp.core.light.LightFeature;
 import me.mykindos.betterpvp.core.loot.LootFeature;
 import me.mykindos.betterpvp.core.loot.chest.LootChestsFeature;
+import me.mykindos.betterpvp.core.quest.QuestsFeature;
+import me.mykindos.betterpvp.core.quest.npc.QuestNpcsFeature;
 import me.mykindos.betterpvp.core.sound.SoundFeature;
 import me.mykindos.betterpvp.core.supplycrate.SupplyCratesFeature;
 
@@ -44,6 +46,16 @@ interface CoreWorldFeatures {
     @IntoMap
     @ClassKey(LootFeature.class)
     Feature loot(LootFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(QuestNpcsFeature.class)
+    Feature questNpcs(QuestNpcsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(QuestsFeature.class)
+    Feature quests(QuestsFeature feature);
 
     @Binds
     @IntoMap

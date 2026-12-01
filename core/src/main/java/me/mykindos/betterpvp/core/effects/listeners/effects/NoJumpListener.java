@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.effects.listeners.effects;
 
-import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.event.EventHandler;
@@ -9,8 +9,11 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 @Singleton
-@BPvPListener
 public class NoJumpListener implements Listener {
+
+    @Inject
+    NoJumpListener() {
+    }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {

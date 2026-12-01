@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.coretips.tips;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.coretips.CoreTip;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -14,7 +14,7 @@ import org.bukkit.entity.Player;
 public class CraftingTip extends CoreTip  implements ISuggestCommand {
 
     @Inject
-    public CraftingTip(Core core) {
+    CraftingTip(Core core) {
         super(core, 1, 1);
         setComponent(generateComponent());
     }

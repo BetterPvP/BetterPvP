@@ -51,8 +51,9 @@ subprojects {
     }
 
     repositories {
-        // Google's copy of Maven Central first, since Central rate-limits busy CI runners. Central and the plugin
-        // portal, which forwards to Central, come last, so a library from another repository never waits on them.
+        // Google's copy of Maven Central first, since Central rate-limits busy CI runners. The plugin portal and Central
+        // come last, so a library from another repository never waits on them, and the portal before Central: a busy
+        // Central answers 429 rather than "not found", and Gradle would stop there before reaching the portal.
         maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenLocal()
         maven("https://repo.papermc.io/repository/maven-public/")
@@ -75,8 +76,8 @@ subprojects {
           url =  uri("http://repo.mykindos.me:8081/repository/maven-public/")
             isAllowInsecureProtocol = true
         }
-        mavenCentral()
         gradlePluginPortal()
+        mavenCentral()
     }
 
     // Set java language version

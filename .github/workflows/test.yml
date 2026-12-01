@@ -44,6 +44,9 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
+      - name: Pull the test images
+        uses: ./.github/actions/test-images
+
       - name: Run unit tests and build jars
         run: ./gradlew test shadowJar
 
@@ -107,6 +110,9 @@ jobs:
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
+
+      - name: Pull the test images
+        uses: ./.github/actions/test-images
 
       - name: Run cross-service tests
         run: ./gradlew :core:networkTest :clans:networkTest

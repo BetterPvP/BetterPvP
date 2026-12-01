@@ -15,13 +15,13 @@ import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.events.EffectClearEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.events.EntityProperty;
@@ -48,6 +48,7 @@ public class Leech extends PrepareSkill implements CooldownSkill, HealthSkill, O
 
     private final List<LeechData> leechData = new ArrayList<>();
     private final List<LeechData> removeList = new ArrayList<>();
+    private final DamageEventProcessor damageEventProcessor;
 
     private double baseRange;
     private double rangeIncreasePerLevel;
@@ -57,8 +58,9 @@ public class Leech extends PrepareSkill implements CooldownSkill, HealthSkill, O
     private int maximumEnemiesIncreasePerLevel;
 
     @Inject
-    Leech(Champions champions, ChampionsManager championsManager) {
+    Leech(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
 
@@ -268,7 +270,7 @@ public class Leech extends PrepareSkill implements CooldownSkill, HealthSkill, O
                     new SkillDamageCause(this, true).withCategory(MAGIC),
                     getLeechedHealth(level),
                     getName());
-            UtilDamage.doDamage(leechDmg);
+            damageEventProcessor.processDamageEvent(leechDmg);
             double actualHeal = UtilEntity.health(leech.getOwner(), getLeechedHealth(level));
             championsManager.getClientManager().search().online(leech.getOwner()).getStatContainer().incrementStat(ClientStat.HEAL_LEECH, actualHeal);
         }

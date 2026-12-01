@@ -18,12 +18,12 @@ import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.WorldSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -64,11 +64,14 @@ public class Fissure extends Skill implements InteractSkill, CooldownSkill, List
     private List<String> forbiddenBlockTypes;
 
     private final List<FissureCast> activeCasts = new ArrayList<>();
+    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    Fissure(Champions champions, ChampionsManager championsManager, WorldBlockHandler blockHandler) {
+    Fissure(Champions champions, ChampionsManager championsManager, WorldBlockHandler blockHandler,
+            DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
         this.blockHandler = blockHandler;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -187,7 +190,8 @@ public class Fissure extends Skill implements InteractSkill, CooldownSkill, List
             if (fissureCast.getEntitiesHit().contains(livingEntity.getUniqueId())) continue;
 
             double damage = getDamage(distance, fissureCast.getLevel());
-            UtilDamage.doDamage(new DamageEvent(livingEntity, fissureCast.getPlayer(), null, new SkillDamageCause(this), damage, "Fissure"));
+            damageEventProcessor.processDamageEvent(new DamageEvent(livingEntity, fissureCast.getPlayer(), null,
+                    new SkillDamageCause(this), damage, "Fissure"));
 
             UtilMessage.message(fissureCast.getPlayer(), getClassType().getDisplayName(), "champions.skill.hit-target", Component.text(livingEntity.getName(), NamedTextColor.YELLOW), getDisplayName().color(NamedTextColor.GREEN));
             UtilMessage.message(livingEntity, getClassType().getDisplayName(), "champions.skill.hit-by", Component.text(fissureCast.getPlayer().getName(), NamedTextColor.YELLOW), getDisplayName().color(NamedTextColor.GREEN));

@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectManager;
@@ -40,6 +41,7 @@ public class Skullsplitter extends Skill implements InteractSkill, Listener, Coo
 
     private final WeakHashMap<Player, SkullsplitterProjectile> data = new WeakHashMap<>();
     private final EffectManager effectManager;
+    private final DamageEventProcessor damageEventProcessor;
     private double baseBleedSeconds;
     private double bleedSecondsPerLevel;
     private double duration;
@@ -48,9 +50,11 @@ public class Skullsplitter extends Skill implements InteractSkill, Listener, Coo
     private double projectileSpeed;
 
     @Inject
-    Skullsplitter(Champions champions, ChampionsManager championsManager, EffectManager effectManager) {
+    Skullsplitter(Champions champions, ChampionsManager championsManager, EffectManager effectManager,
+                  DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
         this.effectManager = effectManager;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -120,7 +124,7 @@ public class Skullsplitter extends Skill implements InteractSkill, Listener, Coo
                 getPullStrength(),
                 this,
                 effectManager
-        );
+        , damageEventProcessor);
         projectile.redirect(direction);
 
         data.put(player, projectile);

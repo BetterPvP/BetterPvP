@@ -14,12 +14,12 @@ import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableItem;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableListener;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import org.bukkit.Material;
@@ -52,9 +52,12 @@ public class LightningOrb extends Skill implements InteractSkill, CooldownSkill,
     private double damageIncreasePerLevel;
     private double velocityStrength;
 
+    private final DamageEventProcessor damageEventProcessor;
+
     @Inject
-    LightningOrb(Champions champions, ChampionsManager championsManager) {
+    LightningOrb(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -141,7 +144,7 @@ public class LightningOrb extends Skill implements InteractSkill, CooldownSkill,
                 championsManager.getEffects().addEffect(ent, playerThrower, EffectTypes.SLOWNESS, slowStrength, (long) (getSlowDuration(level) * 1000));
                 championsManager.getEffects().addEffect(ent, EffectTypes.SHOCK, (long) (getShockDuration(level) * 1000));
                 playerThrower.getLocation().getWorld().strikeLightning(ent.getLocation());
-                UtilDamage.doDamage(new DamageEvent(ent,
+                damageEventProcessor.processDamageEvent(new DamageEvent(ent,
                         playerThrower,
                         null,
                         new SkillDamageCause(this).withBukkitCause(DamageCause.PROJECTILE).withCategory(DamageCauseCategory.RANGED).withCategory(DamageCauseCategory.MAGIC),

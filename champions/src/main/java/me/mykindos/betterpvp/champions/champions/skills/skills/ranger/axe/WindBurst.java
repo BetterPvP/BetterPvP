@@ -15,12 +15,12 @@ import me.mykindos.betterpvp.champions.champions.skills.types.MovementSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.VelocityType;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.scheduler.BPVPTask;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
@@ -65,11 +65,14 @@ public class WindBurst extends Skill implements InteractSkill, CooldownSkill, Li
     private final TaskScheduler taskScheduler;
 
     private final Random random = new Random();
+    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    WindBurst(Champions champions, ChampionsManager championsManager, TaskScheduler taskScheduler) {
+    WindBurst(Champions champions, ChampionsManager championsManager, TaskScheduler taskScheduler,
+              DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
         this.taskScheduler = taskScheduler;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -144,7 +147,7 @@ public class WindBurst extends Skill implements InteractSkill, CooldownSkill, Li
             Vector direction = enemyLocation.toVector().subtract(location.toVector()).normalize();
             VelocityData enemyVelocityData = new VelocityData(direction, velocity, false, ySet, yAdd, yMax, true);
             UtilVelocity.velocity(enemy, player, enemyVelocityData, VelocityType.CUSTOM);
-            UtilDamage.doDamage(new DamageEvent(enemy,
+            damageEventProcessor.processDamageEvent(new DamageEvent(enemy,
                     player,
                     null,
                     new SkillDamageCause(this),

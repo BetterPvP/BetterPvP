@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.champions.champions.skills.types.HealthSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.TeamSkill;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -33,6 +34,7 @@ import java.util.WeakHashMap;
 public class BloodSphere extends Skill implements CooldownSkill, InteractSkill, Listener, HealthSkill, DamageSkill, OffensiveSkill, TeamSkill {
 
     private final WeakHashMap<Player, BloodSphereProjectile> projectiles = new WeakHashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
 
     private float growthPerSecond;
     private float growthPerSecondIncreasePerLevel;
@@ -52,8 +54,9 @@ public class BloodSphere extends Skill implements CooldownSkill, InteractSkill, 
     private double mobHealthModifier;
 
     @Inject
-    BloodSphere(Champions champions, ChampionsManager championsManager) {
+    BloodSphere(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -125,7 +128,7 @@ public class BloodSphere extends Skill implements CooldownSkill, InteractSkill, 
                 applyTravelSpeed,
                 healthSeconds,
                 mobHealthModifier,
-                this);
+                this, damageEventProcessor);
         projectile.redirect(player.getLocation().getDirection());
         projectiles.put(player, projectile);
         UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.used", getDisplayName().color(NamedTextColor.GREEN), Component.text(String.valueOf(level), NamedTextColor.GREEN));

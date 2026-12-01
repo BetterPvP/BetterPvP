@@ -5,8 +5,8 @@ import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.data.ChargeData;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -60,21 +60,13 @@ public final class BloodSphereProjectile extends Projectile {
 
     private final ChargeData charge;
     private double damageDealt;
+    private final DamageEventProcessor damageEventProcessor;
 
-    public BloodSphereProjectile(@NotNull Player caster,
-                                 double hitboxSize,
-                                 Location location,
-                                 long expireTime,
-                                 float growthPerSecond,
-                                 double maxDamage,
-                                 double damagePerSecond,
-                                 double applyRadius,
-                                 double impactHealthMultiplier,
-                                 double passiveSpeed,
-                                 double applySpeed,
-                                 double healthSeconds,
-                                 double mobHealthModifier,
-                                 Skill skill) {
+    public BloodSphereProjectile(@NotNull Player caster, double hitboxSize, Location location, long expireTime,
+                                 float growthPerSecond, double maxDamage, double damagePerSecond, double applyRadius,
+                                 double impactHealthMultiplier, double passiveSpeed, double applySpeed,
+                                 double healthSeconds, double mobHealthModifier, Skill skill,
+                                 DamageEventProcessor damageEventProcessor) {
         super(caster, hitboxSize, location, expireTime);
         this.damagePerApply = (APPLY_INTERVAL / 1000d) * damagePerSecond;
         this.maxDamage = maxDamage;
@@ -88,6 +80,7 @@ public final class BloodSphereProjectile extends Projectile {
         this.charge = new ChargeData(growthPerSecond);
         this.skill = skill;
         charge.setSoundInterval(APPLY_INTERVAL);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -212,7 +205,7 @@ public final class BloodSphereProjectile extends Projectile {
                         NAME);
 
                 event.getDurabilityParameters().disableAttackerDurability();
-                UtilDamage.doDamage(event);
+                damageEventProcessor.processDamageEvent(event);
 
                 if (!event.isCancelled()) {
                     damageParticles.add(entity.getLocation().add(0, entity.getHeight() / 2d, 0));

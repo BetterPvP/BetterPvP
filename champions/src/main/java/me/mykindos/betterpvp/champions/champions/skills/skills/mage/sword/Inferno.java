@@ -15,12 +15,12 @@ import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableItem;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableListener;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
@@ -48,6 +48,7 @@ import me.mykindos.betterpvp.core.locale.Translations;
 @Singleton
 public class Inferno extends ChannelSkill implements InteractSkill, EnergyChannelSkill, ThrowableListener, FireSkill, OffensiveSkill, DamageSkill {
     private final WeakHashMap<LivingEntity, Long> tempImmune = new WeakHashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
 
     private double baseFireDuration;
 
@@ -60,8 +61,9 @@ public class Inferno extends ChannelSkill implements InteractSkill, EnergyChanne
     private double immuneTime;
 
     @Inject
-    Inferno(Champions champions, ChampionsManager championsManager) {
+    Inferno(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -147,7 +149,7 @@ public class Inferno extends ChannelSkill implements InteractSkill, EnergyChanne
                             new SkillDamageCause(this).withBukkitCause(DamageCause.PROJECTILE).withCategory(DamageCauseCategory.RANGED),
                             getDamage(level),
                             "Inferno");
-                    UtilDamage.doDamage(cde);
+                    damageEventProcessor.processDamageEvent(cde);
                 }
             }
         }

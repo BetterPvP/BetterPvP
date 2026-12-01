@@ -14,12 +14,12 @@ import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.VelocityType;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
@@ -53,6 +53,7 @@ public class Rupture extends Skill implements Listener, InteractSkill, CooldownS
 
     private final WeakHashMap<Player, ArrayList<LivingEntity>> cooldownJump = new WeakHashMap<>();
     private final WeakHashMap<BlockDisplay, Long> displays = new WeakHashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
 
     private double baseDamage;
     private double damageIncreasePerLevel;
@@ -61,8 +62,9 @@ public class Rupture extends Skill implements Listener, InteractSkill, CooldownS
     private int slowStrength;
 
     @Inject
-    Rupture(Champions champions, ChampionsManager championsManager) {
+    Rupture(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -189,7 +191,8 @@ public class Rupture extends Skill implements Listener, InteractSkill, CooldownS
                             UtilVelocity.velocity(ent, player, velocityData, VelocityType.CUSTOM);
 
                             championsManager.getEffects().addEffect(ent, player, EffectTypes.SLOWNESS, slowStrength, (long) (getSlowDuration(level) * 1000L));
-                            UtilDamage.doDamage(new DamageEvent(ent, player, null, new SkillDamageCause(Rupture.this), getDamage(level), getName()));
+                            damageEventProcessor.processDamageEvent(new DamageEvent(ent, player, null,
+                                    new SkillDamageCause(Rupture.this), getDamage(level), getName()));
 
                             cooldownJump.get(player).add(ent);
                         }

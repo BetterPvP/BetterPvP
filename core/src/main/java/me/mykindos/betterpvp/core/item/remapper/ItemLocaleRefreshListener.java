@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.item.remapper;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -16,7 +15,6 @@ import org.bukkit.event.player.PlayerLocaleChangeEvent;
  * player's inventory (and any open container) on the next tick, once {@link Player#locale()} reflects the
  * new value.
  */
-@BPvPListener
 @Singleton
 public class ItemLocaleRefreshListener implements Listener {
 

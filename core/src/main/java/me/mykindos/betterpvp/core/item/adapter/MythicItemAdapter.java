@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
@@ -21,7 +20,6 @@ import java.util.Map;
 @CustomLog
 @RunsOn({ServerRole.RESOURCE, ServerRole.DUNGEON, ServerRole.EVENT})
 @PluginAdapter("MythicMobs")
-@BPvPListener
 @Singleton
 public class MythicItemAdapter implements Listener {
 

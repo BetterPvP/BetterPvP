@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.properties.ClientPropertyUpdateEvent;
 import me.mykindos.betterpvp.core.client.punishments.Punishment;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
@@ -29,7 +28,6 @@ import java.util.stream.Collectors;
  * fires.
  */
 @Singleton
-@BPvPListener
 public class ClientRefresh implements Listener {
 
     private final Core core;

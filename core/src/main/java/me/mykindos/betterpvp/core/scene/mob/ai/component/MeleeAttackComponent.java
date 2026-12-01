@@ -6,6 +6,7 @@ import com.ticxo.modelengine.api.model.ModeledEntity;
 import jakarta.inject.Provider;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
 import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptHandler;
 import me.mykindos.betterpvp.core.scene.mob.SceneMob;
@@ -13,7 +14,6 @@ import me.mykindos.betterpvp.core.scene.mob.ai.AIComponent;
 import me.mykindos.betterpvp.core.scene.mob.ai.AIControl;
 import me.mykindos.betterpvp.core.scene.mob.animation.MobAnimation;
 import me.mykindos.betterpvp.core.scene.mob.sound.MobSound;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import org.bukkit.Bukkit;
@@ -48,13 +48,14 @@ import java.util.function.LongSupplier;
  * dodged swing whiffs.
  * <p>
  * Tuning fields default to sensible values and can be overridden fluently at attach time,
- * e.g. {@code getAi().add(new MeleeAttackComponent(this).damage(8).cooldownMillis(800))}.
+ * e.g. {@code getAi().add(new MeleeAttackComponent(this, dispatcher, damageEventProcessor).damage(8))}.
  */
 @Accessors(fluent = true, chain = true)
 public class MeleeAttackComponent implements AIComponent {
 
     private final SceneMob mob;
     private final LongSupplier clock;
+    private final DamageEventProcessor damageEventProcessor;
 
     /** Distance (in blocks) within which the mob will strike rather than keep chasing. */
     @Setter
@@ -107,14 +108,17 @@ public class MeleeAttackComponent implements AIComponent {
     /** The keyframe dispatcher, only asked for once the mob has a model. */
     private final Provider<ModelEngineScriptDispatcher> dispatcher;
 
-    public MeleeAttackComponent(SceneMob mob, Provider<ModelEngineScriptDispatcher> dispatcher) {
-        this(mob, System::currentTimeMillis, dispatcher);
+    public MeleeAttackComponent(SceneMob mob, Provider<ModelEngineScriptDispatcher> dispatcher,
+                                DamageEventProcessor damageEventProcessor) {
+        this(mob, System::currentTimeMillis, dispatcher, damageEventProcessor);
     }
 
-    public MeleeAttackComponent(SceneMob mob, LongSupplier clock, Provider<ModelEngineScriptDispatcher> dispatcher) {
+    public MeleeAttackComponent(SceneMob mob, LongSupplier clock, Provider<ModelEngineScriptDispatcher> dispatcher,
+                                DamageEventProcessor damageEventProcessor) {
         this.mob = mob;
         this.clock = clock;
         this.dispatcher = dispatcher;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -213,7 +217,7 @@ public class MeleeAttackComponent implements AIComponent {
             return;
         }
         final LivingEntity entity = (LivingEntity) mob.getEntity();
-        UtilDamage.doDamage(new DamageEvent(
+        damageEventProcessor.processDamageEvent(new DamageEvent(
                 target,
                 entity,
                 entity,

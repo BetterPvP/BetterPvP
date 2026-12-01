@@ -5,7 +5,6 @@ import me.mykindos.betterpvp.core.chat.network.PrivateMessages;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.combat.attack.MeleeCombatSettings;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseRegistry;
-import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
 import me.mykindos.betterpvp.core.command.commands.admin.NetworkCompletions;
 import me.mykindos.betterpvp.core.command.loader.CoreCommandLoader;
@@ -30,7 +29,6 @@ import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
 import me.mykindos.betterpvp.core.framework.server.CrossServerMessageService;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
-import me.mykindos.betterpvp.core.listener.loader.CoreListenerLoader;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerLocator;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
@@ -51,13 +49,9 @@ public interface CoreSystemProvisions {
 
     CoreCommandLoader coreCommandLoader();
 
-    CoreListenerLoader coreListenerLoader();
-
     CrossServerMessageService crossServerMessageService();
 
     DamageCauseRegistry damageCauseRegistry();
-
-    DamageEventProcessor damageEventProcessor();
 
     DialogSessions dialogSessions();
 

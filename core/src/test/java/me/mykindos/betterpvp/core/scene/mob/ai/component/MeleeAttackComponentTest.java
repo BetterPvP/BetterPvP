@@ -1,18 +1,17 @@
 package me.mykindos.betterpvp.core.scene.mob.ai.component;
 
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.scene.mob.MobFixture;
 import me.mykindos.betterpvp.core.scene.mob.MobFixture.TestMob;
 import me.mykindos.betterpvp.core.scene.mob.animation.MobAnimation;
 import me.mykindos.betterpvp.core.scene.mob.sound.MobSound;
 import me.mykindos.betterpvp.core.scene.mob.sound.SoundProvider;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedConstruction;
-import org.mockito.MockedStatic;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +23,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -43,12 +41,11 @@ class MeleeAttackComponentTest {
     private final List<List<?>> hits = new ArrayList<>();
     private final MockedConstruction<DamageEvent> damageEvents =
             mockConstruction(DamageEvent.class, (event, context) -> hits.add(context.arguments()));
-    private final MockedStatic<UtilDamage> damage = mockStatic(UtilDamage.class);
+    private final DamageEventProcessor processor = mock(DamageEventProcessor.class);
     private final LivingEntity target = fixture.living(near());
 
     @AfterEach
     void close() {
-        damage.close();
         damageEvents.close();
         fixture.close();
     }
@@ -64,14 +61,14 @@ class MeleeAttackComponentTest {
     }
 
     private MeleeAttackComponent melee() {
-        final MeleeAttackComponent melee = new MeleeAttackComponent(mob, fixture.clock(), () -> null);
+        final MeleeAttackComponent melee = new MeleeAttackComponent(mob, fixture.clock(), () -> null, processor);
         mob.setCurrentTarget(target);
         return melee;
     }
 
     @Test
     void ac16_runsWhileTheMobHasAValidTarget() {
-        final MeleeAttackComponent melee = new MeleeAttackComponent(mob, fixture.clock(), () -> null);
+        final MeleeAttackComponent melee = new MeleeAttackComponent(mob, fixture.clock(), () -> null, processor);
         assertFalse(melee.canStart());
 
         mob.setCurrentTarget(target);
@@ -104,7 +101,7 @@ class MeleeAttackComponentTest {
         assertEquals(target, hits.getFirst().get(0));
         assertEquals(fixture.body, hits.getFirst().get(1));
         assertEquals(4.0, hits.getFirst().get(hits.getFirst().size() - 1));
-        damage.verify(() -> UtilDamage.doDamage(damageEvents.constructed().getFirst()));
+        verify(processor).processDamageEvent(damageEvents.constructed().getFirst());
         verify(fixture.handler).playAnimation("attack", 0.2, 0.2, 1.0, true);
         verify(attackSound).resolve(mob);
         verify(fixture.pathfinder, never()).moveTo(any(Location.class), anyDouble());

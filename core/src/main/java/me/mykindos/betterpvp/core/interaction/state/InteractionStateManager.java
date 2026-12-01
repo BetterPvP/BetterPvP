@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.interaction.actor.PlayerInteractionActor;
 import me.mykindos.betterpvp.core.interaction.chain.InteractionChain;
 import me.mykindos.betterpvp.core.interaction.chain.InteractionChainNode;
 import me.mykindos.betterpvp.core.interaction.event.InteractionChainTimeoutEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -37,7 +36,6 @@ import java.util.concurrent.atomic.AtomicLong;
  * preventing state from bleeding between parallel executions of the same root input.
  */
 @CustomLog
-@BPvPListener
 @Singleton
 public class InteractionStateManager implements Listener {
 

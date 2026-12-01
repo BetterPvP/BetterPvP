@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.client.events.ClientQuitEvent;
 import me.mykindos.betterpvp.core.combat.events.KillContributionEvent;
 import me.mykindos.betterpvp.core.combat.stats.model.Contribution;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -22,7 +21,6 @@ import java.util.Map;
 
 /** Logs the unique items a player carries when they log in, log out, die or are killed. */
 @Singleton
-@BPvPListener
 @CustomLog
 public class UuidHolderListener implements Listener {
 

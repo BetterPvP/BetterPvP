@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.block.SmartBlockInstance;
 import me.mykindos.betterpvp.core.block.data.BlockRemovalCause;
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
@@ -27,7 +26,6 @@ import org.bukkit.event.world.StructureGrowEvent;
 
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 @CustomLog
 public class SmartBlockRemovalListener implements Listener {

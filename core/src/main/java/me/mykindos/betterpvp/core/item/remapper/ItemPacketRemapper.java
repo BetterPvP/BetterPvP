@@ -27,7 +27,6 @@ import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.pagination.LorePageService;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,7 +47,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
-@BPvPListener
 @Singleton
 @PluginAdapter("packetevents")
 public class ItemPacketRemapper implements PacketListener, Listener {

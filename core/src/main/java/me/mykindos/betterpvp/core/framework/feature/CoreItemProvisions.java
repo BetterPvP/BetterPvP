@@ -11,6 +11,8 @@ import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeBootstrap;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
+import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDController;
+import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
 import me.mykindos.betterpvp.core.item.impl.Blackroot;
 import me.mykindos.betterpvp.core.item.impl.CharcoalItem;
@@ -30,6 +32,7 @@ import me.mykindos.betterpvp.core.item.impl.cannon.ride.CannonRideService;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
 import me.mykindos.betterpvp.core.item.pagination.LoreRotationClock;
+import me.mykindos.betterpvp.core.item.purity.distribution.PurityDistributionRegistry;
 import me.mykindos.betterpvp.core.recipe.minecraft.MinecraftCraftingRecipeAdapter;
 import me.mykindos.betterpvp.core.repair.RepairConfig;
 import me.mykindos.betterpvp.core.repair.SalvageConfig;
@@ -82,6 +85,8 @@ public interface CoreItemProvisions {
 
     PunishmentRepository punishmentRepository();
 
+    PurityDistributionRegistry purityDistributionRegistry();
+
     RuleManager ruleManager();
 
     RunicDust runicDust();
@@ -95,6 +100,10 @@ public interface CoreItemProvisions {
     StatBuilder statBuilder();
 
     StatTypeRegistry statTypeRegistry();
+
+    UUIDController uuidController();
+
+    UUIDManager uuidManager();
 
     TypedConfig<ClientConfig> clientConfig();
 

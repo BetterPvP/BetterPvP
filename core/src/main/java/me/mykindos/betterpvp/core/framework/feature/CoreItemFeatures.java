@@ -6,12 +6,14 @@ import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import me.mykindos.betterpvp.core.item.adapter.MythicItemsFeature;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketablesFeature;
+import me.mykindos.betterpvp.core.item.component.impl.uuid.ItemUuidsFeature;
 import me.mykindos.betterpvp.core.item.impl.ItemsFeature;
 import me.mykindos.betterpvp.core.item.impl.buildersbox.BuildersBoxFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.CannonballsFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.CannonsFeature;
 import me.mykindos.betterpvp.core.item.impl.cannon.loader.CannonWorldFeature;
 import me.mykindos.betterpvp.core.item.listener.ItemListenersFeature;
+import me.mykindos.betterpvp.core.item.remapper.ItemPacketsFeature;
 
 /**
  * The features of core's items, blocks, recipes, metals, repair, interactions and clients: the packages {@code item},
@@ -49,8 +51,18 @@ interface CoreItemFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(ItemPacketsFeature.class)
+    Feature itemPackets(ItemPacketsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(ItemsFeature.class)
     Feature items(ItemsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ItemUuidsFeature.class)
+    Feature itemUuids(ItemUuidsFeature feature);
 
     @Binds
     @IntoMap

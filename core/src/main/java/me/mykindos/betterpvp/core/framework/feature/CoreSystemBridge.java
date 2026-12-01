@@ -67,6 +67,7 @@ import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
+import me.mykindos.betterpvp.core.tracking.PlayerActivityService;
 import me.mykindos.betterpvp.core.trade.TradeConfig;
 import me.mykindos.betterpvp.core.utilities.model.display.PlayerHeadProvider;
 
@@ -123,6 +124,7 @@ final class CoreSystemBridge extends AbstractModule {
         bind(NetworkRoster.class).toProvider(component::networkRoster);
         bind(PacketHatController.class).toProvider(component::packetHatController);
         bind(PersistentCooldownService.class).toProvider(component::persistentCooldownService);
+        bind(PlayerActivityService.class).toProvider(component::playerActivityService);
         bind(PlayerDataFlushes.class).toProvider(component::playerDataFlushes);
         bind(PlayerHeadProvider.class).toProvider(component::playerHeadProvider);
         bind(PlayerTransfer.class).toProvider(component::playerTransfer);

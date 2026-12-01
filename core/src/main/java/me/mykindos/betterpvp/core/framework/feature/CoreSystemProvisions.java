@@ -30,6 +30,7 @@ import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
+import me.mykindos.betterpvp.core.tracking.PlayerActivityService;
 import me.mykindos.betterpvp.core.trade.TradeConfig;
 
 /**
@@ -61,6 +62,8 @@ public interface CoreSystemProvisions {
     MeleeCombatSettings meleeCombatSettings();
 
     NetworkLayer networkLayer();
+
+    PlayerActivityService playerActivityService();
 
     PlayerTransfer playerTransfer();
 

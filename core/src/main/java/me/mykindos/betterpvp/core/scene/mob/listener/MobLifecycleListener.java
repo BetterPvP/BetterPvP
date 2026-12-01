@@ -1,8 +1,7 @@
 package me.mykindos.betterpvp.core.scene.mob.listener;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.mob.SceneMob;
 import me.mykindos.betterpvp.core.scene.mob.sound.MobSound;
@@ -19,14 +18,13 @@ import org.bukkit.event.entity.EntityRemoveEvent;
  * A chunk-managed mob is torn out only when its body dies. For any other cause the materialization
  * controller spawns its body again.
  */
-@BPvPListener
 @Singleton
 public class MobLifecycleListener implements Listener {
 
     private final SceneObjectRegistry registry;
 
     @Inject
-    private MobLifecycleListener(SceneObjectRegistry registry) {
+    MobLifecycleListener(SceneObjectRegistry registry) {
         this.registry = registry;
     }
 

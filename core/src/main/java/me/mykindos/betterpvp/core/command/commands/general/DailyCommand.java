@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.general;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.command.Command;
@@ -27,7 +27,7 @@ public class DailyCommand extends Command {
     private final Ledger ledger;
 
     @Inject
-    public DailyCommand(CooldownManager cooldownManager, Ledger ledger, TypedConfig<CommandsConfig> commandsConfig) {
+    DailyCommand(CooldownManager cooldownManager, Ledger ledger, TypedConfig<CommandsConfig> commandsConfig) {
         this.cooldownManager = cooldownManager;
         this.ledger = ledger;
         this.commandsConfig = commandsConfig;

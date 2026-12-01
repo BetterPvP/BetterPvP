@@ -9,6 +9,8 @@ import me.mykindos.betterpvp.core.light.LightManager;
 import me.mykindos.betterpvp.core.loot.chest.LootChestManager;
 import me.mykindos.betterpvp.core.quest.QuestRegistry;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationRegistry;
+import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
+import me.mykindos.betterpvp.core.scene.effect.SceneEffectRegistry;
 import me.mykindos.betterpvp.core.sound.SoundManager;
 import me.mykindos.betterpvp.core.supplycrate.item.CarePackageItem;
 import me.mykindos.betterpvp.core.supplycrate.item.RoyalCrateItem;
@@ -43,6 +45,8 @@ public interface CoreWorldProvisions {
 
     ManifestPublisher manifestPublisher();
 
+    ModelEngineScriptDispatcher modelEngineScriptDispatcher();
+
     NetworkPlacement networkPlacement();
 
     Presence presence();
@@ -50,6 +54,8 @@ public interface CoreWorldProvisions {
     QuestRegistry questRegistry();
 
     RoyalCrateItem royalCrateItem();
+
+    SceneEffectRegistry sceneEffectRegistry();
 
     SoundManager soundManager();
 

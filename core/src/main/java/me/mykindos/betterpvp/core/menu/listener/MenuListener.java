@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.core.menu.listener;
 
 import com.google.common.base.Preconditions;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.command.menus.PlayerInventoryMenu;
@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.inventory.item.Item;
 import me.mykindos.betterpvp.core.inventory.window.AbstractSingleWindow;
 import me.mykindos.betterpvp.core.inventory.window.Window;
 import me.mykindos.betterpvp.core.inventory.window.WindowManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.menu.CooldownButton;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.GameMode;
@@ -33,15 +32,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-@BPvPListener
 @Singleton
 @Slf4j
 public class MenuListener implements Listener {
 
-    @Inject
-    private CooldownManager cooldownManager;
-
+    private final CooldownManager cooldownManager;
     private final List<Gui> frozen = new ArrayList<>();
+
+    @Inject
+    MenuListener(CooldownManager cooldownManager) {
+        this.cooldownManager = cooldownManager;
+    }
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onClickStart(InventoryClickEvent event) {

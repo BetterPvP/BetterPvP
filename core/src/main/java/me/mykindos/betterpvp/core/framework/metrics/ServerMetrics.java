@@ -1,17 +1,16 @@
 package me.mykindos.betterpvp.core.framework.metrics;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tags;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.metrics.MetricsExporter;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
@@ -29,7 +28,6 @@ import java.lang.management.MemoryUsage;
  * Serves this server's players, tick time and heap after GC to Prometheus on {@code core.metrics.port}, with the
  * JVM's own meters. Every meter is tagged with the server's label and its role.
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class ServerMetrics implements Listener {
@@ -47,7 +45,7 @@ public class ServerMetrics implements Listener {
     private volatile double tps;
 
     @Inject
-    public ServerMetrics(ServerLabel serverLabel, RoleGate roleGate, TypedConfig<MetricsConfig> metricsConfig) {
+    ServerMetrics(ServerLabel serverLabel, RoleGate roleGate, TypedConfig<MetricsConfig> metricsConfig) {
         this.serverLabel = serverLabel;
         this.roleGate = roleGate;
         this.metricsConfig = metricsConfig;

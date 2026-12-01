@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.champions;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.types.NSingleGoalSimpleAchievement;
@@ -35,7 +35,7 @@ public class JackOfAllTradesAchievement extends NSingleGoalSimpleAchievement {
     private static final long GOAL_MS = 3_600_000L; // 1 hour per role
 
     @Inject
-    public JackOfAllTradesAchievement() {
+    JackOfAllTradesAchievement() {
         super("Jack of All Trades",
                 new NamespacedKey("champions", "jack_of_all_trades"),
                 AchievementCategories.CHAMPIONS,

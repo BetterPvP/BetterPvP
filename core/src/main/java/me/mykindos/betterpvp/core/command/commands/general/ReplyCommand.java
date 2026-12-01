@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.general;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.chat.network.PrivateMessages;
 import me.mykindos.betterpvp.core.client.Client;
@@ -23,7 +23,7 @@ public class ReplyCommand extends Command {
     private final PrivateMessages privateMessages;
 
     @Inject
-    public ReplyCommand(PrivateMessages privateMessages) {
+    ReplyCommand(PrivateMessages privateMessages) {
         this.privateMessages = privateMessages;
         aliases.add("r");
     }

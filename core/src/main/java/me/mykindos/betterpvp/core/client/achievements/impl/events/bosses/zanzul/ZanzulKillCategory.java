@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.events.bosses.zanzul;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategory;
 import me.mykindos.betterpvp.core.client.achievements.category.SubCategory;
@@ -14,7 +15,8 @@ import org.bukkit.Material;
 @SubCategory(EventCategory.class)
 public class ZanzulKillCategory extends AchievementCategory {
 
-    public ZanzulKillCategory() {
+    @Inject
+    ZanzulKillCategory() {
         super(AchievementCategories.EVENT_BOSS_ZANZUL);
     }
 

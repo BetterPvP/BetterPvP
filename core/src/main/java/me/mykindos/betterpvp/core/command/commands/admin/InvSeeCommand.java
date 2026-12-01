@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -25,7 +25,7 @@ public class InvSeeCommand extends Command {
     private final ComponentLookupService lookupService;
 
     @Inject
-    public InvSeeCommand(ClientManager clientManager, ItemRegistry registry, ComponentLookupService lookupService) {
+    InvSeeCommand(ClientManager clientManager, ItemRegistry registry, ComponentLookupService lookupService) {
         this.clientManager = clientManager;
         this.registry = registry;
         this.lookupService = lookupService;

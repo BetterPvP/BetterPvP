@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.scene.mob.listener;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import com.ticxo.modelengine.api.model.ModeledEntity;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
@@ -27,14 +27,13 @@ import org.bukkit.projectiles.ProjectileSource;
  * Auto-registered by the module's {@code ListenerLoader} via {@link BPvPListener}; no manual wiring
  * is required.
  */
-@BPvPListener
 @Singleton
 public class MobCombatListener implements Listener {
 
     private final SceneObjectRegistry registry;
 
     @Inject
-    private MobCombatListener(SceneObjectRegistry registry) {
+    MobCombatListener(SceneObjectRegistry registry) {
         this.registry = registry;
     }
 

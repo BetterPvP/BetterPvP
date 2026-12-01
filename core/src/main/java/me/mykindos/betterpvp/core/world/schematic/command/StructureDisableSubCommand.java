@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.world.schematic.command;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.construction.ConstructionResult;
@@ -20,7 +20,7 @@ import org.bukkit.entity.Player;
 import java.util.Optional;
 
 /** {@code /structure disable} disables the structure you are looking at until it is repaired. */
-@SubCommand(StructureCommand.class)
+@Singleton
 public class StructureDisableSubCommand extends Command {
 
     private final StructureViews views;
@@ -28,8 +28,8 @@ public class StructureDisableSubCommand extends Command {
     private final StructureCatalogue catalogue;
 
     @Inject
-    public StructureDisableSubCommand(StructureViews views, ConstructionService construction,
-                                      StructureCatalogue catalogue) {
+    StructureDisableSubCommand(StructureViews views, ConstructionService construction,
+                               StructureCatalogue catalogue) {
         this.views = views;
         this.construction = construction;
         this.catalogue = catalogue;

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.trade.currency;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
@@ -29,7 +29,7 @@ public class BalanceCurrency implements TradeCurrency {
     private final Ledger ledger;
 
     @Inject
-    public BalanceCurrency(@NotNull Ledger ledger) {
+    BalanceCurrency(@NotNull Ledger ledger) {
         this.ledger = ledger;
     }
 

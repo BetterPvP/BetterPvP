@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.clans;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategory;
 import me.mykindos.betterpvp.core.client.achievements.category.SubCategory;
@@ -13,7 +14,8 @@ import org.bukkit.Material;
 @Singleton
 @SubCategory(ClansCategory.class)
 public class CoreBreakerCategory extends AchievementCategory {
-    public CoreBreakerCategory() {
+    @Inject
+    CoreBreakerCategory() {
         super(AchievementCategories.CLANS_CORE_DAMAGE_TYPE);
     }
 

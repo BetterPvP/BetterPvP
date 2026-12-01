@@ -6,14 +6,11 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.clans.Clans;
-import me.mykindos.betterpvp.clans.clans.events.ClanDominanceChangeEvent;
 import me.mykindos.betterpvp.clans.clans.insurance.Insurance;
 import me.mykindos.betterpvp.clans.clans.insurance.InsuranceType;
 import me.mykindos.betterpvp.clans.clans.leaderboard.ClanLeaderboard;
 import me.mykindos.betterpvp.clans.clans.leveling.ClanPerkManager;
-import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageHandler;
-import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
 import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
@@ -28,18 +25,13 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.clans.ClansStat;
 import me.mykindos.betterpvp.core.components.clans.IClan;
 import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
-import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
 import me.mykindos.betterpvp.core.stats.Leaderboard;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
-import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import me.mykindos.betterpvp.core.world.zone.Zones;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
@@ -54,9 +46,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -89,8 +79,6 @@ public class ClanManager extends Manager<Long, Clan> {
 
     private final TypedConfig<ClanRulesConfig> rules;
 
-    private Map<Integer, Double> dominanceScale;
-
     @Getter
     private final ConcurrentLinkedQueue<Insurance> insuranceQueue;
 
@@ -111,10 +99,7 @@ public class ClanManager extends Manager<Long, Clan> {
         this.pillageHandler = pillageHandler;
         this.leaderboardManager = leaderboardManager;
         this.zoneManager = zoneManager;
-        this.dominanceScale = new HashMap<>();
         this.insuranceQueue = new ConcurrentLinkedQueue<>();
-
-        dominanceScale = relations.getDominanceScale();
 
         ClanPerkManager.getInstance().init();
     }
@@ -443,165 +428,6 @@ public class ClanManager extends Manager<Long, Clan> {
         }
 
         return true;
-    }
-
-    /**
-     * Calculates the dominance gain for a kill operation based on the sizes of the killed and killer squads.
-     * The calculation may depend on a fixed dominance gain or a dynamic scaling mechanism using a dominance scale.
-     *
-     * @param killedSquadSize the number of members in the squad that was killed
-     * @param killerSquadSize the number of members in the squad that performed the kill
-     * @return the dominance gain resulting from the kill operation
-     */
-    public double getDominanceForKill(int killedSquadSize, int killerSquadSize) {
-        final ClanRulesConfig config = rules.get();
-        if (config.isFixedDominanceGain()) {
-            return config.getDominanceGain();
-        }
-
-        final int maxClanMembers = config.getMaxMembers();
-        int sizeOffset = Math.min(maxClanMembers, maxClanMembers - Math.min(killerSquadSize - killedSquadSize, maxClanMembers));
-        return dominanceScale.getOrDefault(sizeOffset, 6D);
-    }
-
-    /**
-     * Applies dominance changes between two clans based on a kill event.
-     *
-     * This method determines the dominance impact when one clan (killed) is defeated by another clan (killer).
-     * It checks multiple conditions, such as whether both clans are valid, are enemies, and whether dominance settings allow for an increase.
-     * Dominance is then adjusted accordingly for both clans, triggering events and updating the repository as necessary.
-     *
-     * @param killed the clan that was defeated in the kill event; must not be null.
-     * @param killer the clan that initiated the kill and gains dominance; must not be null.
-     */
-    public double applyDominance(IClan killed, IClan killer) {
-        if (!isDominanceEnabled()) return 0;
-        if (killed == null || killer == null) return 0;
-        if (killed.equals(killer)) return 0;
-        if (!killed.isEnemy(killer)) return 0;
-
-        ClanEnemy killedEnemy = killed.getEnemy(killer).orElseThrow();
-        ClanEnemy killerEnemy = killer.getEnemy(killed).orElseThrow();
-
-        int killerSize = killer.getMembers().size();
-        int killedSize = killed.getMembers().size();
-
-        double dominance = getDominanceForKill(killedSize, killerSize);
-
-        if (!isPillageEnabled() && (killerEnemy.getDominance() + dominance) >= 100) {
-            //pillaging is disabled, so stop a pillage from happening
-            return dominance;
-        }
-
-        // If the killed players clan has no dominance on the killer players clan, then give dominance to the killer
-        if (killedEnemy.getDominance() == 0) {
-            killerEnemy.addDominance(dominance);
-        }
-        killedEnemy.takeDominance(dominance);
-
-        UtilServer.callEvent(new ClanDominanceChangeEvent(null, killer));
-        UtilServer.callEvent(new ClanDominanceChangeEvent(null, killed));
-
-        killed.messageClan("clans.combat.dominance-lost", new Object[]{
-                Component.text(dominance + "%", NamedTextColor.RED),
-                Component.text(killer.getName(), NamedTextColor.RED),
-                UtilMessage.deserialize(getDominanceString(killed, killer))
-        }, null, true);
-        killer.messageClan("clans.combat.dominance-gained", new Object[]{
-                Component.text(dominance + "%", NamedTextColor.GREEN),
-                Component.text(killed.getName(), NamedTextColor.RED),
-                UtilMessage.deserialize(getDominanceString(killer, killed))
-        }, null, true);
-
-        writer.get().killDominance(killer, killerEnemy, killed, killedEnemy, dominance);
-
-        if (killerEnemy.getDominance() == 100) {
-            startPillage(killer, killed);
-        }
-        return dominance;
-    }
-
-    /**
-     * Asks the Clans service to start the pillage, and starts it here only when this request is the one that did. Kills
-     * on two servers at once can both reach full dominance, and the pillage must start once.
-     */
-    private void startPillage(IClan killer, IClan killed) {
-        final Pillage pillage = new Pillage(killer, killed);
-        final long now = System.currentTimeMillis();
-        pillage.setPillageStartTime(now);
-        pillage.setPillageFinishTime(now + rules.get().getPillageDurationMinutes() * 60_000L);
-        pillage.setAbsolutionFinishTime(pillage.getPillageFinishTime());
-        writer.get().pillage(pillage).thenAccept(started -> {
-            if (started) {
-                UtilServer.runTask(clans, () -> UtilServer.callEvent(new PillageStartEvent(pillage)));
-            }
-        });
-    }
-
-    /**
-     * Calculates and retrieves a string representation of the dominance relationship
-     * between two clans. The returned string includes the dominance value and indicates
-     * any changes that may occur with the next kill, based on dominance thresholds.
-     *
-     * @param clan the clan for which the dominance string is being calculated
-     * @param enemyClan the enemy clan to compare dominance against
-     * @return a string representation of the dominance status between the two clans,
-     *         or an empty string if no significant dominance relationship is found
-     */
-    public String getDominanceString(IClan clan, IClan enemyClan) {
-        Optional<ClanEnemy> enemyOptional = clan.getEnemy(enemyClan);
-        Optional<ClanEnemy> theirEnemyOptional = enemyClan.getEnemy(clan);
-        if (enemyOptional.isPresent() && theirEnemyOptional.isPresent()) {
-
-            ClanEnemy enemy = enemyOptional.get();
-            ClanEnemy theirEnemy = theirEnemyOptional.get();
-
-
-            String text;
-            if (enemy.getDominance() > 0) {
-                boolean nextKillDoms = enemy.getDominance() + getDominanceForKill(enemyClan.getSquadCount(), clan.getSquadCount()) >= 100;
-                text = (nextKillDoms ? "<light_purple>+" : "<green>+") + enemy.getDominance() + "%";
-            } else if (theirEnemy.getDominance() > 0) {
-                boolean nextKillDoms = theirEnemy.getDominance() + getDominanceForKill(clan.getSquadCount(), enemyClan.getSquadCount()) >= 100;
-                text = (nextKillDoms ? "<light_purple>-" : "<red>-") + theirEnemy.getDominance() + "%";
-            } else {
-                return "";
-            }
-            return "<gray> (" + text + "<gray>)";
-        }
-        return "";
-    }
-
-    /**
-     * Generates a simple dominance string representation between two clans based on their dominance values.
-     *
-     * @param clan the clan for which the dominance interaction is being calculated
-     * @param enemyClan the enemy clan against which the dominance interaction is being calculated
-     * @return a {@link Component} representing the dominance status, which may include a dominance percentage
-     *         with associated color codes indicating the state, or an empty component if dominance is not present
-     */
-    public Component getSimpleDominanceString(IClan clan, IClan enemyClan) {
-        Optional<ClanEnemy> enemyOptional = clan.getEnemy(enemyClan);
-        Optional<ClanEnemy> theirEnemyOptional = enemyClan.getEnemy(clan);
-        if (enemyOptional.isPresent() && theirEnemyOptional.isPresent()) {
-
-            ClanEnemy enemy = enemyOptional.get();
-            ClanEnemy theirEnemy = theirEnemyOptional.get();
-
-
-            if (theirEnemy.getDominance() == 0 && enemy.getDominance() == 0) {
-                return Component.text(" 0", NamedTextColor.WHITE);
-            }
-            if (theirEnemy.getDominance() > 0) {
-                boolean nextKillDoms = theirEnemy.getDominance() + getDominanceForKill(clan.getSquadCount(), enemyClan.getSquadCount()) >= 100;
-                return Component.text(" +" + theirEnemy.getDominance() + "%", nextKillDoms ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.GREEN);
-            } else {
-                boolean nextKillDoms = enemy.getDominance() + getDominanceForKill(enemyClan.getSquadCount(), clan.getSquadCount()) >= 100;
-                return Component.text(" -" + enemy.getDominance() + "%", nextKillDoms ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.DARK_RED);
-            }
-
-        }
-        return Component.empty();
     }
 
     /**

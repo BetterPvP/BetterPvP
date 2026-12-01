@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.command.listener;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
@@ -8,7 +9,6 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.CommandManager;
 import me.mykindos.betterpvp.core.command.ICommand;
 import me.mykindos.betterpvp.core.command.IConsoleCommand;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -21,14 +21,14 @@ import java.util.Optional;
 import java.util.Set;
 
 @CustomLog
-@BPvPListener
+@Singleton
 public class CommandListener implements Listener {
 
     private final ClientManager clientManager;
     private final CommandManager commandManager;
 
     @Inject
-    public CommandListener(ClientManager clientManager, CommandManager commandManager) {
+    CommandListener(ClientManager clientManager, CommandManager commandManager) {
         this.clientManager = clientManager;
         this.commandManager = commandManager;
 

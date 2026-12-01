@@ -4,10 +4,12 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.stats.model.CombatData;
 import me.mykindos.betterpvp.core.combat.stats.model.CombatSort;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.stats.LeaderboardCategory;
+import me.mykindos.betterpvp.core.stats.LeaderboardSync;
 import me.mykindos.betterpvp.core.stats.PlayerLeaderboard;
 import me.mykindos.betterpvp.core.stats.SearchOptions;
 import me.mykindos.betterpvp.core.stats.sort.SortType;
@@ -50,8 +52,9 @@ public final class GlobalCombatLeaderboard extends PlayerLeaderboard<CombatData>
     private final Database database;
 
     @Inject
-    GlobalCombatLeaderboard(Core core, GlobalCombatStatsRepository repository, Database database) {
-        super(core);
+    GlobalCombatLeaderboard(Database database, LeaderboardSync leaderboardSync, ClientManager clientManager,
+                            GlobalCombatStatsRepository repository) {
+        super(database, leaderboardSync, clientManager);
         this.repository = repository;
         this.database = database;
         init();

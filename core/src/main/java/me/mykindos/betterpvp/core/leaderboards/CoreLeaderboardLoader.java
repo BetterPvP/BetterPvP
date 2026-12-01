@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.leaderboards;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.stats.Leaderboard;
@@ -17,7 +17,7 @@ import java.util.Set;
 public class CoreLeaderboardLoader extends LeaderboardLoader {
 
     @Inject
-    public CoreLeaderboardLoader(LeaderboardManager leaderboardManager, Core plugin) {
+    CoreLeaderboardLoader(LeaderboardManager leaderboardManager, Core plugin) {
         super(leaderboardManager, plugin);
     }
 

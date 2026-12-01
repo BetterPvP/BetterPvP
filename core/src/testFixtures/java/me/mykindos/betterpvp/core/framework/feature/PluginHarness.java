@@ -27,6 +27,7 @@ import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
 import me.mykindos.betterpvp.core.item.component.impl.durability.DurabilityComponentSerializer;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
 import me.mykindos.betterpvp.core.item.component.serialization.impl.UUIDPropertySerializer;
@@ -139,6 +140,10 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
                 known.putIfAbsent(ItemRegistry.class, registry);
                 known.putIfAbsent(ItemFactory.class, items.getInstance(ItemFactory.class));
             }
+            // Items build their access components from it, so it has to be real, over the harness's item registry
+            known.computeIfAbsent(RestrictedAccess.class, type -> Guice.createInjector(binder -> binder
+                            .bind(ItemRegistry.class).toInstance((ItemRegistry) known.get(ItemRegistry.class)))
+                    .getInstance(RestrictedAccess.class));
             // Features register their items through it, so it has to be real, over the harness's item registry
             known.computeIfAbsent(ItemLoader.class, type -> Guice.createInjector(binder -> {
                 binder.bind(ItemRegistry.class).toInstance((ItemRegistry) known.get(ItemRegistry.class));

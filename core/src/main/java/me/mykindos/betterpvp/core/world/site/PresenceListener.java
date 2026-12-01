@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -21,7 +20,6 @@ import org.jetbrains.annotations.NotNull;
  * list is the exception, being the one thing the server populates from the whole server rather than from what is
  * around you, so it is the only place separate instances leak into each other.
  */
-@BPvPListener
 @Singleton
 public class PresenceListener implements Listener {
 
@@ -29,7 +27,7 @@ public class PresenceListener implements Listener {
     private final EffectManager effects;
 
     @Inject
-    public PresenceListener(@NotNull Presence presence, @NotNull EffectManager effects) {
+    PresenceListener(@NotNull Presence presence, @NotNull EffectManager effects) {
         this.presence = presence;
         this.effects = effects;
     }

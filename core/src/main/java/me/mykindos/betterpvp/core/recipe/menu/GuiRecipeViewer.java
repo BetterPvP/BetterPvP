@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.core.inventory.gui.SlotElement;
 import me.mykindos.betterpvp.core.inventory.gui.structure.Markers;
 import me.mykindos.betterpvp.core.inventory.gui.structure.Structure;
 import me.mykindos.betterpvp.core.inventory.window.Window;
+import me.mykindos.betterpvp.core.item.menu.viewer.RecipeBrowsing;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.menu.button.BackTabButton;
 import me.mykindos.betterpvp.core.menu.button.PageBackwardButton;
@@ -30,7 +31,10 @@ import java.util.List;
 
 public class GuiRecipeViewer extends AbstractPagedGui<Gui> implements Windowed {
 
-    public GuiRecipeViewer(@NotNull Collection<Recipe<?>> recipes, @Nullable Windowed previousWindow) {
+    private final RecipeBrowsing browsing;
+
+    public GuiRecipeViewer(@NotNull RecipeBrowsing browsing, @NotNull Collection<Recipe<?>> recipes,
+                           @Nullable Windowed previousWindow) {
         super(9, 6, false, new Structure(
                 "0XXXXXXX0",
                 "0XXXXXXX0",
@@ -42,6 +46,7 @@ public class GuiRecipeViewer extends AbstractPagedGui<Gui> implements Windowed {
                 .addIngredient('<', PageBackwardButton.defaultTexture().withDisabledInvisible(true))
                 .addIngredient('>', PageForwardButton.defaultTexture().withDisabledInvisible(true))
                 .addIngredient('B', new BackTabButton(previousWindow)));
+        this.browsing = browsing;
 
         // Sort recipes: CraftingRecipe first, ImbuementRecipe last
         List<Recipe<?>> sortedRecipes = new ArrayList<>(recipes);
@@ -68,15 +73,15 @@ public class GuiRecipeViewer extends AbstractPagedGui<Gui> implements Windowed {
 
     private Gui createGui(Recipe<?> recipe) {
         if (recipe instanceof CastingMoldRecipe castingMoldRecipe) {
-            return new GuiCastingRecipeViewer(castingMoldRecipe);
+            return new GuiCastingRecipeViewer(browsing, castingMoldRecipe);
         } else if (recipe instanceof CraftingRecipe craftingRecipe) {
-            return new GuiCraftingRecipeViewer(craftingRecipe);
+            return new GuiCraftingRecipeViewer(browsing, craftingRecipe);
         } else if (recipe instanceof AnvilRecipe anvilRecipe) {
-            return new GuiHammeringRecipeViewer(anvilRecipe);
+            return new GuiHammeringRecipeViewer(browsing, anvilRecipe);
         } else if (recipe instanceof ImbuementRecipe imbuementRecipe) {
-            return new GuiImbuingRecipeViewer(imbuementRecipe);
+            return new GuiImbuingRecipeViewer(browsing, imbuementRecipe);
         } else if (recipe instanceof SmeltingRecipe smeltingRecipe) {
-            return new GuiSmeltingRecipeViewer(smeltingRecipe);
+            return new GuiSmeltingRecipeViewer(browsing, smeltingRecipe);
         } else {
             throw new IllegalArgumentException("Unsupported recipe type: " + recipe.getClass().getName());
         }

@@ -64,14 +64,14 @@ class MeleeAttackComponentTest {
     }
 
     private MeleeAttackComponent melee() {
-        final MeleeAttackComponent melee = new MeleeAttackComponent(mob, fixture.clock());
+        final MeleeAttackComponent melee = new MeleeAttackComponent(mob, fixture.clock(), () -> null);
         mob.setCurrentTarget(target);
         return melee;
     }
 
     @Test
     void ac16_runsWhileTheMobHasAValidTarget() {
-        final MeleeAttackComponent melee = new MeleeAttackComponent(mob, fixture.clock());
+        final MeleeAttackComponent melee = new MeleeAttackComponent(mob, fixture.clock(), () -> null);
         assertFalse(melee.canStart());
 
         mob.setCurrentTarget(target);

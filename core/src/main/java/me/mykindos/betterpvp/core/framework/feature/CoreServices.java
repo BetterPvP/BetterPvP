@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.core.client.achievements.category.AchievementCatego
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.client.repository.ClientSQLLayer;
 import me.mykindos.betterpvp.core.client.stats.RealmManager;
 import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
@@ -42,7 +43,9 @@ import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
 import me.mykindos.betterpvp.core.item.impl.ability.EndlessQuiverAbility;
+import me.mykindos.betterpvp.core.item.impl.buildersbox.BuildersBox;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerInteraction;
 import me.mykindos.betterpvp.core.item.model.override.ItemModelOverrideService;
@@ -50,6 +53,7 @@ import me.mykindos.betterpvp.core.item.purity.bias.PurityReforgeBiasRegistry;
 import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
 import me.mykindos.betterpvp.core.item.temper.TemperService;
+import me.mykindos.betterpvp.core.light.LightManager;
 import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.loot.chest.LootChestManager;
@@ -65,11 +69,15 @@ import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactoryManager;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
+import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
+import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
 import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
 import me.mykindos.betterpvp.core.stats.LeaderboardSync;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
+import me.mykindos.betterpvp.core.supplycrate.item.CarePackageItem;
+import me.mykindos.betterpvp.core.supplycrate.item.RoyalCrateItem;
 import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.tracking.PlayerActivityService;
 import me.mykindos.betterpvp.core.utilities.model.display.PlayerHeadProvider;
@@ -130,9 +138,15 @@ public interface CoreServices {
 
     BlueprintSessions blueprintSessions();
 
+    BuildersBox buildersBox();
+
     CannonService cannonService();
 
+    CarePackageItem carePackageItem();
+
     ClientManager clientManager();
+
+    ClientSQLLayer clientSQLLayer();
 
     CombatFeaturesService combatFeaturesService();
 
@@ -212,6 +226,8 @@ public interface CoreServices {
 
     Ledger ledger();
 
+    LightManager lightManager();
+
     LogRepository logRepository();
 
     LootChestManager lootChestManager();
@@ -221,6 +237,8 @@ public interface CoreServices {
     LootTableRegistry lootTableRegistry();
 
     MessageBus messageBus();
+
+    ModelEngineScriptDispatcher modelEngineScriptDispatcher();
 
     MoraleEngine moraleEngine();
 
@@ -268,7 +286,11 @@ public interface CoreServices {
 
     Residency residency();
 
+    RestrictedAccess restrictedAccess();
+
     RoleGate roleGate();
+
+    RoyalCrateItem royalCrateItem();
 
     RuneSlotDistributionRegistry runeSlotDistributionRegistry();
 
@@ -283,6 +305,8 @@ public interface CoreServices {
     SchematicService schematicService();
 
     ScopeResolver scopeResolver();
+
+    ScriptEffects scriptEffects();
 
     // Fully qualified, since the site package has a CrewService of its own
     me.mykindos.betterpvp.core.world.settler.crew.CrewService settlerCrewService();

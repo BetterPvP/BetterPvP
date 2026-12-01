@@ -9,6 +9,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
+import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.client.stats.StatContainer;
 import me.mykindos.betterpvp.core.client.stats.StatFilterType;
 import me.mykindos.betterpvp.core.client.stats.impl.IBuildableStat;
@@ -199,7 +200,8 @@ public class GameTeamMapNativeStat extends GameTeamMapStat implements IBuildable
     }
 
     @Override
-    public @NotNull IBuildableStat copyFromStatData(@NotNull String statType, JSONObject data) {
+    public @NotNull IBuildableStat copyFromStatData(@NotNull String statType, JSONObject data,
+                                                    @NotNull StatBuilder stats) {
         GameTeamMapNativeStat other = fromData(statType, data);
         this.action = other.action;
         this.gameName = other.gameName;

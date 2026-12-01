@@ -1,12 +1,14 @@
 package me.mykindos.betterpvp.clans.world.discovery.sighting;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
+import java.util.function.Supplier;
 import me.mykindos.betterpvp.clans.world.discovery.Expedition;
 import me.mykindos.betterpvp.clans.world.discovery.ExpeditionService;
 import me.mykindos.betterpvp.clans.world.discovery.Ocean;
 import me.mykindos.betterpvp.clans.world.island.IslandOfferProvider;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -24,14 +26,14 @@ import java.util.concurrent.ThreadLocalRandom;
 @Singleton
 public class SightingService {
 
-    private final SightingConfig config;
+    private final Supplier<SightingConfig> config;
     private final IslandOfferProvider offers;
     private final Provider<ExpeditionService> expeditions;
 
     private final Map<UUID, SightingField> fields = new ConcurrentHashMap<>();
 
     @Inject
-    public SightingService(@NotNull SightingConfig config, @NotNull IslandOfferProvider offers,
+    public SightingService(@NotNull TypedConfig<SightingConfig> config, @NotNull IslandOfferProvider offers,
                            @NotNull Provider<ExpeditionService> expeditions) {
         this.config = config;
         this.offers = offers;
@@ -51,7 +53,7 @@ public class SightingService {
         spawn(field, ocean, heading, dt);
 
         // Every quarter-second: the number changes by a few metres a tick and every sailor pays for each rewrite.
-        field.sweep(point -> ocean.localOf(point, heading), expedition::render, config, field.dueForLabels(now, 250L))
+        field.sweep(point -> ocean.localOf(point, heading), expedition::render, config.get(), field.dueForLabels(now, 250L))
                 .ifPresent(sighting -> expeditions.get().makeLandfall(expedition, sighting.getOffer()));
     }
 
@@ -71,12 +73,12 @@ public class SightingService {
      */
     private void spawn(@NotNull SightingField field, @NotNull Ocean ocean, double heading, double dt) {
         final ThreadLocalRandom random = ThreadLocalRandom.current();
-        if (random.nextDouble() >= config.getSightingsPerSecond() * dt) {
+        if (random.nextDouble() >= config.get().getSightingsPerSecond() * dt) {
             return;
         }
 
         final double bearing = random.nextDouble(-180.0, 180.0);
-        final double distance = random.nextDouble(config.getSpawnMinDistance(), config.getSpawnMaxDistance());
+        final double distance = random.nextDouble(config.get().getSpawnMinDistance(), config.get().getSpawnMaxDistance());
         offers.draw().ifPresent(offer -> field.add(new Sighting(ocean.pointAt(heading, bearing, distance), offer)));
     }
 

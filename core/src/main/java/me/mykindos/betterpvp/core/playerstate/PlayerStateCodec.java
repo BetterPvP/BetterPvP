@@ -4,8 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.bukkit.GameMode;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -23,7 +23,7 @@ public class PlayerStateCodec {
     private final ItemDataCodec itemCodec;
 
     @Inject
-    public PlayerStateCodec(@NotNull ItemDataCodec itemCodec) {
+    PlayerStateCodec(@NotNull ItemDataCodec itemCodec) {
         this.itemCodec = itemCodec;
     }
 

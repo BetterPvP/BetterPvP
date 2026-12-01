@@ -66,11 +66,12 @@ public class ScriptEffectBehavior extends ModelEngineScriptBehavior {
     /** Bone names already reported as missing, so a broken anchor is one log line, not one per frame. */
     private final Set<String> missingBones = ConcurrentHashMap.newKeySet();
 
-    public ScriptEffectBehavior(@NotNull SceneEntity owner, @NotNull ActiveModel model) {
-        super(model);
+    ScriptEffectBehavior(@NotNull SceneEntity owner, @NotNull ActiveModel model,
+                         @NotNull ModelEngineScriptDispatcher dispatcher, @NotNull SceneEffectRegistry registry) {
+        super(model, dispatcher);
         this.owner = owner;
         this.plugin = JavaPlugin.getPlugin(Core.class);
-        this.registry = plugin.getInjector().getInstance(SceneEffectRegistry.class);
+        this.registry = registry;
     }
 
     @Override

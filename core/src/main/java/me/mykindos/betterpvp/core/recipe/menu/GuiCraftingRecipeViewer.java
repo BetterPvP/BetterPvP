@@ -1,7 +1,5 @@
 package me.mykindos.betterpvp.core.recipe.menu;
 
-import com.google.inject.Injector;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.inventory.item.impl.PaginatedLoreItem;
@@ -10,6 +8,7 @@ import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.menu.viewer.ItemButton;
+import me.mykindos.betterpvp.core.item.menu.viewer.RecipeBrowsing;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.Menu;
 import me.mykindos.betterpvp.core.menu.Windowed;
@@ -25,7 +24,6 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.MalformedURLException;
@@ -50,10 +48,9 @@ public class GuiCraftingRecipeViewer extends AbstractGui implements Windowed {
 
     private final CraftingRecipe recipe;
 
-    public GuiCraftingRecipeViewer(CraftingRecipe recipe) {
+    public GuiCraftingRecipeViewer(RecipeBrowsing browsing, CraftingRecipe recipe) {
         super(7, 5);
-        final Injector injector = JavaPlugin.getPlugin(Core.class).getInjector();
-        ItemFactory itemFactory = injector.getInstance(ItemFactory.class);
+        final ItemFactory itemFactory = browsing.getItemFactory();
         this.recipe = recipe;
 
         for (int x = 4; x <= 6; x++) {
@@ -68,7 +65,7 @@ public class GuiCraftingRecipeViewer extends AbstractGui implements Windowed {
                 final int amount = ingredient.getAmount();
                 final ItemInstance instance = itemFactory.createPreview(baseItem);
                 instance.getItemStack().setAmount(amount);
-                setItem(x, y, new ItemButton(instance));
+                setItem(x, y, new ItemButton(browsing, instance));
             }
         }
 

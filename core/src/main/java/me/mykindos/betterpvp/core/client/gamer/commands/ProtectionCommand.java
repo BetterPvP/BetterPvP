@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.gamer.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.command.Command;
@@ -16,7 +16,7 @@ public class ProtectionCommand extends Command {
     private final EffectManager effectManager;
 
     @Inject
-    public ProtectionCommand(EffectManager effectManager) {
+    ProtectionCommand(EffectManager effectManager) {
         this.effectManager = effectManager;
     }
 

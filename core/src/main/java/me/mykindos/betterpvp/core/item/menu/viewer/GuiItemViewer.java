@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.core.item.menu.viewer;
 
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractPagedGui;
 import me.mykindos.betterpvp.core.inventory.gui.SlotElement;
 import me.mykindos.betterpvp.core.inventory.gui.structure.Markers;
@@ -35,7 +34,6 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.MalformedURLException;
@@ -85,6 +83,7 @@ public class GuiItemViewer extends AbstractPagedGui<GuiItemViewer.CachedEntry> i
         return thread;
     });
 
+    private final RecipeBrowsing browsing;
     private final ItemFactory itemFactory;
     private final RecipeRegistries recipeRegistries;
     private boolean customOnly = true;
@@ -93,7 +92,7 @@ public class GuiItemViewer extends AbstractPagedGui<GuiItemViewer.CachedEntry> i
     private CompletableFuture<Void> searchFuture = CompletableFuture.completedFuture(null);
     private final AtomicLong searchGeneration = new AtomicLong();
 
-    public GuiItemViewer(ItemFactory itemFactory, RecipeRegistries recipeRegistries) {
+    public GuiItemViewer(RecipeBrowsing browsing) {
         super(9, 6, false, new Structure(
                 "0XXX0XXX0",
                 "0XXX0XXX0",
@@ -110,7 +109,8 @@ public class GuiItemViewer extends AbstractPagedGui<GuiItemViewer.CachedEntry> i
                         .descriptionLines(List.of(Translations.rawComponentLines("core.menu.items.info.description")))
                         .build()));
 
-        this.recipeRegistries = recipeRegistries;
+        this.browsing = browsing;
+        this.recipeRegistries = browsing.getRecipeRegistries();
 
         setItem(45, new NameSearchButton(Translations.component("core.menu.search.subject.items"), () -> nameSearch, newName -> {
             nameSearch = newName;
@@ -135,7 +135,7 @@ public class GuiItemViewer extends AbstractPagedGui<GuiItemViewer.CachedEntry> i
             }
         });
 
-        this.itemFactory = itemFactory;
+        this.itemFactory = browsing.getItemFactory();
         refresh();
     }
 
@@ -191,7 +191,7 @@ public class GuiItemViewer extends AbstractPagedGui<GuiItemViewer.CachedEntry> i
             return null;
         }).thenAccept(result -> {
             if (result == null || searchGeneration.get() != myGen) return;
-            UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> {
+            UtilServer.runTask(browsing.getPlugin(), () -> {
                 if (searchGeneration.get() != myGen) return;
                 setContent(result);
                 for (Player player : findAllCurrentViewers()) {
@@ -226,7 +226,7 @@ public class GuiItemViewer extends AbstractPagedGui<GuiItemViewer.CachedEntry> i
             for (int v : bag) sumSq += (long) v * v;
             double norm = Math.sqrt(sumSq);
             boolean minecraft = entry.getKey().getNamespace().equals("minecraft");
-            built.add(new CachedEntry(instance, lowerKey, bag, norm, instance.getRarity(), minecraft, new ItemButton(instance)));
+            built.add(new CachedEntry(instance, lowerKey, bag, norm, instance.getRarity(), minecraft, new ItemButton(browsing, instance)));
         }
         built.sort(Comparator.comparing(CachedEntry::lowerKey));
         return List.copyOf(built);

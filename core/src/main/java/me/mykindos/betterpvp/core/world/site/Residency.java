@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.client.events.ClientQuitEvent;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.WorldHandler;
 import org.bukkit.Bukkit;
@@ -39,7 +38,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * Both are read once per session, while the connection is still being configured, and held for as long as the player
  * is online. Everything that asks afterwards is on the main thread and gets the copy rather than a query.
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class Residency implements Listener {

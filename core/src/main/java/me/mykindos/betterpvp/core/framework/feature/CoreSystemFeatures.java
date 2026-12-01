@@ -4,6 +4,7 @@ import dagger.Binds;
 import dagger.Module;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
+import me.mykindos.betterpvp.core.chat.ChatFeature;
 import me.mykindos.betterpvp.core.cooldowns.CooldownsFeature;
 import me.mykindos.betterpvp.core.effects.EffectsFeature;
 import me.mykindos.betterpvp.core.energy.EnergyFeature;
@@ -25,6 +26,11 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(ActivityTrackingFeature.class)
     Feature activityTracking(ActivityTrackingFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ChatFeature.class)
+    Feature chat(ChatFeature feature);
 
     @Binds
     @IntoMap

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.network;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.properties.ClientPropertyUpdateEvent;
@@ -36,7 +36,7 @@ public class ClientRefresh implements Listener {
     private final ClientManager clientManager;
 
     @Inject
-    public ClientRefresh(@NotNull Core core, @NotNull ClientManager clientManager, @NotNull PlayerChanges changes) {
+    ClientRefresh(@NotNull Core core, @NotNull ClientManager clientManager, @NotNull PlayerChanges changes) {
         this.core = core;
         this.clientManager = clientManager;
         changes.listen(this::refresh);

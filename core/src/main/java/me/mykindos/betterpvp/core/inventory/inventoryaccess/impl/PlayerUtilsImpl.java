@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.inventory.inventoryaccess.impl;
 
-import com.google.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.inventory.inventoryaccess.abstraction.util.PlayerUtils;
 import me.mykindos.betterpvp.core.inventory.inventoryaccess.map.MapIcon;
@@ -29,7 +28,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-@Singleton
 @CustomLog
 public class PlayerUtilsImpl implements PlayerUtils {
     

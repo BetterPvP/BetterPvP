@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
-import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
 import me.mykindos.betterpvp.core.block.impl.anvil.operation.AnvilOperationResolver;
 import me.mykindos.betterpvp.core.client.ClientConfig;
-import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategoryManager;
 import me.mykindos.betterpvp.core.client.network.PlayerChanges;
+import me.mykindos.betterpvp.core.client.punishments.PunishmentHandler;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentRepository;
 import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
 import me.mykindos.betterpvp.core.client.repository.ClientSQLLayer;
@@ -36,8 +35,10 @@ import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
 import me.mykindos.betterpvp.core.item.pagination.LoreRotationClock;
 import me.mykindos.betterpvp.core.item.purity.distribution.PurityDistributionRegistry;
+import me.mykindos.betterpvp.core.metal.Runesteel.OreBlock;
 import me.mykindos.betterpvp.core.metal.casting.CastingMoldRecipeRegistry;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingManager;
+import me.mykindos.betterpvp.core.recipe.crafting.menu.CraftingTableMenus;
 import me.mykindos.betterpvp.core.recipe.minecraft.MinecraftCraftingRecipeAdapter;
 import me.mykindos.betterpvp.core.recipe.smelting.AlloyRegistry;
 import me.mykindos.betterpvp.core.recipe.smelting.SmeltingRecipeRegistry;
@@ -54,8 +55,6 @@ import me.mykindos.betterpvp.core.repair.SalvageService;
  * through the bridge. Each lane adds its provisions here in type-name order, with its typed configs last.
  */
 public interface CoreItemProvisions {
-
-    AchievementCategoryManager achievementCategoryManager();
 
     AlloyRegistry alloyRegistry();
 
@@ -89,6 +88,8 @@ public interface CoreItemProvisions {
 
     CraftingManager craftingManager();
 
+    CraftingTableMenus craftingTableMenus();
+
     CutStone cutStone();
 
     EternalFlame eternalFlame();
@@ -99,7 +100,11 @@ public interface CoreItemProvisions {
 
     MinecraftCraftingRecipeAdapter minecraftCraftingRecipeAdapter();
 
+    OreBlock runesteelOreBlock();
+
     PlayerChanges playerChanges();
+
+    PunishmentHandler punishmentHandler();
 
     PunishmentRepository punishmentRepository();
 
@@ -118,8 +123,6 @@ public interface CoreItemProvisions {
     ShadowQuill shadowQuill();
 
     SmartBlockDataManager smartBlockDataManager();
-
-    SmartBlockFactory smartBlockFactory();
 
     SmeltingRecipeRegistry smeltingRecipeRegistry();
 

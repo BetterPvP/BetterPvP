@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.client.properties.ClientProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
@@ -27,6 +26,18 @@ import java.util.List;
 
 @Singleton
 public class ClientCommand extends Command {
+
+    @Inject
+    ClientCommand(AdminSubCommand admin, SearchSubCommand search, PromoteSubCommand promote, DemoteSubCommand demote,
+                  CountSubCommand count, SetMediaChannelSubCommand setMediaChannel) {
+        subCommands.add(admin);
+        subCommands.add(search);
+        subCommands.add(promote);
+        subCommands.add(demote);
+        subCommands.add(count);
+        subCommands.add(setMediaChannel);
+    }
+
     @Override
     public String getName() {
         return "client";
@@ -43,11 +54,14 @@ public class ClientCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(ClientCommand.class)
-    private static class AdminSubCommand extends Command {
+    static final class AdminSubCommand extends Command {
+
+        private final ClientManager clientManager;
 
         @Inject
-        private ClientManager clientManager;
+        AdminSubCommand(ClientManager clientManager) {
+            this.clientManager = clientManager;
+        }
 
         @Override
         public String getName() {
@@ -82,11 +96,14 @@ public class ClientCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(ClientCommand.class)
-    private static class SearchSubCommand extends Command {
+    static final class SearchSubCommand extends Command {
+
+        private final ClientManager clientManager;
 
         @Inject
-        private ClientManager clientManager;
+        SearchSubCommand(ClientManager clientManager) {
+            this.clientManager = clientManager;
+        }
 
         @Override
         public String getName() {
@@ -146,11 +163,14 @@ public class ClientCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(ClientCommand.class)
-    private static class PromoteSubCommand extends Command {
+    static final class PromoteSubCommand extends Command {
+
+        private final ClientManager clientManager;
 
         @Inject
-        private ClientManager clientManager;
+        PromoteSubCommand(ClientManager clientManager) {
+            this.clientManager = clientManager;
+        }
 
         @Override
         public String getName() {
@@ -211,11 +231,14 @@ public class ClientCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(ClientCommand.class)
-    private static class DemoteSubCommand extends Command {
+    static final class DemoteSubCommand extends Command {
+
+        private final ClientManager clientManager;
 
         @Inject
-        private ClientManager clientManager;
+        DemoteSubCommand(ClientManager clientManager) {
+            this.clientManager = clientManager;
+        }
 
         @Override
         public String getName() {
@@ -285,11 +308,14 @@ public class ClientCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(ClientCommand.class)
-    private static class CountSubCommand extends Command {
+    static final class CountSubCommand extends Command {
+
+        private final ClientManager clientManager;
 
         @Inject
-        private ClientManager clientManager;
+        CountSubCommand(ClientManager clientManager) {
+            this.clientManager = clientManager;
+        }
 
         @Override
         public String getName() {
@@ -313,11 +339,14 @@ public class ClientCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(ClientCommand.class)
-    private static class SetMediaChannelSubCommand extends Command {
+    static final class SetMediaChannelSubCommand extends Command {
+
+        private final ClientManager clientManager;
 
         @Inject
-        private ClientManager clientManager;
+        SetMediaChannelSubCommand(ClientManager clientManager) {
+            this.clientManager = clientManager;
+        }
 
         @Override
         public String getName() {

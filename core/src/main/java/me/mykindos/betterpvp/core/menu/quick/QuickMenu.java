@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.menu.viewer.GuiItemViewer;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
+import me.mykindos.betterpvp.core.recipe.crafting.menu.CraftingTableMenus;
 import me.mykindos.betterpvp.core.recipe.crafting.menu.GuiCraftingTable;
 import me.mykindos.betterpvp.core.settings.menus.SettingsMenu;
 import me.mykindos.betterpvp.core.stats.menu.LeaderboardCategoryMenu;
@@ -66,7 +67,8 @@ public class QuickMenu {
             case 2 -> {
                 UtilServer.runTask(plugin, () -> {
                     swapCursor(player, () -> {
-                        final GuiCraftingTable gui = plugin.getInjector().getInstance(GuiCraftingTable.class);
+                        final GuiCraftingTable gui = plugin.getInjector().getInstance(CraftingTableMenus.class)
+                                .create();
                         gui.show(player);
                     });
                 });

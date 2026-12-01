@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.metal;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import org.bukkit.Color;
@@ -12,7 +12,7 @@ public class Steel {
     @Singleton
     public static class Alloy extends me.mykindos.betterpvp.core.recipe.smelting.Alloy {
         @Inject
-        public Alloy(Steel.Ingot ingot) {
+        Alloy(Steel.Ingot ingot) {
             super("Steel Alloy", "steel", ingot, Color.fromRGB(117, 117, 117), 950f);
         }
     }
@@ -21,7 +21,7 @@ public class Steel {
     @ItemKey("core:steel_ingot")
     public static class Ingot extends MetalItem {
         @Inject
-        public Ingot() {
+        Ingot() {
             super(translatableName("core.item.steel-ingot.name"), "steel_ingot", ItemRarity.COMMON);
         }
     }
@@ -29,7 +29,7 @@ public class Steel {
     @Singleton
     public static class Block extends MetalBlock {
         @Inject
-        public Block() {
+        Block() {
             super("steel_block", "Steel Block", "steel_block", 5, Material.IRON_BLOCK, Material.IRON_PICKAXE);
         }
     }
@@ -38,7 +38,7 @@ public class Steel {
     @ItemKey("core:steel_block")
     public static class BlockItem extends MetalBlockItem {
         @Inject
-        public BlockItem() {
+        BlockItem() {
             super(translatableName("core.item.steel-block.name"), "steel_block", ItemRarity.COMMON);
         }
     }

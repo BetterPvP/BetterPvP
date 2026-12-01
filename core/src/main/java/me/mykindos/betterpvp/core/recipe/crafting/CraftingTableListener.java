@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.core.recipe.crafting;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.recipe.crafting.menu.GuiCraftingTable;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
+import me.mykindos.betterpvp.core.recipe.crafting.menu.CraftingTableMenus;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -15,11 +14,11 @@ import org.bukkit.inventory.CraftingInventory;
 @BPvPListener
 public class CraftingTableListener implements Listener {
 
-    private final Core core;
+    private final CraftingTableMenus craftingTables;
 
     @Inject
-    private CraftingTableListener(Core core) {
-        this.core = core;
+    CraftingTableListener(CraftingTableMenus craftingTables) {
+        this.craftingTables = craftingTables;
     }
 
     /**
@@ -36,8 +35,7 @@ public class CraftingTableListener implements Listener {
         }
 
         event.setCancelled(true);
-        final GuiCraftingTable gui = core.getInjector().getInstance(GuiCraftingTable.class);
-        gui.show(player);
+        craftingTables.create().show(player);
     }
 
 }

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.events.bosses.dreadbeard;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
@@ -13,7 +13,7 @@ import org.bukkit.NamespacedKey;
 public class DreadbeardAchievementLoader extends SingleSimpleAchievementConfigLoader<DreadbeardKillAchievement> {
 
     @Inject
-    public DreadbeardAchievementLoader(Core plugin) {
+    DreadbeardAchievementLoader(Core plugin) {
         super(plugin);
     }
 

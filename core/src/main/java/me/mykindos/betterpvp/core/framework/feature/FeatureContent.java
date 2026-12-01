@@ -4,6 +4,7 @@ import lombok.Value;
 import me.mykindos.betterpvp.core.block.SmartBlock;
 import me.mykindos.betterpvp.core.client.achievements.IAchievement;
 import me.mykindos.betterpvp.core.client.achievements.category.IAchievementCategory;
+import me.mykindos.betterpvp.core.client.achievements.types.loaded.IConfigAchievementLoader;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.stats.Leaderboard;
 import me.mykindos.betterpvp.core.tips.Tip;
@@ -28,6 +29,7 @@ public class FeatureContent {
     Collection<Tip> tips;
     Collection<IAchievementCategory> achievementCategories;
     Collection<IAchievement> achievements;
+    Collection<IConfigAchievementLoader<?>> achievementLoaders;
     Collection<SmartBlock> smartBlocks;
 
     public static Builder builder() {
@@ -41,6 +43,7 @@ public class FeatureContent {
         private final List<Tip> tips = new ArrayList<>();
         private final List<IAchievementCategory> achievementCategories = new ArrayList<>();
         private final List<IAchievement> achievements = new ArrayList<>();
+        private final List<IConfigAchievementLoader<?>> achievementLoaders = new ArrayList<>();
         private final List<SmartBlock> smartBlocks = new ArrayList<>();
 
         private Builder() {
@@ -71,6 +74,12 @@ public class FeatureContent {
             return this;
         }
 
+        /** Loaders that build achievements from the settings in {@code achievements.yml}. */
+        public Builder achievementLoaders(IConfigAchievementLoader<?>... loaders) {
+            this.achievementLoaders.addAll(List.of(loaders));
+            return this;
+        }
+
         public Builder smartBlocks(SmartBlock... smartBlocks) {
             this.smartBlocks.addAll(List.of(smartBlocks));
             return this;
@@ -78,7 +87,8 @@ public class FeatureContent {
 
         public FeatureContent build() {
             return new FeatureContent(List.copyOf(items), List.copyOf(leaderboards), List.copyOf(tips),
-                    List.copyOf(achievementCategories), List.copyOf(achievements), List.copyOf(smartBlocks));
+                    List.copyOf(achievementCategories), List.copyOf(achievements), List.copyOf(achievementLoaders),
+                    List.copyOf(smartBlocks));
         }
 
     }

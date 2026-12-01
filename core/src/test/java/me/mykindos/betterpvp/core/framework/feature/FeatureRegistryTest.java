@@ -3,15 +3,19 @@ package me.mykindos.betterpvp.core.framework.feature;
 import jakarta.inject.Provider;
 import me.mykindos.betterpvp.core.block.SmartBlock;
 import me.mykindos.betterpvp.core.block.SmartBlockRegistry;
+import me.mykindos.betterpvp.core.client.achievements.IAchievement;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
+import me.mykindos.betterpvp.core.client.achievements.types.loaded.IConfigAchievementLoader;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.loader.CommandLoader;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
 import me.mykindos.betterpvp.core.tips.Tip;
 import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
+import org.bukkit.NamespacedKey;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -33,6 +37,7 @@ class FeatureRegistryTest {
     private final TipManager tipManager = new TipManager();
     private final BPvPPlugin plugin = mock(BPvPPlugin.class);
     private final CoreServices services = mock(CoreServices.class);
+    private final AchievementManager achievementManager = mock(AchievementManager.class);
 
     FeatureRegistryTest() {
         when(plugin.getReloadables()).thenReturn(reloadables);
@@ -40,7 +45,7 @@ class FeatureRegistryTest {
         when(services.updateEventExecutor()).thenReturn(mock(UpdateEventExecutor.class));
         when(services.tipManager()).thenReturn(tipManager);
         when(services.leaderboardManager()).thenReturn(mock(LeaderboardManager.class));
-        when(services.achievementManager()).thenReturn(mock(AchievementManager.class));
+        when(services.achievementManager()).thenReturn(achievementManager);
     }
 
     @Test
@@ -137,6 +142,36 @@ class FeatureRegistryTest {
 
         verify(blocks).registerBlock(block);
         assertTrue(registry.registeredTypes().contains(block.getClass()));
+    }
+
+    @Test
+    void anAchievementLoadersAchievementsAreRegisteredAndTheLoaderRecordedForTheScanToSkip() {
+        final IAchievement achievement = mock(IAchievement.class);
+        final NamespacedKey key = new NamespacedKey("test", "deaths_10");
+        when(achievement.getNamespacedKey()).thenReturn(key);
+        final IConfigAchievementLoader<IAchievement> loader = new IConfigAchievementLoader<>() {
+            @Override
+            public Collection<IAchievement> loadAchievements(ExtendedYamlConfiguration config) {
+                return List.of(achievement);
+            }
+
+            @Override
+            public NamespacedKey getTypeKey() {
+                return new NamespacedKey("test", "deaths");
+            }
+        };
+        final Feature feature = new Feature() {
+            @Override
+            public FeatureContent content() {
+                return FeatureContent.builder().achievementLoaders(loader).build();
+            }
+        };
+
+        final FeatureRegistry registry = new FeatureRegistry(plugin, mock(CommandLoader.class), services);
+        registry.enable(Map.of(First.class, () -> feature));
+
+        verify(achievementManager).addObject(key, achievement, plugin);
+        assertTrue(registry.registeredTypes().contains(loader.getClass()));
     }
 
     private static final class First {

@@ -30,7 +30,6 @@ dependencies {
     paperweight.paperDevBundle(libs.versions.paper)
     api(project(":ledger"))
     api(project(":structure-format"))
-    implementation(libs.reflections)
     implementation(libs.hikari.cp)
     implementation(project(":network-protocol"))
     implementation(project(":sessions"))
@@ -64,13 +63,15 @@ dependencies {
         exclude(group = "org.lz4", module = "lz4-java")
     }
 
-    // Dagger builds the core services that have moved off Guice. Paper loads its runtime (paperLibrary below).
+    // Dagger builds core's services. Paper loads its runtime (paperLibrary below).
     compileOnly(libs.dagger)
     compileOnly(libs.jakarta.inject)
     annotationProcessor(libs.dagger.compiler)
 
     annotationProcessor(libs.lombok)
     testImplementation(libs.bundles.test)
+    // Tests that check what each feature takes read class names without loading the classes
+    testImplementation(libs.reflections)
     testImplementation(libs.dagger)
     testCompileOnly(libs.lombok)
     testAnnotationProcessor(libs.lombok)
@@ -99,7 +100,6 @@ dependencies {
     testFixturesApi("org.mockito:mockito-core:5.23.0")
     // OptionalPlugins makes a plugin instance without running its constructor, the version Mockito brings
     testFixturesImplementation("org.objenesis:objenesis:3.3")
-    testFixturesImplementation(libs.guice)
     // CoreServices hands out services built on PacketEvents, and a proxy of it loads every type it returns
     testFixturesImplementation(libs.packetevents)
     testFixturesImplementation(libs.jooq)
@@ -121,7 +121,6 @@ dependencies {
     paperLibrary(libs.jackson.core)
     paperLibrary(libs.jackson.annotations)
     paperLibrary(libs.jackson.databind)
-    paperLibrary(libs.guice)
     paperLibrary(libs.dagger)
     paperLibrary(libs.commons.text)
     paperLibrary(libs.commons.math3)

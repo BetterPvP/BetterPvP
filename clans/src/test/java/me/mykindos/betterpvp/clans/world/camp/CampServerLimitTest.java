@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.clans.world.camp;
 
-import me.mykindos.betterpvp.core.config.Config;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.config.TypedConfig;
@@ -49,10 +48,6 @@ class CampServerLimitTest {
         final TypedConfig<CampServerConfig> config = mock(TypedConfig.class);
         when(config.get()).thenReturn(CampServerConfig.read(new ExtendedYamlConfiguration()));
         return new CampServerLimit(agones, new RoleGate(role), config);
-    }
-
-    private static int defaultOf(Class<?> owner, String name) throws NoSuchFieldException {
-        return Integer.parseInt(owner.getDeclaredField(name).getAnnotation(Config.class).defaultValue());
     }
 
     private static void startUp(CampServerLimit limit) {

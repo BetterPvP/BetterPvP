@@ -2,7 +2,7 @@ package me.mykindos.betterpvp.core.framework.role;
 
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
+import me.mykindos.betterpvp.core.framework.feature.Feature;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,7 +27,7 @@ class RoleDeclarationsTest {
     @BeforeAll
     static void scan() {
         final Reflections reflections = new Reflections("me.mykindos.betterpvp.core");
-        features = new HashSet<>(reflections.getTypesAnnotatedWith(BPvPListener.class));
+        features = new HashSet<>(reflections.getSubTypesOf(Feature.class));
         features.addAll(reflections.getSubTypesOf(Command.class));
         features.addAll(reflections.getTypesAnnotatedWith(PluginAdapter.class));
 

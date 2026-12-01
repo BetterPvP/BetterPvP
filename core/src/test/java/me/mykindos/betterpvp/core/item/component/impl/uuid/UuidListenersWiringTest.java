@@ -1,9 +1,10 @@
 package me.mykindos.betterpvp.core.item.component.impl.uuid;
 
-import com.google.inject.Guice;
-import com.google.inject.Injector;
+import jakarta.inject.Singleton;
+import java.util.Map;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.framework.feature.ConstructorGraph;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import org.bukkit.event.EventHandler;
 import org.junit.jupiter.api.DisplayName;
@@ -34,26 +35,17 @@ class UuidListenersWiringTest {
             UuidWorldListener.class, UuidHolderListener.class);
 
     @Test
-    @DisplayName("Guice builds each listener once, and every listener that keeps state shares one trail")
+    @DisplayName("each listener is built once, and every listener that keeps state shares one trail")
     void oneInstanceEachAndOneTrail() throws Exception {
-        // Bound through providers, so Guice does not inject into the mocks themselves
-        final Core core = mock(Core.class);
-        final ItemFactory itemFactory = mock(ItemFactory.class);
-        final ClientManager clientManager = mock(ClientManager.class);
-        final UUIDManager uuidManager = new UUIDManager(mock(UUIDRepository.class));
-        final Injector injector = Guice.createInjector(binder -> {
-            binder.bind(Core.class).toProvider(() -> core);
-            binder.bind(ItemFactory.class).toProvider(() -> itemFactory);
-            binder.bind(ClientManager.class).toProvider(() -> clientManager);
-            binder.bind(UUIDManager.class).toProvider(() -> uuidManager);
-        });
-
-        for (Class<?> listener : LISTENERS) {
-            assertSame(injector.getInstance(listener), injector.getInstance(listener),
-                    listener.getSimpleName() + " was built twice, so its events would be handled twice");
+        for (Class<?> type : List.of(UUIDController.class, UuidInventoryListener.class, UuidWorldListener.class,
+                UuidHolderListener.class, UuidItemTrail.class)) {
+            assertTrue(type.isAnnotationPresent(Singleton.class),
+                    type.getSimpleName() + " is not a singleton, so Dagger would build it more than once");
         }
-        assertSame(trailOf(injector.getInstance(UuidInventoryListener.class)),
-                trailOf(injector.getInstance(UuidHolderListener.class)),
+        final ConstructorGraph graph = new ConstructorGraph(Map.of(Core.class, mock(Core.class),
+                ItemFactory.class, mock(ItemFactory.class), ClientManager.class, mock(ClientManager.class),
+                UUIDManager.class, new UUIDManager(mock(UUIDRepository.class))));
+        assertSame(trailOf(graph.get(UuidInventoryListener.class)), trailOf(graph.get(UuidHolderListener.class)),
                 "An item picked up in one listener must be known to the one that logs the logout");
     }
 

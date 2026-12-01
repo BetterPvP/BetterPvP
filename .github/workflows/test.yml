@@ -50,16 +50,7 @@ jobs:
       - name: Run unit tests and build jars
         run: ./gradlew test shadowJar
 
-      # Modules on Dagger may only shrink their Guice use. The table shows what each one has left.
-      - name: Check Guice ceilings
-        if: always()
-        run: |
-          status=0
-          ./gradlew guiceCeilings || status=$?
-          cat build/reports/guice/summary.md >> "$GITHUB_STEP_SUMMARY"
-          exit $status
-
-      # The end state: no Guice, getInjector() or Reflections outside di-allowlist, which only shrinks.
+      # No Guice, getInjector(), Reflections or service locator outside di-allowlist, which holds only the proxy's entry point.
       - name: Check the dependency injection allowlist
         if: always()
         run: |

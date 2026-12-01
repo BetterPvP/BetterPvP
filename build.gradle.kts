@@ -177,33 +177,6 @@ tasks.register("coverageFloors") {
     }
 }
 
-tasks.register("guiceCeilings") {
-    description = "Fails when a module uses Guice on more lines than its ceiling in <module>/guice-ceiling. " +
-            "-PupdateGuiceCeilings lowers the ceilings to the current counts."
-    group = "verification"
-    val moduleDirs = subprojects.associate { it.name to it.projectDir }
-    val summaryFile = layout.buildDirectory.file("reports/guice/summary.md").get().asFile
-    val update = providers.gradleProperty("updateGuiceCeilings").isPresent
-    doLast {
-        val rows = GuiceCeilings.check(moduleDirs, summaryFile)
-        logger.lifecycle(summaryFile.readText())
-        val over = rows.filter { it.over }.map { it.module }
-        if (over.isNotEmpty()) {
-            throw GradleException("More Guice than the ceiling allows in: ${over.joinToString()}. Use Dagger instead.")
-        }
-        val below = rows.filter { it.stale }
-        if (update) {
-            GuiceCeilings.lower(moduleDirs, below)
-            below.forEach { logger.lifecycle("guice: lowered ${it.module} to ${it.count}") }
-        } else {
-            below.forEach {
-                logger.lifecycle("guice: ${it.module} ${it.count} (ceiling ${it.ceiling}), " +
-                        "run ./gradlew guiceCeilings -PupdateGuiceCeilings to lower it")
-            }
-        }
-    }
-}
-
 tasks.register("diAllowlist") {
     description = "Fails when a main source outside di-allowlist imports Guice or Reflections, calls getInjector(), " +
             "or looks services up through getPlugin(...).getServices() or a static field. " +

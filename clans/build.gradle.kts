@@ -17,7 +17,6 @@ description = "Clans plugin for BetterPvP"
 dependencies {
     compileOnly(libs.bundles.paper)
     paperweight.paperDevBundle(libs.versions.paper)
-    implementation(libs.reflections)
     implementation(project(":clans-protocol"))
 
     compileOnly(project(":core"))
@@ -39,6 +38,8 @@ dependencies {
     compileOnly(libs.lombok)
 
     testImplementation(libs.bundles.test)
+    // ClanCommandsModuleTest finds the sub-command classes it checks
+    testImplementation(libs.reflections)
     testImplementation(project(":core"))
     testImplementation(project(":sessions"))
     testImplementation(testFixtures(project(":core")))

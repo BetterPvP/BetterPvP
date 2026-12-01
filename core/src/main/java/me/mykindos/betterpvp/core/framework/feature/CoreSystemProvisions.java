@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.core.combat.cause.DamageCauseRegistry;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
 import me.mykindos.betterpvp.core.command.commands.admin.NetworkCompletions;
+import me.mykindos.betterpvp.core.command.loader.CoreCommandLoader;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.effects.ProtectionConfig;
@@ -28,6 +29,7 @@ import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
 import me.mykindos.betterpvp.core.framework.server.CrossServerMessageService;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
+import me.mykindos.betterpvp.core.listener.loader.CoreListenerLoader;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackService;
@@ -45,6 +47,10 @@ import me.mykindos.betterpvp.core.trade.TradeConfig;
 public interface CoreSystemProvisions {
 
     ChatCallbacks chatCallbacks();
+
+    CoreCommandLoader coreCommandLoader();
+
+    CoreListenerLoader coreListenerLoader();
 
     CrossServerMessageService crossServerMessageService();
 

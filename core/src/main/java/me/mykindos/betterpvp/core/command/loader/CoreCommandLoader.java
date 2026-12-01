@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.command.loader;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.command.Command;
@@ -11,10 +12,11 @@ import org.reflections.Reflections;
 import java.util.Set;
 
 @CustomLog
+@Singleton
 public class CoreCommandLoader extends CommandLoader {
 
     @Inject
-    public CoreCommandLoader(Core plugin, CommandManager commandManager) {
+    CoreCommandLoader(Core plugin, CommandManager commandManager) {
         super(plugin, commandManager);
     }
 

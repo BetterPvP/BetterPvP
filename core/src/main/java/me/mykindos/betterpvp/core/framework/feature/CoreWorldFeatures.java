@@ -7,7 +7,10 @@ import dagger.multibindings.IntoMap;
 import me.mykindos.betterpvp.core.content.ContentFeature;
 import me.mykindos.betterpvp.core.cutscene.CutscenesFeature;
 import me.mykindos.betterpvp.core.light.LightFeature;
+import me.mykindos.betterpvp.core.loot.LootFeature;
+import me.mykindos.betterpvp.core.loot.chest.LootChestsFeature;
 import me.mykindos.betterpvp.core.sound.SoundFeature;
+import me.mykindos.betterpvp.core.supplycrate.SupplyCratesFeature;
 
 /**
  * The features of core's worlds, scenes, quests and their content: the packages {@code world}, {@code scene},
@@ -34,7 +37,22 @@ interface CoreWorldFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(LootChestsFeature.class)
+    Feature lootChests(LootChestsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(LootFeature.class)
+    Feature loot(LootFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(SoundFeature.class)
     Feature sound(SoundFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(SupplyCratesFeature.class)
+    Feature supplyCrates(SupplyCratesFeature feature);
 
 }

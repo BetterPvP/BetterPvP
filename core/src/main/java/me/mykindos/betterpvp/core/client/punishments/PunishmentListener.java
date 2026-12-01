@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.punishments;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.chat.channels.ChatChannel;
@@ -44,7 +44,7 @@ public class PunishmentListener implements Listener {
     private static final UUID MYKINDOS = UUID.fromString("e1f5d06b-685b-46a0-b22c-176d6aefffff");
 
     @Inject
-    public PunishmentListener(Core core, ClientManager clientManager) {
+    PunishmentListener(Core core, ClientManager clientManager) {
         this.core = core;
         this.clientManager = clientManager;
     }

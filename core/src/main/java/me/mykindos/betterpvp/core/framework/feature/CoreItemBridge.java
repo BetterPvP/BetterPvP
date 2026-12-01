@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.core.client.achievements.category.AchievementCatego
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.network.PlayerChanges;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
+import me.mykindos.betterpvp.core.client.punishments.PunishmentHandler;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentRepository;
 import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -53,10 +54,12 @@ import me.mykindos.betterpvp.core.item.purity.distribution.PurityDistributionReg
 import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
 import me.mykindos.betterpvp.core.item.temper.TemperService;
+import me.mykindos.betterpvp.core.metal.Runesteel.OreBlock;
 import me.mykindos.betterpvp.core.metal.casting.CastingMoldRecipeRegistry;
 import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingManager;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
+import me.mykindos.betterpvp.core.recipe.crafting.menu.CraftingTableMenus;
 import me.mykindos.betterpvp.core.recipe.minecraft.MinecraftCraftingRecipeAdapter;
 import me.mykindos.betterpvp.core.recipe.smelting.AlloyRegistry;
 import me.mykindos.betterpvp.core.recipe.smelting.SmeltingRecipeRegistry;
@@ -104,6 +107,7 @@ final class CoreItemBridge extends AbstractModule {
         bind(ComponentSerializationRegistry.class).toProvider(component::componentSerializationRegistry);
         bind(CraftingManager.class).toProvider(component::craftingManager);
         bind(CraftingRecipeRegistry.class).toProvider(component::craftingRecipeRegistry);
+        bind(CraftingTableMenus.class).toProvider(component::craftingTableMenus);
         bind(CutStone.class).toProvider(component::cutStone);
         bind(EndlessQuiverAbility.class).toProvider(component::endlessQuiverAbility);
         bind(EternalFlame.class).toProvider(component::eternalFlame);
@@ -114,7 +118,9 @@ final class CoreItemBridge extends AbstractModule {
         bind(LoreRotationClock.class).toProvider(component::loreRotationClock);
         bind(MinecraftCraftingRecipeAdapter.class).toProvider(component::minecraftCraftingRecipeAdapter);
         bind(OfflineMessagesHandler.class).toProvider(component::offlineMessagesHandler);
+        bind(OreBlock.class).toProvider(component::runesteelOreBlock);
         bind(PlayerChanges.class).toProvider(component::playerChanges);
+        bind(PunishmentHandler.class).toProvider(component::punishmentHandler);
         bind(PunishmentRepository.class).toProvider(component::punishmentRepository);
         bind(PurityDistributionRegistry.class).toProvider(component::purityDistributionRegistry);
         bind(PurityReforgeBiasRegistry.class).toProvider(component::purityReforgeBiasRegistry);

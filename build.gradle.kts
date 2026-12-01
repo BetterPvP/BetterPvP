@@ -204,6 +204,28 @@ tasks.register("guiceCeilings") {
     }
 }
 
+tasks.register("diAllowlist") {
+    description = "Fails when a main source outside di-allowlist imports Guice or Reflections or calls getInjector(). " +
+            "-PupdateDiAllowlist drops the entries that are free of them."
+    group = "verification"
+    val root = rootDir
+    val moduleDirs = subprojects.map { it.projectDir }
+    val summaryFile = layout.buildDirectory.file("reports/di/summary.md").get().asFile
+    val update = providers.gradleProperty("updateDiAllowlist").isPresent
+    doLast {
+        val result = DiAllowlist.check(root, moduleDirs, summaryFile)
+        logger.lifecycle(summaryFile.readText())
+        if (result.unlisted.isNotEmpty()) {
+            throw GradleException("Guice, getInjector() or Reflections in files outside di-allowlist: " +
+                    result.unlisted.joinToString() + ". Use Dagger instead.")
+        }
+        if (update) {
+            DiAllowlist.drop(root, result.clean)
+            result.clean.forEach { logger.lifecycle("di: dropped $it") }
+        }
+    }
+}
+
 sonar {
     properties {
         property("sonar.projectKey", "Mykindos_BetterPvP")

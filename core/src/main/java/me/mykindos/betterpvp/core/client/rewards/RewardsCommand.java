@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.rewards;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -26,7 +25,7 @@ public class RewardsCommand extends Command {
     private final CooldownManager cooldownManager;
 
     @Inject
-    public RewardsCommand(Core core, ClientSQLLayer clientSQLLayer, ItemFactory itemFactory, CooldownManager cooldownManager) {
+    RewardsCommand(Core core, ClientSQLLayer clientSQLLayer, ItemFactory itemFactory, CooldownManager cooldownManager) {
         this.core = core;
         this.clientSQLLayer = clientSQLLayer;
         this.itemFactory = itemFactory;
@@ -57,7 +56,7 @@ public class RewardsCommand extends Command {
 
                 UtilServer.runTask(core, () -> {
                     new GuiRewardBox(rewardBox, itemFactory, null).show(player).addCloseHandler(() -> {
-                        JavaPlugin.getPlugin(Core.class).getInjector().getInstance(ClientSQLLayer.class).updateClientRewards(client, rewardBox)
+                        clientSQLLayer.updateClientRewards(client, rewardBox)
                                 .whenComplete((unused, throwable) -> {
                                     if (throwable != null) {
                                         log.error("Failed to update client rewards for {}", throwable, client.getName());

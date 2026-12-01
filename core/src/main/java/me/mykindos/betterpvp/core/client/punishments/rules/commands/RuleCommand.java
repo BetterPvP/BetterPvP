@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.punishments.rules.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.punishments.menu.RuleMenu;
 import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
@@ -13,7 +13,7 @@ public class RuleCommand extends Command {
     private final RuleManager ruleManager;
 
     @Inject
-    public RuleCommand(RuleManager ruleManager) {
+    RuleCommand(RuleManager ruleManager) {
         this.ruleManager = ruleManager;
     }
 

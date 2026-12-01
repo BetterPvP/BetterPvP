@@ -1,0 +1,76 @@
+package me.mykindos.betterpvp.core.framework.feature;
+
+import dagger.Binds;
+import dagger.Module;
+import dagger.multibindings.ClassKey;
+import dagger.multibindings.IntoMap;
+import me.mykindos.betterpvp.core.effects.EffectsFeature;
+import me.mykindos.betterpvp.core.framework.blocktag.BlockTaggingFeature;
+import me.mykindos.betterpvp.core.framework.chat.ChatCallbacksFeature;
+import me.mykindos.betterpvp.core.framework.delayedactions.DelayedActionsFeature;
+import me.mykindos.betterpvp.core.framework.display.DisplayEditingFeature;
+import me.mykindos.betterpvp.core.framework.economy.CoinsFeature;
+import me.mykindos.betterpvp.core.framework.inviting.InvitesFeature;
+import me.mykindos.betterpvp.core.framework.patch.RecipeBookPatchFeature;
+import me.mykindos.betterpvp.core.framework.statusbar.StatusBarFeature;
+import me.mykindos.betterpvp.core.tips.TipsFeature;
+
+/**
+ * The features of core's commands, the framework, combat, effects, chat and the smaller systems: the packages every
+ * core package the item and world lists don't name. Each lane of the move to Dagger adds its features to its own file,
+ * one {@code @Binds @IntoMap @ClassKey} block per feature in class-name order, so lanes don't conflict.
+ */
+@Module
+interface CoreSystemFeatures {
+
+    @Binds
+    @IntoMap
+    @ClassKey(BlockTaggingFeature.class)
+    Feature blockTagging(BlockTaggingFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ChatCallbacksFeature.class)
+    Feature chatCallbacks(ChatCallbacksFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CoinsFeature.class)
+    Feature coins(CoinsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(DelayedActionsFeature.class)
+    Feature delayedActions(DelayedActionsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(DisplayEditingFeature.class)
+    Feature displayEditing(DisplayEditingFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(EffectsFeature.class)
+    Feature effects(EffectsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(InvitesFeature.class)
+    Feature invites(InvitesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(RecipeBookPatchFeature.class)
+    Feature recipeBookPatch(RecipeBookPatchFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(StatusBarFeature.class)
+    Feature statusBar(StatusBarFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(TipsFeature.class)
+    Feature tips(TipsFeature feature);
+
+}

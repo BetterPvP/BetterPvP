@@ -43,14 +43,22 @@ public class UpdateEventExecutor {
 
     /**
      * Schedules the {@link UpdateEvent} methods of any object. Call {@link #sort()} once a batch is registered.
+     * <p>
+     * An object registered again keeps its one schedule. Features register their listeners here, and
+     * {@link #loadPlugin} then registers every listener the plugin holds, those included.
      */
     public void register(Object target) {
         for (var method : target.getClass().getMethods()) {
             var updateEvent = method.getAnnotation(UpdateEvent.class);
-            if (updateEvent != null) {
+            if (updateEvent != null && !isRegistered(target, method)) {
                 updateEvents.add(new UpdateEventContainer(target, method, updateEvent));
             }
         }
+    }
+
+    private boolean isRegistered(Object target, Method method) {
+        return updateEvents.stream()
+                .anyMatch(entry -> entry.getInstance() == target && entry.getMethod().equals(method));
     }
 
     public void sort() {

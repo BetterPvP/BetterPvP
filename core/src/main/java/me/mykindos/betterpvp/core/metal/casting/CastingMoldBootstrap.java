@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.metal.casting;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.metal.Runesteel;
@@ -12,13 +12,26 @@ import org.bukkit.plugin.java.JavaPlugin;
 @Singleton
 public class CastingMoldBootstrap {
 
-    @Inject private ItemFactory itemFactory;
-    @Inject private CastingMoldRecipeRegistry recipeRegistry;
-    @Inject private Steel.Ingot steelIngot;
-    @Inject private Steel.Alloy steelAlloy;
-    @Inject private Runesteel.Ingot runesteelIngot;
-    @Inject private Runesteel.Alloy runesteelAlloy;
-    @Inject private IngotCastingMold ingotBase;
+    private final ItemFactory itemFactory;
+    private final CastingMoldRecipeRegistry recipeRegistry;
+    private final Steel.Ingot steelIngot;
+    private final Steel.Alloy steelAlloy;
+    private final Runesteel.Ingot runesteelIngot;
+    private final Runesteel.Alloy runesteelAlloy;
+    private final IngotCastingMold ingotBase;
+
+    @Inject
+    CastingMoldBootstrap(ItemFactory itemFactory, CastingMoldRecipeRegistry recipeRegistry, Steel.Ingot steelIngot,
+                         Steel.Alloy steelAlloy, Runesteel.Ingot runesteelIngot, Runesteel.Alloy runesteelAlloy,
+                         IngotCastingMold ingotBase) {
+        this.itemFactory = itemFactory;
+        this.recipeRegistry = recipeRegistry;
+        this.steelIngot = steelIngot;
+        this.steelAlloy = steelAlloy;
+        this.runesteelIngot = runesteelIngot;
+        this.runesteelAlloy = runesteelAlloy;
+        this.ingotBase = ingotBase;
+    }
 
     private NamespacedKey key(String name) {
         return new NamespacedKey(JavaPlugin.getPlugin(Core.class), name);

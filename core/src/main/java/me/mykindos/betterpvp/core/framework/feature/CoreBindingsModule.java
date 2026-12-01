@@ -4,13 +4,21 @@ import dagger.Binds;
 import dagger.Module;
 import dagger.Provides;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.core.chat.filter.IFilterService;
+import me.mykindos.betterpvp.core.chat.filter.impl.DatabaseFilterService;
+import me.mykindos.betterpvp.core.chat.ignore.IIgnoreService;
+import me.mykindos.betterpvp.core.chat.ignore.impl.DefaultIgnoreService;
 import me.mykindos.betterpvp.core.database.connection.IDatabaseConnection;
 import me.mykindos.betterpvp.core.database.connection.PostgresDatabaseConnection;
 import me.mykindos.betterpvp.core.framework.agones.AgonesSdk;
 import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
+import me.mykindos.betterpvp.core.framework.release.DatabaseReleaseMarkers;
+import me.mykindos.betterpvp.core.framework.release.ReleaseMarkers;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
+import me.mykindos.betterpvp.core.framework.server.BusCrossServerMessageService;
+import me.mykindos.betterpvp.core.framework.server.CrossServerMessageService;
 import me.mykindos.betterpvp.core.menu.dialog.BukkitDialogScheduler;
 import me.mykindos.betterpvp.core.menu.dialog.DialogScheduler;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSender;
@@ -34,6 +42,9 @@ import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
 interface CoreBindingsModule {
 
     @Binds
+    CrossServerMessageService crossServerMessageService(BusCrossServerMessageService service);
+
+    @Binds
     DialogScheduler dialogScheduler(BukkitDialogScheduler scheduler);
 
     @Binds
@@ -52,7 +63,16 @@ interface CoreBindingsModule {
     IDatabaseConnection databaseConnection(PostgresDatabaseConnection connection);
 
     @Binds
+    IFilterService filterService(DatabaseFilterService service);
+
+    @Binds
+    IIgnoreService ignoreService(DefaultIgnoreService service);
+
+    @Binds
     PlayerWhereabouts playerWhereabouts(LocalPlayerWhereabouts whereabouts);
+
+    @Binds
+    ReleaseMarkers releaseMarkers(DatabaseReleaseMarkers markers);
 
     @Binds
     ResidencyStore residencyStore(DatabaseResidencyStore store);

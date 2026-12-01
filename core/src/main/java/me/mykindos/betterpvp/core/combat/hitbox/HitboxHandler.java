@@ -1,12 +1,11 @@
 package me.mykindos.betterpvp.core.combat.hitbox;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.location.Facing;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
@@ -23,7 +22,6 @@ import org.bukkit.util.Vector;
 import java.util.Objects;
 
 @SuppressWarnings("UnstableApiUsage")
-@BPvPListener
 @Singleton
 public class HitboxHandler implements Listener {
 

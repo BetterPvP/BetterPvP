@@ -1,17 +1,17 @@
 package me.mykindos.betterpvp.core.framework.inviting;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.Listener;
 
-@BPvPListener
+@Singleton
 public class InviteListener implements Listener {
 
     private final InviteHandler inviteHandler;
 
     @Inject
-    public InviteListener(InviteHandler inviteHandler) {
+    InviteListener(InviteHandler inviteHandler) {
         this.inviteHandler = inviteHandler;
     }
 

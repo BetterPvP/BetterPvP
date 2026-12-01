@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.chat.filter.impl;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
@@ -47,7 +47,7 @@ public class DatabaseFilterService implements IFilterService {
     private final ExecutorService executorService = Executors.newFixedThreadPool(5);
 
     @Inject
-    public DatabaseFilterService(Core core, Database database) {
+    DatabaseFilterService(Core core, Database database) {
         this.database = database;
         loadFilteredWords();
         UtilServer.runTaskTimerAsync(core, this::loadFilteredWords, 20L * 60, 20L * 60 * 60);

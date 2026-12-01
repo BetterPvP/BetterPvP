@@ -1,11 +1,14 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
 import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.content.manifest.ManifestPublisher;
 import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
 import me.mykindos.betterpvp.core.cutscene.camera.CameraMarkers;
 import me.mykindos.betterpvp.core.cutscene.skip.CutsceneViewStore;
+import me.mykindos.betterpvp.core.light.LightManager;
 import me.mykindos.betterpvp.core.quest.QuestRegistry;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationRegistry;
+import me.mykindos.betterpvp.core.sound.SoundManager;
 import me.mykindos.betterpvp.core.supplycrate.item.CarePackageItem;
 import me.mykindos.betterpvp.core.supplycrate.item.RoyalCrateItem;
 import me.mykindos.betterpvp.core.world.WorldConfig;
@@ -29,11 +32,17 @@ public interface CoreWorldProvisions {
 
     CutsceneViewStore cutsceneViewStore();
 
+    LightManager lightManager();
+
+    ManifestPublisher manifestPublisher();
+
     NetworkPlacement networkPlacement();
 
     QuestRegistry questRegistry();
 
     RoyalCrateItem royalCrateItem();
+
+    SoundManager soundManager();
 
     StructureBlueprintItem structureBlueprintItem();
 

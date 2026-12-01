@@ -49,6 +49,14 @@ public abstract class BPvPPlugin extends JavaPlugin {
     /** What this plugin's features registered, which its classpath-scanning loaders leave alone. */
     private Set<Class<?>> featureTypes = Set.of();
 
+    /** Features this plugin enabled, reported in the startup summary. */
+    @Getter
+    private int enabledFeatures;
+
+    /** Commands this plugin registered, reported in the startup summary. */
+    @Getter
+    private int registeredCommands;
+
     protected BPvPPlugin() {
         this.listeners = new ArrayList<>();
         this.reloadables = new ArrayList<>();
@@ -206,5 +214,13 @@ public abstract class BPvPPlugin extends JavaPlugin {
 
     protected void setFeatureTypes(Set<Class<?>> featureTypes) {
         this.featureTypes = Set.copyOf(featureTypes);
+    }
+
+    public void recordEnabledFeatures(int count) {
+        enabledFeatures += count;
+    }
+
+    public void recordRegisteredCommand() {
+        registeredCommands++;
     }
 }

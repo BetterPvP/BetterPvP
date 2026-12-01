@@ -1,14 +1,13 @@
 package me.mykindos.betterpvp.core.combat.attack;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.component.impl.stat.ItemStat;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatContainerComponent;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypes;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
@@ -31,7 +30,6 @@ import org.bukkit.inventory.ItemStack;
  * wire, then draws the attack indicator from the total. Both sides therefore only agree while they see the
  * same item contribution, which is why {@code ItemInstanceView} keeps attack speed on the packet item.
  */
-@BPvPListener
 @Singleton
 public class WeaponAttackSpeedListener implements Listener {
 
@@ -42,7 +40,7 @@ public class WeaponAttackSpeedListener implements Listener {
     private final MeleeCombatSettings settings;
 
     @Inject
-    private WeaponAttackSpeedListener(Core core, ItemFactory itemFactory, MeleeCombatSettings settings) {
+    WeaponAttackSpeedListener(Core core, ItemFactory itemFactory, MeleeCombatSettings settings) {
         this.core = core;
         this.itemFactory = itemFactory;
         this.settings = settings;

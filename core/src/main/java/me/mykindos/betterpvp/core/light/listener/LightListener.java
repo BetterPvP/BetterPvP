@@ -1,16 +1,14 @@
 package me.mykindos.betterpvp.core.light.listener;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.light.LightManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-@BPvPListener
 @Singleton
 public class LightListener implements Listener {
 
@@ -19,7 +17,7 @@ public class LightListener implements Listener {
 
 
     @Inject
-    public LightListener(Core core, LightManager lightManager) {
+    LightListener(Core core, LightManager lightManager) {
         this.core = core;
         this.lightManager = lightManager;
     }

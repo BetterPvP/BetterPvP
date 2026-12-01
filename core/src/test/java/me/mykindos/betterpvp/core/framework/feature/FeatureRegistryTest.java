@@ -1,6 +1,8 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
 import jakarta.inject.Provider;
+import me.mykindos.betterpvp.core.block.SmartBlock;
+import me.mykindos.betterpvp.core.block.SmartBlockRegistry;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.loader.CommandLoader;
@@ -22,6 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class FeatureRegistryTest {
@@ -115,6 +118,25 @@ class FeatureRegistryTest {
 
         assertTrue(registry.registeredTypes().containsAll(
                 List.of(parent.getClass(), child.getClass(), reloadable.getClass(), tip.getClass())));
+    }
+
+    @Test
+    void aFeaturesSmartBlocksAreRegisteredAndRecordedForTheBlockScanToSkip() {
+        final SmartBlockRegistry blocks = mock(SmartBlockRegistry.class);
+        when(services.smartBlockRegistry()).thenReturn(blocks);
+        final SmartBlock block = mock(SmartBlock.class);
+        final Feature feature = new Feature() {
+            @Override
+            public FeatureContent content() {
+                return FeatureContent.builder().smartBlocks(block).build();
+            }
+        };
+
+        final FeatureRegistry registry = new FeatureRegistry(plugin, mock(CommandLoader.class), services);
+        registry.enable(Map.of(First.class, () -> feature));
+
+        verify(blocks).registerBlock(block);
+        assertTrue(registry.registeredTypes().contains(block.getClass()));
     }
 
     private static final class First {

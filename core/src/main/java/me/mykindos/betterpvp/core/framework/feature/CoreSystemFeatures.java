@@ -4,8 +4,27 @@ import dagger.Binds;
 import dagger.Module;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
+import me.mykindos.betterpvp.core.chat.ChatFeature;
+import me.mykindos.betterpvp.core.combat.CombatFeature;
+import me.mykindos.betterpvp.core.cooldowns.CooldownsFeature;
 import me.mykindos.betterpvp.core.effects.EffectsFeature;
+import me.mykindos.betterpvp.core.energy.EnergyFeature;
+import me.mykindos.betterpvp.core.exceptions.ExceptionReportsFeature;
+import me.mykindos.betterpvp.core.framework.blocktag.BlockTaggingFeature;
+import me.mykindos.betterpvp.core.framework.chat.ChatCallbacksFeature;
+import me.mykindos.betterpvp.core.framework.delayedactions.DelayedActionsFeature;
+import me.mykindos.betterpvp.core.framework.display.DisplayEditingFeature;
+import me.mykindos.betterpvp.core.framework.economy.CoinsFeature;
+import me.mykindos.betterpvp.core.framework.inviting.InvitesFeature;
+import me.mykindos.betterpvp.core.framework.patch.RecipeBookPatchFeature;
+import me.mykindos.betterpvp.core.framework.release.ReleaseWatchFeature;
+import me.mykindos.betterpvp.core.framework.server.ServerMessagesFeature;
+import me.mykindos.betterpvp.core.framework.startup.StartupSummaryFeature;
+import me.mykindos.betterpvp.core.framework.statusbar.StatusBarFeature;
+import me.mykindos.betterpvp.core.scheduler.TaskSchedulerFeature;
+import me.mykindos.betterpvp.core.settings.SettingsFeature;
 import me.mykindos.betterpvp.core.tips.TipsFeature;
+import me.mykindos.betterpvp.core.tracking.ActivityTrackingFeature;
 
 /**
  * The features of core's commands, the framework, combat, effects, chat and the smaller systems: the packages every
@@ -17,8 +36,103 @@ interface CoreSystemFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(ActivityTrackingFeature.class)
+    Feature activityTracking(ActivityTrackingFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(BlockTaggingFeature.class)
+    Feature blockTagging(BlockTaggingFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ChatCallbacksFeature.class)
+    Feature chatCallbacks(ChatCallbacksFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ChatFeature.class)
+    Feature chat(ChatFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CoinsFeature.class)
+    Feature coins(CoinsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CombatFeature.class)
+    Feature combat(CombatFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CooldownsFeature.class)
+    Feature cooldowns(CooldownsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(DelayedActionsFeature.class)
+    Feature delayedActions(DelayedActionsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(DisplayEditingFeature.class)
+    Feature displayEditing(DisplayEditingFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(EffectsFeature.class)
     Feature effects(EffectsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(EnergyFeature.class)
+    Feature energy(EnergyFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ExceptionReportsFeature.class)
+    Feature exceptionReports(ExceptionReportsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(InvitesFeature.class)
+    Feature invites(InvitesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(RecipeBookPatchFeature.class)
+    Feature recipeBookPatch(RecipeBookPatchFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ReleaseWatchFeature.class)
+    Feature releaseWatch(ReleaseWatchFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ServerMessagesFeature.class)
+    Feature serverMessages(ServerMessagesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(SettingsFeature.class)
+    Feature settings(SettingsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(StartupSummaryFeature.class)
+    Feature startupSummary(StartupSummaryFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(StatusBarFeature.class)
+    Feature statusBar(StatusBarFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(TaskSchedulerFeature.class)
+    Feature taskScheduler(TaskSchedulerFeature feature);
 
     @Binds
     @IntoMap

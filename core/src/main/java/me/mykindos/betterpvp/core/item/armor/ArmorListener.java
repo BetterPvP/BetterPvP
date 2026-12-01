@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.armor;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.item.armor.ArmorEvent.ArmorAction;
@@ -40,7 +40,7 @@ public class ArmorListener implements Listener {
     private final SmartBlockFactory blockFactory;
 
     @Inject
-    private ArmorListener(Core core, SmartBlockFactory blockFactory) {
+    ArmorListener(Core core, SmartBlockFactory blockFactory) {
         this.core = core;
         this.blockFactory = blockFactory;
     }

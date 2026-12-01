@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.core.combat.attack.MeleeAttackChargeListener;
 import me.mykindos.betterpvp.core.combat.attack.WeaponAttackSpeedListener;
 import me.mykindos.betterpvp.core.combat.click.RightClickListener;
 import me.mykindos.betterpvp.core.combat.combatlog.CombatLogListener;
+import me.mykindos.betterpvp.core.combat.combatlog.commands.LogoutCommand;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogListener;
 import me.mykindos.betterpvp.core.combat.death.DeathListener;
 import me.mykindos.betterpvp.core.combat.health.HealthListener;
@@ -16,6 +17,7 @@ import me.mykindos.betterpvp.core.combat.stats.KillEventListener;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatListener;
 import me.mykindos.betterpvp.core.combat.throwables.listeners.ThrowableItemListener;
 import me.mykindos.betterpvp.core.combat.weapon.listeners.WeaponListener;
+import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
 import org.bukkit.event.Listener;
 
@@ -29,6 +31,7 @@ import java.util.List;
 public final class CombatFeature implements Feature {
 
     private final List<Listener> listeners;
+    private final LogoutCommand logout;
 
     @Inject
     CombatFeature(DamageEventProcessor damageEventProcessor,
@@ -45,7 +48,9 @@ public final class CombatFeature implements Feature {
             GlobalCombatListener globalCombatListener,
             ThrowableItemListener throwableItemListener,
             WeaponListener weaponListener,
-            OffhandListener offhandListener) {
+            OffhandListener offhandListener,
+            LogoutCommand logout) {
+        this.logout = logout;
         this.listeners = List.of(damageEventProcessor, meleeAttackChargeListener, weaponAttackSpeedListener,
                 rightClickListener, hitboxHandler, healthListener, damageLogListener, deathListener, killEventListener,
                 combatLogListener, combatStatisticsListener, globalCombatListener, throwableItemListener,
@@ -55,5 +60,11 @@ public final class CombatFeature implements Feature {
     @Override
     public Collection<Listener> listeners() {
         return listeners;
+    }
+
+    /** {@code /logout} tells players whether leaving now would count as combat logging. */
+    @Override
+    public Collection<Command> commands() {
+        return List.of(logout);
     }
 }

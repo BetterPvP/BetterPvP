@@ -7,71 +7,32 @@ import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.CommandManager;
 import me.mykindos.betterpvp.core.command.ICommand;
 import me.mykindos.betterpvp.core.command.SpigotCommandWrapper;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
-import me.mykindos.betterpvp.core.framework.Loader;
-import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 
-import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 
 @CustomLog
-public class CommandLoader extends Loader {
+/**
+ * Registers a plugin's commands, built by its features, with Bukkit and the command manager, and reads each one's
+ * enabled flag and required rank from the plugin's config.
+ */
+public class CommandLoader {
 
+    protected final BPvPPlugin plugin;
     protected final CommandManager commandManager;
     protected final List<ICommand> tempCommands;
     private final ClientManager clientManager;
 
     public CommandLoader(BPvPPlugin plugin, CommandManager commandManager, ClientManager clientManager) {
-        super(plugin);
+        this.plugin = plugin;
         this.commandManager = commandManager;
         this.clientManager = clientManager;
         this.tempCommands = new ArrayList<>();
-    }
-
-    public void loadAll(Set<Class<? extends Command>> classes) {
-        for (var clazz : classes) {
-            if (Command.class.isAssignableFrom(clazz) && !clazz.isAnnotationPresent(SubCommand.class)) {
-                if (!Modifier.isAbstract(clazz.getModifiers()) && RoleGate.current().allows(clazz)) {
-                    load(clazz);
-                }
-            }
-        }
-    }
-
-    public void loadSubCommands(Set<Class<?>> classes) {
-        for (var clazz : classes) {
-            SubCommand subCommandAnnotation = clazz.getAnnotation(SubCommand.class);
-            if (!RoleGate.current().allows(clazz) || !RoleGate.current().allows(subCommandAnnotation.value())) {
-                continue;
-            }
-            ICommand command = plugin.getInjector().getInstance(subCommandAnnotation.value());
-            ICommand subCommand = (ICommand) plugin.getInjector().getInstance(clazz);
-            plugin.getInjector().injectMembers(subCommand);
-            log.info("Added {} to {} sub commands", subCommand.getName(), command.getName()).submit();
-            command.getSubCommands().add(subCommand);
-
-        }
-
-        tempCommands.forEach(command -> loadSubCommandsConfig(command, "command." + command.getName().toLowerCase() + "."));
-        tempCommands.clear();
-    }
-
-    @Override
-    public void load(Class<?> clazz) {
-        try {
-            Command command = (Command) plugin.getInjector().getInstance(clazz);
-            plugin.getInjector().injectMembers(command);
-            register(command);
-        } catch (Exception ex) {
-            log.error("Failed to load command", ex).submit();
-        }
     }
 
     /**
@@ -108,11 +69,10 @@ public class CommandLoader extends Loader {
         tempCommands.add(command);
         commandManager.addObject(command.getName().toLowerCase(), command);
 
-        count++;
         plugin.recordRegisteredCommand();
     }
 
-    @Override
+    /** Re-reads the enabled flag and required rank of this plugin's commands under {@code packageName}. */
     public void reload(String packageName) {
         commandManager.getObjects().values().forEach(command -> {
             if (!command.getClass().getPackageName().contains(packageName)) return;
@@ -134,8 +94,6 @@ public class CommandLoader extends Loader {
 
             subCommand.setEnabled(plugin.getConfig().getOrSaveBoolean(enabledPath, true));
             subCommand.setRequiredRank(Rank.valueOf(plugin.getConfig().getOrSaveString(rankPath, "ADMIN").toUpperCase()));
-
-            plugin.getInjector().injectMembers(subCommand);
 
             loadSubCommandsConfig(subCommand, subBasePath);
         });

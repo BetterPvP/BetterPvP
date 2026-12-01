@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.champions.champions.skills.types.MovementSkill;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
+import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.location.Teleports;
@@ -38,6 +39,7 @@ import java.util.WeakHashMap;
 public class Flash extends Skill implements InteractSkill, Listener, MovementSkill {
 
     private final WeakHashMap<Player, FlashData> charges = new WeakHashMap<>();
+    private final TeleportRules teleportRules;
 
     // Action bar
     private final PermanentComponent actionBarComponent = new PermanentComponent(gamer -> {
@@ -68,8 +70,9 @@ public class Flash extends Skill implements InteractSkill, Listener, MovementSki
     private double teleportDistance;
 
     @Inject
-    Flash(Champions champions, ChampionsManager championsManager) {
+    Flash(Champions champions, ChampionsManager championsManager, TeleportRules teleportRules) {
         super(champions, championsManager);
+        this.teleportRules = teleportRules;
     }
 
     @Override
@@ -161,7 +164,7 @@ public class Flash extends Skill implements InteractSkill, Listener, MovementSki
     @Override
     public boolean activate(Player player, int level) {
         final Location origin = player.getLocation();
-        Teleports.teleportForward(player, teleportDistance, false, success -> {
+        Teleports.teleportForward(teleportRules, player, teleportDistance, false, success -> {
             if (!Boolean.TRUE.equals(success)) {
                 return;
             }

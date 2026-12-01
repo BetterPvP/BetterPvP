@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
+import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -47,6 +48,7 @@ public class PhantomBlade extends Skill implements InteractSkill, CooldownSkill,
 
     private final WeakHashMap<Player, PhantomBladeProjectile> blades = new WeakHashMap<>();
     private final WeakHashMap<Player, Long> recallTime = new WeakHashMap<>();
+    private final TeleportRules teleportRules;
 
     private double baseDamage;
     private double damageIncreasePerLevel;
@@ -59,8 +61,9 @@ public class PhantomBlade extends Skill implements InteractSkill, CooldownSkill,
     private double cooldownReductionPerLevel;
 
     @Inject
-    PhantomBlade(Champions champions, ChampionsManager championsManager) {
+    PhantomBlade(Champions champions, ChampionsManager championsManager, TeleportRules teleportRules) {
         super(champions, championsManager);
+        this.teleportRules = teleportRules;
     }
 
     @Override
@@ -165,7 +168,7 @@ public class PhantomBlade extends Skill implements InteractSkill, CooldownSkill,
         final Vector direction = target.toVector().subtract(from.toVector());
         final int level = getLevel(player);
 
-        Teleports.teleportToward(player, direction, direction.length(), false, success -> {
+        Teleports.teleportToward(teleportRules, player, direction, direction.length(), false, success -> {
             if (!Boolean.TRUE.equals(success)) {
                 UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.failed",
                         getDisplayName().color(NamedTextColor.GREEN), Component.text(String.valueOf(level), NamedTextColor.GREEN));

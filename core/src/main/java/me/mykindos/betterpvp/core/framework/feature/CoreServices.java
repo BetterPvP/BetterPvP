@@ -29,6 +29,7 @@ import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.mappers.PropertyMapper;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.energy.EnergyService;
+import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
@@ -360,6 +361,8 @@ public interface CoreServices {
     StructureViews structureViews();
 
     TaskScheduler taskScheduler();
+
+    TeleportRules teleportRules();
 
     TemperService temperService();
 

@@ -40,6 +40,7 @@ class CombatFeatureTest {
         final Set<String> listed = FEATURES.stream()
                 .flatMap(feature -> Arrays.stream(feature.getDeclaredConstructors()))
                 .flatMap(constructor -> Arrays.stream(constructor.getParameterTypes()))
+                .filter(Listener.class::isAssignableFrom)
                 .map(Class::getName)
                 .collect(Collectors.toCollection(TreeSet::new));
         assertEquals(found, listed);

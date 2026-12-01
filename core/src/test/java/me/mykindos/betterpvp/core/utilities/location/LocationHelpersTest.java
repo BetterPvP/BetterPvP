@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.utilities.location;
 
+import me.mykindos.betterpvp.core.framework.TeleportRules;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -198,6 +199,20 @@ class LocationHelpersTest {
         assertTrue(stopped.getX() < 42);
 
         assertEquals(origin, Teleports.shiftOutOfBlocks(origin, box));
+    }
+
+    @Test
+    @DisplayName("an entity's ray trace stops where the teleport rules it is given stop allowing it")
+    void teleportRules() {
+        final Location origin = new Location(world, 40.5, 110, 40.5);
+        final BoundingBox box = new BoundingBox(0, 0, 0, 0.6, 1.8, 0.6);
+        final TeleportRules rules = mock(TeleportRules.class);
+        when(rules.allows(any(), any())).thenAnswer(call -> call.<Location>getArgument(1).getX() < 43);
+
+        final Location end = Teleports.gracefulRayTrace(rules, server.addPlayer(), origin, new Vector(1, 0, 0), 5,
+                box, location -> true).orElseThrow();
+
+        assertTrue(end.getX() < 43);
     }
 
     @Test

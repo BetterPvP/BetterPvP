@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.admin.zone;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -12,6 +13,12 @@ import org.bukkit.entity.Player;
  */
 @Singleton
 public class ZoneCommand extends Command {
+
+    @Inject
+    ZoneCommand(ZoneListSubCommand list, ZoneDiscoverySubCommand discovery) {
+        subCommands.add(list);
+        subCommands.add(discovery);
+    }
 
     @Override
     public String getName() {

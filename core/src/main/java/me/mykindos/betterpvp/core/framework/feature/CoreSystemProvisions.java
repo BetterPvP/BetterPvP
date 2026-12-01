@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.effects.ProtectionConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
-import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.framework.agones.DrainRoute;
 import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
@@ -89,8 +88,6 @@ public interface CoreSystemProvisions {
     SiteDirectory siteDirectory();
 
     SiteHosts siteHosts();
-
-    TeleportRules teleportRules();
 
     TypedConfig<ActivityConfig> activityConfig();
 

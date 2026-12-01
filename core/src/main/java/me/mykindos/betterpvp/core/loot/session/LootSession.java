@@ -4,12 +4,10 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.loot.LootProgress;
 import me.mykindos.betterpvp.core.loot.LootTable;
 import net.kyori.adventure.audience.Audience;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Instant;
@@ -30,6 +28,9 @@ public class LootSession {
     @NotNull private final Instant start = Instant.now();
     @Setter(AccessLevel.PRIVATE)
     private Instant end;
+    /** The controller whose scope stacks hold this session, or null when none pushed it. */
+    @Getter(AccessLevel.NONE)
+    private LootSessionController controller;
 
     public static LootSession newSession(@NotNull List<LootTable> lootTable, @NotNull Audience audience) {
         return new LootSession(new ArrayList<>(lootTable), audience);
@@ -41,9 +42,15 @@ public class LootSession {
 
     public void end() {
         this.end = Instant.now();
-        final LootSessionController controller = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(LootSessionController.class);
+        if (controller == null) {
+            return;
+        }
         audience.filterAudience(Player.class::isInstance)
                 .forEachAudience(single -> controller.removeScope((Player) single, this));
+    }
+
+    void scopedBy(LootSessionController controller) {
+        this.controller = controller;
     }
 
     public List<LootTable> getLootTables() {

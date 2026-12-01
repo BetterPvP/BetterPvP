@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.framework.blockbreak.resolver;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.block.SmartBlockBreakOverride;
 import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.block.SmartBlockOverrides;
@@ -29,8 +29,8 @@ public class DefaultBlockBreakResolver implements BlockBreakResolver {
     private final SmartBlockFactory smartBlockFactory;
 
     @Inject
-    public DefaultBlockBreakResolver(ItemFactory itemFactory, GlobalBlockBreakRules globalRules,
-                                     SmartBlockFactory smartBlockFactory) {
+    DefaultBlockBreakResolver(ItemFactory itemFactory, GlobalBlockBreakRules globalRules,
+                              SmartBlockFactory smartBlockFactory) {
         this.itemFactory = itemFactory;
         this.globalRules = globalRules;
         this.smartBlockFactory = smartBlockFactory;

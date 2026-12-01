@@ -1,11 +1,13 @@
 package me.mykindos.betterpvp.core.world.schematic.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.entity.Player;
+
+import java.util.List;
 
 /**
  * Builder tooling for structures — a build and its Mapper data-points saved and placed as one thing.
@@ -18,8 +20,12 @@ public class StructureCommand extends Command {
     static final String PREFIX = "Structure";
 
     @Inject
-    public StructureCommand() {
+    StructureCommand(StructureBlueprintSubCommand blueprint, StructureDisableSubCommand disable,
+                     StructureGhostSubCommand ghost, StructureLayersSubCommand layers,
+                     StructurePasteSubCommand paste, StructureSaveSubCommand save,
+                     StructureUndoSubCommand undo) {
         aliases.add("struct");
+        subCommands.addAll(List.of(blueprint, disable, ghost, layers, paste, save, undo));
     }
 
     @Override

@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.core.scene.controller;
 
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.scene.SceneObject;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -43,7 +42,6 @@ import java.util.UUID;
  * <p>Registration is automatic: {@link SceneObjectRegistry} calls {@link #manage}/{@link #unmanage} as chunk-managed
  * objects register/unregister, so callers only need {@link SceneObject#configureMaterialization} before registering.
  */
-@BPvPListener
 @Singleton
 @CustomLog
 public class SceneMaterializationController implements Listener {

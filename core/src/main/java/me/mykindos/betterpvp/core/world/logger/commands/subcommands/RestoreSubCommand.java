@@ -1,11 +1,11 @@
 package me.mykindos.betterpvp.core.world.logger.commands.subcommands;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -32,7 +32,7 @@ import static me.mykindos.betterpvp.core.database.jooq.Tables.WORLD_LOGS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.WORLD_LOGS_METADATA;
 
 @CustomLog
-@SubCommand(WorldLoggerCommand.class)
+@Singleton
 public class RestoreSubCommand extends Command {
 
     private final Core core;
@@ -41,7 +41,7 @@ public class RestoreSubCommand extends Command {
     private static final Pattern timePattern = Pattern.compile("(\\d+)([smhd])");
 
     @Inject
-    public RestoreSubCommand(Core core, WorldLogHandler worldLogHandler, Database database) {
+    RestoreSubCommand(Core core, WorldLogHandler worldLogHandler, Database database) {
         this.core = core;
         this.worldLogHandler = worldLogHandler;
         this.database = database;

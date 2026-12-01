@@ -1,8 +1,7 @@
 package me.mykindos.betterpvp.core.quest.npc;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.scene.SceneObjectInteractEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -14,13 +13,12 @@ import org.bukkit.event.Listener;
  * without binding to entity interaction directly — any scene object can become a quest-giver.
  */
 @Singleton
-@BPvPListener
 public class QuestGiverListener implements Listener {
 
     private final QuestGiverService questGiverService;
 
     @Inject
-    public QuestGiverListener(QuestGiverService questGiverService) {
+    QuestGiverListener(QuestGiverService questGiverService) {
         this.questGiverService = questGiverService;
     }
 

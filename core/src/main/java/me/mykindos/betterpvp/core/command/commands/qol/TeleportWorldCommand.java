@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.qol;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.framework.annotations.WithReflection;
@@ -19,7 +20,8 @@ public class TeleportWorldCommand extends Command {
     private static final String TELEPORT_PREFIX = "core.prefix.teleport";
 
     @WithReflection
-    public TeleportWorldCommand() {
+    @Inject
+    TeleportWorldCommand() {
         aliases.add("tpworld");
         aliases.add("tpw");
     }

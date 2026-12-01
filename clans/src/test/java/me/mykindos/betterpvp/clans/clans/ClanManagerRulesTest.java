@@ -35,6 +35,7 @@ class ClanManagerRulesTest {
 
     private PluginHarness<Clans, ClansComponent> harness;
     private ClanManager manager;
+    private ClanDominance dominance;
     private ClanClaimRules claims;
     private World world;
     private long nextId = 1;
@@ -43,6 +44,7 @@ class ClanManagerRulesTest {
     void setUp() {
         harness = ClansHarness.boot();
         manager = harness.getComponent().clanManager();
+        dominance = harness.getComponent().clanDominance();
         claims = harness.getComponent().clanClaimRules();
         world = harness.getServer().addSimpleWorld("world");
     }
@@ -181,22 +183,22 @@ class ClanManagerRulesTest {
         final Clan wolves = clan("Wolves");
         final Clan bears = clan("Bears");
 
-        assertEquals(0, manager.applyDominance(null, wolves));
-        assertEquals(0, manager.applyDominance(wolves, wolves));
-        assertEquals(0, manager.applyDominance(wolves, bears), "Not enemies");
+        assertEquals(0, dominance.applyDominance(null, wolves));
+        assertEquals(0, dominance.applyDominance(wolves, wolves));
+        assertEquals(0, dominance.applyDominance(wolves, bears), "Not enemies");
     }
 
     @Test
     void aKillIsWorthTheFixedDominanceUnlessScaled() {
-        assertEquals(5.0, manager.getDominanceForKill(1, 4), "Fixed by default");
+        assertEquals(5.0, dominance.getDominanceForKill(1, 4), "Fixed by default");
 
         setRule("clans.dominance.fixed.enabled", false);
 
         // Read from the seeded scale by how many more the killers were than the killed, capped at the clan size
-        assertEquals(5.0, manager.getDominanceForKill(4, 4), "An even fight");
-        assertEquals(4.5, manager.getDominanceForKill(1, 4), "Three more killers");
-        assertEquals(3.5, manager.getDominanceForKill(1, 20), "Outnumbering by a whole clan or more");
-        assertEquals(5.0, manager.getDominanceForKill(6, 2), "Outnumbered killers get no more than an even fight");
+        assertEquals(5.0, dominance.getDominanceForKill(4, 4), "An even fight");
+        assertEquals(4.5, dominance.getDominanceForKill(1, 4), "Three more killers");
+        assertEquals(3.5, dominance.getDominanceForKill(1, 20), "Outnumbering by a whole clan or more");
+        assertEquals(5.0, dominance.getDominanceForKill(6, 2), "Outnumbered killers get no more than an even fight");
     }
 
     @Test
@@ -208,16 +210,16 @@ class ClanManagerRulesTest {
         wolves.getEnemies().add(wolvesOnBears);
         bears.getEnemies().add(bearsOnWolves);
 
-        assertEquals("", manager.getDominanceString(wolves, bears));
+        assertEquals("", dominance.getDominanceString(wolves, bears));
 
         wolvesOnBears.setDominance(40);
-        assertEquals("<gray> (<green>+40.0%<gray>)", manager.getDominanceString(wolves, bears));
-        assertEquals("<gray> (<red>-40.0%<gray>)", manager.getDominanceString(bears, wolves));
+        assertEquals("<gray> (<green>+40.0%<gray>)", dominance.getDominanceString(wolves, bears));
+        assertEquals("<gray> (<red>-40.0%<gray>)", dominance.getDominanceString(bears, wolves));
 
         wolvesOnBears.setDominance(95);
-        assertEquals("<gray> (<light_purple>+95.0%<gray>)", manager.getDominanceString(wolves, bears),
+        assertEquals("<gray> (<light_purple>+95.0%<gray>)", dominance.getDominanceString(wolves, bears),
                 "The next kill pillages");
-        assertEquals("", manager.getDominanceString(wolves, clan("Foxes")), "Not enemies");
+        assertEquals("", dominance.getDominanceString(wolves, clan("Foxes")), "Not enemies");
     }
 
     private Clan clan(String name, PlayerMock... members) {

@@ -2,8 +2,8 @@ package me.mykindos.betterpvp.core.world.logger;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.database.Database;
@@ -40,7 +40,7 @@ public class WorldLogRepository {
     private static final Gson GSON = new Gson();
 
     @Inject
-    public WorldLogRepository(Database database) {
+    WorldLogRepository(Database database) {
         this.database = database;
 
         createPartitions();

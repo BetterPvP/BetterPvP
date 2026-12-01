@@ -3,9 +3,9 @@ package me.mykindos.betterpvp.core.framework.blockbreak.packet;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.util.Vector3i;
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
 import io.papermc.paper.event.block.BlockBreakProgressUpdateEvent;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.block.SmartBlockBreakOverride;
 import me.mykindos.betterpvp.core.block.SmartBlockFactory;
@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.framework.blockbreak.ToolMiningSpeed;
 import me.mykindos.betterpvp.core.framework.blockbreak.resolver.BlockBreakResolver;
 import me.mykindos.betterpvp.core.framework.blockbreak.rule.BlockBreakProperties;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.World;
@@ -58,7 +57,6 @@ import java.util.UUID;
  */
 @SuppressWarnings("ALL")
 @CustomLog
-@BPvPListener
 @Singleton
 public class BlockBreakProgressServiceImpl implements BlockBreakProgressService, Listener {
 

@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.core.world.logger;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -34,7 +33,6 @@ import java.util.Objects;
 import java.util.WeakHashMap;
 
 @Singleton
-@BPvPListener
 public class WorldLogListener implements Listener {
 
     /**
@@ -59,7 +57,7 @@ public class WorldLogListener implements Listener {
     private final WorldLogHandler worldLogHandler;
 
     @Inject
-    public WorldLogListener(Core core, WorldLogHandler worldLogHandler) {
+    WorldLogListener(Core core, WorldLogHandler worldLogHandler) {
         this.core = core;
         this.worldLogHandler = worldLogHandler;
     }

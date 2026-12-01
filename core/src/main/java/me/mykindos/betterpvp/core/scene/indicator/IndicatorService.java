@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.scene.SceneObject;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import org.bukkit.Bukkit;
@@ -34,7 +33,6 @@ import java.util.function.Supplier;
  * Position is updated every tick so a marker does not lag behind a walking player; visibility is re-evaluated on a
  * slower beat because it is the expensive half and nothing about it needs to be tick-accurate.
  */
-@BPvPListener
 @Singleton
 public class IndicatorService implements Listener {
 

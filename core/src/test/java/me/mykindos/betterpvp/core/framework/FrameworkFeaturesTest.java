@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.framework;
 
 import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.framework.blockbreak.BlockBreakFeature;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTaggingFeature;
 import me.mykindos.betterpvp.core.framework.chat.ChatCallbacksFeature;
 import me.mykindos.betterpvp.core.framework.delayedactions.DelayedActionsFeature;
@@ -31,8 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class FrameworkFeaturesTest {
 
     @ParameterizedTest
-    @ValueSource(classes = {BlockTaggingFeature.class, ChatCallbacksFeature.class, CoinsFeature.class,
-            DelayedActionsFeature.class, DisplayEditingFeature.class, InvitesFeature.class,
+    @ValueSource(classes = {BlockBreakFeature.class, BlockTaggingFeature.class, ChatCallbacksFeature.class,
+            CoinsFeature.class, DelayedActionsFeature.class, DisplayEditingFeature.class, InvitesFeature.class,
             RecipeBookPatchFeature.class, StatusBarFeature.class})
     void theFeatureBuildsEveryListenerAndCommandInItsPackage(Class<?> feature) {
         final String pkg = feature.getPackageName();

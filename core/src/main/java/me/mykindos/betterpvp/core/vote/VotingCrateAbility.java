@@ -2,8 +2,8 @@ package me.mykindos.betterpvp.core.vote;
 
 import me.mykindos.betterpvp.core.locale.Translations;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.interaction.AbstractInteraction;
 import me.mykindos.betterpvp.core.interaction.DisplayedInteraction;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
@@ -28,7 +28,7 @@ public class VotingCrateAbility extends AbstractInteraction implements Displayed
     private final LootTableRegistry lootTableRegistry;
 
     @Inject
-    public VotingCrateAbility(ItemFactory itemFactory, ItemRegistry itemRegistry, LootTableRegistry lootTableRegistry) {
+    VotingCrateAbility(ItemFactory itemFactory, ItemRegistry itemRegistry, LootTableRegistry lootTableRegistry) {
         super("Open Voting Crate");
         this.itemFactory = itemFactory;
         this.itemRegistry = itemRegistry;

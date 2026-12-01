@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.qol;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.framework.annotations.WithReflection;
@@ -11,7 +12,8 @@ import org.bukkit.entity.Player;
 public class TeleportCommand extends Command {
 
     @WithReflection
-    public TeleportCommand() {
+    @Inject
+    TeleportCommand() {
         aliases.add("tp");
     }
 

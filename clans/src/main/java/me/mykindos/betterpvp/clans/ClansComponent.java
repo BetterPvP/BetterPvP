@@ -6,6 +6,7 @@ import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanClaimRules;
 import me.mykindos.betterpvp.clans.clans.ClanDescriptions;
+import me.mykindos.betterpvp.clans.clans.ClanDominance;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.alert.ClanAlerts;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommandsModule;
@@ -67,6 +68,8 @@ public interface ClansComponent {
     ClanClaimRules clanClaimRules();
 
     ClanDescriptions clanDescriptions();
+
+    ClanDominance clanDominance();
 
     ClanRepository clanRepository();
 

@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.shops.auctionhouse.menu.buttons;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.inventory.item.impl.controlitem.ControlItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -27,7 +26,6 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -79,7 +77,7 @@ public class SubmitListingButton extends ControlItem<ListingCreationMenu> {
         if (UtilInventory.remove(player, itemStack)) {
             auctionManager.addNewAuction(player, auction);
 
-            ItemFactory itemFactory = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(ItemFactory.class);
+            final ItemFactory itemFactory = auctionManager.getItemFactory();
             final Optional<ItemInstance> instanceOpt = itemFactory.fromItemStack(itemStack);
             final Component name;
             if (instanceOpt.isPresent()) {

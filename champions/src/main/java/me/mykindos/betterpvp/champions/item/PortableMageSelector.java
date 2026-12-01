@@ -22,8 +22,8 @@ public class PortableMageSelector extends PortableClassSelectorItem{
     private transient boolean registered;
 
     @Inject
-    PortableMageSelector(Champions champions) {
-        super(champions, Role.MAGE, Material.YELLOW_HARNESS);
+    PortableMageSelector(Champions champions, ItemFactory itemFactory) {
+        super(champions, itemFactory, Role.MAGE, Material.YELLOW_HARNESS);
     }
 
     @Inject

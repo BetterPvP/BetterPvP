@@ -46,6 +46,7 @@ import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
+import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
 import me.mykindos.betterpvp.core.item.impl.ability.EndlessQuiverAbility;
 import me.mykindos.betterpvp.core.item.impl.buildersbox.BuildersBox;
@@ -374,6 +375,8 @@ public interface CoreServices {
     TreeFellerInteraction treeFellerInteraction();
 
     UpdateEventExecutor updateEventExecutor();
+
+    UUIDManager uuidManager();
 
     WorldBlockHandler worldBlockHandler();
 

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
 import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.content.manifest.ManifestPublisher;
 import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
 import me.mykindos.betterpvp.core.cutscene.camera.CameraMarkers;
 import me.mykindos.betterpvp.core.cutscene.skip.CutsceneViewStore;
@@ -28,6 +29,8 @@ public interface CoreWorldProvisions {
     CutsceneViewStore cutsceneViewStore();
 
     LightManager lightManager();
+
+    ManifestPublisher manifestPublisher();
 
     NetworkPlacement networkPlacement();
 

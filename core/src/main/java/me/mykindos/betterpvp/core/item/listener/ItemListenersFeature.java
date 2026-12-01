@@ -5,8 +5,10 @@ import me.mykindos.betterpvp.core.framework.feature.Feature;
 import me.mykindos.betterpvp.core.item.armor.ArmorListener;
 import me.mykindos.betterpvp.core.item.attunement.AttunementListener;
 import me.mykindos.betterpvp.core.item.component.impl.durability.DurabilityComponentHandler;
+import me.mykindos.betterpvp.core.item.component.impl.purity.PurityAssignmentBuilder;
 import me.mykindos.betterpvp.core.item.component.impl.stat.handler.MeleeDamageStatHandler;
 import me.mykindos.betterpvp.core.item.overload.OverloadListener;
+import me.mykindos.betterpvp.core.item.pagination.LorePaginationListener;
 import me.mykindos.betterpvp.core.item.pagination.LoreRotationClock;
 import me.mykindos.betterpvp.core.item.protection.DropProtectionController;
 import me.mykindos.betterpvp.core.item.protection.DropProtectionListener;
@@ -20,8 +22,8 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * How items behave once they exist: armour, durability, melee stats, attunement, reforging, tempering, overload,
- * drop protection, merging, the lore rotation clock and refreshing translated item names.
+ * How items behave once they exist: armour, durability, melee stats, purity, attunement, reforging, tempering,
+ * overload, drop protection, merging, lore pages and their rotation, and refreshing translated item names.
  */
 public final class ItemListenersFeature implements Feature {
 
@@ -32,10 +34,11 @@ public final class ItemListenersFeature implements Feature {
     ItemListenersFeature(ArmorListener armor, AttunementListener attunement, DurabilityComponentHandler durability,
                          DropProtectionController dropProtection, DropProtectionListener dropProtectionListener,
                          ItemBehaviorListener behavior, ItemLocaleRefreshListener localeRefresh,
-                         LoreRotationClock loreRotation, MeleeDamageStatHandler meleeDamage, OverloadListener overload,
+                         LorePaginationListener lorePages, LoreRotationClock loreRotation,
+                         MeleeDamageStatHandler meleeDamage, OverloadListener overload, PurityAssignmentBuilder purity,
                          ReforgingListener reforging, TemperService temper) {
         this.listeners = List.of(armor, attunement, durability, dropProtectionListener, behavior, localeRefresh,
-                loreRotation, meleeDamage, overload, reforging, temper);
+                lorePages, loreRotation, meleeDamage, overload, purity, reforging, temper);
         this.dropProtection = dropProtection;
     }
 

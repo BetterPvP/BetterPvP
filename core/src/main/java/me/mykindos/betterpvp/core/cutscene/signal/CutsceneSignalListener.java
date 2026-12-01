@@ -1,9 +1,8 @@
 package me.mykindos.betterpvp.core.cutscene.signal;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.cutscene.CutsceneManager;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.quest.conversation.event.ConversationEndEvent;
 import me.mykindos.betterpvp.core.quest.conversation.event.ConversationNodeEnterEvent;
 import me.mykindos.betterpvp.core.quest.conversation.event.ConversationNodeExitEvent;
@@ -23,13 +22,12 @@ import org.jetbrains.annotations.NotNull;
  * either end - the signal names are derived from node ids that already exist.
  */
 @Singleton
-@BPvPListener
 public class CutsceneSignalListener implements Listener {
 
     private final CutsceneManager manager;
 
     @Inject
-    public CutsceneSignalListener(CutsceneManager manager) {
+    CutsceneSignalListener(CutsceneManager manager) {
         this.manager = manager;
     }
 

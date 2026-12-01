@@ -1,12 +1,17 @@
 package me.mykindos.betterpvp.core.combat.offhand;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 
 /**
  * Controls the default offhand executor for clients
  */
 @Singleton
 public class OffhandController {
+
+    @Inject
+    OffhandController() {
+    }
 
     private OffhandExecutor defaultExecutor = null;
 

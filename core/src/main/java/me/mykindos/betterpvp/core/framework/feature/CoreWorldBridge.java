@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 import com.google.inject.AbstractModule;
 import com.google.inject.TypeLiteral;
 import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.content.manifest.ManifestPublisher;
 import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
 import me.mykindos.betterpvp.core.cutscene.CutsceneManager;
 import me.mykindos.betterpvp.core.cutscene.CutsceneRegistry;
@@ -90,6 +91,8 @@ final class CoreWorldBridge extends AbstractModule {
         bind(ConversationManager.class).toProvider(component::conversationManager);
         bind(ConversationRegistry.class).toProvider(component::conversationRegistry);
         bind(CrewRule.class).toProvider(component::crewRule);
+        // Fully qualified, since the site package has a CrewService of its own
+        bind(me.mykindos.betterpvp.core.world.settler.crew.CrewService.class).toProvider(component::settlerCrewService);
         bind(CrewService.class).toProvider(component::crewService);
         bind(CrewTallies.class).toProvider(component::crewTallies);
         bind(CutsceneManager.class).toProvider(component::cutsceneManager);
@@ -101,6 +104,7 @@ final class CoreWorldBridge extends AbstractModule {
         bind(LightManager.class).toProvider(component::lightManager);
         bind(LootSessionController.class).toProvider(component::lootSessionController);
         bind(LootTableRegistry.class).toProvider(component::lootTableRegistry);
+        bind(ManifestPublisher.class).toProvider(component::manifestPublisher);
         bind(MoraleEngine.class).toProvider(component::moraleEngine);
         bind(NetworkPlacement.class).toProvider(component::networkPlacement);
         bind(Payroll.class).toProvider(component::payroll);
@@ -118,8 +122,6 @@ final class CoreWorldBridge extends AbstractModule {
         bind(SchematicRenderer.class).toProvider(component::schematicRenderer);
         bind(SchematicService.class).toProvider(component::schematicService);
         bind(ScopeResolver.class).toProvider(component::scopeResolver);
-        // Fully qualified, since the site package has a CrewService of its own
-        bind(me.mykindos.betterpvp.core.world.settler.crew.CrewService.class).toProvider(component::settlerCrewService);
         bind(SettlerGenerator.class).toProvider(component::settlerGenerator);
         bind(SettlerGrants.class).toProvider(component::settlerGrants);
         bind(SettlerPresence.class).toProvider(component::settlerPresence);

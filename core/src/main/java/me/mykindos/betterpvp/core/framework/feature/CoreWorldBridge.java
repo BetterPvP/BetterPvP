@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.core.cutscene.camera.CameraMarkers;
 import me.mykindos.betterpvp.core.cutscene.skip.CutsceneViewStore;
 import me.mykindos.betterpvp.core.light.LightManager;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
+import me.mykindos.betterpvp.core.loot.chest.LootChestManager;
 import me.mykindos.betterpvp.core.loot.session.LootSessionController;
 import me.mykindos.betterpvp.core.quest.QuestManager;
 import me.mykindos.betterpvp.core.quest.QuestRegistry;
@@ -100,6 +101,7 @@ final class CoreWorldBridge extends AbstractModule {
         bind(GhostPreviews.class).toProvider(component::ghostPreviews);
         bind(IndicatorService.class).toProvider(component::indicatorService);
         bind(LightManager.class).toProvider(component::lightManager);
+        bind(LootChestManager.class).toProvider(component::lootChestManager);
         bind(LootSessionController.class).toProvider(component::lootSessionController);
         bind(LootTableRegistry.class).toProvider(component::lootTableRegistry);
         bind(ManifestPublisher.class).toProvider(component::manifestPublisher);

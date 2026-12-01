@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.loot.chest;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.lumine.mythic.core.mobs.ActiveMob;
 import lombok.Getter;
 import org.bukkit.entity.Entity;
@@ -13,6 +14,10 @@ import java.util.Map;
 public class LootChestManager {
 
     private final Map<ActiveMob, LootChest> lootChests = new HashMap<>();
+
+    @Inject
+    LootChestManager() {
+    }
 
     void addLootChest(LootChest lootChest, ActiveMob mob) {
         lootChests.put(mob, lootChest);

@@ -7,6 +7,8 @@ import dagger.multibindings.IntoMap;
 import me.mykindos.betterpvp.core.content.ContentFeature;
 import me.mykindos.betterpvp.core.cutscene.CutscenesFeature;
 import me.mykindos.betterpvp.core.light.LightFeature;
+import me.mykindos.betterpvp.core.loot.LootFeature;
+import me.mykindos.betterpvp.core.loot.chest.LootChestsFeature;
 import me.mykindos.betterpvp.core.quest.QuestsFeature;
 import me.mykindos.betterpvp.core.quest.npc.QuestNpcsFeature;
 import me.mykindos.betterpvp.core.sound.SoundFeature;
@@ -33,6 +35,16 @@ interface CoreWorldFeatures {
     @IntoMap
     @ClassKey(LightFeature.class)
     Feature light(LightFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(LootChestsFeature.class)
+    Feature lootChests(LootChestsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(LootFeature.class)
+    Feature loot(LootFeature feature);
 
     @Binds
     @IntoMap

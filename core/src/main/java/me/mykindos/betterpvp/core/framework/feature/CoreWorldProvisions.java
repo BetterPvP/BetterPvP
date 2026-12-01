@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
 import me.mykindos.betterpvp.core.cutscene.camera.CameraMarkers;
 import me.mykindos.betterpvp.core.cutscene.skip.CutsceneViewStore;
 import me.mykindos.betterpvp.core.light.LightManager;
+import me.mykindos.betterpvp.core.loot.chest.LootChestManager;
 import me.mykindos.betterpvp.core.quest.QuestRegistry;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationRegistry;
 import me.mykindos.betterpvp.core.sound.SoundManager;
@@ -29,6 +30,8 @@ public interface CoreWorldProvisions {
     CutsceneViewStore cutsceneViewStore();
 
     LightManager lightManager();
+
+    LootChestManager lootChestManager();
 
     ManifestPublisher manifestPublisher();
 

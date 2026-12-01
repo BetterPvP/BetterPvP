@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.core.scene.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.mob.StaffTestMob;
@@ -16,13 +15,12 @@ import java.util.Collection;
 
 /** {@code /testmob clear} removes every test mob on the server. */
 @Singleton
-@SubCommand(TestMobCommand.class)
 public class TestMobClearCommand extends Command {
 
     private final SceneObjectRegistry registry;
 
     @Inject
-    public TestMobClearCommand(SceneObjectRegistry registry) {
+    TestMobClearCommand(SceneObjectRegistry registry) {
         this.registry = registry;
     }
 

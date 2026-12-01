@@ -1,11 +1,11 @@
 package me.mykindos.betterpvp.core.scene.behavior;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.animation.property.IAnimationProperty;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -21,12 +21,15 @@ import java.util.Set;
  */
 @CustomLog
 @Singleton
-@PluginAdapter("ModelEngine")
 public class ModelEngineScriptDispatcher {
 
     public static final String READER_ID = "betterpvp";
 
     private final Map<ActiveModel, Set<ModelEngineScriptHandler>> handlers = new IdentityHashMap<>();
+
+    @Inject
+    ModelEngineScriptDispatcher() {
+    }
 
     public void load() {
         ModelEngineAPI.getAPI().getScriptReaderRegistry().register(READER_ID, this::dispatch);

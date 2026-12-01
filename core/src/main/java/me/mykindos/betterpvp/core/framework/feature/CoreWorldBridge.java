@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 import com.google.inject.AbstractModule;
 import com.google.inject.TypeLiteral;
 import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.content.manifest.ManifestPublisher;
 import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
 import me.mykindos.betterpvp.core.cutscene.CutsceneManager;
 import me.mykindos.betterpvp.core.cutscene.CutsceneRegistry;
@@ -100,6 +101,7 @@ final class CoreWorldBridge extends AbstractModule {
         bind(LootChestManager.class).toProvider(component::lootChestManager);
         bind(LootSessionController.class).toProvider(component::lootSessionController);
         bind(LootTableRegistry.class).toProvider(component::lootTableRegistry);
+        bind(ManifestPublisher.class).toProvider(component::manifestPublisher);
         bind(MoraleEngine.class).toProvider(component::moraleEngine);
         bind(NetworkPlacement.class).toProvider(component::networkPlacement);
         bind(Payroll.class).toProvider(component::payroll);

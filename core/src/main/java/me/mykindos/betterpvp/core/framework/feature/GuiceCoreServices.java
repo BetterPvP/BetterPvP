@@ -3,8 +3,10 @@ package me.mykindos.betterpvp.core.framework.feature;
 import com.google.inject.Injector;
 import java.util.function.Supplier;
 import me.mykindos.betterpvp.core.anvil.AnvilRecipeRegistry;
-import me.mykindos.betterpvp.core.chat.filter.IFilterService;
+import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
+import me.mykindos.betterpvp.core.quest.primitive.QuestPrimitiveRegistry;
+import me.mykindos.betterpvp.core.world.site.Presence;
 
 /**
  * {@link GuiceOwnedServices} answered from core's Guice injector. Core builds this before the injector exists, so
@@ -24,13 +26,23 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     }
 
     @Override
-    public IFilterService filterService() {
-        return guice().getInstance(IFilterService.class);
+    public ImbuementRecipeRegistry imbuementRecipeRegistry() {
+        return guice().getInstance(ImbuementRecipeRegistry.class);
     }
 
     @Override
-    public ImbuementRecipeRegistry imbuementRecipeRegistry() {
-        return guice().getInstance(ImbuementRecipeRegistry.class);
+    public Presence presence() {
+        return guice().getInstance(Presence.class);
+    }
+
+    @Override
+    public QuestPrimitiveRegistry questPrimitiveRegistry() {
+        return guice().getInstance(QuestPrimitiveRegistry.class);
+    }
+
+    @Override
+    public SmartBlockFactory smartBlockFactory() {
+        return guice().getInstance(SmartBlockFactory.class);
     }
 
     private Injector guice() {

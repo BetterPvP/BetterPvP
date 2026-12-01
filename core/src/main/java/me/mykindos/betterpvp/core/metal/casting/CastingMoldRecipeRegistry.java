@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.metal.casting;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
@@ -29,7 +29,7 @@ public class CastingMoldRecipeRegistry implements RecipeRegistry<CastingMoldReci
     private final RecipeResolver<CastingMoldRecipe> resolver = new RecipeResolver<>(this);
 
     @Inject
-    private CastingMoldRecipeRegistry(RecipeRegistries registries) {
+    CastingMoldRecipeRegistry(RecipeRegistries registries) {
         registries.register(new NamespacedKey("betterpvp", "casting_mold"), this);
     }
 

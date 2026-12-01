@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.component.impl.purity;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
@@ -21,7 +21,7 @@ import org.bukkit.event.Listener;
 public class PurityAssignmentBuilder implements Listener {
 
     @Inject
-    public PurityAssignmentBuilder(ItemFactory itemFactory, PurityDistributionRegistry distributionRegistry) {
+    PurityAssignmentBuilder(ItemFactory itemFactory, PurityDistributionRegistry distributionRegistry) {
         // Register as a builder that runs on all item creation, including previews
         itemFactory.registerBuilder(instance -> {
             // Only apply purity to items that should have it

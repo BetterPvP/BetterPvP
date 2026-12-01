@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.framework;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
@@ -13,6 +14,10 @@ import java.util.function.BiPredicate;
 public class TeleportRules {
 
     private final Map<String, BiPredicate<LivingEntity, Location>> rules = new ConcurrentHashMap<>();
+
+    @Inject
+    TeleportRules() {
+    }
 
     public void putRule(@NotNull String key, @NotNull BiPredicate<LivingEntity, Location> rule) {
         rules.put(key, rule);

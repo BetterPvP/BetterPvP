@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.framework.release;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.framework.net.LabelLeases;
 import me.mykindos.betterpvp.core.framework.net.MessageBus;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.network.protocol.ReleaseMessages;
 import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
@@ -26,7 +25,6 @@ import java.util.function.Supplier;
  * rest. Every other server and proxy only listens.
  */
 @Singleton
-@BPvPListener
 @CustomLog
 public class ReleaseWatch implements Listener {
 
@@ -41,7 +39,7 @@ public class ReleaseWatch implements Listener {
     private long lastRepeat = Long.MIN_VALUE;
 
     @Inject
-    public ReleaseWatch(@NotNull MessageBus bus, @NotNull NetworkLayer network, @NotNull ReleaseMarkers markers) {
+    ReleaseWatch(@NotNull MessageBus bus, @NotNull NetworkLayer network, @NotNull ReleaseMarkers markers) {
         this(bus, network::duties, markers, () -> Core.getCurrentRealm().getServer().getName(), System::currentTimeMillis);
     }
 

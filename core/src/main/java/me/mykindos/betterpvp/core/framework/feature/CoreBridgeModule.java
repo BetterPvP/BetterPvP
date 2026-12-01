@@ -93,6 +93,7 @@ import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
 import me.mykindos.betterpvp.core.item.temper.TemperService;
 import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
+import me.mykindos.betterpvp.core.loot.chest.LootChestManager;
 import me.mykindos.betterpvp.core.loot.session.LootSessionController;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
@@ -265,6 +266,7 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(LeaderboardManager.class).toProvider(component::leaderboardManager);
         bind(Ledger.class).toProvider(component::ledger);
         bind(LogRepository.class).toProvider(component::logRepository);
+        bind(LootChestManager.class).toProvider(component::lootChestManager);
         bind(LootSessionController.class).toProvider(component::lootSessionController);
         bind(LootTableRegistry.class).toProvider(component::lootTableRegistry);
         bind(MessageBus.class).toProvider(component::messageBus);

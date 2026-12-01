@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.loot.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
@@ -22,7 +22,7 @@ public class LootCommand extends Command {
     private final LootTableRegistry lootTableRegistry;
 
     @Inject
-    private LootCommand(LootTableRegistry lootTableRegistry) {
+    LootCommand(LootTableRegistry lootTableRegistry) {
         this.lootTableRegistry = lootTableRegistry;
         this.aliases.add("droptable");
         this.aliases.add("loottable");

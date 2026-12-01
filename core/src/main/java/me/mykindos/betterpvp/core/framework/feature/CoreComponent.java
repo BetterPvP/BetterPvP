@@ -57,6 +57,7 @@ import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonStore;
 import me.mykindos.betterpvp.core.item.impl.cannon.ride.CannonRideService;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
+import me.mykindos.betterpvp.core.loot.chest.LootChestManager;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
 import me.mykindos.betterpvp.core.playerstate.NetworkRosterModule;
 import me.mykindos.betterpvp.core.quest.QuestRegistry;
@@ -130,6 +131,8 @@ public interface CoreComponent extends CoreServices {
     HatProtocol hatProtocol();
 
     ImbuementRecipeBootstrap imbuementRecipeBootstrap();
+
+    LootChestManager lootChestManager();
 
     MinecraftCraftingRecipeAdapter minecraftCraftingRecipeAdapter();
 

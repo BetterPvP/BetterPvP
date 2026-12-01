@@ -1,26 +1,24 @@
 package me.mykindos.betterpvp.core.cooldowns;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.death.events.CustomDeathMessageEvent;
 import me.mykindos.betterpvp.core.cooldowns.events.CooldownEvent;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 @Singleton
-@BPvPListener
 public class CooldownListener implements Listener {
 
     private final CooldownManager cooldownManager;
     private final EffectManager effectManager;
 
     @Inject
-    public CooldownListener(CooldownManager cooldownManager, EffectManager effectManager) {
+    CooldownListener(CooldownManager cooldownManager, EffectManager effectManager) {
         this.cooldownManager = cooldownManager;
         this.effectManager = effectManager;
     }

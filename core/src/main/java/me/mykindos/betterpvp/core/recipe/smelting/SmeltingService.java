@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.recipe.smelting;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import org.bukkit.inventory.ItemStack;
@@ -22,7 +22,7 @@ public class SmeltingService {
     private final ItemFactory itemFactory;
     
     @Inject
-    private SmeltingService(SmeltingRecipeRegistry smeltingRecipeRegistry,
+    SmeltingService(SmeltingRecipeRegistry smeltingRecipeRegistry,
                             ItemFactory itemFactory) {
         this.smeltingRecipeRegistry = smeltingRecipeRegistry;
         this.itemFactory = itemFactory;

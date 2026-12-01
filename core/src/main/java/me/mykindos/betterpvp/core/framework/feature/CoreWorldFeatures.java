@@ -4,10 +4,15 @@ import dagger.Binds;
 import dagger.Module;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
+import me.mykindos.betterpvp.core.content.ContentFeature;
 import me.mykindos.betterpvp.core.cutscene.CutscenesFeature;
+import me.mykindos.betterpvp.core.light.LightFeature;
+import me.mykindos.betterpvp.core.loot.LootFeature;
+import me.mykindos.betterpvp.core.loot.chest.LootChestsFeature;
 import me.mykindos.betterpvp.core.scene.SceneFeature;
 import me.mykindos.betterpvp.core.scene.behavior.SceneScriptsFeature;
 import me.mykindos.betterpvp.core.scene.mob.SceneMobsFeature;
+import me.mykindos.betterpvp.core.sound.SoundFeature;
 
 /**
  * The features of core's worlds, scenes, quests and their content: the packages {@code world}, {@code scene},
@@ -19,8 +24,28 @@ import me.mykindos.betterpvp.core.scene.mob.SceneMobsFeature;
 interface CoreWorldFeatures {
     @Binds
     @IntoMap
+    @ClassKey(ContentFeature.class)
+    Feature content(ContentFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(CutscenesFeature.class)
     Feature cutscenes(CutscenesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(LightFeature.class)
+    Feature light(LightFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(LootChestsFeature.class)
+    Feature lootChests(LootChestsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(LootFeature.class)
+    Feature loot(LootFeature feature);
 
     @Binds
     @IntoMap
@@ -36,5 +61,10 @@ interface CoreWorldFeatures {
     @IntoMap
     @ClassKey(SceneScriptsFeature.class)
     Feature sceneScripts(SceneScriptsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(SoundFeature.class)
+    Feature sound(SoundFeature feature);
 
 }

@@ -1,23 +1,21 @@
 package me.mykindos.betterpvp.core.scene.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.npc.NPC;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.entity.Player;
 
 @Singleton
-@SubCommand(NPCCommand.class)
 public class NPCRemoveCommand extends Command {
 
     private final SceneObjectRegistry registry;
 
     @Inject
-    private NPCRemoveCommand(SceneObjectRegistry registry) {
+    NPCRemoveCommand(SceneObjectRegistry registry) {
         this.registry = registry;
     }
 

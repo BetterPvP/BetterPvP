@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.clans;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
@@ -16,7 +16,7 @@ import org.bukkit.NamespacedKey;
 public class DemolisherAchievementLoader extends SingleSimpleAchievementConfigLoader<DemolisherAchievement> {
 
     @Inject
-    public DemolisherAchievementLoader(Core plugin) {
+    DemolisherAchievementLoader(Core plugin) {
         super(plugin);
     }
 

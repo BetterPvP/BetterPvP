@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.game.wins;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
@@ -15,7 +15,7 @@ import org.bukkit.NamespacedKey;
  */
 public class ChampionsWinAchievementLoader extends SingleSimpleAchievementConfigLoader<ChampionsWinAchievement> {
     @Inject
-    public ChampionsWinAchievementLoader(Core plugin) {
+    ChampionsWinAchievementLoader(Core plugin) {
         super(plugin);
     }
 

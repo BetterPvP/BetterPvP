@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.dungeons.oakmist;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategory;
 import me.mykindos.betterpvp.core.client.achievements.category.SubCategory;
@@ -14,7 +15,8 @@ import org.bukkit.Material;
 @SubCategory(DungeonsCategory.class)
 public class OakmistValleyCategory extends AchievementCategory {
 
-    public OakmistValleyCategory() {
+    @Inject
+    OakmistValleyCategory() {
         super(AchievementCategories.DUNGEONS_OAKMIST_VALLEY_PERIOD);
     }
 

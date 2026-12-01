@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.client.achievements.impl.general.deaths;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategories;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategory;
 import me.mykindos.betterpvp.core.client.achievements.category.SubCategory;
@@ -16,7 +17,8 @@ import org.bukkit.Material;
  */
 @SubCategory(CombatCategory.class)
 public class DeathCategory extends AchievementCategory {
-    public DeathCategory() {
+    @Inject
+    DeathCategory() {
         super(AchievementCategories.DEATH_TYPE);
     }
 

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.excursion;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Value;
 import me.mykindos.betterpvp.core.Core;
@@ -57,7 +57,7 @@ public class NetworkExcursions implements Excursions, Listener {
     private final Map<UUID, Location> departedFrom = new ConcurrentHashMap<>();
 
     @Inject
-    public NetworkExcursions(@NotNull Core core, @NotNull NetworkLayer network, @NotNull TypedConfig<WorldConfig> worldConfig) {
+    NetworkExcursions(@NotNull Core core, @NotNull NetworkLayer network, @NotNull TypedConfig<WorldConfig> worldConfig) {
         this(network, worldConfig, task -> UtilServer.runTask(core, task), System::currentTimeMillis);
     }
 

@@ -43,8 +43,10 @@ import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
+import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
 import me.mykindos.betterpvp.core.item.impl.ability.EndlessQuiverAbility;
 import me.mykindos.betterpvp.core.item.impl.buildersbox.BuildersBox;
+import me.mykindos.betterpvp.core.item.impl.cannon.CannonItem;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerInteraction;
 import me.mykindos.betterpvp.core.item.model.override.ItemModelOverrideService;
@@ -73,6 +75,7 @@ import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
 import me.mykindos.betterpvp.core.scene.indicator.IndicatorService;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
+import me.mykindos.betterpvp.core.sound.SoundManager;
 import me.mykindos.betterpvp.core.stats.LeaderboardSync;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
 import me.mykindos.betterpvp.core.supplycrate.item.CarePackageItem;
@@ -80,6 +83,7 @@ import me.mykindos.betterpvp.core.supplycrate.item.RoyalCrateItem;
 import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.tracking.PlayerActivityService;
 import me.mykindos.betterpvp.core.utilities.model.display.PlayerHeadProvider;
+import me.mykindos.betterpvp.core.world.WorldHandler;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import me.mykindos.betterpvp.core.world.construction.ConstructionChecks;
 import me.mykindos.betterpvp.core.world.construction.ConstructionService;
@@ -139,6 +143,8 @@ public interface CoreServices {
 
     BuildersBox buildersBox();
 
+    CannonItem cannonItem();
+
     CannonService cannonService();
 
     CarePackageItem carePackageItem();
@@ -152,6 +158,8 @@ public interface CoreServices {
     CommandManager commandManager();
 
     ComponentLookupService componentLookupService();
+
+    ComponentSerializationRegistry componentSerializationRegistry();
 
     ConstructionChecks constructionChecks();
 
@@ -334,6 +342,8 @@ public interface CoreServices {
 
     SmartBlockRegistry smartBlockRegistry();
 
+    SoundManager soundManager();
+
     StructureCatalogue structureCatalogue();
 
     StructureShapes structureShapes();
@@ -359,6 +369,8 @@ public interface CoreServices {
     WorldBlockHandler worldBlockHandler();
 
     WorldContentService worldContentService();
+
+    WorldHandler worldHandler();
 
     WorldSites worldSites();
 

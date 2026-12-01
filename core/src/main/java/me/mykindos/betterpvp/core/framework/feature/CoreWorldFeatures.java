@@ -5,6 +5,7 @@ import dagger.Module;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import me.mykindos.betterpvp.core.cutscene.CutscenesFeature;
+import me.mykindos.betterpvp.core.world.logger.WorldLoggerFeature;
 
 /**
  * The features of core's worlds, scenes, quests and their content: the packages {@code world}, {@code scene},
@@ -18,5 +19,10 @@ interface CoreWorldFeatures {
     @IntoMap
     @ClassKey(CutscenesFeature.class)
     Feature cutscenes(CutscenesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(WorldLoggerFeature.class)
+    Feature worldLogger(WorldLoggerFeature feature);
 
 }

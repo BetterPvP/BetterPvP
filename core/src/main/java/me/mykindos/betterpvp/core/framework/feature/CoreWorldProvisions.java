@@ -5,9 +5,11 @@ import me.mykindos.betterpvp.core.content.manifest.ManifestPublisher;
 import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
 import me.mykindos.betterpvp.core.cutscene.camera.CameraMarkers;
 import me.mykindos.betterpvp.core.cutscene.skip.CutsceneViewStore;
+import me.mykindos.betterpvp.core.light.LightManager;
 import me.mykindos.betterpvp.core.loot.chest.LootChestManager;
 import me.mykindos.betterpvp.core.quest.QuestRegistry;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationRegistry;
+import me.mykindos.betterpvp.core.sound.SoundManager;
 import me.mykindos.betterpvp.core.world.WorldConfig;
 import me.mykindos.betterpvp.core.world.WorldHandler;
 import me.mykindos.betterpvp.core.world.construction.blueprint.StructureBlueprintItem;
@@ -27,6 +29,8 @@ public interface CoreWorldProvisions {
 
     CutsceneViewStore cutsceneViewStore();
 
+    LightManager lightManager();
+
     LootChestManager lootChestManager();
 
     ManifestPublisher manifestPublisher();
@@ -34,6 +38,8 @@ public interface CoreWorldProvisions {
     NetworkPlacement networkPlacement();
 
     QuestRegistry questRegistry();
+
+    SoundManager soundManager();
 
     StructureBlueprintItem structureBlueprintItem();
 

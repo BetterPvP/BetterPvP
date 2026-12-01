@@ -4,6 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.ClanDominance;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanRelation;
 import me.mykindos.betterpvp.clans.clans.events.ClanAllianceEvent;
@@ -41,11 +42,13 @@ public class PlayerName implements Listener {
 
     private final Clans clans;
     private final ClanManager clanManager;
+    private final ClanDominance clanDominance;
 
     @Inject
-    PlayerName(Clans clans, ClanManager clanManager) {
+    PlayerName(Clans clans, ClanManager clanManager, ClanDominance clanDominance) {
         this.clans = clans;
         this.clanManager = clanManager;
+        this.clanDominance = clanDominance;
     }
 
     public void broadcastChange(@Nullable Clan clan) {
@@ -96,7 +99,7 @@ public class PlayerName implements Listener {
 
             if (receiverClan.isPresent()) {
                 if (relation == ClanRelation.ENEMY) {
-                    team.suffix(clanManager.getSimpleDominanceString(clan, receiverClan.get()));
+                    team.suffix(clanDominance.getSimpleDominanceString(clan, receiverClan.get()));
                 }
             }
 

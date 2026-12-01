@@ -45,9 +45,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENTS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENT_IPS;
@@ -60,7 +58,6 @@ import static me.mykindos.betterpvp.core.database.jooq.Tables.IGNORES;
 import static me.mykindos.betterpvp.core.database.jooq.tables.ClientStats.CLIENT_STATS;
 import static me.mykindos.betterpvp.core.utilities.SnowflakeIdGenerator.ID_GENERATOR;
 
-
 @CustomLog
 @Singleton
 public class ClientSQLLayer {
@@ -72,10 +69,7 @@ public class ClientSQLLayer {
     @Getter
     private final PunishmentRepository punishmentRepository;
 
-    private final AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queuedPropertyUpdates;
-    private final AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queuedSharedPropertyUpdates;
-    private final AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queuedStatUpdates;
-    private final TypedConfig<ClientConfig> clientConfig;
+    private final ClientWrites writes;
     private static final ThreadLocal<Map<UUID, Client>> LOADING_CLIENTS = ThreadLocal.withInitial(HashMap::new);
 
     @Inject
@@ -85,10 +79,7 @@ public class ClientSQLLayer {
         this.statBuilder = statBuilder;
         this.realmManager = realmManager;
         this.punishmentRepository = punishmentRepository;
-        this.queuedPropertyUpdates = new AtomicReference<>(new ConcurrentHashMap<>());
-        this.queuedSharedPropertyUpdates = new AtomicReference<>(new ConcurrentHashMap<>());
-        this.queuedStatUpdates = new AtomicReference<>(new ConcurrentHashMap<>());
-        this.clientConfig = clientConfig;
+        this.writes = new ClientWrites(database, clientConfig);
     }
 
     public Client create(UUID uuid, String name) {
@@ -353,7 +344,6 @@ public class ClientSQLLayer {
         return CompletableFuture.allOf(clientPropertiesFuture, gamerPropertiesFuture);
     }
 
-
     public CompletableFuture<Void> save(Client object) {
         final CompletableFuture<Void> saved = database.getAsyncDslContext().executeAsyncVoid(ctx -> {
             ctx.transaction(config -> {
@@ -419,13 +409,7 @@ public class ClientSQLLayer {
      *                once a newer owner has fenced the player, or null to write whoever owns them
      */
     public void saveProperty(Client client, String property, Object value, @Nullable Long ceiling) {
-        final Query query = clientProperty(database.getDslContext(), client.getId(), UUID.fromString(client.getUuid()),
-                property, value.toString(), ceiling);
-        queuedSharedPropertyUpdates.updateAndGet(map -> {
-            ConcurrentHashMap<String, Query> propertyUpdates = map.computeIfAbsent(client.getUuid(), k -> new ConcurrentHashMap<>());
-            propertyUpdates.put(property, query);
-            return map;
-        });
+        writes.saveProperty(client, property, value, ceiling);
     }
 
     public void saveGamerProperty(Gamer gamer, String property, Object value) {
@@ -434,13 +418,7 @@ public class ClientSQLLayer {
 
     /** Queues a gamer property write, fenced like {@link #saveProperty(Client, String, Object, Long)}. */
     public void saveGamerProperty(Gamer gamer, String property, Object value, @Nullable Long ceiling) {
-        final Query query = gamerProperty(database.getDslContext(), gamer.getId(), UUID.fromString(gamer.getUuid()),
-                Core.getCurrentRealm().getId(), property, value.toString(), ceiling);
-        queuedPropertyUpdates.updateAndGet(map -> {
-            ConcurrentHashMap<String, Query> propertyUpdates = map.computeIfAbsent(gamer.getUuid(), k -> new ConcurrentHashMap<>());
-            propertyUpdates.put(property, query);
-            return map;
-        });
+        writes.saveGamerProperty(gamer, property, value, ceiling);
     }
 
     static Query clientProperty(DSLContext ctx, long client, UUID player, String property, String value,
@@ -495,105 +473,22 @@ public class ClientSQLLayer {
 
     /** Client properties of the player written on this server and not yet saved. */
     public Set<String> pendingClientProperties(UUID uuid) {
-        final ConcurrentHashMap<String, Query> pending = queuedSharedPropertyUpdates.get().get(uuid.toString());
-        return pending == null ? Set.of() : Set.copyOf(pending.keySet());
+        return writes.pendingClientProperties(uuid);
     }
-
 
     /** Writes the player's queued changes. A write that fails puts its changes back and fails the future. */
     public CompletableFuture<Void> processPropertyUpdates(UUID uuid, boolean async) {
-        final String key = uuid.toString();
-        final CompletableFuture<Void> shared = writeTaken(queuedSharedPropertyUpdates, key,
-                queuedSharedPropertyUpdates.get().remove(key), async);
-        final CompletableFuture<Void> gamer = writeTaken(queuedPropertyUpdates, key,
-                queuedPropertyUpdates.get().remove(key), async);
-        final CompletableFuture<Void> stats = writeTaken(queuedStatUpdates, key,
-                queuedStatUpdates.get().remove(key), async);
-
-        return CompletableFuture.allOf(shared, gamer, stats).thenRun(() -> {
-            log.info("Updated stats for {}", uuid).submit();
-        });
+        return writes.flush(uuid, async);
     }
 
     /** Writes every queued change. Each kind that fails puts its changes back and fails the future. */
     public CompletableFuture<Void> processPropertyUpdates(boolean async) {
-
-        log.info("Beginning to process stat updates").submit();
-
-        final CompletableFuture<Void> gamerFuture = writeAllTaken(queuedPropertyUpdates, "gamer properties", async);
-        final CompletableFuture<Void> sharedFuture = writeAllTaken(queuedSharedPropertyUpdates, "client properties", async);
-        final CompletableFuture<Void> statFuture = writeAllTaken(queuedStatUpdates, "client stats", async);
-        return CompletableFuture.allOf(gamerFuture, sharedFuture, statFuture);
-    }
-
-    private CompletableFuture<Void> writeAllTaken(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queue,
-                                                  String kind, boolean async) {
-        final ConcurrentHashMap<String, ConcurrentHashMap<String, Query>> taken = queue.getAndSet(new ConcurrentHashMap<>());
-        final List<Query> queries = new ArrayList<>();
-        taken.forEach((key, value) -> queries.addAll(value.values()));
-
-        return executeQueriesAsTransaction(queries, async).whenComplete((ignored, failure) -> {
-            if (failure == null) {
-                log.info("Updated {} with {} queries", kind, queries.size()).submit();
-            } else {
-                taken.forEach((key, value) -> requeue(queue, key, value));
-            }
-        });
-    }
-
-    private CompletableFuture<Void> writeTaken(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queue,
-                                               String key, @Nullable ConcurrentHashMap<String, Query> taken, boolean async) {
-        if (taken == null || taken.isEmpty()) {
-            return CompletableFuture.completedFuture(null);
-        }
-        return executeQueriesAsTransaction(new ArrayList<>(taken.values()), async).whenComplete((ignored, failure) -> {
-            if (failure != null) {
-                requeue(queue, key, taken);
-            }
-        });
-    }
-
-    /** Puts changes back after a failed write. A change queued since for the same property is newer, so it is kept. */
-    private static void requeue(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queue,
-                                String key, Map<String, Query> taken) {
-        queue.updateAndGet(map -> {
-            final ConcurrentHashMap<String, Query> queued = map.computeIfAbsent(key, k -> new ConcurrentHashMap<>());
-            taken.forEach(queued::putIfAbsent);
-            return map;
-        });
+        return writes.flushAll(async);
     }
 
     /** Adds each client's unsaved stat gains to the stored totals, handing them back if the write fails. */
     public CompletableFuture<Void> processStatUpdates(Set<Client> clients, Realm realm) {
-        final Map<Client, Map<IStat, Long>> taken = new HashMap<>();
-        final List<Query> statementsToRun = new ArrayList<>();
-        for (Client client : clients) {
-            final Map<IStat, Long> grown = client.getStatContainer().takeUnsaved();
-            taken.put(client, grown);
-            statementsToRun.addAll(getStatUpdates(client, realm, grown));
-        }
-        return executeQueriesAsTransaction(statementsToRun, true).whenComplete((ignored, failure) -> {
-            if (failure != null) {
-                taken.forEach((client, grown) -> client.getStatContainer().giveBack(grown));
-            }
-        });
-    }
-
-    private List<Query> getStatUpdates(Client client, Realm realm, Map<IStat, Long> grown) {
-        if (!clientConfig.get().isStatsEnabled()) {
-            // Stats persistence is disabled via feature flag. In-memory values are preserved for
-            // display but will not be written to the database.
-            return List.of();
-        }
-        return grown.entrySet().stream()
-                .filter(entry -> entry.getValue() != 0)
-                .map(entry -> getAddStat(client.getStatContainer(), realm, entry.getKey(), entry.getValue()))
-                .toList();
-    }
-
-    private Query getAddStat(StatContainer statContainer, Realm realm, IStat stat, long amount) {
-        log.debug("Saving {}", stat.getStatType()).submit();
-        return addStat(database.getDslContext(), statContainer.getClient().getId(), realm.getId(), stat, amount);
+        return writes.flushStats(clients, realm);
     }
 
     // Adds to the stored total, so every server can count for a player without overwriting another's count
@@ -606,42 +501,6 @@ public class ClientSQLLayer {
                 .set(CLIENT_STATS.STAT, amount)
                 .onDuplicateKeyUpdate()
                 .set(CLIENT_STATS.STAT, CLIENT_STATS.STAT.plus(amount));
-    }
-
-
-    /**
-     * Executes a list of jOOQ queries as a single transaction.
-     *
-     * @param queries The list of jOOQ Query objects to execute
-     * @return a future that fails when the transaction did, so the caller can keep what it did not write
-     */
-    private CompletableFuture<Void> executeQueriesAsTransaction(@Nullable List<Query> queries, boolean async) {
-        if (queries == null || queries.isEmpty()) {
-            return CompletableFuture.completedFuture(null);
-        }
-        try {
-            if (async) {
-                return database.getAsyncDslContext().executeAsyncVoid(ctx -> {
-                    ctx.transaction(config -> {
-                        DSLContext ctxl = DSL.using(config);
-                        ctxl.batch(queries).execute();
-                    });
-                }).whenComplete((ignored, ex) -> {
-                    if (ex != null) {
-                        log.error("Error executing queries as transaction with {} queries", queries.size(), ex).submit();
-                    }
-                });
-            } else {
-                database.getDslContext().transaction(config -> {
-                    DSLContext ctxl = DSL.using(config);
-                    ctxl.batch(queries).execute();
-                });
-                return CompletableFuture.completedFuture(null);
-            }
-        } catch (Exception ex) {
-            log.error("Error executing queries as transaction with {} queries", queries.size(), ex).submit();
-            return CompletableFuture.failedFuture(ex);
-        }
     }
 
     public List<String> getPreviousNames(Client client) {
@@ -690,7 +549,6 @@ public class ClientSQLLayer {
             log.error("Error updating client name for " + client.getUuid(), ex).submit();
             return null;
         });
-
 
     }
 
@@ -749,6 +607,5 @@ public class ClientSQLLayer {
             throw new RuntimeException(ex);
         });
     }
-
 
 }

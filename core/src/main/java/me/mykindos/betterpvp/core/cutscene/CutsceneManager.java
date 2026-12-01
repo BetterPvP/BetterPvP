@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.cutscene.hud.CutsceneHud;
 import me.mykindos.betterpvp.core.cutscene.signal.Signal;
 import me.mykindos.betterpvp.core.cutscene.skip.CutsceneViewStore;
 import me.mykindos.betterpvp.core.cutscene.skip.SkipScope;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationManager;
 import me.mykindos.betterpvp.core.quest.conversation.ConversationOptions;
 import me.mykindos.betterpvp.core.quest.primitive.QuestPrimitiveHandlers;
@@ -56,7 +55,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * @see Cutscene
  */
 @Singleton
-@BPvPListener
 @CustomLog
 public class CutsceneManager implements Listener {
 

@@ -3,8 +3,6 @@ package me.mykindos.betterpvp.core.injector;
 import com.google.inject.AbstractModule;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.world.excursion.Excursions;
-import me.mykindos.betterpvp.core.world.excursion.NetworkExcursions;
 
 @CustomLog
 public class CoreInjectorModule extends AbstractModule {
@@ -19,7 +17,6 @@ public class CoreInjectorModule extends AbstractModule {
     protected void configure() {
         bind(Core.class).toInstance(plugin);
 
-        bind(Excursions.class).to(NetworkExcursions.class);
         log.info("Using default integrations").submit();
     }
 }

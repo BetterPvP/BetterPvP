@@ -4,6 +4,7 @@ import me.mykindos.betterpvp.core.chat.ignore.IIgnoreService;
 import me.mykindos.betterpvp.core.chat.network.PrivateMessages;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
+import me.mykindos.betterpvp.core.command.commands.admin.NetworkCompletions;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.effects.ProtectionConfig;
@@ -43,6 +44,8 @@ public interface CoreSystemProvisions {
     HatProtocol hatProtocol();
 
     IIgnoreService ignoreService();
+
+    NetworkCompletions networkCompletions();
 
     NetworkLayer networkLayer();
 

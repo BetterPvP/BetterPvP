@@ -5,6 +5,8 @@ import dagger.Module;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import me.mykindos.betterpvp.core.chat.ChatFeature;
+import me.mykindos.betterpvp.core.command.commands.general.GeneralCommandsFeature;
+import me.mykindos.betterpvp.core.command.commands.qol.QualityOfLifeCommandsFeature;
 import me.mykindos.betterpvp.core.effects.EffectsFeature;
 import me.mykindos.betterpvp.core.tips.TipsFeature;
 
@@ -25,6 +27,16 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(EffectsFeature.class)
     Feature effects(EffectsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(GeneralCommandsFeature.class)
+    Feature generalCommands(GeneralCommandsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(QualityOfLifeCommandsFeature.class)
+    Feature qualityOfLifeCommands(QualityOfLifeCommandsFeature feature);
 
     @Binds
     @IntoMap

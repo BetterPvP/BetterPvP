@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.general;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
@@ -18,7 +18,7 @@ public class IgnoreCommand extends Command {
     private final ClientManager clientManager;
 
     @Inject
-    public IgnoreCommand(ClientManager clientManager) {
+    IgnoreCommand(ClientManager clientManager) {
         this.clientManager = clientManager;
     }
 

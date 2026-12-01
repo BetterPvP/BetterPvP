@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.general;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.chat.events.ChatSentEvent;
@@ -34,7 +34,7 @@ public class ShowItemCommand extends Command {
     private final Core core;
 
     @Inject
-    public ShowItemCommand(ItemFactory itemFactory, CooldownManager cooldownManager, Core core) {
+    ShowItemCommand(ItemFactory itemFactory, CooldownManager cooldownManager, Core core) {
         this.itemFactory = itemFactory;
         this.cooldownManager = cooldownManager;
         this.core = core;

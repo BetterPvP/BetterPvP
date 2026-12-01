@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.qol;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -10,6 +11,10 @@ import org.bukkit.entity.Player;
 
 @Singleton
 public class SetViewDistanceCommand extends Command {
+
+    @Inject
+    SetViewDistanceCommand() {
+    }
     
     @Override
     public String getName() {

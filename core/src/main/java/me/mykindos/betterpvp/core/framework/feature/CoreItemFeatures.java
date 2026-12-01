@@ -6,6 +6,7 @@ import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import me.mykindos.betterpvp.core.block.SmartBlocksFeature;
 import me.mykindos.betterpvp.core.block.impl.CoreBlocksFeature;
+import me.mykindos.betterpvp.core.interaction.InteractionsFeature;
 import me.mykindos.betterpvp.core.item.adapter.MythicItemsFeature;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketablesFeature;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.ItemUuidsFeature;
@@ -50,6 +51,11 @@ interface CoreItemFeatures {
     @IntoMap
     @ClassKey(CoreBlocksFeature.class)
     Feature coreBlocks(CoreBlocksFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(InteractionsFeature.class)
+    Feature interactions(InteractionsFeature feature);
 
     @Binds
     @IntoMap

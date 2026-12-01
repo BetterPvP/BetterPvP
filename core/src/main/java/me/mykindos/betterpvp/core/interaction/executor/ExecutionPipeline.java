@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.interaction.executor;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.interaction.Interaction;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
@@ -21,6 +22,10 @@ import java.util.Optional;
 @CustomLog
 @Singleton
 public class ExecutionPipeline {
+
+    @Inject
+    ExecutionPipeline() {
+    }
 
     /**
      * Execute an interaction with full lifecycle.

@@ -5,7 +5,6 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -31,7 +30,6 @@ import java.util.function.BiConsumer;
  * this party go?" for any kind of site, provisioning, waking or overflowing as the site's policy requires.
  */
 @CustomLog
-@BPvPListener
 @Singleton
 public class SiteInstances implements Listener {
 

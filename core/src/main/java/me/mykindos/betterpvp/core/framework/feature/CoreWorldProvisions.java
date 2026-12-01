@@ -13,6 +13,8 @@ import me.mykindos.betterpvp.core.world.WorldConfig;
 import me.mykindos.betterpvp.core.world.WorldHandler;
 import me.mykindos.betterpvp.core.world.construction.blueprint.StructureBlueprintItem;
 import me.mykindos.betterpvp.core.world.site.NetworkPlacement;
+import me.mykindos.betterpvp.core.world.site.Presence;
+import me.mykindos.betterpvp.core.world.site.storage.LocalSiteRecordImport;
 import me.mykindos.betterpvp.core.world.zone.discovery.ZoneDiscoveryService;
 
 /**
@@ -29,9 +31,13 @@ public interface CoreWorldProvisions {
 
     CutsceneViewStore cutsceneViewStore();
 
+    LocalSiteRecordImport localSiteRecordImport();
+
     ManifestPublisher manifestPublisher();
 
     NetworkPlacement networkPlacement();
+
+    Presence presence();
 
     QuestRegistry questRegistry();
 

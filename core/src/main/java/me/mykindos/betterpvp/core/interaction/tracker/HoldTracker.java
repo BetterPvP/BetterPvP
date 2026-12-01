@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.interaction.tracker;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.combat.click.events.RightClickEndEvent;
 import me.mykindos.betterpvp.core.combat.click.events.RightClickEvent;
@@ -58,8 +58,8 @@ public class HoldTracker implements Listener {
     private final ActiveInteractionTracker activeInteractionTracker;
 
     @Inject
-    public HoldTracker(ItemFactory itemFactory, InteractionExecutor executor,
-                       ActiveInteractionTracker activeInteractionTracker) {
+    HoldTracker(ItemFactory itemFactory, InteractionExecutor executor,
+                ActiveInteractionTracker activeInteractionTracker) {
         this.itemFactory = itemFactory;
         this.executor = executor;
         this.activeInteractionTracker = activeInteractionTracker;

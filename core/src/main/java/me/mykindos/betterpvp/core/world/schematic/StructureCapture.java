@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.world.schematic;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import com.sk89q.worldedit.IncompleteRegionException;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
@@ -51,6 +52,10 @@ import java.util.function.Predicate;
 @Singleton
 @CustomLog
 public class StructureCapture {
+
+    @Inject
+    StructureCapture() {
+    }
 
     /**
      * Captures {@code player}'s current selection.

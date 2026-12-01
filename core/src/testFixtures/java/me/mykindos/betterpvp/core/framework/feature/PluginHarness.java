@@ -144,11 +144,13 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
             known.computeIfAbsent(RestrictedAccess.class, type -> Guice.createInjector(binder -> binder
                             .bind(ItemRegistry.class).toInstance((ItemRegistry) known.get(ItemRegistry.class)))
                     .getInstance(RestrictedAccess.class));
-            // Features register their items through it, so it has to be real, over the harness's item registry
+            // Features register their items through it, so it has to be real, over the harness's item registry. The
+            // recipe adapter is looked up first: the map can't be updated from inside its own computeIfAbsent
+            final MinecraftCraftingRecipeAdapter recipeAdapter = (MinecraftCraftingRecipeAdapter)
+                    known.computeIfAbsent(MinecraftCraftingRecipeAdapter.class, Mockito::mock);
             known.computeIfAbsent(ItemLoader.class, type -> Guice.createInjector(binder -> {
                 binder.bind(ItemRegistry.class).toInstance((ItemRegistry) known.get(ItemRegistry.class));
-                binder.bind(MinecraftCraftingRecipeAdapter.class).toInstance((MinecraftCraftingRecipeAdapter)
-                        known.computeIfAbsent(MinecraftCraftingRecipeAdapter.class, Mockito::mock));
+                binder.bind(MinecraftCraftingRecipeAdapter.class).toInstance(recipeAdapter);
             }).getInstance(ItemLoader.class));
             this.clientManager = (ClientManager) known.computeIfAbsent(ClientManager.class, type -> onlineClients());
             this.services = proxy(CoreServices.class, known);

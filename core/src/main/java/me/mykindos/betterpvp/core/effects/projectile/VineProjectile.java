@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.effects.projectile;
 
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.utilities.block.Footing;
@@ -16,7 +15,6 @@ import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 
@@ -31,13 +29,15 @@ public class VineProjectile extends ReturningLinkProjectile {
     private final EffectManager effectManager;
     private boolean finished;
 
-    public VineProjectile(Player caster, double hitboxSize, Location location, LivingEntity target, long aliveTime, long pullTime, double pullSpeed, int poisonAmplifier, long poisonDuration, String name) {
+    public VineProjectile(EffectManager effectManager, Player caster, double hitboxSize, Location location,
+                          LivingEntity target, long aliveTime, long pullTime, double pullSpeed, int poisonAmplifier,
+                          long poisonDuration, String name) {
         super(caster, hitboxSize, location, aliveTime, pullTime, pullSpeed);
         this.target = target;
         this.poisonAmplifier = poisonAmplifier;
         this.poisonDuration = poisonDuration;
         this.name = name;
-        this.effectManager = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(EffectManager.class);
+        this.effectManager = effectManager;
     }
 
     @Override

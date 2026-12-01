@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.effects.types.negative;
 
 import lombok.Setter;
 import me.mykindos.betterpvp.core.effects.Effect;
+import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.EffectType;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -33,12 +34,12 @@ public class OverloadedEffect extends EffectType {
     private static double speedReductionPerLevel = 0.10;
 
     @Override
-    public void onReceive(LivingEntity livingEntity, Effect effect) {
+    public void onReceive(LivingEntity livingEntity, Effect effect, EffectContext context) {
         applyModifier(livingEntity, effect.getAmplifier());
     }
 
     @Override
-    public void onTick(LivingEntity livingEntity, Effect effect) {
+    public void onTick(LivingEntity livingEntity, Effect effect, EffectContext context) {
         // The level is updated in place as the meter ramps, which never re-fires onReceive
         final AttributeInstance attribute = livingEntity.getAttribute(Attribute.MOVEMENT_SPEED);
         if (attribute == null) {
@@ -54,7 +55,7 @@ public class OverloadedEffect extends EffectType {
     }
 
     @Override
-    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify) {
+    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify, EffectContext context) {
         final AttributeInstance attribute = livingEntity.getAttribute(Attribute.MOVEMENT_SPEED);
         if (attribute != null) {
             attribute.removeModifier(NAMESPACED_KEY);

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.effects;
 
+import dagger.Lazy;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
@@ -32,6 +33,9 @@ public class EffectManager extends Manager<String, ConcurrentHashMap<String, Lis
 
     // Thread-safe cache for effect type names
     private static final ConcurrentHashMap<Class<? extends EffectType>, String> EFFECT_TYPE_NAMES = new ConcurrentHashMap<>();
+
+    // Services the context holds, such as damage processing, need the effect manager themselves
+    private final Lazy<EffectContext> context;
 
 
     /**
@@ -138,7 +142,8 @@ public class EffectManager extends Manager<String, ConcurrentHashMap<String, Lis
     }
 
     @Inject
-    EffectManager() {
+    EffectManager(Lazy<EffectContext> context) {
+        this.context = context;
     }
 
     public EffectReceiveEvent addEffect(LivingEntity target, Effect effect) {
@@ -166,7 +171,7 @@ public class EffectManager extends Manager<String, ConcurrentHashMap<String, Lis
                     overwriteEffect.setLength(effect.getLength() - System.currentTimeMillis());
 
                     //if (effect.getEffectType() instanceof VanillaEffectType vanillaEffectType) {
-                    //    vanillaEffectType.checkActive(target, effect);
+                    //    vanillaEffectType.checkActive(target, effect, context.get());
                     //}
 
                     return event;
@@ -183,7 +188,7 @@ public class EffectManager extends Manager<String, ConcurrentHashMap<String, Lis
                 ConcurrentHashMap<String, List<Effect>> effects = effectsOptional.get();
                 List<Effect> effectList = effects.computeIfAbsent(type.getName(), k -> Collections.synchronizedList(new ArrayList<>()));
                 effectList.add(effect);
-                effect.getEffectType().onReceive(target, effect);
+                effect.getEffectType().onReceive(target, effect, context.get());
             }
         }
         return event;
@@ -280,7 +285,7 @@ public class EffectManager extends Manager<String, ConcurrentHashMap<String, Lis
             effectList.removeIf(effect -> {
                 try {
                     if (effect.getEffectType() instanceof VanillaEffectType vanillaEffectType) {
-                        vanillaEffectType.onExpire(target, effect, notify);
+                        vanillaEffectType.onExpire(target, effect, notify, context.get());
                     }
 
                     UtilServer.callEvent(new EffectExpireEvent(target, effect, notify));
@@ -357,7 +362,7 @@ public class EffectManager extends Manager<String, ConcurrentHashMap<String, Lis
                 }
 
                 if (effect.getEffectType() instanceof VanillaEffectType vanillaEffectType) {
-                    vanillaEffectType.onExpire(target, effect, true);
+                    vanillaEffectType.onExpire(target, effect, true, context.get());
                 }
 
                 UtilServer.callEvent(new EffectExpireEvent(target, effect, true));

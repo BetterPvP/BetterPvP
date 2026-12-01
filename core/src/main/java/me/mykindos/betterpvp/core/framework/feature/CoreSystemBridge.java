@@ -20,6 +20,7 @@ import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatStatsRepository;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableHandler;
 import me.mykindos.betterpvp.core.command.CommandManager;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
+import me.mykindos.betterpvp.core.command.commands.admin.NetworkCompletions;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.cooldowns.persistent.PersistentCooldownService;
@@ -120,6 +121,7 @@ final class CoreSystemBridge extends AbstractModule {
         bind(MessageBus.class).toProvider(component::messageBus);
         bind(NatsConnection.class).toProvider(component::natsConnection);
         bind(NetworkChannels.class).toProvider(component::networkChannels);
+        bind(NetworkCompletions.class).toProvider(component::networkCompletions);
         bind(NetworkLayer.class).toProvider(component::networkLayer);
         bind(NetworkRoster.class).toProvider(component::networkRoster);
         bind(PacketHatController.class).toProvider(component::packetHatController);

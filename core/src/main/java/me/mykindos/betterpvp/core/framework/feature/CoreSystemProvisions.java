@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.core.combat.attack.MeleeCombatSettings;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseRegistry;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
+import me.mykindos.betterpvp.core.command.commands.admin.NetworkCompletions;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.effects.ProtectionConfig;
@@ -60,6 +61,8 @@ public interface CoreSystemProvisions {
     IIgnoreService ignoreService();
 
     MeleeCombatSettings meleeCombatSettings();
+
+    NetworkCompletions networkCompletions();
 
     NetworkLayer networkLayer();
 

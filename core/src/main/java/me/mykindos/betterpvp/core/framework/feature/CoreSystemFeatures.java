@@ -12,6 +12,8 @@ import me.mykindos.betterpvp.core.combat.listeners.CombatSoundsFeature;
 import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.DamageNumbersFeature;
 import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.MobHealthBarsFeature;
 import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.MythicMobsCombatFeature;
+import me.mykindos.betterpvp.core.command.commands.general.GeneralCommandsFeature;
+import me.mykindos.betterpvp.core.command.commands.qol.QualityOfLifeCommandsFeature;
 import me.mykindos.betterpvp.core.cooldowns.CooldownsFeature;
 import me.mykindos.betterpvp.core.effects.EffectsFeature;
 import me.mykindos.betterpvp.core.energy.EnergyFeature;
@@ -112,6 +114,11 @@ interface CoreSystemFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(GeneralCommandsFeature.class)
+    Feature generalCommands(GeneralCommandsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(InvitesFeature.class)
     Feature invites(InvitesFeature feature);
 
@@ -134,6 +141,11 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(MythicMobsDamageFeature.class)
     Feature mythicMobsDamage(MythicMobsDamageFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(QualityOfLifeCommandsFeature.class)
+    Feature qualityOfLifeCommands(QualityOfLifeCommandsFeature feature);
 
     @Binds
     @IntoMap

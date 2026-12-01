@@ -21,6 +21,7 @@ import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeBootstrap;
 import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
@@ -115,6 +116,7 @@ final class CoreItemBridge extends AbstractModule {
         bind(EternalFlame.class).toProvider(component::eternalFlame);
         bind(ImbuementRecipeBootstrap.class).toProvider(component::imbuementRecipeBootstrap);
         bind(ItemFactory.class).toProvider(component::itemFactory);
+        bind(ItemLoader.class).toProvider(component::itemLoader);
         bind(ItemModelOverrideService.class).toProvider(component::itemModelOverrideService);
         bind(ItemRegistry.class).toProvider(component::itemRegistry);
         bind(LoreRotationClock.class).toProvider(component::loreRotationClock);

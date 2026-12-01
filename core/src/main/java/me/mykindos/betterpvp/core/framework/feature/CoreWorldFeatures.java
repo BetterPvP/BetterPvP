@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.core.quest.QuestsFeature;
 import me.mykindos.betterpvp.core.quest.npc.QuestNpcsFeature;
 import me.mykindos.betterpvp.core.sound.SoundFeature;
 import me.mykindos.betterpvp.core.supplycrate.SupplyCratesFeature;
+import me.mykindos.betterpvp.core.world.logger.WorldLoggerFeature;
 
 /**
  * The features of core's worlds, scenes, quests and their content: the packages {@code world}, {@code scene},
@@ -66,5 +67,10 @@ interface CoreWorldFeatures {
     @IntoMap
     @ClassKey(SupplyCratesFeature.class)
     Feature supplyCrates(SupplyCratesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(WorldLoggerFeature.class)
+    Feature worldLogger(WorldLoggerFeature feature);
 
 }

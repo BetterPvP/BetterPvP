@@ -34,6 +34,8 @@ class ClanDescriptionsAndWildernessTest {
 
     private PluginHarness<Clans, ClansComponent> harness;
     private ClanManager manager;
+    private ClanClaimRules claims;
+    private ClanDescriptions descriptions;
     private World world;
     private long nextId = 1;
 
@@ -41,6 +43,8 @@ class ClanDescriptionsAndWildernessTest {
     void setUp() {
         harness = ClansHarness.boot();
         manager = harness.getComponent().clanManager();
+        claims = harness.getComponent().clanClaimRules();
+        descriptions = harness.getComponent().clanDescriptions();
         world = harness.getServer().addSimpleWorld("world");
     }
 
@@ -61,11 +65,11 @@ class ClanDescriptionsAndWildernessTest {
         foxes.getAlliances().add(new ClanAlliance(crows, false));
         foxes.getAlliances().add(new ClanAlliance(wolves, false));
 
-        assertEquals(ClanRelation.SELF.getPrimaryMiniColor() + "Wolves", manager.getAllianceList(viewer, bears));
+        assertEquals(ClanRelation.SELF.getPrimaryMiniColor() + "Wolves", descriptions.getAllianceList(viewer, bears));
         assertEquals(ClanRelation.NEUTRAL.getPrimaryMiniColor() + "Crows<gray>, "
                         + ClanRelation.SELF.getPrimaryMiniColor() + "Wolves",
-                manager.getAllianceList(viewer, foxes));
-        assertEquals("", manager.getAllianceList(viewer, crows), "No allies");
+                descriptions.getAllianceList(viewer, foxes));
+        assertEquals("", descriptions.getAllianceList(viewer, crows), "No allies");
     }
 
     @Test
@@ -75,8 +79,8 @@ class ClanDescriptionsAndWildernessTest {
         wolves.getMembers().add(new ClanMember(UUID.randomUUID(), ClanMember.MemberRank.ADMIN, "Sam"));
 
         assertEquals("<yellow><yellow>M.<green>A‌lex<gray>, <yellow><yellow>A.<red>S‌am",
-                manager.getMembersList(wolves));
-        assertEquals("", manager.getMembersList(clan("Empty")));
+                descriptions.getMembersList(wolves));
+        assertEquals("", descriptions.getMembersList(clan("Empty")));
     }
 
     @Test
@@ -88,10 +92,10 @@ class ClanDescriptionsAndWildernessTest {
         wolves.getAlliances().add(new ClanAlliance(bears, false));
 
         final String tooltip = PlainTextComponentSerializer.plainText()
-                .serialize(manager.getClanTooltip(viewer, wolves));
+                .serialize(descriptions.getClanTooltip(viewer, wolves));
 
         assertTrue(tooltip.startsWith("Wolves Information"), tooltip);
-        assertTrue(tooltip.contains(" Territory: 1/" + manager.getMaximumClaimsForClan(wolves)), tooltip);
+        assertTrue(tooltip.contains(" Territory: 1/" + claims.getMaximumClaimsForClan(wolves)), tooltip);
         assertTrue(tooltip.contains(" Allies: Bears"), tooltip);
         assertTrue(tooltip.contains(" Members: M.V‌iewer"), tooltip);
     }
@@ -103,7 +107,7 @@ class ClanDescriptionsAndWildernessTest {
         final PlayerMock player = harness.join("Stuck");
         player.teleport(new Location(world, 8, 64, 8));
 
-        final Optional<Location> wilderness = manager.closestWilderness(player);
+        final Optional<Location> wilderness = claims.closestWilderness(player);
 
         assertTrue(wilderness.isPresent());
         final Chunk landed = wilderness.get().getChunk();

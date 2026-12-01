@@ -22,7 +22,6 @@ import me.mykindos.betterpvp.core.client.achievements.types.loaded.IConfigAchiev
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.config.TypedConfig;
-import me.mykindos.betterpvp.core.coretips.CoreTip;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemKey;
@@ -79,9 +78,9 @@ class CoreBridgeTest {
     /**
      * What core's loaders scan for by supertype, each built through Guice.
      */
-    private static final List<Class<?>> SCANNED_SUPERTYPES = List.of(Command.class, CoreTip.class,
-            IAchievement.class, IAchievementCategory.class, IConfigAchievementLoader.class, ILogFormatter.class,
-            Leaderboard.class, Reloadable.class, SmartBlock.class);
+    private static final List<Class<?>> SCANNED_SUPERTYPES = List.of(Command.class, IAchievement.class,
+            IAchievementCategory.class, IConfigAchievementLoader.class, ILogFormatter.class, Leaderboard.class,
+            Reloadable.class, SmartBlock.class);
     /**
      * What a feature can register, so core's scans skip it. A class of any other kind is scanned even when a feature
      * builds it.

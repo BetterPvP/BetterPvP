@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.coretips.tips.effects;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.coretips.CoreTip;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -12,7 +12,7 @@ import org.bukkit.entity.Player;
 public class StrengthTip extends CoreTip {
 
     @Inject
-    public StrengthTip(Core core) {
+    StrengthTip(Core core) {
         super(core, 1, 1, Component.empty()
                 .append(EffectTypes.STRENGTH.getGenericDescriptionComponent()));
     }

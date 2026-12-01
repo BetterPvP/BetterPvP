@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.core.world.schematic.command;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.schematic.SchematicPlacement;
 import me.mykindos.betterpvp.core.world.schematic.SchematicService;
@@ -22,7 +22,7 @@ import java.util.Optional;
  * green if every block it needs is free, red if anything is in the way. {@code /structure ghost} on its own takes it
  * away. Only you can see it.
  */
-@SubCommand(StructureCommand.class)
+@Singleton
 public class StructureGhostSubCommand extends Command {
 
     private static final int REACH = 64;
@@ -31,7 +31,7 @@ public class StructureGhostSubCommand extends Command {
     private final GhostPreviews previews;
 
     @Inject
-    public StructureGhostSubCommand(SchematicService schematics, GhostPreviews previews) {
+    StructureGhostSubCommand(SchematicService schematics, GhostPreviews previews) {
         this.schematics = schematics;
         this.previews = previews;
     }

@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.DamageNumbersFeatu
 import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.MobHealthBarsFeature;
 import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.MythicMobsCombatFeature;
 import me.mykindos.betterpvp.core.command.commands.admin.AdminCommandsFeature;
+import me.mykindos.betterpvp.core.command.commands.admin.zone.ZoneCommandsFeature;
 import me.mykindos.betterpvp.core.command.commands.general.GeneralCommandsFeature;
 import me.mykindos.betterpvp.core.command.commands.qol.QualityOfLifeCommandsFeature;
 import me.mykindos.betterpvp.core.command.listener.CommandDispatchFeature;
@@ -22,6 +23,7 @@ import me.mykindos.betterpvp.core.cooldowns.CooldownsFeature;
 import me.mykindos.betterpvp.core.effects.EffectsFeature;
 import me.mykindos.betterpvp.core.energy.EnergyFeature;
 import me.mykindos.betterpvp.core.exceptions.ExceptionReportsFeature;
+import me.mykindos.betterpvp.core.framework.HatsAndSidebarsFeature;
 import me.mykindos.betterpvp.core.framework.agones.AgonesFeature;
 import me.mykindos.betterpvp.core.framework.blockbreak.BlockBreakFeature;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTaggingFeature;
@@ -154,6 +156,11 @@ interface CoreSystemFeatures {
 
     @Binds
     @IntoMap
+    @ClassKey(HatsAndSidebarsFeature.class)
+    Feature hatsAndSidebars(HatsAndSidebarsFeature feature);
+
+    @Binds
+    @IntoMap
     @ClassKey(InvitesFeature.class)
     Feature invites(InvitesFeature feature);
 
@@ -271,5 +278,10 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(WorldEditSmartBlocksFeature.class)
     Feature worldEditSmartBlocks(WorldEditSmartBlocksFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(ZoneCommandsFeature.class)
+    Feature zoneCommands(ZoneCommandsFeature feature);
 
 }

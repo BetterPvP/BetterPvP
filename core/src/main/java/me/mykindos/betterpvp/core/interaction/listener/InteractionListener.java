@@ -31,7 +31,6 @@ import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
 import me.mykindos.betterpvp.core.interaction.tracker.HoldTracker;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -75,7 +74,6 @@ import java.util.function.Consumer;
  * and hold management to {@link HoldTracker}.
  */
 @CustomLog
-@BPvPListener
 @Singleton
 public class InteractionListener implements Listener, PacketListener {
 

@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
+import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -62,13 +63,15 @@ public class Evade extends ChannelSkill implements InteractSkill, CooldownSkill,
     private double channelTimeCooldownMultiplierDecreasePerLevel;
 
     private final CooldownManager cooldownManager;
+    private final TeleportRules teleportRules;
 
     @Inject
     Evade(Champions champions, ChampionsManager championsManager, DamageDelayManager damageDelayManager,
-          CooldownManager cooldownManager) {
+          CooldownManager cooldownManager, TeleportRules teleportRules) {
         super(champions, championsManager);
         this.cooldownManager = cooldownManager;
         this.damageDelayManager = damageDelayManager;
+        this.teleportRules = teleportRules;
     }
 
     @Override
@@ -147,7 +150,7 @@ public class Evade extends ChannelSkill implements InteractSkill, CooldownSkill,
             direction.multiply(new Vector(-1, 1, -1)); // flip horizontal
         }
 
-        Teleports.teleportToward(player, direction, distance, false, success -> {
+        Teleports.teleportToward(teleportRules, player, direction, distance, false, success -> {
             if (!Boolean.TRUE.equals(success)) {
                 return;
             }

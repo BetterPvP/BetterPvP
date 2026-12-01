@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.IConsoleCommand;
 import me.mykindos.betterpvp.core.command.loader.CoreCommandLoader;
 import me.mykindos.betterpvp.core.content.manifest.ManifestPublisher;
-import me.mykindos.betterpvp.core.listener.loader.CoreListenerLoader;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackService;
 import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -60,19 +59,17 @@ public class CoreCommand extends Command implements IConsoleCommand {
 
         private final Core core;
         private final CoreCommandLoader commandLoader;
-        private final CoreListenerLoader listenerLoader;
         private final TipManager tipManager;
         private final ResourcePackService resourcePackService;
         private final SchematicService schematicService;
         private final RuleManager ruleManager;
 
         @Inject
-        ReloadCommand(Core core, CoreCommandLoader commandLoader, CoreListenerLoader listenerLoader,
-                      TipManager tipManager, ResourcePackService resourcePackService,
-                      SchematicService schematicService, RuleManager ruleManager) {
+        ReloadCommand(Core core, CoreCommandLoader commandLoader, TipManager tipManager,
+                      ResourcePackService resourcePackService, SchematicService schematicService,
+                      RuleManager ruleManager) {
             this.core = core;
             this.commandLoader = commandLoader;
-            this.listenerLoader = listenerLoader;
             this.tipManager = tipManager;
             this.resourcePackService = resourcePackService;
             this.schematicService = schematicService;

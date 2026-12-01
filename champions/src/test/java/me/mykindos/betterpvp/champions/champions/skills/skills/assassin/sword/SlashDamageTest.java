@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
+import me.mykindos.betterpvp.core.framework.TeleportRules;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,7 +45,8 @@ class SlashDamageTest {
         final PlayerMock target = server.addPlayer();
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        final Slash slash = new Slash(champions, mock(ChampionsManager.class, Answers.RETURNS_DEEP_STUBS), processor);
+        final Slash slash = new Slash(champions, mock(ChampionsManager.class, Answers.RETURNS_DEEP_STUBS),
+                mock(TeleportRules.class), processor);
 
         slash.hit(assassin, 1, target);
 

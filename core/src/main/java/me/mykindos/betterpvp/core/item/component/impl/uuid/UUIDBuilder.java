@@ -4,14 +4,12 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.NamespacedKey;
 import org.bukkit.event.Listener;
 
 import java.util.Objects;
 
 @Singleton
-@BPvPListener
 public class UUIDBuilder implements Listener {
 
     @Inject

@@ -6,7 +6,6 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.events.items.SpecialItemLootEvent;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.logging.PendingLog;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
@@ -31,7 +30,6 @@ import java.util.Optional;
 
 /** Follows unique items lying in the world: looted, dropped, picked up, despawned, dispensed or blown out of a chest. */
 @Singleton
-@BPvPListener
 @CustomLog
 public class UuidWorldListener implements Listener {
 

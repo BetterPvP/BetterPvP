@@ -29,6 +29,7 @@ import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.mappers.PropertyMapper;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.energy.EnergyService;
+import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
@@ -42,6 +43,7 @@ import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
 import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
@@ -224,6 +226,8 @@ public interface CoreServices {
 
     ItemFactory itemFactory();
 
+    ItemLoader itemLoader();
+
     ItemModelOverrideService itemModelOverrideService();
 
     ItemRegistry itemRegistry();
@@ -356,6 +360,8 @@ public interface CoreServices {
     StructureViews structureViews();
 
     TaskScheduler taskScheduler();
+
+    TeleportRules teleportRules();
 
     TemperService temperService();
 

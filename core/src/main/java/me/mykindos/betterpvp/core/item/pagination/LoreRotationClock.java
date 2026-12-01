@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.item.pagination;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.Listener;
 
 import java.util.Set;
@@ -17,7 +16,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * when removed; one {@link UpdateEvent} ticks them all together. Combined with per-tile page
  * caching, a tick only swaps a pre-rendered stack, so rotation never appears in a profiler.
  */
-@BPvPListener
 @Singleton
 public class LoreRotationClock implements Listener {
 

@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.command.commands;
 
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.commands.admin.AdminCommandsFeature;
+import me.mykindos.betterpvp.core.command.commands.admin.zone.ZoneCommandsFeature;
 import me.mykindos.betterpvp.core.command.commands.general.GeneralCommandsFeature;
 import me.mykindos.betterpvp.core.command.commands.qol.QualityOfLifeCommandsFeature;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -26,7 +27,7 @@ class CommandFeaturesTest {
 
     @ParameterizedTest
     @ValueSource(classes = {AdminCommandsFeature.class, GeneralCommandsFeature.class,
-            QualityOfLifeCommandsFeature.class})
+            QualityOfLifeCommandsFeature.class, ZoneCommandsFeature.class})
     void theFeatureBuildsEveryCommandInItsPackage(Class<?> feature) {
         final String pkg = feature.getPackageName();
         final Set<Class<?>> built = commandTree(feature).collect(Collectors.toSet());

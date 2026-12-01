@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatContainerComponent;
 import me.mykindos.betterpvp.core.item.purity.distribution.PurityDistributionRegistry;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.Listener;
 
 /**
@@ -16,7 +15,6 @@ import org.bukkit.event.Listener;
  * Items with RuneContainerComponent or StatContainerComponent automatically receive purity.
  */
 @Singleton
-@BPvPListener
 @CustomLog
 public class PurityAssignmentBuilder implements Listener {
 

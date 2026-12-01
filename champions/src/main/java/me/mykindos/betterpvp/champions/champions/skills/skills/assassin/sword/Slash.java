@@ -18,6 +18,7 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
+import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -49,11 +50,14 @@ public class Slash extends Skill implements InteractSkill, CooldownSkill, Listen
     private double damage;
     private double damageIncreasePerLevel;
 
+    private final TeleportRules teleportRules;
     private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    Slash(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
+    Slash(Champions champions, ChampionsManager championsManager, TeleportRules teleportRules,
+          DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.teleportRules = teleportRules;
         this.damageEventProcessor = damageEventProcessor;
     }
 
@@ -92,7 +96,7 @@ public class Slash extends Skill implements InteractSkill, CooldownSkill, Listen
     @Override
     public boolean activate(Player player, int level) {
         final Location originalLocation = player.getLocation();
-        Teleports.teleportForward(player, getDistance(level), false, success -> {
+        Teleports.teleportForward(teleportRules, player, getDistance(level), false, success -> {
             final Location lineStart = originalLocation.add(0.0, player.getHeight() / 2, 0.0);
             Particle.SWEEP_ATTACK.builder()
                     .location(lineStart.clone().add(player.getLocation().getDirection()))

@@ -11,7 +11,6 @@ import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -19,7 +18,6 @@ import org.bukkit.event.Listener;
 
 import java.util.Collections;
 
-@BPvPListener
 @Singleton
 public class HatProtocol implements Listener {
 

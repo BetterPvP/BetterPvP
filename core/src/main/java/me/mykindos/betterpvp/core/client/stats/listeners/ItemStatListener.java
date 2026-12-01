@@ -8,12 +8,10 @@ import me.mykindos.betterpvp.core.components.shops.events.FinalPlayerBuyItemEven
 import me.mykindos.betterpvp.core.components.shops.events.FinalPlayerSellItemEvent;
 import me.mykindos.betterpvp.core.item.attunement.PlayerAttuneItemEvent;
 import me.mykindos.betterpvp.core.item.reforging.PlayerReforgeItemEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 
-@BPvPListener
 @Singleton
 public class ItemStatListener implements Listener {
     private final ClientManager clientManager;

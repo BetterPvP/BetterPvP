@@ -1,10 +1,9 @@
 package me.mykindos.betterpvp.core.command.commands.admin.zone;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
@@ -25,7 +24,6 @@ import java.util.TreeMap;
  * {@link #FOLD_THRESHOLD} zones collapse to a single count line; pass a namespace to expand just that group.
  */
 @Singleton
-@SubCommand(ZoneCommand.class)
 public class ZoneListSubCommand extends Command {
 
     /** Above this many zones in a namespace, the group is folded to a count line unless explicitly expanded. */
@@ -35,7 +33,7 @@ public class ZoneListSubCommand extends Command {
     private final ZoneManager zoneManager;
 
     @Inject
-    public ZoneListSubCommand(ZoneManager zoneManager) {
+    ZoneListSubCommand(ZoneManager zoneManager) {
         this.zoneManager = zoneManager;
     }
 

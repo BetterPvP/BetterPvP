@@ -54,7 +54,7 @@ public class Champions extends BPvPPlugin {
 
         // Skills come first, because achievements and build menus list them when they are built
         component.skillManager().loadSkills();
-        commandLoader = new CommandLoader(this, services.commandManager());
+        commandLoader = new CommandLoader(this, services.commandManager(), services.clientManager());
         featureRegistry = new FeatureRegistry(this, commandLoader, services);
         featureRegistry.enable(component.features());
 

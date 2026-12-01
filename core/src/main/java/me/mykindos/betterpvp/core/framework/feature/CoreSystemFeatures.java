@@ -5,6 +5,7 @@ import dagger.Module;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
 import me.mykindos.betterpvp.core.chat.ChatFeature;
+import me.mykindos.betterpvp.core.combat.CombatFeature;
 import me.mykindos.betterpvp.core.effects.EffectsFeature;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTaggingFeature;
 import me.mykindos.betterpvp.core.framework.chat.ChatCallbacksFeature;
@@ -44,6 +45,11 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(CoinsFeature.class)
     Feature coins(CoinsFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(CombatFeature.class)
+    Feature combat(CombatFeature feature);
 
     @Binds
     @IntoMap

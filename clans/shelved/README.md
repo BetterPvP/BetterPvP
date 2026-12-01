@@ -27,7 +27,21 @@ twelve files.
       clans/src/test/java/me/mykindos/betterpvp/clans/world/
    ```
 
-   Everything in it is `@BPvPListener`-annotated or injected, so it registers itself from there.
+   It is written for Dagger, so moving it back does not register anything by itself. Add `DiscoveryModule` to
+   `ClansComponent`'s modules. It binds the two features, `DiscoveryFeature` (the expedition service, whose ticks
+   drive the sea) and `SteeringFeature` (the deck controls, only where ModelEngine is), and provides the typed configs:
+   `DiscoveryConfig`, `HazardConfig` and `SightingConfig`. Their keys are the `clans.discovery.*` ones they always
+   had. Then add both features to the Clans roles table in `ClansFeatureRolesTest`, and run
+   `./gradlew test -PupdateFeatureDocs`.
+
+   Every core service it injects must be in `CoreServices`, or Clans' component quietly builds a second copy of it.
+
+1b. **Port it onto the Site framework.** The island, voyage and travel packages it was written against
+   (`clans.world.island`, `clans.world.voyage`, `clans.world.travel`) have since been replaced by `Site`, and
+   `core.framework.shader` has been taken out (see step 5). A trial compile in December 2026 failed only on those
+   names: `Expedition`, `ExpeditionDestination`, `ExpeditionService` and `Sighting` use the island and voyage types,
+   and the steering classes use the screen effects. Steps 2 to 4 below describe the old helm and island API, so read
+   them for what has to happen, and map each onto the site that replaced it.
 
 2. **Offer it at the helm again.** In `ShipInteractions`, inject `ExpeditionDestination` and `ExpeditionService`, and
    restore the two things `takeTheWheel` did:

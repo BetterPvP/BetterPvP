@@ -10,7 +10,6 @@ import lombok.CustomLog;
 import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.core.database.Database;
-import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.stats.filter.FilterType;
 import me.mykindos.betterpvp.core.stats.filter.Filtered;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardEntry;
@@ -71,9 +70,9 @@ public abstract class Leaderboard<E, T> implements Describable {
     @Setter
     private boolean viewable = true;
 
-    protected Leaderboard(BPvPPlugin plugin) {
-        this.database = plugin.getInjector().getInstance(Database.class);
-        this.sync = plugin.getInjector().getInstance(LeaderboardSync.class);
+    protected Leaderboard(Database database, LeaderboardSync sync) {
+        this.database = database;
+        this.sync = sync;
         this.topTen = new ConcurrentHashMap<>();
         this.entryCache = Caffeine.newBuilder()
                 .expireAfterWrite(10, TimeUnit.MINUTES)

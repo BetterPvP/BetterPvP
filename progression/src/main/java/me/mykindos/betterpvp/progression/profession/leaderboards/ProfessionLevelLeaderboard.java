@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.framework.profiles.PlayerProfiles;
 import me.mykindos.betterpvp.core.stats.Leaderboard;
 import me.mykindos.betterpvp.core.stats.LeaderboardCategory;
+import me.mykindos.betterpvp.core.stats.LeaderboardSync;
 import me.mykindos.betterpvp.core.stats.SearchOptions;
 import me.mykindos.betterpvp.core.stats.filter.FilterType;
 import me.mykindos.betterpvp.core.stats.filter.Filtered;
@@ -17,7 +18,6 @@ import me.mykindos.betterpvp.core.stats.repository.LeaderboardEntry;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.model.description.Description;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
-import me.mykindos.betterpvp.progression.Progression;
 import me.mykindos.betterpvp.progression.profession.ProfessionRepository;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -45,8 +45,9 @@ public class ProfessionLevelLeaderboard extends Leaderboard<UUID, Long> implemen
     private final FilterType[] filters;
 
     @Inject
-    public ProfessionLevelLeaderboard(Progression progression, ClientManager clientManager, ProfessionRepository professionRepository) {
-        super(progression);
+    public ProfessionLevelLeaderboard(Database database, LeaderboardSync leaderboardSync, ClientManager clientManager,
+                                      ProfessionRepository professionRepository) {
+        super(database, leaderboardSync);
         this.clientManager = clientManager;
         this.professionRepository = professionRepository;
         this.filters = ProfessionFilter.values();

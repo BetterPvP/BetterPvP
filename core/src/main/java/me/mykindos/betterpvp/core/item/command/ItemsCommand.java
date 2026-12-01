@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.item.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.item.menu.viewer.GuiItemViewer;
@@ -14,7 +14,7 @@ public class ItemsCommand extends Command {
     private final RecipeBrowsing browsing;
 
     @Inject
-    public ItemsCommand(RecipeBrowsing browsing) {
+    ItemsCommand(RecipeBrowsing browsing) {
         this.browsing = browsing;
         this.aliases.add("recipes");
         this.aliases.add("recipe");

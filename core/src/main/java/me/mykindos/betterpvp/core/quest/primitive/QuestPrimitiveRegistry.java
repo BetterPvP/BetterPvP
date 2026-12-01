@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.quest.primitive;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 
 import java.util.List;
 import java.util.Map;
@@ -15,6 +16,10 @@ import java.util.Map;
 public class QuestPrimitiveRegistry {
 
     private final List<QuestPrimitive> primitives = build();
+
+    @Inject
+    QuestPrimitiveRegistry() {
+    }
 
     public List<QuestPrimitive> all() {
         return primitives;

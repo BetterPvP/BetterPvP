@@ -1,13 +1,13 @@
 package me.mykindos.betterpvp.clans.world.camp.settler.prosperity;
 
 import jakarta.inject.Inject;
-import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.stats.Leaderboard;
 import me.mykindos.betterpvp.core.stats.LeaderboardCategory;
+import me.mykindos.betterpvp.core.stats.LeaderboardSync;
 import me.mykindos.betterpvp.core.stats.SearchOptions;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardEntry;
 import me.mykindos.betterpvp.core.utilities.model.description.Description;
@@ -31,9 +31,9 @@ public class ProsperityLeaderboard extends Leaderboard<Long, Integer> {
     private final ProsperityStore store;
 
     @Inject
-    ProsperityLeaderboard(@NotNull Clans clans, @NotNull ClanManager clanManager,
+    ProsperityLeaderboard(Database database, LeaderboardSync leaderboardSync, @NotNull ClanManager clanManager,
                           @NotNull ProsperityStore store) {
-        super(clans);
+        super(database, leaderboardSync);
         this.clanManager = clanManager;
         this.store = store;
         init();

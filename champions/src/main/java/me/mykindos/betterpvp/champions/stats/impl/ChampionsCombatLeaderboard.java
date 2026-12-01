@@ -5,12 +5,14 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.stats.repository.ChampionsStatsRepository;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatLeaderboard;
 import me.mykindos.betterpvp.core.combat.stats.model.CombatData;
 import me.mykindos.betterpvp.core.combat.stats.model.CombatSort;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.stats.LeaderboardCategory;
+import me.mykindos.betterpvp.core.stats.LeaderboardSync;
 import me.mykindos.betterpvp.core.stats.PlayerLeaderboard;
 import me.mykindos.betterpvp.core.stats.SearchOptions;
 import me.mykindos.betterpvp.core.stats.filter.FilterType;
@@ -52,8 +54,9 @@ public final class ChampionsCombatLeaderboard extends PlayerLeaderboard<CombatDa
     private final GlobalCombatLeaderboard globalLeaderboard;
 
     @Inject
-    ChampionsCombatLeaderboard(Core core, ChampionsStatsRepository repository, GlobalCombatLeaderboard globalLeaderboard) {
-        super(core);
+    ChampionsCombatLeaderboard(Database database, LeaderboardSync leaderboardSync, ClientManager clientManager,
+                               ChampionsStatsRepository repository, GlobalCombatLeaderboard globalLeaderboard) {
+        super(database, leaderboardSync, clientManager);
         this.repository = repository;
         this.globalLeaderboard = globalLeaderboard;
         globalLeaderboard.setViewable(false); // Disable to prevent conflicts

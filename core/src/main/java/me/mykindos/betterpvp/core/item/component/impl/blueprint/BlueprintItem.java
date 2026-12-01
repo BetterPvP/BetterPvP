@@ -2,8 +2,8 @@ package me.mykindos.betterpvp.core.item.component.impl.blueprint;
 
 import me.mykindos.betterpvp.core.locale.Translations;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.Getter;
 import lombok.experimental.Delegate;
 import me.mykindos.betterpvp.core.interaction.AbstractInteraction;
@@ -44,8 +44,9 @@ public class BlueprintItem extends BaseItem {
     private final BlueprintComponent blueprint;
 
     @Inject
-    private BlueprintItem(LoreComponentRenderer loreRenderer) {
-        super(Item.model("blueprint"), ItemGroup.MISC, BlueprintItem::getRarity, new LoreComponentRenderer(), BlueprintItem::createBlueprintName);
+    BlueprintItem() {
+        super(Item.model("blueprint"), ItemGroup.MISC, BlueprintItem::getRarity, new LoreComponentRenderer(),
+                BlueprintItem::createBlueprintName);
         this.blueprint = new BlueprintComponent(new ArrayList<>());
         addSerializableComponent(blueprint);
         addBaseComponent(InteractionContainerComponent.builder()

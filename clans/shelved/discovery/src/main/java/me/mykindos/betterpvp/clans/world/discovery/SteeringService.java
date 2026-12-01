@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.clans.world.discovery;
 
-import com.google.inject.Inject;
-import com.google.inject.Provider;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import lombok.CustomLog;
 import lombok.Value;

@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.core.client.network.PlayerChanges;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentHandler;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentRepository;
 import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
-import me.mykindos.betterpvp.core.client.repository.ClientSQLLayer;
 import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeBootstrap;
@@ -24,7 +23,6 @@ import me.mykindos.betterpvp.core.item.impl.EternalFlame;
 import me.mykindos.betterpvp.core.item.impl.RunicDust;
 import me.mykindos.betterpvp.core.item.impl.RunicPlate;
 import me.mykindos.betterpvp.core.item.impl.ShadowQuill;
-import me.mykindos.betterpvp.core.item.impl.buildersbox.BuildersBox;
 import me.mykindos.betterpvp.core.item.impl.cannon.CannonItem;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoRegistry;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonConfig;
@@ -63,8 +61,6 @@ public interface CoreItemProvisions {
 
     Blackroot blackroot();
 
-    BuildersBox buildersBox();
-
     CannonAmmoRegistry cannonAmmoRegistry();
 
     CannonConfig cannonConfig();
@@ -80,8 +76,6 @@ public interface CoreItemProvisions {
     CastingMoldRecipeRegistry castingMoldRecipeRegistry();
 
     CharcoalItem charcoalItem();
-
-    ClientSQLLayer clientSQLLayer();
 
     Cloth cloth();
 

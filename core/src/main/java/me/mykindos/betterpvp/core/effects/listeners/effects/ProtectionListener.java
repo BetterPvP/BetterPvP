@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.effects.listeners.effects;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.events.CustomEntityVelocityEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.EntityCanHurtEntityEvent;
@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.ProtectionConfig;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.effects.events.EffectReceiveEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.events.FetchNearbyEntityEvent;
@@ -31,7 +30,6 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 
 import java.lang.ref.WeakReference;
 
-@BPvPListener
 @Singleton
 public class ProtectionListener implements Listener {
 
@@ -40,7 +38,7 @@ public class ProtectionListener implements Listener {
     private final TypedConfig<ProtectionConfig> protectionConfig;
 
     @Inject
-    public ProtectionListener(EffectManager effectManager, CooldownManager cooldownManager,
+    ProtectionListener(EffectManager effectManager, CooldownManager cooldownManager,
                               TypedConfig<ProtectionConfig> protectionConfig) {
         this.effectManager = effectManager;
         this.cooldownManager = cooldownManager;

@@ -91,8 +91,6 @@ final class CoreWorldBridge extends AbstractModule {
         bind(ConversationManager.class).toProvider(component::conversationManager);
         bind(ConversationRegistry.class).toProvider(component::conversationRegistry);
         bind(CrewRule.class).toProvider(component::crewRule);
-        // Fully qualified, since the site package has a CrewService of its own
-        bind(me.mykindos.betterpvp.core.world.settler.crew.CrewService.class).toProvider(component::settlerCrewService);
         bind(CrewService.class).toProvider(component::crewService);
         bind(CrewTallies.class).toProvider(component::crewTallies);
         bind(CutsceneManager.class).toProvider(component::cutsceneManager);
@@ -122,6 +120,8 @@ final class CoreWorldBridge extends AbstractModule {
         bind(SchematicRenderer.class).toProvider(component::schematicRenderer);
         bind(SchematicService.class).toProvider(component::schematicService);
         bind(ScopeResolver.class).toProvider(component::scopeResolver);
+        // Fully qualified, since the site package has a CrewService of its own
+        bind(me.mykindos.betterpvp.core.world.settler.crew.CrewService.class).toProvider(component::settlerCrewService);
         bind(SettlerGenerator.class).toProvider(component::settlerGenerator);
         bind(SettlerGrants.class).toProvider(component::settlerGrants);
         bind(SettlerPresence.class).toProvider(component::settlerPresence);

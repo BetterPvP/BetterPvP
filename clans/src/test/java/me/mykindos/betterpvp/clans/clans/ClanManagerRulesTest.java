@@ -35,6 +35,7 @@ class ClanManagerRulesTest {
 
     private PluginHarness<Clans, ClansComponent> harness;
     private ClanManager manager;
+    private ClanClaimRules claims;
     private World world;
     private long nextId = 1;
 
@@ -42,6 +43,7 @@ class ClanManagerRulesTest {
     void setUp() {
         harness = ClansHarness.boot();
         manager = harness.getComponent().clanManager();
+        claims = harness.getComponent().clanClaimRules();
         world = harness.getServer().addSimpleWorld("world");
     }
 
@@ -76,13 +78,13 @@ class ClanManagerRulesTest {
     @Test
     void claimsGrowWithMembersUpToTheCap() {
         final Clan clan = clan("Wolves");
-        assertEquals(3, manager.getMaximumClaimsForClan(clan), "Base claims");
+        assertEquals(3, claims.getMaximumClaimsForClan(clan), "Base claims");
 
         addMembers(clan, 4);
-        assertEquals(7, manager.getMaximumClaimsForClan(clan), "One more per member");
+        assertEquals(7, claims.getMaximumClaimsForClan(clan), "One more per member");
 
         addMembers(clan, 4);
-        assertEquals(9, manager.getMaximumClaimsForClan(clan), "Capped");
+        assertEquals(9, claims.getMaximumClaimsForClan(clan), "Capped");
     }
 
     @Test
@@ -103,10 +105,10 @@ class ClanManagerRulesTest {
         claim(world.getChunkAt(0, 0), wolves);
         claim(world.getChunkAt(3, 3), bears);
 
-        assertTrue(manager.adjacentToOwnClan(world.getChunkAt(0, 1), wolves));
-        assertFalse(manager.adjacentToOwnClan(world.getChunkAt(1, 1), wolves), "Diagonals don't connect a claim");
-        assertTrue(manager.adjacentOtherClans(world.getChunkAt(2, 2), wolves), "Diagonals count as touching another clan");
-        assertFalse(manager.adjacentOtherClans(world.getChunkAt(1, 0), wolves), "Its own land doesn't");
+        assertTrue(claims.adjacentToOwnClan(world.getChunkAt(0, 1), wolves));
+        assertFalse(claims.adjacentToOwnClan(world.getChunkAt(1, 1), wolves), "Diagonals don't connect a claim");
+        assertTrue(claims.adjacentOtherClans(world.getChunkAt(2, 2), wolves), "Diagonals count as touching another clan");
+        assertFalse(claims.adjacentOtherClans(world.getChunkAt(1, 0), wolves), "Its own land doesn't");
     }
 
     @Test
@@ -114,33 +116,33 @@ class ClanManagerRulesTest {
         world.getWorldBorder().setCenter(0, 0);
         world.getWorldBorder().setSize(64);
 
-        assertTrue(manager.adjacentToWorldBorder(world.getChunkAt(-2, 0)));
-        assertTrue(manager.adjacentToWorldBorder(world.getChunkAt(1, 0)));
-        assertTrue(manager.adjacentToWorldBorder(world.getChunkAt(0, -2)));
-        assertFalse(manager.adjacentToWorldBorder(world.getChunkAt(0, 0)));
-        assertFalse(manager.adjacentToWorldBorder(world.getChunkAt(-1, 0)));
+        assertTrue(claims.adjacentToWorldBorder(world.getChunkAt(-2, 0)));
+        assertTrue(claims.adjacentToWorldBorder(world.getChunkAt(1, 0)));
+        assertTrue(claims.adjacentToWorldBorder(world.getChunkAt(0, -2)));
+        assertFalse(claims.adjacentToWorldBorder(world.getChunkAt(0, 0)));
+        assertFalse(claims.adjacentToWorldBorder(world.getChunkAt(-1, 0)));
     }
 
     @Test
     void aClaimCooldownRunsDownAndThenReadsAsNone() {
         final Chunk chunk = world.getChunkAt(0, 0);
-        assertEquals(0, manager.getRemainingClaimCooldown(chunk));
+        assertEquals(0, claims.getRemainingClaimCooldown(chunk));
 
-        manager.setClaimCooldown(chunk, 60_000);
-        final long remaining = manager.getRemainingClaimCooldown(chunk);
+        claims.setClaimCooldown(chunk, 60_000);
+        final long remaining = claims.getRemainingClaimCooldown(chunk);
         assertTrue(remaining > 0 && remaining <= 60_000, "Remaining " + remaining);
 
-        manager.setClaimCooldown(chunk, -1);
-        assertEquals(0, manager.getRemainingClaimCooldown(chunk));
+        claims.setClaimCooldown(chunk, -1);
+        assertEquals(0, claims.getRemainingClaimCooldown(chunk));
     }
 
     @Test
     void aDisbandedClaimWaitsTheConfiguredCooldown() {
         final Chunk chunk = world.getChunkAt(2, 2);
 
-        manager.applyDisbandClaimCooldown(new ClanTerritory("world/ 2/ 2"));
+        claims.applyDisbandClaimCooldown(new ClanTerritory("world/ 2/ 2"));
 
-        final long remaining = manager.getRemainingClaimCooldown(chunk);
+        final long remaining = claims.getRemainingClaimCooldown(chunk);
         assertTrue(remaining > 899_000 && remaining <= 900_000, "Remaining " + remaining);
     }
 

@@ -4,6 +4,8 @@ import dagger.BindsInstance;
 import dagger.Component;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.clans.clans.ClanClaimRules;
+import me.mykindos.betterpvp.clans.clans.ClanDescriptions;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.alert.ClanAlerts;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommandsModule;
@@ -61,6 +63,10 @@ public interface ClansComponent {
     ClanLocks clanLocks();
 
     ClanManager clanManager();
+
+    ClanClaimRules clanClaimRules();
+
+    ClanDescriptions clanDescriptions();
 
     ClanRepository clanRepository();
 

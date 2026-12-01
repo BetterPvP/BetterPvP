@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.core.combat.events.CustomEntityVelocityEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -42,6 +43,7 @@ public class Battlebind extends Skill implements InteractSkill, Listener, Cooldo
 
     private final WeakHashMap<Player, BattlebindProjectile> data = new WeakHashMap<>();
     private final WeakHashMap<LivingEntity, BattlebindChains> bound = new WeakHashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
     private double baseDamage;
     private double damagePerLevel;
     private double baseBindDuration;
@@ -51,8 +53,9 @@ public class Battlebind extends Skill implements InteractSkill, Listener, Cooldo
     private double speed;
 
     @Inject
-    Battlebind(Champions champions, ChampionsManager championsManager) {
+    Battlebind(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -120,7 +123,7 @@ public class Battlebind extends Skill implements InteractSkill, Listener, Cooldo
                 swordItem,
                 this,
                 level
-        );
+        , damageEventProcessor);
         data.redirect(player.getLocation().getDirection().multiply(getSpeed()));
 
         this.data.put(player, data);

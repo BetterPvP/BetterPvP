@@ -22,8 +22,8 @@ public class PortableAssassinSelector extends PortableClassSelectorItem {
     private transient boolean registered;
 
     @Inject
-    PortableAssassinSelector(Champions champions) {
-        super(champions, Role.ASSASSIN, Material.ORANGE_HARNESS);
+    PortableAssassinSelector(Champions champions, ItemFactory itemFactory) {
+        super(champions, itemFactory, Role.ASSASSIN, Material.ORANGE_HARNESS);
     }
 
     @Inject

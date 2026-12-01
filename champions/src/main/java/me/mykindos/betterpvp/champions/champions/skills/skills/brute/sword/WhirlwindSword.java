@@ -12,9 +12,9 @@ import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -40,9 +40,12 @@ public class WhirlwindSword extends Skill implements InteractSkill, CooldownSkil
     private double baseDamage;
     private double damageIncreasePerLevel;
 
+    private final DamageEventProcessor damageEventProcessor;
+
     @Inject
-    WhirlwindSword(Champions champions, ChampionsManager championsManager) {
+    WhirlwindSword(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -102,7 +105,8 @@ public class WhirlwindSword extends Skill implements InteractSkill, CooldownSkil
                     Vector velocity = UtilVelocity.getTrajectory(target, player);
                     VelocityData velocityData = new VelocityData(velocity, 1.0D, true, 0.0D, 0.25D, 4.0D, true);
                     UtilVelocity.velocity(target, player, velocityData);
-                    UtilDamage.doDamage(new DamageEvent(target, player, null, new SkillDamageCause(this), getDamage(level), getName()));
+                    damageEventProcessor.processDamageEvent(new DamageEvent(target, player, null,
+                            new SkillDamageCause(this), getDamage(level), getName()));
                     UtilMessage.message(target, getName(), "champions.skill.brute.whirlwind-sword.hit-by", Component.text(player.getName(), NamedTextColor.GREEN), getDisplayName().color(NamedTextColor.GREEN));
                 }
 

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.menu.quick;
 
-import lombok.experimental.UtilityClass;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
@@ -23,10 +24,23 @@ import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 
-@UtilityClass
+@Singleton
 public class QuickMenu {
+
+    private final Core core;
+    private final CraftingTableMenus craftingTableMenus;
+    private final RecipeBrowsing recipeBrowsing;
+    private final LeaderboardManager leaderboardManager;
+
+    @Inject
+    QuickMenu(Core core, CraftingTableMenus craftingTableMenus, RecipeBrowsing recipeBrowsing,
+              LeaderboardManager leaderboardManager) {
+        this.core = core;
+        this.craftingTableMenus = craftingTableMenus;
+        this.recipeBrowsing = recipeBrowsing;
+        this.leaderboardManager = leaderboardManager;
+    }
 
     public static boolean shouldDisplay(Player player) {
         final GameMode mode = player.getGameMode();
@@ -54,38 +68,35 @@ public class QuickMenu {
         };
     }
 
-    public static boolean useQuickMenuButton(Client client, Player player, int button) {
-        final Core plugin = JavaPlugin.getPlugin(Core.class);
+    public boolean useQuickMenuButton(Client client, Player player, int button) {
         return switch (button) {
             case 1 -> {
-                UtilServer.runTask(plugin, () -> {
+                UtilServer.runTask(core, () -> {
                     swapCursor(player, () -> new SettingsMenu(player, client).show(player));
                 });
                 yield true;
             }
             case 2 -> {
-                UtilServer.runTask(plugin, () -> {
+                UtilServer.runTask(core, () -> {
                     swapCursor(player, () -> {
-                        final GuiCraftingTable gui = plugin.getInjector().getInstance(CraftingTableMenus.class)
-                                .create();
+                        final GuiCraftingTable gui = craftingTableMenus.create();
                         gui.show(player);
                     });
                 });
                 yield true;
             }
             case 3 -> {
-                UtilServer.runTask(plugin, () -> {
+                UtilServer.runTask(core, () -> {
                     swapCursor(player, () -> {
-                        new GuiItemViewer(plugin.getInjector().getInstance(RecipeBrowsing.class)).show(player);
+                        new GuiItemViewer(recipeBrowsing).show(player);
                     });
                 });
                 yield true;
             }
             case 4 -> {
-                UtilServer.runTask(plugin, () -> {
+                UtilServer.runTask(core, () -> {
                     swapCursor(player, () -> {
-                        final LeaderboardManager leaderboards = plugin.getInjector().getInstance(LeaderboardManager.class);
-                        new LeaderboardCategoryMenu(leaderboards).show(player);
+                        new LeaderboardCategoryMenu(leaderboardManager).show(player);
                     });
                 });
                 yield true;
@@ -94,11 +105,11 @@ public class QuickMenu {
         };
     }
 
-    private static void swapCursor(Player player, Runnable runnable) {
+    private void swapCursor(Player player, Runnable runnable) {
         final ItemStack cursor = player.getItemOnCursor();
         player.setItemOnCursor(null);
         runnable.run();
-        UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> player.setItemOnCursor(cursor));
+        UtilServer.runTask(core, () -> player.setItemOnCursor(cursor));
     }
 
     private static ItemProvider craftingButton() {

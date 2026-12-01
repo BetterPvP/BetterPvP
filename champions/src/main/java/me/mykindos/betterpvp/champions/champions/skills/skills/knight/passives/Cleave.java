@@ -12,10 +12,10 @@ import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.events.EntityProperty;
@@ -38,9 +38,12 @@ public class Cleave extends Skill implements PassiveSkill, Listener, OffensiveSk
     private int maxEnemiesHit;
     private int maxEnemiesHitIncreasePerLevel;
 
+    private final DamageEventProcessor damageEventProcessor;
+
     @Inject
-    Cleave(Champions champions, ChampionsManager championsManager) {
+    Cleave(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -113,7 +116,7 @@ public class Cleave extends Skill implements PassiveSkill, Listener, OffensiveSk
                         event.getDamage() * getPercentageOfDamage(level),
                         getName());
                 cde.getDurabilityParameters().disableAttackerDurability();
-                UtilDamage.doDamage(cde);
+                damageEventProcessor.processDamageEvent(cde);
                 enemiesHit++;
             }
         }

@@ -4,9 +4,7 @@ import com.ticxo.modelengine.api.ModelEngineAPI;
 import com.ticxo.modelengine.api.animation.ModelState;
 import com.ticxo.modelengine.api.animation.handler.AnimationHandler;
 import com.ticxo.modelengine.api.model.ActiveModel;
-import me.mykindos.betterpvp.clans.clans.ClanManager;
-import me.mykindos.betterpvp.clans.clans.transport.ClanTravelHubMenu;
-import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.clans.clans.transport.TravelHub;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
 import me.mykindos.betterpvp.core.scene.npc.ModeledNPC;
@@ -21,17 +19,15 @@ public class TravelerNPC extends ModeledNPC {
     private final String roleName;
     private final String name;
     private final String modelName;
-    private final ClanManager clanManager;
-    private final ClientManager clientManager;
+    private final TravelHub travelHub;
 
     public TravelerNPC(SceneObjectFactory factory, String roleName, String name, String modelName,
-                       ClanManager clanManager, ClientManager clientManager) {
+                       TravelHub travelHub) {
         super(factory);
         this.roleName = roleName;
         this.name = name;
         this.modelName = modelName;
-        this.clanManager = clanManager;
-        this.clientManager = clientManager;
+        this.travelHub = travelHub;
     }
 
     @Override
@@ -53,7 +49,7 @@ public class TravelerNPC extends ModeledNPC {
 
     @Override
     public void act(Player runner) {
-        new ClanTravelHubMenu(runner, clientManager.search().online(runner), clanManager).show(runner);
+        travelHub.menu(runner, travelHub.getClientManager().search().online(runner)).show(runner);
         new SoundEffect(Sound.ENTITY_VILLAGER_WORK_CARTOGRAPHER).play(runner);
     }
 }

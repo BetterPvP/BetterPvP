@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.clans.clans.transport;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -15,12 +14,12 @@ import org.bukkit.inventory.EquipmentSlot;
 @Singleton
 public class TransportListener implements Listener {
 
-    private final ClanManager clanManager;
+    private final TravelHub travelHub;
     private final ClientManager clientManager;
 
     @Inject
-    TransportListener(ClanManager clanManager, ClientManager clientManager) {
-        this.clanManager = clanManager;
+    TransportListener(TravelHub travelHub, ClientManager clientManager) {
+        this.travelHub = travelHub;
         this.clientManager = clientManager;
     }
 
@@ -34,7 +33,7 @@ public class TransportListener implements Listener {
 
         String name = PlainTextComponentSerializer.plainText().serialize(customName);
         if(name.contains("Travel Hub")) {
-            new ClanTravelHubMenu(event.getPlayer(), clientManager.search().online(event.getPlayer()), clanManager).show(event.getPlayer());
+            travelHub.menu(event.getPlayer(), clientManager.search().online(event.getPlayer())).show(event.getPlayer());
         }
 
     }

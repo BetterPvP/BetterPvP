@@ -22,8 +22,8 @@ public class PortableBruteSelector extends PortableClassSelectorItem {
     private transient boolean registered;
 
     @Inject
-    PortableBruteSelector(Champions champions) {
-        super(champions, Role.BRUTE, Material.LIGHT_BLUE_HARNESS);
+    PortableBruteSelector(Champions champions, ItemFactory itemFactory) {
+        super(champions, itemFactory, Role.BRUTE, Material.LIGHT_BLUE_HARNESS);
     }
 
     @Inject

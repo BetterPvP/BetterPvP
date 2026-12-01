@@ -21,12 +21,9 @@ import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.world.site.storage.LocalSiteRecordImport;
 import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
 import me.mykindos.betterpvp.core.framework.CurrentMode;
-import me.mykindos.betterpvp.core.framework.adapter.Adapters;
 import me.mykindos.betterpvp.core.framework.agones.AgonesLifecycle;
 import me.mykindos.betterpvp.core.framework.agones.ServerDrain;
 import me.mykindos.betterpvp.core.framework.metrics.ServerMetrics;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapters;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeBootstrap;
@@ -37,12 +34,9 @@ import me.mykindos.betterpvp.core.framework.feature.GuiceCoreServices;
 import me.mykindos.betterpvp.core.injector.CoreInjectorModule;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.inventory.InvUI;
-import me.mykindos.betterpvp.core.item.ItemKey;
-import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypes;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
-import me.mykindos.betterpvp.core.leaderboards.CoreLeaderboardLoader;
 import me.mykindos.betterpvp.core.locale.TranslationService;
 import me.mykindos.betterpvp.core.logging.LoggerFactory;
 import me.mykindos.betterpvp.core.logging.appenders.DatabaseAppender;
@@ -106,9 +100,7 @@ public class Core extends BPvPPlugin {
         // Add this appender first to ensure we still capture all logs before database is initialized
         LoggerFactory.getInstance().addAppender(new LegacyAppender());
 
-        final Adapters adapters = new Adapters(this);
         Reflections fieldReflections = new Reflections(PACKAGE, Scanners.FieldsAnnotated);
-        Reflections reflections = new Reflections(PACKAGE);
         Set<Field> fields = fieldReflections.getFieldsAnnotatedWith(Config.class);
 
         // Dagger and Guice each ask the other for the services the other builds, so each service exists once whichever
@@ -133,23 +125,15 @@ public class Core extends BPvPPlugin {
         featureRegistry.enable(services.features());
         setFeatureTypes(featureRegistry.registeredTypes());
 
-        final ItemLoader itemLoader = new ItemLoader(this);
-        itemLoader.load(adapters, notRegisteredByFeature(reflections.getTypesAnnotatedWith(ItemKey.class)));
         this.registerItems();
 
         LoggerFactory.getInstance().addAppender(new DatabaseAppender(database, this));
 
         injector.getInstance(GuiScreens.class).load("core", Core.class);
 
-        var coreCommandLoader = injector.getInstance(CoreCommandLoader.class);
-        coreCommandLoader.loadCommands(PACKAGE);
-
         clientManager = injector.getInstance(ClientManager.class);
 
         this.saveConfig();
-
-        var leaderboardLoader = injector.getInstance(CoreLeaderboardLoader.class);
-        leaderboardLoader.registerLeaderboards(PACKAGE);
 
         var ruleManager = injector.getInstance(RuleManager.class);
         ruleManager.load(this);
@@ -169,9 +153,6 @@ public class Core extends BPvPPlugin {
             scoreboardLibrary = new NoopScoreboardLibrary();
             log.warn("No packet adapter found, falling back to no-op implementation").submit();
         }
-
-        adapters.loadAdapters(notRegisteredByFeature(reflections.getTypesAnnotatedWith(PluginAdapter.class)));
-        adapters.loadAdapters(notRegisteredByFeature(reflections.getTypesAnnotatedWith(PluginAdapters.class)));
 
         UtilServer.runTaskLater(this, () -> UtilServer.callEvent(new ServerStartEvent()), 1L);
     }

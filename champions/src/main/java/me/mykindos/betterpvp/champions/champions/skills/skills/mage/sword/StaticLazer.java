@@ -15,12 +15,12 @@ import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.block.BlockShapes;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.display.DisplayObject;
@@ -49,6 +49,7 @@ import me.mykindos.betterpvp.core.utilities.UtilFormat;
 @Singleton
 public class StaticLazer extends ChargeSkill implements InteractSkill, EnergyChannelSkill, CooldownSkill, OffensiveSkill, AreaOfEffectSkill {
     private final DisplayObject<Component> actionBarComponent = ChargeData.getActionBar(this, charging);
+    private final DamageEventProcessor damageEventProcessor;
     private double baseDamage;
     private double damageIncreasePerLevel;
     private double baseRange;
@@ -57,8 +58,9 @@ public class StaticLazer extends ChargeSkill implements InteractSkill, EnergyCha
     private double explosionRadius;
 
     @Inject
-    StaticLazer(Champions champions, ChampionsManager championsManager) {
+    StaticLazer(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -214,7 +216,7 @@ public class StaticLazer extends ChargeSkill implements InteractSkill, EnergyCha
         final List<LivingEntity> enemies = UtilEntity.getNearbyEnemies(player, point, explosionRadius);
         for (LivingEntity enemy : enemies) {
             if (enemy.hasLineOfSight(point)) {
-                UtilDamage.doDamage(new DamageEvent(enemy,
+                damageEventProcessor.processDamageEvent(new DamageEvent(enemy,
                         player,
                         null,
                         new SkillDamageCause(this).withKnockback(true),

@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.knight.data;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.Battlebind;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.projectile.LinkProjectile;
@@ -29,12 +29,15 @@ public class BattlebindProjectile extends LinkProjectile {
     private final Battlebind skill;
     private final int level;
     private final ItemStack swordItem;
+    private final DamageEventProcessor damageEventProcessor;
 
-    public BattlebindProjectile(Player caster, double hitboxSize, Location location, long aliveTime, ItemStack item, Battlebind skill, int level) {
+    public BattlebindProjectile(Player caster, double hitboxSize, Location location, long aliveTime, ItemStack item,
+                                Battlebind skill, int level, DamageEventProcessor damageEventProcessor) {
         super(caster, hitboxSize, location, aliveTime);
         this.skill = skill;
         this.level = level;
         this.swordItem = item;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -134,7 +137,7 @@ public class BattlebindProjectile extends LinkProjectile {
                 skill.getDamage(level),
                 skill.getName());
         event.setDamageDelay(0);
-        UtilDamage.doDamage(event);
+        damageEventProcessor.processDamageEvent(event);
 
         skill.bind(caster, hit, level);
 

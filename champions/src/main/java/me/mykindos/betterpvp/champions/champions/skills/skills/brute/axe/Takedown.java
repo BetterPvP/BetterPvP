@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.VelocityType;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -25,7 +26,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.core.scheduler.BPVPTask;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -58,6 +58,7 @@ public class Takedown extends Skill implements InteractSkill, CooldownSkill, Lis
     private final TaskScheduler taskScheduler;
 
     private final WeakHashMap<Player, Long> active = new WeakHashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
     private double damage;
     private double baseDuration;
     private double durationIncreasePerLevel;
@@ -69,9 +70,11 @@ public class Takedown extends Skill implements InteractSkill, CooldownSkill, Lis
     private double fallDamageLimit;
 
     @Inject
-    Takedown(Champions champions, ChampionsManager championsManager, TaskScheduler taskScheduler) {
+    Takedown(Champions champions, ChampionsManager championsManager, TaskScheduler taskScheduler,
+             DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
         this.taskScheduler = taskScheduler;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -177,10 +180,12 @@ public class Takedown extends Skill implements InteractSkill, CooldownSkill, Lis
         int level = getLevel(player);
 
         UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.hit-target", Component.text(target.getName(), NamedTextColor.GREEN), getDisplayName().color(NamedTextColor.GREEN).append(Component.text(" " + level, NamedTextColor.GREEN)));
-        UtilDamage.doDamage(new DamageEvent(target, player, null, new SkillDamageCause(this), getDamage(level), "Takedown"));
+        damageEventProcessor.processDamageEvent(new DamageEvent(target, player, null, new SkillDamageCause(this),
+                getDamage(level), "Takedown"));
 
         UtilMessage.message(target, getClassType().getDisplayName(), "champions.skill.hit-by", Component.text(player.getName(), NamedTextColor.GREEN), getDisplayName().color(NamedTextColor.GREEN).append(Component.text(" " + level, NamedTextColor.GREEN)));
-        UtilDamage.doDamage(new DamageEvent(player, target, null, new SkillDamageCause(this), getRecoilDamage(level), "Takedown Recoil"));
+        damageEventProcessor.processDamageEvent(new DamageEvent(player, target, null, new SkillDamageCause(this),
+                getRecoilDamage(level), "Takedown Recoil"));
 
         long duration = (long) (getDuration(level) * 1000L);
         championsManager.getEffects().addEffect(player, EffectTypes.NO_JUMP, duration);

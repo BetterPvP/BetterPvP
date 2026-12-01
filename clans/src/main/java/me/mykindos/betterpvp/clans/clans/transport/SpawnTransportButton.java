@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.clans.clans.transport;
 
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.inventory.item.impl.controlitem.ControlItem;
@@ -20,7 +19,6 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -31,8 +29,11 @@ public class SpawnTransportButton extends ControlItem<ClanTravelHubMenu> {
     private final Client client;
     private final Material material;
     private final NamedTextColor namedTextColor;
+    private final WorldHandler worldHandler;
 
-    public SpawnTransportButton(Zone spawn, Client client, Material material, NamedTextColor namedTextColor) {
+    public SpawnTransportButton(Zone spawn, Client client, Material material, NamedTextColor namedTextColor,
+                                WorldHandler worldHandler) {
+        this.worldHandler = worldHandler;
         this.spawn = spawn;
         this.client = client;
         this.material = material;
@@ -66,7 +67,6 @@ public class SpawnTransportButton extends ControlItem<ClanTravelHubMenu> {
      * {@link ClanTravelHubMenu#beginTeleport}; this method runs once the buffer elapses.
      */
     private void teleportToSpawn(@NotNull Player player) {
-        final WorldHandler worldHandler = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(WorldHandler.class);
         final Location spawnLocation = Objects.requireNonNull(worldHandler.getSpawnLocation()).clone();
         spawnLocation.add(0, 0.01, 0); // epsilon to prevent phasing into the ground
         player.teleportAsync(spawnLocation);

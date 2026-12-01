@@ -14,10 +14,10 @@ import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.VelocityType;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -65,9 +65,12 @@ public class Upheaval extends Skill implements InteractSkill, CooldownSkill, Are
     private int lifespanTicks;
     private int sinkTicks;
 
+    private final DamageEventProcessor damageEventProcessor;
+
     @Inject
-    Upheaval(Champions champions, ChampionsManager championsManager) {
+    Upheaval(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -185,7 +188,7 @@ public class Upheaval extends Skill implements InteractSkill, CooldownSkill, Are
 
         final DamageEvent damageEvent = new DamageEvent(enemy, player, null, new SkillDamageCause(this), getDamage(level), getName());
         damageEvent.setKnockback(false); // Outward knockback would undo the pull
-        UtilDamage.doDamage(damageEvent);
+        damageEventProcessor.processDamageEvent(damageEvent);
     }
 
     private Optional<Location> surfaceAt(Location location, double originY) {

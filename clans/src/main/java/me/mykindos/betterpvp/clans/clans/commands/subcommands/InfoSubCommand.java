@@ -53,7 +53,7 @@ public class InfoSubCommand extends ClanSubCommand {
 
         Clan target = clanOptional.get();
         Clan playerClan = clanManager.getClanByPlayer(player).orElse(null);
-        new ClanMenu(player, playerClan, target).show(player);
+        new ClanMenu(player, playerClan, target, clientManager).show(player);
 
         //ClanRelation clanRelation = clanManager.getRelation(playerClan, target);
         //Component component = Component.text(target.getName() + " Information: ", clanRelation.getPrimary()).appendNewline()

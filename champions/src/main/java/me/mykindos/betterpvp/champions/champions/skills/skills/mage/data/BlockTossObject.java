@@ -5,8 +5,8 @@ import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -68,12 +68,15 @@ public final class BlockTossObject {
     private Arrow referenceEntity;
     private final List<ArmorStand> vehicles;
     private List<Display> displayBlocks;
+    private final DamageEventProcessor damageEventProcessor;
 
-    public BlockTossObject(List<BlockData> blockPool, Skill skill, Player caster) {
+    public BlockTossObject(List<BlockData> blockPool, Skill skill, Player caster,
+                           DamageEventProcessor damageEventProcessor) {
         this.vehicles = new ArrayList<>();
         this.blockPool = blockPool;
         this.skill = skill;
         this.caster = caster;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     public Location getCenterLocation() {
@@ -323,7 +326,7 @@ public final class BlockTossObject {
                 final double strength = (radius * radius - ent.getLocation().distanceSquared(impactLocation)) / (radius * radius);
                 VelocityData velocityData = new VelocityData(knockback, strength, false, 0.0, 0.0, 3.0, true);
                 UtilVelocity.velocity(ent, caster, velocityData);
-                UtilDamage.doDamage(new DamageEvent(ent,
+                damageEventProcessor.processDamageEvent(new DamageEvent(ent,
                         caster,
                         null,
                         new SkillDamageCause(skill).withBukkitCause(PROJECTILE),

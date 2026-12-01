@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -18,7 +19,6 @@ import me.mykindos.betterpvp.core.interaction.combat.InteractionDamageCause;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
@@ -75,15 +75,17 @@ public class FissionLunge extends AbstractInteraction implements DisplayedIntera
     private final CooldownManager cooldownManager;
     @EqualsAndHashCode.Exclude
     private final EffectManager effectManager;
+    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
     FissionLunge(Champions champions, CascadeAbility cascadeAbility, CooldownManager cooldownManager,
-                         EffectManager effectManager) {
+                 EffectManager effectManager, DamageEventProcessor damageEventProcessor) {
         super("fission");
         this.champions = champions;
         this.cascadeAbility = cascadeAbility;
         this.cooldownManager = cooldownManager;
         this.effectManager = effectManager;
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -222,7 +224,8 @@ public class FissionLunge extends AbstractInteraction implements DisplayedIntera
             final double falloff = Math.max(0, 1 - (UtilMath.offset(epicentre, target.getLocation()) / slamRadius));
             final double damage = slamDamage * (0.35 + (falloff * 0.65));
 
-            UtilDamage.doDamage(new DamageEvent(target, player, player, new InteractionDamageCause(this), damage, "Fission"));
+            damageEventProcessor.processDamageEvent(new DamageEvent(target, player, player,
+                    new InteractionDamageCause(this), damage, "Fission"));
             UtilVelocity.velocity(target, player,
                     new VelocityData(knockback, impactVelocity * (0.6 + (falloff * 0.4)), false, 0.0D, 0.3D, 1.2D, true));
         }

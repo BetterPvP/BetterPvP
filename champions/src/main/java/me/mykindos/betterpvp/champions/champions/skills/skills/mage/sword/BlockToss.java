@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -55,6 +56,7 @@ public class BlockToss extends ChargeSkill implements Listener, InteractSkill, C
 
     private final WeakHashMap<Player, BoulderChargeData> chargingMap = new WeakHashMap<>();
     private final WeakHashMap<Player, List<BlockTossObject>> boulders = new WeakHashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
     private final DisplayObject<Component> actionBarComponent = ChargeData.getActionBar(this,
             chargingMap,
             gamer -> true);
@@ -70,8 +72,9 @@ public class BlockToss extends ChargeSkill implements Listener, InteractSkill, C
     private double hitBoxSize;
 
     @Inject
-    BlockToss(Champions champions, ChampionsManager championsManager) {
+    BlockToss(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -167,7 +170,7 @@ public class BlockToss extends ChargeSkill implements Listener, InteractSkill, C
             return false;
         }
 
-        final BlockTossObject boulder = new BlockTossObject(clonedBlocks, this, player);
+        final BlockTossObject boulder = new BlockTossObject(clonedBlocks, this, player, damageEventProcessor);
         boulder.spawn(size);
 
         final BoulderChargeData chargeData = new BoulderChargeData((float) getChargePerSecond(level), boulder);

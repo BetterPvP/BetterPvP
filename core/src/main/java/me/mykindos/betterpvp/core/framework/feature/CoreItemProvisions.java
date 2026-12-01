@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypeRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDController;
-import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
 import me.mykindos.betterpvp.core.item.impl.Blackroot;
 import me.mykindos.betterpvp.core.item.impl.CharcoalItem;
 import me.mykindos.betterpvp.core.item.impl.Cloth;
@@ -34,7 +33,6 @@ import me.mykindos.betterpvp.core.item.menu.viewer.RecipeBrowsing;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
 import me.mykindos.betterpvp.core.item.pagination.LoreRotationClock;
 import me.mykindos.betterpvp.core.item.purity.distribution.PurityDistributionRegistry;
-import me.mykindos.betterpvp.core.metal.Runesteel.OreBlock;
 import me.mykindos.betterpvp.core.metal.casting.CastingMoldRecipeRegistry;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingManager;
 import me.mykindos.betterpvp.core.recipe.crafting.menu.CraftingTableMenus;
@@ -95,8 +93,6 @@ public interface CoreItemProvisions {
 
     MinecraftCraftingRecipeAdapter minecraftCraftingRecipeAdapter();
 
-    OreBlock runesteelOreBlock();
-
     PlayerChanges playerChanges();
 
     PunishmentHandler punishmentHandler();
@@ -132,8 +128,6 @@ public interface CoreItemProvisions {
     StatTypeRegistry statTypeRegistry();
 
     UUIDController uuidController();
-
-    UUIDManager uuidManager();
 
     TypedConfig<ClientConfig> clientConfig();
 

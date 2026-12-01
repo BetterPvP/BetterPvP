@@ -14,13 +14,13 @@ import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -65,6 +65,7 @@ public class Wreath extends Skill implements InteractSkill, Listener, HealthSkil
     private double healthPerEnemyHitIncreasePerLevel;
 
     private final WeakHashMap<Player, WreathData> charges = new WeakHashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
 
 
     private final PermanentComponent actionBarComponent = new PermanentComponent(gamer -> {
@@ -86,8 +87,9 @@ public class Wreath extends Skill implements InteractSkill, Listener, HealthSkil
     });
 
     @Inject
-    Wreath(Champions champions, ChampionsManager championsManager) {
+    Wreath(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -215,7 +217,7 @@ public class Wreath extends Skill implements InteractSkill, Listener, HealthSkil
                             new SkillDamageCause(Wreath.this),
                             getDamage(level),
                             getName());
-                    UtilDamage.doDamage(dmg);
+                    damageEventProcessor.processDamageEvent(dmg);
                     championsManager.getEffects().addEffect(target, player, EffectTypes.SLOWNESS, slowStrength, (long) (getSlowDuration(level) * 1000));
                     double actualHeal = UtilEntity.health(player, getHealthPerEnemyHit(level));
                     championsManager.getClientManager().search().online(player).getStatContainer().incrementStat(ClientStat.HEAL_WREATH, actualHeal);

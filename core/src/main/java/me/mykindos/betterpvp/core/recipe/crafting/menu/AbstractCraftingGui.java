@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.recipe.crafting.menu;
 
-import com.google.inject.Inject;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -51,7 +50,6 @@ public abstract class AbstractCraftingGui extends AbstractGui {
     protected boolean blocked = false;
     private BukkitTask pendingUpdateTask = null;
 
-    @Inject
     protected AbstractCraftingGui(CraftingManager craftingManager, ItemFactory itemFactory, ClientManager clientManager, int width, int height) {
         super(width, height);
         this.craftingManager = craftingManager;

@@ -12,11 +12,9 @@ import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.effects.ProtectionConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
-import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.framework.agones.DrainRoute;
 import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
-import me.mykindos.betterpvp.core.framework.agones.ServerDrain;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
 import me.mykindos.betterpvp.core.framework.chat.ChatCallbacks;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
@@ -29,7 +27,6 @@ import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
 import me.mykindos.betterpvp.core.framework.server.CrossServerMessageService;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
-import me.mykindos.betterpvp.core.leaderboards.CoreLeaderboardLoader;
 import me.mykindos.betterpvp.core.menu.dialog.DialogSessions;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerLocator;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
@@ -49,8 +46,6 @@ public interface CoreSystemProvisions {
     ChatCallbacks chatCallbacks();
 
     CoreCommandLoader coreCommandLoader();
-
-    CoreLeaderboardLoader coreLeaderboardLoader();
 
     CrossServerMessageService crossServerMessageService();
 
@@ -80,8 +75,6 @@ public interface CoreSystemProvisions {
 
     ResourcePackService resourcePackService();
 
-    ServerDrain serverDrain();
-
     ServerLabel serverLabel();
 
     ServerMetrics serverMetrics();
@@ -89,8 +82,6 @@ public interface CoreSystemProvisions {
     SiteDirectory siteDirectory();
 
     SiteHosts siteHosts();
-
-    TeleportRules teleportRules();
 
     TypedConfig<ActivityConfig> activityConfig();
 

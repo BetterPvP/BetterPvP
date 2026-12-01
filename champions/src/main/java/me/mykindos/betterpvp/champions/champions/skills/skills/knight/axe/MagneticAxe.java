@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -58,6 +59,7 @@ public class MagneticAxe extends Skill implements InteractSkill, Listener, Coold
     private final ItemFactory itemFactory;
     private final ItemStack placeholderItem;
     private final Map<Player, List<AxeProjectile>> data = new HashMap<>();
+    private final DamageEventProcessor damageEventProcessor;
 
     private double baseDamage;
     private double damageIncreasePerLevel;
@@ -66,7 +68,8 @@ public class MagneticAxe extends Skill implements InteractSkill, Listener, Coold
     private double speed;
 
     @Inject
-    MagneticAxe(Champions champions, ChampionsManager championsManager, ItemFactory itemFactory, ItemRegistry registry) {
+    MagneticAxe(Champions champions, ChampionsManager championsManager, ItemFactory itemFactory, ItemRegistry registry,
+                DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
         this.itemFactory = itemFactory;
 
@@ -75,6 +78,7 @@ public class MagneticAxe extends Skill implements InteractSkill, Listener, Coold
                 ItemGroup.MISC,
                 ItemRarity.COMMON);
         this.placeholderItem = itemFactory.create(baseItem).createItemStack();
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -147,7 +151,7 @@ public class MagneticAxe extends Skill implements InteractSkill, Listener, Coold
                 slot,
                 getDamage(level),
                 getSpeed(),
-                this);
+                this, damageEventProcessor);
 
         Vector direction = player.getLocation().getDirection().normalize();
         direction.add(new Vector(0, Math.sin(Math.toRadians(8)), 0));

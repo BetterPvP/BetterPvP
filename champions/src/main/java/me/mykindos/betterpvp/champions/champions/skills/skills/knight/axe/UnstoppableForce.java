@@ -17,13 +17,13 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.VelocityType;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.effects.events.EffectReceiveEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -61,15 +61,18 @@ public class UnstoppableForce extends ChannelSkill implements InteractSkill, Ene
     private static final double DEFAULT_STEP_HEIGHT = 0.6;
 
     private final NamespacedKey stepHeightKey;
+    private final DamageEventProcessor damageEventProcessor;
 
     private double baseDamage;
     private double damageIncreasePerLevel;
     private double hitboxExpansion;
 
     @Inject
-    UnstoppableForce(Champions champions, ChampionsManager championsManager) {
+    UnstoppableForce(Champions champions, ChampionsManager championsManager,
+                     DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
         this.stepHeightKey = new NamespacedKey(champions, "unstoppable_force_step_height");
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -159,8 +162,10 @@ public class UnstoppableForce extends ChannelSkill implements InteractSkill, Ene
 
                 if (hit.isPresent()) {
                     final LivingEntity target = hit.get();
-                    var cde = UtilDamage.doDamage(new DamageEvent(target, player, player, new SkillDamageCause(this), getDamage(level), getName()));
-                    if (cde != null && !cde.isCancelled()) {
+                    final DamageEvent cde = new DamageEvent(target, player, player, new SkillDamageCause(this),
+                            getDamage(level), getName());
+                    damageEventProcessor.processDamageEvent(cde);
+                    if (!cde.isCancelled()) {
                         VelocityData targetVelocityData = new VelocityData(player.getLocation().getDirection(), 2, true, 0.4, 0.4, 0.4, true);
                         UtilVelocity.velocity(target, player, targetVelocityData, VelocityType.KNOCKBACK_CUSTOM);
                         player.getWorld().playSound(target.getLocation(), Sound.ENTITY_ZOMBIE_ATTACK_IRON_DOOR, 0.5f, 0.9f);

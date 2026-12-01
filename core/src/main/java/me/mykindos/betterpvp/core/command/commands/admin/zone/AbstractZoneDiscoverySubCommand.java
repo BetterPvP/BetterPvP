@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.command.commands.admin.zone;
 
-import com.google.inject.Inject;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
@@ -18,21 +17,24 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Shared base for the {@code /zone discovery} leaf subcommands: holds the injected services, resolves player and zone
+ * Shared base for the {@code /zone discovery} leaf subcommands: holds the services they share, resolves player and zone
  * arguments, and tab-completes online players ({@code PLAYER}) and discoverable zone keys ({@code ZONE}).
  */
 abstract class AbstractZoneDiscoverySubCommand extends Command {
 
     private static final String ZONE = "ZONE";
 
-    @Inject
-    protected ClientManager clientManager;
-    @Inject
-    protected ZoneDiscoveryService discoveryService;
-    @Inject
-    protected ZoneManager zoneManager;
-    @Inject
-    protected Core core;
+    protected final ClientManager clientManager;
+    protected final ZoneDiscoveryService discoveryService;
+    protected final ZoneManager zoneManager;
+    protected final Core core;
+
+    AbstractZoneDiscoverySubCommand(ClientManager clientManager, ZoneDiscoveryService discoveryService, ZoneManager zoneManager, Core core) {
+        this.clientManager = clientManager;
+        this.discoveryService = discoveryService;
+        this.zoneManager = zoneManager;
+        this.core = core;
+    }
 
     @Override
     public List<String> processTabComplete(CommandSender sender, String[] args) {

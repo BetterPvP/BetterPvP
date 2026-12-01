@@ -5,9 +5,9 @@ import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.EntityCanHurtEntityEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -47,8 +47,11 @@ public class SkullsplitterProjectile extends Projectile {
     private final float yaw;
     private final double pullStrength;
     private final EffectManager effectManager;
+    private final DamageEventProcessor damageEventProcessor;
 
-    public SkullsplitterProjectile(Player caster, double hitboxSize, Location location, long aliveTime, ItemStack axe, double bleedSeconds, double pullStrength, Skill skill, EffectManager effectManager) {
+    public SkullsplitterProjectile(Player caster, double hitboxSize, Location location, long aliveTime, ItemStack axe,
+                                   double bleedSeconds, double pullStrength, Skill skill, EffectManager effectManager,
+                                   DamageEventProcessor damageEventProcessor) {
         super(caster, hitboxSize, location, aliveTime);
         this.bleedSeconds = bleedSeconds;
         this.skill = skill;
@@ -72,6 +75,7 @@ public class SkullsplitterProjectile extends Projectile {
             spawned.setInterpolationDuration(1);
             spawned.setTeleportDuration(1);
         });
+        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -185,7 +189,7 @@ public class SkullsplitterProjectile extends Projectile {
         damagee.getWorld().playSound(damagee.getLocation(), Sound.ITEM_MACE_SMASH_AIR, 2.0F, 0.0F);
         if (event.getResult() != Event.Result.DENY) {
             this.effectManager.addEffect(damagee, caster, EffectTypes.BLEED, 1, (long) (bleedSeconds * 1000));
-            UtilDamage.doDamage(new DamageEvent(damagee,
+            damageEventProcessor.processDamageEvent(new DamageEvent(damagee,
                     caster,
                     null,
                     new SkillDamageCause(skill).withBukkitCause(PROJECTILE),

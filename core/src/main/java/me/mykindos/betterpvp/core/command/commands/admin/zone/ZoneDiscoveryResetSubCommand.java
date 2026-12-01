@@ -1,10 +1,14 @@
 package me.mykindos.betterpvp.core.command.commands.admin.zone;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.command.SubCommand;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
+import me.mykindos.betterpvp.core.world.zone.ZoneManager;
+import me.mykindos.betterpvp.core.world.zone.discovery.ZoneDiscoveryService;
 import org.bukkit.entity.Player;
 
 /**
@@ -12,8 +16,13 @@ import org.bukkit.entity.Player;
  * discoverable zone notify again on the next visit).
  */
 @Singleton
-@SubCommand(ZoneDiscoverySubCommand.class)
 public class ZoneDiscoveryResetSubCommand extends AbstractZoneDiscoverySubCommand {
+
+    @Inject
+    ZoneDiscoveryResetSubCommand(ClientManager clientManager, ZoneDiscoveryService discoveryService,
+                                 ZoneManager zoneManager, Core core) {
+        super(clientManager, discoveryService, zoneManager, core);
+    }
 
     @Override
     public String getName() {

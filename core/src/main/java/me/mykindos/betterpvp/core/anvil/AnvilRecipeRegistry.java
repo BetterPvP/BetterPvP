@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.anvil;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.core.access.ItemAccessService;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
 import me.mykindos.betterpvp.core.recipe.RecipeRegistry;
@@ -29,8 +30,11 @@ public class AnvilRecipeRegistry implements RecipeRegistry<AnvilRecipe> {
     private final Map<NamespacedKey, AnvilRecipe> recipes = new HashMap<>();
     private final RecipeResolver<AnvilRecipe> resolver = new RecipeResolver<>(this);
 
+    private final ItemAccessService accessService;
+
     @Inject
-    AnvilRecipeRegistry(RecipeRegistries registries) {
+    AnvilRecipeRegistry(RecipeRegistries registries, ItemAccessService accessService) {
+        this.accessService = accessService;
         registries.register(new NamespacedKey("betterpvp", "anvil"), this);
     }
 
@@ -45,7 +49,7 @@ public class AnvilRecipeRegistry implements RecipeRegistry<AnvilRecipe> {
             log.warn("Recipe with key {} is already registered, overwriting", key).submit();
         }
 
-        recipe.setRecipeKey(key);
+        recipe.bind(key, accessService);
         recipes.put(key, recipe);
         resolver.invalidate();
         log.info("Registered anvil recipe for {} requiring {} hammer swings with {} ingredients",

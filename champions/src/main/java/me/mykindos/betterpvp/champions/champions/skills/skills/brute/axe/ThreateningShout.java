@@ -14,6 +14,7 @@ import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -23,7 +24,6 @@ import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -59,10 +59,13 @@ public class ThreateningShout extends Skill implements Listener, InteractSkill, 
     private double damageIncreasePerLevel;
     private double startDistance;
     private final Map<Player, ThreateningShoutData> playerDataMap;
+    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    ThreateningShout(Champions champions, ChampionsManager championsManager) {
+    ThreateningShout(Champions champions, ChampionsManager championsManager,
+                     DamageEventProcessor damageEventProcessor) {
         super(champions, championsManager);
+        this.damageEventProcessor = damageEventProcessor;
         playerDataMap = new WeakHashMap<>();
     }
 
@@ -174,7 +177,7 @@ public class ThreateningShout extends Skill implements Listener, InteractSkill, 
                     public void run() {
                         for (LivingEntity target : UtilEntity.getNearbyEnemies(player, point, radius)) {
                             if (!damagedEntities.contains(target)) {
-                                UtilDamage.doDamage(new DamageEvent(target,
+                                damageEventProcessor.processDamageEvent(new DamageEvent(target,
                                         player,
                                         null,
                                         new SkillDamageCause(ThreateningShout.this),

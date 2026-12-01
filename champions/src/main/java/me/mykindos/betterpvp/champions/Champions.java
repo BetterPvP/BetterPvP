@@ -12,10 +12,7 @@ import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.ModuleLoadedEvent;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
 import me.mykindos.betterpvp.core.framework.feature.FeatureRegistry;
-import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDManager;
-import me.mykindos.betterpvp.core.item.component.serialization.ComponentSerializationRegistry;
 import me.mykindos.betterpvp.core.locale.TranslationService;
-import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import org.bukkit.Bukkit;
 
 @CustomLog
@@ -49,8 +46,8 @@ public class Champions extends BPvPPlugin {
 
         Bukkit.getPluginManager().callEvent(new ModuleLoadedEvent("Champions"));
 
-        core.getInjector().getInstance(ComponentSerializationRegistry.class)
-                .register(new ArmorStorageComponentSerializer());
+        services.componentSerializationRegistry()
+                .register(new ArmorStorageComponentSerializer(services.itemFactory()));
 
         // Skills come first, because achievements and build menus list them when they are built
         component.skillManager().loadSkills();
@@ -58,8 +55,8 @@ public class Champions extends BPvPPlugin {
         featureRegistry = new FeatureRegistry(this, commandLoader, services);
         featureRegistry.enable(component.features());
 
-        core.getInjector().getInstance(GuiScreens.class).load("champions", Champions.class);
-        core.getInjector().getInstance(UUIDManager.class).loadObjectsFromNamespace("champions");
+        services.guiScreens().load("champions", Champions.class);
+        services.uuidManager().loadObjectsFromNamespace("champions");
         // Effect types register themselves when the class initialises
         Class.forName(ChampionsEffectTypes.class.getName());
         saveConfig();

@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.imbuement;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.core.access.ItemAccessService;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.recipe.RecipeRegistries;
 import me.mykindos.betterpvp.core.recipe.RecipeRegistry;
@@ -29,8 +30,11 @@ public class ImbuementRecipeRegistry implements RecipeRegistry<ImbuementRecipe> 
     private final Map<NamespacedKey, ImbuementRecipe> recipes = new HashMap<>();
     private final RecipeResolver<ImbuementRecipe> resolver = new RecipeResolver<>(this);
 
+    private final ItemAccessService accessService;
+
     @Inject
-    ImbuementRecipeRegistry(RecipeRegistries registries) {
+    ImbuementRecipeRegistry(RecipeRegistries registries, ItemAccessService accessService) {
+        this.accessService = accessService;
         registries.register(new NamespacedKey("betterpvp", "imbuement"), this);
     }
 
@@ -50,7 +54,7 @@ public class ImbuementRecipeRegistry implements RecipeRegistry<ImbuementRecipe> 
             log.warn("Recipe with key {} is already registered, overwriting", key).submit();
         }
 
-        recipe.setRecipeKey(key);
+        recipe.bind(key, accessService);
         recipes.put(key, recipe);
         resolver.invalidate();
 

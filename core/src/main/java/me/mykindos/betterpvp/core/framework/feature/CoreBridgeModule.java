@@ -46,6 +46,7 @@ import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRules;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
+import me.mykindos.betterpvp.core.framework.chat.ChatCallbacks;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.hat.HatProtocol;
@@ -220,6 +221,7 @@ public final class CoreBridgeModule extends AbstractModule {
         bind(CannonService.class).toProvider(component::cannonService);
         bind(CannonStore.class).toProvider(component::cannonStore);
         bind(CharcoalItem.class).toProvider(component::charcoalItem);
+        bind(ChatCallbacks.class).toProvider(component::chatCallbacks);
         bind(ClientManager.class).toProvider(component::clientManager);
         bind(ClientSQLLayer.class).toProvider(component::clientSQLLayer);
         bind(Cloth.class).toProvider(component::cloth);

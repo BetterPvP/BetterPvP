@@ -25,6 +25,7 @@ import me.mykindos.betterpvp.core.energy.EnergyConfig;
 import me.mykindos.betterpvp.core.framework.agones.AgonesConfig;
 import me.mykindos.betterpvp.core.framework.agones.GameServerSdk;
 import me.mykindos.betterpvp.core.framework.blockbreak.global.GlobalBlockBreakRulesImpl;
+import me.mykindos.betterpvp.core.framework.chat.ChatCallbacks;
 import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
 import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerModule;
 import me.mykindos.betterpvp.core.framework.hat.HatProtocol;
@@ -112,6 +113,8 @@ public interface CoreComponent extends CoreServices {
     CannonStore cannonStore();
 
     CharcoalItem charcoalItem();
+
+    ChatCallbacks chatCallbacks();
 
     ClientSQLLayer clientSQLLayer();
 

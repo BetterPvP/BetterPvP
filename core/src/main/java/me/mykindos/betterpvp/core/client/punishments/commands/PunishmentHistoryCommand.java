@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.punishments.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.core.client.punishments.menu.PunishmentItem;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.IConsoleCommand;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.inventory.item.Item;
 import me.mykindos.betterpvp.core.menu.impl.ViewCollectionMenu;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -25,14 +24,13 @@ import java.util.List;
 
 @Singleton
 @CustomLog
-@SubCommand(LegacyPunishmentCommand.class)
 public class PunishmentHistoryCommand extends Command implements IConsoleCommand {
 
     private final ClientManager clientManager;
     private final PunishmentHandler punishmentHandler;
 
     @Inject
-    public PunishmentHistoryCommand(ClientManager clientManager, PunishmentHandler punishmentHandler) {
+    PunishmentHistoryCommand(ClientManager clientManager, PunishmentHandler punishmentHandler) {
         this.clientManager = clientManager;
         this.punishmentHandler = punishmentHandler;
         aliases.add("h");

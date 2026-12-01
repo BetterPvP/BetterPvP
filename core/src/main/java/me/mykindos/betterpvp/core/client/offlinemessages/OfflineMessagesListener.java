@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.offlinemessages;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
@@ -14,7 +14,7 @@ public class OfflineMessagesListener implements Listener {
     private final OfflineMessagesHandler offlineMessagesHandler;
 
     @Inject
-    public OfflineMessagesListener(OfflineMessagesHandler offlineMessagesHandler) {
+    OfflineMessagesListener(OfflineMessagesHandler offlineMessagesHandler) {
         this.offlineMessagesHandler = offlineMessagesHandler;
     }
 

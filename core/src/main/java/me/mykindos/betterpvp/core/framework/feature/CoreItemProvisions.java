@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
-import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
 import me.mykindos.betterpvp.core.block.impl.anvil.operation.AnvilOperationResolver;
 import me.mykindos.betterpvp.core.client.ClientConfig;
-import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategoryManager;
 import me.mykindos.betterpvp.core.client.network.PlayerChanges;
+import me.mykindos.betterpvp.core.client.punishments.PunishmentHandler;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentRepository;
 import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
 import me.mykindos.betterpvp.core.client.repository.ClientSQLLayer;
@@ -55,8 +54,6 @@ import me.mykindos.betterpvp.core.repair.SalvageService;
  */
 public interface CoreItemProvisions {
 
-    AchievementCategoryManager achievementCategoryManager();
-
     AlloyRegistry alloyRegistry();
 
     AnvilOperationResolver anvilOperationResolver();
@@ -101,6 +98,8 @@ public interface CoreItemProvisions {
 
     PlayerChanges playerChanges();
 
+    PunishmentHandler punishmentHandler();
+
     PunishmentRepository punishmentRepository();
 
     PurityDistributionRegistry purityDistributionRegistry();
@@ -118,8 +117,6 @@ public interface CoreItemProvisions {
     ShadowQuill shadowQuill();
 
     SmartBlockDataManager smartBlockDataManager();
-
-    SmartBlockFactory smartBlockFactory();
 
     SmeltingRecipeRegistry smeltingRecipeRegistry();
 

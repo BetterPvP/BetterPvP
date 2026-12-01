@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.core.client.achievements.category.AchievementCatego
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.network.PlayerChanges;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
+import me.mykindos.betterpvp.core.client.punishments.PunishmentHandler;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentRepository;
 import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -115,6 +116,7 @@ final class CoreItemBridge extends AbstractModule {
         bind(MinecraftCraftingRecipeAdapter.class).toProvider(component::minecraftCraftingRecipeAdapter);
         bind(OfflineMessagesHandler.class).toProvider(component::offlineMessagesHandler);
         bind(PlayerChanges.class).toProvider(component::playerChanges);
+        bind(PunishmentHandler.class).toProvider(component::punishmentHandler);
         bind(PunishmentRepository.class).toProvider(component::punishmentRepository);
         bind(PurityDistributionRegistry.class).toProvider(component::purityDistributionRegistry);
         bind(PurityReforgeBiasRegistry.class).toProvider(component::purityReforgeBiasRegistry);

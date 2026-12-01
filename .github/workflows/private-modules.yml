@@ -85,7 +85,14 @@ jobs:
           fi
           echo "::group::What failed"
           grep -E '^> Task .* FAILED|^\S+\.java:[0-9]+: error: ' "$out" | sed -E 's#^.*/private/#private/#' | head -60
-          grep -E 'CoreBridgeTest > .* FAILED|AssertionFailedError: ' "$out" | cut -c1-600 | head -20
+          grep -E 'CoreBridgeTest > .* FAILED' "$out" | head -10
+          # The assertion names the classes to bridge. Gradle's console leaves it out, so it is read from the report.
+          python3 - <<'PY'
+          import glob, html, re
+          for report in glob.glob('core/build/test-results/test/*CoreBridgeTest*.xml'):
+              for message in re.findall(r'<failure message="([^"]*)"', open(report, encoding='utf-8').read()):
+                  print(html.unescape(message)[:1500])
+          PY
           echo "::endgroup::"
           rm -f "$out"
           exit 1

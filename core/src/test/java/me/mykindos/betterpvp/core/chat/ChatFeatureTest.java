@@ -40,7 +40,9 @@ class ChatFeatureTest {
     }
 
     private static Stream<Class<?>> parameters(Class<?> type) {
-        return Arrays.stream(type.getDeclaredConstructors()).map(Constructor::getParameterTypes).flatMap(Arrays::stream);
+        return Arrays.stream(type.getDeclaredConstructors())
+                .map(Constructor::getParameterTypes)
+                .flatMap(Arrays::stream);
     }
 
 }

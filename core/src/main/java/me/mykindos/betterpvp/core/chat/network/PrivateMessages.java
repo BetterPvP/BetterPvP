@@ -79,8 +79,8 @@ public class PrivateMessages {
 
     @Inject
     PrivateMessages(@NotNull MessageBus bus, @NotNull ClientManager clientManager,
-                           @NotNull IFilterService filterService, @NotNull IIgnoreService ignoreService,
-                           @NotNull EffectManager effects) {
+                    @NotNull IFilterService filterService, @NotNull IIgnoreService ignoreService,
+                    @NotNull EffectManager effects) {
         this.bus = bus;
         this.clientManager = clientManager;
         this.filterService = filterService;

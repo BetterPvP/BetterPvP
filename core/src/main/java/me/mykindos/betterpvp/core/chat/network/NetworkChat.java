@@ -51,7 +51,7 @@ public class NetworkChat {
 
     @Inject
     NetworkChat(@NotNull MessageBus bus, @NotNull NetworkChannels channels,
-                       @NotNull ClientManager clientManager, @NotNull ServerLabel serverLabel) {
+                @NotNull ClientManager clientManager, @NotNull ServerLabel serverLabel) {
         this.bus = bus;
         this.channels = channels;
         this.clientManager = clientManager;

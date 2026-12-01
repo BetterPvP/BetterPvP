@@ -53,7 +53,7 @@ public class ChatListener implements Listener {
 
     @Inject
     ChatListener(Core core, ClientManager clientManager, IFilterService filterService,
-                        IIgnoreService ignoreService, NetworkChat networkChat, TypedConfig<DiscordConfig> discordConfig) {
+                 IIgnoreService ignoreService, NetworkChat networkChat, TypedConfig<DiscordConfig> discordConfig) {
         this.discordConfig = discordConfig;
         this.core = core;
         this.clientManager = clientManager;

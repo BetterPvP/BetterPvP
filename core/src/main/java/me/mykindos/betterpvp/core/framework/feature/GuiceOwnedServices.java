@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 import me.mykindos.betterpvp.core.anvil.AnvilRecipeRegistry;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
+import me.mykindos.betterpvp.core.world.site.Presence;
 
 /**
  * The core services Guice builds, which {@link CoreComponent} takes from here.
@@ -14,5 +15,7 @@ public interface GuiceOwnedServices {
     IFilterService filterService();
 
     ImbuementRecipeRegistry imbuementRecipeRegistry();
+
+    Presence presence();
 
 }

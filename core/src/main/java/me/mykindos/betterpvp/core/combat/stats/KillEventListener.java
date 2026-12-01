@@ -1,11 +1,11 @@
 package me.mykindos.betterpvp.core.combat.stats;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLog;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
 import me.mykindos.betterpvp.core.combat.events.KillContributionEvent;
 import me.mykindos.betterpvp.core.combat.stats.model.Contribution;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import static me.mykindos.betterpvp.core.utilities.SnowflakeIdGenerator.ID_GENERATOR;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.entity.LivingEntity;
@@ -20,13 +20,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedDeque;
 
-@BPvPListener
+@Singleton
 public class KillEventListener implements Listener {
 
     private final DamageLogManager logManager;
 
     @Inject
-    public KillEventListener(DamageLogManager logManager) {
+    KillEventListener(DamageLogManager logManager) {
         this.logManager = logManager;
     }
 

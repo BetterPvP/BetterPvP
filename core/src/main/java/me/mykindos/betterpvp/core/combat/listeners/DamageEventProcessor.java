@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.combat.listeners;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.adapters.CustomDamageAdapter;
@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.EntityCanHurtEntityEvent;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
 import org.bukkit.GameMode;
@@ -45,7 +44,6 @@ import java.util.WeakHashMap;
  */
 @SuppressWarnings("ALL")
 @CustomLog
-@BPvPListener
 @Singleton
 public class DamageEventProcessor implements Listener {
 
@@ -57,7 +55,7 @@ public class DamageEventProcessor implements Listener {
     private final List<CustomDamageAdapter> customDamageAdapters = new ArrayList<>();
 
     @Inject
-    private DamageEventProcessor(Core core, DamageCauseRegistry causeRegistry, DamageDelayManager delayManager, DamageEventFinalizer finalizer) {
+    DamageEventProcessor(Core core, DamageCauseRegistry causeRegistry, DamageDelayManager delayManager, DamageEventFinalizer finalizer) {
         this.core = core;
         this.causeRegistry = causeRegistry;
         this.delayManager = delayManager;

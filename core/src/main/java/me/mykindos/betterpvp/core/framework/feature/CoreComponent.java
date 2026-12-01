@@ -14,6 +14,9 @@ import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
 import me.mykindos.betterpvp.core.client.repository.ClientSQLLayer;
 import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.combat.CombatConfig;
+import me.mykindos.betterpvp.core.combat.attack.MeleeCombatSettings;
+import me.mykindos.betterpvp.core.combat.cause.DamageCauseRegistry;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
@@ -119,6 +122,10 @@ public interface CoreComponent extends CoreServices {
 
     CutStone cutStone();
 
+    DamageCauseRegistry damageCauseRegistry();
+
+    DamageEventProcessor damageEventProcessor();
+
     DialogSessions dialogSessions();
 
     EternalFlame eternalFlame();
@@ -130,6 +137,8 @@ public interface CoreComponent extends CoreServices {
     HatProtocol hatProtocol();
 
     ImbuementRecipeBootstrap imbuementRecipeBootstrap();
+
+    MeleeCombatSettings meleeCombatSettings();
 
     MinecraftCraftingRecipeAdapter minecraftCraftingRecipeAdapter();
 

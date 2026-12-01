@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.combat.death;
 
-import com.google.inject.Inject;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -12,7 +13,6 @@ import me.mykindos.betterpvp.core.combat.death.events.CustomDeathMessageEvent;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemInstanceView;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -38,7 +38,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentLinkedDeque;
 
-@BPvPListener
+@Singleton
 public class DeathListener implements Listener {
 
     private final ItemFactory itemFactory;
@@ -47,7 +47,7 @@ public class DeathListener implements Listener {
     private final Presence presence;
 
     @Inject
-    public DeathListener(ItemFactory itemFactory, DamageLogManager damageLogManager, ClientManager clientManager,
+    DeathListener(ItemFactory itemFactory, DamageLogManager damageLogManager, ClientManager clientManager,
                          Presence presence) {
         this.itemFactory = itemFactory;
         this.damageLogManager = damageLogManager;

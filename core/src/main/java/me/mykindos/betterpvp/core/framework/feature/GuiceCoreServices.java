@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import me.mykindos.betterpvp.core.anvil.AnvilRecipeRegistry;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
+import me.mykindos.betterpvp.core.world.site.Presence;
 
 /**
  * {@link GuiceOwnedServices} answered from core's Guice injector. Core builds this before the injector exists, so
@@ -31,6 +32,11 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     @Override
     public ImbuementRecipeRegistry imbuementRecipeRegistry() {
         return guice().getInstance(ImbuementRecipeRegistry.class);
+    }
+
+    @Override
+    public Presence presence() {
+        return guice().getInstance(Presence.class);
     }
 
     private Injector guice() {

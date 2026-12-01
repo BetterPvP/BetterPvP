@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
-import com.google.inject.Inject;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.effects.EffectManager;
@@ -11,11 +10,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 abstract class CustomEffectSubCommand extends Command {
-    @Inject
-    protected EffectManager effectManager;
+    protected final EffectManager effectManager;
+    protected final ClientManager gamerManager;
 
-    @Inject
-    protected ClientManager gamerManager;
+    CustomEffectSubCommand(EffectManager effectManager, ClientManager gamerManager) {
+        this.effectManager = effectManager;
+        this.gamerManager = gamerManager;
+    }
 
     @Override
     public List<String> processTabComplete(CommandSender sender, String[] args) {

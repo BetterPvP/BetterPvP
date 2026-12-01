@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -24,7 +24,7 @@ public class DialogTestCommand extends Command {
     private final GuiScreens screens;
 
     @Inject
-    public DialogTestCommand(GuiScreens screens) {
+    DialogTestCommand(GuiScreens screens) {
         this.screens = screens;
     }
 

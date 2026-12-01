@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.IConsoleCommand;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.command.loader.CoreCommandLoader;
 import me.mykindos.betterpvp.core.content.manifest.ManifestPublisher;
 import me.mykindos.betterpvp.core.listener.loader.CoreListenerLoader;
@@ -23,8 +22,15 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.List;
+
 @Singleton
 public class CoreCommand extends Command implements IConsoleCommand {
+
+    @Inject
+    CoreCommand(ReloadCommand reload, PublishManifestCommand publishManifest) {
+        subCommands.addAll(List.of(reload, publishManifest));
+    }
 
     @Override
     public String getName() {
@@ -50,29 +56,28 @@ public class CoreCommand extends Command implements IConsoleCommand {
     }
 
     @Singleton
-    @SubCommand(CoreCommand.class)
-    private static class ReloadCommand extends Command implements IConsoleCommand {
+    static class ReloadCommand extends Command implements IConsoleCommand {
+
+        private final Core core;
+        private final CoreCommandLoader commandLoader;
+        private final CoreListenerLoader listenerLoader;
+        private final TipManager tipManager;
+        private final ResourcePackService resourcePackService;
+        private final SchematicService schematicService;
+        private final RuleManager ruleManager;
 
         @Inject
-        private Core core;
-
-        @Inject
-        private CoreCommandLoader commandLoader;
-
-        @Inject
-        private CoreListenerLoader listenerLoader;
-
-        @Inject
-        private TipManager tipManager;
-
-        @Inject
-        private ResourcePackService resourcePackService;
-
-        @Inject
-        private SchematicService schematicService;
-
-        @Inject
-        private RuleManager ruleManager;
+        ReloadCommand(Core core, CoreCommandLoader commandLoader, CoreListenerLoader listenerLoader,
+                      TipManager tipManager, ResourcePackService resourcePackService,
+                      SchematicService schematicService, RuleManager ruleManager) {
+            this.core = core;
+            this.commandLoader = commandLoader;
+            this.listenerLoader = listenerLoader;
+            this.tipManager = tipManager;
+            this.resourcePackService = resourcePackService;
+            this.schematicService = schematicService;
+            this.ruleManager = ruleManager;
+        }
 
         @Override
         public String getName() {
@@ -112,14 +117,16 @@ public class CoreCommand extends Command implements IConsoleCommand {
     }
 
     @Singleton
-    @SubCommand(CoreCommand.class)
-    private static class PublishManifestCommand extends Command implements IConsoleCommand {
+    static class PublishManifestCommand extends Command implements IConsoleCommand {
+
+        private final ManifestPublisher manifestPublisher;
+        private final ClientManager clientManager;
 
         @Inject
-        private ManifestPublisher manifestPublisher;
-
-        @Inject
-        private ClientManager clientManager;
+        PublishManifestCommand(ManifestPublisher manifestPublisher, ClientManager clientManager) {
+            this.manifestPublisher = manifestPublisher;
+            this.clientManager = clientManager;
+        }
 
         @Override
         public String getName() {

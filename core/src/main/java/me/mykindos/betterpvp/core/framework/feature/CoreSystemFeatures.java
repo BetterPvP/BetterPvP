@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.core.combat.listeners.CombatSoundsFeature;
 import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.DamageNumbersFeature;
 import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.MobHealthBarsFeature;
 import me.mykindos.betterpvp.core.combat.listeners.mythicmobs.MythicMobsCombatFeature;
+import me.mykindos.betterpvp.core.command.commands.admin.AdminCommandsFeature;
 import me.mykindos.betterpvp.core.command.commands.general.GeneralCommandsFeature;
 import me.mykindos.betterpvp.core.command.commands.qol.QualityOfLifeCommandsFeature;
 import me.mykindos.betterpvp.core.cooldowns.CooldownsFeature;
@@ -55,6 +56,11 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(ActivityTrackingFeature.class)
     Feature activityTracking(ActivityTrackingFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(AdminCommandsFeature.class)
+    Feature adminCommands(AdminCommandsFeature feature);
 
     @Binds
     @IntoMap

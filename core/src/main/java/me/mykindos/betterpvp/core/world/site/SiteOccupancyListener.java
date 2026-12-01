@@ -1,9 +1,8 @@
 package me.mykindos.betterpvp.core.world.site;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -21,14 +20,13 @@ import java.util.Optional;
  * quit or die, so nothing is ever held open by somebody who is not there.
  */
 @CustomLog
-@BPvPListener
 @Singleton
 public class SiteOccupancyListener implements Listener {
 
     private final SiteInstances instances;
 
     @Inject
-    public SiteOccupancyListener(@NotNull SiteInstances instances) {
+    SiteOccupancyListener(@NotNull SiteInstances instances) {
         this.instances = instances;
     }
 

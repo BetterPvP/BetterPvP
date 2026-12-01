@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.core.world.site.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.IConsoleCommand;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.site.Party;
 import me.mykindos.betterpvp.core.world.site.Site;
@@ -27,14 +26,13 @@ import java.util.UUID;
  * {@code /site create <site> [owner]}: opens an instance without travelling to it. Runs from the console too.
  */
 @Singleton
-@SubCommand(SiteCommand.class)
 public class SiteCreateSubCommand extends Command implements IConsoleCommand {
 
     private final SiteRegistry registry;
     private final SiteInstances instances;
 
     @Inject
-    public SiteCreateSubCommand(@NotNull SiteRegistry registry, @NotNull SiteInstances instances) {
+    SiteCreateSubCommand(@NotNull SiteRegistry registry, @NotNull SiteInstances instances) {
         this.registry = registry;
         this.instances = instances;
     }

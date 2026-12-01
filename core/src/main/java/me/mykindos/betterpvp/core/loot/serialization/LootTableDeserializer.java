@@ -7,7 +7,12 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import jakarta.inject.Provider;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.framework.economy.CoinItem;
+import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
+import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.loot.AwardStrategy;
 import me.mykindos.betterpvp.core.loot.Loot;
 import me.mykindos.betterpvp.core.loot.LootConditions;
@@ -21,10 +26,15 @@ import me.mykindos.betterpvp.core.loot.WeightFunction;
 import me.mykindos.betterpvp.core.loot.WeightedEntry;
 import me.mykindos.betterpvp.core.loot.chest.BigLootChest;
 import me.mykindos.betterpvp.core.loot.chest.LootChest;
+import me.mykindos.betterpvp.core.loot.chest.LootChestManager;
 import me.mykindos.betterpvp.core.loot.chest.SmallLootChest;
+import me.mykindos.betterpvp.core.loot.economy.CoinLoot;
+import me.mykindos.betterpvp.core.loot.entity.EntitySpawnLoot;
+import me.mykindos.betterpvp.core.loot.item.ItemLoot;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import net.kyori.adventure.sound.Sound;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.EntityType;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Type;
@@ -43,6 +53,59 @@ import java.util.Optional;
  */
 @CustomLog
 public class LootTableDeserializer implements JsonDeserializer<LootTable> {
+
+    private final ItemFactory itemFactory;
+    private final ClientManager clientManager;
+    private final Ledger ledger;
+    private final Provider<LootChestManager> lootChests;
+    /** Core's own entry types, checked before the types other modules register. */
+    private final Map<String, LootEntryParser> builtIns = new HashMap<>();
+
+    public LootTableDeserializer(ItemFactory itemFactory, ClientManager clientManager, Ledger ledger,
+                                 Provider<LootChestManager> lootChests) {
+        this.itemFactory = itemFactory;
+        this.clientManager = clientManager;
+        this.ledger = ledger;
+        this.lootChests = lootChests;
+    builtIns.put("dropped_item", (obj, strategy) -> {
+        String itemId = obj.get("itemId").getAsString();
+        int minYield = obj.get("minYield").getAsInt();
+        int maxYield = obj.get("maxYield").getAsInt();
+        NamespacedKey key = NamespacedKey.fromString(itemId);
+        Preconditions.checkNotNull(key, "Invalid item ID: " + itemId);
+        return ItemLoot.dropped(itemFactory, key, strategy, minYield, maxYield);
+    });
+
+    builtIns.put("given_item", (obj, strategy) -> {
+        String itemId = obj.get("itemId").getAsString();
+        int minYield = obj.get("minYield").getAsInt();
+        int maxYield = obj.get("maxYield").getAsInt();
+        NamespacedKey key = NamespacedKey.fromString(itemId);
+        Preconditions.checkNotNull(key, "Invalid item ID: " + itemId);
+        return ItemLoot.given(itemFactory, key, strategy, minYield, maxYield);
+    });
+
+    builtIns.put("given_coin", (obj, strategy) -> {
+        CoinItem coinType = CoinItem.valueOf(obj.get("coinType").getAsString());
+        int minAmount = obj.get("minAmount").getAsInt();
+        int maxAmount = obj.get("maxAmount").getAsInt();
+        return CoinLoot.given(clientManager, ledger, coinType, strategy, minAmount, maxAmount);
+    });
+
+    builtIns.put("entity_spawn", (obj, strategy) -> {
+        EntityType entityType = EntityType.valueOf(obj.get("entityType").getAsString().toUpperCase());
+        boolean launchAtSource = obj.has("launchAtSource") && obj.get("launchAtSource").getAsBoolean();
+        String pdcMarkerKey = obj.has("pdcMarkerKey") ? obj.get("pdcMarkerKey").getAsString() : null;
+        return new EntitySpawnLoot(entityType, launchAtSource, pdcMarkerKey, strategy, ctx -> true);
+    });
+
+    builtIns.put("dropped_coin", (obj, strategy) -> {
+        CoinItem coinType = CoinItem.valueOf(obj.get("coinType").getAsString());
+        int minAmount = obj.get("minAmount").getAsInt();
+        int maxAmount = obj.get("maxAmount").getAsInt();
+        return CoinLoot.dropped(coinType, strategy, minAmount, maxAmount);
+    });
+    }
 
     @Override
     public LootTable deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
@@ -159,17 +222,17 @@ public class LootTableDeserializer implements JsonDeserializer<LootTable> {
                 final String chestType = awardStrategyObj.get("chestType").getAsString();
                 yield switch (chestType) {
                     case "SMALL": {
-                        yield new SmallLootChest();
+                        yield new SmallLootChest(lootChests);
                     }
                     case "BIG": {
-                        yield new BigLootChest();
+                        yield new BigLootChest(lootChests);
                     }
                     case "CUSTOM": {
                         final String mythicMobName = awardStrategyObj.get("mythicMobName").getAsString();
                         final long dropDelay = awardStrategyObj.get("dropDelay").getAsLong();
                         final long dropInterval = awardStrategyObj.get("dropInterval").getAsLong();
                         final SoundEffect dropSound = parseSoundEffect(awardStrategyObj.get("soundEffect").getAsJsonObject());
-                        yield new LootChest(mythicMobName, dropSound, dropDelay, dropInterval);
+                        yield new LootChest(lootChests, mythicMobName, dropSound, dropDelay, dropInterval);
                     }
                     default: {
                         throw new JsonParseException("Unknown loot chest type: " + chestType);
@@ -256,7 +319,7 @@ public class LootTableDeserializer implements JsonDeserializer<LootTable> {
             replacementStrategy = ReplacementStrategy.valueOf(entryObj.get("replacementStrategy").getAsString());
         }
 
-        Optional<LootEntryParser> parser = LootEntryRegistry.get(type);
+        Optional<LootEntryParser> parser = Optional.ofNullable(builtIns.get(type)).or(() -> LootEntryRegistry.get(type));
         if (parser.isEmpty()) {
             log.warn("Unknown loot entry type '{}' - skipping entry. Did you register it in onLoad()?", type);
             return Optional.empty();

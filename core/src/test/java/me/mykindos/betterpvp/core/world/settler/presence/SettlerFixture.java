@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.scene.behavior.AmbientParticleBehavior;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
 import me.mykindos.betterpvp.core.scene.behavior.ScriptEffectBehavior;
+import me.mykindos.betterpvp.core.scene.behavior.ScriptEffects;
 import me.mykindos.betterpvp.core.scene.behavior.TagBehavior;
 import me.mykindos.betterpvp.core.scene.mob.MobFixture;
 import me.mykindos.betterpvp.core.utilities.ModelEngineHelper;
@@ -61,7 +62,7 @@ final class SettlerFixture implements AutoCloseable {
     final MockedStatic<TagBehavior> tags = mockStatic(TagBehavior.class);
     final MockedStatic<BoneTagAnchor> boneTags = mockStatic(BoneTagAnchor.class);
     final MockedStatic<ModelEngineHelper> helper = mockStatic(ModelEngineHelper.class, Mockito.CALLS_REAL_METHODS);
-    final MockedConstruction<ScriptEffectBehavior> scripts = mockConstruction(ScriptEffectBehavior.class);
+    final ScriptEffects scriptEffects = mock(ScriptEffects.class, invocation -> mock(ScriptEffectBehavior.class));
     final List<List<?>> particles = new ArrayList<>();
     final MockedConstruction<AmbientParticleBehavior> particleBehaviors = mockConstruction(
             AmbientParticleBehavior.class, (created, context) -> particles.add(context.arguments()));
@@ -105,13 +106,12 @@ final class SettlerFixture implements AutoCloseable {
             registry.register(spawn.getObject());
             return null;
         }).when(scope).add(any(SceneSpawn.class));
-        presence = new SettlerPresence(service, professions, instances, factory, fixture.clock());
+        presence = new SettlerPresence(service, professions, instances, factory, scriptEffects, fixture.clock());
     }
 
     @Override
     public void close() {
         particleBehaviors.close();
-        scripts.close();
         helper.close();
         boneTags.close();
         tags.close();

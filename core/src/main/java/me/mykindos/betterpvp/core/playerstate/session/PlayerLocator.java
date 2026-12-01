@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.playerstate.session;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Value;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
@@ -23,7 +23,7 @@ public class PlayerLocator {
     private final NetworkLayer network;
 
     @Inject
-    public PlayerLocator(@NotNull NetworkRoster roster, @NotNull NetworkLayer network) {
+    PlayerLocator(@NotNull NetworkRoster roster, @NotNull NetworkLayer network) {
         this.roster = roster;
         this.network = network;
     }

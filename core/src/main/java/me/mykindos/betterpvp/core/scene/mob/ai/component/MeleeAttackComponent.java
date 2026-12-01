@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.core.scene.mob.ai.component;
 import com.ticxo.modelengine.api.animation.property.IAnimationProperty;
 import com.ticxo.modelengine.api.model.ActiveModel;
 import com.ticxo.modelengine.api.model.ModeledEntity;
-import me.mykindos.betterpvp.core.Core;
+import jakarta.inject.Provider;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.scene.behavior.ModelEngineScriptDispatcher;
@@ -19,7 +19,6 @@ import lombok.experimental.Accessors;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Range;
 
@@ -105,17 +104,17 @@ public class MeleeAttackComponent implements AIComponent {
     private long swingStartMillis = 0L;
     /** Keyframe handlers registered with the dispatcher while active (one per model). */
     private final List<ModelEngineScriptHandler> scriptHandlers = new ArrayList<>();
-    /** Lazily resolved keyframe dispatcher, reused across (un)registration. */
-    @Nullable
-    private ModelEngineScriptDispatcher scriptDispatcher;
+    /** The keyframe dispatcher, only asked for once the mob has a model. */
+    private final Provider<ModelEngineScriptDispatcher> dispatcher;
 
-    public MeleeAttackComponent(SceneMob mob) {
-        this(mob, System::currentTimeMillis);
+    public MeleeAttackComponent(SceneMob mob, Provider<ModelEngineScriptDispatcher> dispatcher) {
+        this(mob, System::currentTimeMillis, dispatcher);
     }
 
-    public MeleeAttackComponent(SceneMob mob, LongSupplier clock) {
+    public MeleeAttackComponent(SceneMob mob, LongSupplier clock, Provider<ModelEngineScriptDispatcher> dispatcher) {
         this.mob = mob;
         this.clock = clock;
+        this.dispatcher = dispatcher;
     }
 
     @Override
@@ -229,7 +228,7 @@ public class MeleeAttackComponent implements AIComponent {
         if (modeled == null) {
             return;
         }
-        final ModelEngineScriptDispatcher dispatcher = dispatcher();
+        final ModelEngineScriptDispatcher dispatcher = this.dispatcher.get();
         for (ActiveModel model : modeled.getModels().values()) {
             final ModelEngineScriptHandler handler = new ModelEngineScriptHandler() {
                 @Override
@@ -253,17 +252,9 @@ public class MeleeAttackComponent implements AIComponent {
         if (scriptHandlers.isEmpty()) {
             return;
         }
-        scriptHandlers.forEach(dispatcher()::unregister);
+        scriptHandlers.forEach(dispatcher.get()::unregister);
         scriptHandlers.clear();
     }
 
-    /** Resolves the keyframe dispatcher once and caches it for the component's lifetime. */
-    private ModelEngineScriptDispatcher dispatcher() {
-        if (scriptDispatcher == null) {
-            scriptDispatcher = JavaPlugin.getPlugin(Core.class)
-                    .getInjector().getInstance(ModelEngineScriptDispatcher.class);
-        }
-        return scriptDispatcher;
-    }
 
 }

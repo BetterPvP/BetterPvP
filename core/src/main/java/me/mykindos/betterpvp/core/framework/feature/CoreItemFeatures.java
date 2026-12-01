@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.core.block.impl.CoreBlocksFeature;
 import me.mykindos.betterpvp.core.client.ClientsFeature;
 import me.mykindos.betterpvp.core.client.achievements.impl.AchievementsFeature;
 import me.mykindos.betterpvp.core.client.achievements.impl.AchievementsModule;
+import me.mykindos.betterpvp.core.client.gamer.GamersFeature;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentsFeature;
 import me.mykindos.betterpvp.core.client.stats.ClientStatsFeature;
 import me.mykindos.betterpvp.core.interaction.InteractionsFeature;
@@ -87,6 +88,11 @@ interface CoreItemFeatures {
     @IntoMap
     @ClassKey(CraftingFeature.class)
     Feature crafting(CraftingFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(GamersFeature.class)
+    Feature gamers(GamersFeature feature);
 
     @Binds
     @IntoMap

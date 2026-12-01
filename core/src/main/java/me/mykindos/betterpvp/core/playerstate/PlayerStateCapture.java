@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.playerstate;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.effects.Effect;
 import me.mykindos.betterpvp.core.effects.EffectManager;
@@ -31,7 +31,7 @@ public class PlayerStateCapture {
     private final EffectManager effectManager;
 
     @Inject
-    public PlayerStateCapture(@NotNull EffectManager effectManager) {
+    PlayerStateCapture(@NotNull EffectManager effectManager) {
         this.effectManager = effectManager;
     }
 

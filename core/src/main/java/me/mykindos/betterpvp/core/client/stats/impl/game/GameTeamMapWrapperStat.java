@@ -9,7 +9,6 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.client.stats.StatContainer;
 import me.mykindos.betterpvp.core.client.stats.StatFilterType;
@@ -18,7 +17,6 @@ import me.mykindos.betterpvp.core.client.stats.impl.IStat;
 import me.mykindos.betterpvp.core.client.stats.impl.IWrapperStat;
 import me.mykindos.betterpvp.core.server.Period;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.json.JSONObject;
@@ -40,9 +38,8 @@ public class GameTeamMapWrapperStat extends GameTeamMapStat implements IWrapperS
 
     public static final String TYPE = "GAME_WRAPPER";
 
-    private static final StatBuilder statBuilder = JavaPlugin.getPlugin(Core.class).getInjector().getInstance(StatBuilder.class);
 
-    public static GameTeamMapWrapperStat fromData(String type, JSONObject object) {
+    public static GameTeamMapWrapperStat fromData(String type, JSONObject object, StatBuilder stats) {
         GameTeamMapWrapperStat.GameTeamMapWrapperStatBuilder<?, ?> builder = builder();
         Preconditions.checkArgument(type.equals(TYPE));
         builder.gameId(object.optLong("gameId"));
@@ -50,7 +47,7 @@ public class GameTeamMapWrapperStat extends GameTeamMapStat implements IWrapperS
         builder.mapName(object.optString("mapName", ""));
         builder.teamName(object.optString("teamName", ""));
         JSONObject wrappedData = object.getJSONObject("wrappedStat");
-        builder.wrappedStat(statBuilder.getStatForStatData(wrappedData.getString("statType"), wrappedData));
+        builder.wrappedStat(stats.getStatForStatData(wrappedData.getString("statType"), wrappedData));
         return builder.build();
     }
 
@@ -183,8 +180,9 @@ public class GameTeamMapWrapperStat extends GameTeamMapStat implements IWrapperS
     }
 
     @Override
-    public @NotNull IBuildableStat copyFromStatData(@NotNull String statType, JSONObject data) {
-        final GameTeamMapWrapperStat other = fromData(statType, data);
+    public @NotNull IBuildableStat copyFromStatData(@NotNull String statType, JSONObject data,
+                                                    @NotNull StatBuilder stats) {
+        final GameTeamMapWrapperStat other = fromData(statType, data, stats);
         this.gameName = other.gameName;
         this.teamName = other.teamName;
         this.mapName = other.mapName;

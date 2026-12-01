@@ -205,7 +205,8 @@ tasks.register("guiceCeilings") {
 }
 
 tasks.register("diAllowlist") {
-    description = "Fails when a main source outside di-allowlist imports Guice or Reflections or calls getInjector(). " +
+    description = "Fails when a main source outside di-allowlist imports Guice or Reflections, calls getInjector(), " +
+            "or looks services up through getPlugin(...).getServices() or a static field. " +
             "-PupdateDiAllowlist drops the entries that are free of them."
     group = "verification"
     val root = rootDir
@@ -216,7 +217,7 @@ tasks.register("diAllowlist") {
         val result = DiAllowlist.check(root, moduleDirs, summaryFile)
         logger.lifecycle(summaryFile.readText())
         if (result.unlisted.isNotEmpty()) {
-            throw GradleException("Guice, getInjector() or Reflections in files outside di-allowlist: " +
+            throw GradleException("Guice, getInjector(), Reflections or a service locator in files outside di-allowlist: " +
                     result.unlisted.joinToString() + ". Use Dagger instead.")
         }
         if (update) {

@@ -27,7 +27,6 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -38,6 +37,7 @@ import java.util.concurrent.CompletableFuture;
 @CustomLog
 public class ItemButton extends ControlItem<AbstractGui> implements LoreRotationClock.Rotatable {
 
+    private final RecipeBrowsing browsing;
     private final ItemInstance itemInstance;
     private final LoreRotationClock rotationClock;
     private final CompletableFuture<Result> loadFuture;
@@ -49,12 +49,13 @@ public class ItemButton extends ControlItem<AbstractGui> implements LoreRotation
 
     private record Result(LinkedList<Recipe<?>> recipes, LinkedList<Recipe<?>> usages) {}
 
-    public ItemButton(ItemInstance item) {
+    public ItemButton(RecipeBrowsing browsing, ItemInstance item) {
+        this.browsing = browsing;
         this.itemInstance = item;
 
-        Core core = JavaPlugin.getPlugin(Core.class);
-        RecipeRegistries registries = core.getInjector().getInstance(RecipeRegistries.class);
-        this.rotationClock = core.getInjector().getInstance(LoreRotationClock.class);
+        final Core core = browsing.getPlugin();
+        final RecipeRegistries registries = browsing.getRecipeRegistries();
+        this.rotationClock = browsing.getRotationClock();
 
         CompletableFuture<LinkedList<Recipe<?>>> recipesFuture =
                 registries.getResolver().lookup(new ExactResultParameter(item.getBaseItem()));
@@ -194,6 +195,6 @@ public class ItemButton extends ControlItem<AbstractGui> implements LoreRotation
         for (Player viewer : getGui().findAllCurrentViewers()) {
             new SoundEffect(Sound.ITEM_BOOK_PAGE_TURN).play(viewer);
         }
-        new GuiRecipeViewer(result, previous).show(player);
+        new GuiRecipeViewer(browsing, result, previous).show(player);
     }
 }

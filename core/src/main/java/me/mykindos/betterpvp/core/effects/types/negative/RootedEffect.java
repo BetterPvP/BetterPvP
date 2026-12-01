@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.effects.types.negative;
 
 import me.mykindos.betterpvp.core.effects.Effect;
+import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.EffectType;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
@@ -53,7 +54,7 @@ public class RootedEffect extends EffectType {
     }
 
     @Override
-    public void onReceive(LivingEntity livingEntity, Effect effect) {
+    public void onReceive(LivingEntity livingEntity, Effect effect, EffectContext context) {
         applyModifier(livingEntity, Attribute.MOVEMENT_SPEED,
                 new AttributeModifier(NAMESPACED_KEY, -1, AttributeModifier.Operation.ADD_SCALAR));
         applyModifier(livingEntity, Attribute.JUMP_STRENGTH,
@@ -65,7 +66,7 @@ public class RootedEffect extends EffectType {
     }
 
     @Override
-    public void onTick(LivingEntity livingEntity, Effect effect) {
+    public void onTick(LivingEntity livingEntity, Effect effect, EffectContext context) {
         if (!(livingEntity instanceof Player player) || !player.isValid()) {
             return;
         }
@@ -77,7 +78,7 @@ public class RootedEffect extends EffectType {
     }
 
     @Override
-    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify) {
+    public void onExpire(LivingEntity livingEntity, Effect effect, boolean notify, EffectContext context) {
         removeModifier(livingEntity, Attribute.MOVEMENT_SPEED);
         removeModifier(livingEntity, Attribute.JUMP_STRENGTH);
 

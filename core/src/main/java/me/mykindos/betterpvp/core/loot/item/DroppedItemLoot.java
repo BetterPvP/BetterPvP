@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.loot.item;
 
+import me.mykindos.betterpvp.core.item.ItemFactory;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.core.framework.events.items.SpecialItemLootEvent;
 import me.mykindos.betterpvp.core.item.ItemInstance;
@@ -16,8 +17,8 @@ import java.util.function.Predicate;
 @EqualsAndHashCode(callSuper = true)
 public final class DroppedItemLoot extends ItemLoot<Item> {
 
-    DroppedItemLoot(NamespacedKey itemKey, ReplacementStrategy replacementStrategy, Predicate<LootContext> condition, int minAmount, int maxAmount) {
-        super(itemKey, replacementStrategy, condition, minAmount, maxAmount);
+    DroppedItemLoot(ItemFactory itemFactory, NamespacedKey itemKey, ReplacementStrategy replacementStrategy, Predicate<LootContext> condition, int minAmount, int maxAmount) {
+        super(itemFactory, itemKey, replacementStrategy, condition, minAmount, maxAmount);
     }
 
     /**

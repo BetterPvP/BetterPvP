@@ -87,7 +87,8 @@ class ClanDescriptionsAndWildernessTest {
         final Clan bears = clan("Bears");
         wolves.getAlliances().add(new ClanAlliance(bears, false));
 
-        final String tooltip = PlainTextComponentSerializer.plainText().serialize(manager.getClanTooltip(viewer, wolves));
+        final String tooltip = PlainTextComponentSerializer.plainText()
+                .serialize(manager.getClanTooltip(viewer, wolves));
 
         assertTrue(tooltip.startsWith("Wolves Information"), tooltip);
         assertTrue(tooltip.contains(" Territory: 1/" + manager.getMaximumClaimsForClan(wolves)), tooltip);

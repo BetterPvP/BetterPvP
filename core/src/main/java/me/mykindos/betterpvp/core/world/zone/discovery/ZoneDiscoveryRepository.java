@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.world.zone.discovery;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.database.Database;
 import org.jooq.Record;
@@ -35,7 +35,7 @@ public class ZoneDiscoveryRepository {
     private final Database database;
 
     @Inject
-    public ZoneDiscoveryRepository(Database database) {
+    ZoneDiscoveryRepository(Database database) {
         this.database = database;
     }
 

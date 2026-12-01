@@ -1,11 +1,9 @@
 package me.mykindos.betterpvp.core.world.content;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -20,15 +18,13 @@ import org.jetbrains.annotations.NotNull;
  * The start-up sweep waits for {@link ServerStartEvent} because Mapper data is only readable by then, and because every
  * plugin declares its content during enable, so sweeping earlier would find nothing to install.
  */
-@BPvPListener
 @Singleton
-@PluginAdapter("Mapper")
 public class WorldContentListener implements Listener {
 
     private final WorldContentService contentService;
 
     @Inject
-    public WorldContentListener(@NotNull WorldContentService contentService) {
+    WorldContentListener(@NotNull WorldContentService contentService) {
         this.contentService = contentService;
     }
 

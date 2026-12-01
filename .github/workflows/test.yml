@@ -59,6 +59,15 @@ jobs:
           cat build/reports/guice/summary.md >> "$GITHUB_STEP_SUMMARY"
           exit $status
 
+      # The end state: no Guice, getInjector() or Reflections outside di-allowlist, which only shrinks.
+      - name: Check the dependency injection allowlist
+        if: always()
+        run: |
+          status=0
+          ./gradlew diAllowlist || status=$?
+          cat build/reports/di/summary.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
       # This job resolves every module, so its pushes save the dependencies for the pull requests that target the
       # branch. They resolved even when a test failed.
       - name: Save Gradle dependencies

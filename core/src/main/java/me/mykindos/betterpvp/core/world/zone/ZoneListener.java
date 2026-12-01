@@ -1,9 +1,8 @@
 package me.mykindos.betterpvp.core.world.zone;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -20,14 +19,13 @@ import org.bukkit.event.player.PlayerTeleportEvent;
  * where this player now is". Short-circuits entirely while no zones are registered, so servers not using zones pay
  * nothing.
  */
-@BPvPListener
 @Singleton
 public class ZoneListener implements Listener {
 
     private final ZoneManager zoneManager;
 
     @Inject
-    private ZoneListener(ZoneManager zoneManager) {
+    ZoneListener(ZoneManager zoneManager) {
         this.zoneManager = zoneManager;
     }
 

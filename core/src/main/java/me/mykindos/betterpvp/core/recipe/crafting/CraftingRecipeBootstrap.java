@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.recipe.crafting;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.listener.BPvPListener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -23,7 +23,7 @@ public class CraftingRecipeBootstrap implements Listener {
     private final CraftingRecipeRegistry registry;
 
     @Inject
-    private CraftingRecipeBootstrap(CraftingRecipeRegistry registry) {
+    CraftingRecipeBootstrap(CraftingRecipeRegistry registry) {
         this.registry = registry;
     }
 

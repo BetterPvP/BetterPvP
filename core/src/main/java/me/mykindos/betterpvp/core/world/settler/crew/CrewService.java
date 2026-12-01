@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.world.settler.crew;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
 import me.mykindos.betterpvp.core.world.construction.Holding;
 import me.mykindos.betterpvp.core.world.construction.Job;
@@ -45,7 +44,6 @@ import java.util.function.Consumer;
  * which is when the job is finished, cancelled or its structure is gone, or until it is taken off. A Builder's
  * assignment is the id of the structure it works on, and it is on that job's crew only while it stays assigned there.
  */
-@BPvPListener
 @Singleton
 public class CrewService implements Listener {
 

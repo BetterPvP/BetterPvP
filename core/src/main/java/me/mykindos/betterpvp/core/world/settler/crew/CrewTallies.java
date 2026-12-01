@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.listener.BPvPListener;
 import me.mykindos.betterpvp.core.world.construction.ConstructionSites;
 import me.mykindos.betterpvp.core.world.construction.Job;
 import me.mykindos.betterpvp.core.world.construction.PlacedStructure;
@@ -40,7 +39,6 @@ import java.util.UUID;
  * memory only, so a restart starts every tally again from where its job stands. A job that is cancelled drops its
  * tally, and a structure that is removed drops both.
  */
-@BPvPListener
 @Singleton
 public class CrewTallies implements Listener {
 

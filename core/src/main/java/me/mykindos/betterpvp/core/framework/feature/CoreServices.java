@@ -2,9 +2,11 @@ package me.mykindos.betterpvp.core.framework.feature;
 
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.access.ItemAccessService;
+import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.block.SmartBlockRegistry;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
 import me.mykindos.betterpvp.core.chat.network.NetworkChannels;
+import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategoryManager;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -33,6 +35,7 @@ import me.mykindos.betterpvp.core.framework.hat.PacketHatController;
 import me.mykindos.betterpvp.core.framework.inviting.InviteHandler;
 import me.mykindos.betterpvp.core.framework.net.MessageBus;
 import me.mykindos.betterpvp.core.framework.net.NatsConnection;
+import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
@@ -48,6 +51,7 @@ import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
 import me.mykindos.betterpvp.core.item.temper.TemperService;
 import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
+import me.mykindos.betterpvp.core.loot.chest.LootChestManager;
 import me.mykindos.betterpvp.core.loot.session.LootSessionController;
 import me.mykindos.betterpvp.core.menu.dialog.screen.GuiScreens;
 import me.mykindos.betterpvp.core.playerstate.session.NetworkRoster;
@@ -65,6 +69,7 @@ import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
 import me.mykindos.betterpvp.core.tips.TipManager;
+import me.mykindos.betterpvp.core.tracking.PlayerActivityService;
 import me.mykindos.betterpvp.core.utilities.model.display.PlayerHeadProvider;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import me.mykindos.betterpvp.core.world.construction.ConstructionChecks;
@@ -110,6 +115,8 @@ import me.mykindos.betterpvp.core.world.zone.ZoneManager;
  * here is out of reach.
  */
 public interface CoreServices {
+
+    AchievementCategoryManager achievementCategoryManager();
 
     AchievementManager achievementManager();
 
@@ -201,6 +208,8 @@ public interface CoreServices {
 
     LogRepository logRepository();
 
+    LootChestManager lootChestManager();
+
     LootSessionController lootSessionController();
 
     LootTableRegistry lootTableRegistry();
@@ -212,6 +221,8 @@ public interface CoreServices {
     NatsConnection natsConnection();
 
     NetworkChannels networkChannels();
+
+    NetworkLayer networkLayer();
 
     NetworkRoster networkRoster();
 
@@ -226,6 +237,8 @@ public interface CoreServices {
     Placement placement();
 
     Places places();
+
+    PlayerActivityService playerActivityService();
 
     PlayerDataFlushes playerDataFlushes();
 
@@ -289,6 +302,8 @@ public interface CoreServices {
     SiteStorage siteStorage();
 
     SiteWorlds siteWorlds();
+
+    SmartBlockFactory smartBlockFactory();
 
     SmartBlockRegistry smartBlockRegistry();
 

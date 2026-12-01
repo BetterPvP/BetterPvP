@@ -22,7 +22,6 @@ import me.mykindos.betterpvp.core.framework.economy.CoinDropConfig;
 import me.mykindos.betterpvp.core.framework.hat.HatProtocol;
 import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
 import me.mykindos.betterpvp.core.framework.metrics.ServerMetrics;
-import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.net.ServerLabel;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
@@ -35,7 +34,6 @@ import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackService;
 import me.mykindos.betterpvp.core.tips.TipConfig;
 import me.mykindos.betterpvp.core.tracking.ActivityConfig;
-import me.mykindos.betterpvp.core.tracking.PlayerActivityService;
 import me.mykindos.betterpvp.core.trade.TradeConfig;
 
 /**
@@ -71,10 +69,6 @@ public interface CoreSystemProvisions {
     MeleeCombatSettings meleeCombatSettings();
 
     NetworkCompletions networkCompletions();
-
-    NetworkLayer networkLayer();
-
-    PlayerActivityService playerActivityService();
 
     PlayerTransfer playerTransfer();
 

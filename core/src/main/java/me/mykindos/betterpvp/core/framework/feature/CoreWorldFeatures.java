@@ -4,6 +4,7 @@ import dagger.Binds;
 import dagger.Module;
 import dagger.multibindings.ClassKey;
 import dagger.multibindings.IntoMap;
+import me.mykindos.betterpvp.core.content.ContentFeature;
 import me.mykindos.betterpvp.core.cutscene.CutscenesFeature;
 
 /**
@@ -14,6 +15,11 @@ import me.mykindos.betterpvp.core.cutscene.CutscenesFeature;
  */
 @Module
 interface CoreWorldFeatures {
+    @Binds
+    @IntoMap
+    @ClassKey(ContentFeature.class)
+    Feature content(ContentFeature feature);
+
     @Binds
     @IntoMap
     @ClassKey(CutscenesFeature.class)

@@ -71,7 +71,7 @@ public class ClanEventListener extends ClanListener {
     ClanEventListener(final Clans clans, final ClanManager clanManager, final ClientManager clientManager,
                       final CommandManager commandManager, final CooldownManager cooldownManager,
                       final OfflineMessagesHandler offlineMessagesHandler, final ClanWriter writer,
-                      final TypedConfig<ClanEventConfig> clanEventConfig, ClanClaimRules claims) {
+                      final TypedConfig<ClanEventConfig> clanEventConfig, final ClanClaimRules claims) {
         super(clanManager, clientManager);
         this.clans = clans;
         this.commandManager = commandManager;

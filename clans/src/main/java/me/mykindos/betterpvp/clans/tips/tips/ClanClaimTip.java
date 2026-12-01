@@ -6,7 +6,6 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanClaimRules;
-import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.tips.ClanTip;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.tips.types.ISuggestCommand;
@@ -18,15 +17,13 @@ import org.bukkit.entity.Player;
 @Singleton
 public class ClanClaimTip extends ClanTip implements ISuggestCommand {
 
-    private final ClanManager clanManager;
     private final ClanClaimRules claims;
 
     @Inject
-    ClanClaimTip(Clans clans, ClanManager clanManager, ClanClaimRules claims) {
+    ClanClaimTip(Clans clans, ClanClaimRules claims) {
         super(clans, 1, 2);
-        this.clanManager = clanManager;
-        setComponent(generateComponent());
         this.claims = claims;
+        setComponent(generateComponent());
     }
 
     @Override

@@ -340,15 +340,6 @@ public class ClanManager extends Manager<Long, Clan> {
         return relation == ClanRelation.SELF || (relation == ClanRelation.ALLY_TRUST && locationClan.isOnline());
     }
 
-
-    /**
-     * Calculates the maximum number of claims that a given clan can have.
-     * The calculation is based on a base claim amount, a bonus claim amount per member,
-     * and an upper limit for the total claims allowed.
-     *
-     * @param clan the clan for which to calculate the maximum number of claims
-     * @return the maximum number of claims the specified clan can have
-     */
     public boolean isPillageEnabled() {
         return rules.get().isPillageEnabled();
     }

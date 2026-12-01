@@ -5,7 +5,6 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanClaimRules;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
-import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
 import me.mykindos.betterpvp.clans.clans.commands.ClanSubCommand;
 import me.mykindos.betterpvp.clans.clans.events.ChunkClaimEvent;
 import me.mykindos.betterpvp.core.client.Client;
@@ -40,8 +39,8 @@ public class ClaimSubCommand extends ClanSubCommand {
                     ClanClaimRules claims) {
         super(clanManager, clientManager);
         this.zoneManager = zoneManager;
-        aliases.add("c");
         this.claims = claims;
+        aliases.add("c");
     }
 
     @Override

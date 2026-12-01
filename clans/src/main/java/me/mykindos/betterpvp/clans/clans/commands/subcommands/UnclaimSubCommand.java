@@ -25,6 +25,7 @@ import java.util.Optional;
 
 @Singleton
 public class UnclaimSubCommand extends ClanSubCommand {
+
     private final ClanClaimRules claims;
 
     @Inject

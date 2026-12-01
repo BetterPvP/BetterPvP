@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.clans.world.discovery.hazard;
 
+import java.util.function.Supplier;
 import me.mykindos.betterpvp.clans.world.discovery.Expedition;
 import me.mykindos.betterpvp.clans.world.discovery.OceanPoint;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
@@ -30,10 +31,10 @@ public class Whirlpool extends Hazard {
     /** How the archetype is registered, and everything one whirlpool needs to punish a captain. */
     public static class Archetype implements HazardArchetype {
 
-        private final HazardConfig config;
+        private final Supplier<HazardConfig> config;
         private final HazardService hazards;
 
-        public Archetype(@NotNull HazardConfig config, @NotNull HazardService hazards) {
+        public Archetype(@NotNull Supplier<HazardConfig> config, @NotNull HazardService hazards) {
             this.config = config;
             this.hazards = hazards;
         }
@@ -54,13 +55,13 @@ public class Whirlpool extends Hazard {
         }
     }
 
-    private final HazardConfig config;
+    private final Supplier<HazardConfig> config;
     private final HazardService hazards;
 
     /** Ticks until the next churn, so the sound is irregular rather than a metronome under the crew's feet. */
     private int churnIn;
 
-    private Whirlpool(@NotNull Archetype archetype, @NotNull OceanPoint at, @NotNull HazardConfig config,
+    private Whirlpool(@NotNull Archetype archetype, @NotNull OceanPoint at, @NotNull Supplier<HazardConfig> config,
                       @NotNull HazardService hazards) {
         super(archetype, at);
         this.config = config;
@@ -107,7 +108,7 @@ public class Whirlpool extends Hazard {
     public void onCollide(@NotNull Expedition expedition) {
         final int side = ThreadLocalRandom.current().nextBoolean() ? 1 : -1;
         hazards.override(expedition)
-                .seize(side, System.currentTimeMillis(), config.getWhirlpoolHoldMillis());
+                .seize(side, System.currentTimeMillis(), config.get().getWhirlpoolHoldMillis());
 
         final World limbo = Bukkit.getWorld(expedition.getLimbo().getWorldName());
         if (limbo == null) {

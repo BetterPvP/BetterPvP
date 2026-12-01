@@ -5,7 +5,7 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.access.AccessScope;
 import me.mykindos.betterpvp.core.item.ItemKey;
 import me.mykindos.betterpvp.core.item.ItemRarity;
-import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccessComponent;
+import me.mykindos.betterpvp.core.item.component.impl.access.RestrictedAccess;
 import me.mykindos.betterpvp.progression.Progression;
 import me.mykindos.betterpvp.progression.profession.fishing.bait.ability.EventBaitAbility;
 import org.bukkit.Material;
@@ -28,8 +28,9 @@ public class EventBaitItem extends BaitItem {
      * @param loreRenderer The lore renderer
      */
     @Inject
-    public EventBaitItem(Progression progression, EventBaitAbility ability) {
-        super(progression, translatableName("progression.item.event-bait.name"), new ItemStack(Material.LIGHT_BLUE_GLAZED_TERRACOTTA), ItemRarity.RARE, ability);
-        addBaseComponent(new RestrictedAccessComponent(Set.of(AccessScope.CRAFT)));
+    public EventBaitItem(Progression progression, EventBaitAbility ability, RestrictedAccess restrictedAccess) {
+        super(progression, translatableName("progression.item.event-bait.name"),
+                new ItemStack(Material.LIGHT_BLUE_GLAZED_TERRACOTTA), ItemRarity.RARE, ability, restrictedAccess);
+        addBaseComponent(restrictedAccess.component(Set.of(AccessScope.CRAFT)));
     }
 } 

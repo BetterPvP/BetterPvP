@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.core.block.impl.anvil.operation.AnvilOperationResol
 import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategoryManager;
 import me.mykindos.betterpvp.core.client.network.PlayerChanges;
+import me.mykindos.betterpvp.core.client.punishments.PunishmentHandler;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentRepository;
 import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
 import me.mykindos.betterpvp.core.client.repository.ClientSQLLayer;
@@ -100,6 +101,8 @@ public interface CoreItemProvisions {
     MinecraftCraftingRecipeAdapter minecraftCraftingRecipeAdapter();
 
     PlayerChanges playerChanges();
+
+    PunishmentHandler punishmentHandler();
 
     PunishmentRepository punishmentRepository();
 

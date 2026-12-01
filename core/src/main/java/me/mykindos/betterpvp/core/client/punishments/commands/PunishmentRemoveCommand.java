@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.punishments.commands;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.client.punishments.types.RevokeType;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.IConsoleCommand;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
@@ -28,14 +27,13 @@ import java.util.UUID;
 
 @Singleton
 @CustomLog
-@SubCommand(LegacyPunishmentCommand.class)
 public class PunishmentRemoveCommand extends Command implements IConsoleCommand {
 
     private final ClientManager clientManager;
     private final PunishmentRepository punishmentRepository;
 
     @Inject
-    public PunishmentRemoveCommand(ClientManager clientManager, PunishmentRepository punishmentRepository) {
+    PunishmentRemoveCommand(ClientManager clientManager, PunishmentRepository punishmentRepository) {
         this.clientManager = clientManager;
         this.punishmentRepository = punishmentRepository;
 

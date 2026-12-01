@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.settings.menus;
 
-import com.google.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -23,7 +22,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-@Singleton
 public class GeneralSettingsMenu extends AbstractGui implements SettingCategory {
 
     public GeneralSettingsMenu(final Player player, final Client client, Windowed previous) {

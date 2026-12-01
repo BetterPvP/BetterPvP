@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.core.tracking.command;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.command.SubCommand;
 import me.mykindos.betterpvp.core.tracking.ActivitySnapshot;
 import me.mykindos.betterpvp.core.tracking.PlayerActivityService;
 import me.mykindos.betterpvp.core.tracking.model.GridKey;
@@ -23,6 +22,12 @@ import java.util.List;
 
 @Singleton
 public class HeatmapCommand extends Command {
+
+    @Inject
+    HeatmapCommand(TopSubCommand top, HereSubCommand here) {
+        subCommands.add(top);
+        subCommands.add(here);
+    }
 
     @Override
     public String getName() {
@@ -51,13 +56,12 @@ public class HeatmapCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(HeatmapCommand.class)
     public static class TopSubCommand extends Command {
 
         private final PlayerActivityService activityService;
 
         @Inject
-        public TopSubCommand(PlayerActivityService activityService) {
+        TopSubCommand(PlayerActivityService activityService) {
             this.activityService = activityService;
         }
 
@@ -127,13 +131,12 @@ public class HeatmapCommand extends Command {
     }
 
     @Singleton
-    @SubCommand(HeatmapCommand.class)
     public static class HereSubCommand extends Command {
 
         private final PlayerActivityService activityService;
 
         @Inject
-        public HereSubCommand(PlayerActivityService activityService) {
+        HereSubCommand(PlayerActivityService activityService) {
             this.activityService = activityService;
         }
 

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.light;
 
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -18,6 +19,10 @@ import java.util.stream.Collectors;
 @Singleton
 public class LightManager extends Manager<String, BPvPLight> {
     private final int waterDecrease = 1;
+
+    @Inject
+    LightManager() {
+    }
 
     public void addObject(BPvPLight light) {
         addObject(light.getId().toString(), light);

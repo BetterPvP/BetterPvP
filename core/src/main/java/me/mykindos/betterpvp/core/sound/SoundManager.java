@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.sound;
 
-import com.google.inject.Inject;
-import com.google.inject.Singleton;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -46,7 +46,7 @@ public class SoundManager {
     private final Map<UUID, List<AmbientSoundInstance>> playerAmbient;
 
     @Inject
-    public SoundManager(Core plugin, ClientManager clientManager) {
+    SoundManager(Core plugin, ClientManager clientManager) {
         // Initialize thread executor
         this.executorService = Executors.newScheduledThreadPool(2, r -> {
             Thread thread = new Thread(r, "BPvP-SoundManager");

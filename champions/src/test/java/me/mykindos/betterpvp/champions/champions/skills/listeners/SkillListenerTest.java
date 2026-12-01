@@ -25,6 +25,7 @@ import org.bukkit.Material;
 import org.bukkit.Server;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -63,15 +64,30 @@ class SkillListenerTest {
     private final Player player = mock(Player.class);
     private SkillListener listener;
     private SkillLoadoutListener loadout;
+    private static boolean serverSet;
 
     @BeforeAll
     static void server() throws ReflectiveOperationException {
         if (Bukkit.getServer() == null) {
             // setServer would boot Paper's build info, which a plugin's test classpath can't
-            final Field field = Bukkit.class.getDeclaredField("server");
-            field.setAccessible(true);
-            field.set(null, mock(Server.class, RETURNS_DEEP_STUBS));
+            serverField().set(null, mock(Server.class, RETURNS_DEEP_STUBS));
+            serverSet = true;
         }
+    }
+
+    // A server left in place stops later test classes from starting MockBukkit
+    @AfterAll
+    static void clearServer() throws ReflectiveOperationException {
+        if (serverSet) {
+            serverField().set(null, null);
+            serverSet = false;
+        }
+    }
+
+    private static Field serverField() throws NoSuchFieldException {
+        final Field field = Bukkit.class.getDeclaredField("server");
+        field.setAccessible(true);
+        return field;
     }
 
     @BeforeEach

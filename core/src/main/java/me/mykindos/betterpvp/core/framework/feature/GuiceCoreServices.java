@@ -5,7 +5,6 @@ import java.util.function.Supplier;
 import me.mykindos.betterpvp.core.anvil.AnvilRecipeRegistry;
 import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
-import me.mykindos.betterpvp.core.item.purity.distribution.PurityDistributionRegistry;
 import me.mykindos.betterpvp.core.quest.primitive.QuestPrimitiveRegistry;
 import me.mykindos.betterpvp.core.world.site.Presence;
 
@@ -34,11 +33,6 @@ public final class GuiceCoreServices implements GuiceOwnedServices {
     @Override
     public Presence presence() {
         return guice().getInstance(Presence.class);
-    }
-
-    @Override
-    public PurityDistributionRegistry purityDistributionRegistry() {
-        return guice().getInstance(PurityDistributionRegistry.class);
     }
 
     @Override

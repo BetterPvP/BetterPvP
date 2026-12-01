@@ -22,8 +22,8 @@ public class PortableKnightSelector extends PortableClassSelectorItem {
     private transient boolean registered;
 
     @Inject
-    PortableKnightSelector(Champions champions) {
-        super(champions, Role.KNIGHT, Material.WHITE_HARNESS);
+    PortableKnightSelector(Champions champions, ItemFactory itemFactory) {
+        super(champions, itemFactory, Role.KNIGHT, Material.WHITE_HARNESS);
     }
 
     @Inject

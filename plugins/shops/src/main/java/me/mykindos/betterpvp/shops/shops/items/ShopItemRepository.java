@@ -95,9 +95,10 @@ public class ShopItemRepository {
             }
 
             return shopItems;
-        }).exceptionally(ex -> {
-            log.error("Failed to load shop items", ex).submit();
-            return Map.of();
+        }).whenComplete((items, ex) -> {
+            if (ex != null) {
+                log.error("Failed to load shop items", ex).submit();
+            }
         });
 
     }

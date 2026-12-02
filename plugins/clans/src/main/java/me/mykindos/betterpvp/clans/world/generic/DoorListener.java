@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.world.generic;
 
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
@@ -17,6 +18,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
+@Singleton
 public class DoorListener implements Listener {
 
     private final ClanManager clanManager;

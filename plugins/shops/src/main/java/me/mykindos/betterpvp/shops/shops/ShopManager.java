@@ -23,6 +23,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 
 @Singleton
@@ -36,6 +37,8 @@ public class ShopManager {
     private final ClientManager clientManager;
 
     private final AtomicReference<Map<String, List<IShopItem>>> shopItems = new AtomicReference<>(new HashMap<>());
+    /** The latest load of the shop items, which fails when the items could not be read. */
+    private volatile CompletableFuture<Void> loaded = CompletableFuture.completedFuture(null);
 
     @Inject
     ShopManager(ShopItemRepository shopItemRepository, ShopItemSellService shopItemSellService,
@@ -49,7 +52,13 @@ public class ShopManager {
 
     public void loadShopItems() {
         shopItemRepository.copyTemplatedDynamicPrices();
-        shopItemRepository.getAllShopItems().thenAccept(shopItems::set);
+        // A load that fails keeps the items already shown rather than emptying every shop
+        loaded = shopItemRepository.getAllShopItems().thenAccept(shopItems::set);
+    }
+
+    /** Completes once the latest {@link #loadShopItems()} has, and fails with its cause if it could not read the items. */
+    public CompletableFuture<Void> whenLoaded() {
+        return loaded;
     }
 
     public List<IShopItem> getShopItems(String shopkeeper) {

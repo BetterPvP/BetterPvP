@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @Testcontainers
 class RealmUniquenessMigrationTest {
 
-    private static final Path MIGRATIONS = Path.of("../../plugins/clans/src/main/resources/clans-migrations/postgres");
+    private static final Path MIGRATIONS = Path.of(System.getProperty("repo.root"), "plugins/clans/src/main/resources/clans-migrations/postgres");
 
     @Container
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");

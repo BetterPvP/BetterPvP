@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The chart keeps rollouts from running two Placement pods side by side. */
 class PlacementDeploymentTest {
 
-    private static final Path CHART = Path.of("..", "deploy", "network", "templates", "services", "placement-service.yaml");
+    private static final Path CHART = Path.of(System.getProperty("repo.root"), "deploy", "network", "templates", "services", "placement-service.yaml");
 
     @Test
     void theDeploymentReplacesItsPodInsteadOfRollingIt() throws Exception {

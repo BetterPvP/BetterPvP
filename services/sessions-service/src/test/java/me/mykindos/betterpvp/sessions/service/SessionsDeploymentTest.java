@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The chart keeps rollouts from running two sessions instances side by side. */
 class SessionsDeploymentTest {
 
-    private static final Path CHART = Path.of("..", "deploy", "network", "templates", "services", "sessions-service.yaml");
+    private static final Path CHART = Path.of(System.getProperty("repo.root"), "deploy", "network", "templates", "services", "sessions-service.yaml");
 
     @Test
     void theDeploymentReplacesItsPodInsteadOfRollingIt() throws Exception {

@@ -352,7 +352,7 @@ public final class Network implements AutoCloseable {
                 "clan_change_sequence", "clan_pillages");
         try (var connection = dataSource.getConnection();
              Statement statement = connection.createStatement();
-             var files = Files.list(Path.of("../clans/src/main/resources/clans-migrations/postgres"))) {
+             var files = Files.list(Path.of(System.getProperty("repo.root"), "plugins/clans/src/main/resources/clans-migrations/postgres"))) {
             for (Path file : files.sorted().toList()) {
                 final Matcher matcher = create.matcher(Files.readString(file));
                 while (matcher.find()) {

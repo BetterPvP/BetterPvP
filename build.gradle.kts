@@ -114,6 +114,12 @@ subprojects {
         dependsOn(tasks.withType<ShadowJar>())
     }
 
+    // Tests that read the repository's other files (charts, another module's migrations) resolve them from here,
+    // so they don't depend on how deep their module sits
+    tasks.withType<Test>().configureEach {
+        systemProperty("repo.root", rootDir.absolutePath)
+    }
+
     tasks.withType<JavaCompile>().configureEach {
         options.compilerArgs.add("-Xlint:deprecation")
     }

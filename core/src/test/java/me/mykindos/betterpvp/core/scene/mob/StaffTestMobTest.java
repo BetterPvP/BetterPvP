@@ -4,7 +4,6 @@ import com.ticxo.modelengine.api.ModelEngineAPI;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
-import me.mykindos.betterpvp.core.utilities.UtilDamage;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -12,7 +11,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 import org.mockito.MockedConstruction;
-import org.mockito.MockedStatic;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +26,6 @@ import static org.mockito.Mockito.calls;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -38,7 +35,6 @@ class StaffTestMobTest {
     private final List<List<?>> hits = new ArrayList<>();
     private final MockedConstruction<DamageEvent> damageEvents =
             mockConstruction(DamageEvent.class, (event, context) -> hits.add(context.arguments()));
-    private final MockedStatic<UtilDamage> damage = mockStatic(UtilDamage.class);
     private final StaffTestMob mob = spawn();
 
     private StaffTestMob spawn() {
@@ -50,7 +46,6 @@ class StaffTestMobTest {
 
     @AfterEach
     void close() {
-        damage.close();
         damageEvents.close();
         fixture.close();
     }

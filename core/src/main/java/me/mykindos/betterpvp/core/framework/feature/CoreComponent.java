@@ -16,22 +16,21 @@ import me.mykindos.betterpvp.core.playerstate.NetworkRosterModule;
 import me.mykindos.betterpvp.core.world.site.PlacementModule;
 
 /**
- * Core's Dagger component, and the {@link CoreServices} that plugins depend on. It builds its services itself, apart
- * from those {@link GuiceOwnedServices} supplies.
+ * Core's Dagger component, and the {@link CoreServices} that plugins depend on.
  */
 @Singleton
-@Component(dependencies = GuiceOwnedServices.class, modules = {
+@Component(modules = {
         CannonAmmoModule.class, CoreBindingsModule.class, CoreConfigModule.class, CoreFeaturesModule.class,
         ItemsModule.class, LedgerModule.class, NetModule.class, NetworkRosterModule.class, PlacementModule.class,
         SmartBlockModule.class, SocketablesModule.class})
 public interface CoreComponent extends CoreServices, CoreItemProvisions, CoreSystemProvisions, CoreWorldProvisions {
 
-    /** Core's own features, which {@code Core} enables before its classpath scans. */
+    /** Core's own features, which {@code Core} enables at startup. */
     Map<Class<?>, Provider<Feature>> features();
 
     @Component.Factory
     interface Factory {
-        CoreComponent create(@BindsInstance Core core, GuiceOwnedServices guice);
+        CoreComponent create(@BindsInstance Core core);
     }
 
 }

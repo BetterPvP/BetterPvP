@@ -1,12 +1,12 @@
 package me.mykindos.betterpvp.core.playerstate;
 
-import com.google.inject.Guice;
-import com.google.inject.Provider;
+import java.util.Map;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.database.AsyncDSLContext;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.connection.IDatabaseConnection;
 import me.mykindos.betterpvp.core.effects.EffectManager;
+import me.mykindos.betterpvp.core.framework.feature.ConstructorGraph;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemGroup;
@@ -71,10 +71,8 @@ public final class PlayerStateFixture {
         final ItemRegistry registry = mock(ItemRegistry.class);
         when(registry.getItem(BLADE)).thenReturn(blade);
         when(registry.getKey(blade)).thenReturn(BLADE);
-        itemFactory = Guice.createInjector(binder -> {
-            binder.bind(ItemRegistry.class).toProvider((Provider<ItemRegistry>) () -> registry);
-            binder.bind(ComponentSerializationRegistry.class).toProvider((Provider<ComponentSerializationRegistry>) () -> serializers);
-        }).getInstance(ItemFactory.class);
+        itemFactory = new ConstructorGraph(Map.of(ItemRegistry.class, registry,
+                ComponentSerializationRegistry.class, serializers)).get(ItemFactory.class);
 
         final IDatabaseConnection connection = new IDatabaseConnection() {
             @Override

@@ -1,8 +1,8 @@
 import java.io.File
 
 /**
- * The end state of the move to Dagger: no main source imports Guice or Reflections or calls `getInjector()`, except
- * the files listed in `di-allowlist` at the repository root. Nor does it look services up as a locator:
+ * Everything is built by Dagger: no main source imports Guice or Reflections or calls `getInjector()`, except the
+ * files listed in `di-allowlist` at the repository root. Nor does it look services up as a locator:
  * `getPlugin(X.class)` followed by `.getServices()`, or a static field set from `getServices()`. Services reach a class
  * through its constructor. A plugin reading its own component in `onEnable` is fine.
  * A file that does any of this and isn't listed fails the check.

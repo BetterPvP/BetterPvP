@@ -148,9 +148,6 @@ dependencyResolutionManagement {
             library("packetevents", "com.github.retrooper", "packetevents-spigot").version("2.14.0")
             library("mcprotocollib", "org.geysermc.mcprotocollib", "protocol").version("26.3-4")
 
-            // Library - Guice
-            library("guice", "com.google.inject", "guice").version("7.0.0")
-
             // Library - Dagger
             version("dagger", "2.60.1")
             library("dagger", "com.google.dagger", "dagger").versionRef("dagger")
@@ -182,8 +179,6 @@ dependencyResolutionManagement {
                     "jackson-core",
                     "jackson-annotations",
                     "jackson-databind",
-                    "guice",
-                    "reflections",
                     "okhttp",
                     "zip4j",
                     "json",

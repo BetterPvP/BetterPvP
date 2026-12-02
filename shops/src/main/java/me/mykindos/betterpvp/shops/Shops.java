@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.shops;
 
-import com.google.inject.Injector;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
@@ -64,13 +63,4 @@ public class Shops extends BPvPPlugin {
     public void reloadCommands() {
         commandLoader.reload(getClass().getPackageName());
     }
-
-    /**
-     * Core's injector, which fills command wrappers.
-     */
-    @Override
-    public Injector getInjector() {
-        return core.getInjector();
-    }
-
 }

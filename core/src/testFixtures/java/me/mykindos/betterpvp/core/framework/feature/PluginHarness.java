@@ -1,8 +1,6 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
 import com.google.common.collect.Maps;
-import com.google.inject.Guice;
-import com.google.inject.Injector;
 import jakarta.inject.Provider;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -134,28 +132,25 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
             known.putIfAbsent(Database.class, database);
             known.putIfAbsent(Ledger.class, new InProcessLedger(new DatabaseLedgerJournal(database)));
             if (!known.containsKey(ItemFactory.class) || !known.containsKey(ItemRegistry.class)) {
-                final Injector items = itemInjector();
-                final ItemRegistry registry = awaitVanillaItems(items.getInstance(ItemRegistry.class));
+                final ConstructorGraph items = itemGraph();
+                final ItemRegistry registry = awaitVanillaItems(items.get(ItemRegistry.class));
                 registerCoreItems(registry, items);
                 known.putIfAbsent(ItemRegistry.class, registry);
-                known.putIfAbsent(ItemFactory.class, items.getInstance(ItemFactory.class));
+                known.putIfAbsent(ItemFactory.class, items.get(ItemFactory.class));
             }
             // Items build their access components from it, so it has to be real, over the harness's item registry
-            known.computeIfAbsent(RestrictedAccess.class, type -> Guice.createInjector(binder -> binder
-                            .bind(ItemRegistry.class).toInstance((ItemRegistry) known.get(ItemRegistry.class)))
-                    .getInstance(RestrictedAccess.class));
+            known.computeIfAbsent(RestrictedAccess.class, type -> new ConstructorGraph(
+                    Map.of(ItemRegistry.class, known.get(ItemRegistry.class))).get(RestrictedAccess.class));
             // Features register their items through it, so it has to be real, over the harness's item registry. The
             // recipe adapter is looked up first: the map can't be updated from inside its own computeIfAbsent
             final MinecraftCraftingRecipeAdapter recipeAdapter = (MinecraftCraftingRecipeAdapter)
                     known.computeIfAbsent(MinecraftCraftingRecipeAdapter.class, Mockito::mock);
-            known.computeIfAbsent(ItemLoader.class, type -> Guice.createInjector(binder -> {
-                binder.bind(ItemRegistry.class).toInstance((ItemRegistry) known.get(ItemRegistry.class));
-                binder.bind(MinecraftCraftingRecipeAdapter.class).toInstance(recipeAdapter);
-            }).getInstance(ItemLoader.class));
+            known.computeIfAbsent(ItemLoader.class, type -> new ConstructorGraph(Map.of(
+                    ItemRegistry.class, known.get(ItemRegistry.class),
+                    MinecraftCraftingRecipeAdapter.class, recipeAdapter)).get(ItemLoader.class));
             this.clientManager = (ClientManager) known.computeIfAbsent(ClientManager.class, type -> onlineClients());
             this.services = proxy(CoreServices.class, known);
 
-            when(core.getInjector()).thenReturn(proxy(Injector.class, known));
             // Core code that looks a service up through Core#getServices() gets the same instances
             when(core.getServices()).thenReturn(proxy(CoreComponent.class, known));
             this.plugin = load(builder.pluginClass);
@@ -251,9 +246,9 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
 
     /**
      * Core's item registry and factory. The registry has only the serializers that need nothing from the Core plugin,
-     * and a provider keeps Guice from running the registry's own setup, which asks for them.
+     * and it is handed over built, so the registry's own setup, which asks for the rest, never runs.
      */
-    private static Injector itemInjector() {
+    private static ConstructorGraph itemGraph() {
         // MockBukkit fills its item data on first use and is not safe to do so from the threads that register core's
         // vanilla items in parallel, so each is built once here first
         for (Material material : Material.values()) {
@@ -264,8 +259,7 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
         final ComponentSerializationRegistry serializers = new ComponentSerializationRegistry();
         serializers.register(new UUIDPropertySerializer());
         serializers.register(new DurabilityComponentSerializer());
-        return Guice.createInjector(binder -> binder.bind(ComponentSerializationRegistry.class)
-                .toProvider((com.google.inject.Provider<ComponentSerializationRegistry>) () -> serializers));
+        return new ConstructorGraph(Map.of(ComponentSerializationRegistry.class, serializers));
     }
 
     /** The registry adds the vanilla materials on a background thread as it is built. */
@@ -278,7 +272,7 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
      * Core's own items, which plugins look up by class or key, as Core's item loader registers them. Items that need
      * more of Core than the harness has are left out.
      */
-    private static void registerCoreItems(@NotNull ItemRegistry registry, @NotNull Injector items) {
+    private static void registerCoreItems(@NotNull ItemRegistry registry, @NotNull ConstructorGraph items) {
         for (Class<?> type : coreItemTypes()) {
             if (Modifier.isAbstract(type.getModifiers())) {
                 continue;
@@ -286,7 +280,7 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
             final NamespacedKey key = Objects.requireNonNull(NamespacedKey.fromString(type.getAnnotation(ItemKey.class).value()));
             final BaseItem item;
             try {
-                item = (BaseItem) items.getInstance(type);
+                item = (BaseItem) items.get(type);
             } catch (RuntimeException | Error e) {
                 // Built only on a real server
                 continue;
@@ -321,7 +315,7 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
 
     /**
      * Answers each method of {@code type} with the known object of its return type, or a mock made on first use. The
-     * plugin's core services and Core's Guice injector, which some plugin classes still ask, share one set.
+     * plugin's core services and the component Core hands out share one set.
      */
     private static <T> T proxy(@NotNull Class<T> type, @NotNull Map<Class<?>, Object> known) {
         return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
@@ -329,9 +323,6 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
                     case "toString" -> "harness " + type.getSimpleName();
                     case "hashCode" -> System.identityHashCode(proxy);
                     case "equals" -> proxy == args[0];
-                    // The harness builds plugin objects through Dagger, so there are no members left to fill
-                    case "injectMembers" -> null;
-                    case "getInstance" -> known.computeIfAbsent((Class<?>) args[0], Mockito::mock);
                     default -> known.computeIfAbsent(method.getReturnType(), Mockito::mock);
                 }));
     }
@@ -374,7 +365,7 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
         }
     }
 
-    /** Core for the code that schedules on it or asks it for its injector. Its injector is set once services exist. */
+    /** Core for the code that schedules on it or asks it for its services, which are set once they exist. */
     private static Core standInCore() {
         final Core core = mock(Core.class);
         when(core.getName()).thenReturn("Core");

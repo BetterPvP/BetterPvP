@@ -1,7 +1,7 @@
 name: Private modules
 
-# Public CI builds without private/, so a change that breaks the private modules, or that leaves a Dagger-built
-# service Guice-built for them, passes there. This job checks both with BetterPvP-Private checked out.
+# Public CI builds without private/, so a change that breaks the private modules, or that brings Guice back through
+# them, passes there. This job checks both with BetterPvP-Private checked out.
 on:
   pull_request:
     branches: [ "camps/health" ]
@@ -112,25 +112,25 @@ jobs:
 
       # Gradle's output stays in a file, since compiler errors quote private source. Only the failing tests'
       # messages and the compiler's error lines are printed, never a source excerpt, and nothing is uploaded.
-      - name: Compile the private modules and check the Dagger bridge
+      - name: Compile the private modules and check Guice stays out
         if: steps.private.outputs.ready == 'true'
         run: |
           tasks=$(grep -oE 'include\(":private:[A-Za-z-]+"\)' settings.gradle.kts | sed -E 's/include\("(.*)"\)/\1:compileJava/')
           out=$(mktemp)
-          if ./gradlew --console=plain --continue :core:test --tests '*CoreBridgeTest*' $tasks > "$out" 2>&1; then
-            echo "The private modules compile and every Dagger-built service they use is bridged"
+          if ./gradlew --console=plain --continue :core:test --tests '*NoGuiceTest*' $tasks > "$out" 2>&1; then
+            echo "The private modules compile and Guice is not on the classpath"
             exit 0
           fi
           echo "::group::What failed"
           grep -E '^> Task .* FAILED|^\S+\.java:[0-9]+: error: ' "$out" | sed -E 's#^.*/private/#private/#' | head -60
-          # Gradle's own account, for a failure that is neither a compile error nor the bridge test. It names tasks and
+          # Gradle's own account, for a failure that is neither a compile error nor the Guice test. It names tasks and
           # causes, not source, and paths into private/ are shortened.
           awk '/^\* What went wrong:/ {show = 1} /^\* Try:/ {show = 0} show' "$out" | sed -E 's#[^ ]*/private/#private/#g' | head -80
-          grep -E 'CoreBridgeTest > .* FAILED' "$out" | head -10
-          # The assertion names the classes to bridge. Gradle's console leaves it out, so it is read from the report.
+          grep -E 'NoGuiceTest > .* FAILED' "$out" | head -10
+          # Gradle's console leaves the assertion out, so it is read from the report.
           python3 - <<'PY'
           import glob, html, re
-          for report in glob.glob('core/build/test-results/test/*CoreBridgeTest*.xml'):
+          for report in glob.glob('core/build/test-results/test/*NoGuiceTest*.xml'):
               for message in re.findall(r'<failure message="([^"]*)"', open(report, encoding='utf-8').read()):
                   print(html.unescape(message)[:1500])
           PY

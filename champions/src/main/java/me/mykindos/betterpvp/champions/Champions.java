@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.champions;
 
-import com.google.inject.Injector;
 import lombok.CustomLog;
 import lombok.Getter;
 import lombok.SneakyThrows;
@@ -79,13 +78,4 @@ public class Champions extends BPvPPlugin {
     public void reloadCommands() {
         commandLoader.reload(getClass().getPackageName());
     }
-
-    /**
-     * Core's injector, which fills command wrappers.
-     */
-    @Override
-    public Injector getInjector() {
-        return core.getInjector();
-    }
-
 }

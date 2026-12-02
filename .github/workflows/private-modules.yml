@@ -130,7 +130,7 @@ jobs:
           # Gradle's console leaves the assertion out, so it is read from the report.
           python3 - <<'PY'
           import glob, html, re
-          for report in glob.glob('core/build/test-results/test/*NoGuiceTest*.xml'):
+          for report in glob.glob('plugins/core/build/test-results/test/*NoGuiceTest*.xml'):
               for message in re.findall(r'<failure message="([^"]*)"', open(report, encoding='utf-8').read()):
                   print(html.unescape(message)[:1500])
           PY

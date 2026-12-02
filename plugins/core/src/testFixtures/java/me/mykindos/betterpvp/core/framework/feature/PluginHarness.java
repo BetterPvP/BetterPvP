@@ -134,6 +134,7 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
             known.putIfAbsent(Database.class, database);
             known.putIfAbsent(Ledger.class, new InProcessLedger(new DatabaseLedgerJournal(database)));
             if (!known.containsKey(ItemFactory.class) || !known.containsKey(ItemRegistry.class)) {
+                MockBukkitGaps.loadItemRegistry();
                 final ConstructorGraph items = itemGraph();
                 final ItemRegistry registry = awaitVanillaItems(items.get(ItemRegistry.class));
                 registerCoreItems(registry, items);

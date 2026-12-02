@@ -1,13 +1,11 @@
 package me.mykindos.betterpvp.clans;
 
+import me.mykindos.betterpvp.core.framework.feature.MenuWindows;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
-import me.mykindos.betterpvp.core.inventory.InvUI;
 import me.mykindos.betterpvp.core.loot.serialization.LootEntryRegistry;
 
 /** Clans booted on its real component, see {@link PluginHarness}. */
 public final class ClansHarness {
-
-    private static boolean invUiReady;
 
     private ClansHarness() {
     }
@@ -25,19 +23,8 @@ public final class ClansHarness {
         final PluginHarness<Clans, ClansComponent> harness = builder
                 .only(features.length == 0 ? new Class<?>[]{NoFeature.class} : features)
                 .boot((plugin, core) -> DaggerClansComponent.factory().create(plugin, core), ClansComponent::features);
-        windowsKnowAPlugin(harness.getPlugin());
+        MenuWindows.open();
         return harness;
-    }
-
-    /**
-     * A menu window needs InvUI to know a plugin, which it can't find outside a server. InvUI takes one only once per
-     * run, and only uses it to name the key windows tag their items with, so the first harness's plugin serves them all.
-     */
-    private static synchronized void windowsKnowAPlugin(Clans plugin) {
-        if (!invUiReady) {
-            InvUI.getInstance().setPlugin(plugin);
-            invUiReady = true;
-        }
     }
 
     /** Clans' migrations and translations, ready for a test to add services to. */

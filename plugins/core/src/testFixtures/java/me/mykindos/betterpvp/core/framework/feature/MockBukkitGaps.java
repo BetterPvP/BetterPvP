@@ -6,6 +6,7 @@ import net.bytebuddy.agent.builder.AgentBuilder;
 import net.bytebuddy.asm.Advice;
 import net.bytebuddy.implementation.bytecode.assign.Assigner;
 import net.kyori.adventure.text.event.HoverEvent;
+import org.bukkit.Registry;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
 import org.mockbukkit.mockbukkit.block.BlockMock;
@@ -31,6 +32,17 @@ public final class MockBukkitGaps {
     private static boolean hoversFilled;
 
     private MockBukkitGaps() {
+    }
+
+    /**
+     * Loads MockBukkit's item registry on the calling thread. MockBukkit fills a registry the first time it is read,
+     * into a plain map with no locking, and the item registry's vanilla loader reads it from a parallel stream. Left to
+     * that, several threads fill it at once and some materials can go missing, so they read as not an item. Call this
+     * after starting MockBukkit and before building an {@code ItemRegistry}.
+     */
+    public static void loadItemRegistry() {
+        Registry.ITEM.forEach(type -> {
+        });
     }
 
     /**

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.item;
 
+import me.mykindos.betterpvp.core.framework.feature.MockBukkitGaps;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
@@ -32,14 +33,24 @@ class ItemRegistryTest {
     @BeforeEach
     void setUp() {
         MockBukkit.mock();
+        MockBukkitGaps.loadItemRegistry();
         registry = new ItemRegistry();
-        // Vanilla fallbacks register in the background, and their outcome is not what these tests pin.
-        registry.getVanillaItems().exceptionally(ex -> null).join();
+        registry.getVanillaItems().join();
     }
 
     @AfterEach
     void tearDown() {
         MockBukkit.unmock();
+    }
+
+    @Test
+    @DisplayName("every vanilla item gets a fallback in the background")
+    void everyVanillaItemGetsAFallback() {
+        for (Material material : List.of(Material.IRON_SWORD, Material.FLINT, Material.DIRT, Material.STICK)) {
+            assertEquals(material, registry.getFallbackItem(material).getModel().getType());
+            assertTrue(registry.isRegistered(registry.getFallbackItem(material)));
+        }
+        assertNull(registry.getFallbackItem(Material.AIR));
     }
 
     @Test

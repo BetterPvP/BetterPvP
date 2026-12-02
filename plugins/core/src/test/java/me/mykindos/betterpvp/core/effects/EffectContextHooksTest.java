@@ -51,7 +51,9 @@ class EffectContextHooksTest {
         when(context.damageLogManager()).thenReturn(damageLogManager);
         when(context.entityHealthService()).thenReturn(healthService);
         plugin = Mockito.mockStatic(JavaPlugin.class);
-        plugin.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(mock(Core.class));
+        final Core core = mock(Core.class);
+        plugin.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(core);
+        when(context.core()).thenReturn(core);
     }
 
     @AfterEach

@@ -6,7 +6,9 @@ import me.mykindos.betterpvp.core.item.ItemInstance;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -26,6 +28,13 @@ public final class RecipeBench {
 
     public RecipeBench() {
         when(factory.fromItemStack(any())).thenReturn(Optional.empty());
+        when(factory.fromArray(any())).thenAnswer(invocation -> {
+            final List<ItemInstance> instances = new ArrayList<>();
+            for (ItemStack stack : (ItemStack[]) invocation.getArgument(0)) {
+                instances.add(stack == null ? null : factory.fromItemStack(stack).orElse(null));
+            }
+            return instances;
+        });
     }
 
     public ItemFactory factory() {
@@ -39,9 +48,11 @@ public final class RecipeBench {
         when(stack.getType()).thenReturn(Material.STONE);
         when(stack.getAmount()).thenAnswer(invocation -> current[0]);
         doAnswer(invocation -> current[0] = invocation.getArgument(0)).when(stack).setAmount(anyInt());
+        when(stack.clone()).thenAnswer(invocation -> stack(item, current[0]));
         final ItemInstance instance = mock(ItemInstance.class);
         when(instance.getBaseItem()).thenReturn(item);
         when(instance.createItemStack()).thenReturn(stack);
+        when(instance.getItemStack()).thenReturn(stack);
         when(factory.fromItemStack(stack)).thenReturn(Optional.of(instance));
         return stack;
     }

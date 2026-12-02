@@ -19,27 +19,32 @@ BetterPvP is a Minecraft network: Paper plugins for the game servers, a Velocity
 
 ## Layout
 
-| Module | What it is |
-|---|---|
-| `core` | The shared Paper plugin every server runs: clients, chat, commands, items, menus, translations, database, stats, the message bus and Agones integration |
-| `clans` | The Clans game mode: clans, camps, islands, voyages, world content |
-| `champions` | Classes, skills and builds |
-| `progression` | Professions such as mining and woodcutting |
-| `shops` | Shops, shopkeeper NPCs and the auction house |
-| `game` | Minigame framework used by Champions |
-| `proxy` | The Velocity plugin: placement on join, maintenance, resource packs, `/server` |
-| `placement-service` | Decides which server each player and camp goes to, and allocates servers through Agones |
-| `sessions-service` | Keeps the lease on which server owns each player |
-| `clans-service` | Applies clan changes in order. Runs as a single replica |
-| `ledger-service` | Balances and postings, each call all or nothing |
-| `network-protocol`, `clans-protocol`, `sessions`, `ledger` | Message types and topics shared between plugins and services |
-| `metrics` | Prometheus exporter and NATS metrics |
-| `structure-format` | Schematic capture and loading |
-| `deploy/` | Helm charts, Argo CD apps and scripts for the cluster. Read `deploy/README.md` and `deploy/NODES.md` before changing anything there |
-| `docker/` | The server and proxy images |
-| `private/` | Paid and private modules (dungeons, events, store). Only present when that repository is checked out there |
+Modules are grouped by kind. Each keeps its Gradle name wherever its folder is, so `./gradlew :clans:test` and `project(":core")` don't name the group. Below, `<module>` means a module's folder, such as `plugins/core`.
 
-`clans/shelved/` holds features that are parked. Don't build on it.
+| Folder | Module | What it is |
+|---|---|---|
+| `plugins/` | `core` | The shared Paper plugin every server runs: clients, chat, commands, items, menus, translations, database, stats, the message bus and Agones integration |
+| | `clans` | The Clans game mode: clans, camps, islands, voyages, world content |
+| | `champions` | Classes, skills and builds |
+| | `progression` | Professions such as mining and woodcutting |
+| | `shops` | Shops, shopkeeper NPCs and the auction house |
+| | `game` | Minigame framework used by Champions |
+| | `proxy` | The Velocity plugin: placement on join, maintenance, resource packs, `/server` |
+| `services/` | `placement-service` | Decides which server each player and camp goes to, and allocates servers through Agones |
+| | `sessions-service` | Keeps the lease on which server owns each player |
+| | `clans-service` | Applies clan changes in order. Runs as a single replica |
+| | `ledger-service` | Balances and postings, each call all or nothing |
+| | `files-service` | The files page: browse and download the files of the network's pods |
+| `protocol/` | `network-protocol`, `clans-protocol`, `sessions`, `ledger` | Message types and topics shared between plugins and services |
+| `libs/` | `structure-format` | Schematic capture and loading |
+| | `metrics` | Prometheus exporter and NATS metrics |
+| | `service-lease` | The lease a service holds so only one instance does the work |
+| `tests/` | `smoke-test` | Bots join a real server and play through the basics, and its startup is checked against `startup-baseline.properties` |
+| `deploy/` | | Helm charts, Argo CD apps and scripts for the cluster. Read `deploy/README.md` and `deploy/NODES.md` before changing anything there |
+| `docker/` | | The server and proxy images |
+| `private/` | | Paid and private modules (dungeons, events, store). Only present when that repository is checked out there |
+
+`plugins/clans/shelved/` holds features that are parked. Don't build on it.
 
 ## Build and test
 
@@ -73,7 +78,7 @@ BetterPvP is a Minecraft network: Paper plugins for the game servers, a Velocity
 - **Logging** uses Lombok's `@CustomLog`. Lombok is used throughout (`@Getter`, `@Builder`, and so on).
 - **Database** access is Postgres through jOOQ. Schema changes are Flyway migrations under `<module>/src/main/resources/<module>-migrations/postgres/<area>/`, named `V<yyyyMMdd>_<n>__<Description>.sql`. Never edit a migration that has shipped. Add a new one.
 - **Don't block the main thread** with database or network calls. Do them async and come back to the main thread to touch the world or a player.
-- **Talking between servers** goes through `MessageBus` in `core/.../framework/net`: `publish` to tell every server something, `request` or `ask` when an answer has to come back. Handlers run off the main thread. Payloads are flat string maps. Put the topic and message keys in the matching protocol module so plugins and services share them. Tests use `LocalMessageBus` or `RecordingMessageBus`, not NATS.
+- **Talking between servers** goes through `MessageBus` in `plugins/core/.../framework/net`: `publish` to tell every server something, `request` or `ask` when an answer has to come back. Handlers run off the main thread. Payloads are flat string maps. Put the topic and message keys in the matching protocol module so plugins and services share them. Tests use `LocalMessageBus` or `RecordingMessageBus`, not NATS.
 - **Anything a player could trigger repeatedly**, such as tab completion or chat, must not make a network call each time. Answer from a cache kept warm in the background, and cap the results.
 - Comments explain why, in plain sentences. Keep them short, and don't narrate what the code already says.
 

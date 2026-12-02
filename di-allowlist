@@ -2,4 +2,4 @@
 # Never add a file: use Dagger.
 
 # Velocity injects a proxy plugin's entry point with Guice, so the proxy's entry point keeps it for good.
-proxy/src/main/java/me/mykindos/betterpvp/proxy/BetterPvPProxyPlugin.java
+plugins/proxy/src/main/java/me/mykindos/betterpvp/proxy/BetterPvPProxyPlugin.java

@@ -14,8 +14,11 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
@@ -27,8 +30,9 @@ import java.util.concurrent.TimeoutException;
 @CustomLog
 public class WebConfigLoader {
 
-    private static final int TIMEOUT_SECONDS = 5;
     private final String baseUrl;
+    private final Duration timeout;
+    private final Executor fetcher;
     private boolean webConfigAvailable = true;
 
     /**
@@ -37,7 +41,17 @@ public class WebConfigLoader {
      * @param baseUrl The base URL to fetch configurations from
      */
     public WebConfigLoader(String baseUrl) {
+        this(baseUrl, Duration.ofSeconds(5), ForkJoinPool.commonPool());
+    }
+
+    /**
+     * @param timeout how long a fetch may take before the local file is used alone
+     * @param fetcher runs each fetch, off the calling thread
+     */
+    WebConfigLoader(String baseUrl, Duration timeout, Executor fetcher) {
         this.baseUrl = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
+        this.timeout = timeout;
+        this.fetcher = fetcher;
     }
 
     /**
@@ -144,8 +158,10 @@ public class WebConfigLoader {
                 URL url = new URL(configUrl);
                 HttpURLConnection connection = (HttpURLConnection) url.openConnection();
                 connection.setRequestMethod("GET");
-                connection.setConnectTimeout(TIMEOUT_SECONDS * 1000);
-                connection.setReadTimeout(TIMEOUT_SECONDS * 1000);
+                // Twice the caller's limit, so the caller's timeout always decides first and the connection only frees
+                // this thread afterwards
+                connection.setConnectTimeout((int) timeout.multipliedBy(2).toMillis());
+                connection.setReadTimeout((int) timeout.multipliedBy(2).toMillis());
 
                 int responseCode = connection.getResponseCode();
                 if (responseCode == HttpURLConnection.HTTP_OK) {
@@ -166,10 +182,10 @@ public class WebConfigLoader {
                 log.error("IO error when fetching config {}", configName, e).submit();
                 return null;
             }
-        });
+        }, fetcher);
 
         try {
-            return future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            return future.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
         } catch (InterruptedException | ExecutionException | TimeoutException e) {
             log.error("Error or timeout when fetching config {}", configName, e).submit();
             Thread.currentThread().interrupt();

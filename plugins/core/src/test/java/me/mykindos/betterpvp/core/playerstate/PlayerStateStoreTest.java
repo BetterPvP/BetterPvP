@@ -1,11 +1,10 @@
 package me.mykindos.betterpvp.core.playerstate;
 
+import me.mykindos.betterpvp.core.framework.feature.TestPostgres;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
@@ -19,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The store against a real Postgres. Skipped when Docker is not running. */
+/** The store against the embedded Postgres, which needs no Docker. */
 class PlayerStateStoreTest {
 
     private ServerMock server;
@@ -27,20 +26,10 @@ class PlayerStateStoreTest {
     private PlayerStateStore store;
     private PlayerStateCapture capture;
 
-    @BeforeAll
-    static void startDatabase() {
-        PlayerStateFixture.startPostgres();
-    }
-
-    @AfterAll
-    static void stopDatabase() {
-        PlayerStateFixture.stopPostgres();
-    }
-
     @BeforeEach
     void setUp() {
         server = MockBukkit.mock();
-        fixture = new PlayerStateFixture();
+        fixture = new PlayerStateFixture(TestPostgres.create(null, "playerstate").getConnection().getDataSource());
         store = fixture.getStore();
         capture = fixture.getCapture();
     }

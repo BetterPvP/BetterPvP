@@ -52,10 +52,10 @@ public final class GameFlowFeature implements Feature {
             StartingCountdownAttribute startingCountdownAttribute,
             StartPausedAttribute startPausedAttribute,
             CurrentMapAttribute currentMapAttribute) {
-        this.listeners = List.of(gameRegistry, gameMapHandler, transitionHandler, teamBalancerHandler,
-                attributeManager, attributeConfigLoader, gameStartHandler, endingStateHandler,
-                playerCapabilitiesHandler, gameStatListener, gameMapStatWrappedListener, teamDamageListener,
-                teamJoinQuitListener, worldListener);
+        // The map, ending and capabilities handlers hook the state machine when built, so taking them is all they need
+        this.listeners = List.of(gameRegistry, transitionHandler, teamBalancerHandler, attributeManager,
+                attributeConfigLoader, gameStartHandler, gameStatListener, gameMapStatWrappedListener,
+                teamDamageListener, teamJoinQuitListener, worldListener);
         this.attributeManager = attributeManager;
         this.globalAttributes = List.of(startingCountdownAttribute, startPausedAttribute, currentMapAttribute);
     }

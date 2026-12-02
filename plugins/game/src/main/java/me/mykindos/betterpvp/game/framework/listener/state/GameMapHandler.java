@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.game.framework.model.attribute.global.CurrentMapAtt
 import me.mykindos.betterpvp.game.framework.model.world.MappedWorld;
 import me.mykindos.betterpvp.game.framework.state.GameState;
 import org.bukkit.Bukkit;
-import org.bukkit.event.Listener;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +35,7 @@ import java.util.stream.Collectors;
  */
 @Singleton
 @CustomLog
-public class GameMapHandler implements Listener {
+public class GameMapHandler {
 
     private final GameRegistry gameRegistry;
     private final ServerController controller;

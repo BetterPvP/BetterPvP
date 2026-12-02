@@ -12,6 +12,7 @@ import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.everyRo
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresIn;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresPerRole;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.itemFeaturesNotOnEveryRole;
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.listenersWithoutHandlers;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.unscopedRegistrations;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -53,5 +54,10 @@ class ChampionsFeatureRolesTest {
     @Test
     void noChampionsDeclarationSpellsOutEveryRole() {
         assertEquals(Set.of(), everyRoleSpelledOut("me.mykindos.betterpvp.champions"));
+    }
+
+    @Test
+    void everyListenerAChampionsFeatureRegistersHandlesAnEvent() {
+        assertEquals(Set.of(), listenersWithoutHandlers(featuresIn(ChampionsModule.class)));
     }
 }

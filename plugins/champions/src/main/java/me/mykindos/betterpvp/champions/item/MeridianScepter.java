@@ -24,14 +24,13 @@ import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
 import me.mykindos.betterpvp.core.recipe.crafting.ShapedCraftingRecipe;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import org.bukkit.NamespacedKey;
-import org.bukkit.event.Listener;
 
 import java.util.List;
 
 @Singleton
 @EqualsAndHashCode(callSuper = true)
 @ItemKey("champions:meridian_scepter")
-public class MeridianScepter extends WeaponItem implements Listener, Reloadable {
+public class MeridianScepter extends WeaponItem implements Reloadable {
 
     private transient boolean registered;
     private final HealingNovaAbility healingNovaAbility;

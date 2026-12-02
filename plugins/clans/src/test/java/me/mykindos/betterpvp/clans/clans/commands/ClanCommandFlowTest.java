@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.clans.ClansHarness;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.leaderboard.ClanLeaderboard;
+import me.mykindos.betterpvp.clans.clans.listeners.ClaimsFeature;
 import me.mykindos.betterpvp.clans.clans.listeners.ClanLifecycleFeature;
 import me.mykindos.betterpvp.clans.world.camp.settler.menu.MenuProbe;
 import me.mykindos.betterpvp.core.chat.filter.IFilterService;
@@ -13,11 +14,13 @@ import me.mykindos.betterpvp.core.command.CommandManager;
 import me.mykindos.betterpvp.core.command.ICommand;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
+import me.mykindos.betterpvp.core.framework.feature.MockBukkitGaps;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
 import me.mykindos.betterpvp.core.framework.inviting.InviteHandler;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
+import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.TranslatableComponent;
@@ -59,6 +62,8 @@ class ClanCommandFlowTest {
 
     @BeforeEach
     void setUp() {
+        // Claiming places the clan core, which looks for a passable spot
+        MockBukkitGaps.fillBlockPassable();
         commands = MenuProbe.build(CommandManager.class);
         final CooldownManager cooldowns = mock(CooldownManager.class);
         when(cooldowns.use(any(), anyString(), anyDouble(), anyBoolean())).thenReturn(true);
@@ -74,7 +79,7 @@ class ClanCommandFlowTest {
                         .service(InviteHandler.class, MenuProbe.build(InviteHandler.class))
                         .service(CooldownManager.class, cooldowns)
                         .service(IFilterService.class, filter),
-                ClanCommandsFeature.class, ClanLifecycleFeature.class);
+                ClanCommandsFeature.class, ClanLifecycleFeature.class, ClaimsFeature.class);
         manager = harness.getComponent().clanManager();
         leader = harness.join("Leader");
         recruit = harness.join("Recruit");
@@ -226,6 +231,46 @@ class ClanCommandFlowTest {
         assertTrue(wolves.getTerritory().isEmpty());
         assertTrue(manager.getClanByChunk(world.getChunkAt(2, 2)).isEmpty());
         assertTrue(harness.getComponent().clanTerritoryStore().getTerritoryChunks(wolves.getId()).isEmpty());
+    }
+
+    @Test
+    void anotherClansLandIsTakenBackOnlyWhenTheyHoldMoreThanTheirMembersAllow() {
+        final Clan wolves = created(leader, "Wolves");
+        final World world = leader.getWorld();
+        for (int x = 0; x < 3; x++) {
+            leader.teleport(new Location(world, 40 + 16 * x, 64, 40));
+            clan(leader, "claim");
+        }
+        created(recruit, "Crows");
+        // The far end of the Wolves' row, so taking it splits nothing
+        recruit.teleport(new Location(world, 72, 64, 40));
+
+        clan(recruit, "unclaim");
+        assertTrue(told(recruit, "clans.command.clan.unclaim.not-enough-members"));
+        assertEquals(wolves, manager.getClanByChunk(world.getChunkAt(4, 2)).orElseThrow());
+
+        // A lone leader may now hold one claim, so the Wolves hold two too many
+        harness.getPlugin().getConfig("config").set("clans.claims.baseAmountOfClaims", 0);
+        harness.getPlugin().getReloadables().forEach(Reloadable::reload);
+        clan(recruit, "unclaim");
+
+        assertTrue(manager.getClanByChunk(world.getChunkAt(4, 2)).isEmpty());
+        assertEquals(2, wolves.getTerritory().size());
+    }
+
+    @Test
+    void aRecruitCannotGiveUpTheirClansLand() {
+        final Clan wolves = created(leader, "Wolves");
+        leader.teleport(new Location(leader.getWorld(), 40, 64, 40));
+        clan(leader, "claim");
+        clan(leader, "invite", recruit.getName());
+        clan(recruit, "join", "Wolves");
+        recruit.teleport(new Location(leader.getWorld(), 40, 64, 40));
+        drain(recruit);
+
+        clan(recruit, "unclaim");
+
+        assertEquals(1, wolves.getTerritory().size());
     }
 
     @Test

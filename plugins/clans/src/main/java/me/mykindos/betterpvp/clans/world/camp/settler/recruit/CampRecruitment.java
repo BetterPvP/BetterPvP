@@ -37,7 +37,6 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -66,7 +65,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
  */
 @CustomLog
 @Singleton
-public class CampRecruitment implements Listener {
+public class CampRecruitment {
 
     /** At most this many boats are caught up at once, so a camp closed for weeks does not roll hundreds. */
     private static final int MAX_BOATS = 6;

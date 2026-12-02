@@ -13,10 +13,12 @@ import java.util.List;
 public final class ClansCombatFeature implements Feature {
 
     private final List<Listener> listeners;
+    private final CombatTagListener combatTag;
 
     @Inject
     ClansCombatFeature(ClansKillListener kills, ClansSkillListener skills, CombatTagListener combatTag) {
-        this.listeners = List.of(kills, skills, combatTag);
+        this.listeners = List.of(kills, skills);
+        this.combatTag = combatTag;
     }
 
     @Override
@@ -24,4 +26,8 @@ public final class ClansCombatFeature implements Feature {
         return listeners;
     }
 
+    @Override
+    public Collection<Object> tickers() {
+        return List.of(combatTag);
+    }
 }

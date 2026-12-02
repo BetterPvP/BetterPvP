@@ -17,16 +17,23 @@ public final class ShipsFeature implements Feature {
 
     private final List<Listener> listeners;
     private final List<Command> commands;
+    private final ShipInteractions interactions;
 
     @Inject
     ShipsFeature(ShipInteractions interactions, CrewListener crewListener, ShipCommand shipCommand) {
-        this.listeners = List.of(interactions, crewListener);
+        this.listeners = List.of(crewListener);
+        this.interactions = interactions;
         this.commands = List.of(shipCommand);
     }
 
     @Override
     public Collection<Listener> listeners() {
         return listeners;
+    }
+
+    @Override
+    public Collection<Object> tickers() {
+        return List.of(interactions);
     }
 
     @Override

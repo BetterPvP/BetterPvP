@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -30,7 +29,7 @@ import java.util.function.Predicate;
  * lists each chest holding a match with how many it holds.
  */
 @Singleton
-public class ItemFinder implements Listener {
+public class ItemFinder {
 
     public static final String ID = "item_finder";
 

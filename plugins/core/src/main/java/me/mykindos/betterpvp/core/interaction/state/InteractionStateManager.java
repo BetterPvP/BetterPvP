@@ -16,7 +16,6 @@ import me.mykindos.betterpvp.core.interaction.event.InteractionChainTimeoutEvent
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,7 +36,7 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 @CustomLog
 @Singleton
-public class InteractionStateManager implements Listener {
+public class InteractionStateManager {
 
     /**
      * Key for identifying a unique state per actor, chain, and execution.

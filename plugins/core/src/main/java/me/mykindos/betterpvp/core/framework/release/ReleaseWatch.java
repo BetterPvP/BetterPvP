@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.framework.net.MessageBus;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.network.protocol.ReleaseMessages;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -26,7 +25,7 @@ import java.util.function.Supplier;
  */
 @Singleton
 @CustomLog
-public class ReleaseWatch implements Listener {
+public class ReleaseWatch {
 
     private final MessageBus bus;
     private final Supplier<LabelLeases> duties;

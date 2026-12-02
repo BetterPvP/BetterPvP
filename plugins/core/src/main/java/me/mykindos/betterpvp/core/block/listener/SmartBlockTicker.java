@@ -8,11 +8,10 @@ import me.mykindos.betterpvp.core.block.data.SmartBlockData;
 import me.mykindos.betterpvp.core.block.data.manager.SmartBlockDataManager;
 import me.mykindos.betterpvp.core.block.data.TickHandler;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import org.bukkit.event.Listener;
 
 @Singleton
 @CustomLog
-public class SmartBlockTicker implements Listener {
+public class SmartBlockTicker {
 
     private final SmartBlockDataManager dataManager;
 

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.world.generic;
 
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -16,6 +17,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.util.Vector;
 
+@Singleton
 public class SpongeListener implements Listener {
 
     private final CooldownManager cooldownManager;

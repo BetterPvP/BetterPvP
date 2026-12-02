@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.insurance;
 
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.listeners.ClanListener;
 import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
@@ -15,6 +16,7 @@ import org.bukkit.block.Container;
 
 import java.util.List;
 
+@Singleton
 public class InsuranceListener extends ClanListener {
 
     private final TypedConfig<InsuranceConfig> insuranceConfig;

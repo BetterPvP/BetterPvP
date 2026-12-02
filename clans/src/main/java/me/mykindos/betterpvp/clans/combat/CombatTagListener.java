@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.combat;
 
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.client.Client;
@@ -21,6 +22,7 @@ import org.bukkit.event.Listener;
 
 import java.util.Random;
 
+@Singleton
 public class CombatTagListener implements Listener {
     private final ClientManager clientManager;
     private final EffectManager effectManager;

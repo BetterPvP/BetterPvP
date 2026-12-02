@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.world.generic;
 
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -61,6 +62,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
 
+@Singleton
 @CustomLog
 public class WorldListener implements Listener {
 

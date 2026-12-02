@@ -19,16 +19,22 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.weather.WeatherChangeEvent;
 import org.bukkit.event.world.StructureGrowEvent;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,13 +51,16 @@ import static org.mockito.Mockito.when;
 @DisplayName("The world rules")
 class WorldRulesTest {
 
+    @TempDir
+    Path folder;
+
     private ServerMock server;
     private WorldMock main;
     private PlayerMock player;
 
     @BeforeEach
     void setUp() {
-        server = MockBukkit.mock();
+        server = MockBukkit.mock(new LevelServer(folder));
         main = server.addSimpleWorld(BPvPWorld.MAIN_WORLD_NAME);
         main.setSpawnLocation(100, 70, -50);
         player = server.addPlayer();
@@ -178,13 +187,16 @@ class WorldRulesTest {
 
         @Test
         @DisplayName("loaded worlds are listed first")
-        void listsLoadedWorldsFirst() {
+        void listsLoadedWorldsFirst() throws IOException {
             server.addSimpleWorld("arena");
+            // A world stored on disk but not loaded, under the main level's dimensions folder
+            Files.createDirectories(folder.resolve("world/dimensions/minecraft/old_map/region"));
 
             final List<BPvPWorld> worlds = new ArrayList<>(handler.getWorlds());
 
-            assertTrue(worlds.stream().anyMatch(world -> world.getName().equals("arena")));
-            assertTrue(worlds.getFirst().isLoaded());
+            assertEquals(List.of("arena", BPvPWorld.MAIN_WORLD_NAME, "old_map"),
+                    worlds.stream().map(BPvPWorld::getName).toList());
+            assertEquals(List.of(true, true, false), worlds.stream().map(BPvPWorld::isLoaded).toList());
         }
     }
 
@@ -262,6 +274,26 @@ class WorldRulesTest {
             final ItemSpawnEvent spawn = mock(ItemSpawnEvent.class);
             when(spawn.getEntity()).thenReturn(item);
             return spawn;
+        }
+    }
+
+    /** A server whose main level sits in a test folder, as MockBukkit has none. */
+    private static final class LevelServer extends ServerMock {
+
+        private final Path folder;
+
+        private LevelServer(Path folder) {
+            this.folder = folder;
+        }
+
+        @Override
+        public @NotNull Path getLevelDirectory() {
+            return folder.resolve("world");
+        }
+
+        @Override
+        public @NotNull File getWorldContainer() {
+            return folder.toFile();
         }
     }
 }

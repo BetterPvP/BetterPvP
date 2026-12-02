@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.core.menu.Windowed;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +30,7 @@ import java.util.function.BooleanSupplier;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -175,8 +177,11 @@ class CachedLogMenuTest {
         open();
         eventually(() -> material(FIRST) == Material.LIME_BED);
 
+        final Inventory before = MenuWindows.shown(staff);
+
         MenuWindows.click(staff, FIRST, ClickType.LEFT);
 
+        assertSame(before, MenuWindows.shown(staff), "no other menu opened");
         assertEquals(Material.LIME_BED, material(FIRST));
     }
 

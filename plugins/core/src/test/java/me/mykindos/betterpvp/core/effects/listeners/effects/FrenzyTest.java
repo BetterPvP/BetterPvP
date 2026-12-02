@@ -249,9 +249,9 @@ class FrenzyTest {
     }
 
     @Test
-    void frenzyDescribesItsFreeHits() {
+    void frenzyIsHarmfulAndNamesItsFreeHits() {
         assertTrue(EffectTypes.FRENZY.isNegative());
-        assertTrue(EffectTypes.FRENZY.getDescription(2).contains("2"));
+        assertTrue(EffectTypes.FRENZY.getDescription(7).contains("<val>7</val> free melee hits"));
     }
 
     private PlayerMock player(String name) {

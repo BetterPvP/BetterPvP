@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 
 import dagger.Component;
 import dagger.Module;
+import me.mykindos.betterpvp.adaptercheck.AdaptedHelper;
 import me.mykindos.betterpvp.scopecheck.ScopeCheckFeature;
 import me.mykindos.betterpvp.scopecheck.UnscopedListener;
 import org.junit.jupiter.api.Test;
@@ -52,6 +53,14 @@ class CoreFeatureBindingTest {
                 FeatureChecks.unscopedRegistrations(Set.of(ScopeCheckFeature.class)));
     }
 
+    private static Class<?> load(String name) {
+        try {
+            return Class.forName(name);
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** Features the tests declare for themselves are not core's. */
     private static boolean inMainSources(Class<?> type) {
         return !type.getProtectionDomain().getCodeSource().getLocation().getPath().contains("/test/");
@@ -82,4 +91,17 @@ class CoreFeatureBindingTest {
         assertEquals(Set.of(), FeatureChecks.itemFeaturesNotOnEveryRole(features));
     }
 
+    @Test
+    void onlyCoreFeaturesCarryPluginAdapters() {
+        final Set<String> inMain = FeatureChecks.adaptersOffFeatures("me.mykindos.betterpvp.core").stream()
+                .filter(name -> inMainSources(load(name)))
+                .collect(Collectors.toCollection(TreeSet::new));
+        assertEquals(Set.of(), inMain);
+    }
+
+    @Test
+    void theAdapterCheckFindsOneOffAFeature() {
+        assertEquals(Set.of(AdaptedHelper.class.getName()),
+                FeatureChecks.adaptersOffFeatures("me.mykindos.betterpvp.adaptercheck"));
+    }
 }

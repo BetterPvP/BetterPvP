@@ -17,7 +17,6 @@ import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSelector;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.scene.behavior.SceneBehavior;
 import me.mykindos.betterpvp.core.scene.behavior.TagAnchor;
 import me.mykindos.betterpvp.core.scene.behavior.ViewerTagBehavior;
@@ -57,7 +56,6 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @CustomLog
 @Singleton
-@PluginAdapter("Mapper")
 public class ShipHelms implements WorldContent {
 
     // Package-private: ShipValidator checks the same data-point and must agree with this class about its name.

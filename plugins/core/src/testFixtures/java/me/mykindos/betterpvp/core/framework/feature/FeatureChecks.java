@@ -10,6 +10,8 @@ import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
+import me.mykindos.betterpvp.core.framework.adapter.PluginAdapters;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -164,6 +166,26 @@ public final class FeatureChecks {
             }
         }
         return gated;
+    }
+
+    /**
+     * The classes under {@code packagePrefix} that carry {@link PluginAdapter} but are not features. Only features are
+     * gated by it, so on anything else it gates nothing and only suggests that it does.
+     */
+    public static Set<String> adaptersOffFeatures(String packagePrefix) {
+        final Reflections reflections = new Reflections(packagePrefix, Scanners.TypesAnnotated);
+        final Set<String> annotated = new HashSet<>(reflections.get(Scanners.TypesAnnotated.with(PluginAdapter.class)));
+        annotated.addAll(reflections.get(Scanners.TypesAnnotated.with(PluginAdapters.class)));
+        final Set<String> offFeatures = new TreeSet<>();
+        for (String name : annotated) {
+            final Class<?> type = loadable(name, FeatureChecks.class.getClassLoader());
+            if (type != null && type.getName().startsWith(packagePrefix)
+                    && type.getDeclaredAnnotationsByType(PluginAdapter.class).length > 0
+                    && !Feature.class.isAssignableFrom(type)) {
+                offFeatures.add(type.getName());
+            }
+        }
+        return offFeatures;
     }
 
     /**

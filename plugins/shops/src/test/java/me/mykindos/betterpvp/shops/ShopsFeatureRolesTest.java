@@ -8,6 +8,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
 
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.adaptersOffFeatures;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresIn;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresPerRole;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.itemFeaturesNotOnEveryRole;
@@ -45,5 +46,10 @@ class ShopsFeatureRolesTest {
     @Test
     void everyClassAShopsFeatureRegistersIsASingleton() {
         assertEquals(Set.of(), unscopedRegistrations(featuresIn(ShopsModule.class)));
+    }
+
+    @Test
+    void onlyShopsFeaturesCarryPluginAdapters() {
+        assertEquals(Set.of(), adaptersOffFeatures("me.mykindos.betterpvp.shops"));
     }
 }

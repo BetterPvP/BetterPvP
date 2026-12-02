@@ -6,7 +6,6 @@ import dev.brauw.mapper.region.PointRegion;
 import dev.brauw.mapper.region.Region;
 import dev.brauw.mapper.session.event.RegionsSavedEvent;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.map.PointOfInterest;
 import me.mykindos.betterpvp.core.map.events.MapPointOfInterestEvent;
 import me.mykindos.betterpvp.core.utilities.MapperHelper;
@@ -36,7 +35,6 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @CustomLog
 @Singleton
-@PluginAdapter("Mapper")
 public class MapperIconProvider implements Listener {
 
     private static final String ICON_TAG = "icon";

@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.interaction.component.InteractionContainerComponent;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -19,7 +18,6 @@ import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 
 @Singleton
 @ItemKey("core:cannon")
-@PluginAdapter("ModelEngine")
 @EqualsAndHashCode(callSuper = false)
 public class CannonItem extends BaseItem implements Reloadable {
 

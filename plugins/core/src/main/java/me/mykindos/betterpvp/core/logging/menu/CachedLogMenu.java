@@ -25,6 +25,7 @@ import me.mykindos.betterpvp.core.menu.button.PageBackwardButton;
 import me.mykindos.betterpvp.core.menu.button.PageForwardButton;
 import me.mykindos.betterpvp.core.menu.button.filter.IContextFilterButton;
 import me.mykindos.betterpvp.core.menu.button.filter.StringContext;
+import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -172,7 +173,7 @@ public class CachedLogMenu extends AbstractPagedGui<Item> implements Windowed {
                     })
                     .map(cachedLog -> new CachedLogButton(cachedLog, logRepository, this))
                     .map(Item.class::cast).toList();
-        });
+        }, task -> UtilServer.runTaskAsync(plugin, task));
         future = future.exceptionally((throwable -> {
             log.error("Error loading cached logs", throwable).submit();
             return List.of(new SimpleItem(ItemView.builder()
@@ -181,10 +182,13 @@ public class CachedLogMenu extends AbstractPagedGui<Item> implements Windowed {
                     .lore(Translations.component("core.menu.log.error.lore"))
                     .build()));
         }));
-        return future.thenApply(logs -> {
-            setContent(logs);
-            return true;
-        });
+        // Windows are built on the main thread, and content set from another thread while one opens never reaches it
+        final CompletableFuture<Boolean> shown = new CompletableFuture<>();
+        future.thenAccept(items -> UtilServer.runTask(plugin, () -> {
+            setContent(items);
+            shown.complete(true);
+        }));
+        return shown;
     }
 
     @Override

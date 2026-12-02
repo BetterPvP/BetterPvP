@@ -249,6 +249,10 @@ public class SkillActivationListener implements Listener {
             if (skillOptional.isPresent()) {
                 Skill skill = skillOptional.get();
 
+                if (skill.isInteractionDriven()) {
+                    return; // Spike (CLANS-225): SkillInteractionListener routes this skill
+                }
+
                 if (skill instanceof InteractSkill interactSkill) {
                     if (!Arrays.asList(interactSkill.getActions()).contains(event.getAction())) {
                         return;

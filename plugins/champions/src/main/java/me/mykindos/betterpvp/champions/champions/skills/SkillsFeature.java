@@ -28,9 +28,10 @@ public final class SkillsFeature implements Feature {
             SkillListener skillListener,
             SkillActivationListener skillActivationListener,
             SkillLoadoutListener skillLoadoutListener,
-            SkillStatListener skillStatListener) {
+            SkillStatListener skillStatListener,
+            me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionListener skillInteractionListener) {
         listeners.addAll(List.of(rootedSkillListener, skillChatListener, skillListener, skillActivationListener,
-                skillLoadoutListener, skillStatListener));
+                skillLoadoutListener, skillStatListener, skillInteractionListener));
         skills.getSkills().stream()
                 .filter(Listener.class::isInstance)
                 .map(Listener.class::cast)

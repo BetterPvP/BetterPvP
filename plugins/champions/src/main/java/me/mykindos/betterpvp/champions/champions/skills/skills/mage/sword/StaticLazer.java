@@ -78,7 +78,7 @@ public class StaticLazer extends ChargeSkill implements InteractSkill, EnergyCha
         return Translations.componentLines("champions.skill.mage.static-lazer.description", chargePerSecond, damage, range, cooldown, energy);
     }
 
-    private float getEnergyPerSecond(int level) {
+    public float getEnergyPerSecond(int level) {
         return (float) (energy - ((level - 1) * energyDecreasePerLevel));
     }
 

@@ -67,6 +67,8 @@ public class SkillListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onUseSkill(PlayerUseSkillEvent event) {
         if (event.isCancelled()) return;
+        // Spike (CLANS-225): an interaction-driven skill pays and activates inside its interaction
+        if (event instanceof me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionUseEvent) return;
 
         final @NotNull Player player = event.getPlayer();
         final IChampionsSkill skill = event.getSkill();
@@ -141,6 +143,8 @@ public class SkillListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onFinishUseSkill(PlayerUseSkillEvent event) {
         if (event.isCancelled()) return;
+        // Spike (CLANS-225): an interaction-driven skill pays and activates inside its interaction
+        if (event instanceof me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionUseEvent) return;
 
         Player player = event.getPlayer();
         IChampionsSkill skill = event.getSkill();

@@ -34,7 +34,8 @@ class SkillsFeatureWiringTest {
         final SkillLoadoutListener loadout = mock(SkillLoadoutListener.class);
 
         final List<Listener> registered = new ArrayList<>(new SkillsFeature(skills, mock(RootedSkillListener.class),
-                mock(SkillChatListener.class), use, activation, loadout, mock(SkillStatListener.class)).listeners());
+                mock(SkillChatListener.class), use, activation, loadout, mock(SkillStatListener.class),
+                mock(me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionListener.class)).listeners());
 
         for (Listener listener : List.of(use, activation, loadout)) {
             assertEquals(1, registered.stream().filter(listener::equals).count(),

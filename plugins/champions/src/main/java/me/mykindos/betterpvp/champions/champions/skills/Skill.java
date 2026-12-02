@@ -491,7 +491,16 @@ public abstract class Skill implements IChampionsSkill {
         return Optional.empty();
     }
 
+    /**
+     * Spike (CLANS-225): true once this skill runs as an interaction. Its legacy handlers then see level 0 and do
+     * nothing, so the interaction is the only code that runs.
+     */
+    @lombok.Getter
+    @lombok.Setter
+    private boolean interactionDriven;
+
     protected int getLevel(Player player) {
+        if (interactionDriven) return 0;
         Optional<BuildSkill> skillOptional = getSkill(player);
         int level = skillOptional.map(BuildSkill::getLevel).orElse(0);
 

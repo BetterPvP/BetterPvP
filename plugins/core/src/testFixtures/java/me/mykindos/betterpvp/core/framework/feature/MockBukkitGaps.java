@@ -72,8 +72,8 @@ public final class MockBukkitGaps {
 
     /**
      * Makes no entity stand in a bubble column, makes wearing down an item a living entity holds leave the item as it
-     * was, and makes an entity ray trace hit nothing. Movement abilities read the first, item abilities do the second
-     * and dashing ones trace for what they pass through, so without this using them is skipped.
+     * was, and makes a world ray trace hit nothing. Movement abilities read the first, item abilities do the second, and
+     * dashes and projectiles trace for what they pass through, so without this using them is skipped.
      */
     public static synchronized void fillEntityGaps() {
         if (entitiesFilled) {
@@ -91,7 +91,8 @@ public final class MockBukkitGaps {
                                 .on(named("damageItemStack").and(takesArgument(0, ItemStack.class)))))
                 .type(is(WorldMock.class))
                 .transform((builder, type, loader, module, domain) ->
-                        builder.visit(Advice.to(HitsNothing.class).on(named("rayTraceEntities"))))
+                        builder.visit(Advice.to(HitsNothing.class)
+                                .on(named("rayTrace").or(named("rayTraceEntities")).or(named("rayTraceBlocks")))))
                 .installOn(ByteBuddyAgent.install());
         entitiesFilled = true;
     }

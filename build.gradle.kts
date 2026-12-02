@@ -129,6 +129,9 @@ subprojects {
     tasks {
         test {
             useJUnitPlatform()
+            // Each booted test server holds MockBukkit's 26.3 registries, and Clans boots hundreds of them in one JVM,
+            // which outgrows Gradle's 512 MB default
+            maxHeapSize = "2g"
             // The plugins' role tests check their section of this doc, and -PupdateFeatureDocs rewrites it
             if (project.name in setOf("champions", "clans", "game", "progression", "shops")) {
                 inputs.files(rootProject.file("docs/features-by-role.md")).withPropertyName("featuresByRole")

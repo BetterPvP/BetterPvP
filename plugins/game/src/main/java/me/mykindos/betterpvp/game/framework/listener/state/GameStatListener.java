@@ -146,9 +146,13 @@ public class GameStatListener extends TimedStatListener {
             final GameInfo gameInfo = teamGame.getGameInfo();
             gameInfo.getPlayerTeams().forEach((id, teamName) -> {
                 final Team team = teamGame.getTeam(teamName);
+                // A spectator has no team and no result. Winners may be an immutable list, which throws on null
+                if (team == null) {
+                    return;
+                }
                 if (teamGame.getWinners().contains(team)) {
                     statManager.incrementGameMapStat(id, GameTeamMapNativeStat.builder().action(GameTeamMapNativeStat.Action.WIN), 1);
-                } else if (team != null) {
+                } else {
                     statManager.incrementGameMapStat(id, GameTeamMapNativeStat.builder().action(GameTeamMapNativeStat.Action.LOSS), 1);
                 }
             });

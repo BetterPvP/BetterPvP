@@ -16,7 +16,6 @@ import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import net.kyori.adventure.text.Component;
 import org.bukkit.NamespacedKey;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
@@ -27,7 +26,7 @@ import java.util.List;
 @EqualsAndHashCode
 public class MomentumRune implements Socketable, Reloadable {
 
-    public static final NamespacedKey KEY = new NamespacedKey(JavaPlugin.getPlugin(Core.class), "momentum");
+    public static final NamespacedKey KEY = new NamespacedKey("core", "momentum");
     private final Provider<MomentumRuneItem> itemProvider;
 
     @Getter

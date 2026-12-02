@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.core.item.component.impl.fuel;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.component.ItemComponent;
 import me.mykindos.betterpvp.core.item.component.LoreComponent;
@@ -12,7 +11,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.NamespacedKey;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -25,7 +23,7 @@ import java.util.List;
 @EqualsAndHashCode
 public class FuelComponent implements ItemComponent, LoreComponent {
     
-    public static final NamespacedKey KEY = new NamespacedKey(JavaPlugin.getPlugin(Core.class), "fuel");
+    public static final NamespacedKey KEY = new NamespacedKey("core", "fuel");
     
     private final long burnTime; // Burn time in milliseconds
     private final float maxTemperature; // Maximum temperature in Celsius

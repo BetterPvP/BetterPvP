@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+@Singleton
 @WithReflection
 @CustomLog
 public class CustomGiveCommand extends Command {

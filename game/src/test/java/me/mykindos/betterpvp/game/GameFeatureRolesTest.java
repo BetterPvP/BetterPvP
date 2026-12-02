@@ -11,6 +11,7 @@ import java.util.Set;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresIn;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresPerRole;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.itemFeaturesNotOnEveryRole;
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.unscopedRegistrations;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
@@ -41,4 +42,8 @@ class GameFeatureRolesTest {
                 "Items are carried between servers, so a feature registering one needs @RunsOn(ServerRole.ALL)");
     }
 
+    @Test
+    void everyClassAGameFeatureRegistersIsASingleton() {
+        assertEquals(Set.of(), unscopedRegistrations(featuresIn(GameModule.class)));
+    }
 }

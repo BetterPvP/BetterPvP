@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.listeners;
 
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.SkillDisplayConfig;
@@ -25,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+@Singleton
 public class SkillChatListener implements Listener {
 
     private final ChampionsSkillManager skillManager;

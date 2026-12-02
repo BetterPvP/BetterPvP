@@ -2,6 +2,8 @@ package me.mykindos.betterpvp.core.framework.feature;
 
 import dagger.Component;
 import dagger.Module;
+import me.mykindos.betterpvp.scopecheck.ScopeCheckFeature;
+import me.mykindos.betterpvp.scopecheck.UnscopedListener;
 import org.junit.jupiter.api.Test;
 import org.reflections.Reflections;
 
@@ -34,6 +36,20 @@ class CoreFeatureBindingTest {
                 .map(Class::getName)
                 .collect(Collectors.toCollection(TreeSet::new));
         assertEquals(declared, bound);
+    }
+
+    @Test
+    void everyClassACoreFeatureRegistersIsASingleton() {
+        final Set<Class<?>> features = componentModules().stream()
+                .flatMap(module -> FeatureChecks.featuresIn(module).stream())
+                .collect(Collectors.toSet());
+        assertEquals(Set.of(), FeatureChecks.unscopedRegistrations(features));
+    }
+
+    @Test
+    void theScopeCheckFindsAnUnscopedListener() {
+        assertEquals(Set.of(UnscopedListener.class.getName()),
+                FeatureChecks.unscopedRegistrations(Set.of(ScopeCheckFeature.class)));
     }
 
     /** Features the tests declare for themselves are not core's. */

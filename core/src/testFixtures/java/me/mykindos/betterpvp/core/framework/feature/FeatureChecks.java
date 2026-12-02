@@ -14,7 +14,9 @@ import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.item.BaseItem;
+import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.reflections.Reflections;
 import org.reflections.scanners.Scanners;
 
@@ -84,6 +86,38 @@ public final class FeatureChecks {
             }
         }
         return features;
+    }
+
+    /**
+     * The listeners, commands and reload hooks the given features take whose classes Dagger builds without
+     * {@code @Singleton}. A feature is built once, but an unscoped class gives each other class that asks for it an
+     * instance of its own, with its own state.
+     * <p>
+     * The constructors are read from the class files, so a feature that also takes an optional plugin's type can be
+     * checked without that plugin. A type that only loads with its plugin is skipped. A class taken through a
+     * {@code Provider} is not looked at.
+     */
+    public static Set<String> unscopedRegistrations(Collection<Class<?>> features) {
+        final Set<String> unscoped = new TreeSet<>();
+        final Map<String, Reflections> byRoot = new HashMap<>();
+        for (Class<?> feature : features) {
+            final Reflections reflections = byRoot.computeIfAbsent(pluginRoot(feature.getPackageName()),
+                    root -> new Reflections(root, Scanners.ConstructorsAnnotated));
+            for (String constructor : reflections.get(Scanners.ConstructorsAnnotated.with(Inject.class))) {
+                if (!constructor.startsWith(feature.getName() + ".<init>(")) {
+                    continue;
+                }
+                final String parameters = constructor.substring(constructor.indexOf('(') + 1,
+                        constructor.lastIndexOf(')'));
+                for (String parameter : parameters.isEmpty() ? new String[0] : parameters.split(",\s*")) {
+                    final Class<?> type = loadable(parameter, feature.getClassLoader());
+                    if (type != null && unscopedRegistration(type)) {
+                        unscoped.add(type.getName());
+                    }
+                }
+            }
+        }
+        return unscoped;
     }
 
     /**
@@ -259,6 +293,26 @@ public final class FeatureChecks {
             return raw;
         }
         return null;
+    }
+
+    private static boolean unscopedRegistration(Class<?> type) {
+        try {
+            final boolean registered = Listener.class.isAssignableFrom(type) || Command.class.isAssignableFrom(type)
+                    || Reloadable.class.isAssignableFrom(type);
+            return registered && !type.isAnnotationPresent(Singleton.class)
+                    && Arrays.stream(type.getDeclaredConstructors()).anyMatch(c -> c.isAnnotationPresent(Inject.class));
+        } catch (LinkageError e) {
+            // Built only where an optional plugin is installed
+            return false;
+        }
+    }
+
+    private static Class<?> loadable(String name, ClassLoader loader) {
+        try {
+            return Class.forName(name, false, loader);
+        } catch (ClassNotFoundException | LinkageError e) {
+            return null;
+        }
     }
 
     // Only a singleton Dagger can build on its own is copied silently. Anything else either fails to compile or is

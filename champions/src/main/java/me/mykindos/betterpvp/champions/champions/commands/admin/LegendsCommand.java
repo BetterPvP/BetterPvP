@@ -22,6 +22,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.List;
 import java.util.UUID;
 
+@Singleton
 @WithReflection
 @CustomLog
 public class LegendsCommand extends Command {

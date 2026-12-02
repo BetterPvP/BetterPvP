@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.builds.listeners;
 
 import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
 import me.mykindos.betterpvp.champions.champions.builds.GamerBuilds;
@@ -23,6 +24,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.Optional;
 import java.util.UUID;
 
+@Singleton
 public class BuildListener implements Listener {
 
     private final Champions champions;

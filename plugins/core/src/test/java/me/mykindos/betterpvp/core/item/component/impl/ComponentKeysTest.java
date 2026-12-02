@@ -20,10 +20,8 @@ import static org.mockito.Mockito.when;
 @DisplayName("Component keys stay what items were saved with")
 class ComponentKeysTest {
 
-    private static final String CORE = "me.mykindos.betterpvp.core.";
-
     @ParameterizedTest(name = "{0}")
-    @DisplayName("each key is the one the Core plugin's name used to give it")
+    @DisplayName("each key equals the key the Core plugin instance gives the same name")
     @CsvSource({
             "interaction.component.InteractionContainerComponent, interactions",
             "item.component.impl.fuel.FuelComponent, fuel",
@@ -51,14 +49,14 @@ class ComponentKeysTest {
             "item.component.impl.socketables.runes.wanderer.WandererRune, wanderer",
     })
     void eachKeyIsUnchanged(String type, String value) throws ReflectiveOperationException, IOException {
-        // The key the plugin instance used to build: Paper takes the namespace from the plugin's name in its
-        // paper-plugin.yml, lowercased.
+        // A key built from the plugin instance takes its namespace from the plugin's name in paper-plugin.yml,
+        // lowercased, which is what items already saved carry.
         final PluginMeta meta = mock(PluginMeta.class, CALLS_REAL_METHODS);
         when(meta.getName()).thenReturn(pluginName());
         final Plugin core = mock(Plugin.class);
         when(core.namespace()).thenAnswer(invocation -> meta.namespace());
 
-        final Object key = Class.forName(CORE + type).getField("KEY").get(null);
+        final Object key = Class.forName("me.mykindos.betterpvp.core." + type).getField("KEY").get(null);
 
         assertEquals(new NamespacedKey(core, value), key);
     }

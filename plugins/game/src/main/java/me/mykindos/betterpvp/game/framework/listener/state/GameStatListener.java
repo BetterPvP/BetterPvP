@@ -25,7 +25,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.UUID;
 
@@ -36,10 +35,13 @@ public class GameStatListener extends TimedStatListener {
     private final MapManager mapManager;
     private final ServerController serverController;
     private final PlayerController playerController;
+    private final GamePlugin plugin;
 
     @Inject
-    GameStatListener(ServerController serverController, PlayerController playerController, ClientManager clientManager, StatManager statManager, MapManager mapManager) {
+    GameStatListener(ServerController serverController, PlayerController playerController, ClientManager clientManager,
+                     StatManager statManager, MapManager mapManager, GamePlugin plugin) {
         super(clientManager);
+        this.plugin = plugin;
         this.serverController = serverController;
         this.playerController = playerController;
         this.statManager = statManager;
@@ -58,7 +60,7 @@ public class GameStatListener extends TimedStatListener {
                     .forEach(this::updateParticipantTime);
         });
         serverController.getStateMachine().addEnterHandler(GameState.IN_GAME, oldState -> {
-            Bukkit.getScheduler().runTaskLater(JavaPlugin.getPlugin(GamePlugin.class), this::onGameStart, 1L);
+            Bukkit.getScheduler().runTaskLater(plugin, this::onGameStart, 1L);
         });
 
         serverController.getStateMachine().addEnterHandler(GameState.ENDING, oldState -> {
@@ -98,7 +100,7 @@ public class GameStatListener extends TimedStatListener {
         //todo do we update spectate time correctly?
         lastUpdateMap.put(event.getParticipant().getPlayer().getUniqueId(), System.currentTimeMillis());
         if (serverController.getCurrentState() == GameState.IN_GAME && serverController.getCurrentGame() instanceof TeamGame<?> teamGame) {
-            Bukkit.getScheduler().runTaskLater(JavaPlugin.getPlugin(GamePlugin.class), () -> {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 Team team = teamGame.getPlayerTeam(event.getPlayer());
                 if (team == null) {
                     log.warn("Participant {} stopped spectating in a team game but is not on a team", event.getPlayer().getName()).submit();

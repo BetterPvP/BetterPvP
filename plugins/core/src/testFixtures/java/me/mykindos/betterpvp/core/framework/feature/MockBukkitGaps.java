@@ -5,11 +5,13 @@ import net.bytebuddy.agent.ByteBuddyAgent;
 import net.bytebuddy.agent.builder.AgentBuilder;
 import net.bytebuddy.asm.Advice;
 import net.bytebuddy.implementation.bytecode.assign.Assigner;
+import net.kyori.adventure.text.event.HoverEvent;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
 import org.mockbukkit.mockbukkit.block.BlockMock;
 import org.mockbukkit.mockbukkit.entity.EntityMock;
 import org.mockbukkit.mockbukkit.entity.LivingEntityMock;
+import org.mockbukkit.mockbukkit.inventory.ItemFactoryMock;
 import org.mockbukkit.mockbukkit.inventory.ItemTypeMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
@@ -26,6 +28,7 @@ public final class MockBukkitGaps {
     private static boolean filled;
     private static boolean passableFilled;
     private static boolean entitiesFilled;
+    private static boolean hoversFilled;
 
     private MockBukkitGaps() {
     }
@@ -137,6 +140,42 @@ public final class MockBukkitGaps {
         static void answer(@Advice.Argument(0) ItemStack item,
                            @Advice.Return(readOnly = false, typing = Assigner.Typing.DYNAMIC) Object result) {
             result = item;
+        }
+    }
+
+    /**
+     * Makes an item's hover show its type and amount. Broadcasts that name an item hover it, so without this sending one
+     * is skipped.
+     */
+    public static synchronized void fillItemHovers() {
+        if (hoversFilled) {
+            return;
+        }
+        new AgentBuilder.Default()
+                .disableClassFormatChanges()
+                .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
+                .type(is(ItemFactoryMock.class))
+                .transform((builder, type, loader, module, domain) ->
+                        builder.visit(Advice.to(ShowsTheItem.class).on(named("asHoverEvent"))))
+                .installOn(ByteBuddyAgent.install());
+        hoversFilled = true;
+    }
+
+    /** Skips the method's body, which only throws, and answers with a hover showing the item's type and amount. */
+    static final class ShowsTheItem {
+
+        private ShowsTheItem() {
+        }
+
+        @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
+        static boolean skip() {
+            return true;
+        }
+
+        @Advice.OnMethodExit
+        static void answer(@Advice.Argument(0) ItemStack item,
+                           @Advice.Return(readOnly = false, typing = Assigner.Typing.DYNAMIC) Object hover) {
+            hover = HoverEvent.showItem(item.getType().key(), item.getAmount());
         }
     }
 

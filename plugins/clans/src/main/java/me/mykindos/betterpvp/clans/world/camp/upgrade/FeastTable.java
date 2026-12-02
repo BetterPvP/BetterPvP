@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.world.settler.morale.MoraleEngine;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.jetbrains.annotations.NotNull;
@@ -34,7 +33,7 @@ import java.util.function.LongSupplier;
  * worth {@code cost} points. When the feast ends is kept on the camp record.
  */
 @Singleton
-public class FeastTable implements Listener, FoodSource {
+public class FeastTable implements FoodSource {
 
     public static final String ID = "feast_table";
 

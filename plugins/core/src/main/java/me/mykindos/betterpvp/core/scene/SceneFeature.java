@@ -44,7 +44,12 @@ public final class SceneFeature implements Feature {
 
     @Override
     public Collection<Listener> listeners() {
-        return List.of(materialization, cleanup, ticker, interact, indicators, humanNpcVisibility);
+        return List.of(materialization, cleanup, interact, indicators, humanNpcVisibility);
+    }
+
+    @Override
+    public Collection<Object> tickers() {
+        return List.of(ticker);
     }
 
     @Override

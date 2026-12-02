@@ -26,7 +26,6 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -44,7 +43,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @CustomLog
 @Singleton
-public class MusterRoll implements Listener {
+public class MusterRoll {
 
     public static final String ID = "muster_roll";
 

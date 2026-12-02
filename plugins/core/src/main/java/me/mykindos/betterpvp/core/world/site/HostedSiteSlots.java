@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.core.framework.agones.CampSlotsChangedEvent;
 import me.mykindos.betterpvp.core.framework.agones.ServerDrain;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -16,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
  * nothing new is sent to it.
  */
 @Singleton
-public class HostedSiteSlots implements Listener {
+public class HostedSiteSlots {
 
     private final SiteInstances instances;
     private final ServerDrain drain;

@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.Bukkit;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -33,7 +32,7 @@ import java.util.function.LongSupplier;
  * Only the server holding a site's world settles it, so two servers never charge the same fund.
  */
 @Singleton
-public class Payroll implements Listener {
+public class Payroll {
 
     private static final double HOUR_MILLIS = 3_600_000.0;
 

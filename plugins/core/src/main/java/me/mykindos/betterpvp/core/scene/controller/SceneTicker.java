@@ -5,7 +5,6 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.scene.SceneEntity;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
-import org.bukkit.event.Listener;
 
 /**
  * Drives per-tick behaviour for all registered {@link SceneEntity} instances.
@@ -15,7 +14,7 @@ import org.bukkit.event.Listener;
  * Entities with no behaviors incur only the cost of an empty list iteration.
  */
 @Singleton
-public class SceneTicker implements Listener {
+public class SceneTicker {
 
     private final SceneObjectRegistry registry;
 

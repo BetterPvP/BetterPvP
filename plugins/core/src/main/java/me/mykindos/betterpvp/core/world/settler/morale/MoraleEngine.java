@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.Bukkit;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -24,7 +23,7 @@ import java.util.function.LongSupplier;
  * the server holding a site's world settles it.
  */
 @Singleton
-public class MoraleEngine implements Listener {
+public class MoraleEngine {
 
     private final SettlerService settlers;
     private final SiteInstances instances;

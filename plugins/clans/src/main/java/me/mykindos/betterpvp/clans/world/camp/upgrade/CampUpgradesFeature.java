@@ -13,6 +13,7 @@ import java.util.List;
 public final class CampUpgradesFeature implements Feature {
 
     private final List<Listener> listeners;
+    private final StandingOrders standingOrders;
 
     @Inject
     CampUpgradesFeature(BuildQueue buildQueue, CampLedger campLedger, CasualtyBoard casualtyBoard,
@@ -22,10 +23,10 @@ public final class CampUpgradesFeature implements Feature {
                         RemoteAccess remoteAccess, RivalBoard rivalBoard, SecondDoor secondDoor,
                         SortingTable sortingTable, StandingOrders standingOrders, SupplyCrate supplyCrate,
                         SurveyorsTable surveyorsTable, TallyBoard tallyBoard) {
-        this.listeners = List.of(buildQueue, campLedger, casualtyBoard, crewReport, deputySteward, feastTable,
-                                 greatBell, harbourmaster, infirmaryCot, itemFinder, jobBoard, musterRoll,
-                                 rankLockbox, remoteAccess, rivalBoard, secondDoor, sortingTable, standingOrders,
-                                 supplyCrate, surveyorsTable, tallyBoard);
+        // The rest declare their upgrade when built, so taking them is all they need
+        this.listeners = List.of(buildQueue, campLedger, casualtyBoard, deputySteward, infirmaryCot, rankLockbox,
+                                 secondDoor, supplyCrate, surveyorsTable);
+        this.standingOrders = standingOrders;
     }
 
     @Override
@@ -33,4 +34,8 @@ public final class CampUpgradesFeature implements Feature {
         return listeners;
     }
 
+    @Override
+    public Collection<Object> tickers() {
+        return List.of(standingOrders);
+    }
 }

@@ -13,14 +13,21 @@ import java.util.List;
 public final class ServerMetricsFeature implements Feature {
 
     private final List<Listener> listeners;
+    private final ServerLoadReport serverLoadReport;
 
     @Inject
     ServerMetricsFeature(ServerMetrics serverMetrics, ServerLoadReport serverLoadReport) {
-        this.listeners = List.of(serverMetrics, serverLoadReport);
+        this.listeners = List.of(serverMetrics);
+        this.serverLoadReport = serverLoadReport;
     }
 
     @Override
     public Collection<Listener> listeners() {
         return listeners;
+    }
+
+    @Override
+    public Collection<Object> tickers() {
+        return List.of(serverLoadReport);
     }
 }

@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.core.combat.combatlog.CombatLogListener;
 import me.mykindos.betterpvp.core.combat.combatlog.commands.LogoutCommand;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogListener;
 import me.mykindos.betterpvp.core.combat.death.DeathListener;
+import me.mykindos.betterpvp.core.combat.delay.DamageDelayManager;
 import me.mykindos.betterpvp.core.combat.health.HealthListener;
 import me.mykindos.betterpvp.core.combat.hitbox.HitboxHandler;
 import me.mykindos.betterpvp.core.combat.listeners.CombatStatisticsListener;
@@ -35,6 +36,7 @@ public final class CombatFeature implements Feature {
     private final List<Listener> listeners;
     private final LogoutCommand logout;
     private final GlobalCombatLeaderboard leaderboard;
+    private final DamageDelayManager delays;
 
     @Inject
     CombatFeature(DamageEventProcessor damageEventProcessor,
@@ -53,8 +55,10 @@ public final class CombatFeature implements Feature {
             WeaponListener weaponListener,
             OffhandListener offhandListener,
             LogoutCommand logout,
-            GlobalCombatLeaderboard leaderboard) {
+            GlobalCombatLeaderboard leaderboard,
+            DamageDelayManager delays) {
         this.logout = logout;
+        this.delays = delays;
         this.leaderboard = leaderboard;
         this.listeners = List.of(damageEventProcessor, meleeAttackChargeListener, weaponAttackSpeedListener,
                 rightClickListener, hitboxHandler, healthListener, damageLogListener, deathListener, killEventListener,
@@ -65,6 +69,12 @@ public final class CombatFeature implements Feature {
     @Override
     public Collection<Listener> listeners() {
         return listeners;
+    }
+
+    /** Drops damage delays that have run out, or whose target is gone. */
+    @Override
+    public Collection<Object> tickers() {
+        return List.of(delays);
     }
 
     /** {@code /logout} tells players whether leaving now would count as combat logging. */

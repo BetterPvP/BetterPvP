@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.world.settler.recruit.SettlerCandidate;
 import me.mykindos.betterpvp.core.world.settler.recruit.SettlerOdds;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,7 +28,7 @@ import java.util.function.LongSupplier;
  * ahead so it brings exactly them, or choose the profession everyone on the next boat has.
  */
 @Singleton
-public class Harbourmaster implements Listener {
+public class Harbourmaster {
 
     public static final String ID = "harbourmaster";
 

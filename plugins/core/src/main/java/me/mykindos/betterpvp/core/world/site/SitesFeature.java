@@ -51,8 +51,12 @@ public final class SitesFeature implements Feature {
 
     @Override
     public Collection<Listener> listeners() {
-        return List.of(instances, placement, residency, hostedSlots, advertiser, occupancy, presence, drainHandoff,
-                unownedDrainMove);
+        return List.of(instances, placement, residency, occupancy, presence, drainHandoff, unownedDrainMove);
+    }
+
+    @Override
+    public Collection<Object> tickers() {
+        return List.of(hostedSlots, advertiser);
     }
 
     @Override

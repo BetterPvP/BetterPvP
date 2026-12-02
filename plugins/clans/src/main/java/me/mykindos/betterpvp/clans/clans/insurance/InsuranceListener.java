@@ -3,9 +3,7 @@ package me.mykindos.betterpvp.clans.clans.insurance;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
-import me.mykindos.betterpvp.clans.clans.listeners.ClanListener;
 import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
-import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
@@ -17,15 +15,16 @@ import org.bukkit.block.Container;
 import java.util.List;
 
 @Singleton
-public class InsuranceListener extends ClanListener {
+public class InsuranceListener {
 
+    private final ClanManager clanManager;
     private final TypedConfig<InsuranceConfig> insuranceConfig;
     private final ClanInsuranceStore insuranceStore;
 
     @Inject
-    InsuranceListener(ClanManager clanManager, ClientManager clientManager, ClanInsuranceStore insuranceStore,
+    InsuranceListener(ClanManager clanManager, ClanInsuranceStore insuranceStore,
                       TypedConfig<InsuranceConfig> insuranceConfig) {
-        super(clanManager, clientManager);
+        this.clanManager = clanManager;
         this.insuranceConfig = insuranceConfig;
         this.insuranceStore = insuranceStore;
     }

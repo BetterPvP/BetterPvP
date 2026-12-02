@@ -16,9 +16,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -27,6 +29,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -159,8 +162,12 @@ class CooldownInteractionTest {
 
         smite.then(actor, context, InteractionResult.Success.ADVANCE, item(hammer), null);
 
-        verify(cooldowns).useWithSiblingActionBar(player, "Smite", 5.0, true, true, false, hammer,
-                List.of("Smite", "Quake"), 1000);
+        // Roots come back in no promised order, so only which siblings share the bar is checked
+        final ArgumentCaptor<List<String>> siblings = ArgumentCaptor.captor();
+        verify(cooldowns).useWithSiblingActionBar(eq(player), eq("Smite"), eq(5.0), eq(true), eq(true), eq(false),
+                eq(hammer), siblings.capture(), eq(1000));
+        assertEquals(Set.of("Smite", "Quake"), Set.copyOf(siblings.getValue()));
+        assertEquals(2, siblings.getValue().size());
         verify(cooldowns, never()).use(any(), anyString(), anyDouble(), anyBoolean(), anyBoolean(), anyBoolean(),
                 any(BaseItem.class));
     }

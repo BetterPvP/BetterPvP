@@ -17,7 +17,6 @@ import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.core.world.construction.Worksite;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -31,7 +30,7 @@ import java.util.Optional;
  * resource, so every resource chest holds an even share of it, the first chests taking any remainder.
  */
 @Singleton
-public class TallyBoard implements Listener {
+public class TallyBoard {
 
     public static final String ID = "tally_board";
 

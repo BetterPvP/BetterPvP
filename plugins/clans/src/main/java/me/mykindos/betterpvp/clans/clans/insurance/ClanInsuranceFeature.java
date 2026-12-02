@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.clans.clans.insurance;
 
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
-import org.bukkit.event.Listener;
 
 import java.util.Collection;
 import java.util.List;
@@ -12,16 +11,16 @@ import java.util.List;
  */
 public final class ClanInsuranceFeature implements Feature {
 
-    private final List<Listener> listeners;
+    private final InsuranceListener insuranceListener;
 
     @Inject
     ClanInsuranceFeature(InsuranceListener insuranceListener) {
-        this.listeners = List.of(insuranceListener);
+        this.insuranceListener = insuranceListener;
     }
 
     @Override
-    public Collection<Listener> listeners() {
-        return listeners;
+    public Collection<Object> tickers() {
+        return List.of(insuranceListener);
     }
 
 }

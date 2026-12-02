@@ -82,8 +82,8 @@ public class SkillInteractionListener implements Listener {
     }
 
     /**
-     * Passive damage triggers. Core's {@code InteractionListener} fires {@code DAMAGE_DEALT} at MONITOR, after the
-     * damage modifiers are settled, so a passive that adds damage there is too late. Skills need it at NORMAL.
+     * Passive damage triggers. NORMAL matches the legacy skill handlers, but MONITOR (as core's
+     * {@code InteractionListener} uses) would also work: modifiers are only resolved after the event, in the finalizer.
      */
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
     public void onDamageDealt(DamageEvent event) {

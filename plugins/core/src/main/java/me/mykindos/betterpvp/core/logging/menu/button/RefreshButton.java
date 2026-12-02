@@ -62,11 +62,12 @@ public class RefreshButton<G extends Gui> extends ControlItem<G> implements IRef
     @Override
     public void handleClick(@NotNull ClickType clickType, @NotNull Player player, @NotNull InventoryClickEvent event) {
         this.isRefreshing = true;
-        CompletableFuture<Boolean> future = refresh.get().whenCompleteAsync(((aBoolean, throwable) -> {
+        // Redraws on the thread that completes the refresh, which is the main thread for log menus
+        CompletableFuture<Boolean> future = refresh.get().whenComplete(((aBoolean, throwable) -> {
             if (throwable != null) {
                 log.error(throwable.fillInStackTrace().getMessage()).submit();
             }
-            if (aBoolean.equals(Boolean.TRUE)) {
+            if (Boolean.TRUE.equals(aBoolean)) {
                 this.isRefreshing = false;
                 this.notifyWindows();
             }

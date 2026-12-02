@@ -26,6 +26,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ForkJoinPool;
 import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -61,11 +63,22 @@ class CachedLogMenuTest {
     // A core that isn't enabled runs its tasks straight away, so each load lands before the call returns
     private final Core core = mock(Core.class);
     private final List<CachedLog> stored = new CopyOnWriteArrayList<>();
+    // The common pool is held busy, so anything the menu hands to it only runs after the test has looked
+    private final CountDownLatch release = new CountDownLatch(1);
     private ServerMock server;
     private PlayerMock staff;
 
     @BeforeEach
     void setUp() {
+        for (int worker = 0; worker < ForkJoinPool.getCommonPoolParallelism(); worker++) {
+            ForkJoinPool.commonPool().execute(() -> {
+                try {
+                    release.await();
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+        }
         server = MockBukkit.mock();
         MenuWindows.open();
         final WorldMock world = server.addSimpleWorld("logs");
@@ -81,6 +94,7 @@ class CachedLogMenuTest {
 
     @AfterEach
     void tearDown() {
+        release.countDown();
         MockBukkit.unmock();
     }
 
@@ -162,7 +176,7 @@ class CachedLogMenuTest {
         MenuWindows.click(staff, REFRESH, ClickType.LEFT);
 
         assertShows(() -> material(THIRD) == Material.LIME_BED);
-        assertShows(() -> material(REFRESH) == Material.EMERALD_BLOCK);
+        assertEquals(Material.EMERALD_BLOCK, material(REFRESH), "the refresh button is ready again");
     }
 
     @Test

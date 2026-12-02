@@ -16,7 +16,7 @@ The image holds paid plugins, so its package stays private.
 
 | Path | What it is |
 |---|---|
-| `/opt/bpvp/paper.jar` | The Paper jar `plugins.json` pins |
+| `/opt/bpvp/paper.jar` | The Paper jar `docker/server/plugins.json` pins |
 | `/opt/bpvp/plugins/` | The BetterPvP jars and every third-party plugin `plugins.json` pins |
 | `/opt/bpvp/roles.json` | The jars each role leaves out |
 | `/opt/bpvp/assets`, `assets-release.json` | The `assets` tool and the build asset versions this image pins, when the build could read the build-assets bucket |

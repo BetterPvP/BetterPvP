@@ -34,7 +34,7 @@ jobs:
           KEY: ${{ secrets.PLUGIN_STORE_AWS_ACCESS_KEY_ID }}
         run: |
           if [[ -z $KEY ]]; then
-            echo "::warning::No plugin store credentials, so the smoke test is skipped. See smoke-test/README.md"
+            echo "::warning::No plugin store credentials, so the smoke test is skipped. See tests/smoke-test/README.md"
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -85,6 +85,6 @@ jobs:
         with:
           name: smoke-server-log
           path: |
-            smoke-test/build/smoke-logs/
-            smoke-test/build/reports/tests/
+            tests/smoke-test/build/smoke-logs/
+            tests/smoke-test/build/reports/tests/
           retention-days: 14

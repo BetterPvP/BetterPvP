@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.sessions.PlayerWhereabouts;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
 
@@ -33,7 +32,7 @@ import java.util.function.Supplier;
  */
 @Singleton
 @CustomLog
-public class NetworkCompletions implements Listener {
+public class NetworkCompletions {
 
     private final Snapshot labels;
     private final Snapshot players;

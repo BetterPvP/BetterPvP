@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.core.framework.release;
 
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
-import org.bukkit.event.Listener;
 
 import java.util.Collection;
 import java.util.List;
@@ -13,15 +12,15 @@ import java.util.List;
  */
 public final class ReleaseWatchFeature implements Feature {
 
-    private final List<Listener> listeners;
+    private final ReleaseWatch releaseWatch;
 
     @Inject
     ReleaseWatchFeature(ReleaseWatch releaseWatch) {
-        this.listeners = List.of(releaseWatch);
+        this.releaseWatch = releaseWatch;
     }
 
     @Override
-    public Collection<Listener> listeners() {
-        return listeners;
+    public Collection<Object> tickers() {
+        return List.of(releaseWatch);
     }
 }

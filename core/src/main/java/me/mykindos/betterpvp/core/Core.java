@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.core.framework.CurrentMode;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.framework.feature.CoreComponent;
+import me.mykindos.betterpvp.core.framework.feature.CoreServices;
 import me.mykindos.betterpvp.core.framework.feature.DaggerCoreComponent;
 import me.mykindos.betterpvp.core.inventory.InvUI;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypes;
@@ -37,7 +38,6 @@ public class Core extends BPvPPlugin {
 
     private Database database;
 
-    @Getter
     private CoreComponent services;
 
     private ClientManager clientManager;
@@ -54,6 +54,13 @@ public class Core extends BPvPPlugin {
     @Getter
     @Setter
     private static Realm currentRealm = new Realm(-1,new Server(-1, "Uninitialized"), new Season(-1, "Uninitialized", LocalDate.now()));
+
+    /**
+     * The core services a plugin may use. Core's own provisions stay with Core.
+     */
+    public CoreServices getServices() {
+        return services;
+    }
 
     @Override
     public void onEnable() {

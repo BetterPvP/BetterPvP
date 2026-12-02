@@ -20,7 +20,6 @@ import me.mykindos.betterpvp.clans.world.camp.structure.StartingCamp;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.DeputySteward;
 import me.mykindos.betterpvp.clans.world.model.Dock;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -33,7 +32,6 @@ import java.util.List;
  * somewhere a clan builds, so it is deliberately not put under the building rules that a landmark is.
  */
 @Singleton
-@PluginAdapter("Mapper")
 public class CampContent {
 
     private final ClientManager clientManager;

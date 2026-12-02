@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.combat.cause.DamageCause;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.interaction.Interaction;
 import me.mykindos.betterpvp.core.interaction.actor.InteractionActor;
 import me.mykindos.betterpvp.core.interaction.component.InteractionContainerComponent;
@@ -47,7 +46,6 @@ import java.util.List;
 import static me.mykindos.betterpvp.core.interaction.context.InputMeta.DAMAGE_EVENT;
 
 @ItemKey("champions:hinokami_katana")
-@PluginAdapter("ModelEngine")
 @Singleton
 public class KatanaHinokami extends WeaponItem implements Reloadable {
 

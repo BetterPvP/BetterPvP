@@ -22,7 +22,6 @@ import me.mykindos.betterpvp.core.world.content.WorldContent;
 import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSelector;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.scene.ScenePlacement;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.behavior.BoneTagAnchor;
@@ -80,7 +79,6 @@ import java.util.Map;
  */
 @CustomLog
 @Singleton
-@PluginAdapter("Mapper")
 public class Residents implements WorldContent {
 
     // Package-private: ResidentValidator checks the same three data-points and must agree with

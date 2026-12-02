@@ -20,7 +20,6 @@ import me.mykindos.betterpvp.core.world.content.WorldContent;
 import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSelector;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.scene.ScenePlacement;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.behavior.AmbientParticleBehavior;
@@ -90,7 +89,6 @@ import java.util.Set;
  */
 @CustomLog
 @Singleton
-@PluginAdapter("Mapper")
 public class WorldProps implements WorldContent {
 
     // Package-private: PropValidator checks the same data-point and must agree with this class about its name.

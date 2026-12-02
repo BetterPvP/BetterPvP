@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.clans.clans.events.MemberLeaveClanEvent;
 import me.mykindos.betterpvp.clans.clans.writer.ClanBank;
 import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.world.zone.Zones;
 import me.mykindos.betterpvp.shops.Shops;
@@ -30,7 +29,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Singleton
-@PluginAdapter("Shops")
 @CustomLog
 public class ClansAuctionListener implements Listener {
 

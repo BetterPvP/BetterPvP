@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.supplycrate.item;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.interaction.component.InteractionContainerComponent;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -22,7 +21,6 @@ import org.bukkit.World;
 import java.util.Objects;
 
 @Singleton
-@PluginAdapter("ModelEngine")
 @ItemKey("core:royal_supply_crate")
 public class RoyalCrateItem extends BaseItem {
 

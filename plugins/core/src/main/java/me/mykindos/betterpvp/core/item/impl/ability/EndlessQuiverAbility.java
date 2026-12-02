@@ -31,7 +31,6 @@ import lombok.Setter;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.click.events.RightClickEndEvent;
 import me.mykindos.betterpvp.core.combat.click.events.RightClickEvent;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.interaction.AbstractInteraction;
 import me.mykindos.betterpvp.core.interaction.DisplayedInteraction;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
@@ -85,7 +84,6 @@ import java.util.function.Consumer;
 @SuppressWarnings("ALL")
 @CustomLog
 @EqualsAndHashCode(callSuper = true)
-@PluginAdapter("PacketEvents")
 @Getter
 @Setter
 @Singleton

@@ -81,7 +81,7 @@ Each gap is assigned to the subtask that should close it.
 | 3 | Chains must be **stable instances**. The state manager keys running state by chain id, so a chain rebuilt per input drops a running channel. | Static Lazer | Cache chains per player and slot, and rebuild only when the slot's skill or override changes. | CLANS-226 |
 | 4 | **Conditions run on every tick** of a `Running` interaction. A start gate like the use event would fire 20 times a second. | Static Lazer | Separate start conditions from sustain conditions in core. The spike gated on `FIRST_RUN` by hand. | CLANS-226 |
 | 5 | **`CooldownInteraction` doesn't fit skills.** It can't do a success without a cooldown (wall kick), a cooldown that starts when a channel ends, a level-dependent energy cost (`getEnergyCost()` takes no actor), or the Champions cooldown options (cancellable, action-bar predicate, priority). | Leap, Static Lazer | Keep a `SkillInteraction` base with Champions cooldown semantics, routed through the stat lookup from CLANS-211. Don't stretch `CooldownInteraction`. | CLANS-227 |
-| 6 | **`DAMAGE_DEALT` and `DAMAGE_TAKEN` fire at MONITOR,** after damage is settled, so a passive that adds damage there is too late. | Barbed Arrows | A modifier-phase damage trigger at NORMAL priority, or move the existing one. | CLANS-226 |
+| 6 | **`DAMAGE_DEALT` and `DAMAGE_TAKEN` fire at MONITOR** on our `DamageEvent`. Modifiers added there still apply, because `DamageEventProcessor` only resolves them after the event, in the finalizer. Two snags remain. `InputMeta.FINAL_DAMAGE` is read before the interaction adds its modifier, so it is stale for it. Other MONITOR listeners that read `getModifiedDamage()` may run before or after the skill's modifier. | Barbed Arrows | Nothing blocks skills. Optionally move the triggers to HIGHEST, so the triggers' own modifiers settle before any MONITOR reader runs. | CLANS-226 (minor) |
 | 7 | **No actor-scoped state that outlives one execution.** Chain data dies when the chain ends, so marks, stacks and "last hit" still need a map. | Barbed Arrows | An actor scope in `InteractionContext`, or a store in `InteractionStateManager`, cleared on quit and death. | CLANS-226 |
 | 8 | **Missing inputs.** Projectile launch and hit (`PROJECTILE_HIT` is still todo), bow draw and shoot, `DROP_ITEM` (still todo, and toggle skills activate on drop), `SPRINT_START` (todo), and a per-tick input for auras, toggles and delayed effects. `JUMP` **is** implemented now, unlike what the issue says. | Barbed Arrows (trail and fall-out message dropped) | Add the inputs. Projectile inputs feed CLANS-218. | CLANS-226 / CLANS-218 |
 | 9 | **Interrupts lived in Bukkit listeners.** `ChannelSkill` cancelled channels on silence, stun, levitation and water by removing the player from its maps. | Static Lazer | They become sustain conditions (see 4). The spike checked them each tick. | CLANS-227 |
@@ -107,7 +107,8 @@ Not measured. This is reasoning only.
 
 - **CLANS-219** is a node swap per player, through the chain source. It no longer needs the per-player guard
   approach.
-- **CLANS-226** takes gaps 1-4 and 6-8, and should build on the executor overload from the spike.
+- **CLANS-226** takes gaps 1-4, 7 and 8 (6 is optional), and should build on the executor overload from the
+  spike.
 - **CLANS-227** builds the real adapter (gaps 5, 9, 10, 13), ports one role, and replaces the spike's
   `interactionDriven` flag with the real switch between the legacy and interaction paths.
 - **CLANS-218** gives projectile skills one launch path built on the new projectile inputs.

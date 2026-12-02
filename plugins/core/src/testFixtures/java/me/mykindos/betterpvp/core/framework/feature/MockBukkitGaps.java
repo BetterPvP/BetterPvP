@@ -5,6 +5,8 @@ import net.bytebuddy.agent.ByteBuddyAgent;
 import net.bytebuddy.agent.builder.AgentBuilder;
 import net.bytebuddy.asm.Advice;
 import net.bytebuddy.implementation.bytecode.assign.Assigner;
+import org.bukkit.block.Block;
+import org.mockbukkit.mockbukkit.block.BlockMock;
 import org.mockbukkit.mockbukkit.inventory.ItemTypeMock;
 
 import static net.bytebuddy.matcher.ElementMatchers.is;
@@ -17,6 +19,7 @@ import static net.bytebuddy.matcher.ElementMatchers.named;
 public final class MockBukkitGaps {
 
     private static boolean filled;
+    private static boolean passableFilled;
 
     private MockBukkitGaps() {
     }
@@ -38,6 +41,41 @@ public final class MockBukkitGaps {
                         builder.visit(Advice.to(NoModifiers.class).on(named("getDefaultAttributeModifiers"))))
                 .installOn(ByteBuddyAgent.install());
         filled = true;
+    }
+
+    /**
+     * Makes a block passable when its material isn't solid. Placing a clan core reads it to find a safe spot, so
+     * without this any test that claims land is skipped.
+     */
+    public static synchronized void fillBlockPassable() {
+        if (passableFilled) {
+            return;
+        }
+        new AgentBuilder.Default()
+                .disableClassFormatChanges()
+                .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
+                .type(is(BlockMock.class))
+                .transform((builder, type, loader, module, domain) ->
+                        builder.visit(Advice.to(PassableWhenNotSolid.class).on(named("isPassable"))))
+                .installOn(ByteBuddyAgent.install());
+        passableFilled = true;
+    }
+
+    /** Skips the method's body, which only throws, and answers from the block's material. */
+    static final class PassableWhenNotSolid {
+
+        private PassableWhenNotSolid() {
+        }
+
+        @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
+        static boolean skip() {
+            return true;
+        }
+
+        @Advice.OnMethodExit
+        static void answer(@Advice.This Block block, @Advice.Return(readOnly = false) boolean passable) {
+            passable = !block.getType().isSolid();
+        }
     }
 
     /** Skips the method's body, which only throws, and answers with no modifiers. */

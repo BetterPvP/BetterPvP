@@ -19,6 +19,7 @@ import me.mykindos.betterpvp.core.effects.events.EffectReceiveEvent;
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
 import me.mykindos.betterpvp.core.utilities.events.EntityProperty;
 import me.mykindos.betterpvp.core.utilities.events.FetchNearbyEntityEvent;
+import net.kyori.adventure.text.TranslatableComponent;
 import net.kyori.adventure.util.TriState;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -54,7 +55,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -205,8 +205,10 @@ class ProtectionListenerTest {
         final EntityPickupItemEvent again = new EntityPickupItemEvent(protectedPlayer, dropped, 0);
 
         listener.onItemPickup(first);
-        assertNotNull(protectedPlayer.nextComponentMessage(), "the refusal");
-        assertNotNull(protectedPlayer.nextComponentMessage(), "the reminder that protection can be turned off");
+        assertEquals("core.effect.protection.cannot_pickup",
+                ((TranslatableComponent) protectedPlayer.nextComponentMessage().children().getLast()).key());
+        assertEquals("core.prefix.protection", ((TranslatableComponent) protectedPlayer.nextComponentMessage()).key(),
+                "the reminder that protection can be turned off");
         listener.onItemPickup(again);
 
         assertTrue(first.isCancelled());
@@ -276,8 +278,10 @@ class ProtectionListenerTest {
         assertTrue(onProtected.isCancelled());
         assertTrue(byProtected.isCancelled());
         assertFalse(fair.isCancelled());
-        assertNotNull(other.nextComponentMessage());
-        assertNotNull(protectedPlayer.nextComponentMessage());
+        assertEquals("core.effect.protection.target_protected",
+                ((TranslatableComponent) other.nextComponentMessage().children().getLast()).key());
+        assertEquals("core.effect.protection.cannot_damage",
+                ((TranslatableComponent) protectedPlayer.nextComponentMessage().children().getLast()).key());
     }
 
     @Test

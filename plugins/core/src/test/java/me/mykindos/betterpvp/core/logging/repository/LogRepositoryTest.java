@@ -105,7 +105,7 @@ class LogRepositoryTest {
                 "sword-1", "ITEM_")));
         assertEquals(Set.of("dropped"), messages(repository.getLogsWithContextAndAction("item", "sword-1",
                 "ITEM_DROP")));
-        assertTrue(repository.getLogsWithContext("item", "nothing-like-it").isEmpty());
+        assertEquals(List.of(), repository.getLogsWithContext("item", "nothing-like-it"));
     }
 
     @Test

@@ -22,7 +22,6 @@ import java.util.Locale;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Messages carry a blue prefix and fall back to gray, translation keys are sent as translations and anything else as
@@ -138,9 +137,8 @@ class UtilMessageTest {
     void aCommandHintEndsWithTheRankItNeeds() {
         UtilMessage.message(player, "/ban", "Bans a player", Rank.HELPER);
 
-        final String sent = plain(player.nextComponentMessage());
-        assertTrue(sent.startsWith("/ban Bans a player "), sent);
-        assertTrue(sent.contains("Helper"), sent);
+        assertEquals("/ban Bans a player " + plain(Rank.HELPER.getTag(Rank.ShowTag.LONG, false)),
+                plain(player.nextComponentMessage()));
     }
 
     @Test
@@ -212,6 +210,17 @@ class UtilMessageTest {
         assertHeardEveryBroadcast(other);
     }
 
+    @Test
+    void aLocalisedBroadcastIsBuiltForEachPlayersLocale() {
+        final PlayerMock other = server.addPlayer();
+        other.setLocale(Locale.GERMANY);
+
+        UtilMessage.broadcastLocalized(locale -> Component.text(locale.getLanguage()));
+
+        assertEquals("en", plain(player.nextComponentMessage()));
+        assertEquals("de", plain(other.nextComponentMessage()));
+    }
+
     private static void assertHeardEveryBroadcast(PlayerMock target) {
         assertEquals("Server restarting", plain(target.nextComponentMessage()));
         assertEquals("raw", plain(target.nextComponentMessage()));
@@ -223,17 +232,6 @@ class UtilMessageTest {
         assertEquals("core.util.table_of_contents.hover",
                 ((TranslatableComponent) target.nextComponentMessage().children().getLast()).key());
         assertNull(target.nextComponentMessage());
-    }
-
-    @Test
-    void aLocalisedBroadcastIsBuiltForEachPlayersLocale() {
-        final PlayerMock other = server.addPlayer();
-        other.setLocale(Locale.GERMANY);
-
-        UtilMessage.broadcastLocalized(locale -> Component.text(locale.getLanguage()));
-
-        assertEquals("en", plain(player.nextComponentMessage()));
-        assertEquals("de", plain(other.nextComponentMessage()));
     }
 
     private static String key(Component component) {

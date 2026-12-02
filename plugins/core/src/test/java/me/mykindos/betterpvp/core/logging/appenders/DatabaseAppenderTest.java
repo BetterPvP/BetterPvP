@@ -95,7 +95,7 @@ class DatabaseAppenderTest {
         appender.append(log("debug", "noise").addContext("clan", "7"));
         flush();
 
-        assertTrue(rows().isEmpty());
+        assertEquals(0, rows().size(), "none of these logs is written");
     }
 
     @Test

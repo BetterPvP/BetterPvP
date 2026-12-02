@@ -167,7 +167,8 @@ class PinTest {
         assertTrue(pin.isNegative());
         assertEquals(PotionEffectType.BAD_OMEN, pin.getVanillaPotionType());
         assertEquals("<white>Pin</white> immobilizes the target until they jump 4 times.", pin.getDescription(4));
-        assertTrue(pin.getGenericDescription().contains("a certain amount of times"));
+        assertEquals("<white>Pin</white> immobilizes the target until they jump a certain amount of times.",
+                pin.getGenericDescription());
         assertEquals("core.effect.pin.generic",
                 ((TranslatableComponent) pin.getGenericDescriptionComponent()).key());
     }

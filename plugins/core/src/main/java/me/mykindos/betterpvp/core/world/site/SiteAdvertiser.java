@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.framework.net.ServerRoom;
 import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import org.bukkit.Bukkit;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -21,7 +20,7 @@ import java.util.List;
  * reporting, so a server that dies leaves nothing behind and nothing has to notice that it died.
  */
 @Singleton
-public class SiteAdvertiser implements Listener {
+public class SiteAdvertiser {
 
     private final SiteInstances instances;
     private final SiteDirectory directory;

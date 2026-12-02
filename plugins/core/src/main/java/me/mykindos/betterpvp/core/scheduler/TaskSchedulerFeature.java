@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.core.scheduler;
 
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
-import org.bukkit.event.Listener;
 
 import java.util.Collection;
 import java.util.List;
@@ -12,15 +11,15 @@ import java.util.List;
  */
 public final class TaskSchedulerFeature implements Feature {
 
-    private final List<Listener> listeners;
+    private final TaskListener taskListener;
 
     @Inject
     TaskSchedulerFeature(TaskListener taskListener) {
-        this.listeners = List.of(taskListener);
+        this.taskListener = taskListener;
     }
 
     @Override
-    public Collection<Listener> listeners() {
-        return listeners;
+    public Collection<Object> tickers() {
+        return List.of(taskListener);
     }
 }

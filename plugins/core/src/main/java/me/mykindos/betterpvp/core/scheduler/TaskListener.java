@@ -3,12 +3,11 @@ package me.mykindos.betterpvp.core.scheduler;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import org.bukkit.event.Listener;
 
 import java.util.ListIterator;
 
 @Singleton
-public class TaskListener implements Listener {
+public class TaskListener {
 
     private final TaskScheduler taskScheduler;
 

@@ -52,6 +52,20 @@ class CoreFeatureBindingTest {
                 FeatureChecks.unscopedRegistrations(Set.of(ScopeCheckFeature.class)));
     }
 
+    @Test
+    void everyListenerACoreFeatureRegistersHandlesAnEvent() {
+        final Set<Class<?>> features = componentModules().stream()
+                .flatMap(module -> FeatureChecks.featuresIn(module).stream())
+                .collect(Collectors.toSet());
+        assertEquals(Set.of(), FeatureChecks.listenersWithoutHandlers(features));
+    }
+
+    @Test
+    void theListenerCheckFindsOneWithoutHandlers() {
+        assertEquals(Set.of(UnscopedListener.class.getName()),
+                FeatureChecks.listenersWithoutHandlers(Set.of(ScopeCheckFeature.class)));
+    }
+
     /** Features the tests declare for themselves are not core's. */
     private static boolean inMainSources(Class<?> type) {
         return !type.getProtectionDomain().getCodeSource().getLocation().getPath().contains("/test/");

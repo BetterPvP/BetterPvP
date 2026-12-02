@@ -35,6 +35,11 @@ public final class SettlersFeature implements Feature {
 
     @Override
     public Collection<Listener> listeners() {
-        return List.of(crewService, crewTallies, moraleEngine, settlerPresence, payroll);
+        return List.of(crewService, crewTallies, settlerPresence);
+    }
+
+    @Override
+    public Collection<Object> tickers() {
+        return List.of(moraleEngine, payroll);
     }
 }

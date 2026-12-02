@@ -18,7 +18,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,7 +35,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 @Singleton
 @CustomLog
-public class UUIDController implements Listener {
+public class UUIDController {
 
     private final ItemFactory itemFactory;
     private final ClientManager clientManager;

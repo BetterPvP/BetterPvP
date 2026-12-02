@@ -18,15 +18,22 @@ import java.util.List;
 public final class InteractionsFeature implements Feature {
 
     private final List<Listener> listeners;
+    private final List<Object> tickers;
 
     @Inject
     InteractionsFeature(InteractionListener inputs, InteractionStateManager state, ActiveInteractionTracker active,
                         HoldTracker holds) {
-        this.listeners = List.of(inputs, state, active, holds);
+        this.listeners = List.of(inputs, holds);
+        this.tickers = List.of(state, active);
     }
 
     @Override
     public Collection<Listener> listeners() {
         return listeners;
+    }
+
+    @Override
+    public Collection<Object> tickers() {
+        return tickers;
     }
 }

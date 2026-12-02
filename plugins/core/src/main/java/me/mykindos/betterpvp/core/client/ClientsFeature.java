@@ -31,7 +31,8 @@ public final class ClientsFeature implements Feature {
                    ClientCommand client, ProfileCommand profile, OfflineMessagesCommand offlineMessagesCommand,
                    AdminOfflineMessagesCommand adminOfflineMessages, RewardsCommand rewards,
                    RewardsTestCommand rewardsTest) {
-        this.listeners = List.of(clients, refresh, offlineMessages);
+        // The refresh subscribes to player changes when built, so taking it is all it needs
+        this.listeners = List.of(clients, offlineMessages);
         this.commands = List.of(client, profile, offlineMessagesCommand, adminOfflineMessages, rewards, rewardsTest);
     }
 

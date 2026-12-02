@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -32,6 +33,48 @@ class WeighedListChancesTest {
         assertEquals(0.75f * 0.25f, chances.get("common-a"), 1e-6);
         assertEquals(0.75f * 0.75f, chances.get("common-b"), 1e-6);
         assertEquals(0.25f, chances.get("rare"), 1e-6);
+    }
+
+    @Test
+    void theChancesAreWrittenOutRarestFirst() {
+        final WeighedList<String> list = new WeighedList<>();
+        list.add(1, 1, "a");
+        list.add(1, 3, "b");
+        list.add(3, 2, "c");
+
+        assertEquals("a: 6.25%\nb: 18.75%\nc: 75.0%", list.getAbsoluteElementChances(String::valueOf));
+    }
+
+    @Test
+    void theFullChancesGiveEachCategoryAndTheShareOfEachElementInside() {
+        final WeighedList<String> list = new WeighedList<>();
+        list.add(1, 1, "a");
+        list.add(1, 3, "b");
+        list.add(3, 2, "c");
+
+        final Map<Integer, Float> categories = new HashMap<>();
+        final Map<String, Float> inside = new HashMap<>();
+        list.getFullChances().forEach((category, elements) -> {
+            categories.put(category.getKey(), category.getValue());
+            inside.putAll(elements);
+        });
+
+        assertEquals(Map.of(1, 0.25f, 3, 0.75f), categories);
+        assertEquals(Map.of("a", 0.25f, "b", 0.75f, "c", 1f), inside);
+        assertEquals("Category (1): 25.0%\n\ta: 25.0%\n\tb: 75.0%\nCategory (3): 75.0%\n\tc: 100.0%",
+                list.getFullChances(String::valueOf));
+    }
+
+    @Test
+    void iteratingGoesThroughEveryElement() {
+        final WeighedList<String> list = new WeighedList<>();
+        list.add(1, 1, "a");
+        list.add(2, 1, "b");
+
+        final Set<String> seen = new HashSet<>();
+        list.forEach(seen::add);
+
+        assertEquals(Set.of("a", "b"), seen);
     }
 
     @Test

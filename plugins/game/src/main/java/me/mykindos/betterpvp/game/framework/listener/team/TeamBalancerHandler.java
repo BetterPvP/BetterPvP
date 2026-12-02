@@ -65,8 +65,8 @@ public class TeamBalancerHandler implements Listener {
                 final long totalTicks = durationBeforeAutoBalanceAttribute.getValue().toSeconds() * 20;
 
                 ticks++;
-                if (ticks >= totalTicks && !game.isBalanced()) {
-                    game.balanceTeams();
+                if (ticks >= totalTicks && !game.isBalanced(playerController)) {
+                    game.balanceTeams(playerController);
                     cancel();
                 }
             }
@@ -88,7 +88,7 @@ public class TeamBalancerHandler implements Listener {
         // Balance teams when transitioning to IN_GAME state
         serverController.getStateMachine().addEnterHandler(GameState.IN_GAME, oldState -> {
             if (serverController.getCurrentGame() instanceof TeamGame<?> teamGame) {
-                teamGame.balanceTeams();
+                teamGame.balanceTeams(playerController);
             }
         });
 
@@ -113,8 +113,8 @@ public class TeamBalancerHandler implements Listener {
         teamGame.getConfiguration().getAllowLateJoinsAttribute()
                 .addChangeListener((previous, next) -> {
                     if (Boolean.TRUE.equals(next) && Boolean.FALSE.equals(previous)) {
-                        if (!teamGame.isBalanced()) {
-                            teamGame.balanceTeams();
+                        if (!teamGame.isBalanced(playerController)) {
+                            teamGame.balanceTeams(playerController);
                             endBalanceTask();
                         }
                     }
@@ -133,7 +133,7 @@ public class TeamBalancerHandler implements Listener {
         //if this game does not allow late joins, don't try to balance a spectator
         if (!isAllowLateJoins) return;
         //if the game is currently balanced, do nothing
-        if (teamGame.isBalanced()) return;
+        if (teamGame.isBalanced(playerController)) return;
 
         //balance the teams after this event
         final BukkitTask lateJoin = UtilServer.runTaskLater(plugin, () -> {
@@ -152,7 +152,7 @@ public class TeamBalancerHandler implements Listener {
             }
 
             //if teams are now balanced, end the balance task
-            if (teamGame.isBalanced()) {
+            if (teamGame.isBalanced(playerController)) {
                 endBalanceTask();
             }
         }, teamGame.getConfiguration().getRespawnTimerAttribute().getValue().longValue() * 20L);
@@ -178,7 +178,7 @@ public class TeamBalancerHandler implements Listener {
         if (!autoBalanceOnDeath) return;
 
         //if this game is currently balanced, do nothing
-        if (teamGame.isBalanced()) return;
+        if (teamGame.isBalanced(playerController)) return;
 
         final double highestPercentage = teamGame.getParticipants().stream()
                 .map(team -> (double) team.getParticipants().size() / team.getProperties().size())
@@ -202,7 +202,7 @@ public class TeamBalancerHandler implements Listener {
                     Component.text(lowestTeam.getProperties().name(), lowestTeam.getProperties().color(), TextDecoration.BOLD));
 
             //if the game is now balanced, end the balance task
-            if (teamGame.isBalanced()) {
+            if (teamGame.isBalanced(playerController)) {
                 endBalanceTask();
             }
         }, 1L);
@@ -215,7 +215,7 @@ public class TeamBalancerHandler implements Listener {
         final AbstractGame<?, ?> game = serverController.getCurrentGame();
         if (!(game instanceof final TeamGame<?> teamGame)) return;
         //if teams are still or now balanced, cancel the balance task
-        if (teamGame.isBalanced()) {
+        if (teamGame.isBalanced(playerController)) {
             endBalanceTask();
             return;
         }
@@ -224,7 +224,7 @@ public class TeamBalancerHandler implements Listener {
 
         //there are players spectating, trigger balance early
         if (allowLateJoins && !playerController.getThisGameSpectators().isEmpty()) {
-            teamGame.balanceTeams();
+            teamGame.balanceTeams(playerController);
             endBalanceTask();
             return;
         }

@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import net.kyori.adventure.text.Component;
 import org.bukkit.NamespacedKey;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
@@ -26,7 +25,7 @@ import java.util.List;
 @EqualsAndHashCode
 public class BrutalityRune implements Socketable, Reloadable {
 
-    public static final NamespacedKey KEY = new NamespacedKey(JavaPlugin.getPlugin(Core.class), "brutality");
+    public static final NamespacedKey KEY = new NamespacedKey("core", "brutality");
     private final Provider<BrutalityRuneItem> itemProvider;
 
     @Getter

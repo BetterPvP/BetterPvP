@@ -22,7 +22,6 @@ import me.mykindos.betterpvp.core.world.settler.crew.CrewRule;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,7 +35,7 @@ import java.util.List;
  */
 @Singleton
 @Getter(AccessLevel.PACKAGE)
-public class JobBoard implements Listener {
+public class JobBoard {
 
     public static final String ID = "job_board";
 

@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.clans.world.terrain;
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
-import org.bukkit.event.Listener;
 
 import java.util.Collection;
 import java.util.List;
@@ -13,18 +12,18 @@ import java.util.List;
  */
 public final class TerrainFeature implements Feature {
 
-    private final List<Listener> listeners;
+    private final OceanDamageListener oceanDamage;
     private final List<Command> commands;
 
     @Inject
     TerrainFeature(OceanDamageListener oceanDamage, TerrainCommand terrainCommand) {
-        this.listeners = List.of(oceanDamage);
+        this.oceanDamage = oceanDamage;
         this.commands = List.of(terrainCommand);
     }
 
     @Override
-    public Collection<Listener> listeners() {
-        return listeners;
+    public Collection<Object> tickers() {
+        return List.of(oceanDamage);
     }
 
     @Override

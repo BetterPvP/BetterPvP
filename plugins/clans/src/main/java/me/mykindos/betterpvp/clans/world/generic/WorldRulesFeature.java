@@ -13,11 +13,13 @@ import java.util.List;
 public final class WorldRulesFeature implements Feature {
 
     private final List<Listener> listeners;
+    private final DayNightCycleListener dayNight;
 
     @Inject
     WorldRulesFeature(WorldListener world, DoorListener doors, SpongeListener sponges,
                       DayNightCycleListener dayNight, WorldBaselineZones baselineZones) {
-        this.listeners = List.of(world, doors, sponges, dayNight, baselineZones);
+        this.listeners = List.of(world, doors, sponges, baselineZones);
+        this.dayNight = dayNight;
     }
 
     @Override
@@ -25,4 +27,8 @@ public final class WorldRulesFeature implements Feature {
         return listeners;
     }
 
+    @Override
+    public Collection<Object> tickers() {
+        return List.of(dayNight);
+    }
 }

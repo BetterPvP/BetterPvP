@@ -20,6 +20,11 @@ import me.mykindos.betterpvp.core.interaction.chain.InteractionChain;
 import me.mykindos.betterpvp.core.interaction.chain.InteractionChainNode;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInput;
 import me.mykindos.betterpvp.core.interaction.timing.Timing;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
+import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
+import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -47,22 +52,30 @@ public class SkillChainService {
     public record PortedSkill(@NotNull InteractionInput trigger, @NotNull Interaction interaction) {
     }
 
+    /** An override that applies while the player holds an item with this socketable in it. */
+    private record SocketOverride(@NotNull NamespacedKey socketable, @NotNull PortedSkill replacement) {
+    }
+
     private record CachedChain(@NotNull String signature, @NotNull InteractionChain chain) {
     }
 
     private final BuildManager buildManager;
     private final RoleManager roleManager;
     private final EffectManager effectManager;
+    private final ComponentLookupService componentLookup;
 
     private final Map<Skill, PortedSkill> ported = new HashMap<>();
+    private final Map<Skill, List<SocketOverride>> socketOverrides = new HashMap<>();
     private final Map<UUID, Map<String, PortedSkill>> overrides = new ConcurrentHashMap<>();
     private final Map<UUID, Map<SkillType, CachedChain>> chains = new ConcurrentHashMap<>();
 
     @Inject
-    SkillChainService(BuildManager buildManager, RoleManager roleManager, EffectManager effectManager) {
+    SkillChainService(BuildManager buildManager, RoleManager roleManager, EffectManager effectManager,
+                      ComponentLookupService componentLookup) {
         this.buildManager = buildManager;
         this.roleManager = roleManager;
         this.effectManager = effectManager;
+        this.componentLookup = componentLookup;
     }
 
     /** Runs this skill as an interaction from now on, and silences its legacy handlers. */
@@ -81,6 +94,17 @@ public class SkillChainService {
                 .put(skillName, new PortedSkill(trigger, replacement));
     }
 
+    /**
+     * Replaces how a skill behaves while the player holds a weapon with this socketable in it. This is the augment
+     * path: the override comes from the item, so it follows the item and needs no per-player bookkeeping. It is
+     * matched by key, because the socketable on a loaded item is core's registry instance.
+     */
+    public void overrideWhenSocketed(@NotNull NamespacedKey socketable, @NotNull Skill skill,
+                                     @NotNull InteractionInput trigger, @NotNull Interaction replacement) {
+        socketOverrides.computeIfAbsent(skill, s -> new ArrayList<>())
+                .add(new SocketOverride(socketable, new PortedSkill(trigger, replacement)));
+    }
+
     public void clearOverride(@NotNull UUID playerId, @NotNull String skillName) {
         final Map<String, PortedSkill> playerOverrides = overrides.get(playerId);
         if (playerOverrides != null) {
@@ -90,12 +114,18 @@ public class SkillChainService {
 
     /** The chain for the skill in this slot of the player's active build, if that skill is ported. */
     public Optional<InteractionChain> chain(@NotNull Player player, @NotNull SkillType slot) {
+        return chain(player, slot, null);
+    }
+
+    /** The chain for the skill in this slot, with any override socketed into {@code weapon} applied. */
+    public Optional<InteractionChain> chain(@NotNull Player player, @NotNull SkillType slot,
+                                            @Nullable ItemStack weapon) {
         final BuildSkill buildSkill = buildSkill(player, slot);
         if (buildSkill == null || !(buildSkill.getSkill() instanceof Skill skill)) {
             return Optional.empty();
         }
 
-        final PortedSkill portedSkill = resolve(player.getUniqueId(), skill);
+        final PortedSkill portedSkill = resolve(player.getUniqueId(), skill, weapon);
         if (portedSkill == null) {
             return Optional.empty();
         }
@@ -159,7 +189,11 @@ public class SkillChainService {
         overrides.remove(playerId);
     }
 
-    private @Nullable PortedSkill resolve(@NotNull UUID playerId, @NotNull Skill skill) {
+    private @Nullable PortedSkill resolve(@NotNull UUID playerId, @NotNull Skill skill, @Nullable ItemStack weapon) {
+        final PortedSkill fromSocket = socketOverride(skill, weapon);
+        if (fromSocket != null) {
+            return fromSocket;
+        }
         final Map<String, PortedSkill> playerOverrides = overrides.get(playerId);
         if (playerOverrides != null) {
             final PortedSkill override = playerOverrides.get(skill.getName());
@@ -168,6 +202,26 @@ public class SkillChainService {
             }
         }
         return ported.get(skill);
+    }
+
+    private @Nullable PortedSkill socketOverride(@NotNull Skill skill, @Nullable ItemStack weapon) {
+        final List<SocketOverride> candidates = socketOverrides.get(skill);
+        if (candidates == null || weapon == null || weapon.getType().isAir()) {
+            return null;
+        }
+        final Optional<SocketableContainerComponent> container =
+                componentLookup.getComponent(weapon, SocketableContainerComponent.class);
+        if (container.isEmpty()) {
+            return null;
+        }
+        for (Socketable socketed : container.get().getSocketables()) {
+            for (SocketOverride candidate : candidates) {
+                if (candidate.socketable().equals(socketed.getKey())) {
+                    return candidate.replacement();
+                }
+            }
+        }
+        return null;
     }
 
     private @Nullable BuildSkill buildSkill(@NotNull Player player, @NotNull SkillType slot) {

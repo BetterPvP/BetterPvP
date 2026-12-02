@@ -3,6 +3,8 @@ package me.mykindos.betterpvp.core.item.component.impl.socketables;
 import dagger.Module;
 import dagger.Provides;
 import dagger.multibindings.ElementsIntoSet;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.augments.RecoilAugment;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.augments.RecoilAugmentItem;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.gems.diamond.DiamondGem;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.gems.diamond.DiamondGemHandler;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.gems.diamond.DiamondGemItem;
@@ -90,11 +92,12 @@ public interface SocketablesModule {
                                        MoonseerRune moonseerRune, RecoveryRune recoveryRune,
                                        ScorchingRune scorchingRune, SlayerRune slayerRune,
                                        StonecallerRune stonecallerRune, UnbreakingRune unbreakingRune,
-                                       VampirismRune vampirismRune, WandererRune wandererRune) {
+                                       VampirismRune vampirismRune, WandererRune wandererRune,
+                                       RecoilAugment recoilAugment) {
         return Set.of(diamondGem, emeraldGem, rubyGem, sapphireGem, attractionRune, brutalityRune, detonationRune,
                 essenceRune, ferocityRune, flameguardRune, forestwrightRune, greedRune, hookmasterRune, momentumRune,
                 moonseerRune, recoveryRune, scorchingRune, slayerRune, stonecallerRune, unbreakingRune, vampirismRune,
-                wandererRune);
+                wandererRune, recoilAugment);
     }
 
     @Provides
@@ -109,12 +112,13 @@ public interface SocketablesModule {
                                      MoonseerRuneItem moonseerRuneItem, RecoveryRuneItem recoveryRuneItem,
                                      ScorchingRuneItem scorchingRuneItem, SlayerRuneItem slayerRuneItem,
                                      StonecallerRuneItem stonecallerRuneItem, UnbreakingRuneItem unbreakingRuneItem,
-                                     VampirismRuneItem vampirismRuneItem, WandererRuneItem wandererRuneItem) {
+                                     VampirismRuneItem vampirismRuneItem, WandererRuneItem wandererRuneItem,
+                                     RecoilAugmentItem recoilAugmentItem) {
         return Set.of(diamondGemItem, emeraldGemItem, rubyGemItem, sapphireGemItem, attractionRuneItem,
                 brutalityRuneItem, detonationRuneItem, essenceRuneItem, ferocityRuneItem, flameguardRuneItem,
                 forestwrightRuneItem, greedRuneItem, hookmasterRuneItem, momentumRuneItem, moonseerRuneItem,
                 recoveryRuneItem, scorchingRuneItem, slayerRuneItem, stonecallerRuneItem, unbreakingRuneItem,
-                vampirismRuneItem, wandererRuneItem);
+                vampirismRuneItem, wandererRuneItem, recoilAugmentItem);
     }
 
     @Provides

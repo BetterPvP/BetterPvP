@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.champions.commands;
 
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.champions.champions.commands.admin.LegendsCommand;
+import me.mykindos.betterpvp.champions.champions.commands.admin.RecoilCommand;
 import me.mykindos.betterpvp.champions.champions.commands.admin.RunesCommand;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
@@ -19,8 +20,9 @@ public final class AdminFeature implements Feature {
     @Inject
     AdminFeature(ChampionsCommand championsCommand,
             LegendsCommand legendsCommand,
-            RunesCommand runesCommand) {
-        this.commands = List.of(championsCommand, legendsCommand, runesCommand);
+            RunesCommand runesCommand,
+            RecoilCommand recoilCommand) {
+        this.commands = List.of(championsCommand, legendsCommand, runesCommand, recoilCommand);
     }
 
     @Override

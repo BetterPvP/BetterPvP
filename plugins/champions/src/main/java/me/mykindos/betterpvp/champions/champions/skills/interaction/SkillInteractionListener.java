@@ -16,6 +16,7 @@ import me.mykindos.betterpvp.core.interaction.context.InputMeta;
 import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.augments.RecoilAugment;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -33,7 +34,7 @@ import org.bukkit.inventory.ItemStack;
  * {@code InteractionListener} behind a per-player chain source (CLANS-226), so skill chains and item chains share one
  * routing path. It is separate here to keep core untouched apart from one executor overload.
  * <p>
- * Ports Leap, Static Lazer and Barbed Arrows on startup.
+ * Ports Leap, Static Lazer and Barbed Arrows on startup, and makes the Recoil Augment override Leap.
  */
 @Singleton
 public class SkillInteractionListener implements Listener {
@@ -53,6 +54,8 @@ public class SkillInteractionListener implements Listener {
         this.barbedArrows = new BarbedArrowsInteraction(barbedArrows, chains, cooldowns, effects);
 
         chains.port(leap, InteractionInputs.RIGHT_CLICK, new LeapInteraction(leap, chains, cooldowns));
+        chains.overrideWhenSocketed(RecoilAugment.KEY, leap, InteractionInputs.RIGHT_CLICK,
+                new RecoilLeapInteraction(leap, chains, cooldowns));
         chains.port(staticLazer, InteractionInputs.RIGHT_CLICK,
                 new StaticLazerInteraction(staticLazer, chains, cooldowns, energy, effects));
         chains.port(barbedArrows, InteractionInputs.DAMAGE_DEALT, this.barbedArrows);
@@ -78,7 +81,7 @@ public class SkillInteractionListener implements Listener {
             return;
         }
 
-        chains.chain(player, slot).ifPresent(chain -> route(player, chain, mainHand));
+        chains.chain(player, slot, mainHand).ifPresent(chain -> route(player, chain, mainHand));
     }
 
     /**

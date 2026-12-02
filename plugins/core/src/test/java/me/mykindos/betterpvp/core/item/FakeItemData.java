@@ -67,6 +67,11 @@ public final class FakeItemData {
             final Stored stored = data.get(invocation.getArgument(0));
             return stored == null ? null : stored.getValue();
         });
+        when(container.getOrDefault(any(NamespacedKey.class), any(PersistentDataType.class), any()))
+                .thenAnswer(invocation -> {
+                    final Stored stored = data.get(invocation.getArgument(0));
+                    return stored == null ? invocation.getArgument(2) : stored.getValue();
+                });
         doAnswer(invocation -> data.put(invocation.getArgument(0),
                 new Stored(invocation.getArgument(1), invocation.getArgument(2))))
                 .when(container).set(any(NamespacedKey.class), any(PersistentDataType.class), any());

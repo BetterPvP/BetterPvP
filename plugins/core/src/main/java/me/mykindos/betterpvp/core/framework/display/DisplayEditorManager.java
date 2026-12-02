@@ -107,7 +107,8 @@ public class DisplayEditorManager implements Listener {
     }
 
     public void startSelecting(@NotNull Player player) {
-        selecting.refresh(player);
+        // refresh() loads on the common pool, so a swing straight after could miss the entry
+        selecting.put(player, DUMMY);
     }
 
     @EventHandler

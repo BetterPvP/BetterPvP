@@ -123,7 +123,6 @@ class GameStatListenerTest {
     }
 
     @Test
-    @Disabled("CLANS-246: a spectator on record makes List.of winners throw, and the match's results are lost")
     void aSpectatorAtTheEndGetsNoResultAndStopsNobodyElses() {
         final PlayerMock winner = join(red);
         final PlayerMock watcher = join(null);

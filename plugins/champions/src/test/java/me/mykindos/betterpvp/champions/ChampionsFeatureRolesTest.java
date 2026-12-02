@@ -11,6 +11,7 @@ import java.util.Set;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresIn;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresPerRole;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.itemFeaturesNotOnEveryRole;
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.listenersWithoutHandlers;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.unscopedRegistrations;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -47,5 +48,10 @@ class ChampionsFeatureRolesTest {
     @Test
     void everyClassAChampionsFeatureRegistersIsASingleton() {
         assertEquals(Set.of(), unscopedRegistrations(featuresIn(ChampionsModule.class)));
+    }
+
+    @Test
+    void everyListenerAChampionsFeatureRegistersHandlesAnEvent() {
+        assertEquals(Set.of(), listenersWithoutHandlers(featuresIn(ChampionsModule.class)));
     }
 }

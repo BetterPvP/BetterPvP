@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.core.world.model.BPvPWorld;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.World;
-import org.bukkit.event.Listener;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -36,7 +35,7 @@ import java.util.List;
  * </ul>
  */
 @Singleton
-public class TreeRespawnListener implements Listener {
+public class TreeRespawnListener {
 
     private final TreeRespawnManager treeRespawnManager;
 

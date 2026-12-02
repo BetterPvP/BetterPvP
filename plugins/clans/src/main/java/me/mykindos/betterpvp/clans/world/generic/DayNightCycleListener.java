@@ -6,10 +6,9 @@ import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
-import org.bukkit.event.Listener;
 
 @Singleton
-public class DayNightCycleListener implements Listener {
+public class DayNightCycleListener {
 
     private final TypedConfig<DayNightConfig> config;
 

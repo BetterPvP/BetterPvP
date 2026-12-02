@@ -4,14 +4,12 @@ import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import lombok.EqualsAndHashCode;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableGroup;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableGroups;
 import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.text.Component;
 import org.bukkit.NamespacedKey;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
@@ -22,7 +20,7 @@ import java.util.List;
 @EqualsAndHashCode
 public class MoonseerRune implements Socketable {
 
-    public static final NamespacedKey KEY = new NamespacedKey(JavaPlugin.getPlugin(Core.class), "moonseer");
+    public static final NamespacedKey KEY = new NamespacedKey("core", "moonseer");
 
     private final Provider<MoonseerRuneItem> itemProvider;
 

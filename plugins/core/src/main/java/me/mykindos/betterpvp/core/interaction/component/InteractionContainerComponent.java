@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.core.interaction.component;
 
 import com.google.common.base.Preconditions;
 import lombok.Getter;
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.interaction.AbilityDisplay;
 import me.mykindos.betterpvp.core.interaction.DisplayedInteraction;
 import me.mykindos.betterpvp.core.interaction.Interaction;
@@ -21,7 +20,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.NamespacedKey;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -37,7 +35,7 @@ import java.util.Optional;
 @Getter
 public class InteractionContainerComponent implements ItemComponent, LoreComponent {
 
-    public static final NamespacedKey KEY = new NamespacedKey(JavaPlugin.getPlugin(Core.class), "interactions");
+    public static final NamespacedKey KEY = new NamespacedKey("core", "interactions");
     private final InteractionChain chain;
 
     private InteractionContainerComponent(InteractionChain chain) {

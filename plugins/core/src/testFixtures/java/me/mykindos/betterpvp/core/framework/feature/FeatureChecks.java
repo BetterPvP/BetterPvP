@@ -101,25 +101,27 @@ public final class FeatureChecks {
      */
     public static Set<String> unscopedRegistrations(Collection<Class<?>> features) {
         final Set<String> unscoped = new TreeSet<>();
-        final Map<String, Reflections> byRoot = new HashMap<>();
-        for (Class<?> feature : features) {
-            final Reflections reflections = byRoot.computeIfAbsent(pluginRoot(feature.getPackageName()),
-                    root -> new Reflections(root, Scanners.ConstructorsAnnotated));
-            for (String constructor : reflections.get(Scanners.ConstructorsAnnotated.with(Inject.class))) {
-                if (!constructor.startsWith(feature.getName() + ".<init>(")) {
-                    continue;
-                }
-                final String parameters = constructor.substring(constructor.indexOf('(') + 1,
-                        constructor.lastIndexOf(')'));
-                for (String parameter : parameters.isEmpty() ? new String[0] : parameters.split(",\s*")) {
-                    final Class<?> type = loadable(parameter, feature.getClassLoader());
-                    if (type != null && unscopedRegistration(type)) {
-                        unscoped.add(type.getName());
-                    }
-                }
+        for (Class<?> type : injectedParameterTypes(features)) {
+            if (unscopedRegistration(type)) {
+                unscoped.add(type.getName());
             }
         }
         return unscoped;
+    }
+
+    /**
+     * The listeners a feature takes that handle no Bukkit event. A class that only ticks belongs in
+     * {@link Feature#tickers()}, and one that does its work when built needs no {@code Listener} at all. Registering
+     * either with Bukkit adds an empty listener to every server's count.
+     */
+    public static Set<String> listenersWithoutHandlers(Collection<Class<?>> features) {
+        final Set<String> empty = new TreeSet<>();
+        for (Class<?> type : injectedParameterTypes(features)) {
+            if (Listener.class.isAssignableFrom(type) && !handlesEvents(type)) {
+                empty.add(type.getName());
+            }
+        }
+        return empty;
     }
 
     /**
@@ -327,6 +329,46 @@ public final class FeatureChecks {
             return raw;
         }
         return null;
+    }
+
+    // Read from the class files, so a feature that also takes an optional plugin's type can be checked without it
+    private static Set<Class<?>> injectedParameterTypes(Collection<Class<?>> features) {
+        final Set<Class<?>> types = new HashSet<>();
+        final Map<String, Reflections> byRoot = new HashMap<>();
+        for (Class<?> feature : features) {
+            final Reflections reflections = byRoot.computeIfAbsent(pluginRoot(feature.getPackageName()),
+                    root -> new Reflections(root, Scanners.ConstructorsAnnotated));
+            for (String constructor : reflections.get(Scanners.ConstructorsAnnotated.with(Inject.class))) {
+                if (!constructor.startsWith(feature.getName() + ".<init>(")) {
+                    continue;
+                }
+                final String parameters = constructor.substring(constructor.indexOf('(') + 1,
+                        constructor.lastIndexOf(')'));
+                for (String parameter : parameters.isEmpty() ? new String[0] : parameters.split(",\s*")) {
+                    final Class<?> type = loadable(parameter, feature.getClassLoader());
+                    if (type != null) {
+                        types.add(type);
+                    }
+                }
+            }
+        }
+        return types;
+    }
+
+    private static boolean handlesEvents(Class<?> type) {
+        try {
+            for (Class<?> current = type; current != null; current = current.getSuperclass()) {
+                for (Method method : current.getDeclaredMethods()) {
+                    if (method.isAnnotationPresent(EventHandler.class)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        } catch (LinkageError e) {
+            // Built only where an optional plugin is installed
+            return true;
+        }
     }
 
     private static boolean unscopedRegistration(Class<?> type) {

@@ -14,14 +14,21 @@ import java.util.List;
 public final class CooldownsFeature implements Feature {
 
     private final List<Listener> listeners;
+    private final PersistentCooldownService persistentCooldownService;
 
     @Inject
     CooldownsFeature(CooldownListener cooldownListener, PersistentCooldownService persistentCooldownService) {
-        this.listeners = List.of(cooldownListener, persistentCooldownService);
+        this.listeners = List.of(cooldownListener);
+        this.persistentCooldownService = persistentCooldownService;
     }
 
     @Override
     public Collection<Listener> listeners() {
         return listeners;
+    }
+
+    @Override
+    public Collection<Object> tickers() {
+        return List.of(persistentCooldownService);
     }
 }

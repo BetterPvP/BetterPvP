@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.core.framework.inviting;
 
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
-import org.bukkit.event.Listener;
 
 import java.util.Collection;
 import java.util.List;
@@ -12,15 +11,15 @@ import java.util.List;
  */
 public final class InvitesFeature implements Feature {
 
-    private final List<Listener> listeners;
+    private final InviteListener inviteListener;
 
     @Inject
     InvitesFeature(InviteListener inviteListener) {
-        this.listeners = List.of(inviteListener);
+        this.inviteListener = inviteListener;
     }
 
     @Override
-    public Collection<Listener> listeners() {
-        return listeners;
+    public Collection<Object> tickers() {
+        return List.of(inviteListener);
     }
 }

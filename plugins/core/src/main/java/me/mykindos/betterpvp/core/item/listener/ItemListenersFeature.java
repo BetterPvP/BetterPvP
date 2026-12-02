@@ -29,6 +29,7 @@ public final class ItemListenersFeature implements Feature {
 
     private final List<Listener> listeners;
     private final DropProtectionController dropProtection;
+    private final LoreRotationClock loreRotation;
 
     @Inject
     ItemListenersFeature(ArmorListener armor, AttunementListener attunement, DurabilityComponentHandler durability,
@@ -37,8 +38,10 @@ public final class ItemListenersFeature implements Feature {
                          LorePaginationListener lorePages, LoreRotationClock loreRotation,
                          MeleeDamageStatHandler meleeDamage, OverloadListener overload, PurityAssignmentBuilder purity,
                          ReforgingListener reforging, TemperService temper) {
+        // Purity assignment adds its item builder when built, so taking it is all it needs
         this.listeners = List.of(armor, attunement, durability, dropProtectionListener, behavior, localeRefresh,
-                lorePages, loreRotation, meleeDamage, overload, purity, reforging, temper);
+                lorePages, meleeDamage, overload, reforging, temper);
+        this.loreRotation = loreRotation;
         this.dropProtection = dropProtection;
     }
 
@@ -51,5 +54,10 @@ public final class ItemListenersFeature implements Feature {
     @Override
     public Collection<Reloadable> reloadables() {
         return List.of(dropProtection);
+    }
+
+    @Override
+    public Collection<Object> tickers() {
+        return List.of(loreRotation);
     }
 }

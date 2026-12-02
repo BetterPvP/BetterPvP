@@ -21,16 +21,23 @@ import java.util.List;
 public final class SmartBlocksFeature implements Feature {
 
     private final List<Listener> listeners;
+    private final SmartBlockTicker ticker;
 
     @Inject
     SmartBlocksFeature(NoteBlockStates noteBlockStates, PackSmartBlockInteractionService interactions,
                        SmartBlockChunkListener chunks, SmartBlockInteractionListener interactionListener,
                        SmartBlockRemovalListener removals, SmartBlockTicker ticker, SmartBlockWorldListener worlds) {
-        this.listeners = List.of(noteBlockStates, interactions, chunks, interactionListener, removals, ticker, worlds);
+        this.listeners = List.of(noteBlockStates, interactions, chunks, interactionListener, removals, worlds);
+        this.ticker = ticker;
     }
 
     @Override
     public Collection<Listener> listeners() {
         return listeners;
+    }
+
+    @Override
+    public Collection<Object> tickers() {
+        return List.of(ticker);
     }
 }

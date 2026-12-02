@@ -23,9 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Core has no classpath scan for listeners or reload hooks, so a listener or reloadable that no feature takes would
- * never be registered or reloaded. Every concrete listener with an event handler or ticker, and every concrete
- * reloadable, in core's main sources is a constructor parameter of a feature or a parameter of a module's binding,
- * apart from the few named here that register themselves.
+ * never be registered or reloaded. Every concrete listener with an event handler, every class that ticks, and every
+ * concrete reloadable in core's main sources is a constructor parameter of a feature or a parameter of a module's
+ * binding, apart from the few named here that register themselves.
  * <p>
  * Works on class names, as {@link FeatureChecks} does, so listeners for optional plugins that aren't on the test
  * classpath don't have to load.
@@ -47,8 +47,9 @@ class CoreListenersFromFeaturesTest {
 
         final Set<String> needed = new HashSet<>();
         reflections.get(Scanners.MethodsAnnotated.with(EventHandler.class)).forEach(m -> needed.add(owner(m)));
-        reflections.get(Scanners.MethodsAnnotated.with(UpdateEvent.class)).forEach(m -> needed.add(owner(m)));
         needed.removeIf(name -> !reflections.get(Scanners.SubTypes.of(Listener.class)).contains(name));
+        // A ticker needs no Listener, only a feature that hands it over
+        reflections.get(Scanners.MethodsAnnotated.with(UpdateEvent.class)).forEach(m -> needed.add(owner(m)));
         needed.addAll(reflections.get(Scanners.SubTypes.of(Reloadable.class)));
 
         final Set<String> features = reflections.get(Scanners.SubTypes.of(Feature.class));

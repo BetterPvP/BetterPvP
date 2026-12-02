@@ -53,6 +53,20 @@ class CoreFeatureBindingTest {
                 FeatureChecks.unscopedRegistrations(Set.of(ScopeCheckFeature.class)));
     }
 
+    @Test
+    void everyListenerACoreFeatureRegistersHandlesAnEvent() {
+        final Set<Class<?>> features = componentModules().stream()
+                .flatMap(module -> FeatureChecks.featuresIn(module).stream())
+                .collect(Collectors.toSet());
+        assertEquals(Set.of(), FeatureChecks.listenersWithoutHandlers(features));
+    }
+
+    @Test
+    void theListenerCheckFindsOneWithoutHandlers() {
+        assertEquals(Set.of(UnscopedListener.class.getName()),
+                FeatureChecks.listenersWithoutHandlers(Set.of(ScopeCheckFeature.class)));
+    }
+
     /** A class name, or a package name for its {@code package-info}, declared in core's main sources. */
     private static boolean declaredInMainSources(String name) {
         try {

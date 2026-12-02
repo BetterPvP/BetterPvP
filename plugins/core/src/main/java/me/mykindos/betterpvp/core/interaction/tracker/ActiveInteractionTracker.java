@@ -19,7 +19,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 
 import java.util.Iterator;
 import java.util.Map;
@@ -31,7 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @CustomLog
 @Singleton
-public class ActiveInteractionTracker implements Listener {
+public class ActiveInteractionTracker {
 
     private final Map<ActiveInteractionKey, ActiveInteraction> activeInteractions = new ConcurrentHashMap<>();
     private final InteractionExecutor executor;

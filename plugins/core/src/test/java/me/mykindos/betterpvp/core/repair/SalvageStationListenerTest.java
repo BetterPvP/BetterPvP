@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.repair;
 
+import me.mykindos.betterpvp.core.framework.feature.MenuWindows;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
@@ -12,6 +13,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -35,10 +37,11 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-// Epic and attuned pristine gear open a confirmation menu, which needs InvUI to know a plugin, so those are left to a
-// playtest.
 @DisplayName("Right-clicking a stonecutter salvages the held gear into reinforcements")
 class SalvageStationListenerTest {
+
+    // The confirmation menu's first yes button
+    private static final int YES = 10;
 
     private final ItemFactory items = mock(ItemFactory.class);
     private final SalvageService salvage = mock(SalvageService.class);
@@ -51,6 +54,7 @@ class SalvageStationListenerTest {
     @BeforeEach
     void setUp() {
         server = MockBukkit.mock();
+        MenuWindows.open();
         player = server.addPlayer();
         stonecutter = player.getWorld().getBlockAt(0, 64, 0);
         stonecutter.setType(Material.STONECUTTER);
@@ -75,8 +79,53 @@ class SalvageStationListenerTest {
 
         assertTrue(event.isCancelled());
         assertEquals(0, sword.getAmount());
-        assertEquals(3, player.getInventory().all(Material.IRON_INGOT).values().stream()
-                .mapToInt(ItemStack::getAmount).sum());
+        assertEquals(3, ingots());
+        assertNotNull(player.nextComponentMessage());
+    }
+
+    @Test
+    @DisplayName("epic gear asks first, and confirming uses it up for the reinforcements shown")
+    void epicGearAsksAndConfirmingSalvages() {
+        final ItemStack sword = hold(Material.DIAMOND_SWORD, ItemRarity.EPIC, null);
+
+        click(Action.RIGHT_CLICK_BLOCK, EquipmentSlot.HAND, stonecutter);
+
+        assertEquals(1, sword.getAmount(), "Nothing is salvaged until the player confirms");
+        assertEquals(Material.LIME_CONCRETE, MenuWindows.shown(player).getItem(YES).getType());
+
+        MenuWindows.click(player, YES, ClickType.LEFT);
+
+        assertEquals(0, sword.getAmount());
+        assertEquals(3, ingots());
+        assertNotNull(player.nextComponentMessage());
+    }
+
+    @Test
+    @DisplayName("declining the confirmation keeps the gear")
+    void decliningKeepsTheGear() {
+        final ItemStack sword = hold(Material.DIAMOND_SWORD, ItemRarity.LEGENDARY, null);
+        click(Action.RIGHT_CLICK_BLOCK, EquipmentSlot.HAND, stonecutter);
+
+        MenuWindows.click(player, 14, ClickType.LEFT);
+
+        assertEquals(1, sword.getAmount());
+        assertEquals(0, ingots());
+    }
+
+    @Test
+    @DisplayName("attuned pristine gear asks too, and swapping items before confirming salvages nothing")
+    void swappingBeforeConfirmingSalvagesNothing() {
+        final ItemStack sword = hold(Material.IRON_SWORD, ItemRarity.RARE,
+                new PurityComponent(ItemPurity.PRISTINE, true));
+        click(Action.RIGHT_CLICK_BLOCK, EquipmentSlot.HAND, stonecutter);
+        assertEquals(1, sword.getAmount());
+
+        player.getInventory().setItemInMainHand(new ItemStack(Material.DIRT));
+        MenuWindows.click(player, YES, ClickType.LEFT);
+
+        assertEquals(1, sword.getAmount());
+        assertEquals(1, player.getInventory().getItemInMainHand().getAmount());
+        assertEquals(0, ingots());
         assertNotNull(player.nextComponentMessage());
     }
 
@@ -122,6 +171,10 @@ class SalvageStationListenerTest {
         assertFalse(click(Action.LEFT_CLICK_BLOCK, EquipmentSlot.HAND, stonecutter).isCancelled());
         assertFalse(click(Action.RIGHT_CLICK_BLOCK, EquipmentSlot.OFF_HAND, stonecutter).isCancelled());
         verify(salvage, never()).resolve(any(), any());
+    }
+
+    private int ingots() {
+        return player.getInventory().all(Material.IRON_INGOT).values().stream().mapToInt(ItemStack::getAmount).sum();
     }
 
     private ItemStack hold(Material material, ItemRarity tier, PurityComponent purity) {

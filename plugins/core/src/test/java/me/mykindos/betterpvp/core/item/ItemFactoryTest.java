@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.core.item.model.VanillaItem;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.AfterEach;
@@ -27,8 +28,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DisplayName("The item factory makes stacks that remember their item, and reads any stack back as an item")
 class ItemFactoryTest {
 
-    private static final NamespacedKey SWORD = new NamespacedKey("core", "steel_sword");
-
     private ItemRegistry registry;
     private ItemFactory factory;
     private BaseItem sword;
@@ -36,12 +35,15 @@ class ItemFactoryTest {
     @BeforeEach
     void setUp() {
         MockBukkit.mock();
+        // MockBukkit fills its item registry on first use. Fill it here, before the registry's background loader
+        // reaches it from another thread, or a material can intermittently read as not an item.
+        Registry.ITEM.forEach(type -> { });
         registry = new ItemRegistry();
         // Vanilla fallbacks register in the background, and their outcome is not what these tests pin.
         registry.getVanillaItems().exceptionally(ex -> null).join();
         factory = new ItemFactory(registry, new ComponentSerializationRegistry());
         sword = new VanillaItem("Steel Sword", Material.IRON_SWORD, ItemRarity.RARE);
-        registry.registerItem(SWORD, sword);
+        registry.registerItem(new NamespacedKey("core", "steel_sword"), sword);
     }
 
     @AfterEach
@@ -55,7 +57,7 @@ class ItemFactoryTest {
         final ItemInstance created = factory.create(sword);
         final ItemStack stack = created.getItemStack();
 
-        assertEquals(SWORD.toString(), stack.getPersistentDataContainer()
+        assertEquals("core:steel_sword", stack.getPersistentDataContainer()
                 .get(CoreNamespaceKeys.CUSTOM_ITEM_KEY, PersistentDataType.STRING));
         assertEquals(sword.hashCode(), stack.getPersistentDataContainer()
                 .get(CoreNamespaceKeys.BASEITEM_HASHCODE_KEY, PersistentDataType.INTEGER));

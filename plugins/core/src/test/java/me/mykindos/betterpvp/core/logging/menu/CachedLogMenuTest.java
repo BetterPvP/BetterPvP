@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.logging.menu;
 
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.feature.MenuWindows;
 import me.mykindos.betterpvp.core.logging.CachedLog;
 import me.mykindos.betterpvp.core.logging.LogContext;
@@ -57,6 +58,8 @@ class CachedLogMenuTest {
     private static final int REFRESH = 44;
 
     private final LogRepository repository = mock(LogRepository.class);
+    // A core that isn't enabled runs its tasks straight away, so each load lands before the call returns
+    private final Core core = mock(Core.class);
     private final List<CachedLog> stored = new CopyOnWriteArrayList<>();
     private ServerMock server;
     private PlayerMock staff;
@@ -85,7 +88,7 @@ class CachedLogMenuTest {
     void theMenuListsEveryLogForTheClan() {
         open();
 
-        eventually(() -> material(FIRST) == Material.LIME_BED && material(SECOND) == Material.RED_BED);
+        assertShows(() -> material(FIRST) == Material.LIME_BED && material(SECOND) == Material.RED_BED);
         assertNull(MenuWindows.shown(staff).getItem(THIRD));
         assertEquals(Material.EMERALD_BLOCK, material(REFRESH));
     }
@@ -93,73 +96,73 @@ class CachedLogMenuTest {
     @Test
     void choosingAnActionShowsOnlyItsLogs() {
         open();
-        eventually(() -> material(SECOND) == Material.RED_BED);
+        assertShows(() -> material(SECOND) == Material.RED_BED);
 
         // The actions sort as All, CLAN_JOIN, CLAN_LEAVE
         MenuWindows.click(staff, ACTION, ClickType.LEFT);
-        eventually(() -> material(FIRST) == Material.LIME_BED && material(SECOND) == null);
+        assertShows(() -> material(FIRST) == Material.LIME_BED && material(SECOND) == null);
 
         MenuWindows.click(staff, ACTION, ClickType.LEFT);
-        eventually(() -> material(FIRST) == Material.RED_BED && material(SECOND) == null);
+        assertShows(() -> material(FIRST) == Material.RED_BED && material(SECOND) == null);
 
         MenuWindows.click(staff, ACTION, ClickType.LEFT);
-        eventually(() -> material(FIRST) == Material.LIME_BED && material(SECOND) == Material.RED_BED);
+        assertShows(() -> material(FIRST) == Material.LIME_BED && material(SECOND) == Material.RED_BED);
 
         MenuWindows.click(staff, ACTION, ClickType.RIGHT);
-        eventually(() -> material(FIRST) == Material.RED_BED && material(SECOND) == null);
+        assertShows(() -> material(FIRST) == Material.RED_BED && material(SECOND) == null);
     }
 
     @Test
     void choosingAContextAndOneOfItsValuesShowsOnlyMatchingLogs() {
         open();
-        eventually(() -> material(SECOND) == Material.RED_BED);
+        assertShows(() -> material(SECOND) == Material.RED_BED);
 
         // The categories sort as All, Clan, ClanName, Client, ClientName, so going back once wraps to ClientName,
         // whose values sort as Alice then Bob
         MenuWindows.click(staff, CATEGORY, ClickType.RIGHT);
-        eventually(() -> material(FIRST) == Material.LIME_BED && material(SECOND) == null);
+        assertShows(() -> material(FIRST) == Material.LIME_BED && material(SECOND) == null);
 
         MenuWindows.click(staff, VALUE, ClickType.LEFT);
-        eventually(() -> material(FIRST) == Material.RED_BED && material(SECOND) == null);
+        assertShows(() -> material(FIRST) == Material.RED_BED && material(SECOND) == null);
 
         MenuWindows.click(staff, VALUE, ClickType.LEFT);
-        eventually(() -> material(FIRST) == Material.LIME_BED && material(SECOND) == null);
+        assertShows(() -> material(FIRST) == Material.LIME_BED && material(SECOND) == null);
 
         MenuWindows.click(staff, VALUE, ClickType.RIGHT);
-        eventually(() -> material(FIRST) == Material.RED_BED && material(SECOND) == null);
+        assertShows(() -> material(FIRST) == Material.RED_BED && material(SECOND) == null);
     }
 
     @Test
     void aContextEveryLogSharesKeepsThemAll() {
         open();
-        eventually(() -> material(SECOND) == Material.RED_BED);
+        assertShows(() -> material(SECOND) == Material.RED_BED);
 
         MenuWindows.click(staff, CATEGORY, ClickType.LEFT);
 
-        eventually(() -> material(FIRST) == Material.LIME_BED && material(SECOND) == Material.RED_BED);
+        assertShows(() -> material(FIRST) == Material.LIME_BED && material(SECOND) == Material.RED_BED);
     }
 
     @Test
     void choosingAValueWhileShowingEverythingDoesNothing() {
         open();
-        eventually(() -> material(SECOND) == Material.RED_BED);
+        assertShows(() -> material(SECOND) == Material.RED_BED);
 
         MenuWindows.click(staff, VALUE, ClickType.LEFT);
         MenuWindows.click(staff, VALUE, ClickType.RIGHT);
 
-        eventually(() -> material(FIRST) == Material.LIME_BED && material(SECOND) == Material.RED_BED);
+        assertShows(() -> material(FIRST) == Material.LIME_BED && material(SECOND) == Material.RED_BED);
     }
 
     @Test
     void refreshingPicksUpNewLogs() {
         open();
-        eventually(() -> material(SECOND) == Material.RED_BED);
+        assertShows(() -> material(SECOND) == Material.RED_BED);
         stored.add(log("CLAN_JOIN", BOB, "Bob", 50));
 
         MenuWindows.click(staff, REFRESH, ClickType.LEFT);
 
-        eventually(() -> material(THIRD) == Material.LIME_BED);
-        eventually(() -> material(REFRESH) == Material.EMERALD_BLOCK);
+        assertShows(() -> material(THIRD) == Material.LIME_BED);
+        assertShows(() -> material(REFRESH) == Material.EMERALD_BLOCK);
     }
 
     @Test
@@ -169,13 +172,13 @@ class CachedLogMenuTest {
 
         open();
 
-        eventually(() -> material(FIRST) == Material.BARRIER);
+        assertShows(() -> material(FIRST) == Material.BARRIER);
     }
 
     @Test
     void aLogWithNothingBehindItStaysPut() {
         open();
-        eventually(() -> material(FIRST) == Material.LIME_BED);
+        assertShows(() -> material(FIRST) == Material.LIME_BED);
 
         final Inventory before = MenuWindows.shown(staff);
 
@@ -216,7 +219,7 @@ class CachedLogMenuTest {
         MenuWindows.click(staff, SECOND, ClickType.LEFT);
 
         // The logs where Alice is the target come in too
-        eventually(() -> material(FIRST) == Material.RED_BED && material(SECOND) == Material.LIME_BED);
+        assertShows(() -> material(FIRST) == Material.RED_BED && material(SECOND) == Material.LIME_BED);
     }
 
     @Test
@@ -227,7 +230,7 @@ class CachedLogMenuTest {
 
         MenuWindows.click(staff, FIRST, ClickType.LEFT);
 
-        eventually(() -> material(FIRST) == Material.RED_BED && material(SECOND) == null);
+        assertShows(() -> material(FIRST) == Material.RED_BED && material(SECOND) == null);
     }
 
     @Test
@@ -240,20 +243,16 @@ class CachedLogMenuTest {
         assertEquals(Material.GRASS_BLOCK, unloaded.getItemProvider().get().getType());
     }
 
-    // Logs that finish loading while the window is being built never reach it, so the window opens once they're in
     private void open() {
-        final CachedLogMenu menu = new CachedLogMenu("Clan history", LogContext.CLAN, CLAN, "CLAN_",
-                CachedLogMenu.CLANS_ADMIN, null, repository, null);
-        eventually(() -> menu.getItem(1, 1) != null
-                && menu.getItem(1, 1).getItemProvider().get().getType() != Material.PAPER);
-        menu.show(staff);
+        new CachedLogMenu("Clan history", LogContext.CLAN, CLAN, "CLAN_", CachedLogMenu.CLANS_ADMIN, core, repository,
+                null).show(staff);
     }
 
     private void showRepositoryMenu() {
         final Windowed previous = mock(Windowed.class);
         new LogRepositoryMenu("Item", List.of(
-                new UUIDItemButton("Sword", "item-1", null, repository, previous),
-                new PlayerItemButton("Alice", ALICE, "Player", null, repository, previous),
+                new UUIDItemButton("Sword", "item-1", core, repository, previous),
+                new PlayerItemButton("Alice", ALICE, "Player", core, repository, previous),
                 new LocationButton(new Location(staff.getWorld(), 4, 64, 5), true, previous)),
                 previous).show(staff);
     }
@@ -272,29 +271,14 @@ class CachedLogMenuTest {
         return new CachedLog("", action, timestamp, context);
     }
 
-    // Logs load off the main thread, so the window fills in a moment after it opens or a filter changes
-    private void eventually(BooleanSupplier condition) {
-        final long deadline = System.currentTimeMillis() + 5_000;
-        while (System.currentTimeMillis() < deadline) {
-            if (condition.getAsBoolean()) {
-                return;
-            }
-            try {
-                Thread.sleep(10);
-            } catch (InterruptedException exception) {
-                Thread.currentThread().interrupt();
-                break;
-            }
+    private void assertShows(BooleanSupplier condition) {
+        if (condition.getAsBoolean()) {
+            return;
         }
-        if (!condition.getAsBoolean()) {
-            if (!(staff.getOpenInventory().getTopInventory().getSize() > 5)) {
-                fail("the menu never loaded");
-            }
-            final List<Material> shown = new ArrayList<>();
-            for (int slot = FIRST; slot <= THIRD; slot++) {
-                shown.add(material(slot));
-            }
-            fail("the menu never showed what was expected, its first row holds " + shown);
+        final List<Material> shown = new ArrayList<>();
+        for (int slot = FIRST; slot <= THIRD; slot++) {
+            shown.add(material(slot));
         }
+        fail("the menu doesn't show what was expected, its first row holds " + shown);
     }
 }

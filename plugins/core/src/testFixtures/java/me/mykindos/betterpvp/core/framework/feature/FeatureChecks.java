@@ -12,6 +12,7 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
+import me.mykindos.betterpvp.core.framework.role.RunsOn;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -33,6 +34,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Deque;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -167,6 +169,38 @@ public final class FeatureChecks {
             }
         }
         return gated;
+    }
+
+    /**
+     * The classes and packages under {@code packagePrefix} whose {@link RunsOn} lets in every role without a reason to.
+     * <p>
+     * A class with no {@code @RunsOn} on it or its packages already runs everywhere, so that is how "every role" is
+     * said. {@code @RunsOn(ServerRole.ALL)} is only for widening a class inside a package that is narrower. Listing
+     * all five roles by hand reads as a choice and stops matching as soon as a role is added. Each entry is a class
+     * name, or a package name for a {@code package-info}.
+     */
+    public static Set<String> everyRoleSpelledOut(String packagePrefix) {
+        final Set<String> spelledOut = new TreeSet<>();
+        final Reflections reflections = new Reflections(packagePrefix, Scanners.TypesAnnotated);
+        for (String name : reflections.get(Scanners.TypesAnnotated.with(RunsOn.class))) {
+            final Class<?> type = loadable(name, FeatureChecks.class.getClassLoader());
+            if (type == null || !type.getName().startsWith(packagePrefix)) {
+                continue;
+            }
+            final RunsOn runsOn = type.getAnnotation(RunsOn.class);
+            if (runsOn == null) {
+                continue;
+            }
+            final boolean listsEveryRole = !Arrays.asList(runsOn.value()).contains(ServerRole.ALL)
+                    && letsInEveryRole(runsOn);
+            final RunsOn enclosing = enclosingRunsOn(type);
+            final boolean widensNothing = Arrays.asList(runsOn.value()).contains(ServerRole.ALL)
+                    && (enclosing == null || letsInEveryRole(enclosing));
+            if (listsEveryRole || widensNothing) {
+                spelledOut.add(type.getSimpleName().equals("package-info") ? type.getPackageName() : type.getName());
+            }
+        }
+        return spelledOut;
     }
 
     /**
@@ -422,6 +456,33 @@ public final class FeatureChecks {
         } catch (ClassNotFoundException e) {
             return true;
         }
+    }
+
+    private static boolean letsInEveryRole(RunsOn runsOn) {
+        final Set<ServerRole> declared = EnumSet.copyOf(Arrays.asList(runsOn.value()));
+        return declared.contains(ServerRole.ALL)
+                || declared.containsAll(EnumSet.complementOf(EnumSet.of(ServerRole.ALL)));
+    }
+
+    // The declaration a class or package-info would fall back to without its own, as RoleGate looks it up
+    private static RunsOn enclosingRunsOn(Class<?> type) {
+        for (Class<?> outer = type.getEnclosingClass(); outer != null; outer = outer.getEnclosingClass()) {
+            if (outer.isAnnotationPresent(RunsOn.class)) {
+                return outer.getAnnotation(RunsOn.class);
+            }
+        }
+        String packageName = type.getPackageName();
+        if (type.getSimpleName().equals("package-info")) {
+            packageName = packageName.contains(".") ? packageName.substring(0, packageName.lastIndexOf('.')) : "";
+        }
+        while (!packageName.isEmpty()) {
+            final Class<?> packageInfo = loadable(packageName + ".package-info", type.getClassLoader());
+            if (packageInfo != null && packageInfo.isAnnotationPresent(RunsOn.class)) {
+                return packageInfo.getAnnotation(RunsOn.class);
+            }
+            packageName = packageName.contains(".") ? packageName.substring(0, packageName.lastIndexOf('.')) : "";
+        }
+        return null;
     }
 
     // A typed config is a class with a static read(ExtendedYamlConfiguration) that returns itself. Read from the class

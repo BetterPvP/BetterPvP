@@ -26,6 +26,8 @@ import java.util.logging.Logger;
 
 import static net.bytebuddy.matcher.ElementMatchers.is;
 import static net.bytebuddy.matcher.ElementMatchers.named;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -100,6 +102,13 @@ public final class MenuWindows {
         when(view.convertSlot(slot)).thenReturn(slot);
         when(view.getInventory(slot)).thenReturn(top);
         when(view.getSlotType(slot)).thenReturn(InventoryType.SlotType.CONTAINER);
+        // The clicked item and the cursor are read and written live, so a click picks up or puts down as in game
+        when(view.getItem(slot)).thenAnswer(invocation -> top.getItem(slot));
+        when(view.getCursor()).thenAnswer(invocation -> player.getItemOnCursor());
+        doAnswer(invocation -> {
+            player.setItemOnCursor(invocation.getArgument(0));
+            return null;
+        }).when(view).setCursor(any());
         final InventoryClickEvent event = new InventoryClickEvent(view, InventoryType.SlotType.CONTAINER, slot, click,
                 InventoryAction.PICKUP_ALL);
         Bukkit.getPluginManager().callEvent(event);

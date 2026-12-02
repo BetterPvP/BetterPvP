@@ -321,7 +321,7 @@ public class LootTableDeserializer implements JsonDeserializer<LootTable> {
 
         Optional<LootEntryParser> parser = Optional.ofNullable(builtIns.get(type)).or(() -> LootEntryRegistry.get(type));
         if (parser.isEmpty()) {
-            log.warn("Unknown loot entry type '{}' - skipping entry. Did you register it in onLoad()?", type);
+            log.warn("Unknown loot entry type '{}' - skipping entry. Did you register it in onLoad()?", type).submit();
             return Optional.empty();
         }
         return Optional.of(parser.get().parse(entryObj, replacementStrategy));

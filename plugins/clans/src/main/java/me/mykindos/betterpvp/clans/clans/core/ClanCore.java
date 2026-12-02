@@ -144,7 +144,7 @@ public final class ClanCore {
                 this.teleportTask = null;
             }, 40L);
         }).exceptionally(ex -> {
-            log.error("Failed to teleport player to core location", ex);
+            log.error("Failed to teleport player to core location", ex).submit();
             return null;
         });
     }

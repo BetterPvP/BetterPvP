@@ -66,11 +66,11 @@ public class GlobalCombatStatsRepository extends CombatStatsRepository<GlobalCom
                     data.attach(attachment);
                 });
             } catch (Exception ex) {
-                log.error("Failed to load combat data for " + player, ex);
+                log.error("Failed to load combat data for " + player, ex).submit();
             }
             return data;
         }).exceptionally(throwable -> {
-            log.error("Failed to load combat data for " + player, throwable);
+            log.error("Failed to load combat data for " + player, throwable).submit();
             return null;
         });
     }

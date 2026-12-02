@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.core.client.gamer.properties.GamerPropertyUpdateEve
 import me.mykindos.betterpvp.core.client.properties.ClientPropertyUpdateEvent;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.loader.CommandLoader;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.economy.ledger.DatabaseLedgerJournal;
@@ -80,6 +81,7 @@ import java.util.stream.Stream;
 
 import static me.mykindos.betterpvp.core.utilities.SnowflakeIdGenerator.ID_GENERATOR;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -365,9 +367,16 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
         }
     }
 
-    /** Core for the code that schedules on it or asks it for its services, which are set once they exist. */
+    /**
+     * Core for the code that schedules on it, asks it for its services, which are set once they exist, or reads its
+     * config files, which start empty and keep what is saved to them.
+     */
     private static Core standInCore() {
         final Core core = mock(Core.class);
+        final Map<String, ExtendedYamlConfiguration> configs = new ConcurrentHashMap<>();
+        when(core.getConfig(anyString())).thenAnswer(call ->
+                configs.computeIfAbsent(call.getArgument(0), name -> new ExtendedYamlConfiguration()));
+        when(core.getConfig()).thenAnswer(call -> core.getConfig("config"));
         when(core.getName()).thenReturn("Core");
         when(core.namespace()).thenReturn("core");
         when(core.isEnabled()).thenReturn(true);

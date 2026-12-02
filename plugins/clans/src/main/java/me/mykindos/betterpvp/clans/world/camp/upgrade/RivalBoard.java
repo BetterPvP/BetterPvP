@@ -20,7 +20,6 @@ import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -38,7 +37,7 @@ import java.util.Optional;
  */
 @Singleton
 @CustomLog
-public class RivalBoard implements Listener {
+public class RivalBoard {
 
     public static final String ID = "rival_board";
 

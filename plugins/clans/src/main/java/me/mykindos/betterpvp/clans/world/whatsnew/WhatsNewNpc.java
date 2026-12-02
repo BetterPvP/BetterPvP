@@ -17,7 +17,6 @@ import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -56,7 +55,7 @@ import org.jetbrains.annotations.NotNull;
  * @see me.mykindos.betterpvp.clans.world.mine.TrainingMineNpc for why dialogue like this is built in code
  */
 @Singleton
-public class WhatsNewNpc implements Listener {
+public class WhatsNewNpc {
 
     /** The name a marker carries to become this NPC, and the id the tour is registered and played under. */
     public static final String INTERACTION = "whats_new";

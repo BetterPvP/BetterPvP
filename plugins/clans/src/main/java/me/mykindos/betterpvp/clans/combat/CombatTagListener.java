@@ -18,12 +18,11 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Particle;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 
 import java.util.Random;
 
 @Singleton
-public class CombatTagListener implements Listener {
+public class CombatTagListener {
     private final ClientManager clientManager;
     private final EffectManager effectManager;
     private final ClanManager clanManager;

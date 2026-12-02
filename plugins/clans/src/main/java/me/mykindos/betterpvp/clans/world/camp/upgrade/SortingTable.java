@@ -16,7 +16,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -33,7 +32,7 @@ import java.util.Set;
  * and offhand stay put. Used from its page, or straight away by right-clicking its piece.
  */
 @Singleton
-public class SortingTable implements Listener {
+public class SortingTable {
 
     public static final String ID = "sorting_table";
 

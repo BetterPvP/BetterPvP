@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 
 /**
@@ -28,7 +27,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
  * system, mirroring how {@code VoidWorldListener} guards its world.
  */
 @Singleton
-public class OceanDamageListener implements Listener {
+public class OceanDamageListener {
 
     private final Clans clans;
     private final ZoneManager zoneManager;

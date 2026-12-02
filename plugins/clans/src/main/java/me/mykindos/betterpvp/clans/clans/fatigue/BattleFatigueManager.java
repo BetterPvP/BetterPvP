@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 
 import java.util.Set;
 import java.util.UUID;
@@ -34,7 +33,7 @@ import java.util.UUID;
  */
 @Singleton
 @CustomLog
-public class BattleFatigueManager extends Manager<String, BattleFatigue> implements Listener {
+public class BattleFatigueManager extends Manager<String, BattleFatigue> {
 
     private final TypedConfig<BattleFatigueConfig> battleFatigueConfig;
 

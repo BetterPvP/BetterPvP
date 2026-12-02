@@ -40,8 +40,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 
 /**
  * An admin edits display entities in game: summon one, pick one out by swinging at it, then move, scale, rotate and
@@ -62,7 +65,7 @@ class DisplayEditingTest {
         world = server.addSimpleWorld("displays");
         admin = server.addPlayer();
         admin.teleport(new Location(world, 0, 64, 0, 90, 45));
-        editor = new NoGlowEditor(clientManager);
+        editor = noGlowEditor();
         graph = new ConstructorGraph(Map.of(ClientManager.class, clientManager, DisplayEditorManager.class, editor));
     }
 
@@ -220,36 +223,26 @@ class DisplayEditingTest {
         assertNotNull(admin.nextComponentMessage());
     }
 
-    private Display summoned() {
-        graph.get(DisplaySummonSubCommand.class).execute(admin, null, "block", "stone");
-        return editor.getSelectedDisplay(admin);
-    }
-
-    /**
-     * Keeps selections as the editor does, without the glow: that goes through packet classes that only load on a
-     * real server.
-     */
-    private static final class NoGlowEditor extends DisplayEditorManager {
-
-        private final Map<Player, Display> selected = new HashMap<>();
-
-        NoGlowEditor(ClientManager clientManager) {
-            super(clientManager);
-        }
-
-        @Override
-        public boolean selectDisplay(Player player, Display display) {
-            final Display previous = selected.remove(player);
+    // Keeps selections as the editor does, without the glow: that goes through packet classes that only load on a
+    // real server. A spy, since a subclass in this package would count as one of its listeners
+    private DisplayEditorManager noGlowEditor() {
+        final Map<Player, Display> selected = new HashMap<>();
+        final DisplayEditorManager spied = spy(new DisplayEditorManager(clientManager));
+        doAnswer(call -> {
+            final Display previous = selected.remove(call.<Player>getArgument(0));
+            final Display display = call.getArgument(1);
             if (display == null) {
                 return previous != null;
             }
-            selected.put(player, display);
+            selected.put(call.getArgument(0), display);
             return true;
-        }
+        }).when(spied).selectDisplay(any(), any());
+        doAnswer(call -> selected.get(call.<Player>getArgument(0))).when(spied).getSelectedDisplay(any());
+        return spied;
+    }
 
-        @Override
-        public Display getSelectedDisplay(Player player) {
-            return selected.get(player);
-        }
+    private Display summoned() {
+        graph.get(DisplaySummonSubCommand.class).execute(admin, null, "block", "stone");
+        return editor.getSelectedDisplay(admin);
     }
 }

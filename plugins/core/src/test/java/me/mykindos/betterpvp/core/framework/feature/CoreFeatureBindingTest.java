@@ -78,6 +78,7 @@ class CoreFeatureBindingTest {
             } catch (ClassNotFoundException missing) {
                 throw new IllegalStateException(missing);
             }
+        }
     }
 
     private static Class<?> load(String name) {
@@ -122,6 +123,8 @@ class CoreFeatureBindingTest {
     void noCoreDeclarationSpellsOutEveryRole() {
         final Set<String> inMain = FeatureChecks.everyRoleSpelledOut("me.mykindos.betterpvp.core").stream()
                 .filter(CoreFeatureBindingTest::declaredInMainSources)
+                .collect(Collectors.toCollection(TreeSet::new));
+        assertEquals(Set.of(), inMain);
     }
 
     @Test

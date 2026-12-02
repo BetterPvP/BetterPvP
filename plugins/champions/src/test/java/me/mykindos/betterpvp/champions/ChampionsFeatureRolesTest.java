@@ -8,6 +8,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
 
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.adaptersOffFeatures;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.everyRoleSpelledOut;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresIn;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresPerRole;
@@ -59,5 +60,10 @@ class ChampionsFeatureRolesTest {
     @Test
     void everyListenerAChampionsFeatureRegistersHandlesAnEvent() {
         assertEquals(Set.of(), listenersWithoutHandlers(featuresIn(ChampionsModule.class)));
+    }
+
+    @Test
+    void onlyChampionsFeaturesCarryPluginAdapters() {
+        assertEquals(Set.of(), adaptersOffFeatures("me.mykindos.betterpvp.champions"));
     }
 }

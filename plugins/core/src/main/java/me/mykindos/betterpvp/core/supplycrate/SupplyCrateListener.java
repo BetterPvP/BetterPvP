@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import com.ticxo.modelengine.api.events.BaseEntityInteractEvent;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
@@ -18,7 +17,6 @@ import java.util.Iterator;
 import java.util.Optional;
 
 @Singleton
-@PluginAdapter("ModelEngine")
 public class SupplyCrateListener implements Listener {
 
     private final SupplyCrateController controller;

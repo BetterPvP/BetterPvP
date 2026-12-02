@@ -75,7 +75,10 @@ public class ShadowChatFilterManager extends Manager<String, String> {
                 ctx.insertInto(FILTERED_WORDS)
                         .set(FILTERED_WORDS.WORD, lowercaseWord)
                         .set(FILTERED_WORDS.CREATED_BY, addedBy.getId())
+                        .set(FILTERED_WORDS.CREATED_AT, System.currentTimeMillis())
                         .execute();
+                // The filter reads this set, so the word is caught from now on rather than after a reload
+                filteredWords.add(lowercaseWord);
 
                 return true;
             } catch (DataAccessException ex) {
@@ -113,6 +116,7 @@ public class ShadowChatFilterManager extends Manager<String, String> {
             try {
                 int deleted = ctx.deleteFrom(FILTERED_WORDS).where(FILTERED_WORDS.WORD.eq(lowercaseWord)).execute();
                 log.info("Deleted {} filtered words matching: {}", deleted, lowercaseWord).submit();
+                filteredWords.remove(lowercaseWord);
                 return true;
             } catch (DataAccessException ex) {
                 log.error("Failed to delete filtered words matching: {}", lowercaseWord, ex).submit();

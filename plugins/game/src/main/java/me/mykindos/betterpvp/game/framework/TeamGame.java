@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.game.GamePlugin;
 import me.mykindos.betterpvp.game.framework.configuration.TeamGameConfiguration;
 import me.mykindos.betterpvp.game.framework.manager.PlayerListManager;
 import me.mykindos.betterpvp.game.framework.model.player.Participant;
+import me.mykindos.betterpvp.game.framework.model.player.PlayerController;
 import me.mykindos.betterpvp.game.framework.model.team.Team;
 import me.mykindos.betterpvp.game.framework.model.team.TeamProperties;
 import net.kyori.adventure.text.Component;
@@ -225,17 +226,19 @@ public abstract non-sealed class TeamGame<C extends TeamGameConfiguration> exten
 
     /**
      * Checks if this {@link TeamGame} is balanced
+     * @param playerController Who is playing and who is spectating
      * @return {@code true} if balanced, {@code false} otherwise
      */
-    public boolean isBalanced() {
-        return getConfiguration().getTeamBalancerProvider().isBalanced(this);
+    public boolean isBalanced(PlayerController playerController) {
+        return getConfiguration().getTeamBalancerProvider().isBalanced(this, playerController);
     }
 
     /**
      * Balances this {@link TeamGame}
+     * @param playerController Who is playing and who is spectating
      */
-    public void balanceTeams() {
-        getConfiguration().getTeamBalancerProvider().balanceTeams(this);
+    public void balanceTeams(PlayerController playerController) {
+        getConfiguration().getTeamBalancerProvider().balanceTeams(this, playerController);
     }
 
 }

@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 import dagger.Component;
 import dagger.Module;
 import me.mykindos.betterpvp.adaptercheck.AdaptedHelper;
+import me.mykindos.betterpvp.rolecheck.RedundantlyEverywhere;
 import me.mykindos.betterpvp.scopecheck.ScopeCheckFeature;
 import me.mykindos.betterpvp.scopecheck.UnscopedListener;
 import org.junit.jupiter.api.Test;
@@ -67,6 +68,18 @@ class CoreFeatureBindingTest {
                 FeatureChecks.listenersWithoutHandlers(Set.of(ScopeCheckFeature.class)));
     }
 
+    /** A class name, or a package name for its {@code package-info}, declared in core's main sources. */
+    private static boolean declaredInMainSources(String name) {
+        try {
+            return inMainSources(Class.forName(name));
+        } catch (ClassNotFoundException e) {
+            try {
+                return inMainSources(Class.forName(name + ".package-info"));
+            } catch (ClassNotFoundException missing) {
+                throw new IllegalStateException(missing);
+            }
+    }
+
     private static Class<?> load(String name) {
         try {
             return Class.forName(name);
@@ -106,11 +119,23 @@ class CoreFeatureBindingTest {
     }
 
     @Test
+    void noCoreDeclarationSpellsOutEveryRole() {
+        final Set<String> inMain = FeatureChecks.everyRoleSpelledOut("me.mykindos.betterpvp.core").stream()
+                .filter(CoreFeatureBindingTest::declaredInMainSources)
+    }
+
+    @Test
     void onlyCoreFeaturesCarryPluginAdapters() {
         final Set<String> inMain = FeatureChecks.adaptersOffFeatures("me.mykindos.betterpvp.core").stream()
                 .filter(name -> inMainSources(load(name)))
                 .collect(Collectors.toCollection(TreeSet::new));
         assertEquals(Set.of(), inMain);
+    }
+
+    @Test
+    void theRoleCheckFindsEveryRoleSpelledOutButNotAWidening() {
+        assertEquals(Set.of("me.mykindos.betterpvp.rolecheck", RedundantlyEverywhere.class.getName()),
+                FeatureChecks.everyRoleSpelledOut("me.mykindos.betterpvp.rolecheck"));
     }
 
     @Test

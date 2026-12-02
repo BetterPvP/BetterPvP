@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.client.stats.impl.clans;
 
 import com.google.common.base.Preconditions;
-import joptsimple.internal.Strings;
+import com.google.common.base.Strings;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.CustomLog;

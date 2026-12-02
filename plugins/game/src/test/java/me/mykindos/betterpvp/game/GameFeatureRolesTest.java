@@ -9,9 +9,11 @@ import java.util.Map;
 import java.util.Set;
 
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.adaptersOffFeatures;
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.everyRoleSpelledOut;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresIn;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresPerRole;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.itemFeaturesNotOnEveryRole;
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.listenersWithoutHandlers;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.unscopedRegistrations;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -46,6 +48,16 @@ class GameFeatureRolesTest {
     @Test
     void everyClassAGameFeatureRegistersIsASingleton() {
         assertEquals(Set.of(), unscopedRegistrations(featuresIn(GameModule.class)));
+    }
+
+    @Test
+    void noGameDeclarationSpellsOutEveryRole() {
+        assertEquals(Set.of(), everyRoleSpelledOut("me.mykindos.betterpvp.game"));
+    }
+
+    @Test
+    void everyListenerAGameFeatureRegistersHandlesAnEvent() {
+        assertEquals(Set.of(), listenersWithoutHandlers(featuresIn(GameModule.class)));
     }
 
     @Test

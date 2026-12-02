@@ -23,6 +23,7 @@ public final class LegendsFeature implements Feature {
 
     private final List<Listener> listeners;
     private final List<BaseItem> items;
+    private final MeridianScepter meridianScepter;
 
     @Inject
     LegendsFeature(GiantsBroadsword giantsBroadsword,
@@ -41,7 +42,8 @@ public final class LegendsFeature implements Feature {
             Thornfang thornfang,
             ThunderclapAegis thunderclapAegis,
             WindBlade windBlade) {
-        this.listeners = List.of(giantsBroadsword, meridianScepter, cascadeAbility, soulHarvestAbility);
+        this.listeners = List.of(giantsBroadsword, cascadeAbility, soulHarvestAbility);
+        this.meridianScepter = meridianScepter;
         this.items = List.of(alligatorsTooth, bloomrot, corebrand, giantsBroadsword, hyperAxe, ivybolt, magneticMaul,
                 meridianScepter, mjolnir, rake, scytheOfTheFallenLord, thornfang, thunderclapAegis, windBlade);
     }
@@ -49,6 +51,12 @@ public final class LegendsFeature implements Feature {
     @Override
     public Collection<Listener> listeners() {
         return listeners;
+    }
+
+    /** The scepter moves its beams and healing novas each tick. */
+    @Override
+    public Collection<Object> tickers() {
+        return List.of(meridianScepter);
     }
 
     @Override

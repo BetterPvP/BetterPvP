@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.database.jooq.tables.records.WorldLogsRecord;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
 
@@ -40,12 +39,12 @@ public class WorldLogRepository {
     private static final Gson GSON = new Gson();
 
     @Inject
-    WorldLogRepository(Database database) {
+    WorldLogRepository(Database database, Core core) {
         this.database = database;
 
         createPartitions();
 
-        UtilServer.runTaskTimer(JavaPlugin.getPlugin(Core.class), () -> {
+        UtilServer.runTaskTimer(core, () -> {
             purgeLogs(7);
         }, 100L, 20 * 60 * 60L);
     }

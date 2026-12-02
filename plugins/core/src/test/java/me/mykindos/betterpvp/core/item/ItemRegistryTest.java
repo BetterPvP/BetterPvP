@@ -26,7 +26,6 @@ import static org.mockito.Mockito.when;
 class ItemRegistryTest {
 
     private static final NamespacedKey SWORD = new NamespacedKey("core", "steel_sword");
-    private static final NamespacedKey AXE = new NamespacedKey("champions", "steel_axe");
 
     private ItemRegistry registry;
 
@@ -88,7 +87,7 @@ class ItemRegistryTest {
     void itemsAreFoundByNameAcrossNamespaces() {
         registry.registerItem(SWORD, item(Material.IRON_SWORD));
         registry.registerItem(new NamespacedKey("champions", "steel_sword"), item(Material.IRON_SWORD));
-        registry.registerItem(AXE, item(Material.IRON_AXE));
+        registry.registerItem(new NamespacedKey("champions", "steel_axe"), item(Material.IRON_AXE));
 
         final Map<NamespacedKey, BaseItem> swords = registry.getItemsByKey("STEEL_SWORD");
 

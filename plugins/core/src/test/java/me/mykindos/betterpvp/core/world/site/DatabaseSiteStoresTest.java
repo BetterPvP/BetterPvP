@@ -33,10 +33,8 @@ class DatabaseSiteStoresTest {
     @BeforeAll
     static void database() {
         database = TestPostgres.create(null, "site_stores");
-        for (long client : new long[]{4242L, 5151L}) {
-            database.getDslContext().execute("insert into clients (id, uuid, name) values (" + client + ", '"
-                    + UUID.randomUUID() + "', 'player" + client + "')");
-        }
+        insertClient(4242L);
+        insertClient(5151L);
     }
 
     @BeforeEach
@@ -117,6 +115,11 @@ class DatabaseSiteStoresTest {
                 + "'camps/7, 0, 64, 0, 0, 0', 0)");
 
         assertEquals(List.of(ResidencyStore.Kind.ANCHOR), List.copyOf(store.load(client).keySet()));
+    }
+
+    private static void insertClient(long client) {
+        database.getDslContext().execute("insert into clients (id, uuid, name) values (" + client + ", '"
+                + UUID.randomUUID() + "', 'player" + client + "')");
     }
 
     private static void realm(int id, String server) {

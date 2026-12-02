@@ -5,24 +5,22 @@ import dev.brauw.mapper.region.PointRegion;
 import dev.brauw.mapper.region.Region;
 import me.mykindos.betterpvp.structure.CapturedRegion;
 import me.mykindos.betterpvp.structure.Schematic;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Server;
 import org.bukkit.World;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.MockBukkit;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * The anchor decides where every copy of a structure lands and which way it faces, so the rules for finding it are
@@ -34,12 +32,13 @@ class StructureAnchorTest {
 
     @BeforeAll
     static void installServer() {
-        if (Bukkit.getServer() != null) {
-            return;
-        }
-        final Server server = mock(Server.class);
-        when(server.getLogger()).thenReturn(Logger.getLogger("structure-anchor-test"));
-        Bukkit.setServer(server);
+        // A mock server that outlived this class would stop every later MockBukkit test from starting its own.
+        MockBukkit.mock();
+    }
+
+    @AfterAll
+    static void removeServer() {
+        MockBukkit.unmock();
     }
 
     private Location at(double x, double y, double z, float yaw) {

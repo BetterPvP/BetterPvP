@@ -35,6 +35,8 @@ class ShopListenerFlowTest {
         harness = ShopsHarness.boot();
         player = harness.join("Mason");
         gamer = harness.client(player).getGamer();
+        // Fails with the load's own cause, rather than a null from a shop that was never filled
+        harness.getComponent().shopManager().whenLoaded().join();
         cobblestone = harness.getComponent().shopManager().getShopItems("Block Merchant").stream()
                 .filter(item -> item.getItemKey().equals("minecraft:cobblestone"))
                 .findFirst().orElseThrow();

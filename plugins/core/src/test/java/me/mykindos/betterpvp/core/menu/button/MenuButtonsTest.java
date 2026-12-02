@@ -203,7 +203,7 @@ class MenuButtonsTest {
     }
 
     @Test
-    void aFlashingBackButtonAlternatesItsCallToClick() {
+    void aFlashingBackButtonAlternatesItsCallToClick() throws InterruptedException {
         final AtomicInteger backs = new AtomicInteger();
         final Row previous = new Row();
         final BackButton back = new BackButton(previous, backs::incrementAndGet);
@@ -212,9 +212,12 @@ class MenuButtonsTest {
         back.setFlashPeriod(0);
         show(back);
 
+        // A flash switches once more than its period has passed, so even a period of zero needs a millisecond
+        Thread.sleep(5);
         back.handleFlash();
         assertTrue(back.isFlash());
         assertEquals("core.menu.button.click-me.name core.menu.button.back.name", name(MenuWindows.shown(player).getItem(0)));
+        Thread.sleep(5);
         back.handleFlash();
         assertFalse(back.isFlash());
 

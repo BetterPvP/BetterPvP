@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.adaptersOffFeatures;
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.configsNamedLikeCores;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.everyRoleSpelledOut;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresIn;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresPerRole;
@@ -63,5 +64,10 @@ class ShopsFeatureRolesTest {
     @Test
     void onlyShopsFeaturesCarryPluginAdapters() {
         assertEquals(Set.of(), adaptersOffFeatures("me.mykindos.betterpvp.shops"));
+    }
+
+    @Test
+    void noShopsConfigIsNamedLikeOneOfCores() {
+        assertEquals(Set.of(), configsNamedLikeCores("me.mykindos.betterpvp.shops"));
     }
 }

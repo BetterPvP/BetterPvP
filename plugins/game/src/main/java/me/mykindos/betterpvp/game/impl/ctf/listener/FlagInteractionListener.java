@@ -99,7 +99,7 @@ public class FlagInteractionListener implements Listener {
             layoutManager.applyPlayerLayout(player);
         } catch (NullPointerException | NoSuchElementException e) {
             // Player may not have an active build or items may not be registered
-            log.warn("Failed to restock player {} on flag capture: {}", player.getName(), e.getMessage());
+            log.warn("Failed to restock player {} on flag capture: {}", player.getName(), e.getMessage()).submit();
         }
     }
     

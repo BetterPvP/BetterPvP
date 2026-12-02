@@ -7,7 +7,7 @@ import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
  * Arrow, crossbow and fall damage settings from the {@code combat} and {@code damage} sections of {@code config.yml}.
  */
 @Value
-public class CombatConfig {
+public class ChampionsCombatConfig {
 
     boolean critArrows;
     double arrowBaseDamage;
@@ -16,8 +16,8 @@ public class CombatConfig {
     double crossbowCooldownSeconds;
     double fallDamageMultiplier;
 
-    public static CombatConfig read(ExtendedYamlConfiguration config) {
-        return new CombatConfig(
+    public static ChampionsCombatConfig read(ExtendedYamlConfiguration config) {
+        return new ChampionsCombatConfig(
                 config.getOrSaveBoolean("combat.crit-arrows", false),
                 config.getOrSaveObject("combat.arrow-base-damage", 6.0, Double.class),
                 config.getOrSaveBoolean("combat.crossbow.disabled", false),

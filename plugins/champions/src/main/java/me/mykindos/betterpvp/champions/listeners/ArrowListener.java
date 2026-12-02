@@ -7,7 +7,7 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.champions.combat.BowChargeTracker;
-import me.mykindos.betterpvp.champions.combat.CombatConfig;
+import me.mykindos.betterpvp.champions.combat.ChampionsCombatConfig;
 import me.mykindos.betterpvp.champions.combat.RoleBowService;
 import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
@@ -54,12 +54,12 @@ public class ArrowListener implements Listener {
     private final RoleManager roleManager;
     private final CombatFeaturesService combatFeaturesService;
 
-    private final TypedConfig<CombatConfig> combatConfig;
+    private final TypedConfig<ChampionsCombatConfig> combatConfig;
 
     @Inject
     ArrowListener(Champions champions, BowChargeTracker bowChargeTracker, ItemFactory itemFactory,
                          RoleBowService roleBowService, RoleManager roleManager,
-                         CombatFeaturesService combatFeaturesService, TypedConfig<CombatConfig> combatConfig) {
+                         CombatFeaturesService combatFeaturesService, TypedConfig<ChampionsCombatConfig> combatConfig) {
         this.combatConfig = combatConfig;
         this.champions = champions;
         this.bowChargeTracker = bowChargeTracker;

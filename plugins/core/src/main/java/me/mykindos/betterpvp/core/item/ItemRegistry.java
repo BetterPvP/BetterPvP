@@ -91,7 +91,7 @@ public class ItemRegistry {
             sortedItems.remove(material.getKey());
             items.remove(material.getKey());
             fallbackItems.remove(material);
-            log.info("Removing auto-generated vanilla item fallback for material {}", material);
+            log.info("Removing auto-generated vanilla item fallback for material {}", material).submit();
         }
 
         registerItem(key, item);

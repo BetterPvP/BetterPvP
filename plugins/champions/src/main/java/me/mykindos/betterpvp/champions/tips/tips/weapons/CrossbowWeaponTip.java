@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.champions.tips.tips.weapons;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
-import me.mykindos.betterpvp.champions.combat.CombatConfig;
+import me.mykindos.betterpvp.champions.combat.ChampionsCombatConfig;
 import me.mykindos.betterpvp.champions.tips.ChampionsTip;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.config.TypedConfig;
@@ -15,10 +15,10 @@ import org.bukkit.entity.Player;
 @Singleton
 public class CrossbowWeaponTip extends ChampionsTip {
 
-    private final TypedConfig<CombatConfig> combatConfig;
+    private final TypedConfig<ChampionsCombatConfig> combatConfig;
 
     @Inject
-    CrossbowWeaponTip(Champions champions, TypedConfig<CombatConfig> combatConfig) {
+    CrossbowWeaponTip(Champions champions, TypedConfig<ChampionsCombatConfig> combatConfig) {
         this.combatConfig = combatConfig;
         super(champions, 1, 1);
         setComponent(generateComponent());

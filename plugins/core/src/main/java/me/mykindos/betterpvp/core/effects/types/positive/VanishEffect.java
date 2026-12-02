@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.effects.types.positive;
 
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.effects.Effect;
 import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.VanillaEffectType;
@@ -8,17 +7,10 @@ import me.mykindos.betterpvp.core.utilities.UtilEffect;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 public class VanishEffect extends VanillaEffectType {
-
-    private final Core core;
-
-    public VanishEffect() {
-        core = JavaPlugin.getPlugin(Core.class);
-    }
 
     @Override
     public String getName() {
@@ -41,7 +33,7 @@ public class VanishEffect extends VanillaEffectType {
 
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
             if (onlinePlayer.isOp() && onlinePlayer.getGameMode().isInvulnerable()) continue;
-            onlinePlayer.hideEntity(core, livingEntity);
+            onlinePlayer.hideEntity(context.core(), livingEntity);
             if (livingEntity instanceof Player player) {
                 onlinePlayer.unlistPlayer(player);
             }
@@ -54,7 +46,7 @@ public class VanishEffect extends VanillaEffectType {
         super.onExpire(livingEntity, effect, notify, context);
 
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-            onlinePlayer.showEntity(core, livingEntity);
+            onlinePlayer.showEntity(context.core(), livingEntity);
             if (livingEntity instanceof Player player) {
                 onlinePlayer.listPlayer(player);
             }
@@ -68,7 +60,7 @@ public class VanishEffect extends VanillaEffectType {
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
             if (onlinePlayer.isOp() && onlinePlayer.getGameMode().isInvulnerable()) continue;
             if (onlinePlayer.canSee(livingEntity)) {
-                onlinePlayer.hideEntity(core, livingEntity);
+                onlinePlayer.hideEntity(context.core(), livingEntity);
                 if (livingEntity instanceof Player player) {
                     onlinePlayer.unlistPlayer(player);
                 }

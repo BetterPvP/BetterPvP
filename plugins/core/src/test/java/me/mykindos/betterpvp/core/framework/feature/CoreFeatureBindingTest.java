@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 import dagger.Component;
 import dagger.Module;
 import me.mykindos.betterpvp.adaptercheck.AdaptedHelper;
+import me.mykindos.betterpvp.configcheck.CombatConfig;
 import me.mykindos.betterpvp.rolecheck.RedundantlyEverywhere;
 import me.mykindos.betterpvp.scopecheck.ScopeCheckFeature;
 import me.mykindos.betterpvp.scopecheck.UnscopedListener;
@@ -145,5 +146,11 @@ class CoreFeatureBindingTest {
     void theAdapterCheckFindsOneOffAFeature() {
         assertEquals(Set.of(AdaptedHelper.class.getName()),
                 FeatureChecks.adaptersOffFeatures("me.mykindos.betterpvp.adaptercheck"));
+    }
+
+    @Test
+    void theConfigNameCheckFindsOneNamedLikeCores() {
+        assertEquals(Set.of(CombatConfig.class.getName()),
+                FeatureChecks.configsNamedLikeCores("me.mykindos.betterpvp.configcheck"));
     }
 }

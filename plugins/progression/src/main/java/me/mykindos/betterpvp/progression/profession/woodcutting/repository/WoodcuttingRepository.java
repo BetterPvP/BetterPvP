@@ -63,7 +63,7 @@ public class WoodcuttingRepository {
         if (async) {
             database.getAsyncDslContext().executeAsyncVoid(ctx -> {
                 ctx.batchInsert(logsToSave).execute();
-                log.info("Saved {} chopped logs asynchronously", logsToSave.size());
+                log.info("Saved {} chopped logs asynchronously", logsToSave.size()).submit();
             }).exceptionally(ex -> {
                 log.error("Failed to batch insert chopped logs", ex).submit();
                 return null;

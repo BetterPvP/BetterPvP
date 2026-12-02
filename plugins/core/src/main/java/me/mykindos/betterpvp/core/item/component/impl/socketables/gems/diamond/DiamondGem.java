@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.item.config.Config;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import org.bukkit.NamespacedKey;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -21,7 +20,7 @@ import java.util.List;
 @Singleton
 public class DiamondGem implements Socketable, Reloadable {
 
-    public static final NamespacedKey KEY = new NamespacedKey(JavaPlugin.getPlugin(Core.class), "flawless_diamond");
+    public static final NamespacedKey KEY = new NamespacedKey("core", "flawless_diamond");
     private final Provider<DiamondGemItem> itemProvider;
 
     @Getter

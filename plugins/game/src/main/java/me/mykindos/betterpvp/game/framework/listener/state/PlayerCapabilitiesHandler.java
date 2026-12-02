@@ -5,10 +5,9 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.game.framework.ServerController;
 import me.mykindos.betterpvp.game.framework.model.player.PlayerController;
 import me.mykindos.betterpvp.game.framework.state.GameState;
-import org.bukkit.event.Listener;
 
 @Singleton
-public class PlayerCapabilitiesHandler implements Listener {
+public class PlayerCapabilitiesHandler {
 
     private final PlayerController playerController;
     private final ServerController serverController;

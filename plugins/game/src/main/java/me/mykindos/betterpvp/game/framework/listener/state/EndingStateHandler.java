@@ -27,7 +27,6 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.awt.Color;
@@ -43,7 +42,7 @@ import static me.mykindos.betterpvp.core.utilities.Resources.Font.SMALL_CAPS;
  */
 @CustomLog
 @Singleton
-public class EndingStateHandler implements Listener {
+public class EndingStateHandler {
 
     private final ServerController serverController;
     private final PlayerController playerController;

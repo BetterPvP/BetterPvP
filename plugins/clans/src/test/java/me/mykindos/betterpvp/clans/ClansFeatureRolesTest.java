@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.adaptersOffFeatures;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.everyRoleSpelledOut;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresIn;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresPerRole;
@@ -78,5 +79,10 @@ class ClansFeatureRolesTest {
     @Test
     void noClansDeclarationSpellsOutEveryRole() {
         assertEquals(Set.of(), everyRoleSpelledOut("me.mykindos.betterpvp.clans"));
+    }
+
+    @Test
+    void onlyClansFeaturesCarryPluginAdapters() {
+        assertEquals(Set.of(), adaptersOffFeatures("me.mykindos.betterpvp.clans"));
     }
 }

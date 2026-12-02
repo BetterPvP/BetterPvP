@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.loader.CommandLoader;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
+import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.stats.repository.LeaderboardManager;
 import me.mykindos.betterpvp.core.tips.Tip;
@@ -17,6 +18,7 @@ import me.mykindos.betterpvp.core.tips.TipManager;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import org.bukkit.NamespacedKey;
 import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.MockBukkit;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -174,10 +176,89 @@ class FeatureRegistryTest {
         assertTrue(registry.registeredTypes().contains(loader.getClass()));
     }
 
+    @Test
+    void aFeatureForAPluginThatIsNotInstalledIsNeverBuilt() {
+        MockBukkit.mock();
+        try {
+            final AtomicInteger built = new AtomicInteger();
+            final FeatureRegistry registry = new FeatureRegistry(plugin, mock(CommandLoader.class), services);
+
+            registry.enable(Map.of(ForMissingPlugin.class, () -> {
+                built.incrementAndGet();
+                return new Feature() {
+                };
+            }));
+
+            assertEquals(0, built.get());
+            verify(plugin).recordEnabledFeatures(0);
+        } finally {
+            MockBukkit.unmock();
+        }
+    }
+
+    @Test
+    void anAbstractFeatureKeyIsSkipped() {
+        final AtomicInteger built = new AtomicInteger();
+
+        new FeatureRegistry(plugin, mock(CommandLoader.class), services).enable(Map.of(AbstractKey.class, () -> {
+            built.incrementAndGet();
+            return new Feature() {
+            };
+        }));
+
+        assertEquals(0, built.get());
+    }
+
+    @Test
+    void disablingStopsEveryEnabledFeatureOnce() {
+        final AtomicInteger disabled = new AtomicInteger();
+        final Feature feature = new Feature() {
+            @Override
+            public void disable() {
+                disabled.incrementAndGet();
+            }
+        };
+        final Map<Class<?>, Provider<Feature>> features = new LinkedHashMap<>();
+        features.put(First.class, () -> feature);
+        features.put(Second.class, () -> feature);
+        final FeatureRegistry registry = new FeatureRegistry(plugin, mock(CommandLoader.class), services);
+        registry.enable(features);
+
+        registry.disable();
+        registry.disable();
+
+        assertEquals(2, disabled.get());
+        verify(plugin).recordEnabledFeatures(2);
+    }
+
+    @Test
+    void eachFeaturesCommandsGoToTheCommandLoader() {
+        final Command command = mock(Command.class);
+        when(command.getSubCommands()).thenReturn(List.of());
+        final CommandLoader loader = mock(CommandLoader.class);
+        final Feature feature = new Feature() {
+            @Override
+            public Collection<Command> commands() {
+                return List.of(command);
+            }
+        };
+
+        new FeatureRegistry(plugin, loader, services).enable(Map.of(First.class, () -> feature));
+
+        verify(loader).load(command);
+    }
+
     private static final class First {
     }
 
     private static final class Second {
+    }
+
+    @PluginAdapter("NotInstalled")
+    private static final class ForMissingPlugin {
+    }
+
+    private abstract static class AbstractKey {
     }
 
 }

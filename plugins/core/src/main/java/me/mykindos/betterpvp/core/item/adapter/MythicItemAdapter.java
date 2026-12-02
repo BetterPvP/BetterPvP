@@ -6,7 +6,6 @@ import io.lumine.mythic.api.skills.placeholders.PlaceholderString;
 import io.lumine.mythic.bukkit.events.MythicMobItemGenerateEvent;
 import io.lumine.mythic.core.utils.jnbt.Tag;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.framework.role.RunsOn;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -19,7 +18,6 @@ import java.util.Map;
 
 @CustomLog
 @RunsOn({ServerRole.RESOURCE, ServerRole.DUNGEON, ServerRole.EVENT})
-@PluginAdapter("MythicMobs")
 @Singleton
 public class MythicItemAdapter implements Listener {
 

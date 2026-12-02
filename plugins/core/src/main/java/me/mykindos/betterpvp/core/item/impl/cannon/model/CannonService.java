@@ -7,7 +7,6 @@ import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmo;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonAmmoRegistry;
 import me.mykindos.betterpvp.core.item.impl.cannon.ammo.CannonProjectile;
@@ -40,7 +39,6 @@ import java.util.function.Function;
 @Getter
 @Singleton
 @CustomLog
-@PluginAdapter(value = "ModelEngine", loadMethodName = "ignored")
 public class CannonService implements Reloadable {
 
     private final Core core;

@@ -17,7 +17,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import me.mykindos.betterpvp.clans.world.resource.archetype.PersonalOreArchetype;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -43,7 +42,6 @@ import java.util.function.Function;
  * which is nearly all of them - are only peeked at, never decoded, because reading a packet through a wrapper is what
  * marks it to be re-encoded on the way out.
  */
-@PluginAdapter("packetevents")
 @Singleton
 public class PersonalOreView implements PacketListener {
 

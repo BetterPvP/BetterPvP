@@ -23,7 +23,6 @@ import jakarta.inject.Singleton;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.cutscene.CutsceneManager;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.pagination.LorePageService;
@@ -48,7 +47,6 @@ import java.util.Map;
 import java.util.Optional;
 
 @Singleton
-@PluginAdapter("packetevents")
 public class ItemPacketRemapper implements PacketListener, Listener {
 
     private final Core core;

@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 
 import dagger.Component;
 import dagger.Module;
+import me.mykindos.betterpvp.adaptercheck.AdaptedHelper;
 import me.mykindos.betterpvp.rolecheck.RedundantlyEverywhere;
 import me.mykindos.betterpvp.scopecheck.ScopeCheckFeature;
 import me.mykindos.betterpvp.scopecheck.UnscopedListener;
@@ -80,6 +81,14 @@ class CoreFeatureBindingTest {
         }
     }
 
+    private static Class<?> load(String name) {
+        try {
+            return Class.forName(name);
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** Features the tests declare for themselves are not core's. */
     private static boolean inMainSources(Class<?> type) {
         return !type.getProtectionDomain().getCodeSource().getLocation().getPath().contains("/test/");
@@ -119,8 +128,22 @@ class CoreFeatureBindingTest {
     }
 
     @Test
+    void onlyCoreFeaturesCarryPluginAdapters() {
+        final Set<String> inMain = FeatureChecks.adaptersOffFeatures("me.mykindos.betterpvp.core").stream()
+                .filter(name -> inMainSources(load(name)))
+                .collect(Collectors.toCollection(TreeSet::new));
+        assertEquals(Set.of(), inMain);
+    }
+
+    @Test
     void theRoleCheckFindsEveryRoleSpelledOutButNotAWidening() {
         assertEquals(Set.of("me.mykindos.betterpvp.rolecheck", RedundantlyEverywhere.class.getName()),
                 FeatureChecks.everyRoleSpelledOut("me.mykindos.betterpvp.rolecheck"));
+    }
+
+    @Test
+    void theAdapterCheckFindsOneOffAFeature() {
+        assertEquals(Set.of(AdaptedHelper.class.getName()),
+                FeatureChecks.adaptersOffFeatures("me.mykindos.betterpvp.adaptercheck"));
     }
 }

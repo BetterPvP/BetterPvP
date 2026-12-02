@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSelector;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
 import me.mykindos.betterpvp.core.world.terrain.TerrainMask;
 import me.mykindos.betterpvp.core.world.terrain.TerrainType;
@@ -41,7 +40,6 @@ import java.util.Locale;
  */
 @CustomLog
 @Singleton
-@PluginAdapter("Mapper")
 public class TerrainZoneContent implements WorldContent {
 
     private final ClientManager clientManager;

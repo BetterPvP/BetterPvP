@@ -8,6 +8,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
 
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.adaptersOffFeatures;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.configsNamedLikeCores;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.everyRoleSpelledOut;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresIn;
@@ -60,6 +61,11 @@ class ProgressionFeatureRolesTest {
     @Test
     void everyListenerAProgressionFeatureRegistersHandlesAnEvent() {
         assertEquals(Set.of(), listenersWithoutHandlers(featuresIn(ProgressionModule.class)));
+    }
+
+    @Test
+    void onlyProgressionFeaturesCarryPluginAdapters() {
+        assertEquals(Set.of(), adaptersOffFeatures("me.mykindos.betterpvp.progression"));
     }
 
     @Test

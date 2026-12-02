@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.item.impl.cannon.model;
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.scene.SceneObject;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactoryManager;
@@ -16,7 +15,6 @@ import org.jetbrains.annotations.NotNull;
  * {@link CannonProp} with the factory reference every scene entity carries. Each archetype id is a spawnable type.
  */
 @Singleton
-@PluginAdapter(value = "ModelEngine", loadMethodName = "ignored")
 public class CannonFactory extends SceneObjectFactory {
 
     private final Provider<CannonService> service;

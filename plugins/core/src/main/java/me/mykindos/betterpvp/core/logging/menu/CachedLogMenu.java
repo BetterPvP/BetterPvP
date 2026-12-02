@@ -185,8 +185,13 @@ public class CachedLogMenu extends AbstractPagedGui<Item> implements Windowed {
         // Windows are built on the main thread, and content set from another thread while one opens never reaches it
         final CompletableFuture<Boolean> shown = new CompletableFuture<>();
         future.thenAccept(items -> UtilServer.runTask(plugin, () -> {
-            setContent(items);
-            shown.complete(true);
+            try {
+                setContent(items);
+                shown.complete(true);
+            } catch (RuntimeException exception) {
+                shown.completeExceptionally(exception);
+                throw exception;
+            }
         }));
         return shown;
     }

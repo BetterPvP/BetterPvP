@@ -8,6 +8,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
 
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.everyRoleSpelledOut;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresIn;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresPerRole;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.itemFeaturesNotOnEveryRole;
@@ -46,6 +47,11 @@ class GameFeatureRolesTest {
     @Test
     void everyClassAGameFeatureRegistersIsASingleton() {
         assertEquals(Set.of(), unscopedRegistrations(featuresIn(GameModule.class)));
+    }
+
+    @Test
+    void noGameDeclarationSpellsOutEveryRole() {
+        assertEquals(Set.of(), everyRoleSpelledOut("me.mykindos.betterpvp.game"));
     }
 
     @Test

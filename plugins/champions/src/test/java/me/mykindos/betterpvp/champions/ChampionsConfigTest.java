@@ -2,7 +2,7 @@ package me.mykindos.betterpvp.champions;
 
 import me.mykindos.betterpvp.champions.champions.commands.KitConfig;
 import me.mykindos.betterpvp.champions.champions.skills.SkillDisplayConfig;
-import me.mykindos.betterpvp.champions.combat.CombatConfig;
+import me.mykindos.betterpvp.champions.combat.ChampionsCombatConfig;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import org.junit.jupiter.api.Test;
@@ -18,7 +18,7 @@ class ChampionsConfigTest {
     void anEmptyFileGetsEveryDefaultWritten() {
         final ExtendedYamlConfiguration file = new ExtendedYamlConfiguration();
 
-        assertEquals(new CombatConfig(false, 6.0, false, true, 1.5, 0.8), CombatConfig.read(file));
+        assertEquals(new ChampionsCombatConfig(false, 6.0, false, true, 1.5, 0.8), ChampionsCombatConfig.read(file));
         assertEquals(new KitConfig(true, 60.0), KitConfig.read(file));
         assertEquals(new SkillDisplayConfig(Rank.TRIAL_MOD, true), SkillDisplayConfig.read(file));
 
@@ -48,7 +48,7 @@ class ChampionsConfigTest {
         file.set("command.skills.seeOtherPlayerSkillsRank", "admin");
         file.set("chat.skill.preview", false);
 
-        assertEquals(new CombatConfig(true, 7.0, true, false, 3.0, 0.5), CombatConfig.read(file));
+        assertEquals(new ChampionsCombatConfig(true, 7.0, true, false, 3.0, 0.5), ChampionsCombatConfig.read(file));
         assertEquals(new KitConfig(false, 30.0), KitConfig.read(file));
         assertEquals(new SkillDisplayConfig(Rank.ADMIN, false), SkillDisplayConfig.read(file));
     }

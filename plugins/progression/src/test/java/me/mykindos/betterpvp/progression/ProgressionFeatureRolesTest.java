@@ -8,6 +8,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
 
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.configsNamedLikeCores;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresIn;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresPerRole;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.itemFeaturesNotOnEveryRole;
@@ -47,5 +48,10 @@ class ProgressionFeatureRolesTest {
     @Test
     void everyClassAProgressionFeatureRegistersIsASingleton() {
         assertEquals(Set.of(), unscopedRegistrations(featuresIn(ProgressionModule.class)));
+    }
+
+    @Test
+    void noProgressionConfigIsNamedLikeOneOfCores() {
+        assertEquals(Set.of(), configsNamedLikeCores("me.mykindos.betterpvp.progression"));
     }
 }

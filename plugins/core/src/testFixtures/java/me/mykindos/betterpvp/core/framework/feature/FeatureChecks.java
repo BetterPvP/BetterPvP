@@ -10,6 +10,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -166,6 +167,23 @@ public final class FeatureChecks {
             }
         }
         return gated;
+    }
+
+    /**
+     * The typed configs under {@code packagePrefix} with the same simple name as one of core's. A plugin class that
+     * reads both would have to import one by its full name, and logs and stack traces can't tell them apart, so a
+     * plugin's config takes the plugin's name as a prefix instead.
+     */
+    public static Set<String> configsNamedLikeCores(String packagePrefix) {
+        final Set<String> cores = new HashSet<>();
+        typedConfigs("me.mykindos.betterpvp.core").forEach(type -> cores.add(type.getSimpleName()));
+        final Set<String> clashing = new TreeSet<>();
+        for (Class<?> type : typedConfigs(packagePrefix)) {
+            if (cores.contains(type.getSimpleName())) {
+                clashing.add(type.getName());
+            }
+        }
+        return clashing;
     }
 
     /**
@@ -404,6 +422,32 @@ public final class FeatureChecks {
         } catch (ClassNotFoundException e) {
             return true;
         }
+    }
+
+    // A typed config is a class with a static read(ExtendedYamlConfiguration) that returns itself. Read from the class
+    // files first, so classes for optional plugins in the same package don't have to load.
+    private static Set<Class<?>> typedConfigs(String packagePrefix) {
+        final Reflections reflections = new Reflections(packagePrefix, Scanners.MethodsParameter);
+        final Set<Class<?>> configs = new HashSet<>();
+        for (String method : reflections.get(Scanners.MethodsParameter.with(ExtendedYamlConfiguration.class))) {
+            final String owner = declaringClass(method);
+            if (!method.startsWith(owner + ".read(") || !owner.startsWith(packagePrefix)) {
+                continue;
+            }
+            final Class<?> type = loadable(owner, FeatureChecks.class.getClassLoader());
+            try {
+                if (type == null) {
+                    continue;
+                }
+                final Method read = type.getDeclaredMethod("read", ExtendedYamlConfiguration.class);
+                if (Modifier.isStatic(read.getModifiers()) && read.getReturnType() == type) {
+                    configs.add(type);
+                }
+            } catch (NoSuchMethodException | LinkageError e) {
+                // Not a typed config, or one built only where an optional plugin is installed
+            }
+        }
+        return configs;
     }
 
     private static String declaringClass(String method) {

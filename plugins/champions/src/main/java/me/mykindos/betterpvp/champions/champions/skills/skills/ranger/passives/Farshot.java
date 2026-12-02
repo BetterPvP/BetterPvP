@@ -8,7 +8,7 @@ import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.champions.combat.CombatConfig;
+import me.mykindos.betterpvp.champions.combat.ChampionsCombatConfig;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
@@ -49,10 +49,10 @@ public class Farshot extends Skill implements PassiveSkill, DamageSkill, Offensi
     private double maxDistance;
     private double deathMessageThreshold;
 
-    private final TypedConfig<CombatConfig> combatConfig;
+    private final TypedConfig<ChampionsCombatConfig> combatConfig;
 
     @Inject
-    Farshot(Champions champions, ChampionsManager championsManager, TypedConfig<CombatConfig> combatConfig) {
+    Farshot(Champions champions, ChampionsManager championsManager, TypedConfig<ChampionsCombatConfig> combatConfig) {
         this.combatConfig = combatConfig;
         super(champions, championsManager);
     }

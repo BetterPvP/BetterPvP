@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 
 import dagger.Component;
 import dagger.Module;
+import me.mykindos.betterpvp.configcheck.CombatConfig;
 import me.mykindos.betterpvp.scopecheck.ScopeCheckFeature;
 import me.mykindos.betterpvp.scopecheck.UnscopedListener;
 import org.junit.jupiter.api.Test;
@@ -96,4 +97,9 @@ class CoreFeatureBindingTest {
         assertEquals(Set.of(), FeatureChecks.itemFeaturesNotOnEveryRole(features));
     }
 
+    @Test
+    void theConfigNameCheckFindsOneNamedLikeCores() {
+        assertEquals(Set.of(CombatConfig.class.getName()),
+                FeatureChecks.configsNamedLikeCores("me.mykindos.betterpvp.configcheck"));
+    }
 }

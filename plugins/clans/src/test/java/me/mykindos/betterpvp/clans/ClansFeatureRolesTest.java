@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.configsNamedLikeCores;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresIn;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresPerRole;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.itemFeaturesNotOnEveryRole;
@@ -66,5 +67,10 @@ class ClansFeatureRolesTest {
     @Test
     void everyClassAClansFeatureRegistersIsASingleton() {
         assertEquals(Set.of(), unscopedRegistrations(featuresIn(ClansModule.class)));
+    }
+
+    @Test
+    void noClansConfigIsNamedLikeOneOfCores() {
+        assertEquals(Set.of(), configsNamedLikeCores("me.mykindos.betterpvp.clans"));
     }
 }

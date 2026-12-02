@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.effects.types.negative;
 
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.effects.Effect;
 import me.mykindos.betterpvp.core.effects.EffectContext;
 import me.mykindos.betterpvp.core.effects.VanillaEffectType;
@@ -14,7 +13,7 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
@@ -116,18 +115,18 @@ public class FrenzyEffect extends VanillaEffectType {
         }
     }
 
-    private static void setTarget(LivingEntity livingEntity, UUID target) {
+    private static void setTarget(Plugin plugin, LivingEntity livingEntity, UUID target) {
         if (target != null) {
-            livingEntity.setMetadata(ASSOCIATED_WITH_KEY, new FixedMetadataValue(JavaPlugin.getPlugin(Core.class), target));
+            livingEntity.setMetadata(ASSOCIATED_WITH_KEY, new FixedMetadataValue(plugin, target));
         } else {
-            livingEntity.removeMetadata(ASSOCIATED_WITH_KEY, JavaPlugin.getPlugin(Core.class));
+            livingEntity.removeMetadata(ASSOCIATED_WITH_KEY, plugin);
         }
     }
 
-    public static void clear(LivingEntity livingEntity) {
+    public static void clear(Plugin plugin, LivingEntity livingEntity) {
         setGravity(livingEntity, true);
         setReach(livingEntity, false);
-        setTarget(livingEntity, null);
+        setTarget(plugin, livingEntity, null);
     }
 
     @Override
@@ -142,7 +141,7 @@ public class FrenzyEffect extends VanillaEffectType {
             applier.setVelocity(new Vector());
             setGravity(applier, false);
             setReach(applier, true);
-            setTarget(applier, livingEntity.getUniqueId());
+            setTarget(context.core(), applier, livingEntity.getUniqueId());
         }
     }
 
@@ -151,9 +150,9 @@ public class FrenzyEffect extends VanillaEffectType {
         super.onExpire(livingEntity, effect, notify, context);
 
         // give them back gravity
-        clear(livingEntity);
+        clear(context.core(), livingEntity);
         final LivingEntity applier = effect.getApplier().get();
-        if (applier != null) clear(applier);
+        if (applier != null) clear(context.core(), applier);
     }
 
     @Override

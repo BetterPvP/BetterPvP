@@ -6,11 +6,16 @@ import net.bytebuddy.agent.builder.AgentBuilder;
 import net.bytebuddy.asm.Advice;
 import net.bytebuddy.implementation.bytecode.assign.Assigner;
 import org.bukkit.block.Block;
+import org.bukkit.inventory.ItemStack;
 import org.mockbukkit.mockbukkit.block.BlockMock;
+import org.mockbukkit.mockbukkit.entity.EntityMock;
+import org.mockbukkit.mockbukkit.entity.LivingEntityMock;
 import org.mockbukkit.mockbukkit.inventory.ItemTypeMock;
+import org.mockbukkit.mockbukkit.world.WorldMock;
 
 import static net.bytebuddy.matcher.ElementMatchers.is;
 import static net.bytebuddy.matcher.ElementMatchers.named;
+import static net.bytebuddy.matcher.ElementMatchers.takesArgument;
 
 /**
  * Fills in MockBukkit methods that throw {@code UnimplementedOperationException}, which JUnit reports as a skipped
@@ -20,6 +25,7 @@ public final class MockBukkitGaps {
 
     private static boolean filled;
     private static boolean passableFilled;
+    private static boolean entitiesFilled;
 
     private MockBukkitGaps() {
     }
@@ -59,6 +65,79 @@ public final class MockBukkitGaps {
                         builder.visit(Advice.to(PassableWhenNotSolid.class).on(named("isPassable"))))
                 .installOn(ByteBuddyAgent.install());
         passableFilled = true;
+    }
+
+    /**
+     * Makes no entity stand in a bubble column, makes wearing down an item a living entity holds leave the item as it
+     * was, and makes an entity ray trace hit nothing. Movement abilities read the first, item abilities do the second
+     * and dashing ones trace for what they pass through, so without this using them is skipped.
+     */
+    public static synchronized void fillEntityGaps() {
+        if (entitiesFilled) {
+            return;
+        }
+        new AgentBuilder.Default()
+                .disableClassFormatChanges()
+                .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
+                .type(is(EntityMock.class))
+                .transform((builder, type, loader, module, domain) ->
+                        builder.visit(Advice.to(NotInBubbleColumn.class).on(named("isInBubbleColumn"))))
+                .type(is(LivingEntityMock.class))
+                .transform((builder, type, loader, module, domain) ->
+                        builder.visit(Advice.to(ItemUnworn.class)
+                                .on(named("damageItemStack").and(takesArgument(0, ItemStack.class)))))
+                .type(is(WorldMock.class))
+                .transform((builder, type, loader, module, domain) ->
+                        builder.visit(Advice.to(HitsNothing.class).on(named("rayTraceEntities"))))
+                .installOn(ByteBuddyAgent.install());
+        entitiesFilled = true;
+    }
+
+    /** Skips the method's body, which only throws, and answers that the entity is not in a bubble column. */
+    static final class NotInBubbleColumn {
+
+        private NotInBubbleColumn() {
+        }
+
+        @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
+        static boolean skip() {
+            return true;
+        }
+
+        @Advice.OnMethodExit
+        static void answer(@Advice.Return(readOnly = false) boolean inColumn) {
+            inColumn = false;
+        }
+    }
+
+    /** Skips the method's body, which only throws, so the trace answers null: nothing was hit. */
+    static final class HitsNothing {
+
+        private HitsNothing() {
+        }
+
+        @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
+        static boolean skip() {
+            return true;
+        }
+    }
+
+    /** Skips the method's body, which only throws, and answers with the item unchanged. */
+    static final class ItemUnworn {
+
+        private ItemUnworn() {
+        }
+
+        @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
+        static boolean skip() {
+            return true;
+        }
+
+        @Advice.OnMethodExit
+        static void answer(@Advice.Argument(0) ItemStack item,
+                           @Advice.Return(readOnly = false, typing = Assigner.Typing.DYNAMIC) Object result) {
+            result = item;
+        }
     }
 
     /** Skips the method's body, which only throws, and answers from the block's material. */

@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.clans.world.camp.structure.CampUpgrades;
 import me.mykindos.betterpvp.core.world.construction.Worksite;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.bukkit.inventory.Inventory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -26,7 +25,7 @@ import java.util.Optional;
  * may open the camp's containers can use it.
  */
 @Singleton
-public class RemoteAccess implements Listener {
+public class RemoteAccess {
 
     public static final String ID = "remote_access";
 

@@ -14,11 +14,13 @@ import java.util.List;
 public final class BattleFatigueFeature implements Feature {
 
     private final List<Listener> listeners;
+    private final BattleFatigueManager manager;
 
     @Inject
     BattleFatigueFeature(BattleFatigueManager manager, BattleFatigueListener deaths, BattleFatigueMessages messages,
                          FatigueHomeCastListener homeCast, RespawnHoldService respawnHold) {
-        this.listeners = List.of(manager, deaths, messages, homeCast, respawnHold);
+        this.listeners = List.of(deaths, messages, homeCast, respawnHold);
+        this.manager = manager;
     }
 
     @Override
@@ -26,4 +28,8 @@ public final class BattleFatigueFeature implements Feature {
         return listeners;
     }
 
+    @Override
+    public Collection<Object> tickers() {
+        return List.of(manager);
+    }
 }

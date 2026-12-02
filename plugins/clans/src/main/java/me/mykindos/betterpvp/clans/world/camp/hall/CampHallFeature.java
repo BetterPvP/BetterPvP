@@ -16,7 +16,8 @@ public final class CampHallFeature implements Feature {
 
     @Inject
     CampHallFeature(Steward steward, SettlerNotices settlerNotices, MoraleUpgradePages moraleUpgradePages) {
-        this.listeners = List.of(steward, settlerNotices, moraleUpgradePages);
+        // The morale pages register themselves with the upgrades when built
+        this.listeners = List.of(steward, settlerNotices);
     }
 
     @Override

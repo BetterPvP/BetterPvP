@@ -26,7 +26,6 @@ import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,7 +41,7 @@ import me.mykindos.betterpvp.core.utilities.model.ChatIcon;
  * last rung is kept on the camp record, and the lift lasts from then.
  */
 @Singleton
-public class GreatBell implements Listener, MoraleBoost {
+public class GreatBell implements MoraleBoost {
 
     public static final String ID = "great_bell";
 

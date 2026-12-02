@@ -19,7 +19,6 @@ import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
@@ -46,7 +45,7 @@ import java.time.Duration;
  */
 @Singleton
 @CustomLog
-public class TrainingMineNpc implements Listener {
+public class TrainingMineNpc {
 
     /** The name a marker carries to become this NPC. */
     public static final String INTERACTION = "training_mine";

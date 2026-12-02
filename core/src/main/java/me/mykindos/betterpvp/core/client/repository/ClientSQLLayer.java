@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
-import me.mykindos.betterpvp.core.client.punishments.Punishment;
 import me.mykindos.betterpvp.core.client.punishments.PunishmentRepository;
 import me.mykindos.betterpvp.core.client.rewards.RewardBox;
 import me.mykindos.betterpvp.core.client.stats.RealmManager;
@@ -17,7 +16,6 @@ import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.client.stats.impl.IStat;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.database.Database;
-import me.mykindos.betterpvp.core.database.jooq.tables.records.ClientsRecord;
 import me.mykindos.betterpvp.core.database.mappers.PropertyMapper;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
@@ -26,20 +24,15 @@ import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.JSONB;
 import org.jooq.Query;
-import org.jooq.exception.DataAccessException;
 import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENTS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENT_IPS;
@@ -61,14 +54,13 @@ public class ClientSQLLayer {
 
     private final ClientWrites writes;
     private final ClientLoads loads;
-    private static final ThreadLocal<Map<UUID, Client>> LOADING_CLIENTS = ThreadLocal.withInitial(HashMap::new);
 
     @Inject
     ClientSQLLayer(Database database, PropertyMapper propertyMapper, StatBuilder statBuilder, RealmManager realmManager, PunishmentRepository punishmentRepository, TypedConfig<ClientConfig> clientConfig) {
         this.database = database;
         this.punishmentRepository = punishmentRepository;
         this.writes = new ClientWrites(database, clientConfig);
-        this.loads = new ClientLoads(database, propertyMapper, statBuilder, realmManager);
+        this.loads = new ClientLoads(database, propertyMapper, statBuilder, realmManager, punishmentRepository);
     }
 
     public Client create(UUID uuid, String name) {
@@ -85,148 +77,11 @@ public class ClientSQLLayer {
     }
 
     public Optional<Client> getClient(@Nullable UUID uuid) {
-        if (uuid == null) {
-            return Optional.empty();
-        }
-
-        // Check if this client is already being loaded by UUID
-        Map<UUID, Client> loadingClients = LOADING_CLIENTS.get();
-        Client loadingClient = loadingClients.get(uuid);
-
-        if (loadingClient != null) {
-            // We're already loading this client - return the partially loaded client
-            log.warn("Returning partially loaded client for uuid: {}", uuid).submit();
-            return Optional.of(loadingClient);
-        }
-
-        try {
-            DSLContext ctx = database.getDslContext();
-
-            ClientsRecord clientsRecord = ctx.selectFrom(CLIENTS)
-                    .where(CLIENTS.UUID.eq(uuid.toString()))
-                    .fetchOne();
-            if (clientsRecord != null) {
-                long id = clientsRecord.getId();
-                String name = clientsRecord.getName();
-
-                Rank rank = Rank.PLAYER;
-                try {
-                    rank = Rank.valueOf(clientsRecord.getRank());
-                } catch (IllegalArgumentException ex) {
-                    log.warn("Invalid rank for " + name + " (" + uuid + ")").submit();
-                }
-
-                Gamer gamer = new Gamer(id, uuid.toString());
-                Client client = new Client(id, gamer, uuid.toString(), name, rank);
-                loadingClients.put(uuid, client);
-                loadAdditionalClientData(client);
-
-                return Optional.of(client);
-
-            } else {
-                log.warn("Failed to find client with UUID {}", uuid.toString()).submit();
-            }
-        } catch (DataAccessException ex) {
-            log.error("Error loading client: {}", uuid.toString(), ex).submit();
-        } finally {
-            loadingClients.remove(uuid);
-        }
-
-        return Optional.empty();
-
+        return loads.byUuid(uuid);
     }
 
     public Optional<Client> getClient(@Nullable String name) {
-        if (name == null) {
-            return Optional.empty();
-        }
-
-        try {
-            ClientsRecord clientRecord = database.getDslContext().selectFrom(CLIENTS)
-                    .where(CLIENTS.NAME.equalIgnoreCase(name))
-                    .fetchOne();
-
-            if (clientRecord != null) {
-                UUID uuid = UUID.fromString(clientRecord.get(CLIENTS.UUID));
-                String actualName = clientRecord.get(CLIENTS.NAME);
-                Rank rank = Rank.valueOf(clientRecord.get(CLIENTS.RANK));
-                long clientId = clientRecord.get(CLIENTS.ID);
-
-                Gamer gamer = new Gamer(clientId, uuid.toString());
-                Client client = new Client(clientId, gamer, uuid.toString(), actualName, rank);
-
-                loadAdditionalClientData(client);
-                return Optional.of(client);
-            }
-        } catch (Exception ex) {
-            log.error("Error loading client", ex).submit();
-        }
-
-        return Optional.empty();
-    }
-
-    /**
-     * Loads additional client data concurrently (punishments, ignores, properties).
-     *
-     * @param client The client to load data for
-     */
-    private void loadAdditionalClientData(Client client) {
-        CompletableFuture<List<Punishment>> punishmentsFuture = database.getAsyncDslContext()
-                .executeAsync(ctx -> punishmentRepository.getPunishmentsForClient(client))
-                .orTimeout(3, TimeUnit.SECONDS)
-                .exceptionally(ex -> {
-                    log.error("Error loading punishments for client {}", client.getUuid(), ex).submit();
-                    return List.of();
-                });
-
-        CompletableFuture<Set<UUID>> ignoresFuture = database.getAsyncDslContext()
-                .executeAsync(ctx -> getIgnoresForClient(client))
-                .orTimeout(3, TimeUnit.SECONDS)
-                .exceptionally(ex -> {
-                    log.error("Error loading ignores for client {}", client.getUuid(), ex).submit();
-                    return Set.of();
-                });
-
-        CompletableFuture<Void> propertiesFuture = loads.properties(client)
-                .orTimeout(5, TimeUnit.SECONDS)
-                .whenComplete((ignored, ex) -> {
-                    if (ex != null) {
-                        log.error("Error loading required properties for client {}", client.getUuid(), ex).submit();
-                        ex.printStackTrace();
-                    }
-                });
-
-        CompletableFuture<Void> statsFuture = loads.stats(client)
-                .orTimeout(2, TimeUnit.SECONDS)
-                .exceptionally(ex -> {
-                    log.error("Error loading stats for client {}", client.getUuid(), ex).submit();
-                    return null;
-                });
-
-        CompletableFuture.allOf(punishmentsFuture, ignoresFuture, propertiesFuture, statsFuture).join();
-
-        client.getPunishments().addAll(punishmentsFuture.getNow(List.of()));
-        client.getIgnores().addAll(ignoresFuture.getNow(Set.of()));
-    }
-
-    private Set<UUID> getIgnoresForClient(Client client) {
-        Set<UUID> ignores = new HashSet<>();
-
-        try {
-            database.getDslContext().select(CLIENTS.UUID)
-                    .from(IGNORES)
-                    .innerJoin(CLIENTS).on(IGNORES.IGNORED.eq(CLIENTS.ID))
-                    .where(IGNORES.CLIENT.eq(client.getId()))
-                    .fetch()
-                    .forEach(ignoreRecord -> {
-                        UUID ignored = UUID.fromString(ignoreRecord.get(CLIENTS.UUID));
-                        ignores.add(ignored);
-                    });
-        } catch (Exception ex) {
-            log.error("Error loading ignores for client {}", client.getUuid(), ex).submit();
-        }
-
-        return ignores;
+        return loads.byName(name);
     }
 
     public int getTotalClients() {

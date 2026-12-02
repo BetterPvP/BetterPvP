@@ -15,7 +15,6 @@ import me.mykindos.betterpvp.core.world.settler.crew.CrewTallies;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
  */
 @Singleton
 @Getter(AccessLevel.PACKAGE)
-public class CrewReport implements Listener {
+public class CrewReport {
 
     public static final String ID = "crew_report";
 

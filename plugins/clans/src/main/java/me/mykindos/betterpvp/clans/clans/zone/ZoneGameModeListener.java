@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -25,7 +24,7 @@ import org.jetbrains.annotations.NotNull;
  * since an admin has deliberately chosen the mode they are in.
  */
 @Singleton
-public class ZoneGameModeListener implements Listener {
+public class ZoneGameModeListener {
 
     private final ZoneManager zoneManager;
     private final ClientManager clientManager;

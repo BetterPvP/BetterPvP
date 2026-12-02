@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.clans.clans.writer;
 
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
-import org.bukkit.event.Listener;
 
 import java.util.Collection;
 import java.util.List;
@@ -13,16 +12,16 @@ import java.util.List;
  */
 public final class ClanWritingFeature implements Feature {
 
-    private final List<Listener> listeners;
+    private final ClanChangeWatch changeWatch;
 
     @Inject
     ClanWritingFeature(ClanChangeWatch changeWatch) {
-        this.listeners = List.of(changeWatch);
+        this.changeWatch = changeWatch;
     }
 
     @Override
-    public Collection<Listener> listeners() {
-        return listeners;
+    public Collection<Object> tickers() {
+        return List.of(changeWatch);
     }
 
 }

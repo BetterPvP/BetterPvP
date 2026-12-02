@@ -127,7 +127,7 @@ public abstract class BPvPPlugin extends JavaPlugin {
             try {
                 value.save(new File(getDataFolder(), key + ".yml"));
             } catch (IOException e) {
-                log.error("Failed to save config file {}", key, e);
+                log.error("Failed to save config file {}", key, e).submit();
             }
         });
     }
@@ -141,7 +141,7 @@ public abstract class BPvPPlugin extends JavaPlugin {
                 walkAndSaveFiles(myPath);
             }
         } catch (URISyntaxException | IOException e) {
-            log.error("Failed to save default config files", e);
+            log.error("Failed to save default config files", e).submit();
         }
 
     }
@@ -167,7 +167,7 @@ public abstract class BPvPPlugin extends JavaPlugin {
                 }
             });
         } catch (IOException e) {
-            log.error("Failed to walk and save config files", e);
+            log.error("Failed to walk and save config files", e).submit();
         }
     }
 

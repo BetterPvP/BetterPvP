@@ -68,7 +68,7 @@ public class StatsCommand extends Command {
     //    loaded.whenComplete((data, throwable) -> {
     //        if (throwable != null) {
     //            UtilMessage.message(player, "Stats", "There was an error retrieving this player data.");
-    //            log.error("There was an error retrieving player data for {}", targetName, throwable);
+    //            log.error("There was an error retrieving player data for {}", targetName, throwable).submit();
     //            return;
     //        }
 //

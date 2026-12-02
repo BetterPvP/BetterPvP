@@ -79,7 +79,7 @@ public class BlockTagRepository {
 
            return blockTags;
        }).exceptionally(ex -> {
-           log.error("Failed to get block tags for chunk {}: {}", chunkString, ex);
+           log.error("Failed to get block tags for chunk {}: {}", chunkString, ex).submit();
            return new ConcurrentHashMap<>();
        });
     }

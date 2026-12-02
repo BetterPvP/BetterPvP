@@ -406,7 +406,7 @@ public class UtilItem {
             return Base64.getEncoder().encodeToString(baos.toByteArray());
 
         } catch (IOException e) {
-            log.error("Failed to serialize ItemStack list", e);
+            log.error("Failed to serialize ItemStack list", e).submit();
         }
 
         return "";
@@ -435,7 +435,7 @@ public class UtilItem {
             }
 
         } catch (IOException | IllegalArgumentException e) {
-            log.error("Failed to deserialize ItemStack list", e);
+            log.error("Failed to deserialize ItemStack list", e).submit();
         }
         return itemStacks;
     }
@@ -470,7 +470,7 @@ public class UtilItem {
             return Base64.getEncoder().encodeToString(baos.toByteArray());
 
         } catch (IOException e) {
-           log.error("Failed to serialize ItemStack map", e);
+           log.error("Failed to serialize ItemStack map", e).submit();
         }
 
         return "";
@@ -503,7 +503,7 @@ public class UtilItem {
             }
 
         } catch (IOException | IllegalArgumentException e) {
-            log.error("Failed to deserialize ItemStack map", e);
+            log.error("Failed to deserialize ItemStack map", e).submit();
         }
 
         return itemMap;

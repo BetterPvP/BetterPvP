@@ -175,7 +175,7 @@ public class UtilMath {
         try {
             i = Integer.parseInt(value);
         } catch (NumberFormatException ex) {
-            log.error("Failed to parse Integer from " + value, ex);
+            log.error("Failed to parse Integer from " + value, ex).submit();
         }
 
         if (i < min) {

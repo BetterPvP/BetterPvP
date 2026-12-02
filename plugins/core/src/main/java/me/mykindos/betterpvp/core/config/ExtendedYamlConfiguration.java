@@ -23,9 +23,9 @@ public class ExtendedYamlConfiguration extends YamlConfiguration {
         try {
             config.load(file);
         } catch (FileNotFoundException ignored) {
-            log.error("Could not find config file {}", file);
+            log.error("Could not find config file {}", file).submit();
         } catch (IOException | InvalidConfigurationException ex) {
-            log.error("Cannot load " + file, ex);
+            log.error("Cannot load " + file, ex).submit();
         }
 
         return config;

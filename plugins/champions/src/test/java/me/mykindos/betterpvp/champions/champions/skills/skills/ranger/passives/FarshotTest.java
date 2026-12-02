@@ -2,7 +2,7 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.passives;
 
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
-import me.mykindos.betterpvp.champions.combat.CombatConfig;
+import me.mykindos.betterpvp.champions.combat.ChampionsCombatConfig;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
@@ -35,7 +35,7 @@ class FarshotTest {
     private static final double ARROW = 6.0;
 
     @SuppressWarnings("unchecked")
-    private final TypedConfig<CombatConfig> combat = mock(TypedConfig.class);
+    private final TypedConfig<ChampionsCombatConfig> combat = mock(TypedConfig.class);
     private ServerMock server;
     private PlayerMock ranger;
     private PlayerMock target;
@@ -48,7 +48,7 @@ class FarshotTest {
         ranger = server.addPlayer();
         target = server.addPlayer();
         origin = new Location(ranger.getWorld(), 0, 64, 0);
-        when(combat.get()).thenReturn(new CombatConfig(false, 6.0, false, true, 1.5, 0.8));
+        when(combat.get()).thenReturn(new ChampionsCombatConfig(false, 6.0, false, true, 1.5, 0.8));
         farshot = farshot(2);
     }
 

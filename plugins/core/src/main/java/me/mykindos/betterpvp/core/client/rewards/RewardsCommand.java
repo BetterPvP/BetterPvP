@@ -59,7 +59,8 @@ public class RewardsCommand extends Command {
                         clientSQLLayer.updateClientRewards(client, rewardBox)
                                 .whenComplete((unused, throwable) -> {
                                     if (throwable != null) {
-                                        log.error("Failed to update client rewards for {}", throwable, client.getName());
+                                        log.error("Failed to update client rewards for {}", client.getName(), throwable)
+                                                .submit();
                                         return;
                                     }
 

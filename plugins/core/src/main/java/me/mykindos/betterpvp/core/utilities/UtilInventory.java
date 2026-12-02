@@ -193,14 +193,16 @@ public class UtilInventory {
     }
 
     /**
-     * Removes up to the amount of items from the player
+     * Removes the amount of items from the player, from the hands first, or nothing if they don't have that many
      * @param player the player
      * @param item the material to remove
      * @param toRemove the amount to remove
-     * @return whether all items were removed
+     * @return whether the items were removed
      */
     public static boolean remove(Player player, Material item, int toRemove) {
         if (player.getGameMode() == GameMode.CREATIVE) return true;
+        // Counted before anything is taken, so a removal that can't be met leaves the player as they were
+        if (!contains(player, item, toRemove)) return false;
 
         toRemove -= removeFromHand(player, player.getInventory().getItemInMainHand(), item, toRemove);
         if (toRemove == 0) {

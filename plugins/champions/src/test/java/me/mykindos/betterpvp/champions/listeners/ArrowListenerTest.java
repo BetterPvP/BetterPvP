@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.champions.listeners;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.champions.combat.BowChargeTracker;
-import me.mykindos.betterpvp.champions.combat.CombatConfig;
+import me.mykindos.betterpvp.champions.combat.ChampionsCombatConfig;
 import me.mykindos.betterpvp.champions.combat.RoleBowService;
 import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
@@ -56,7 +56,7 @@ class ArrowListenerTest {
     private final RoleManager roles = mock(RoleManager.class);
     private final CombatFeaturesService features = mock(CombatFeaturesService.class);
     @SuppressWarnings("unchecked")
-    private final TypedConfig<CombatConfig> config = mock(TypedConfig.class);
+    private final TypedConfig<ChampionsCombatConfig> config = mock(TypedConfig.class);
     private ServerMock server;
     private PlayerMock ranger;
     private PlayerMock target;
@@ -207,7 +207,7 @@ class ArrowListenerTest {
                 new VanillaDamageCause(EntityDamageEvent.DamageCause.PROJECTILE), 3.0);
     }
 
-    private static CombatConfig combat(boolean critArrows, boolean crossbowsDisabled) {
-        return new CombatConfig(critArrows, 6.0, crossbowsDisabled, true, 1.5, 0.8);
+    private static ChampionsCombatConfig combat(boolean critArrows, boolean crossbowsDisabled) {
+        return new ChampionsCombatConfig(critArrows, 6.0, crossbowsDisabled, true, 1.5, 0.8);
     }
 }

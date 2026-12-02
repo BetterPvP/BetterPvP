@@ -64,7 +64,8 @@ public class Sidebar {
                     }
                     layout.apply(wrapped);
                 } catch (Exception ex) {
-                    log.error("Error applying sidebar layout for gamer {} and type {}", gamer, sidebarType, ex);
+                    log.error("Error applying sidebar layout for gamer {} and type {}", gamer, sidebarType, ex)
+                            .submit();
                 } finally {
                     var toRemove = wrapped.players().stream()
                             .filter(player -> player == null || !player.isConnected())

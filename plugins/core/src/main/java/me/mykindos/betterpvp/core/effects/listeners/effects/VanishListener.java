@@ -9,22 +9,23 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 
 @Singleton
 public class VanishListener implements Listener {
     private final EffectManager effectManager;
+    private final Core core;
 
     @Inject
-    VanishListener(EffectManager effectManager) {
+    VanishListener(EffectManager effectManager, Core core) {
         this.effectManager = effectManager;
+        this.core = core;
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerJoin(PlayerJoinEvent event) {
         effectManager.getAllEntitiesWithEffects().stream()
                 .filter(livingEntity -> effectManager.hasEffect(livingEntity, EffectTypes.VANISH))
-                .forEach(livingEntity -> event.getPlayer().hideEntity(JavaPlugin.getPlugin(Core.class), livingEntity));
+                .forEach(livingEntity -> event.getPlayer().hideEntity(core, livingEntity));
 
     }
 }

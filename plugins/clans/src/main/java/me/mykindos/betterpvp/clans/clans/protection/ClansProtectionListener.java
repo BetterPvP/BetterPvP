@@ -37,12 +37,12 @@ public class ClansProtectionListener implements Listener {
     private final ClanManager clanManager;
     private final EffectManager effectManager;
     private final ZoneManager zoneManager;
-    private final TypedConfig<ProtectionConfig> config;
+    private final TypedConfig<ClansProtectionConfig> config;
     private final ClanClaimRules claims;
 
     @Inject
     ClansProtectionListener(ClientManager clientManager, ClanManager clanManager, EffectManager effectManager,
-                            ZoneManager zoneManager, TypedConfig<ProtectionConfig> config, ClanClaimRules claims) {
+                            ZoneManager zoneManager, TypedConfig<ClansProtectionConfig> config, ClanClaimRules claims) {
         this.config = config;
         this.clientManager = clientManager;
         this.clanManager = clanManager;

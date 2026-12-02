@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import me.mykindos.betterpvp.core.world.site.SiteRegistry;
+import me.mykindos.betterpvp.core.world.site.TeleportingPlayer;
 import org.bukkit.Location;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,7 +50,7 @@ class SiteAdminCommandsTest {
         spawn = server.addSimpleWorld("spawn");
         campWorld = server.addSimpleWorld("sites/camp_1");
         campWorld.setSpawnLocation(12, 70, -4);
-        admin = server.addPlayer();
+        admin = TeleportingPlayer.join(server, "Admin");
         admin.teleport(new Location(spawn, 0, 64, 0));
         camp = new SiteInstance(UUID.fromString("a1b2c3d4-0000-0000-0000-000000000001"), SiteKey.of("camp", 1L),
                 campWorld.getName(), SiteInstance.State.READY);

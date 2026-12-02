@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.mockbukkit.mockbukkit.world.WorldMock;
 
 import java.io.File;
 import java.io.IOException;
@@ -27,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.spy;
 
 @DisplayName("A BetterPvP world wraps a world by name, loaded or not")
 class BPvPWorldTest {
@@ -113,6 +117,49 @@ class BPvPWorldTest {
         wrapped.createWorld();
 
         assertSame(arena, wrapped.getWorld());
+    }
+
+    @Test
+    @DisplayName("a loaded world also describes its environment, seed, chunks, players, rules and size on disk")
+    void describesALoadedWorld() {
+        final WorldMock arena = server.addSimpleWorld("arena");
+        arena.setPVP(false);
+
+        // MockBukkit has no force-loaded chunks, view distance or world folder
+        final WorldMock described = spy(arena);
+        doReturn(List.of()).when(described).getForceLoadedChunks();
+        doReturn(7).when(described).getViewDistance();
+        doReturn(folder).when(described).getWorldPath();
+        final Description description = new BPvPWorld(described).getDescription();
+
+        assertEquals("true", plain(description.getProperties().get("Loaded")));
+        assertEquals("NORMAL", plain(description.getProperties().get("Environment")));
+        assertEquals(String.valueOf(arena.getSeed()), plain(description.getProperties().get("Seed")));
+        assertEquals("0", plain(description.getProperties().get("Players Loaded")));
+        assertEquals("false", plain(description.getProperties().get("PvP")));
+        assertEquals("0", plain(description.getProperties().get("Force loaded chunks")));
+        assertTrue(description.getProperties().containsKey("Chunks Loaded"));
+        assertTrue(description.getProperties().containsKey("Difficulty"));
+        assertEquals("7", plain(description.getProperties().get("View Distance")));
+        assertEquals("0 MB", plain(description.getProperties().get("Size")));
+    }
+
+    @Test
+    @DisplayName("unloading a world sends its players to the first world's spawn and lets the world go")
+    void unloads() {
+        final WorldMock main = server.addSimpleWorld("main");
+        final WorldMock arena = server.addSimpleWorld("arena");
+        final PlayerMock player = server.addPlayer();
+        player.teleport(arena.getSpawnLocation());
+        final BPvPWorld wrapped = new BPvPWorld(arena);
+
+        wrapped.unloadWorld();
+
+        assertFalse(wrapped.isLoaded());
+        assertSame(main, player.getWorld());
+        assertNull(server.getWorld("arena"));
+        wrapped.unloadWorld();
+        assertFalse(wrapped.isLoaded());
     }
 
     private static String plain(Component component) {

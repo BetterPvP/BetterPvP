@@ -68,7 +68,7 @@ class SiteServicesTest {
         server = MockBukkit.mock();
         spawn = server.addSimpleWorld("spawn");
         campWorld = server.addSimpleWorld(SiteWorlds.WORLD_ROOT + "camp_1");
-        player = server.addPlayer();
+        player = TeleportingPlayer.join(server, "Player");
         player.teleport(new Location(spawn, 0, 64, 0));
         when(instances.byWorld(any())).thenReturn(Optional.empty());
         originalRealm = Core.getCurrentRealm();

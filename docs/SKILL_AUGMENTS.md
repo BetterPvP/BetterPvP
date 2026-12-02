@@ -1,0 +1,220 @@
+# Skill Augments
+
+Augment Crystals are socketed into weapons and armour to change Champions skills. This doc sets the rules every
+augment subtask (CLANS-207 and its children) builds on, and lists the augments that ship at launch.
+
+In code an augment is a `SkillAugment` and its item is an *Augment Crystal*. `StatAugmentation` is a different,
+older system and is not touched.
+
+## Settled before this doc
+
+These were decided on CLANS-207 and are repeated here so this doc stands on its own.
+
+- Augments use the same sockets as runes (`SocketableContainerComponent`), so Attunement rolls how many an item can
+  hold (up to 4). An item may hold several copies of the same augment. Runes stay unique.
+- Socketing is permanent. The crystal is used up, and nothing can be removed.
+- Bonus levels can take a skill past its `maxLevel`, with no cap. Floors keep the numbers sane (see
+  [Floors](#floors)).
+- Each augment has a **base rarity**. Each tier above I moves it up one rarity step. No tier ever reaches Mythical,
+  which stays reserved, so an augment has at most `LEGENDARY - base + 1` tiers.
+- A behaviour override changes the skill only for the player who has it. Everyone else keeps the normal skill. At
+  most one override applies to a skill for a player.
+- Skill level comes from `SkillLevelService`, which adds up the registered `SkillLevelModifier`s (CLANS-209).
+
+## Kinds of augment
+
+| Kind | What it does | Stacks with copies of itself |
+|---|---|---|
+| **Level** | Adds levels to the skills it targets. | Yes, adds up. |
+| **Stat** | Changes one number of the skills it targets: cooldown, energy, damage, duration or radius. | Yes (see [Stacking](#stacking)). |
+| **Behaviour override, generic** | Changes how *every* targeted skill that has a tag works, e.g. Multishot for `PROJECTILE` skills. | No. |
+| **Behaviour override, skill-specific** | Rewrites one named skill. | No. |
+
+An augment with nothing to affect does nothing. For example, Multishot on a sword whose equipped sword skill is not a
+projectile does nothing, and Fire Blast's override does nothing while you play another role. Its lore line shows it as
+*Inactive*. Sockets are kept anyway, because builds change and socketing is permanent.
+
+## Targeting
+
+Every augment has one **target**. The target decides which items accept the crystal and which skills it affects.
+
+| Target | Accepted on | Affects |
+|---|---|---|
+| `SWORD` | Swords | The equipped `SWORD` skill |
+| `AXE` | Axes | The equipped `AXE` skill |
+| `BOW` | Bows and crossbows | The equipped `BOW` skill |
+| `ACTIVE` | Any sword, axe, bow or crossbow | The equipped skill of that weapon's type |
+| `PASSIVE` | Any armour piece | Both equipped passives (`PASSIVE_A` and `PASSIVE_B`) |
+| `ANY` | Any weapon or armour piece | On a weapon, as `ACTIVE`. On armour, as `PASSIVE`. |
+| `SKILL:<role>.<skill>` | An item that can use that skill: a weapon of its `SkillType`, or that role's armour for a passive | That one skill |
+
+A weapon's type comes from `SkillWeapons.getTypeFrom` (the standard, booster, power, ancient, crude and rustic
+swords and axes, plus bows and crossbows). Weapons it doesn't recognise, such as legendaries, take no Augment
+Crystals at launch. `GLOBAL` skills and traits are never targeted.
+
+**When augments apply:**
+
+- **Weapon crystals** apply only while that weapon is in your main hand. This is the same check that boosters use,
+  `SkillWeapons.isHolding`. Switching weapons switches which crystals count.
+- **Armour crystals** apply from every armour piece you are wearing, added together.
+- **Values are fixed when a skill activates.** Anything that keeps going afterwards uses the values it started with:
+  an orb in flight, a field on the ground, a buff with a duration. Swapping weapons mid-flight doesn't change it.
+  Passives with no activation, such as on-hit effects, read the current values every time.
+
+## Override conflicts
+
+Only one behaviour override can apply to a skill at once. Conflicts are settled like this:
+
+1. **One override per item.** The Imbuement Pedestal refuses a second behaviour override on an item that already
+   has one, even another copy of the same override. Level and stat augments are unaffected. A weapon only feeds one
+   skill, so weapons can never have a conflict after this rule.
+2. **Across armour pieces** (each piece can hold one override), the winner for each passive skill is picked by, in
+   order:
+   1. skill-specific beats generic;
+   2. higher rarity beats lower;
+   3. slot order: helmet, then chestplate, then leggings, then boots.
+
+   Losing overrides do nothing, and their lore line says which augment beat them (*Overridden by Ambush*).
+
+## Stacking
+
+All modifiers on a skill are applied in this order, then the floors:
+
+1. **Level.** Effective level = build level + booster weapon + boost effects + level augments (all added). Skill
+   formulas are extended past `maxLevel` at the same per-level rate. Passive Mastery is the only thing that raises a
+   passive that has no toggle. Boosters still skip those passives, as they do today.
+2. **Stat increases** (damage, duration, radius, Concentrated's bonus): add the percentages from every copy, then
+   multiply once. `value × (1 + Σ increase)`.
+3. **Stat reductions** (cooldown, energy cost): each copy multiplies separately. `value × Π(1 − reduction)`. Four
+   −20% copies give ×0.41, not ×0.20, so stacking pays off less and less but never runs away.
+4. **The override's own multipliers** (for example Multishot's +20% cooldown) are applied last, as separate
+   multipliers.
+5. **[Floors](#floors).**
+
+Worked example: Fire Blast at build level 5 on a booster axe, with a +2 Axe Mastery and two Swiftness III (−16%)
+crystals. Level = 5 + 1 + 2 = 8. Cooldown = `cooldown(8) × 0.84 × 0.84`, then the floor.
+
+### Floors
+
+Configurable under `augments.floors` in `augments.yml`.
+
+| Number | Floor |
+|---|---|
+| Cooldown | 0.1 s |
+| Energy cost, energy per second | 0 |
+| Duration | 0 s |
+| Radius, range | 0.5 blocks |
+| Damage, healing | 0 |
+| Counts (targets, jumps, projectiles) | Rounded down, never below 0 |
+
+## Tiers and rarity
+
+`rarity(tier) = base rarity + (tier − 1)`, up to Legendary. The tiers in the catalogue below already respect that
+limit.
+
+**Tier roll on drop.** A drop first picks an augment by drop weight. It then rolls a tier from the weights below,
+using only the tiers that augment has, and rescales those weights to 100%:
+
+| Tier | I | II | III | IV | V |
+|---|---|---|---|---|---|
+| Weight | 100 | 30 | 8 | 2 | 0.5 |
+
+## Launch catalogue
+
+26 augments. Drop weight is relative across the whole Augment Crystal pool. Every value lives in
+`augments.yml` and can be tuned without code.
+
+Abbreviations: C Common, U Uncommon, R Rare, E Epic, L Legendary.
+
+### Level augments
+
+| Id | Name | Base | Tiers | Target | Per tier | Drop | Reroll |
+|---|---|---|---|---|---|---|---|
+| `sword-mastery` | Sword Mastery | U | 2 (U, R) | `SWORD` | +1 / +2 levels | 60 | 60 |
+| `axe-mastery` | Axe Mastery | U | 2 (U, R) | `AXE` | +1 / +2 levels | 60 | 60 |
+| `bow-mastery` | Bow Mastery | U | 2 (U, R) | `BOW` | +1 / +2 levels | 60 | 60 |
+| `passive-mastery` | Passive Mastery | E | 1 (E) | `PASSIVE` | +1 level to both passives | 25 | 30 |
+
+### Stat augments
+
+| Id | Name | Base | Tiers | Target | Per tier | Drop | Reroll |
+|---|---|---|---|---|---|---|---|
+| `swiftness` | Swiftness | C | 4 (C–E) | `ANY` | −8 / −12 / −16 / −20% cooldown | 90 | 80 |
+| `efficiency` | Efficiency | C | 4 (C–E) | `ANY` | −10 / −15 / −20 / −25% energy cost | 90 | 80 |
+| `potency` | Potency | U | 3 (U–E) | `ANY` | +6 / +10 / +15% damage | 80 | 75 |
+| `persistence` | Persistence | C | 3 (C–R) | `ANY` | +10 / +20 / +30% duration | 80 | 75 |
+| `expanse` | Expanse | C | 3 (C–R) | `ANY`, `AREA` skills | +10 / +15 / +20% radius | 70 | 65 |
+
+### Generic behaviour overrides
+
+All of these go on weapons (`ACTIVE`) and need the tag named. CLANS-210 owns the final tag lists. The launch
+candidates are listed so the effects can be judged against real skills.
+
+| Id | Name | Base | Tiers | Needs | Behaviour per tier | Drop | Reroll |
+|---|---|---|---|---|---|---|---|
+| `multishot` | Multishot | R | 3 (R–L) | `PROJECTILE` | Fires 3 projectiles in a 15° fan, each doing 50 / 60 / 70% damage. A target is hit by at most one of them. Cooldown ×1.2. On "next arrow" bow skills, all 3 arrows carry the effect. The extra arrows use no ammo. | 30 | 35 |
+| `pierce` | Pierce | R | 2 (R, E) | `PROJECTILE` | The projectile passes through 1 / 2 enemies before it stops or bursts. Each pass does 80% damage. | 35 | 40 |
+| `chain` | Chain | R | 3 (R–L) | `PROJECTILE` | On hit, the effect jumps to the nearest enemy within 6 blocks that it hasn't hit yet, 1 / 2 / 3 times, at 70% strength per jump. | 30 | 35 |
+| `echo` | Echo | E | 2 (E, L) | Cooldown skill, not toggle, channel or movement | 1 s after casting, the skill casts again from where it was first cast and in the same direction, at 40 / 60% strength. No energy cost. Cooldown ×1.25. | 15 | 20 |
+| `concentrated` | Concentrated | R | 3 (R–L) | `AREA` | Radius ×0.65. Damage and effect strength +25 / +35 / +45%. | 35 | 40 |
+
+Launch tag candidates (weapon skills only):
+
+- **`PROJECTILE`:** Battlebind, Blizzard, Blood Sphere, Explosive Arrow, Fire Blast, Flesh Hook, Glacial Blade,
+  Ice Prison, Inferno, Levitating Shot, Lightning Orb, Magnetic Axe, Mark of the Wolf, Marked for Death,
+  Napalm Arrow, Pestilence, Phantom Blade, Roped Arrow, Silencing Arrow, Skullsplitter, Smoke Arrow, Storm Sphere,
+  Tether Shot, Toxic Arrow, Tri Shot, Wind Dagger.
+- **`AREA`:** Fire Blast, Lightning Orb, Ice Prison, Seismic Slam, Whirlwind Sword, Explosive Arrow, Napalm Arrow,
+  Storm Sphere, Blood Sphere, Bloodshed, Defensive Aura, Battle Taunt, Threatening Shout.
+
+### Skill-specific overrides
+
+Two per role. One of each pair is a single-tier Legendary meant to define a build.
+
+| Id | Name | Rewrites | Base | Tiers | Behaviour per tier | Drop | Reroll |
+|---|---|---|---|---|---|---|---|
+| `shadowstep` | Shadowstep | Assassin · Blink (axe) | L | 1 | Blink teleports you behind the enemy you are looking at within Blink's range, facing them. With no enemy in sight it is a normal Blink. No De-Blink. Cooldown +2 s. | 6 | 10 |
+| `ambush` | Ambush | Assassin · Backstab (passive B) | E | 2 (E, L) | Backstab also counts hits from the side: the arc grows to 135° / 180° behind the target. | 20 | 20 |
+| `maelstrom` | Maelstrom | Brute · Whirlwind Sword (sword) | L | 1 | Whirlwind Sword becomes a 3 s channel. Every 0.5 s it pulls enemies in and does 40% of the normal damage. You are slowed while channelling. | 6 | 10 |
+| `grappling-hook` | Grappling Hook | Brute · Flesh Hook (sword) | E | 1 | The hook pulls *you* to the enemy or block it hits, instead of pulling the enemy to you. It does no damage when it hits a block. | 20 | 20 |
+| `juggernaut` | Juggernaut | Knight · Bulls Charge (axe) | L | 1 | The first enemy you hit is carried with you for up to 2 s. If you hit a wall while carrying them, they take the hit damage again and are stunned for 1 s. | 6 | 10 |
+| `boomerang` | Boomerang | Knight · Magnetic Axe (axe) | R | 3 (R–L) | The axe flies out to full range in a curve and comes back. It hits each enemy on the way out and again on the way back, at 60 / 75 / 90% damage. | 20 | 20 |
+| `meteor` | Meteor | Mage · Fire Blast (axe) | L | 1 | Calls a fireball down onto the block you are looking at (within 30 blocks). It lands after 1 s. Radius ×1.5, damage +25%. | 6 | 10 |
+| `glacial-wall` | Glacial Wall | Mage · Ice Prison (axe) | E | 2 (E, L) | Instead of a sphere, builds a 3-high ice wall facing you where the orb lands, 5 / 7 blocks wide. It lasts as long as the prison would. | 20 | 20 |
+| `cluster-bomb` | Cluster Bomb | Ranger · Explosive Arrow (bow) | L | 1 | The explosion throws out 4 bomblets that each explode 0.5 s later for 40% damage in half the radius. | 6 | 10 |
+| `wildfire` | Wildfire | Ranger · Napalm Arrow (bow) | R | 3 (R–L) | The napalm field grows by 1 block a second, up to +2 / +3 / +4 blocks of radius. | 20 | 20 |
+| `crimson-tide` | Crimson Tide | Warlock · Blood Sphere (sword) | L | 1 | You steer the orb with your crosshair while you hold right click. Recalling it is instant. | 6 | 10 |
+| `blood-pact` | Blood Pact | Warlock · Bloodshed (axe) | R | 2 (R, E) | The health you sacrifice is also dealt as damage, shared between enemies in the radius, at 50 / 75%. | 20 | 20 |
+
+Drop weight totals: level 205, stat 410, generic 145, skill-specific 156 (36 of it Legendary). That makes 916 in
+all, so any one Legendary skill-specific crystal is about 1 drop in 150.
+
+## Reroll (CLANS-222)
+
+Three Augment Crystals go in at the Imbuement Pedestal and one comes out. The recipe follows the same pattern as
+`MirrorOfKalandraImbuementRecipe`.
+
+- **Upgrade.** Three copies of the same augment at the same tier make that augment one tier higher. The pedestal
+  refuses this at the augment's top tier.
+- **Reroll.** Any other three crystals make a random augment, picked by the **Reroll** weights above. Any augment can
+  come out, including the ones put in. Rarity of the result:
+  1. The target rarity is the *lowest* rarity of the three inputs. There is a 25% chance it goes up one step,
+     but never to Mythical.
+  2. The result gets whichever of its own tiers matches the target rarity. If the augment's lowest tier is already
+     higher, it gets tier I. If its highest tier is lower, it gets its top tier.
+
+Reroll weights are drop weights shifted toward overrides. Legendary single-tier augments weigh 10 instead of 6. This
+makes the reroll the main, but still rare, way to chase a build-defining crystal without it flooding drops.
+
+## Ids, config and keys
+
+- **Augment id.** Kebab case, as in the tables. It is saved on the item, so it must never be renamed.
+- **Config.** Champions `augments.yml`, one section per id with `enabled`, `base-rarity`, `tiers` (per-tier
+  values), `drop-weight` and `reroll-weight`, plus `floors` and `tier-weights`.
+- **Translations.** `champions.augment.<id>.name` and `champions.augment.<id>.description` (CLANS-223).
+
+## Open questions for later subtasks
+
+- Whether legendary weapons should take Augment Crystals. At launch they don't (see [Targeting](#targeting)).
+- How Echo, Multishot and Chain affect skills that use cooldown charges. Settle this per skill as tags are assigned
+  (CLANS-210 / CLANS-220).

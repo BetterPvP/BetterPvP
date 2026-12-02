@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
 import me.mykindos.betterpvp.core.inventory.InvUI;
+import me.mykindos.betterpvp.core.inventory.inventoryaccess.component.ComponentWrapper;
 import me.mykindos.betterpvp.core.inventory.window.AbstractWindow;
 import me.mykindos.betterpvp.core.inventory.window.Window;
 import me.mykindos.betterpvp.core.inventory.window.WindowManager;
@@ -17,6 +18,7 @@ import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.PluginLoader;
 import org.mockbukkit.mockbukkit.MockBukkit;
 
@@ -26,6 +28,7 @@ import java.util.logging.Logger;
 
 import static net.bytebuddy.matcher.ElementMatchers.is;
 import static net.bytebuddy.matcher.ElementMatchers.named;
+import static net.bytebuddy.matcher.ElementMatchers.takesArguments;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -128,8 +131,10 @@ public final class MenuWindows {
                 .disableClassFormatChanges()
                 .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
                 .type(is(AbstractWindow.class))
-                .transform((builder, type, loader, module, domain) ->
-                        builder.visit(Advice.to(OpensThroughMockBukkit.class).on(named("openInventory"))))
+                .transform((builder, type, loader, module, domain) -> builder
+                        .visit(Advice.to(OpensThroughMockBukkit.class).on(named("openInventory")))
+                        .visit(Advice.to(RetitlesWithoutThePacket.class)
+                                .on(named("changeTitle").and(takesArguments(ComponentWrapper.class)))))
                 .installOn(ByteBuddyAgent.install());
         opensThroughMockBukkit = true;
     }
@@ -145,6 +150,24 @@ public final class MenuWindows {
             final Method inventories = AbstractWindow.class.getDeclaredMethod("getInventories");
             inventories.setAccessible(true);
             viewer.openInventory(((Inventory[]) inventories.invoke(window))[0]);
+            return true;
+        }
+    }
+
+    /**
+     * A menu that switches tabs renames its open window, which sends a packet through the server's internals. The
+     * window keeps the new title and skips the packet.
+     */
+    static final class RetitlesWithoutThePacket {
+
+        private RetitlesWithoutThePacket() {
+        }
+
+        @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
+        static boolean retitle(@Advice.This Object window, @Advice.Argument(0) Object title) throws Exception {
+            final Field field = AbstractWindow.class.getDeclaredField("title");
+            field.setAccessible(true);
+            field.set(window, title);
             return true;
         }
     }
@@ -180,6 +203,8 @@ public final class MenuWindows {
         when(plugin.namespace()).thenReturn("menuwindows");
         when(plugin.isEnabled()).thenReturn(true);
         when(plugin.getLogger()).thenReturn(Logger.getLogger("MenuWindows"));
+        // MockBukkit names the plugin from its description when a menu's click handler throws
+        when(plugin.getDescription()).thenReturn(new PluginDescriptionFile("MenuWindows", "1.0", "MenuWindows"));
         when(plugin.getPluginLoader()).thenAnswer(invocation -> loader);
         when(plugin.getServer()).thenAnswer(invocation -> Bukkit.getServer());
         return plugin;

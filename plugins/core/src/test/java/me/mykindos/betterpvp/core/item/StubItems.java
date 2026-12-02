@@ -11,6 +11,7 @@ import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.when;
 
 /**
@@ -29,6 +30,16 @@ public final class StubItems {
             final Kind kind = stack == null ? null : kinds.get(stack.getType());
             return kind == null ? Optional.empty() : Optional.of(kind.instance(stack));
         });
+        when(factory.create(any(BaseItem.class))).thenAnswer(invocation -> create(invocation.getArgument(0)));
+        when(factory.createPreview(any(BaseItem.class))).thenAnswer(invocation -> create(invocation.getArgument(0)));
+    }
+
+    private ItemInstance create(BaseItem base) {
+        return kinds.entrySet().stream()
+                .filter(entry -> entry.getValue().base == base)
+                .findFirst()
+                .map(entry -> entry.getValue().instance(new ItemStack(entry.getKey())))
+                .orElseThrow(() -> new IllegalArgumentException("No stub item is made from " + base));
     }
 
     public ItemFactory factory() {
@@ -37,6 +48,9 @@ public final class StubItems {
 
     public StubItems add(Material material, ItemRarity rarity, BaseItem base, ItemComponent... components) {
         final Kind kind = new Kind(rarity, base);
+        if (mockingDetails(base).isMock()) {
+            when(base.getModel()).thenAnswer(invocation -> new ItemStack(material));
+        }
         for (ItemComponent component : components) {
             kind.components.put(component.getClass(), component);
         }
@@ -46,6 +60,11 @@ public final class StubItems {
 
     public StubItems add(Material material, ItemRarity rarity, ItemComponent... components) {
         return add(material, rarity, mock(BaseItem.class), components);
+    }
+
+    /** The base item every stack of this material is made from. */
+    public BaseItem base(Material material) {
+        return kinds.get(material).base;
     }
 
     /** The component an item of this material has, after anything a menu wrote back. */
@@ -80,6 +99,11 @@ public final class StubItems {
                 return instance;
             });
             when(instance.createItemStack()).thenAnswer(invocation -> stack.clone());
+            final ItemInstanceView view = mock(ItemInstanceView.class);
+            when(view.get()).thenAnswer(invocation -> stack.clone());
+            when(view.get(any())).thenAnswer(invocation -> stack.clone());
+            when(view.get(any(), any())).thenAnswer(invocation -> stack.clone());
+            when(instance.getView()).thenReturn(view);
             return instance;
         }
     }

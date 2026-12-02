@@ -131,7 +131,7 @@ public class RollbackSubCommand extends Command {
                     WorldLogAction.BLOCK_PLACE.name(),
                     WorldLogAction.BLOCK_BREAK.name()
             ));
-            query.addConditions(WORLD_LOGS.TIME.ge(timeThreshold.getEpochSecond()));
+            query.addConditions(WORLD_LOGS.TIME.ge(timeThreshold.toEpochMilli()));
 
             try {
                 List<WorldLog> worldLogs = new ArrayList<>();

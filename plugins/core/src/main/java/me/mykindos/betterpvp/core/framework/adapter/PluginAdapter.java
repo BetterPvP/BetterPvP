@@ -8,6 +8,10 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+/**
+ * Builds a feature only when the named plugin is installed. {@code FeatureRegistry} reads it on feature classes alone,
+ * so a class the feature takes is gated through its feature and carries none of its own.
+ */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @Inherited
@@ -19,12 +23,5 @@ public @interface PluginAdapter {
      * @return The name of the plugin that this adapter is for.
      */
     String value();
-
-    /**
-     * The name of the method that should be called when the plugin is loaded. This method
-     * should be public and have no parameters.
-     * @return The name of the method that should be called when the plugin is loaded.
-     */
-    String loadMethodName() default "load";
 
 }

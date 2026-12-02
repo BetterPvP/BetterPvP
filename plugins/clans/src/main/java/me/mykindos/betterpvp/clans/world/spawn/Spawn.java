@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.world.content.WorldSites;
 import me.mykindos.betterpvp.clans.world.model.Dock;
 import me.mykindos.betterpvp.clans.world.model.HumanCannon;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
 import me.mykindos.betterpvp.core.world.zone.GlobalBounds;
@@ -32,7 +31,6 @@ import java.util.List;
  * of Spawn gets the same treatment once there is more than one.
  */
 @Singleton
-@PluginAdapter("Mapper")
 public class Spawn implements WorldContent {
 
     /** The main spawn, where players go when there is nowhere of their own to be. */

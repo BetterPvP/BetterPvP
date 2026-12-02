@@ -10,7 +10,6 @@ import jakarta.inject.Singleton;
 import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.model.data.CustomDataType;
@@ -34,7 +33,6 @@ import java.util.UUID;
 import java.util.function.Function;
 
 @Singleton
-@PluginAdapter("PacketEvents")
 public class PacketHatController {
 
     private final Multimap<Integer, HatProvider> providers = ArrayListMultimap.create();

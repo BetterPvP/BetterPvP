@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.core.item.impl.buildersbox;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
 import me.mykindos.betterpvp.core.interaction.component.InteractionContainerComponent;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -15,7 +14,6 @@ import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 
 @Singleton
 @ItemKey("core:builders_box")
-@PluginAdapter("ModelEngine")
 public class BuildersBox extends BaseItem {
 
     private final LootTableRegistry lootTableRegistry;

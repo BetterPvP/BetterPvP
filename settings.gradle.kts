@@ -63,7 +63,7 @@ dependencyResolutionManagement {
             version("paperweight", "2.0.0-beta.24")
             version("jackson", "2.17.2")
             version("sidebar", "2.8.3")
-            version("mockbukkit", "4.117.0")
+            version("mockbukkit", "4.130.0")
             version("jacoco", "0.8.14")
             version("junit", "5.13.0-M2")
             version("jooq", "3.19.3")
@@ -88,9 +88,12 @@ dependencyResolutionManagement {
             // Library - Tests
             library("junit-jupiter", "org.junit.jupiter", "junit-jupiter").versionRef("junit")
             library("reflections", "org.reflections:reflections:0.10.2")
-            library("mockbukkit", "org.mockbukkit.mockbukkit", "mockbukkit-v26.2").versionRef("mockbukkit")
-            // MockBukkit carries 26.2 registry data, so tests run on the matching API.
-            library("paper-api-test", "io.papermc.paper", "paper-api").version("26.2.build.135-stable")
+            // MockBukkit for 26.3, so tests run on the Minecraft version the plugins compile against. The test API is held at
+            // 26.3 build 252, the last build before Paper added the world_clock registry, because MockBukkit has no data for
+            // that registry and fails to start without it. Once a MockBukkit release ships world_clock data, set the test API
+            // back to versionRef("paper").
+            library("mockbukkit", "org.mockbukkit.mockbukkit", "mockbukkit-v26.3").versionRef("mockbukkit")
+            library("paper-api-test", "io.papermc.paper", "paper-api").version("26.3.build.252-stable")
 
             // Library - Paper
             library("paper-api", "io.papermc.paper", "paper-api").versionRef("paper")

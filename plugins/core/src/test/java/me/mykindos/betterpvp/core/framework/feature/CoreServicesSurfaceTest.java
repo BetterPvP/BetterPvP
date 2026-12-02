@@ -20,8 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class CoreServicesSurfaceTest {
 
-    private static final Path CORE_SOURCE = Path.of("src/main/java/me/mykindos/betterpvp/core/Core.java");
-
     @Test
     void pluginsGetCoreServicesNotTheWholeComponent() throws NoSuchMethodException {
         assertEquals(CoreServices.class, Core.class.getMethod("getServices").getReturnType());
@@ -38,7 +36,7 @@ class CoreServicesSurfaceTest {
      */
     @Test
     void everyProvisionBeyondCoreServicesIsOneCoreCalls() throws IOException {
-        String core = Files.readString(CORE_SOURCE);
+        String core = Files.readString(Path.of("src/main/java/me/mykindos/betterpvp/core/Core.java"));
         Set<String> uncalled = Arrays.stream(CoreComponent.class.getDeclaredMethods())
                 .map(Method::getName)
                 .filter(name -> !core.contains("services." + name + "()"))

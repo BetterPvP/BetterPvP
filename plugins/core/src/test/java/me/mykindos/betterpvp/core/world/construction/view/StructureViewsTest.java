@@ -17,6 +17,9 @@ import me.mykindos.betterpvp.core.world.construction.ResourceCost;
 import me.mykindos.betterpvp.core.world.construction.StructureCatalogue;
 import me.mykindos.betterpvp.core.world.construction.StructureCondition;
 import me.mykindos.betterpvp.core.world.construction.StructurePieceUseEvent;
+import me.mykindos.betterpvp.core.world.construction.StructurePlacedEvent;
+import me.mykindos.betterpvp.core.world.construction.StructureRemovedEvent;
+import me.mykindos.betterpvp.core.world.construction.StructureStatusChangeEvent;
 import me.mykindos.betterpvp.core.world.construction.StructurePosition;
 import me.mykindos.betterpvp.core.world.construction.StructureShapes;
 import me.mykindos.betterpvp.core.world.construction.StructureStatus;
@@ -31,6 +34,7 @@ import me.mykindos.betterpvp.core.world.schematic.LayerPlan;
 import me.mykindos.betterpvp.core.world.schematic.RenderedBuild;
 import me.mykindos.betterpvp.core.world.schematic.SchematicPlacement;
 import me.mykindos.betterpvp.core.world.schematic.SchematicRenderer;
+import me.mykindos.betterpvp.core.world.site.SiteInstance;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import me.mykindos.betterpvp.structure.Schematic;
@@ -41,6 +45,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockState;
 import org.bukkit.block.Chest;
 import org.bukkit.block.DoubleChest;
 import org.bukkit.block.data.BlockData;
@@ -121,6 +126,7 @@ class StructureViewsTest {
     private final WorldContentScope scope = mock(WorldContentScope.class);
     private final Player player = mock(Player.class);
     private final SceneObjectRegistry registry = mock(SceneObjectRegistry.class);
+    private final SiteInstances instances = mock(SiteInstances.class);
     private final List<SceneSpawn> spawns = new ArrayList<>();
     private final List<Interaction> hitboxParts = new ArrayList<>();
     private final List<Event> events = new ArrayList<>();
@@ -202,7 +208,7 @@ class StructureViewsTest {
         when(sites.canUse(any(), any(), any())).thenReturn(true);
         doAnswer(invocation -> spawns.add(invocation.getArgument(0))).when(scope).add(any(SceneSpawn.class));
 
-        views = new StructureViews(service, sites, tracker, catalogue, mock(SiteInstances.class), shapes, renderer,
+        views = new StructureViews(service, sites, tracker, catalogue, instances, shapes, renderer,
                 registry, mock(ConstructionPropFactory.class));
     }
 
@@ -603,6 +609,109 @@ class StructureViewsTest {
         assertNotNull(store.getStorage());
         assertEquals(Set.of("0,0,0", "1,0,0"), store.getStorage().keySet());
         verify(site, atLeastOnce()).changed(CAMP);
+    }
+
+    @Test
+    void aStructurePlacedInALoadedInstanceIsShownThere() {
+        when(instances.forKey(CAMP)).thenReturn(List.of(
+                new SiteInstance(UUID.randomUUID(), CAMP, "camp_7", SiteInstance.State.READY),
+                new SiteInstance(UUID.randomUUID(), CAMP, "camp_7_elsewhere", SiteInstance.State.READY)));
+        load();
+        final PlacedStructure hall = active("hall");
+
+        views.onPlaced(new StructurePlacedEvent(CAMP, hall));
+
+        assertEquals(5, builds.get(hall.getId()).getShown());
+    }
+
+    @Test
+    void aStatusChangeRedrawsTheStructureAtItsNewProgress() {
+        when(instances.forKey(CAMP)).thenReturn(List.of(
+                new SiteInstance(UUID.randomUUID(), CAMP, "camp_7", SiteInstance.State.READY)));
+        final PlacedStructure hall = building("hall");
+        load();
+        assertEquals(0, builds.get(hall.getId()).getShown());
+        now.addAndGet(10 * MINUTE);
+
+        views.onStatusChange(new StructureStatusChangeEvent(CAMP, hall, StructureStatus.UNDER_CONSTRUCTION,
+                StructureStatus.READY_TO_CLAIM));
+
+        assertEquals(5, builds.get(hall.getId()).getShown());
+    }
+
+    @Test
+    void aRemovedStructureComesDownAndAnUnknownOneIsIgnored() {
+        when(instances.forKey(CAMP)).thenReturn(List.of(
+                new SiteInstance(UUID.randomUUID(), CAMP, "camp_7", SiteInstance.State.READY)));
+        final PlacedStructure hall = active("hall");
+        load();
+
+        views.onRemoved(new StructureRemovedEvent(CAMP, hall, true));
+        views.onRemoved(new StructureRemovedEvent(CAMP, hall, true));
+
+        assertEquals(0, builds.get(hall.getId()).getShown());
+    }
+
+    @Test
+    void anEventForASiteWithNoInstanceLoadedHereChangesNothing() {
+        when(instances.forKey(CAMP)).thenReturn(List.of());
+        load();
+        final PlacedStructure hall = active("hall");
+
+        views.onPlaced(new StructurePlacedEvent(CAMP, hall));
+
+        assertFalse(builds.containsKey(hall.getId()));
+    }
+
+    @Test
+    void releasingTheWorldLetsGoOfItsStructuresButLeavesTheirBlocks() {
+        final PlacedStructure hall = active("hall");
+        load();
+        final ArgumentCaptor<Runnable> release = ArgumentCaptor.forClass(Runnable.class);
+        verify(scope).onRelease(release.capture());
+
+        release.getValue().run();
+        views.tick();
+
+        assertEquals(5, builds.get(hall.getId()).getShown());
+        assertEquals(1, builds.size(), "nothing is drawn again once released");
+    }
+
+    @Test
+    void clicksThatArentAMainHandRightClickOnAStructureAreLeftAlone() {
+        building("hall");
+        load();
+        final PlayerInteractEvent left = rightClick(102, 65, 100);
+        when(left.getAction()).thenReturn(Action.LEFT_CLICK_BLOCK);
+        final PlayerInteractEvent offHand = rightClick(102, 65, 100);
+        when(offHand.getHand()).thenReturn(EquipmentSlot.OFF_HAND);
+        final PlayerInteractEvent air = rightClick(102, 65, 100);
+        when(air.getClickedBlock()).thenReturn(null);
+        final PlayerInteractEvent elsewhere = rightClick(5, 64, 5);
+
+        for (PlayerInteractEvent event : List.of(left, offHand, air, elsewhere)) {
+            views.onUse(event);
+            verify(event, never()).setCancelled(true);
+        }
+    }
+
+    @Test
+    void closingSomethingThatIsntAStructuresContainerSavesNothing() {
+        active("store");
+        load();
+        final BlockState loose = mock(BlockState.class, Mockito.withSettings().extraInterfaces(InventoryHolder.class));
+        when(loose.getWorld()).thenReturn(world);
+        when(loose.getX()).thenReturn(5);
+        final World other = mock(World.class);
+        when(other.getName()).thenReturn("elsewhere");
+        final BlockState far = mock(BlockState.class, Mockito.withSettings().extraInterfaces(InventoryHolder.class));
+        when(far.getWorld()).thenReturn(other);
+
+        views.onClose(closing(mock(InventoryHolder.class)));
+        views.onClose(closing((InventoryHolder) loose));
+        views.onClose(closing((InventoryHolder) far));
+
+        verify(site, never()).changed(CAMP);
     }
 
     private void load() {

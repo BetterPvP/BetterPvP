@@ -33,7 +33,11 @@ jobs:
 
       - name: Check the service exists
         run: |
-          if [[ -f ${{ matrix.service }}/build.gradle.kts ]]; then echo "BUILD=true" >> "$GITHUB_ENV"; else echo "${{ matrix.service }} is not on this branch"; fi
+          # Services live in services/ since CLANS-122, and at the root on older commits
+          for dir in services/${{ matrix.service }} ${{ matrix.service }}; do
+            if [[ -f $dir/build.gradle.kts ]]; then { echo "BUILD=true"; echo "DIR=$dir"; } >> "$GITHUB_ENV"; exit 0; fi
+          done
+          echo "${{ matrix.service }} is not on this branch"
 
       - uses: actions/setup-java@v4
         if: env.BUILD == 'true'
@@ -74,7 +78,7 @@ jobs:
       - uses: docker/build-push-action@v6
         if: env.BUILD == 'true'
         with:
-          context: ${{ matrix.service }}/build/install/${{ matrix.service }}
+          context: ${{ env.DIR }}/build/install/${{ matrix.service }}
           file: docker/service/Dockerfile
           push: true
           tags: ${{ env.TAGS }}

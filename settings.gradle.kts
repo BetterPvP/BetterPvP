@@ -3,26 +3,27 @@
 
 // Projects
 rootProject.name = "BetterPvP"
-include(":clans")
-include(":core")
-include(":structure-format")
-include(":champions")
-include(":shops")
-include(":progression")
-include(":game")
-include(":placement-service")
-include(":ledger")
-include(":ledger-service")
-include(":network-protocol")
-include(":sessions")
-include(":sessions-service")
-include(":service-lease")
-include(":files-service")
-include(":clans-protocol")
-include(":clans-service")
-include(":proxy")
-include(":metrics")
-include(":smoke-test")
+// Projects, grouped by kind. Each keeps its name, so project(":core") works wherever its directory is.
+listOf("core", "clans", "champions", "progression", "shops", "game", "proxy").forEach {
+    include(":$it")
+    project(":$it").projectDir = file("plugins/$it")
+}
+listOf("placement-service", "sessions-service", "clans-service", "ledger-service", "files-service").forEach {
+    include(":$it")
+    project(":$it").projectDir = file("services/$it")
+}
+listOf("network-protocol", "clans-protocol", "sessions", "ledger").forEach {
+    include(":$it")
+    project(":$it").projectDir = file("protocol/$it")
+}
+listOf("structure-format", "metrics", "service-lease").forEach {
+    include(":$it")
+    project(":$it").projectDir = file("libs/$it")
+}
+listOf("smoke-test").forEach {
+    include(":$it")
+    project(":$it").projectDir = file("tests/$it")
+}
 
 if (File("./private/").exists()) {
     include(":private:events")

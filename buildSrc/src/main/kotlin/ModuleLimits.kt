@@ -2,7 +2,7 @@ import java.io.File
 import java.util.Properties
 
 /**
- * Reads a setting each module keeps in a file of its own, such as `core/coverage-floor`, so pull requests that
+ * Reads a setting each module keeps in a file of its own, such as `plugins/core/coverage-floor`, so pull requests that
  * change different modules never edit the same file.
  *
  * Each file holds `key=value` lines. A key is the module itself, or a package of it written `module.package`, such

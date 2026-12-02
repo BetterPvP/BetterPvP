@@ -114,6 +114,12 @@ subprojects {
         dependsOn(tasks.withType<ShadowJar>())
     }
 
+    // Tests that read the repository's other files (charts, another module's migrations) resolve them from here,
+    // so they don't depend on how deep their module sits
+    tasks.withType<Test>().configureEach {
+        systemProperty("repo.root", rootDir.absolutePath)
+    }
+
     tasks.withType<JavaCompile>().configureEach {
         options.compilerArgs.add("-Xlint:deprecation")
     }
@@ -126,6 +132,7 @@ subprojects {
             // The plugins' role tests check their section of this doc, and -PupdateFeatureDocs rewrites it
             if (project.name in setOf("champions", "clans", "game", "progression", "shops")) {
                 inputs.files(rootProject.file("docs/features-by-role.md")).withPropertyName("featuresByRole")
+                systemProperty("featureDocs.file", rootProject.file("docs/features-by-role.md").absolutePath)
                 systemProperty("featureDocs.update", providers.gradleProperty("updateFeatureDocs").isPresent)
             }
         }

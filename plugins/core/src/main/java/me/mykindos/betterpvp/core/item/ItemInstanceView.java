@@ -126,9 +126,9 @@ public class ItemInstanceView implements ItemProvider {
                 ItemFlag.HIDE_ATTRIBUTES,
                 ItemFlag.HIDE_UNBREAKABLE);
 
-        // Clear pdc
+        // Clear pdc. The keys are copied first: Bukkit only promises an unmodifiable set, which may be a live view
         itemStack.editPersistentDataContainer(pdc -> {
-            for (NamespacedKey key : pdc.getKeys()) {
+            for (NamespacedKey key : List.copyOf(pdc.getKeys())) {
                 pdc.remove(key);
             }
         });

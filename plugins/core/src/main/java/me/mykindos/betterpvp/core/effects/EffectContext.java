@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.effects;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
 import me.mykindos.betterpvp.core.combat.health.EntityHealthService;
@@ -15,16 +16,18 @@ import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 public final class EffectContext {
 
     private final ClientManager clientManager;
+    private final Core core;
     private final DamageEventProcessor damageEventProcessor;
     private final DamageLogManager damageLogManager;
     private final EffectManager effectManager;
     private final EntityHealthService entityHealthService;
 
     @Inject
-    EffectContext(ClientManager clientManager, DamageEventProcessor damageEventProcessor,
+    EffectContext(ClientManager clientManager, Core core, DamageEventProcessor damageEventProcessor,
                   DamageLogManager damageLogManager, EffectManager effectManager,
                   EntityHealthService entityHealthService) {
         this.clientManager = clientManager;
+        this.core = core;
         this.damageEventProcessor = damageEventProcessor;
         this.damageLogManager = damageLogManager;
         this.effectManager = effectManager;
@@ -33,6 +36,11 @@ public final class EffectContext {
 
     public ClientManager clientManager() {
         return clientManager;
+    }
+
+    /** The plugin effects schedule tasks, hide entities and keep metadata under. */
+    public Core core() {
+        return core;
     }
 
     public DamageEventProcessor damageEventProcessor() {

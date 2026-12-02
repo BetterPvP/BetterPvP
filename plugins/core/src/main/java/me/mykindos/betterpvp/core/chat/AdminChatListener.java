@@ -98,7 +98,7 @@ public class AdminChatListener implements Listener {
                 playSoundToStaff(Set.of(client.getUuid()));
             });
         }).exceptionally(ex -> {
-            log.error("Failed processing admin message", ex);
+            log.error("Failed processing admin message", ex).submit();
             return null;
         });
     }
@@ -126,7 +126,7 @@ public class AdminChatListener implements Listener {
                     return null;
                 }
         ).exceptionally(ex -> {
-            log.error("Failed processing direct admin message", ex);
+            log.error("Failed processing direct admin message", ex).submit();
             return null;
         });
     }

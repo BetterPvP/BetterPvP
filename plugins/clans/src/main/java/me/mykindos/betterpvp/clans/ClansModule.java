@@ -44,7 +44,7 @@ import me.mykindos.betterpvp.clans.clans.map.MapFeature;
 import me.mykindos.betterpvp.clans.clans.map.MapIconsFeature;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageConfig;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageFeature;
-import me.mykindos.betterpvp.clans.clans.protection.ProtectionConfig;
+import me.mykindos.betterpvp.clans.clans.protection.ClansProtectionConfig;
 import me.mykindos.betterpvp.clans.clans.protection.ProtectionFeature;
 import me.mykindos.betterpvp.clans.clans.transport.ClanTransportFeature;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWritingFeature;
@@ -516,8 +516,8 @@ interface ClansModule {
 
     @Provides
     @Singleton
-    static TypedConfig<ProtectionConfig> protectionConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", ProtectionConfig::read);
+    static TypedConfig<ClansProtectionConfig> protectionConfig(Clans plugin) {
+        return TypedConfig.of(plugin, "config", ClansProtectionConfig::read);
     }
 
     @Provides

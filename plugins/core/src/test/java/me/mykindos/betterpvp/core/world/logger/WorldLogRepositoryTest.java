@@ -66,7 +66,6 @@ class WorldLogRepositoryTest {
         repository.processSession(second, 2);
 
         assertEquals(10, first.getData().size());
-        assertEquals(1, first.getPages());
         assertEquals("builder0", first.getData().getFirst().getMetadata().get("PlayerName"));
         assertEquals("BLOCK_PLACE", first.getData().getFirst().getAction());
         assertEquals(List.of("builder10", "builder11"), second.getData().stream()

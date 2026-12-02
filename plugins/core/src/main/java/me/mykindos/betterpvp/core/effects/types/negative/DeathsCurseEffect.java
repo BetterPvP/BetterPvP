@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.effects.types.negative;
 
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.cause.EnvironmentalDamageCause;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLog;
 import me.mykindos.betterpvp.core.effects.Effect;
@@ -15,7 +14,6 @@ import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffectType;
 
 public class DeathsCurseEffect extends VanillaEffectType {
@@ -88,7 +86,7 @@ public class DeathsCurseEffect extends VanillaEffectType {
                     entity, cause, Double.POSITIVE_INFINITY, new String[] { "Death's Curse" }
             ));
 
-            UtilServer.runTaskLater(JavaPlugin.getPlugin(Core.class), () -> {
+            UtilServer.runTaskLater(context.core(), () -> {
                 livingEntity.setHealth(0);
             }, 1L);
         } else {

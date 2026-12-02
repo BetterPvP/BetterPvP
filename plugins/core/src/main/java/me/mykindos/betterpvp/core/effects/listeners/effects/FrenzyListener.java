@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.effects.listeners.effects;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.CustomEntityVelocityEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
@@ -36,11 +37,13 @@ import java.util.concurrent.ConcurrentHashMap;
 public class FrenzyListener implements Listener {
 
     private final EffectManager effectManager;
+    private final Core core;
     private final Map<Effect, Integer> hitCounter = new ConcurrentHashMap<>();
 
     @Inject
-    FrenzyListener(EffectManager effectManager) {
+    FrenzyListener(EffectManager effectManager, Core core) {
         this.effectManager = effectManager;
+        this.core = core;
     }
 
     // Stop knockback on both players
@@ -142,17 +145,17 @@ public class FrenzyListener implements Listener {
                 final Effect effect = effectManager.getEffect(event.getEntity(), EffectTypes.FRENZY).orElseThrow();
                 final LivingEntity applier = effect.getApplier().get();
                 if (applier != null) {
-                    FrenzyEffect.clear(applier);
+                    FrenzyEffect.clear(core, applier);
                 }
             }
 
             // Clear target's effect, if any
             LivingEntity target = FrenzyEffect.getTarget(event.getEntity());
             if (target != null) {
-                FrenzyEffect.clear(target);
+                FrenzyEffect.clear(core, target);
             }
 
-            FrenzyEffect.clear(event.getEntity());
+            FrenzyEffect.clear(core, event.getEntity());
         }
     }
 

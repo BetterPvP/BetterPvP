@@ -2,7 +2,7 @@ package me.mykindos.betterpvp.clans;
 
 import me.mykindos.betterpvp.clans.clans.map.MapConfig;
 import me.mykindos.betterpvp.clans.clans.pillage.PillageConfig;
-import me.mykindos.betterpvp.clans.clans.protection.ProtectionConfig;
+import me.mykindos.betterpvp.clans.clans.protection.ClansProtectionConfig;
 import me.mykindos.betterpvp.clans.world.generic.DayNightConfig;
 import me.mykindos.betterpvp.clans.world.mine.TrainingMineConfig;
 import me.mykindos.betterpvp.clans.world.sailing.VoyageConfig;
@@ -58,7 +58,8 @@ class ClansTypedConfigTest {
 
     @Test
     void protectionDefaults() {
-        assertFalse(ProtectionConfig.read(new ExtendedYamlConfiguration()).isPreventNonSafeNonOwnTerritoryEntrance());
+        assertFalse(ClansProtectionConfig.read(new ExtendedYamlConfiguration())
+                .isPreventNonSafeNonOwnTerritoryEntrance());
     }
 
     @Test

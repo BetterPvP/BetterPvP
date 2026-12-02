@@ -12,7 +12,7 @@ import me.mykindos.betterpvp.champions.champions.commands.KitConfig;
 import me.mykindos.betterpvp.champions.champions.roles.RolesFeature;
 import me.mykindos.betterpvp.champions.champions.skills.SkillDisplayConfig;
 import me.mykindos.betterpvp.champions.champions.skills.SkillsFeature;
-import me.mykindos.betterpvp.champions.combat.CombatConfig;
+import me.mykindos.betterpvp.champions.combat.ChampionsCombatConfig;
 import me.mykindos.betterpvp.champions.combat.CombatFeature;
 import me.mykindos.betterpvp.champions.commands.AdminFeature;
 import me.mykindos.betterpvp.champions.item.ArmorFeature;
@@ -104,8 +104,8 @@ interface ChampionsModule {
 
     @Provides
     @Singleton
-    static TypedConfig<CombatConfig> combatConfig(Champions plugin) {
-        return TypedConfig.of(plugin, "config", CombatConfig::read);
+    static TypedConfig<ChampionsCombatConfig> combatConfig(Champions plugin) {
+        return TypedConfig.of(plugin, "config", ChampionsCombatConfig::read);
     }
 
     @Provides

@@ -2,7 +2,7 @@ package me.mykindos.betterpvp.champions.combat.damage;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.champions.combat.CombatConfig;
+import me.mykindos.betterpvp.champions.combat.ChampionsCombatConfig;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import org.bukkit.entity.Player;
@@ -14,10 +14,10 @@ import org.bukkit.event.entity.EntityDamageEvent;
 @Singleton
 public class DamageListener implements Listener {
 
-    private final TypedConfig<CombatConfig> combatConfig;
+    private final TypedConfig<ChampionsCombatConfig> combatConfig;
 
     @Inject
-    DamageListener(TypedConfig<CombatConfig> combatConfig) {
+    DamageListener(TypedConfig<ChampionsCombatConfig> combatConfig) {
         this.combatConfig = combatConfig;
     }
 

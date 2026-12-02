@@ -18,11 +18,13 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -40,7 +42,6 @@ class WebConfigLoaderTest {
     private HttpServer http;
     private final Map<String, String> answers = new ConcurrentHashMap<>();
     private final List<String> requested = new CopyOnWriteArrayList<>();
-    private volatile long delayMillis;
     private Realm realmBefore;
     private File local;
 
@@ -51,7 +52,6 @@ class WebConfigLoaderTest {
         http = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         http.createContext("/", exchange -> {
             requested.add(exchange.getRequestURI().getPath());
-            sleep(delayMillis);
             final String body = answers.get(exchange.getRequestURI().getPath());
             final byte[] bytes = body == null ? new byte[0] : body.getBytes(StandardCharsets.UTF_8);
             exchange.sendResponseHeaders(body == null ? 404 : 200, body == null ? -1 : bytes.length);
@@ -149,12 +149,15 @@ class WebConfigLoaderTest {
     }
 
     @Test
-    @DisplayName("A server slower than five seconds leaves the local file, and the calling thread is left interrupted")
+    @DisplayName("A fetch slower than the timeout leaves the local file, and the calling thread is left interrupted")
     void aSlowServerTimesOutAndInterruptsTheCaller() {
         answers.put("/configs/clans-1/shops.yml", "tax: 7\n");
-        delayMillis = 6_000;
+        // A fetch that never runs is as slow as a fetch can be, so only the timeout can end the wait
+        final Executor neverRuns = task -> { };
+        final WebConfigLoader loader = new WebConfigLoader(
+                "http://127.0.0.1:" + http.getAddress().getPort() + "/configs", Duration.ofMillis(50), neverRuns);
 
-        final ExtendedYamlConfiguration config = loader("/configs").loadConfig("shops", local);
+        final ExtendedYamlConfiguration config = loader.loadConfig("shops", local);
 
         assertEquals(5, config.getInt("tax"));
         assertTrue(Thread.currentThread().isInterrupted());
@@ -162,16 +165,5 @@ class WebConfigLoaderTest {
 
     private WebConfigLoader loader(String path) {
         return new WebConfigLoader("http://127.0.0.1:" + http.getAddress().getPort() + path);
-    }
-
-    private static void sleep(long millis) {
-        if (millis <= 0) {
-            return;
-        }
-        try {
-            Thread.sleep(millis);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
     }
 }

@@ -134,7 +134,7 @@ public class RestoreSubCommand extends Command {
                     WorldLogAction.BLOCK_PLACE.name(),
                     WorldLogAction.BLOCK_BREAK.name()
             ));
-            query.addConditions(WORLD_LOGS.TIME.ge(timeThreshold.getEpochSecond()));
+            query.addConditions(WORLD_LOGS.TIME.ge(timeThreshold.toEpochMilli()));
 
             // Order by time ascending to replay history
             query.addOrderBy(WORLD_LOGS.TIME.asc());
@@ -157,7 +157,7 @@ public class RestoreSubCommand extends Command {
                             .blockZ(z)
                             .action(WorldLogAction.valueOf(action))
                             .material(material)
-                            .time(Instant.ofEpochSecond(time))
+                            .time(Instant.ofEpochMilli(time))
                             .build();
                     worldLogs.add(log);
                 });

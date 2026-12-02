@@ -100,7 +100,7 @@ public class RestoreChunkSubCommand extends Command {
                             .blockZ(z)
                             .action(WorldLogAction.valueOf(action))
                             .material(material)
-                            .time(Instant.ofEpochSecond(time))
+                            .time(Instant.ofEpochMilli(time))
                             .build();
                     worldLogs.add(log);
                 });

@@ -12,7 +12,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
@@ -29,8 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@DisplayName("Rolling back undoes the block changes inside the radius and the time given")
-class RollbackSubCommandTest {
+@DisplayName("Rollback and restore replay only the logged block changes inside the radius and the time given")
+class RollbackAndRestoreCommandsTest {
 
     private static final AtomicLong IDS = new AtomicLong(1);
 
@@ -40,6 +39,7 @@ class RollbackSubCommandTest {
     private Realm originalRealm;
     private Database database;
     private RollbackSubCommand rollback;
+    private RestoreSubCommand restore;
 
     @BeforeEach
     void setUp() {
@@ -51,10 +51,13 @@ class RollbackSubCommandTest {
         Core.setCurrentRealm(new Realm(4, new Server(4, "rollback"), new Season(4, "test", LocalDate.now())));
         database = TestPostgres.create(null, "rollback");
         database.getDslContext().execute("create table world_logs_realm_4 partition of world_logs for values in (4)");
+        database.getDslContext().execute(
+                "create table world_logs_metadata_realm_4 partition of world_logs_metadata for values in (4)");
         final Core core = mock(Core.class);
         when(core.isEnabled()).thenReturn(true);
         when(core.getName()).thenReturn("Core");
         rollback = new RollbackSubCommand(core, mock(WorldLogHandler.class), database);
+        restore = new RestoreSubCommand(core, mock(WorldLogHandler.class), database);
     }
 
     @AfterEach
@@ -77,8 +80,7 @@ class RollbackSubCommandTest {
     }
 
     @Test
-    @Disabled("CLANS-261: rollback and restore compare millisecond log times against a seconds threshold")
-    @DisplayName("a block placed before the time given is kept")
+    @DisplayName("a rollback keeps a block placed before the time given")
     void olderPlacementsAreKept() {
         placed(1, 64, 1, Instant.now().minus(Duration.ofDays(3)));
 
@@ -102,10 +104,48 @@ class RollbackSubCommandTest {
         assertEquals(Material.STONE, world.getBlockAt(3, 64, 3).getType());
     }
 
+    @Test
+    @DisplayName("a restore puts back blocks placed within the time given, and leaves older ones")
+    void restorePutsBackRecentPlacements() {
+        logged(2, 64, 1, "BLOCK_PLACE", Instant.now().minus(Duration.ofMinutes(1)), "Builder");
+        logged(1, 64, 1, "BLOCK_PLACE", Instant.now().minus(Duration.ofDays(3)), "Builder");
+
+        restore.execute(player, mock(Client.class), "time:10m", "radius:5");
+        server.getScheduler().performTicks(5);
+
+        assertEquals(Material.STONE, world.getBlockAt(2, 64, 1).getType());
+        assertEquals(Material.AIR, world.getBlockAt(1, 64, 1).getType());
+    }
+
+    @Test
+    @DisplayName("a restore for one player replays only that player's changes, breaks included")
+    void restoreFollowsOnePlayer() {
+        logged(2, 64, 2, "BLOCK_PLACE", Instant.now().minus(Duration.ofMinutes(1)), "Builder");
+        logged(3, 64, 2, "BLOCK_PLACE", Instant.now().minus(Duration.ofMinutes(1)), "Someone");
+        world.getBlockAt(4, 64, 2).setType(Material.STONE);
+        logged(4, 64, 2, "BLOCK_BREAK", Instant.now().minus(Duration.ofMinutes(1)), "Builder");
+
+        restore.execute(player, mock(Client.class), "time:1h", "radius:5", "player:Builder");
+        server.getScheduler().performTicks(5);
+
+        assertEquals(Material.STONE, world.getBlockAt(2, 64, 2).getType());
+        assertEquals(Material.AIR, world.getBlockAt(3, 64, 2).getType());
+        assertEquals(Material.AIR, world.getBlockAt(4, 64, 2).getType());
+    }
+
     private void placed(int x, int y, int z, Instant when) {
         world.getBlockAt(x, y, z).setType(Material.STONE);
+        logged(x, y, z, "BLOCK_PLACE", when, null);
+    }
+
+    private void logged(int x, int y, int z, String action, Instant when, String playerName) {
+        final long id = IDS.getAndIncrement();
         database.getDslContext().execute("insert into world_logs (id, realm, world, block_x, block_y, block_z, action, "
-                + "material, time) values (" + IDS.getAndIncrement() + ", 4, 'griefed', " + x + ", " + y + ", " + z
-                + ", 'BLOCK_PLACE', 'STONE', " + when.toEpochMilli() + ")");
+                + "material, time) values (" + id + ", 4, 'griefed', " + x + ", " + y + ", " + z + ", '" + action
+                + "', 'STONE', " + when.toEpochMilli() + ")");
+        if (playerName != null) {
+            database.getDslContext().execute("insert into world_logs_metadata (log_id, realm, meta_key, meta_value) "
+                    + "values (" + id + ", 4, 'PlayerName', '" + playerName + "')");
+        }
     }
 }

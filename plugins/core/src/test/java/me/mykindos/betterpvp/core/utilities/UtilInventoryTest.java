@@ -8,7 +8,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
@@ -84,7 +83,6 @@ class UtilInventoryTest {
     }
 
     @Test
-    @Disabled("CLANS-262: a removal that can't be met has already emptied the hands when it reports failure")
     void aRemovalThatCannotBeMetTakesNothingEvenFromTheHands() {
         player.getInventory().setItemInMainHand(new ItemStack(Material.IRON_INGOT, 10));
         player.getInventory().setItem(20, new ItemStack(Material.IRON_INGOT, 4));

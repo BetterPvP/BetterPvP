@@ -11,6 +11,7 @@ import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
+import me.mykindos.betterpvp.core.framework.role.RunsOn;
 import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -32,6 +33,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Deque;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -99,25 +101,27 @@ public final class FeatureChecks {
      */
     public static Set<String> unscopedRegistrations(Collection<Class<?>> features) {
         final Set<String> unscoped = new TreeSet<>();
-        final Map<String, Reflections> byRoot = new HashMap<>();
-        for (Class<?> feature : features) {
-            final Reflections reflections = byRoot.computeIfAbsent(pluginRoot(feature.getPackageName()),
-                    root -> new Reflections(root, Scanners.ConstructorsAnnotated));
-            for (String constructor : reflections.get(Scanners.ConstructorsAnnotated.with(Inject.class))) {
-                if (!constructor.startsWith(feature.getName() + ".<init>(")) {
-                    continue;
-                }
-                final String parameters = constructor.substring(constructor.indexOf('(') + 1,
-                        constructor.lastIndexOf(')'));
-                for (String parameter : parameters.isEmpty() ? new String[0] : parameters.split(",\s*")) {
-                    final Class<?> type = loadable(parameter, feature.getClassLoader());
-                    if (type != null && unscopedRegistration(type)) {
-                        unscoped.add(type.getName());
-                    }
-                }
+        for (Class<?> type : injectedParameterTypes(features)) {
+            if (unscopedRegistration(type)) {
+                unscoped.add(type.getName());
             }
         }
         return unscoped;
+    }
+
+    /**
+     * The listeners a feature takes that handle no Bukkit event. A class that only ticks belongs in
+     * {@link Feature#tickers()}, and one that does its work when built needs no {@code Listener} at all. Registering
+     * either with Bukkit adds an empty listener to every server's count.
+     */
+    public static Set<String> listenersWithoutHandlers(Collection<Class<?>> features) {
+        final Set<String> empty = new TreeSet<>();
+        for (Class<?> type : injectedParameterTypes(features)) {
+            if (Listener.class.isAssignableFrom(type) && !handlesEvents(type)) {
+                empty.add(type.getName());
+            }
+        }
+        return empty;
     }
 
     /**
@@ -164,6 +168,38 @@ public final class FeatureChecks {
             }
         }
         return gated;
+    }
+
+    /**
+     * The classes and packages under {@code packagePrefix} whose {@link RunsOn} lets in every role without a reason to.
+     * <p>
+     * A class with no {@code @RunsOn} on it or its packages already runs everywhere, so that is how "every role" is
+     * said. {@code @RunsOn(ServerRole.ALL)} is only for widening a class inside a package that is narrower. Listing
+     * all five roles by hand reads as a choice and stops matching as soon as a role is added. Each entry is a class
+     * name, or a package name for a {@code package-info}.
+     */
+    public static Set<String> everyRoleSpelledOut(String packagePrefix) {
+        final Set<String> spelledOut = new TreeSet<>();
+        final Reflections reflections = new Reflections(packagePrefix, Scanners.TypesAnnotated);
+        for (String name : reflections.get(Scanners.TypesAnnotated.with(RunsOn.class))) {
+            final Class<?> type = loadable(name, FeatureChecks.class.getClassLoader());
+            if (type == null || !type.getName().startsWith(packagePrefix)) {
+                continue;
+            }
+            final RunsOn runsOn = type.getAnnotation(RunsOn.class);
+            if (runsOn == null) {
+                continue;
+            }
+            final boolean listsEveryRole = !Arrays.asList(runsOn.value()).contains(ServerRole.ALL)
+                    && letsInEveryRole(runsOn);
+            final RunsOn enclosing = enclosingRunsOn(type);
+            final boolean widensNothing = Arrays.asList(runsOn.value()).contains(ServerRole.ALL)
+                    && (enclosing == null || letsInEveryRole(enclosing));
+            if (listsEveryRole || widensNothing) {
+                spelledOut.add(type.getSimpleName().equals("package-info") ? type.getPackageName() : type.getName());
+            }
+        }
+        return spelledOut;
     }
 
     /**
@@ -295,6 +331,46 @@ public final class FeatureChecks {
         return null;
     }
 
+    // Read from the class files, so a feature that also takes an optional plugin's type can be checked without it
+    private static Set<Class<?>> injectedParameterTypes(Collection<Class<?>> features) {
+        final Set<Class<?>> types = new HashSet<>();
+        final Map<String, Reflections> byRoot = new HashMap<>();
+        for (Class<?> feature : features) {
+            final Reflections reflections = byRoot.computeIfAbsent(pluginRoot(feature.getPackageName()),
+                    root -> new Reflections(root, Scanners.ConstructorsAnnotated));
+            for (String constructor : reflections.get(Scanners.ConstructorsAnnotated.with(Inject.class))) {
+                if (!constructor.startsWith(feature.getName() + ".<init>(")) {
+                    continue;
+                }
+                final String parameters = constructor.substring(constructor.indexOf('(') + 1,
+                        constructor.lastIndexOf(')'));
+                for (String parameter : parameters.isEmpty() ? new String[0] : parameters.split(",\s*")) {
+                    final Class<?> type = loadable(parameter, feature.getClassLoader());
+                    if (type != null) {
+                        types.add(type);
+                    }
+                }
+            }
+        }
+        return types;
+    }
+
+    private static boolean handlesEvents(Class<?> type) {
+        try {
+            for (Class<?> current = type; current != null; current = current.getSuperclass()) {
+                for (Method method : current.getDeclaredMethods()) {
+                    if (method.isAnnotationPresent(EventHandler.class)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        } catch (LinkageError e) {
+            // Built only where an optional plugin is installed
+            return true;
+        }
+    }
+
     private static boolean unscopedRegistration(Class<?> type) {
         try {
             final boolean registered = Listener.class.isAssignableFrom(type) || Command.class.isAssignableFrom(type)
@@ -362,6 +438,33 @@ public final class FeatureChecks {
         } catch (ClassNotFoundException e) {
             return true;
         }
+    }
+
+    private static boolean letsInEveryRole(RunsOn runsOn) {
+        final Set<ServerRole> declared = EnumSet.copyOf(Arrays.asList(runsOn.value()));
+        return declared.contains(ServerRole.ALL)
+                || declared.containsAll(EnumSet.complementOf(EnumSet.of(ServerRole.ALL)));
+    }
+
+    // The declaration a class or package-info would fall back to without its own, as RoleGate looks it up
+    private static RunsOn enclosingRunsOn(Class<?> type) {
+        for (Class<?> outer = type.getEnclosingClass(); outer != null; outer = outer.getEnclosingClass()) {
+            if (outer.isAnnotationPresent(RunsOn.class)) {
+                return outer.getAnnotation(RunsOn.class);
+            }
+        }
+        String packageName = type.getPackageName();
+        if (type.getSimpleName().equals("package-info")) {
+            packageName = packageName.contains(".") ? packageName.substring(0, packageName.lastIndexOf('.')) : "";
+        }
+        while (!packageName.isEmpty()) {
+            final Class<?> packageInfo = loadable(packageName + ".package-info", type.getClassLoader());
+            if (packageInfo != null && packageInfo.isAnnotationPresent(RunsOn.class)) {
+                return packageInfo.getAnnotation(RunsOn.class);
+            }
+            packageName = packageName.contains(".") ? packageName.substring(0, packageName.lastIndexOf('.')) : "";
+        }
+        return null;
     }
 
     private static String declaringClass(String method) {

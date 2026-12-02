@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import me.mykindos.betterpvp.game.GamePlugin;
 import me.mykindos.betterpvp.game.framework.TeamGame;
 import me.mykindos.betterpvp.game.framework.model.attribute.bound.AllowLateJoinsAttribute;
 import me.mykindos.betterpvp.game.framework.model.attribute.team.MaxImbalanceAttribute;
@@ -17,7 +16,6 @@ import me.mykindos.betterpvp.game.framework.model.player.Participant;
 import me.mykindos.betterpvp.game.framework.model.player.PlayerController;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.plugin.java.JavaPlugin;
 
 
 public class GenericTeamBalancerProvider implements TeamBalancerProvider {
@@ -25,9 +23,10 @@ public class GenericTeamBalancerProvider implements TeamBalancerProvider {
     /**
      * Balances teams by moving players between teams to ensure they are evenly distributed
      * @param teamGame The team game to balance
+     * @param playerController Who is playing and who is spectating
      */
-    public void balanceTeams(TeamGame<?> teamGame) {
-        final PlayerController playerController = JavaPlugin.getPlugin(GamePlugin.class).getComponent().playerController();
+    @Override
+    public void balanceTeams(TeamGame<?> teamGame, PlayerController playerController) {
         boolean allowLateJoins = teamGame.getConfiguration().getAllowLateJoinsAttribute().getValue();
         boolean forceBalance = teamGame.getConfiguration().getForceBalanceAttribute().getValue();
 
@@ -152,8 +151,7 @@ public class GenericTeamBalancerProvider implements TeamBalancerProvider {
      * {@code false} otherwise
      */
     @Override
-    public boolean isBalanced(TeamGame<?> teamGame) {
-        final PlayerController playerController = JavaPlugin.getPlugin(GamePlugin.class).getComponent().playerController();
+    public boolean isBalanced(TeamGame<?> teamGame, PlayerController playerController) {
         boolean allowRespawns = teamGame.getConfiguration().getRespawnsAttribute().getValue();
 
 

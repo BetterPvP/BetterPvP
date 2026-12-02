@@ -22,7 +22,6 @@ import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -41,7 +40,7 @@ import java.util.UUID;
  * more places to forget than a periodic check that simply makes the markers match the crews.
  */
 @Singleton
-public class ShipInteractions implements Listener {
+public class ShipInteractions {
 
     /** Above a captain's head, and over the quartermaster; the same marker in both places. */
     private static final String INDICATOR_MODEL = "arrow_indicator";

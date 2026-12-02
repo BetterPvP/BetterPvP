@@ -8,9 +8,11 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
 
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.everyRoleSpelledOut;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresIn;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.featuresPerRole;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.itemFeaturesNotOnEveryRole;
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.listenersWithoutHandlers;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.unscopedRegistrations;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -45,5 +47,15 @@ class ShopsFeatureRolesTest {
     @Test
     void everyClassAShopsFeatureRegistersIsASingleton() {
         assertEquals(Set.of(), unscopedRegistrations(featuresIn(ShopsModule.class)));
+    }
+
+    @Test
+    void noShopsDeclarationSpellsOutEveryRole() {
+        assertEquals(Set.of(), everyRoleSpelledOut("me.mykindos.betterpvp.shops"));
+    }
+
+    @Test
+    void everyListenerAShopsFeatureRegistersHandlesAnEvent() {
+        assertEquals(Set.of(), listenersWithoutHandlers(featuresIn(ShopsModule.class)));
     }
 }

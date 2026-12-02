@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.item.pagination;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import org.bukkit.event.Listener;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -17,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * caching, a tick only swaps a pre-rendered stack, so rotation never appears in a profiler.
  */
 @Singleton
-public class LoreRotationClock implements Listener {
+public class LoreRotationClock {
 
     /**
      * A menu tile whose lore page rotates on the shared clock.

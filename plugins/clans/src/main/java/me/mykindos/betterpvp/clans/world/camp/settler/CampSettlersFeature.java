@@ -26,14 +26,15 @@ public final class CampSettlersFeature implements Feature {
     private final List<Command> commands;
     private final List<Reloadable> reloadables;
     private final ProsperityLeaderboard prosperityLeaderboard;
+    private final CampRecruitment campRecruitment;
 
     @Inject
     CampSettlersFeature(CrewNotices crewNotices, FarmBonusListener farmBonusListener, LookoutWatch lookoutWatch,
                         CampProsperity campProsperity, CampRecruitment campRecruitment, DockArrivals dockArrivals,
                         SettlerCommand settlerCommand, SettlerConfig settlerConfig, RecruitConfig recruitConfig,
                         ProsperityLeaderboard prosperityLeaderboard) {
-        this.listeners = List.of(crewNotices, farmBonusListener, lookoutWatch, campProsperity, campRecruitment,
-                                 dockArrivals);
+        this.listeners = List.of(crewNotices, farmBonusListener, lookoutWatch, campProsperity, dockArrivals);
+        this.campRecruitment = campRecruitment;
         this.commands = List.of(settlerCommand);
         this.reloadables = List.of(settlerConfig, recruitConfig);
         this.prosperityLeaderboard = prosperityLeaderboard;
@@ -42,6 +43,11 @@ public final class CampSettlersFeature implements Feature {
     @Override
     public Collection<Listener> listeners() {
         return listeners;
+    }
+
+    @Override
+    public Collection<Object> tickers() {
+        return List.of(campRecruitment);
     }
 
     @Override

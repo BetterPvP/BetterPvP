@@ -23,7 +23,6 @@ import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
-import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -39,7 +38,7 @@ import java.util.function.BiFunction;
  * on strike. Checked every few seconds on the server holding the camp's world.
  */
 @Singleton
-public class StandingOrders implements Listener {
+public class StandingOrders {
 
     public static final String ID = "standing_orders";
 

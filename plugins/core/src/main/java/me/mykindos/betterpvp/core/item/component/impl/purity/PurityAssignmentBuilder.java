@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatContainerComponent;
 import me.mykindos.betterpvp.core.item.purity.distribution.PurityDistributionRegistry;
-import org.bukkit.event.Listener;
 
 /**
  * Automatically assigns purity to items that support it during creation.
@@ -16,7 +15,7 @@ import org.bukkit.event.Listener;
  */
 @Singleton
 @CustomLog
-public class PurityAssignmentBuilder implements Listener {
+public class PurityAssignmentBuilder {
 
     @Inject
     PurityAssignmentBuilder(ItemFactory itemFactory, PurityDistributionRegistry distributionRegistry) {

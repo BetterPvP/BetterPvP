@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.core.framework.net.MessageBus;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.network.protocol.PlacementMessages;
-import org.bukkit.event.Listener;
 
 import java.util.Map;
 
@@ -15,7 +14,7 @@ import java.util.Map;
  * Tells Placement how loaded this server is, so it stops sending players here when the heap or tick time runs high.
  */
 @Singleton
-public class ServerLoadReport implements Listener {
+public class ServerLoadReport {
 
     private final NetworkLayer network;
     private final ServerMetrics metrics;

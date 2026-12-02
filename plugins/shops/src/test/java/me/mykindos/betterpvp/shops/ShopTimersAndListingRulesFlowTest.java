@@ -1,9 +1,9 @@
 package me.mykindos.betterpvp.shops;
 
 import me.mykindos.betterpvp.core.components.shops.IShopItem;
+import me.mykindos.betterpvp.core.framework.feature.MenuWindows;
 import me.mykindos.betterpvp.core.framework.feature.MockBukkitGaps;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
-import me.mykindos.betterpvp.core.inventory.InvUI;
 import me.mykindos.betterpvp.shops.auctionhouse.Auction;
 import me.mykindos.betterpvp.shops.auctionhouse.events.PlayerPrepareListingEvent;
 import me.mykindos.betterpvp.shops.auctionhouse.menu.buttons.AuctionButton;
@@ -73,11 +73,8 @@ class ShopTimersAndListingRulesFlowTest {
 
     @Test
     void theHourlyRefreshDriftsTheSharedStockAndLoadsIt() {
-        // A price that moves refreshes any open shop window, and the window manager needs InvUI to know a plugin. InvUI
-        // keeps the first one it is given for the whole run, and the manager only lists windows after that
-        if (!invUiKnowsAPlugin()) {
-            InvUI.getInstance().setPlugin(harness.getPlugin());
-        }
+        // A price that moves refreshes any open shop window, which needs InvUI's window manager
+        MenuWindows.open();
         final DynamicShopItem item = firstDynamic(shops.getShopItems().get());
         item.setCurrentStock(0);
         shopListener.updateDynamicPrices();
@@ -112,15 +109,6 @@ class ShopTimersAndListingRulesFlowTest {
         assertTrue(asSeller.contains("shops.menu.auction-listing.button.auction.action-purchase"));
         assertTrue(asSeller.contains("shops.menu.auction-listing.button.auction.action-cancel"));
         assertFalse(asBrowser.contains("shops.menu.auction-listing.button.auction.action-cancel"));
-    }
-
-    private static boolean invUiKnowsAPlugin() {
-        try {
-            InvUI.getInstance().getPlugin();
-            return true;
-        } catch (IllegalStateException | ExceptionInInitializerError | NoClassDefFoundError e) {
-            return false;
-        }
     }
 
     private PlayerPrepareListingEvent prepare(ItemStack item) {

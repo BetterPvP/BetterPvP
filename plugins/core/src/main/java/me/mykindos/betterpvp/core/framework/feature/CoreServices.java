@@ -1,6 +1,9 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
+import me.mykindos.betterpvp.core.interaction.state.InteractionStateManager;
+import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
 import me.mykindos.betterpvp.core.access.ItemAccessService;
 import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.block.SmartBlockRegistry;
@@ -141,6 +144,8 @@ public interface CoreServices {
 
     AchievementManager achievementManager();
 
+    ActiveInteractionTracker activeInteractionTracker();
+
     AgonesLifecycle agonesLifecycle();
 
     BlockBatchStore blockBatchStore();
@@ -226,6 +231,10 @@ public interface CoreServices {
     GuiScreens guiScreens();
 
     IndicatorService indicatorService();
+
+    InteractionExecutor interactionExecutor();
+
+    InteractionStateManager interactionStateManager();
 
     InviteHandler inviteHandler();
 

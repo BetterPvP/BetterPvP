@@ -13,7 +13,9 @@ import me.mykindos.betterpvp.core.sound.model.SoundTrackInstance;
 import me.mykindos.betterpvp.core.sound.playback.AmbientPlaybackHandler;
 import me.mykindos.betterpvp.core.sound.playback.SoundPlayer;
 import me.mykindos.betterpvp.core.sound.playback.TrackPlaybackHandler;
+import net.kyori.adventure.sound.Sound;
 import org.bukkit.Location;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -25,7 +27,9 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockito.ArgumentCaptor;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -346,6 +350,45 @@ class SoundSystemTest {
 
             manager.cleanupPlayer(other.getUniqueId());
             assertTrue(track.isStopped());
+        }
+
+        @Test
+        @DisplayName("switching music off stops every part of the player's tracks, and ambient off stops their pools' sounds")
+        void stopsByCategory() {
+            final Hearer hearer = new Hearer(server);
+            server.addPlayer(hearer);
+            manager.createTrack().introSound("bpvp:intro", 60).loopSound("bpvp:loop", 60)
+                    .finaleSound("bpvp:finale", 60).build().play(hearer);
+            manager.createTrack().loopSound("bpvp:quiet", 60).build().play(hearer);
+            manager.createAmbientPool().addSound("bpvp:wind").addSound("bpvp:birds").interval(60, 60).build()
+                    .start(hearer);
+
+            manager.stopSoundsForPlayer(hearer, SoundCategory.MUSIC);
+            server.getScheduler().performOneTick();
+            assertEquals(List.of("bpvp:intro", "bpvp:loop", "bpvp:finale", "bpvp:quiet"), hearer.stopped);
+
+            hearer.stopped.clear();
+            manager.stopSoundsForPlayer(hearer, SoundCategory.AMBIENT);
+            manager.stopSoundsForPlayer(hearer, SoundCategory.UI);
+            manager.stopSoundsForPlayer(listener, SoundCategory.MUSIC);
+            manager.stopSoundsForPlayer(listener, SoundCategory.AMBIENT);
+            server.getScheduler().performOneTick();
+            assertEquals(List.of("bpvp:wind", "bpvp:birds"), hearer.stopped);
+        }
+    }
+
+    /** A player who remembers which sounds they were told to stop. */
+    private static final class Hearer extends PlayerMock {
+
+        private final List<String> stopped = new ArrayList<>();
+
+        private Hearer(ServerMock server) {
+            super(server, "Hearer");
+        }
+
+        @Override
+        public void stopSound(@NotNull Sound sound) {
+            stopped.add(sound.name().asString());
         }
     }
 }

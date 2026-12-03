@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.world.menu;
 import io.papermc.paper.InternalAPIBridge;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.chat.ChatCallbacks;
+import me.mykindos.betterpvp.core.framework.feature.MockBukkitGaps;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
 import me.mykindos.betterpvp.core.inventory.item.Item;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
@@ -26,6 +27,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
@@ -33,6 +35,7 @@ import org.mockbukkit.mockbukkit.world.WorldMock;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -45,9 +48,11 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -58,6 +63,9 @@ class WorldMenusTest {
 
     private static final int[] CONTENT = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25};
 
+    @TempDir
+    Path folder;
+
     private final WorldHandler handler = mock(WorldHandler.class);
     private final ChatCallbacks chat = mock(ChatCallbacks.class);
     private ServerMock server;
@@ -66,6 +74,8 @@ class WorldMenusTest {
 
     @BeforeAll
     static void loadMenus() {
+        // Drawing an item reads material defaults MockBukkit doesn't have
+        MockBukkitGaps.fillDefaultAttributeModifiers();
         // The menu framework builds an empty item stack once, through Paper's bridge, when it first loads
         final InternalAPIBridge api = mock(InternalAPIBridge.class);
         when(api.createEmptyStack()).thenReturn(mock(ItemStack.class));
@@ -211,10 +221,18 @@ class WorldMenusTest {
         @Test
         @DisplayName("its item offers teleport only for a loaded world")
         void actions() {
-            final String unloaded = lore(new WorldButton(new BPvPWorld("nowhere"), chat, handler));
-            final String loaded = lore(new WorldButton(new BPvPWorld(server.addSimpleWorld("somewhere")), chat, handler));
+            final String unloaded = clickActions(new WorldButton(new BPvPWorld("nowhere"), chat, handler));
+            // MockBukkit has no force-loaded chunks, view distance or world folder, which a loaded world describes
+            final WorldMock somewhere = spy(server.addSimpleWorld("somewhere"));
+            doReturn(List.of()).when(somewhere).getForceLoadedChunks();
+            doReturn(10).when(somewhere).getViewDistance();
+            doReturn(folder).when(somewhere).getWorldPath();
+            final String loaded = clickActions(new WorldButton(new BPvPWorld(somewhere), chat, handler));
 
-            assertTrue(loaded.length() > unloaded.length());
+            assertTrue(loaded.contains("core.menu.world.button.teleport.action"), loaded);
+            assertTrue(loaded.contains("core.menu.world.button.unload.action"), loaded);
+            assertFalse(unloaded.contains("core.menu.world.button.teleport.action"), unloaded);
+            assertTrue(unloaded.contains("core.menu.world.button.load.action"), unloaded);
         }
     }
 
@@ -339,6 +357,10 @@ class WorldMenusTest {
     private static String plain(Item item) {
         return PlainTextComponentSerializer.plainText()
                 .serialize(((ItemView) item.getItemProvider()).getDisplayName());
+    }
+
+    private static String clickActions(Item item) {
+        return String.valueOf(((ItemView) item.getItemProvider()).getClickActions().values());
     }
 
     private static String lore(Item item) {

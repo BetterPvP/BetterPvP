@@ -11,6 +11,7 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -24,7 +25,9 @@ import org.mockito.Answers;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -53,7 +56,8 @@ class SiteListenersTest {
         plugin.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(mock(Core.class, Answers.RETURNS_DEEP_STUBS));
         spawn = server.addSimpleWorld("spawn");
         camp = server.addSimpleWorld(SiteWorlds.WORLD_ROOT + "camp_1");
-        player = server.addPlayer();
+        player = new Lister(server, "Player");
+        server.addPlayer(player);
         player.teleport(new Location(spawn, 0, 64, 0));
     }
 
@@ -150,7 +154,8 @@ class SiteListenersTest {
 
         @BeforeEach
         void other() {
-            other = server.addPlayer();
+            other = new Lister(server, "Other");
+            server.addPlayer(other);
         }
 
         @Test
@@ -189,6 +194,31 @@ class SiteListenersTest {
 
             assertFalse(player.isListed(other));
             assertTrue(other.isListed(player));
+        }
+    }
+
+    /** A player who keeps their own tab list, as MockBukkit doesn't. */
+    private static final class Lister extends PlayerMock {
+
+        private final Set<UUID> unlisted = new HashSet<>();
+
+        private Lister(ServerMock server, String name) {
+            super(server, name);
+        }
+
+        @Override
+        public boolean listPlayer(@NotNull Player other) {
+            return unlisted.remove(other.getUniqueId());
+        }
+
+        @Override
+        public boolean unlistPlayer(@NotNull Player other) {
+            return unlisted.add(other.getUniqueId());
+        }
+
+        @Override
+        public boolean isListed(@NotNull Player other) {
+            return !unlisted.contains(other.getUniqueId());
         }
     }
 }

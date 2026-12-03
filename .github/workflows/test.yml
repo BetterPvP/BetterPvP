@@ -41,6 +41,12 @@ jobs:
         id: dependencies
         uses: ./.github/actions/gradle-dependencies
 
+      - name: Restore the build cache
+        id: build-cache
+        uses: ./.github/actions/gradle-build-cache
+        with:
+          job: test
+
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
@@ -70,6 +76,14 @@ jobs:
             ~/.gradle/wrapper/dists
           key: ${{ steps.dependencies.outputs.key }}
 
+      # Pushes save what this run built and tested, for the next push and the pull requests that target the branch
+      - name: Save the build cache
+        if: always() && github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: ${{ steps.build-cache.outputs.key }}
+
       - name: Publish unit test summary
         if: always()
         uses: EnricoMi/publish-unit-test-result-action@v2
@@ -83,7 +97,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: coverage-test
-          path: "**/build/jacoco/test.exec"
+          # The classes the tests ran against, so the coverage job reports on them without compiling them again
+          path: |
+            **/build/jacoco/test.exec
+            **/build/classes/java/main
 
   # Real NATS, Postgres and network services in Docker, kept out of the unit tests so those stay fast
   network-test:
@@ -108,6 +125,12 @@ jobs:
       - name: Restore Gradle dependencies
         uses: ./.github/actions/gradle-dependencies
 
+      - name: Restore the build cache
+        id: build-cache
+        uses: ./.github/actions/gradle-build-cache
+        with:
+          job: network-test
+
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
@@ -116,6 +139,13 @@ jobs:
 
       - name: Run cross-service tests
         run: ./gradlew :core:networkTest :clans:networkTest
+
+      - name: Save the build cache
+        if: always() && github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: ${{ steps.build-cache.outputs.key }}
 
       - name: Publish cross-service test summary
         if: always()
@@ -157,6 +187,12 @@ jobs:
       - name: Restore Gradle dependencies
         uses: ./.github/actions/gradle-dependencies
 
+      # The test job's, for buildSrc, which this job compiles too. It saves nothing.
+      - name: Restore the build cache
+        uses: ./.github/actions/gradle-build-cache
+        with:
+          job: test
+
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
@@ -167,7 +203,8 @@ jobs:
           merge-multiple: true
 
       - name: Check coverage floors
-        run: ./gradlew coverageFloors
+        # The test job's classes came with the coverage data, so nothing is compiled here
+        run: ./gradlew coverageFloors -x compileJava
 
       - name: Publish coverage summary
         if: always()

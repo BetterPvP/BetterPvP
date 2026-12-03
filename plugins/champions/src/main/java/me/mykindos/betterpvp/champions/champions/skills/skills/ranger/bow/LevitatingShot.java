@@ -7,10 +7,10 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
-import me.mykindos.betterpvp.champions.champions.skills.types.DebuffSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PrepareArrowSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
@@ -26,7 +26,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.block.Action;
 
 @Singleton
-public class LevitatingShot extends PrepareArrowSkill implements OffensiveSkill, DebuffSkill {
+@SkillTags({SkillTag.PROJECTILE, SkillTag.DEBUFF, SkillTag.OFFENSIVE})
+public class LevitatingShot extends PrepareArrowSkill {
 
     private double baseDuration;
 

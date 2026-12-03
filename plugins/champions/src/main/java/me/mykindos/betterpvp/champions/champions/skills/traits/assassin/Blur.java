@@ -5,13 +5,13 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.traits.Trait;
-import me.mykindos.betterpvp.champions.champions.skills.types.BuffSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.MovementSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
 import me.mykindos.betterpvp.core.combat.events.PlayerCombatFeatureStateChangeEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -24,7 +24,8 @@ import org.bukkit.event.EventHandler;
 import org.jetbrains.annotations.NotNull;
 
 @Singleton
-public class Blur extends Trait implements PassiveSkill, BuffSkill, MovementSkill {
+@SkillTags({SkillTag.MOVEMENT, SkillTag.BUFF})
+public class Blur extends Trait implements PassiveSkill {
 
     private int speedStrength;
 

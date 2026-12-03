@@ -11,16 +11,14 @@ import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.data.FissureBlock;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.data.FissureCast;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.data.FissurePath;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DebuffSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.WorldSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -51,7 +49,8 @@ import me.mykindos.betterpvp.core.locale.Translations;
 
 
 @Singleton
-public class Fissure extends Skill implements InteractSkill, CooldownSkill, Listener, DamageSkill, DebuffSkill, OffensiveSkill, WorldSkill {
+@SkillTags({SkillTag.DAMAGE, SkillTag.DEBUFF, SkillTag.OFFENSIVE, SkillTag.WORLD})
+public class Fissure extends Skill implements InteractSkill, CooldownSkill, Listener {
 
     private final WorldBlockHandler blockHandler;
     private int fissureDistance;

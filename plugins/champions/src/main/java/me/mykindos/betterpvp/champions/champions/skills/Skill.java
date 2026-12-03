@@ -12,17 +12,20 @@ import me.mykindos.betterpvp.champions.champions.skills.data.SkillWeapons;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModifier;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
-import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChargeSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergyChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.PrepareArrowSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.key.Key;
@@ -32,6 +35,8 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -107,32 +112,49 @@ public abstract class Skill implements IChampionsSkill {
     // Description rendering now provided directly by each skill via Component[] getDescription(int level)
 
     /**
-     * The categories this skill belongs to, from its marker interfaces and its {@link SkillTags} annotation.
-     * Augments use them to decide which skills they apply to.
+     * What this skill is about, as named by its {@link SkillTags} annotation. Augments use them to decide which
+     * skills they apply to. How the skill is used (charged, channelled, toggled) is its skill type, not a tag.
      *
      * @return this skill's tags, which never change
      */
+    @Override
     public Set<SkillTag> getSkillTags() {
         Set<SkillTag> tags = skillTags;
         if (tags == null) {
-            tags = Collections.unmodifiableSet(SkillTag.of(this));
+            final EnumSet<SkillTag> named = EnumSet.noneOf(SkillTag.class);
+            final SkillTags annotation = getClass().getAnnotation(SkillTags.class);
+            if (annotation != null) {
+                named.addAll(List.of(annotation.value()));
+            }
+            tags = Collections.unmodifiableSet(named);
             skillTags = tags;
         }
         return tags;
     }
 
-    public boolean hasSkillTag(SkillTag tag) {
-        return getSkillTags().contains(tag);
-    }
-
+    /**
+     * The lore line under the skill's name: how it is used, from its skill type, then its {@link #getSkillTags() tags}.
+     */
     @Override
     public Component getTags() {
         Component component = Component.empty();
+        if (this instanceof ChargeSkill) {
+            component = component.append(tagComponent("charge", NamedTextColor.AQUA));
+        }
+        if (this instanceof PrepareArrowSkill) {
+            component = component.append(tagComponent("arrow", NamedTextColor.DARK_BLUE));
+        }
+        if (this instanceof EnergyChannelSkill || this instanceof EnergySkill) {
+            component = component.append(tagComponent("energy", NamedTextColor.YELLOW));
+        }
+        if (this instanceof ToggleSkill) {
+            component = component.append(tagComponent("toggle", NamedTextColor.GRAY));
+        }
+        if (this instanceof ChannelSkill && !(this instanceof ChargeSkill)) {
+            component = component.append(tagComponent("channel", NamedTextColor.BLUE));
+        }
         for (SkillTag tag : getSkillTags()) {
-            final String key = tag.getTranslationKey();
-            if (key != null) {
-                component = component.append(Translations.component(key).color(tag.getColor()).appendSpace());
-            }
+            component = component.append(Translations.component(tag.getTranslationKey()).color(tag.getColor()).appendSpace());
         }
 
         if (component.equals(Component.empty())) {
@@ -140,6 +162,12 @@ public abstract class Skill implements IChampionsSkill {
         }
 
         return component;
+    }
+
+    private Component tagComponent(String tag, NamedTextColor color) {
+        return Translations.component("champions.skill.tag." + tag)
+                .color(color)
+                .appendSpace();
     }
 
     /**

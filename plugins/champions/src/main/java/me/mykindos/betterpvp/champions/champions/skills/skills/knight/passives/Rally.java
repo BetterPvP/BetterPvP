@@ -6,13 +6,11 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.types.AreaOfEffectSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.BuffSkill;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownToggleSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DefensiveSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.TeamSkill;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -44,7 +42,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Singleton
-public class Rally extends Skill implements CooldownToggleSkill, Listener, BuffSkill, TeamSkill, AreaOfEffectSkill, DefensiveSkill {
+@SkillTags({SkillTag.AREA, SkillTag.BUFF, SkillTag.DEFENSIVE, SkillTag.TEAM})
+public class Rally extends Skill implements CooldownToggleSkill, Listener {
 
     private final Map<UUID, Long> buffedUntil = new HashMap<>();
 

@@ -6,14 +6,13 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.CrowdControlSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DebuffSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.UtilitySkill;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.combat.health.EntityHealthService;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -45,7 +44,8 @@ import java.util.UUID;
  * full duration costs the caster the whole time twice over.
  */
 @Singleton
-public class Illusion extends ChannelSkill implements InteractSkill, CrowdControlSkill, DebuffSkill, UtilitySkill {
+@SkillTags({SkillTag.CROWD_CONTROL, SkillTag.DEBUFF, SkillTag.UTILITY})
+public class Illusion extends ChannelSkill implements InteractSkill {
 
     private final Map<UUID, IllusionDecoy> decoys = new HashMap<>();
     private final EntityHealthService healthService;

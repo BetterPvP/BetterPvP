@@ -7,9 +7,10 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
-import me.mykindos.betterpvp.champions.champions.skills.types.MovementSkill;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PrepareArrowSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.scheduler.BPVPTask;
@@ -35,7 +36,8 @@ import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.util.Vector;
 
 @Singleton
-public class RopedArrow extends PrepareArrowSkill implements MovementSkill {
+@SkillTags({SkillTag.PROJECTILE, SkillTag.MOVEMENT})
+public class RopedArrow extends PrepareArrowSkill {
 
     private final TaskScheduler taskScheduler;
     private double fallDamageLimit;

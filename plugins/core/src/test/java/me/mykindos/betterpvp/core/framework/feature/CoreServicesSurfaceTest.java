@@ -1,6 +1,9 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
+import me.mykindos.betterpvp.core.interaction.state.InteractionStateManager;
+import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -28,6 +31,21 @@ class CoreServicesSurfaceTest {
     @Test
     void theComponentExtendsOnlyCoreServices() {
         assertEquals(Set.of(CoreServices.class), Set.of(CoreComponent.class.getInterfaces()));
+    }
+
+    /**
+     * A plugin that runs interactions must use core's executor, tracker and state. With its own copies, nothing ticks
+     * its running interactions, so a channel never ends and its chain swallows every later input.
+     */
+    @Test
+    void pluginsShareCoresInteractionServices() {
+        Set<Class<?>> offered = Arrays.stream(CoreServices.class.getMethods())
+                .map(Method::getReturnType)
+                .collect(Collectors.toSet());
+        for (Class<?> service : Set.of(ActiveInteractionTracker.class, InteractionExecutor.class,
+                InteractionStateManager.class)) {
+            assertEquals(true, offered.contains(service), service.getSimpleName() + " is not in CoreServices");
+        }
     }
 
     /**

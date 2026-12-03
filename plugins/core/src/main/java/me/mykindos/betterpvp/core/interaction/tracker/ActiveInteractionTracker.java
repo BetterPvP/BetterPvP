@@ -5,6 +5,7 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
+import me.mykindos.betterpvp.core.interaction.chain.InteractionChain;
 import me.mykindos.betterpvp.core.interaction.actor.InteractionActor;
 import me.mykindos.betterpvp.core.interaction.context.InputMeta;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
@@ -58,10 +59,46 @@ public class ActiveInteractionTracker {
     }
 
     /**
+     * Check whether the actor has an interaction running in this chain.
+     */
+    public boolean isRunning(UUID actorId, InteractionChain chain) {
+        for (ActiveInteraction active : activeInteractions.values()) {
+            if (active.getChain() == chain && active.getActorId().equals(actorId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Remove all active interactions for the given actor.
      */
     public void removeActor(UUID actorId) {
         activeInteractions.entrySet().removeIf(entry -> entry.getKey().actorId().equals(actorId));
+    }
+
+    /**
+     * Stop everything the actor has running in one chain, for example when the chain is replaced mid-use. Each
+     * running interaction gets its {@code then} callback and follow-ups with a cancelled failure, as if its entity had
+     * become invalid, and the chain's state is removed.
+     *
+     * @param actorId the actor's unique ID
+     * @param chain   the chain whose running interactions stop
+     */
+    public void cancelChain(UUID actorId, InteractionChain chain) {
+        Iterator<Map.Entry<ActiveInteractionKey, ActiveInteraction>> iterator = activeInteractions.entrySet().iterator();
+        while (iterator.hasNext()) {
+            ActiveInteraction active = iterator.next().getValue();
+            if (!active.getActorId().equals(actorId) || active.getChain() != chain) {
+                continue;
+            }
+            iterator.remove();
+            LivingEntity entity = findEntity(actorId);
+            if (entity != null) {
+                cancel(entity, active, "Chain replaced");
+            }
+        }
+        stateManager.removeChain(actorId, chain);
     }
 
     /**
@@ -128,9 +165,16 @@ public class ActiveInteractionTracker {
      * Handle an invalid entity (dead, removed, etc.) - cleanup with failure result.
      */
     private void handleInvalidEntity(LivingEntity entity, ActiveInteraction active) {
+        cancel(entity, active, "Entity invalid");
+    }
+
+    /**
+     * Stop a running interaction with a cancelled failure: its callback and follow-ups run, and its chain resets.
+     */
+    private void cancel(LivingEntity entity, ActiveInteraction active, String reason) {
         InteractionActor actor = executor.createActor(entity);
         InteractionContext context = active.getContext();
-        InteractionResult.Fail failResult = new InteractionResult.Fail(InteractionResult.FailReason.CANCELLED, "Entity invalid");
+        InteractionResult.Fail failResult = new InteractionResult.Fail(InteractionResult.FailReason.CANCELLED, reason);
 
         // Call then callback for cleanup
         active.getInteraction().then(actor, context, failResult, active.getItemInstance(), active.getItemStack());

@@ -17,7 +17,10 @@ import me.mykindos.betterpvp.core.interaction.actor.InteractionActor;
 import me.mykindos.betterpvp.core.interaction.component.InteractionContainerComponent;
 import me.mykindos.betterpvp.core.interaction.context.InputMeta;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
+import me.mykindos.betterpvp.core.interaction.chain.InteractionChain;
 import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
+import me.mykindos.betterpvp.core.interaction.source.ActorChainRegistry;
+import me.mykindos.betterpvp.core.interaction.source.InteractionDispatcher;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInput;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.interaction.state.InteractionStateManager;
@@ -102,14 +105,16 @@ class InteractionListenerTest {
         previousPackets = PacketEvents.getAPI();
         // The listener also watches attack packets, so it signs up with PacketEvents when built
         PacketEvents.setAPI(mock(PacketEventsAPI.class, RETURNS_DEEP_STUBS));
-        listener = new InteractionListener(itemFactory, smartBlocks, states, executor, active, holds);
+        final ActorChainRegistry actorChains = new ActorChainRegistry();
+        listener = new InteractionListener(itemFactory, smartBlocks, states,
+                new InteractionDispatcher(itemFactory, executor, active, actorChains), actorChains, active, holds);
 
         wand = new ItemStack(Material.BLAZE_ROD);
         when(itemFactory.fromItemStack(any())).thenReturn(Optional.empty());
         when(itemFactory.fromItemStack(wand)).thenReturn(Optional.of(item));
         when(item.getComponent(InteractionContainerComponent.class)).thenReturn(Optional.of(
                 InteractionContainerComponent.builder().hiddenRoot(InteractionInputs.RIGHT_CLICK, new Noop()).build()));
-        when(executor.processInput(any(), any(), any(), any(), any(), any())).thenReturn(true);
+        when(executor.processInput(any(), any(), any(InteractionChain.class), any(), any(), any(), any())).thenReturn(true);
     }
 
     @AfterEach
@@ -338,7 +343,8 @@ class InteractionListenerTest {
     /** Every input the executor was asked to run, in order. */
     private List<InteractionInput> inputs() {
         final ArgumentCaptor<InteractionInput> inputs = ArgumentCaptor.forClass(InteractionInput.class);
-        verify(executor, atLeast(0)).processInput(any(), inputs.capture(), any(), any(), any(), any());
+        verify(executor, atLeast(0)).processInput(any(), inputs.capture(), any(InteractionChain.class), any(), any(), any(),
+                any());
         return inputs.getAllValues();
     }
 
@@ -346,7 +352,8 @@ class InteractionListenerTest {
     @SuppressWarnings("unchecked")
     private InteractionContext setUpWith(int index) {
         final ArgumentCaptor<Consumer<InteractionContext>> setUps = ArgumentCaptor.forClass(Consumer.class);
-        verify(executor, atLeast(1)).processInput(any(), any(), any(), any(), any(), setUps.capture());
+        verify(executor, atLeast(1)).processInput(any(), any(), any(InteractionChain.class), any(), any(), any(),
+                setUps.capture());
         final InteractionContext context = mock(InteractionContext.class);
         setUps.getAllValues().get(index).accept(context);
         return context;

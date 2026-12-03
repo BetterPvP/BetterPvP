@@ -173,6 +173,19 @@ public class InteractionStateManager {
     }
 
     /**
+     * Remove every execution state the actor has in one chain, for example when the chain is replaced.
+     *
+     * @param actorId the actor's unique ID
+     * @param chain   the interaction chain
+     */
+    public void removeChain(@NotNull UUID actorId, @NotNull InteractionChain chain) {
+        Map<StateKey, InteractionState> actorStates = states.get(actorId);
+        if (actorStates != null) {
+            actorStates.keySet().removeIf(key -> key.chainId() == chain.getId());
+        }
+    }
+
+    /**
      * Remove a specific execution state.
      *
      * @param actorId     the actor's unique ID

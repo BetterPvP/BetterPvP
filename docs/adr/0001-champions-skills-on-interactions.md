@@ -137,6 +137,12 @@ Not measured. This is reasoning only.
   approach. Overrides are bound per augment into a `SkillOverride` set, and resolved from the held weapon's and
   armour's sockets.
 - **CLANS-226** takes gaps 1-3 (6 is optional), and should build on the executor overload from the spike.
+  Done: core's `InteractionDispatcher` offers every input to the item's chain and to the chains of the registered
+  `ActorChainProvider`s, and Champions' `SkillChainProvider` builds one cached chain per slot from the build
+  (`ActorChainCache` keeps instances stable and cancels a replaced chain's running state). Precedence: inputs that
+  allow several roots (damage, kills, projectile hits, ticks) reach every chain; any other input goes to an actor
+  chain that is already busy and binds it, else the item's chain, else the actor chains in order. An actor chain is
+  only offered inputs it binds, so a channel never swallows an unrelated click. Hold inputs stay item-only.
   It needs CLANS-283 (gap 14) first, or any channel it ports won't tick.
 - **CLANS-294, CLANS-295 and CLANS-296** were split out of CLANS-226 for gaps 4, 7 and 8: start and sustain
   conditions, actor-scoped state, and the missing inputs. Each is a core change that can land on its own, and all

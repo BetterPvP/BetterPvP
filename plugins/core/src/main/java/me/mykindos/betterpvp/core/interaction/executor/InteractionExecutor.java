@@ -109,7 +109,28 @@ public class InteractionExecutor {
             return false;
         }
 
-        InteractionChain chain = containerOpt.get().getChain();
+        return processInput(livingEntity, input, containerOpt.get().getChain(), itemInstance, itemStack,
+                activeInteractions, executionDataSetup);
+    }
+
+    /**
+     * Process an input against a chain that does not come from the held item, such as a chain built from a
+     * player's skills. The item may be null when the chain is not tied to one.
+     *
+     * @param livingEntity       the living entity
+     * @param input              the input type
+     * @param chain              the chain to route the input through
+     * @param itemInstance       the item instance, or null
+     * @param itemStack          the item stack, or null
+     * @param activeInteractions the map of active interactions (for Running result tracking)
+     * @param executionDataSetup optional callback to set execution-scoped data after startExecution()
+     * @return true if an interaction was triggered
+     */
+    public boolean processInput(@NotNull LivingEntity livingEntity, @NotNull InteractionInput input,
+                                @NotNull InteractionChain chain,
+                                @Nullable ItemInstance itemInstance, @Nullable ItemStack itemStack,
+                                @NotNull Map<ActiveInteractionKey, ActiveInteraction> activeInteractions,
+                                @Nullable Consumer<InteractionContext> executionDataSetup) {
         UUID actorId = livingEntity.getUniqueId();
         InteractionActor actor = createActor(livingEntity);
 
@@ -133,8 +154,8 @@ public class InteractionExecutor {
      */
     private boolean executeMultipleTargets(@NotNull LivingEntity entity, @NotNull InteractionActor actor,
                                             @NotNull java.util.List<InteractionChainNode> nodes,
-                                            @NotNull InteractionChain chain, @NotNull ItemInstance itemInstance,
-                                            @NotNull ItemStack itemStack, @NotNull InteractionInput input,
+                                            @NotNull InteractionChain chain, @Nullable ItemInstance itemInstance,
+                                            @Nullable ItemStack itemStack, @NotNull InteractionInput input,
                                             @NotNull Map<ActiveInteractionKey, ActiveInteraction> activeInteractions,
                                             @Nullable Consumer<InteractionContext> executionDataSetup) {
         boolean anyTriggered = false;
@@ -157,8 +178,8 @@ public class InteractionExecutor {
      */
     private boolean executeTarget(@NotNull LivingEntity entity, @NotNull InteractionActor actor,
                                   @NotNull InteractionChainNode node, @NotNull InteractionState state,
-                                  @NotNull InteractionChain chain, @NotNull ItemInstance itemInstance,
-                                  @NotNull ItemStack itemStack, @NotNull InteractionInput input,
+                                  @NotNull InteractionChain chain, @Nullable ItemInstance itemInstance,
+                                  @Nullable ItemStack itemStack, @NotNull InteractionInput input,
                                   long executionId, boolean isNewChain,
                                   @NotNull Map<ActiveInteractionKey, ActiveInteraction> activeInteractions,
                                   @Nullable Consumer<InteractionContext> executionDataSetup) {

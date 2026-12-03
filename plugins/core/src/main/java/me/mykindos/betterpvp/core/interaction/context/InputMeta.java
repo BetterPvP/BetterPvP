@@ -3,9 +3,15 @@ package me.mykindos.betterpvp.core.interaction.context;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.Set;
 import java.util.UUID;
@@ -102,19 +108,85 @@ public final class InputMeta {
     public static final ExecutionKey<Boolean> IS_SNEAKING = ExecutionKey.ofBoolean("input.is_sneaking");
 
     // ==================== Projectile Input Properties ====================
-    // Populated when PROJECTILE_HIT input triggers
+    // Populated when PROJECTILE_LAUNCH, PROJECTILE_HIT or BOW_SHOOT inputs trigger
 
     /**
-     * The entity hit by a projectile.
+     * The projectile that was launched, hit something, or was shot from a bow.
+     * Available for: PROJECTILE_LAUNCH, PROJECTILE_HIT, BOW_SHOOT
+     */
+    public static final ExecutionKey<Projectile> PROJECTILE = ExecutionKey.of("input.projectile");
+
+    /**
+     * The entity that launched the projectile.
+     * Available for: PROJECTILE_LAUNCH, PROJECTILE_HIT, BOW_SHOOT
+     */
+    public static final ExecutionKey<LivingEntity> SHOOTER = ExecutionKey.of("input.shooter");
+
+    /**
+     * The ProjectileLaunchEvent that triggered this interaction. Interactions may cancel it.
+     * Available for: PROJECTILE_LAUNCH
+     */
+    public static final ExecutionKey<ProjectileLaunchEvent> PROJECTILE_LAUNCH_EVENT = ExecutionKey.of("input.projectile_launch_event");
+
+    /**
+     * The ProjectileHitEvent that triggered this interaction.
+     * Available for: PROJECTILE_HIT
+     */
+    public static final ExecutionKey<ProjectileHitEvent> PROJECTILE_HIT_EVENT = ExecutionKey.of("input.projectile_hit_event");
+
+    /**
+     * The living entity hit by a projectile. Absent when it hit a block or a non-living entity.
      * Available for: PROJECTILE_HIT
      */
     public static final ExecutionKey<LivingEntity> PROJECTILE_HIT_ENTITY = ExecutionKey.of("input.projectile_hit_entity");
+
+    /**
+     * The block hit by a projectile. Absent when it hit an entity.
+     * Available for: PROJECTILE_HIT
+     */
+    public static final ExecutionKey<Block> PROJECTILE_HIT_BLOCK = ExecutionKey.of("input.projectile_hit_block");
 
     /**
      * The location where a projectile hit.
      * Available for: PROJECTILE_HIT
      */
     public static final ExecutionKey<Location> PROJECTILE_HIT_LOCATION = ExecutionKey.of("input.projectile_hit_location");
+
+    // ==================== Bow Input Properties ====================
+    // Populated when BOW_DRAW or BOW_SHOOT inputs trigger
+
+    /**
+     * The bow or crossbow being drawn or shot.
+     * Available for: BOW_DRAW, BOW_SHOOT
+     */
+    public static final ExecutionKey<ItemStack> BOW = ExecutionKey.of("input.bow");
+
+    /**
+     * The arrow item about to be used, or used, by the bow.
+     * Available for: BOW_DRAW, BOW_SHOOT (when the shot consumed an item)
+     */
+    public static final ExecutionKey<ItemStack> ARROW_ITEM = ExecutionKey.of("input.arrow_item");
+
+    /**
+     * How far the bow was drawn, from 0 to 1.
+     * Available for: BOW_SHOOT
+     */
+    public static final ExecutionKey<Double> BOW_FORCE = ExecutionKey.ofDouble("input.bow_force");
+
+    /**
+     * The EntityShootBowEvent that triggered this interaction. Interactions may cancel it or swap its projectile.
+     * Available for: BOW_SHOOT
+     */
+    public static final ExecutionKey<EntityShootBowEvent> BOW_SHOOT_EVENT = ExecutionKey.of("input.bow_shoot_event");
+
+    // ==================== Drop Input Properties ====================
+    // Populated when DROP_ITEM input triggers
+
+    /**
+     * The item entity that was dropped. The drop is cancelled when an interaction ran, so it never lands.
+     * Available for: DROP_ITEM
+     */
+    public static final ExecutionKey<Item> DROPPED_ITEM = ExecutionKey.of("input.dropped_item");
 
     // ==================== Running Interaction Properties ====================
     // Populated automatically for Running interactions

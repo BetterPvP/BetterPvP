@@ -1,0 +1,68 @@
+name: Test results comment
+description: >
+  Comments a test job's results on its pull request: the counts, how long the job took, and which modules ran their
+  tests on this commit rather than taking them from the build cache. The publisher's own comment shows the suites'
+  durations added up, which is neither the job's time nor, for cached results, this commit's.
+
+inputs:
+  header:
+    description: Identifies the comment, so each run updates the one before
+    required: true
+  title:
+    description: The comment's heading
+    required: true
+  results:
+    description: The publisher's json output
+    required: true
+  gradle-log:
+    description: Gradle's output, which names the test tasks that ran and those that came from the cache
+    required: true
+  task:
+    description: The test task's name, such as test or networkTest
+    required: true
+  started:
+    description: When the job started, in seconds since the epoch
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - id: message
+      shell: bash
+      env:
+        RESULTS: ${{ inputs.results }}
+        LOG: ${{ inputs.gradle-log }}
+        TASK: ${{ inputs.task }}
+        STARTED: ${{ inputs.started }}
+        TITLE: ${{ inputs.title }}
+        COMMIT: ${{ github.event.pull_request.head.sha }}
+      run: |
+        elapsed=$(( $(date +%s) - STARTED ))
+        stat() { jq -r ".stats.$1 // 0" <<< "$RESULTS"; }
+        tests=$(stat tests) passed=$(stat tests_succ) skipped=$(stat tests_skip)
+        failed=$(( $(stat tests_fail) + $(stat tests_error) ))
+        ran=$(grep -oE "^> Task :[A-Za-z0-9-]+:$TASK( FAILED)?$" "$LOG" | sed -E "s/^> Task :([^:]+):.*/\1/" | sort -u | paste -sd ' ' - || true)
+        cached=$(grep -cE "^> Task :[A-Za-z0-9-]+:$TASK FROM-CACHE$" "$LOG" || true)
+        file=$(mktemp)
+        {
+          echo "## $TITLE $([[ $failed -gt 0 ]] && echo ':x:' || echo ':white_check_mark:')"
+          echo
+          echo "**$tests tests**: $passed passed, $skipped skipped, $failed failed. **The job took $((elapsed / 60))m $((elapsed % 60))s.**"
+          echo
+          if [[ -n $ran ]]; then
+            echo "Tests ran on this commit for: \`${ran// /\`, \`}\`."
+          else
+            echo "No tests ran on this commit."
+          fi
+          if [[ $cached -gt 0 ]]; then
+            echo "$cached modules' results came from the build cache: their code and dependencies are unchanged since those tests last ran."
+          fi
+          echo
+          echo "Results for commit ${COMMIT:0:7}."
+        } > "$file"
+        echo "file=$file" >> "$GITHUB_OUTPUT"
+
+    - uses: marocchino/sticky-pull-request-comment@v2
+      with:
+        header: ${{ inputs.header }}
+        path: ${{ steps.message.outputs.file }}

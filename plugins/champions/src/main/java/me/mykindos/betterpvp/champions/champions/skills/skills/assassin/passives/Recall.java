@@ -116,7 +116,7 @@ public class Recall extends Skill implements CooldownToggleSkill, Listener, Move
     }
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return cooldown - ((level - 1d) * cooldownDecreasePerLevel);
     }
 

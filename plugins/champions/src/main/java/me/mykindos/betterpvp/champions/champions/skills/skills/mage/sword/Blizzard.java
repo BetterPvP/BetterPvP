@@ -116,7 +116,7 @@ public class Blizzard extends ChannelSkill implements InteractSkill, EnergyChann
 
 
     @Override
-    public float getEnergy(int level) {
+    public float getBaseEnergy(int level) {
         return (float) (energy - ((level - 1) * energyDecreasePerLevel));
     }
 

@@ -107,7 +107,7 @@ public class Cleanse extends Skill implements InteractSkill, CooldownSkill, List
 
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return cooldown - ((level - 1) * cooldownDecreasePerLevel);
     }
 

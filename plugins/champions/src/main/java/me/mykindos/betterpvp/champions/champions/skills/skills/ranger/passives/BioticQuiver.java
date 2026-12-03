@@ -255,7 +255,7 @@ public class BioticQuiver extends Skill implements PassiveSkill, CooldownSkill, 
     }
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return cooldown - ((level - 1) * cooldownDecreasePerLevel);
     }
 

@@ -144,7 +144,7 @@ public class Sever extends Skill implements CooldownSkill, Listener, OffensiveSk
     }
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return cooldown - ((level - 1) * cooldownDecreasePerLevel);
     }
 

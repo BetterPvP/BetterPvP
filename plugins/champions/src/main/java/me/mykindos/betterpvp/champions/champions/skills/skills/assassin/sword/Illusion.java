@@ -98,7 +98,7 @@ public class Illusion extends ChannelSkill implements InteractSkill, CrowdContro
     }
 
     public double getCooldown(int level) {
-        return cooldown - ((level - 1) * cooldownDecreasePerLevel);
+        return Math.max(0.1, cooldown - ((level - 1) * cooldownDecreasePerLevel));
     }
 
     @Override

@@ -246,7 +246,7 @@ public class ExcessiveForce extends Skill implements InteractSkill, CooldownSkil
     }
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         final double calculatedCooldown = cooldown - ((level - 1) * cooldownDecreasePerLevel);
         final double calculatedDuration = getDuration(level);
 

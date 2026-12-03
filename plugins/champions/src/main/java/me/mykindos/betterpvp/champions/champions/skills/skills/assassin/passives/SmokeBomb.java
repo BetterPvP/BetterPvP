@@ -102,7 +102,7 @@ public class SmokeBomb extends Skill implements CooldownToggleSkill, Listener, D
     }
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return cooldown - ((level - 1) * cooldownDecreasePerLevel);
     }
 

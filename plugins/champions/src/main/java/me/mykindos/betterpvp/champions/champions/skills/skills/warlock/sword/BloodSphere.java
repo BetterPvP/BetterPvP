@@ -70,7 +70,7 @@ public class BloodSphere extends Skill implements CooldownSkill, InteractSkill, 
     }
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return cooldown - (level - 1) * cooldownDecreasePerLevel;
     }
 

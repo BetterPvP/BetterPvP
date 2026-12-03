@@ -111,7 +111,7 @@ public class FleshHook extends ChargeSkill implements InteractSkill, CooldownSki
     }
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return (cooldown - (cooldownDecreasePerLevel * (level - 1)));
     }
 

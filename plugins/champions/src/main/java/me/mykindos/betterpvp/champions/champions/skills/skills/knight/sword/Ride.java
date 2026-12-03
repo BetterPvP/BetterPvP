@@ -199,7 +199,7 @@ public class Ride extends Skill implements InteractSkill, CooldownSkill, Listene
     }
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return (cooldown - level);
     }
 

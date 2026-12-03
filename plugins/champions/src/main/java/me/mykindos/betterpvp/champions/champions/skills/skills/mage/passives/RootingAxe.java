@@ -127,7 +127,7 @@ public class RootingAxe extends Skill implements PassiveSkill, CooldownSkill, De
 
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return cooldown - ((level - 1) * cooldownDecreasePerLevel);
     }
 

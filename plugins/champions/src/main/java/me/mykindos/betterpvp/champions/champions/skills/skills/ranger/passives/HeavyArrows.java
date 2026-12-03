@@ -164,7 +164,7 @@ public class HeavyArrows extends BowChargeSkill implements DamageSkill, PassiveS
     }
 
     @Override
-    public float getEnergy(int level) {
+    public float getBaseEnergy(int level) {
         return (float) (energy - (energyDecreasePerLevel * (level - 1)));
     }
 }

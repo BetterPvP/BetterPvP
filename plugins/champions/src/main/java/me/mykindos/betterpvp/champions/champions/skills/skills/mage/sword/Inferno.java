@@ -93,7 +93,7 @@ public class Inferno extends ChannelSkill implements InteractSkill, EnergyChanne
     }
 
     @Override
-    public float getEnergy(int level) {
+    public float getBaseEnergy(int level) {
         return energy;
     }
 

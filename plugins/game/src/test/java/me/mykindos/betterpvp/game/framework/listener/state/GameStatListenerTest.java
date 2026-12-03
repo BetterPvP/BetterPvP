@@ -21,7 +21,6 @@ import me.mykindos.betterpvp.game.impl.domination.model.DominationConfiguration;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
@@ -195,7 +194,6 @@ class GameStatListenerTest {
     }
 
     @Test
-    @Disabled("CLANS-247: GameInfo takes the map name first, so every match is stored with game and map swapped")
     void aMatchIsRecordedUnderItsGameAndMap() {
         start();
 

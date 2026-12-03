@@ -11,9 +11,6 @@ inputs:
   title:
     description: The comment's heading
     required: true
-  results:
-    description: The publisher's json output
-    required: true
   gradle-log:
     description: Gradle's output, which names the test tasks that ran and those that came from the cache
     required: true
@@ -30,7 +27,6 @@ runs:
     - id: message
       shell: bash
       env:
-        RESULTS: ${{ inputs.results }}
         LOG: ${{ inputs.gradle-log }}
         TASK: ${{ inputs.task }}
         STARTED: ${{ inputs.started }}
@@ -38,23 +34,33 @@ runs:
         COMMIT: ${{ github.event.pull_request.head.sha }}
       run: |
         elapsed=$(( $(date +%s) - STARTED ))
-        stat() { jq -r ".stats.$1 // 0" <<< "$RESULTS"; }
-        tests=$(stat tests) skipped=$(stat tests_skip)
-        failed=$(( $(stat tests_fail) + $(stat tests_error) ))
-        ran=$(grep -oE "^> Task :[A-Za-z0-9-]+:$TASK( FAILED)?$" "$LOG" | sed -E "s/^> Task :([^:]+):.*/\1/" | sort -u | paste -sd ' ' - || true)
-        cached=$(grep -cE "^> Task :[A-Za-z0-9-]+:$TASK FROM-CACHE$" "$LOG" || true)
+        # The modules whose test task ran here; the others' reports came back with them from the build cache
+        ran=" $(grep -oE "^> Task (:[A-Za-z0-9-]+)+:$TASK( FAILED)?$" "$LOG" | sed -E "s/^> Task (:[A-Za-z0-9-]+)*:([A-Za-z0-9-]+):$TASK.*/\2/" | sort -u | paste -sd ' ' - || true) "
 
-        # The counts of the modules that ran, from their own reports: tests, skipped, failed
-        read -r ran_tests ran_skipped ran_failed < <(
-          for module in $ran; do
-            find . -maxdepth 6 -type d -path "*/$module/build/test-results/$TASK" -exec sh -c 'cat "$1"/*.xml' _ {} \;
-          done | grep -oE '<testsuite [^>]*>' | awk '
+        # A module's tests, skipped and failed, from its own reports. The publisher's totals count a test once however
+        # many times it ran, such as a parameterized one, so they can't be set against these.
+        counts() {
+          cat "$1"/*.xml 2>/dev/null | grep -oE '<testsuite [^>]*>' | awk '
             { for (i = 1; i <= NF; i++) if (split($i, kv, "=") == 2) { gsub(/"/, "", kv[2]); v[kv[1]] = kv[2] }
               t += v["tests"]; s += v["skipped"]; f += v["failures"] + v["errors"] }
-            END { print t + 0, s + 0, f + 0 }')
-        ran_passed=$(( ran_tests - ran_skipped - ran_failed ))
-        cached_tests=$(( tests - ran_tests ))
-        cached_skipped=$(( skipped - ran_skipped ))
+            END { print t + 0, s + 0, f + 0 }'
+        }
+
+        rows="" ran_modules=0 ran_tests=0 ran_skipped=0 ran_failed=0
+        cached_modules=0 cached_tests=0 cached_skipped=0 failed=0
+        while read -r dir; do
+          [[ -z $dir ]] && continue
+          module=$(basename "${dir%/build/test-results/$TASK}")
+          read -r t s f < <(counts "$dir")
+          failed=$(( failed + f ))
+          if [[ $ran == *" $module "* ]]; then
+            rows+="| \`$module\` | $t | $(( t - s - f )) | $s | $f |"$'\n'
+            ran_modules=$(( ran_modules + 1 )) ran_tests=$(( ran_tests + t ))
+            ran_skipped=$(( ran_skipped + s )) ran_failed=$(( ran_failed + f ))
+          else
+            cached_modules=$(( cached_modules + 1 )) cached_tests=$(( cached_tests + t )) cached_skipped=$(( cached_skipped + s ))
+          fi
+        done < <(find . -maxdepth 6 -type d -path "*/build/test-results/$TASK" | sort -t/ -k2)
 
         file=$(mktemp)
         {
@@ -62,15 +68,22 @@ runs:
           echo
           echo "**The job took $((elapsed / 60))m $((elapsed % 60))s.**"
           echo
-          if [[ -n $ran ]]; then
-            echo "**Ran on this commit:** \`${ran// /\`, \`}\`, $ran_tests tests: $ran_passed passed, $ran_skipped skipped, $ran_failed failed."
+          if [[ $ran_modules -gt 0 ]]; then
+            echo "**Ran on this commit:**"
+            echo
+            echo "| Module | Tests | Passed | Skipped | Failed |"
+            echo "|---|--:|--:|--:|--:|"
+            printf '%s' "$rows"
+            if [[ $ran_modules -gt 1 ]]; then
+              echo "| **Total** | **$ran_tests** | **$(( ran_tests - ran_skipped - ran_failed ))** | **$ran_skipped** | **$ran_failed** |"
+            fi
           else
             echo "**No tests ran on this commit.**"
           fi
           echo
           # A failing test task is never cached, so these all passed or were skipped
-          if [[ $cached -gt 0 ]]; then
-            echo "**From the build cache:** $cached modules, $cached_tests tests: $(( cached_tests - cached_skipped )) passed and $cached_skipped skipped when they last ran, and nothing they depend on has changed since."
+          if [[ $cached_modules -gt 0 ]]; then
+            echo "**From the build cache:** $cached_modules modules, $cached_tests tests: $(( cached_tests - cached_skipped )) passed and $cached_skipped skipped when they last ran, and nothing they depend on has changed since."
             echo
           fi
           echo "Results for commit ${COMMIT:0:7}."

@@ -7,9 +7,9 @@ public interface EnergyChannelSkill {
     float getBaseEnergy(int level);
 
     /**
-     * @return the energy cost at {@code level}, never below its {@link SkillValueFloors#energy floor}
+     * @return the energy cost at {@code level}, never below a tenth of its level 1 cost, since levels have no cap
      */
     default float getEnergy(int level) {
-        return SkillValueFloors.energy(getBaseEnergy(level), getBaseEnergy(1));
+        return Math.max(getBaseEnergy(level), getBaseEnergy(1) * 0.1f);
     }
 }

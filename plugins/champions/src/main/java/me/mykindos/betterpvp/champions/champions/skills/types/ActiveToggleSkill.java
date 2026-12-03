@@ -104,8 +104,8 @@ public abstract class ActiveToggleSkill extends Skill implements ToggleSkill, Li
     public abstract void toggleActive(Player player);
 
     public float getEnergyStartCost(int level) {
-        return SkillValueFloors.energy((float) (energyStartCost - ((level - 1) * energyStartCostDecreasePerLevel)),
-                (float) energyStartCost);
+        // Never below a tenth of the level 1 cost, since levels have no cap
+        return (float) Math.max(energyStartCost - ((level - 1) * energyStartCostDecreasePerLevel), energyStartCost * 0.1);
     }
 
 }

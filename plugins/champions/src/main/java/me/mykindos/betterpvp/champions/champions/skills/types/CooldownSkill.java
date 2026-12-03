@@ -12,10 +12,10 @@ public interface CooldownSkill extends IChampionsSkill {
     double getBaseCooldown(int level);
 
     /**
-     * @return the cooldown in seconds at {@code level}, never below {@link SkillValueFloors#MIN_COOLDOWN}
+     * @return the cooldown in seconds at {@code level}, never below 0.1s, since levels have no cap
      */
     default double getCooldown(int level) {
-        return SkillValueFloors.cooldown(getBaseCooldown(level));
+        return Math.max(0.1, getBaseCooldown(level));
     }
 
     /**

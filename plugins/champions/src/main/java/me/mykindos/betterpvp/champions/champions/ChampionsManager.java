@@ -6,6 +6,7 @@ import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
+import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableHandler;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
@@ -27,10 +28,12 @@ public class ChampionsManager {
     private final EffectManager effects;
     private final EnergyService energy;
     private final ThrowableHandler throwables;
+    private final SkillLevelService skillLevels;
 
     @Inject
     ChampionsManager(ClientManager clientManager, ChampionsSkillManager skills, RoleManager roles, BuildManager builds,
-                            CooldownManager cooldowns, EffectManager effects, EnergyService energy, ThrowableHandler throwables) {
+                            CooldownManager cooldowns, EffectManager effects, EnergyService energy, ThrowableHandler throwables,
+                            SkillLevelService skillLevels) {
         this.clientManager = clientManager;
         this.skills = skills;
         this.roles = roles;
@@ -39,5 +42,6 @@ public class ChampionsManager {
         this.effects = effects;
         this.energy = energy;
         this.throwables = throwables;
+        this.skillLevels = skillLevels;
     }
 }

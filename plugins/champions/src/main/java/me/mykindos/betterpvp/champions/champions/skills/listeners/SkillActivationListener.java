@@ -9,10 +9,10 @@ import me.mykindos.betterpvp.champions.champions.builds.RoleBuild;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillWeapons;
+import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
-import me.mykindos.betterpvp.champions.effects.ChampionsEffectTypes;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -22,9 +22,6 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerUseInteractSkillEvent;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerUseToggleSkillEvent;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
-import me.mykindos.betterpvp.core.effects.Effect;
-import me.mykindos.betterpvp.core.effects.EffectManager;
-import me.mykindos.betterpvp.core.effects.EffectType;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.model.WeaponItem;
@@ -58,7 +55,7 @@ public class SkillActivationListener implements Listener {
     private final BuildManager buildManager;
     private final RoleManager roleManager;
     private final CooldownManager cooldownManager;
-    private final EffectManager effectManager;
+    private final SkillLevelService skillLevels;
     private final ClientManager clientManager;
     private final ItemFactory itemFactory;
 
@@ -66,11 +63,11 @@ public class SkillActivationListener implements Listener {
 
     @Inject
     SkillActivationListener(BuildManager buildManager, RoleManager roleManager, CooldownManager cooldownManager,
-                            EffectManager effectManager, ClientManager clientManager, ItemFactory itemFactory) {
+                            SkillLevelService skillLevels, ClientManager clientManager, ItemFactory itemFactory) {
         this.buildManager = buildManager;
         this.roleManager = roleManager;
         this.cooldownManager = cooldownManager;
-        this.effectManager = effectManager;
+        this.skillLevels = skillLevels;
         this.clientManager = clientManager;
         this.itemFactory = itemFactory;
     }
@@ -264,23 +261,6 @@ public class SkillActivationListener implements Listener {
     }
 
     private int getLevel(Player player, BuildSkill buildSkill) {
-        int level = buildSkill.getLevel();
-        if (level == 0) return 0;
-
-        SkillType skillType = buildSkill.getSkill().getType();
-        if ((skillType == SkillType.AXE || skillType == SkillType.SWORD || skillType == SkillType.BOW)
-                && SkillWeapons.hasBooster(player)) {
-            level++;
-        }
-
-        EffectType effectType = ChampionsEffectTypes.getBoostEffectForSkill(skillType);
-        if (effectType != null) {
-            Optional<Effect> effectOptional = effectManager.getEffect(player, effectType);
-            if (effectOptional.isPresent()) {
-                level += effectOptional.get().getAmplifier();
-            }
-        }
-
-        return level;
+        return skillLevels.getEffectiveLevel(player, buildSkill.getSkill(), buildSkill.getLevel());
     }
 }

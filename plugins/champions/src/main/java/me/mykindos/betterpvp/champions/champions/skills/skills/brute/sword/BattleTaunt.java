@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -56,8 +57,8 @@ public class BattleTaunt extends ChannelSkill implements InteractSkill, Cooldown
 
     @Override
     public Component[] getDescription(int level) {
-        Component radius = getValueComponent(this::getRadius, level);
-        Component energy = getValueComponent(this::getEnergy, level);
+        Component radius = getValueComponent(SkillStat.RADIUS, this::getRadius, level);
+        Component energy = getValueComponent(SkillStat.ENERGY, this::getEnergy, level);
         return Translations.componentLines(
                 "champions.skill.brute.battle-taunt.description",
                 radius,
@@ -92,7 +93,7 @@ public class BattleTaunt extends ChannelSkill implements InteractSkill, Cooldown
                     int level = getLevel(player);
                     if (level <= 0) {
                         activeIterator.remove();
-                    } else if (!championsManager.getEnergy().use(player, getName(), getEnergy(level) / 2, true)) {
+                    } else if (!championsManager.getEnergy().use(player, getName(), getEnergy(player, level) / 2, true)) {
                         activeIterator.remove();
                     } else if (!player.getInventory().getItemInMainHand().getType().name().contains("SWORD")) {
                         activeIterator.remove();
@@ -102,7 +103,7 @@ public class BattleTaunt extends ChannelSkill implements InteractSkill, Cooldown
 
                         player.getWorld().playEffect(player.getLocation(), Effect.DESTROY_BLOCK, Material.DIAMOND_BLOCK.createBlockData());
 
-                        for (int i = 0; i <= getRadius(level); i++) {
+                        for (int i = 0; i <= stat(player, SkillStat.RADIUS, getRadius(level)); i++) {
                             pull(player, player.getEyeLocation().add(player.getLocation().getDirection().multiply(i)));
                         }
                     }
@@ -117,11 +118,11 @@ public class BattleTaunt extends ChannelSkill implements InteractSkill, Cooldown
 
     private void pull(Player player, Location location) {
         int level = getLevel(player);
-        for (LivingEntity target : UtilEntity.getNearbyEnemies(player, location, getRadius(level))) {
+        for (LivingEntity target : UtilEntity.getNearbyEnemies(player, location, stat(player, SkillStat.RADIUS, getRadius(level)))) {
             VelocityData velocityData = new VelocityData(UtilVelocity.getTrajectory(target, player), 0.3D, false, 0.0D, 0.0D, 1.0D, true);
             if (target instanceof Player) {
 
-                if (UtilMath.offset(player.getLocation(), target.getLocation()) >= getRadius(level)) {
+                if (UtilMath.offset(player.getLocation(), target.getLocation()) >= stat(player, SkillStat.RADIUS, getRadius(level))) {
                     UtilVelocity.velocity(target, player, velocityData);
                 }
 

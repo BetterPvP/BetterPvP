@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import com.destroystokyo.paper.ParticleBuilder;
 import io.papermc.paper.event.player.PlayerArmSwingEvent;
 import jakarta.inject.Inject;
@@ -64,7 +65,7 @@ public class WolfsFury extends Skill implements InteractSkill, CooldownSkill, Li
     public Component[] getDescription(int level) {
         Component duration = getValueComponent(this::getDuration, level);
         Component maxMissedSwings = getValueComponent(this::getMaxMissedSwings, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component strengthII = Translations.component("champions.skill.effect.strength",
                 Component.text("II")).color(NamedTextColor.WHITE);
         Component strength = Translations.component("champions.skill.effect.strength.name").color(NamedTextColor.WHITE);

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.bow;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import com.destroystokyo.paper.ParticleBuilder;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -44,7 +45,7 @@ public class SilencingArrow extends PrepareArrowSkill implements DebuffSkill {
     @Override
     public Component[] getDescription(int level) {
         Component duration = getValueComponent(this::getDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component[] components = Translations.componentLines(
                 "champions.skill.assassin.silencing-arrow.description",
                 duration,

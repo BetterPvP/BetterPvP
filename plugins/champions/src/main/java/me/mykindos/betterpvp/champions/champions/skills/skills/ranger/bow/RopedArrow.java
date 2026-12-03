@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import com.destroystokyo.paper.ParticleBuilder;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -53,7 +54,7 @@ public class RopedArrow extends PrepareArrowSkill implements MovementSkill {
 
     @Override
     public Component[] getDescription(int level) {
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.ranger.roped-arrow.description", cooldown);
     }
 

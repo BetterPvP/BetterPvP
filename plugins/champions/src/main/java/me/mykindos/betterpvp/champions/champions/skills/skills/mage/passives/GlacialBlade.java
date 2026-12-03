@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.passives;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -67,7 +68,7 @@ public class GlacialBlade extends Skill implements PassiveSkill, CooldownSkill, 
     @Override
     public Component[] getDescription(int level) {
         Component damage = getValueComponent(this::getDamage, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.mage.glacial-blade.description", damage, cooldown);
     }
 
@@ -96,7 +97,7 @@ public class GlacialBlade extends Skill implements PassiveSkill, CooldownSkill, 
             championsManager.getThrowables().addThrowable(this, ice, player, getName(), 5000L);
             iceShards.add(ice);
 
-            championsManager.getCooldowns().use(player, getName(), getCooldown(level), false, true, isCancellable());
+            championsManager.getCooldowns().use(player, getName(), getCooldown(player, level), false, true, isCancellable());
         }
     }
 

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import com.destroystokyo.paper.ParticleBuilder;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -67,10 +68,10 @@ public class StormSphere extends PrepareArrowSkill implements AreaOfEffectSkill,
 
     @Override
     public Component[] getDescription(int level) {
-        Component radius = getValueComponent(this::getRadius, level);
-        Component duration = getValueComponent(this::getDuration, level);
+        Component radius = getValueComponent(SkillStat.RADIUS, this::getRadius, level);
+        Component duration = getValueComponent(SkillStat.DURATION, this::getDuration, level);
         Component burstDuration = getValueComponent(this::getBurstDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component silences = Translations.component("champions.skill.effect.silences.name").color(NamedTextColor.WHITE);
         Component shocks = Translations.component("champions.skill.effect.shocks.name").color(NamedTextColor.WHITE);
         return Translations.componentLines("champions.skill.ranger.storm-sphere.description", radius, duration, burstDuration, cooldown, silences, shocks);
@@ -135,20 +136,21 @@ public class StormSphere extends PrepareArrowSkill implements AreaOfEffectSkill,
                 continue;
             }
 
-            if (UtilTime.elapsed(entry.getValue().getTimestamp(), (long) getDuration(level) * 1000L)) {
+            if (UtilTime.elapsed(entry.getValue().getTimestamp(), (long) stat(player, SkillStat.DURATION, getDuration(level)) * 1000L)) {
                 it.remove();
                 continue;
             }
 
+            final double sphereRadius = stat(player, SkillStat.RADIUS, getRadius(level));
             Location location = entry.getValue().getLocation();
             //Spawn particles every second and silence in bursts
             if (UtilTime.elapsed(entry.getValue().getLastParticleSpawn(), 1000L)) {
                 entry.getValue().setLastParticleSpawn(System.currentTimeMillis());
 
-                for (Location point : Geometry.getSphere(entry.getValue().getLocation(), radius, 25)) {
+                for (Location point : Geometry.getSphere(entry.getValue().getLocation(), sphereRadius, 25)) {
                     spawnParticles(player, point);
                 }
-                for (LivingEntity target : UtilEntity.getNearbyEnemies(player, location, radius)) {
+                for (LivingEntity target : UtilEntity.getNearbyEnemies(player, location, sphereRadius)) {
                     if (target.hasLineOfSight(location)){
                         if (!championsManager.getEffects().hasEffect(target, EffectTypes.PROTECTION)) {
                             championsManager.getEffects().addEffect(target, player, EffectTypes.SHOCK, (long) burstDuration * (1000L / 10L));
@@ -167,7 +169,8 @@ public class StormSphere extends PrepareArrowSkill implements AreaOfEffectSkill,
         if (!arrows.contains(arrow)) return;
         if (!hasSkill(player)) return;
 
-        for (Location point : Geometry.getSphere(arrow.getLocation(), radius, 25)) {
+        final double sphereRadius = stat(player, SkillStat.RADIUS, getRadius(getLevel(player)));
+        for (Location point : Geometry.getSphere(arrow.getLocation(), sphereRadius, 25)) {
             spawnParticles(player, point);
         }
 
@@ -175,7 +178,7 @@ public class StormSphere extends PrepareArrowSkill implements AreaOfEffectSkill,
 
         activeSpheres.put(player, new StormData(System.currentTimeMillis(), System.currentTimeMillis(), arrow.getLocation()));
 
-        for (LivingEntity target : UtilEntity.getNearbyEnemies(player, arrow.getLocation(), radius)) {
+        for (LivingEntity target : UtilEntity.getNearbyEnemies(player, arrow.getLocation(), sphereRadius)) {
             if (target.hasLineOfSight(arrow.getLocation())){
                 if (!championsManager.getEffects().hasEffect(target, EffectTypes.PROTECTION)) {
                     championsManager.getEffects().addEffect(target, player, EffectTypes.SHOCK, (long) burstDuration * (1000L / 10L));

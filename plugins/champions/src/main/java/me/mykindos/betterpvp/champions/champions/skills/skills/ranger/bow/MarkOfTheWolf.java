@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import com.destroystokyo.paper.ParticleBuilder;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -84,7 +85,7 @@ public class MarkOfTheWolf extends PrepareArrowSkill implements TeamSkill, BuffS
     public Component[] getDescription(int level) {
         Component duration = getValueComponent(this::getDuration, level);
         Component extraDamage = getValueComponent(this::getExtraDamage, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component markOfTheWolf = Translations.component("champions.skill.ranger.mark-of-the-wolf.name").color(NamedTextColor.WHITE);
         Component speedIII = Translations.component("champions.skill.effect.speed",
                 Component.text("III")).color(NamedTextColor.WHITE);

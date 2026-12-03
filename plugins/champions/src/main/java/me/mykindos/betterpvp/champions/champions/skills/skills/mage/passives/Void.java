@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.passives;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -49,8 +50,8 @@ public class Void extends ActiveToggleSkill implements EnergySkill, DefensiveSki
     public Component[] getDescription(int level) {
         Component damageReduction = getValueComponent(this::getDamageReduction, level);
         Component energyReduction = getValueComponent(this::getEnergyReduction, level);
-        Component energyStartCost = getValueComponent(this::getEnergyStartCost, level);
-        Component energy = getValueComponent(this::getEnergy, level);
+        Component energyStartCost = getValueComponent(SkillStat.ENERGY, this::getEnergyStartCost, level);
+        Component energy = getValueComponent(SkillStat.ENERGY, this::getEnergy, level);
         Component slownessIII = Translations.component("champions.skill.effect.slowness",
                 Component.text("III")).color(NamedTextColor.WHITE);
         return Translations.componentLines("champions.skill.mage.void.description", damageReduction, energyReduction, energyStartCost, energy, slownessIII);
@@ -83,7 +84,7 @@ public class Void extends ActiveToggleSkill implements EnergySkill, DefensiveSki
 
     @Override
     public void toggleActive(Player player) {
-        if (championsManager.getEnergy().use(player, getName(), getEnergyStartCost(getLevel(player)), false)) {
+        if (championsManager.getEnergy().use(player, getName(), (float) stat(player, SkillStat.ENERGY, getEnergyStartCost(getLevel(player))), false)) {
             UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.mage.void.on", Translations.component("champions.skill.toggle.on").color(NamedTextColor.GREEN));
         } else {
             cancel(player);
@@ -105,7 +106,7 @@ public class Void extends ActiveToggleSkill implements EnergySkill, DefensiveSki
     private boolean doVoid(Player player) {
 
         int level = getLevel(player);
-        if (level <= 0 || !championsManager.getEnergy().use(player, getName(), getEnergy(level) / 20, true)) {
+        if (level <= 0 || !championsManager.getEnergy().use(player, getName(), getEnergy(player, level) / 20, true)) {
             return false;
         }
 

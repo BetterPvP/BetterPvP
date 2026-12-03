@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.passives;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -76,7 +77,7 @@ public class BioticQuiver extends Skill implements PassiveSkill, CooldownSkill, 
     public Component[] getDescription(int level) {
         Component friendlyHealth = getValueComponent(this::getFriendlyHealthRestoredOnHit, level);
         Component antiHealDuration = getValueComponent(this::getNaturalRegenerationDisabledDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component antiHeal = Translations.component("champions.skill.effect.anti-heal.name").color(NamedTextColor.WHITE);
         return Translations.componentLines("champions.skill.ranger.biotic-quiver.description", friendlyHealth, antiHealDuration, cooldown, antiHeal);
     }
@@ -216,7 +217,7 @@ public class BioticQuiver extends Skill implements PassiveSkill, CooldownSkill, 
     public void onHit(Player damager, LivingEntity target, int level) {
         if (championsManager.getCooldowns().hasCooldown(damager, getName())) return;
 
-        championsManager.getCooldowns().use(damager, getName(), getCooldown(level), false, true, isCancellable());
+        championsManager.getCooldowns().use(damager, getName(), getCooldown(damager, level), false, true, isCancellable());
 
 
 

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword;
 
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -103,7 +104,7 @@ public class ExcessiveForce extends Skill implements InteractSkill, CooldownSkil
     @Override
     public Component[] getDescription(int level) {
         Component duration = getValueComponent(this::getDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.assassin.excessive-force.description",
                 duration,
@@ -218,7 +219,7 @@ public class ExcessiveForce extends Skill implements InteractSkill, CooldownSkil
         championsManager.getCooldowns().removeCooldown(player, getName(), true);
         championsManager.getCooldowns().use(player,
                 getName(),
-                getCooldown(level),
+                getCooldown(player, level),
                 showCooldownFinished(),
                 true,
                 isCancellable(),

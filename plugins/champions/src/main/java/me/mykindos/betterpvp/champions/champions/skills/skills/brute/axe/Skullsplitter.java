@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.Getter;
@@ -68,7 +69,7 @@ public class Skullsplitter extends Skill implements InteractSkill, Listener, Coo
     @Override
     public Component[] getDescription(int level) {
         Component bleed = getValueComponent(this::getBleedSeconds, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.brute.skullsplitter.description",
                 bleed,

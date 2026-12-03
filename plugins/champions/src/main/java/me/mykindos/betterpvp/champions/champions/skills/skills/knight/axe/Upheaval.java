@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -82,7 +83,7 @@ public class Upheaval extends Skill implements InteractSkill, CooldownSkill, Are
     public Component[] getDescription(int level) {
         Component damage = getValueComponent(this::getDamage, level);
         Component distance = getValueComponent(this::getDistance, level, 1);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.knight.upheaval.description",
                 distance, damage, cooldown);
     }

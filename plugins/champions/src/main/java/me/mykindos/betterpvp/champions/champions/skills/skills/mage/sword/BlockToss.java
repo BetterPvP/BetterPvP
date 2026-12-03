@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.Getter;
@@ -89,7 +90,7 @@ public class BlockToss extends ChargeSkill implements Listener, InteractSkill, C
     public Component[] getDescription(int level) {
         Component damage = getValueComponent(this::getDamage, level);
         Component charge = getValueComponent(this::getChargePerSecond, level, 100, 2, "%");
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.mage.block-toss.description",
                 damage,

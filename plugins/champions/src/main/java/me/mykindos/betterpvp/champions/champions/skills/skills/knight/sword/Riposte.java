@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword;
 
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -85,7 +86,7 @@ public class Riposte extends ChannelSkill implements CooldownSkill, InteractSkil
         Component duration = getValueComponent(this::getDuration, level);
         Component healing = getValueComponent(this::getHealing, level);
         Component bonusDamage = getValueComponent(this::getBonusDamage, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.knight.riposte.description",
                 duration,

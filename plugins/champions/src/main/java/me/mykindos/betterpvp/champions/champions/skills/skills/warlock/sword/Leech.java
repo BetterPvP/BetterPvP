@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.Data;
@@ -77,7 +78,7 @@ public class Leech extends PrepareSkill implements CooldownSkill, HealthSkill, O
         Component maximumEnemies = getValueComponent(this::getMaximumEnemies, level);
         Component range = getValueComponent(this::getRange, level);
         Component leechedHealth = getValueComponent(this::getLeechedHealth, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.warlock.leech.description", maximumEnemies, range, leechedHealth, cooldown);
     }
 
@@ -110,7 +111,7 @@ public class Leech extends PrepareSkill implements CooldownSkill, HealthSkill, O
             active.remove(damager.getUniqueId());
 
             championsManager.getCooldowns().removeCooldown(damager, getName(), true);
-            championsManager.getCooldowns().use(damager, getName(), getCooldown(level), showCooldownFinished());
+            championsManager.getCooldowns().use(damager, getName(), getCooldown(damager, level), showCooldownFinished());
         }
 
     }

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.passives;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -66,7 +67,7 @@ public class BloodCompass extends Skill implements CooldownToggleSkill, Listener
         Component numLines = getValueComponent(this::getFinalNumLines, level);
         Component maxDistance = getValueComponent(this::getMaxDistance, level);
         Component effectDuration = getValueComponent(this::getEffectDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.warlock.blood-compass.description", numLines, maxDistance, effectDuration, cooldown);
     }
 

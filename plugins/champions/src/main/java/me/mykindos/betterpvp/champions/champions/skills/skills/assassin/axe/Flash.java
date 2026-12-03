@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -84,7 +85,7 @@ public class Flash extends Skill implements InteractSkill, Listener, MovementSki
     public Component[] getDescription(int level) {
         Component dist = getValueComponent(this::getTeleportDistance, level, 0);
         Component charges = getValueComponent(this::getMaxCharges, level, 0);
-        Component recharge = getValueComponent(this::getRechargeSeconds, level);
+        Component recharge = getValueComponent(SkillStat.COOLDOWN, this::getRechargeSeconds, level);
         return Translations.componentLines(
                 "champions.skill.assassin.flash.description",
                 dist,
@@ -177,7 +178,7 @@ public class Flash extends Skill implements InteractSkill, Listener, MovementSki
 
             final int curCharges = flashData.getCharges();
             if (curCharges >= getMaxCharges(level)) {
-                championsManager.getCooldowns().use(player, getName(), getRechargeSeconds(level), false, true, true);
+                championsManager.getCooldowns().use(player, getName(), stat(player, SkillStat.COOLDOWN, getRechargeSeconds(level)), false, true, true);
             }
 
             final int newCharges = Math.max(0, curCharges - 1);
@@ -217,7 +218,7 @@ public class Flash extends Skill implements InteractSkill, Listener, MovementSki
                 continue; // skip if already at max charges
             }
 
-            if (!championsManager.getCooldowns().use(player, getName(), getRechargeSeconds(level), false, true, false) &&
+            if (!championsManager.getCooldowns().use(player, getName(), stat(player, SkillStat.COOLDOWN, getRechargeSeconds(level)), false, true, false) &&
                 player.getGameMode() != GameMode.SPECTATOR
             ) {
                 continue; // skip if not enough time has passed

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -71,11 +72,11 @@ public class LightningOrb extends Skill implements InteractSkill, CooldownSkill,
     @Override
     public Component[] getDescription(int level) {
         Component delay = getValueComponent(this::getDelay, level);
-        Component radius = getValueComponent(this::getRadius, level);
-        Component damage = getValueComponent(this::getDamage, level);
-        Component shockDuration = getValueComponent(this::getShockDuration, level);
-        Component slowDuration = getValueComponent(this::getSlowDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component radius = getValueComponent(SkillStat.RADIUS, this::getRadius, level);
+        Component damage = getValueComponent(SkillStat.DAMAGE, this::getDamage, level);
+        Component shockDuration = getValueComponent(SkillStat.DURATION, this::getShockDuration, level);
+        Component slowDuration = getValueComponent(SkillStat.DURATION, this::getSlowDuration, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component shocking = Translations.component("champions.skill.effect.shocking.name").color(NamedTextColor.WHITE);
         Component slownessII = Translations.component("champions.skill.effect.slowness",
                 Component.text("II")).color(NamedTextColor.WHITE);
@@ -142,16 +143,16 @@ public class LightningOrb extends Skill implements InteractSkill, CooldownSkill,
     }
 
     private void activateOrb(Player playerThrower, ThrowableItem throwableItem, int level) {
-        for (LivingEntity ent : UtilEntity.getNearbyEnemies(playerThrower, throwableItem.getItem().getLocation(), getRadius(level))) {
+        for (LivingEntity ent : UtilEntity.getNearbyEnemies(playerThrower, throwableItem.getItem().getLocation(), stat(playerThrower, SkillStat.RADIUS, getRadius(level)))) {
             if (!throwableItem.getImmunes().contains(ent) && ent.hasLineOfSight(throwableItem.getItem().getLocation())) {
-                championsManager.getEffects().addEffect(ent, playerThrower, EffectTypes.SLOWNESS, slowStrength, (long) (getSlowDuration(level) * 1000));
-                championsManager.getEffects().addEffect(ent, EffectTypes.SHOCK, (long) (getShockDuration(level) * 1000));
+                championsManager.getEffects().addEffect(ent, playerThrower, EffectTypes.SLOWNESS, slowStrength, (long) (stat(playerThrower, SkillStat.DURATION, getSlowDuration(level)) * 1000));
+                championsManager.getEffects().addEffect(ent, EffectTypes.SHOCK, (long) (stat(playerThrower, SkillStat.DURATION, getShockDuration(level)) * 1000));
                 playerThrower.getLocation().getWorld().strikeLightning(ent.getLocation());
                 damageEventProcessor.processDamageEvent(new DamageEvent(ent,
                         playerThrower,
                         null,
                         new SkillDamageCause(this).withBukkitCause(DamageCause.PROJECTILE).withCategory(DamageCauseCategory.RANGED).withCategory(DamageCauseCategory.MAGIC),
-                        getDamage(level),
+                        stat(playerThrower, SkillStat.DAMAGE, getDamage(level)),
                         getName()));
             }
         }

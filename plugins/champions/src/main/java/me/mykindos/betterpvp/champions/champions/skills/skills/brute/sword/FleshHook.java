@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
@@ -79,8 +80,8 @@ public class FleshHook extends ChargeSkill implements InteractSkill, CooldownSki
     @Override
     public Component[] getDescription(int level) {
         Component charge = getValueComponent(this::getChargePerSecond, level, 100, 0, "%");
-        Component damage = getValueComponent(this::getDamage, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component damage = getValueComponent(SkillStat.DAMAGE, this::getDamage, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.brute.flesh-hook.description",
                 charge,
@@ -210,7 +211,7 @@ public class FleshHook extends ChargeSkill implements InteractSkill, CooldownSki
         UtilVelocity.velocity(hit, thrower, velocityData, VelocityType.CUSTOM);
 
         // Damage
-        final double damage = getDamage(level) * hookData.getData().getCharge();
+        final double damage = stat(player, SkillStat.DAMAGE, getDamage(level)) * hookData.getData().getCharge();
         DamageEvent ev = new DamageEvent(hit,
                 player,
                 null,

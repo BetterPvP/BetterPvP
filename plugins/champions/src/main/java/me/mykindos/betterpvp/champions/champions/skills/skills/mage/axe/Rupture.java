@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -76,7 +77,7 @@ public class Rupture extends Skill implements Listener, InteractSkill, CooldownS
     public Component[] getDescription(int level) {
         Component damage = getValueComponent(this::getDamage, level);
         Component slowDuration = getValueComponent(this::getSlowDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component slownessIII = Translations.component("champions.skill.effect.slowness",
                 Component.text("III")).color(NamedTextColor.WHITE);
         return Translations.componentLines("champions.skill.mage.rupture.description", damage, slowDuration, cooldown, slownessIII);

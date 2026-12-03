@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
@@ -45,7 +46,9 @@ class SlashDamageTest {
         final PlayerMock target = server.addPlayer();
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        final Slash slash = new Slash(champions, mock(ChampionsManager.class, Answers.RETURNS_DEEP_STUBS),
+        final ChampionsManager manager = mock(ChampionsManager.class, Answers.RETURNS_DEEP_STUBS);
+        when(manager.getSkillStats()).thenReturn(SkillStatService.unmodified());
+        final Slash slash = new Slash(champions, manager,
                 mock(TeleportRules.class), processor);
 
         slash.hit(assassin, 1, target);

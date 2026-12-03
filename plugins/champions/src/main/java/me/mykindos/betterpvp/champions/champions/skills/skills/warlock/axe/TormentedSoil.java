@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.Data;
@@ -74,7 +75,7 @@ public class TormentedSoil extends Skill implements InteractSkill, CooldownSkill
         Component duration = getValueComponent(this::getDuration, level);
         Component damageIncrease = getValueComponent(this::getDamageIncrease, level, 0);
         Component range = getValueComponent(this::getRange, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.warlock.tormented-soil.description", healthReduction, duration, damageIncrease, range, cooldown);
     }
 

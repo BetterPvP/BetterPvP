@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.core.Core;
@@ -59,6 +60,7 @@ class TakedownDamageTest {
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
         final ChampionsManager championsManager = mock(ChampionsManager.class, Answers.RETURNS_DEEP_STUBS);
+        when(championsManager.getSkillStats()).thenReturn(SkillStatService.unmodified());
         final Takedown takedown = new Takedown(champions, championsManager, mock(TaskScheduler.class), processor) {
             @Override
             protected int getLevel(Player player) {

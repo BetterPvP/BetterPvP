@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.passives;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
@@ -62,7 +63,7 @@ public class HeavyArrows extends BowChargeSkill implements DamageSkill, PassiveS
     public Component[] getDescription(int level) {
         Component arrowSpeed = getValueComponent(this::getArrowSpeed, level, 100, 0).append(Component.text("%"));
         Component chargePerSecond = getValueComponent(this::getChargePerSecond, level, 100, 0).append(Component.text("%"));
-        Component energy = getValueComponent(this::getEnergy, level);
+        Component energy = getValueComponent(SkillStat.ENERGY, this::getEnergy, level);
         Component maxArrowSpeed = getValueComponent(this::getMaxArrowSpeed, level, 100, 0).append(Component.text("%"));
         Component maxDamage = getValueComponent(this::getMaxDamage, level);
         return Translations.componentLines("champions.skill.ranger.heavy-arrows.description", arrowSpeed, chargePerSecond, energy, maxArrowSpeed, maxDamage);
@@ -104,7 +105,7 @@ public class HeavyArrows extends BowChargeSkill implements DamageSkill, PassiveS
         if (chargeData.getCharge() >= 1.0) {
             return TickBehavior.PAUSE;
         }
-        if (championsManager.getEnergy().use(player, getName(), getEnergy(level)/20, false)) {
+        if (championsManager.getEnergy().use(player, getName(), getEnergy(player, level)/20, false)) {
             return TickBehavior.TICK;
         }
         return TickBehavior.PAUSE;

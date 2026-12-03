@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives;
 
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import com.google.common.base.Preconditions;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -64,7 +65,7 @@ public class Recall extends Skill implements CooldownToggleSkill, Listener, Move
     public Component[] getDescription(int level) {
         Component duration = getValueComponent(this::getDuration, level);
         Component health = getValueComponent(this::getPercentHealthRecovered, level, 100, 0, "%");
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.assassin.recall.description",
                 duration,

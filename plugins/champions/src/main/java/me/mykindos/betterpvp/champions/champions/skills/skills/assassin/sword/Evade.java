@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -83,7 +84,7 @@ public class Evade extends ChannelSkill implements InteractSkill, CooldownSkill,
     public Component[] getDescription(int level) {
         Component duration = getValueComponent(this::getActiveDuration, level);
         Component cooldown = getValueComponent(this::getSuccessCooldown, level);
-        Component baseCooldown = getValueComponent(this::getCooldown, level);
+        Component baseCooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.assassin.evade.description",
                 duration,

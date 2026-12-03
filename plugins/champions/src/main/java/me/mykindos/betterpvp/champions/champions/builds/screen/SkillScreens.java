@@ -255,15 +255,15 @@ public class SkillScreens {
                         "id", build.getId(),
                         "name", buildName(build, locale),
                         "active", active != null && active.getId() == build.getId(),
-                        "skills", SLOTS.stream().map(type -> slotted(build.getBuildSkill(type), locale)).toList()))
+                        "skills", SLOTS.stream().map(type -> slotted(build.getBuildSkill(type), player)).toList()))
                 .toList());
         return state;
     }
 
-    private Map<String, Object> slotted(@Nullable BuildSkill buildSkill, Locale locale) {
+    private Map<String, Object> slotted(@Nullable BuildSkill buildSkill, Player viewer) {
         final Map<String, Object> entry = new HashMap<>();
         entry.put("icon", buildSkill == null ? null : icon(buildSkill.getSkill(), buildSkill.getSkill().getType()));
-        entry.put("tip", buildSkill == null ? Component.empty() : skillTip(buildSkill.getSkill(), locale));
+        entry.put("tip", buildSkill == null ? Component.empty() : skillTip(buildSkill.getSkill(), viewer));
         return entry;
     }
 
@@ -284,14 +284,14 @@ public class SkillScreens {
             entry.put("enabled", !options.isEmpty());
             // The folder's icons are declared at 16 and 32 px, so the same name draws the large equipped icon.
             entry.put("icon", slotted == null ? null : icon(slotted.getSkill(), type));
-            entry.put("tip", slotted == null ? Component.empty() : skillTip(slotted.getSkill(), locale));
+            entry.put("tip", slotted == null ? Component.empty() : skillTip(slotted.getSkill(), player));
             entry.put("equipped", slotted == null
                     ? render(Translations.component("champions.menu.editor.slot.none"), locale)
                     : render(slotted.getSkill().getDisplayName(), locale));
             final List<Map<String, Object>> tiles = options.stream().limit(SLOT_SKILLS).map(skill -> Map.<String, Object>of(
                     "id", skill.getName(),
                     "icon", icon(skill, type),
-                    "tip", skillTip(skill, locale),
+                    "tip", skillTip(skill, player),
                     "equipped", slotted != null && slotted.getSkill().equals(skill))).toList();
             // Up to five tiles fit a row. More split into two rows as even as possible.
             final int rows = tiles.size() > ROW_SKILLS ? 2 : 1;
@@ -332,14 +332,15 @@ public class SkillScreens {
         };
     }
 
-    private Component skillTip(Skill skill, Locale locale) {
+    private Component skillTip(Skill skill, Player viewer) {
+        final Locale locale = viewer.locale();
         final List<Component> lines = new ArrayList<>();
         lines.add(skill.getDisplayName().color(NamedTextColor.WHITE).decorate(TextDecoration.BOLD));
         if (skill.getTags() != null) {
             lines.add(skill.getTags());
         }
         lines.add(Component.empty());
-        Arrays.stream(skill.getDescription(1)).map(line -> line.colorIfAbsent(NamedTextColor.GRAY)).forEach(lines::add);
+        Arrays.stream(skill.getDescription(viewer, 1)).map(line -> line.colorIfAbsent(NamedTextColor.GRAY)).forEach(lines::add);
         return render(Component.join(JoinConfiguration.newlines(), lines), locale);
     }
 

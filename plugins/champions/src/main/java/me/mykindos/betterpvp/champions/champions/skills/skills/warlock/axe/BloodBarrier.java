@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.Data;
@@ -79,7 +80,7 @@ public class BloodBarrier extends Skill implements InteractSkill, CooldownSkill,
         Component numAttacks = getValueComponent(this::numAttacksToReduce, level, 0);
         Component damageReduction = getValueComponent(this::getDamageReduction, level, 0);
         Component duration = getValueComponent(this::getDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component healthReduction = getValueComponent(this::getHealthReduction, level);
         Component healthReductionPerPlayer = getValueComponent(this::getHealthReductionPerPlayerAffected, level);
         return Translations.componentLines("champions.skill.warlock.blood-barrier.description", range, numAttacks, damageReduction, duration, cooldown, healthReduction, healthReductionPerPlayer);

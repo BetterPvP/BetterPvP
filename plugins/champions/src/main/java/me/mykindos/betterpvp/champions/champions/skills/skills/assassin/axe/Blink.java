@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -58,9 +59,9 @@ public class Blink extends Skill implements InteractSkill, CooldownSkill, Listen
 
     @Override
     public Component[] getDescription(int level) {
-        Component dist = getValueComponent(this::getMaxTravelDistance, level, 0);
+        Component dist = getValueComponent(SkillStat.RANGE, this::getMaxTravelDistance, level, 0);
         Component deblink = getValueComponent(this::getDeblinkTime, level, 0);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.assassin.blink.description",
                 dist,
@@ -154,7 +155,7 @@ public class Blink extends Skill implements InteractSkill, CooldownSkill, Listen
 
     @Override
     public boolean activate(Player player, int level) {
-        double maxDistance = getMaxTravelDistance(level);
+        double maxDistance = stat(player, SkillStat.RANGE, getMaxTravelDistance(level));
         final Location origin = player.getLocation();
         Teleports.teleportForward(teleportRules, player, maxDistance, false, success -> {
             if (!Boolean.TRUE.equals(success)) {

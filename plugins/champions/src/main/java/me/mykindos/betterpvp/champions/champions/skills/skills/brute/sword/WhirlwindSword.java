@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -58,9 +59,9 @@ public class WhirlwindSword extends Skill implements InteractSkill, CooldownSkil
 
     @Override
     public Component[] getDescription(int level) {
-        Component distance = getValueComponent(this::getDistance, level);
-        Component damage = getValueComponent(this::getDamage, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component distance = getValueComponent(SkillStat.RADIUS, this::getDistance, level);
+        Component damage = getValueComponent(SkillStat.DAMAGE, this::getDamage, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.brute.whirlwind-sword.description",
                 distance,
@@ -101,7 +102,7 @@ public class WhirlwindSword extends Skill implements InteractSkill, CooldownSkil
         vector.setY(vector.getY() + 2);
 
 
-        for (LivingEntity target : UtilEntity.getNearbyEnemies(player, player.getLocation(), getDistance(level))) {
+        for (LivingEntity target : UtilEntity.getNearbyEnemies(player, player.getLocation(), stat(player, SkillStat.RADIUS, getDistance(level)))) {
             if (!target.getName().equalsIgnoreCase(player.getName())) {
                 if (player.hasLineOfSight(target)) {
 
@@ -109,7 +110,7 @@ public class WhirlwindSword extends Skill implements InteractSkill, CooldownSkil
                     VelocityData velocityData = new VelocityData(velocity, 1.0D, true, 0.0D, 0.25D, 4.0D, true);
                     UtilVelocity.velocity(target, player, velocityData);
                     damageEventProcessor.processDamageEvent(new DamageEvent(target, player, null,
-                            new SkillDamageCause(this), getDamage(level), getName()));
+                            new SkillDamageCause(this), stat(player, SkillStat.DAMAGE, getDamage(level)), getName()));
                     UtilMessage.message(target, getName(), "champions.skill.brute.whirlwind-sword.hit-by", Component.text(player.getName(), NamedTextColor.GREEN), getDisplayName().color(NamedTextColor.GREEN));
                 }
 
@@ -121,7 +122,7 @@ public class WhirlwindSword extends Skill implements InteractSkill, CooldownSkil
 
     private void createWhirlwind(Player player, int level) {
         Location center = player.getLocation();
-        double initialRadius = getDistance(level);
+        double initialRadius = stat(player, SkillStat.RADIUS, getDistance(level));
         int numSpirals = 3;
         int points = 100;
         double spiralDurationTicks = 10;

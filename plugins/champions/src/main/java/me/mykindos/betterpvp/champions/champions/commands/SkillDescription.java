@@ -71,7 +71,7 @@ public class SkillDescription extends Command {
                 .append(Component.text(" ("))
                 .append(Component.text(level, NamedTextColor.GREEN))
                 .append(Component.text(")"));
-        for (Component line : skill.getDescription(level)) {
+        for (Component line : skill.getDescription(player, level)) {
             Component styled = line.colorIfAbsent(NamedTextColor.GRAY)
                     .decoration(TextDecoration.ITALIC, false);
             component = component.appendNewline().append(styled);

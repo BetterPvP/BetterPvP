@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import com.destroystokyo.paper.ParticleBuilder;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -75,9 +76,9 @@ public class ExplosiveArrow extends PrepareArrowSkill implements DamageSkill, Of
 
     @Override
     public Component[] getDescription(int level) {
-        Component damage = getValueComponent(this::getDamage, level);
-        Component radius = getValueComponent(this::getRadius, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component damage = getValueComponent(SkillStat.DAMAGE, this::getDamage, level);
+        Component radius = getValueComponent(SkillStat.RADIUS, this::getRadius, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.ranger.explosive-arrow.description", damage, radius, cooldown);
     }
 
@@ -100,7 +101,7 @@ public class ExplosiveArrow extends PrepareArrowSkill implements DamageSkill, Of
     }
 
     private void doExplosion(Player player, Location arrowLocation, int level) {
-        List<LivingEntity> enemies = UtilEntity.getNearbyEnemies(player, arrowLocation, getRadius(level));
+        List<LivingEntity> enemies = UtilEntity.getNearbyEnemies(player, arrowLocation, stat(player, SkillStat.RADIUS, getRadius(level)));
         Location explosionCenter = arrowLocation.clone().add(0, -2, 0);
 
         for (LivingEntity enemy : enemies) {
@@ -111,11 +112,11 @@ public class ExplosiveArrow extends PrepareArrowSkill implements DamageSkill, Of
                     player,
                     null,
                     new SkillDamageCause(this).withBukkitCause(PROJECTILE),
-                    getDamage(level),
+                    stat(player, SkillStat.DAMAGE, getDamage(level)),
                     "Explosive Arrow"));
         }
 
-        if (arrowLocation.distance(player.getLocation()) <= getRadius(level)) {
+        if (arrowLocation.distance(player.getLocation()) <= stat(player, SkillStat.RADIUS, getRadius(level))) {
             Vector direction = player.getLocation().toVector().subtract(explosionCenter.toVector()).normalize();
             VelocityData velocityData = new VelocityData(direction, velocityMultiplier, false, 0.0D, yAdd, yMax, groundBoost);
             UtilVelocity.velocity(player, player, velocityData, VelocityType.CUSTOM);

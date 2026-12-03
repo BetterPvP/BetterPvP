@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
@@ -79,8 +80,8 @@ public class Pestilence extends ChannelSkill implements InteractSkill, CooldownS
     @Override
     public Component[] getDescription(int level) {
         Component weaknessDuration = getValueComponent(this::getWeaknessDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
-        Component energy = getValueComponent(this::getEnergyPerSecond, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
+        Component energy = getValueComponent(SkillStat.ENERGY, this::getEnergyPerSecond, level);
         Component pestilence = Translations.component("champions.skill.mage.pestilence.name").color(NamedTextColor.WHITE);
         Component weakness = Translations.component("champions.skill.effect.weakness",
                 Component.text(UtilFormat.getRomanNumeral(getWeaknessLevel(level)))).color(NamedTextColor.WHITE);
@@ -131,7 +132,7 @@ public class Pestilence extends ChannelSkill implements InteractSkill, CooldownS
             }
 
             // Check if they still are blocking and charge
-            if (isHolding(player) && player.isHandRaised() && championsManager.getEnergy().use(player, getName(), getEnergyPerSecond(level) / 20, true)) {
+            if (isHolding(player) && player.isHandRaised() && championsManager.getEnergy().use(player, getName(), (float) stat(player, SkillStat.ENERGY, getEnergyPerSecond(level)) / 20, true)) {
                 data.tickSound(player);
                 data.tick();
                 continue;
@@ -180,7 +181,7 @@ public class Pestilence extends ChannelSkill implements InteractSkill, CooldownS
         championsManager.getCooldowns().removeCooldown(player, getName(), true);
         championsManager.getCooldowns().use(player,
                 getName(),
-                getCooldown(level),
+                getCooldown(player, level),
                 showCooldownFinished(),
                 true,
                 isCancellable(),

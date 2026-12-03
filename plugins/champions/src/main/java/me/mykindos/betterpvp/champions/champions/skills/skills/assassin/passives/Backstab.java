@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives;
 
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -47,7 +48,7 @@ public class Backstab extends Skill implements PassiveSkill, Listener, DamageSki
 
     @Override
     public Component[] getDescription(int level) {
-        Component damage = getValueComponent(this::getDamageModifier, level);
+        Component damage = getValueComponent(SkillStat.DAMAGE, this::getDamageModifier, level);
         return Translations.componentLines(
                 "champions.skill.assassin.backstab.description",
                 damage
@@ -67,7 +68,7 @@ public class Backstab extends Skill implements PassiveSkill, Listener, DamageSki
         if (level <= 0) return;
 
         if (UtilMath.getAngle(damager.getLocation().getDirection(), event.getDamagee().getLocation().getDirection()) < 60) {
-            event.addModifier(new SkillDamageModifier.Flat(this, getDamageModifier(level)));
+            event.addModifier(new SkillDamageModifier.Flat(this, stat(damager, SkillStat.DAMAGE, getDamageModifier(level))));
             damager.getWorld().playSound(event.getDamagee().getLocation().add(0, 1, 0), Sound.ENTITY_PLAYER_HURT, 1f, 2f);
             damager.getWorld().playEffect(event.getDamagee().getLocation().add(0, 1, 0), Effect.DESTROY_BLOCK, Material.REDSTONE_BLOCK.createBlockData());
         }

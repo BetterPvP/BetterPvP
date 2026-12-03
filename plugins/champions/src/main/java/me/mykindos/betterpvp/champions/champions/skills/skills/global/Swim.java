@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.global;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -42,7 +43,7 @@ public class Swim extends Skill implements PassiveSkill, EnergySkill, MovementSk
 
     @Override
     public Component[] getDescription(int level) {
-        Component energy = getValueComponent(this::getEnergy, level);
+        Component energy = getValueComponent(SkillStat.ENERGY, this::getEnergy, level);
         return Translations.componentLines(
                 "champions.skill.global.swim.description",
                 energy
@@ -77,7 +78,7 @@ public class Swim extends Skill implements PassiveSkill, EnergySkill, MovementSk
         int level = getLevel(player);
         if (level > 0) {
             if (championsManager.getCooldowns().use(player, getName(), internalCooldown, false)){
-                if (championsManager.getEnergy().use(player, getName(), getEnergy(level), true)) {
+                if (championsManager.getEnergy().use(player, getName(), getEnergy(player, level), true)) {
                     VelocityData velocityData = new VelocityData(player.getLocation().getDirection(), 0.6D, false, 0.0, 0.2D, 0.6D, false);
                     UtilVelocity.velocity(player, null, velocityData, VelocityType.CUSTOM);
                     player.getWorld().playSound(player.getLocation(), Sound.ENTITY_GENERIC_SPLASH, 0.3F, 2.0F);

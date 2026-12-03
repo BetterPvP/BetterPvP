@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.Getter;
@@ -75,7 +76,7 @@ public class ShieldSmash extends Skill implements InteractSkill, CooldownSkill, 
     @Override
     public Component[] getDescription(int level) {
         Component knockback = getValueComponent(this::getKnockbackMultiplier, level, 100, 0, "%");
-        Component cooldownComp = getValueComponent(this::getCooldown, level);
+        Component cooldownComp = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.knight.shield-smash.description",
                 knockback,

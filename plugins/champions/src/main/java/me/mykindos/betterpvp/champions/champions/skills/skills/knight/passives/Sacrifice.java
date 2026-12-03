@@ -20,8 +20,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
+@SkillTags(SkillTag.MELEE)
 public class Sacrifice extends Skill implements PassiveSkill, OffensiveSkill, DamageSkill {
 
     private double basePercentage;

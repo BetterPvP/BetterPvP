@@ -42,8 +42,11 @@ import java.util.List;
 import java.util.Random;
 
 import static org.bukkit.entity.AbstractArrow.PickupStatus.DISALLOWED;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
+@SkillTags(SkillTag.PROJECTILE)
 public class Barrage extends BowChargeSkill implements Listener, PassiveSkill, DamageSkill, OffensiveSkill {
     private final DisplayObject<Component> actionBarComponent = ChargeData.getActionBar(this, charging);
     private final List<Arrow> arrows = new ArrayList<>();

@@ -29,8 +29,11 @@ import org.bukkit.event.block.Action;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
+@SkillTags({SkillTag.PROJECTILE, SkillTag.AREA})
 public class BloodSphere extends Skill implements CooldownSkill, InteractSkill, Listener, HealthSkill, DamageSkill, OffensiveSkill, TeamSkill {
 
     private final WeakHashMap<Player, BloodSphereProjectile> projectiles = new WeakHashMap<>();

@@ -29,8 +29,11 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 
 import java.util.WeakHashMap;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
+@SkillTags(SkillTag.MELEE)
 public class Swordsmanship extends Skill implements PassiveSkill, OffensiveSkill, DamageSkill {
 
     private double timeBetweenCharges;

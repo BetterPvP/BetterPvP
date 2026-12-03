@@ -54,8 +54,11 @@ import java.util.WeakHashMap;
 
 import static me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory.RANGED;
 import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.FIRE;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
+@SkillTags({SkillTag.PROJECTILE, SkillTag.AREA})
 public class FireBlast extends Skill implements InteractSkill, CooldownSkill, Listener, FireSkill, CrowdControlSkill, OffensiveSkill {
 
     private double speed;

@@ -9,27 +9,14 @@ import me.mykindos.betterpvp.champions.champions.builds.GamerBuilds;
 import me.mykindos.betterpvp.champions.champions.builds.RoleBuild;
 import me.mykindos.betterpvp.champions.champions.builds.menus.events.SkillUpdateEvent;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillWeapons;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.AreaOfEffectSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.BuffSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChargeSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.CrowdControlSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DebuffSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DefensiveSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergyChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.FireSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.HealthSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.MovementSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.PrepareArrowSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.TeamSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.UtilitySkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.WorldSkill;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
@@ -40,8 +27,10 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 
+import java.util.Collections;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.IntToDoubleFunction;
 
 
@@ -72,6 +61,8 @@ public abstract class Skill implements IChampionsSkill {
     private boolean canUseWhileLevitating;
 
     private boolean canUseInLiquid;
+
+    private volatile Set<SkillTag> skillTags;
 
     public Skill(Champions champions, ChampionsManager championsManager) {
         this.champions = champions;
@@ -111,74 +102,33 @@ public abstract class Skill implements IChampionsSkill {
 
     // Description rendering now provided directly by each skill via Component[] getDescription(int level)
 
+    /**
+     * The categories this skill belongs to, from its marker interfaces and its {@link SkillTags} annotation.
+     * Augments use them to decide which skills they apply to.
+     *
+     * @return this skill's tags, which never change
+     */
+    public Set<SkillTag> getSkillTags() {
+        Set<SkillTag> tags = skillTags;
+        if (tags == null) {
+            tags = Collections.unmodifiableSet(SkillTag.of(this));
+            skillTags = tags;
+        }
+        return tags;
+    }
+
+    public boolean hasSkillTag(SkillTag tag) {
+        return getSkillTags().contains(tag);
+    }
+
     @Override
     public Component getTags() {
         Component component = Component.empty();
-        if (this instanceof ChargeSkill) {
-            component = component.append(tagComponent("charge", NamedTextColor.AQUA));
-        }
-        if (this instanceof PrepareArrowSkill) {
-            component = component.append(tagComponent("arrow", NamedTextColor.DARK_BLUE));
-        }
-
-        if (this instanceof EnergyChannelSkill || this instanceof EnergySkill) {
-            component = component.append(tagComponent("energy", NamedTextColor.YELLOW));
-        }
-
-        if (this instanceof ToggleSkill) {
-            component = component.append(tagComponent("toggle", NamedTextColor.GRAY));
-        }
-
-        if (this instanceof CrowdControlSkill) {
-            component = component.append(tagComponent("crowd-control", NamedTextColor.GOLD));
-        }
-
-        if (this instanceof DamageSkill) {
-            component = component.append(tagComponent("damage", NamedTextColor.DARK_RED));
-        }
-
-        if (this instanceof MovementSkill) {
-            component = component.append(tagComponent("movement", NamedTextColor.WHITE));
-        }
-
-        if (this instanceof AreaOfEffectSkill) {
-            component = component.append(tagComponent("aoe", NamedTextColor.GOLD));
-        }
-
-        if (this instanceof BuffSkill) {
-            component = component.append(tagComponent("buff", NamedTextColor.GREEN));
-        }
-
-        if (this instanceof DebuffSkill) {
-            component = component.append(tagComponent("debuff", NamedTextColor.RED));
-        }
-
-        if (this instanceof OffensiveSkill) {
-            component = component.append(tagComponent("offensive", NamedTextColor.LIGHT_PURPLE));
-        }
-
-        if (this instanceof DefensiveSkill) {
-            component = component.append(tagComponent("defensive", NamedTextColor.GRAY));
-        }
-
-        if (this instanceof HealthSkill) {
-            component = component.append(tagComponent("health", NamedTextColor.RED));
-        }
-
-        if (this instanceof FireSkill) {
-            component = component.append(tagComponent("fire", NamedTextColor.YELLOW));
-        }
-
-        if (this instanceof TeamSkill) {
-            component = component.append(tagComponent("team", NamedTextColor.AQUA));
-        }
-
-        if (this instanceof WorldSkill) {
-            component = component.append(tagComponent("world", NamedTextColor.DARK_PURPLE));
-        }
-
-        if (this instanceof UtilitySkill) {
-            component = component.append(tagComponent("utility", NamedTextColor.LIGHT_PURPLE));
+        for (SkillTag tag : getSkillTags()) {
+            final String key = tag.getTranslationKey();
+            if (key != null) {
+                component = component.append(Translations.component(key).color(tag.getColor()).appendSpace());
+            }
         }
 
         if (component.equals(Component.empty())) {
@@ -186,12 +136,6 @@ public abstract class Skill implements IChampionsSkill {
         }
 
         return component;
-    }
-
-    private Component tagComponent(String tag, NamedTextColor color) {
-        return Translations.component("champions.skill.tag." + tag)
-                .color(color)
-                .appendSpace();
     }
 
     /**

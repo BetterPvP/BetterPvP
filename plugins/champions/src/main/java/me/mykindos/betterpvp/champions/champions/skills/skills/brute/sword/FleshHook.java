@@ -51,9 +51,12 @@ import java.util.Iterator;
 import java.util.WeakHashMap;
 
 import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.PROJECTILE;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
 @CustomLog
+@SkillTags(SkillTag.PROJECTILE)
 public class FleshHook extends ChargeSkill implements InteractSkill, CooldownSkill, ThrowableListener, DamageSkill, CrowdControlSkill {
     private final WeakHashMap<Player, Hook> hooks = new WeakHashMap<>();
     private final DisplayObject<Component> actionBarComponent = ChargeData.getActionBar(this, charging);

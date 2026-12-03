@@ -34,9 +34,12 @@ import org.bukkit.util.Vector;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
 @Getter
+@SkillTags(SkillTag.PROJECTILE)
 public class Skullsplitter extends Skill implements InteractSkill, Listener, CooldownSkill, OffensiveSkill, DamageSkill {
 
     private final WeakHashMap<Player, SkullsplitterProjectile> data = new WeakHashMap<>();

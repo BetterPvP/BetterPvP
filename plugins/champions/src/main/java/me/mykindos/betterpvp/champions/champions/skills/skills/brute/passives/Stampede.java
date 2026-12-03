@@ -42,9 +42,12 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
 @CustomLog
+@SkillTags(SkillTag.MELEE)
 public class Stampede extends Skill implements PassiveSkill, MovementSkill, DamageSkill {
 
     private final WeakHashMap<Player, StampedeData> playerData = new WeakHashMap<>();

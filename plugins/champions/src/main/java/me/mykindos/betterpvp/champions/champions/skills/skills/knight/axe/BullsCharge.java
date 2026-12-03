@@ -38,8 +38,11 @@ import org.bukkit.event.block.Action;
 
 import java.util.HashMap;
 import java.util.UUID;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
+@SkillTags(SkillTag.MELEE)
 public class BullsCharge extends Skill implements Listener, InteractSkill, CooldownSkill, MovementSkill, DebuffSkill, BuffSkill {
 
     private final HashMap<UUID, Long> running = new HashMap<>();

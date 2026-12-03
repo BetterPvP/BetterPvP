@@ -50,8 +50,11 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.Map;
 import java.util.WeakHashMap;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
+@SkillTags({SkillTag.PROJECTILE, SkillTag.AREA})
 public class BlockToss extends ChargeSkill implements Listener, InteractSkill, CooldownSkill, DamageSkill {
 
     private final WeakHashMap<Player, BoulderChargeData> chargingMap = new WeakHashMap<>();

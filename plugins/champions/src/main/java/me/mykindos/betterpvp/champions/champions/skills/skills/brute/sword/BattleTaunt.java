@@ -34,8 +34,11 @@ import org.bukkit.event.block.Action;
 
 import java.util.Iterator;
 import java.util.UUID;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
+@SkillTags(SkillTag.AREA)
 public class BattleTaunt extends ChannelSkill implements InteractSkill, CooldownSkill, EnergyChannelSkill, Listener, CrowdControlSkill {
 
     private double radius;

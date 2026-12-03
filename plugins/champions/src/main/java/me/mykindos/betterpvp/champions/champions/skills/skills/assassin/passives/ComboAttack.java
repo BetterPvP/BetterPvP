@@ -30,9 +30,12 @@ import org.bukkit.event.Listener;
 
 import java.util.Iterator;
 import java.util.WeakHashMap;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
 @CustomLog
+@SkillTags(SkillTag.MELEE)
 public class ComboAttack extends Skill implements PassiveSkill, Listener, DamageSkill, OffensiveSkill {
 
     private final WeakHashMap<Player, ComboAttackData> repeat = new WeakHashMap<>();

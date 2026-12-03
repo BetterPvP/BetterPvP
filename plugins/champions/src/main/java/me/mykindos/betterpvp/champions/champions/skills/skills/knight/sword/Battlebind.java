@@ -36,9 +36,12 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
 @Getter
+@SkillTags(SkillTag.PROJECTILE)
 public class Battlebind extends Skill implements InteractSkill, Listener, CooldownSkill, OffensiveSkill, DamageSkill, CrowdControlSkill {
 
     private final WeakHashMap<Player, BattlebindProjectile> data = new WeakHashMap<>();

@@ -33,8 +33,11 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
 import java.util.WeakHashMap;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
+@SkillTags(SkillTag.MELEE)
 public class Sever extends Skill implements CooldownSkill, Listener, OffensiveSkill, DebuffSkill {
     private double baseDuration;
     private double durationIncreasePerLevel;

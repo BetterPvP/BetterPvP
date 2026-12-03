@@ -52,8 +52,11 @@ import java.util.List;
 import java.util.Map;
 
 import static me.mykindos.betterpvp.core.utilities.Resources.ItemModel.INVISIBLE;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
+@SkillTags(SkillTag.PROJECTILE)
 public class MagneticAxe extends Skill implements InteractSkill, Listener, CooldownSkill, OffensiveSkill, DamageSkill {
 
     private final ItemFactory itemFactory;

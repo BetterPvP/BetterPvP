@@ -7,8 +7,7 @@ import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.data.StampedeData;
-import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.MovementSkill;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageModifier;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -16,6 +15,7 @@ import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.VelocityType;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -42,13 +42,11 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
-import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
-import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
 @CustomLog
-@SkillTags(SkillTag.MELEE)
-public class Stampede extends Skill implements PassiveSkill, MovementSkill, DamageSkill {
+@SkillTags({SkillTag.MELEE, SkillTag.DAMAGE, SkillTag.MOVEMENT})
+public class Stampede extends Skill implements PassiveSkill {
 
     private final WeakHashMap<Player, StampedeData> playerData = new WeakHashMap<>();
     private final Set<Player> trackedPlayers = Collections.newSetFromMap(new WeakHashMap<>());

@@ -5,12 +5,12 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.champions.combat.ChampionsCombatConfig;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerCanUseSkillEvent;
 import me.mykindos.betterpvp.core.config.TypedConfig;
@@ -39,7 +39,8 @@ import java.util.Iterator;
 import java.util.WeakHashMap;
 
 @Singleton
-public class Farshot extends Skill implements PassiveSkill, DamageSkill, OffensiveSkill {
+@SkillTags({SkillTag.DAMAGE, SkillTag.OFFENSIVE})
+public class Farshot extends Skill implements PassiveSkill {
 
     private final WeakHashMap<Projectile, Location> projectiles = new WeakHashMap<>();
 

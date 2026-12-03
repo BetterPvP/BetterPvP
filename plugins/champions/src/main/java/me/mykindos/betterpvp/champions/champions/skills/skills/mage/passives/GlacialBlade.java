@@ -7,10 +7,11 @@ import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillWeapons;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
@@ -42,12 +43,10 @@ import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
 import java.util.List;
-import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
-import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
-@SkillTags(SkillTag.PROJECTILE)
-public class GlacialBlade extends Skill implements PassiveSkill, CooldownSkill, ThrowableListener, DamageSkill {
+@SkillTags({SkillTag.PROJECTILE, SkillTag.DAMAGE})
+public class GlacialBlade extends Skill implements PassiveSkill, CooldownSkill, ThrowableListener {
 
     private double damage;
     private double damageIncreasePerLevel;

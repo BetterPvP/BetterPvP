@@ -6,10 +6,10 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DebuffSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerUseSkillEvent;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -34,12 +34,10 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
 import java.util.WeakHashMap;
-import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
-import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
-@SkillTags(SkillTag.MELEE)
-public class Sever extends Skill implements CooldownSkill, Listener, OffensiveSkill, DebuffSkill {
+@SkillTags({SkillTag.MELEE, SkillTag.DEBUFF, SkillTag.OFFENSIVE})
+public class Sever extends Skill implements CooldownSkill, Listener {
     private double baseDuration;
     private double durationIncreasePerLevel;
     private double hitDistance;

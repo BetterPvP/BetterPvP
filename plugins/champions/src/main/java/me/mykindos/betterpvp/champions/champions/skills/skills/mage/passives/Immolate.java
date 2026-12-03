@@ -5,13 +5,13 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.BuffSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.FireSkill;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableItem;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableListener;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -36,7 +36,8 @@ import org.bukkit.util.Vector;
 import java.util.HashMap;
 
 @Singleton
-public class Immolate extends ActiveToggleSkill implements EnergySkill, ThrowableListener, FireSkill, BuffSkill {
+@SkillTags({SkillTag.BUFF, SkillTag.FIRE})
+public class Immolate extends ActiveToggleSkill implements EnergySkill, ThrowableListener {
 
     private double baseFireTickDuration;
     private double fireTickDurationIncreasePerLevel;

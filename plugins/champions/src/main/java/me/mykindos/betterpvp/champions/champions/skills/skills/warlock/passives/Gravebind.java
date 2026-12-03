@@ -7,11 +7,10 @@ import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.data.BoneSpike;
-import me.mykindos.betterpvp.champions.champions.skills.types.AreaOfEffectSkill;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownToggleSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.CrowdControlSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DebuffSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -36,7 +35,8 @@ import java.util.List;
 import java.util.Optional;
 
 @Singleton
-public class Gravebind extends Skill implements CooldownToggleSkill, Listener, CrowdControlSkill, AreaOfEffectSkill, DebuffSkill {
+@SkillTags({SkillTag.CROWD_CONTROL, SkillTag.AREA, SkillTag.DEBUFF})
+public class Gravebind extends Skill implements CooldownToggleSkill, Listener {
 
     private double baseRadius;
     private double radiusIncreasePerLevel;

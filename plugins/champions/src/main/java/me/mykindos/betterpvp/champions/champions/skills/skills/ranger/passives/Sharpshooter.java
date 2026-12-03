@@ -6,11 +6,12 @@ import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.data.StackingHitData;
-import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageModifier;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerCanUseSkillEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -38,7 +39,8 @@ import java.util.Iterator;
 import java.util.WeakHashMap;
 
 @Singleton
-public class Sharpshooter extends Skill implements PassiveSkill, DamageSkill {
+@SkillTags(SkillTag.DAMAGE)
+public class Sharpshooter extends Skill implements PassiveSkill {
 
     private final WeakHashMap<Player, StackingHitData> data = new WeakHashMap<>();
     private final WeakHashMap<Projectile, Location> projectiles = new WeakHashMap<>();

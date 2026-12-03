@@ -7,8 +7,13 @@ import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChargeSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.EnergyChannelSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PrepareArrowSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
 import net.kyori.adventure.text.Component;
@@ -80,39 +85,57 @@ class SkillTagTest {
         return java.util.Arrays.stream(names).map(name -> name.toLowerCase(Locale.ROOT)).collect(Collectors.toCollection(TreeSet::new));
     }
 
-    @ParameterizedTest(name = "{0}")
-    @EnumSource(SkillTag.class)
-    @DisplayName("each shown tag has an English label")
-    void everyLoreTagIsTranslated(SkillTag tag) throws IOException {
-        if (tag.getTranslationKey() == null) {
-            return;
-        }
+    private Properties english() throws IOException {
         final Properties english = new Properties();
         try (InputStream in = getClass().getClassLoader().getResourceAsStream("translations/champions_en.properties")) {
             english.load(new InputStreamReader(in, StandardCharsets.UTF_8));
         }
-        assertNotNull(english.getProperty(tag.getTranslationKey()), "No English label for " + tag);
+        return english;
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(SkillTag.class)
+    @DisplayName("each tag has an English label")
+    void everyTagIsTranslated(SkillTag tag) throws IOException {
+        assertNotNull(english().getProperty(tag.getTranslationKey()), "No English label for " + tag);
+    }
+
+    @Test
+    @DisplayName("the labels for how a skill is used have English text")
+    void usageLabelsAreTranslated() throws IOException {
+        final Properties english = english();
+        for (String label : List.of("charge", "arrow", "energy", "toggle", "channel")) {
+            assertNotNull(english.getProperty("champions.skill.tag." + label), "No English label for " + label);
+        }
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("skills")
-    @DisplayName("follow the skill's marker types")
-    void markersGiveTags(Skill skill) {
+    @DisplayName("mark every arrow skill as a projectile, and never change")
+    void arrowSkillsAreProjectiles(Skill skill) {
         final Set<SkillTag> tags = skill.getSkillTags();
         if (skill instanceof PrepareArrowSkill) {
-            assertTrue(tags.containsAll(Set.of(SkillTag.ARROW, SkillTag.PROJECTILE)), skill.getName() + " prepares an arrow");
+            assertTrue(tags.contains(SkillTag.PROJECTILE), skill.getName() + " prepares an arrow");
         }
-        assertEquals(skill instanceof ChargeSkill, tags.contains(SkillTag.CHARGE), skill.getName());
-        assertEquals(skill instanceof ChannelSkill && !(skill instanceof ChargeSkill), tags.contains(SkillTag.CHANNEL), skill.getName());
         assertEquals(tags, Set.copyOf(skill.getSkillTags()), "Tags must not change between calls");
     }
 
+    private static List<String> usageLabels(Skill skill) {
+        final List<String> labels = new ArrayList<>();
+        if (skill instanceof ChargeSkill) labels.add("charge");
+        if (skill instanceof PrepareArrowSkill) labels.add("arrow");
+        if (skill instanceof EnergySkill || skill instanceof EnergyChannelSkill) labels.add("energy");
+        if (skill instanceof ToggleSkill) labels.add("toggle");
+        if (skill instanceof ChannelSkill && !(skill instanceof ChargeSkill)) labels.add("channel");
+        return labels.stream().map(label -> "champions.skill.tag." + label).toList();
+    }
+
     @ParameterizedTest(name = "{0}")
     @MethodSource("skills")
-    @DisplayName("are listed in lore, in tag order")
+    @DisplayName("are listed in lore after how the skill is used, in tag order")
     void loreRendersTags(Skill skill) {
-        final List<String> expected = skill.getSkillTags().stream()
-                .map(SkillTag::getTranslationKey).filter(java.util.Objects::nonNull).toList();
+        final List<String> expected = new ArrayList<>(usageLabels(skill));
+        skill.getSkillTags().stream().map(SkillTag::getTranslationKey).forEach(expected::add);
         final Component lore = skill.getTags();
         if (expected.isEmpty()) {
             assertEquals(null, lore, skill.getName() + " has no tags to show");
@@ -161,11 +184,14 @@ class SkillTagTest {
                 .ofTypes(SkillType.AXE).ofRoles(Role.MAGE);
         assertEquals(lower("Fire Blast", "Ice Prison", "Lightning Orb"), names(manager.getSkills(mageAxeProjectiles)));
 
-        final SkillSelector echo = SkillSelector.tagged(SkillTag.COOLDOWN)
-                .withoutTags(SkillTag.TOGGLE, SkillTag.CHANNEL, SkillTag.MOVEMENT);
+        final SkillSelector echo = SkillSelector.ANY.implementing(CooldownSkill.class)
+                .notImplementing(ToggleSkill.class, ChannelSkill.class)
+                .withoutTags(SkillTag.MOVEMENT);
         assertTrue(echo.test(skill("Fire Blast")));
         assertFalse(echo.test(skill("Blink")), "Blink is a movement skill");
         assertFalse(echo.test(skill("Evade")), "Evade is a channel");
+        assertFalse(echo.test(skill("Recall")), "Recall is a toggle");
+        assertFalse(echo.test(skill("Swim")), "Swim has no cooldown");
     }
 
     @Test

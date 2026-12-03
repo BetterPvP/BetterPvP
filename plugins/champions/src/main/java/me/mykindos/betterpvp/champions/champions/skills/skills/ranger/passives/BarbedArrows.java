@@ -5,12 +5,13 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageModifier;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -44,7 +45,8 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 @Singleton
-public class BarbedArrows extends Skill implements PassiveSkill, DamageSkill {
+@SkillTags(SkillTag.DAMAGE)
+public class BarbedArrows extends Skill implements PassiveSkill {
 
     private final Map<UUID, WeakHashMap<LivingEntity, BarbedTargetData>> playerToTargetsMap = new HashMap<>();
     private final WeakHashMap<Projectile, Location> barbedProjectiles = new WeakHashMap<>();

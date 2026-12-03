@@ -7,14 +7,14 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.data.ChargeData;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.BowChargeSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.MovementSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageModifier;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerCanUseSkillEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -37,7 +37,8 @@ import java.util.WeakHashMap;
 
 @Singleton
 @CustomLog
-public class HeavyArrows extends BowChargeSkill implements DamageSkill, PassiveSkill, EnergySkill, MovementSkill {
+@SkillTags({SkillTag.DAMAGE, SkillTag.MOVEMENT})
+public class HeavyArrows extends BowChargeSkill implements PassiveSkill, EnergySkill {
     private final Map<Arrow, ChargeData> arrows = new WeakHashMap<>();
 
     private double baseMaxDamage;

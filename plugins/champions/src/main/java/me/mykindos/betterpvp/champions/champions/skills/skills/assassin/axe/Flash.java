@@ -8,10 +8,11 @@ import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.data.FlashData;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.MovementSkill;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.TeleportRules;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -37,7 +38,8 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 @Singleton
-public class Flash extends Skill implements InteractSkill, Listener, MovementSkill {
+@SkillTags(SkillTag.MOVEMENT)
+public class Flash extends Skill implements InteractSkill, Listener {
 
     private final WeakHashMap<Player, FlashData> charges = new WeakHashMap<>();
     private final TeleportRules teleportRules;

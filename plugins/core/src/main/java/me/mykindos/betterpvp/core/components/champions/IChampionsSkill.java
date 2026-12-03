@@ -7,6 +7,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.entity.Player;
 import java.lang.reflect.Method;
 import java.util.Arrays;
+import java.util.Set;
 
 public interface IChampionsSkill extends ISkill {
 
@@ -26,6 +27,17 @@ public interface IChampionsSkill extends ISkill {
     }
 
     SkillType getType();
+
+    /**
+     * @return the categories this skill belongs to, which never change
+     */
+    default Set<SkillTag> getSkillTags() {
+        return Set.of();
+    }
+
+    default boolean hasSkillTag(SkillTag tag) {
+        return getSkillTags().contains(tag);
+    }
 
     boolean canUseWhileSlowed();
 

@@ -6,10 +6,11 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.types.BuffSkill;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownToggleSkill;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -31,7 +32,8 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.util.Random;
 
 @Singleton
-public class HoldPosition extends Skill implements CooldownToggleSkill, Listener, BuffSkill {
+@SkillTags(SkillTag.BUFF)
+public class HoldPosition extends Skill implements CooldownToggleSkill, Listener {
 
     public double baseDuration;
 

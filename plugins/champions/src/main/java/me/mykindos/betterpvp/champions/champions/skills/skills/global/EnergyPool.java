@@ -6,10 +6,11 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.types.BuffSkill;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.energy.events.UpdateMaxEnergyEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -20,7 +21,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 
 @Singleton
-public class EnergyPool extends Skill implements PassiveSkill, BuffSkill {
+@SkillTags(SkillTag.BUFF)
+public class EnergyPool extends Skill implements PassiveSkill {
 
     private double baseEnergyPoolIncrease;
     private double energyPoolIncreasePerLevel;

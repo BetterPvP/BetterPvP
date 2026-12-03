@@ -5,11 +5,11 @@ import jakarta.inject.Singleton;
 import lombok.Data;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.traits.Trait;
-import me.mykindos.betterpvp.champions.champions.skills.types.BuffSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.HealthSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
@@ -31,7 +31,8 @@ import java.util.List;
 import java.util.UUID;
 
 @Singleton
-public class SoulHarvest extends Trait implements PassiveSkill, BuffSkill, HealthSkill {
+@SkillTags({SkillTag.BUFF, SkillTag.HEALTH})
+public class SoulHarvest extends Trait implements PassiveSkill {
 
     private final List<SoulData> souls = new ArrayList<>();
 

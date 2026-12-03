@@ -44,8 +44,8 @@ public class StringFilterValueButton<G extends Gui> extends ControlItem<G> imple
 
     private void setSelected(int selected) {
         this.selectedValue = selected;
-        refresh.get().whenCompleteAsync(((aBoolean, throwable) -> {
-            if (aBoolean.equals(Boolean.TRUE)) {
+        refresh.get().whenComplete(((aBoolean, throwable) -> {
+            if (Boolean.TRUE.equals(aBoolean)) {
                 this.notifyWindows();
             }
         }));

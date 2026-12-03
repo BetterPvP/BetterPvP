@@ -84,8 +84,8 @@ public class FilterButton<G extends Gui, T extends IFilterContext<T>> extends Co
         this.selected = selected;
         this.selectedFilter = contexts.get(selected);
         if (refresh != null) {
-            refresh.get().whenCompleteAsync(((aBoolean, throwable) -> {
-                if (aBoolean.equals(Boolean.TRUE)) {
+            refresh.get().whenComplete(((aBoolean, throwable) -> {
+                if (Boolean.TRUE.equals(aBoolean)) {
                     this.notifyWindows();
                     if (getGui() instanceof AbstractGui abstractGui) {
                         abstractGui.updateControlItems();

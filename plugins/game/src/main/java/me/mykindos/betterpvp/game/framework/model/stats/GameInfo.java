@@ -19,9 +19,9 @@ public class GameInfo {
     private final String mapName;
     private final Map<UUID, String> playerTeams = new ConcurrentHashMap<>();
 
-    public GameInfo(String mapName, String gameName) {
+    public GameInfo(String gameName, String mapName) {
         this.id = ID_GENERATOR.nextId();
-        this.mapName = mapName;
         this.gameName = gameName;
+        this.mapName = mapName;
     }
 }

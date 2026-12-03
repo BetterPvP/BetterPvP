@@ -209,6 +209,11 @@ public sealed interface InteractionResult permits
         TIMEOUT,
 
         /**
+         * A sustain condition stopped holding while the interaction was running.
+         */
+        INTERRUPTED,
+
+        /**
          * A custom failure reason.
          */
         CUSTOM

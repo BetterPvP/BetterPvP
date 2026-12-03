@@ -39,25 +39,40 @@ runs:
       run: |
         elapsed=$(( $(date +%s) - STARTED ))
         stat() { jq -r ".stats.$1 // 0" <<< "$RESULTS"; }
-        tests=$(stat tests) passed=$(stat tests_succ) skipped=$(stat tests_skip)
+        tests=$(stat tests) skipped=$(stat tests_skip)
         failed=$(( $(stat tests_fail) + $(stat tests_error) ))
         ran=$(grep -oE "^> Task :[A-Za-z0-9-]+:$TASK( FAILED)?$" "$LOG" | sed -E "s/^> Task :([^:]+):.*/\1/" | sort -u | paste -sd ' ' - || true)
         cached=$(grep -cE "^> Task :[A-Za-z0-9-]+:$TASK FROM-CACHE$" "$LOG" || true)
+
+        # The counts of the modules that ran, from their own reports: tests, skipped, failed
+        read -r ran_tests ran_skipped ran_failed < <(
+          for module in $ran; do
+            find . -maxdepth 6 -type d -path "*/$module/build/test-results/$TASK" -exec sh -c 'cat "$1"/*.xml' _ {} \;
+          done | grep -oE '<testsuite [^>]*>' | awk '
+            { for (i = 1; i <= NF; i++) if (split($i, kv, "=") == 2) { gsub(/"/, "", kv[2]); v[kv[1]] = kv[2] }
+              t += v["tests"]; s += v["skipped"]; f += v["failures"] + v["errors"] }
+            END { print t + 0, s + 0, f + 0 }')
+        ran_passed=$(( ran_tests - ran_skipped - ran_failed ))
+        cached_tests=$(( tests - ran_tests ))
+        cached_skipped=$(( skipped - ran_skipped ))
+
         file=$(mktemp)
         {
           echo "## $TITLE $([[ $failed -gt 0 ]] && echo ':x:' || echo ':white_check_mark:')"
           echo
-          echo "**$tests tests**: $passed passed, $skipped skipped, $failed failed. **The job took $((elapsed / 60))m $((elapsed % 60))s.**"
+          echo "**The job took $((elapsed / 60))m $((elapsed % 60))s.**"
           echo
           if [[ -n $ran ]]; then
-            echo "Tests ran on this commit for: \`${ran// /\`, \`}\`."
+            echo "**Ran on this commit:** \`${ran// /\`, \`}\`, $ran_tests tests: $ran_passed passed, $ran_skipped skipped, $ran_failed failed."
           else
-            echo "No tests ran on this commit."
-          fi
-          if [[ $cached -gt 0 ]]; then
-            echo "$cached modules' results came from the build cache: their code and dependencies are unchanged since those tests last ran."
+            echo "**No tests ran on this commit.**"
           fi
           echo
+          # A failing test task is never cached, so these all passed or were skipped
+          if [[ $cached -gt 0 ]]; then
+            echo "**From the build cache:** $cached modules, $cached_tests tests: $(( cached_tests - cached_skipped )) passed and $cached_skipped skipped when they last ran, and nothing they depend on has changed since."
+            echo
+          fi
           echo "Results for commit ${COMMIT:0:7}."
         } > "$file"
         echo "file=$file" >> "$GITHUB_OUTPUT"

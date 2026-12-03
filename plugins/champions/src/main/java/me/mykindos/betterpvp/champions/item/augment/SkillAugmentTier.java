@@ -1,0 +1,129 @@
+package me.mykindos.betterpvp.champions.item.augment;
+
+import lombok.Getter;
+import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillType;
+import me.mykindos.betterpvp.core.item.ItemRarity;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableGroup;
+import me.mykindos.betterpvp.core.locale.Translations;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.ComponentLike;
+import org.bukkit.NamespacedKey;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import java.util.StringJoiner;
+
+/**
+ * One tier of a {@link SkillAugment}, as it sits in a socket. Each (augment, tier) is its own socketable, so items
+ * store it by key like any rune, such as {@code champions:multishot_2}.
+ */
+@Getter
+public final class SkillAugmentTier implements Socketable {
+
+    private final @NotNull SkillAugment augment;
+    private final int tier;
+    private final @NotNull NamespacedKey key;
+    private final @NotNull List<SocketableGroup> groups;
+
+    public SkillAugmentTier(@NotNull SkillAugment augment, int tier, @NotNull AugmentItemTypes itemTypes) {
+        this.augment = augment;
+        this.tier = tier;
+        this.key = augment.socketableKey(tier);
+        this.groups = groups(augment, itemTypes);
+    }
+
+    public @NotNull ItemRarity getRarity() {
+        return augment.rarity(tier);
+    }
+
+    @Override
+    public @NotNull String getName() {
+        return augment.getName() + (augment.getTiers() > 1 ? " " + SkillAugment.numeral(tier) : "");
+    }
+
+    @Override
+    public @NotNull Component getDisplayName() {
+        Component name = augment.displayName();
+        if (augment.getTiers() > 1) {
+            name = name.append(Component.text(" " + SkillAugment.numeral(tier)));
+        }
+        return Translations.component("champions.augment.crystal.name", name);
+    }
+
+    @Override
+    public @NotNull String getDescription() {
+        final StringJoiner joiner = new StringJoiner(", ", getName() + ": ", "");
+        joiner.setEmptyValue(getName());
+        final List<Double> values = augment.values(tier);
+        for (int i = 0; i < values.size(); i++) {
+            final AugmentValue value = augment.getValues().get(i);
+            joiner.add(value.name() + " " + value.format().text(values.get(i)));
+        }
+        return joiner.toString();
+    }
+
+    @Override
+    public @NotNull List<Component> getDescriptionLines() {
+        final List<Double> values = augment.values(tier);
+        final ComponentLike[] args = new ComponentLike[values.size()];
+        for (int i = 0; i < values.size(); i++) {
+            args[i] = augment.getValues().get(i).render(values.get(i));
+        }
+        return Arrays.asList(Translations.componentLines(augment.descriptionKey(), args));
+    }
+
+    @Override
+    public @NotNull Collection<@NotNull SocketableGroup> getGroups() {
+        return groups;
+    }
+
+    @Override
+    public String toString() {
+        return "SkillAugmentTier[" + key + "]";
+    }
+
+    private static List<SocketableGroup> groups(SkillAugment augment, AugmentItemTypes itemTypes) {
+        final List<SocketableGroup> groups = new ArrayList<>(2);
+        if (augment.slots().contains(AugmentSlot.WEAPON)) {
+            groups.add(new SocketableGroup(weaponGroupKey(augment),
+                    item -> augment.acceptsWeapon(itemTypes.weaponType(item))));
+        }
+        if (augment.slots().contains(AugmentSlot.ARMOR)) {
+            groups.add(new SocketableGroup(armorGroupKey(augment),
+                    item -> itemTypes.isArmor(item) && augment.acceptsArmor(itemTypes.armorRole(item))));
+        }
+        return List.copyOf(groups);
+    }
+
+    private static String weaponGroupKey(SkillAugment augment) {
+        final SkillType type = switch (augment.getTarget()) {
+            case SWORD -> SkillType.SWORD;
+            case AXE -> SkillType.AXE;
+            case BOW -> SkillType.BOW;
+            case SKILL -> augment.getSkillType();
+            default -> null;
+        };
+        if (type == null) {
+            return "champions.augment.group.skill-weapons";
+        }
+        return switch (type) {
+            case SWORD -> "champions.augment.group.swords";
+            case AXE -> "champions.augment.group.axes";
+            default -> "champions.augment.group.bows";
+        };
+    }
+
+    private static String armorGroupKey(SkillAugment augment) {
+        final Role role = augment.getSkillRole();
+        if (augment.getTarget() == AugmentTarget.SKILL && role != null) {
+            return "champions.augment.group." + role.name().toLowerCase(Locale.ROOT) + "-armor";
+        }
+        return "champions.augment.group.armor";
+    }
+}

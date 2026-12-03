@@ -39,6 +39,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | AchievementsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | AdminFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ArmorFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| AugmentsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | BuildsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | CombatFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | KatanaFeature | ✓ | ✓ | ✓ | ✓ | ✓ | ModelEngine |

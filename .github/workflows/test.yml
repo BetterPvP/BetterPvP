@@ -83,7 +83,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: coverage-test
-          path: "**/build/jacoco/test.exec"
+          # The classes the tests ran against, so the coverage job reports on them without compiling them again
+          path: |
+            **/build/jacoco/test.exec
+            **/build/classes/java/main
 
   # Real NATS, Postgres and network services in Docker, kept out of the unit tests so those stay fast
   network-test:
@@ -167,7 +170,8 @@ jobs:
           merge-multiple: true
 
       - name: Check coverage floors
-        run: ./gradlew coverageFloors
+        # The test job's classes came with the coverage data, so nothing is compiled here
+        run: ./gradlew coverageFloors -x compileJava
 
       - name: Publish coverage summary
         if: always()

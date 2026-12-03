@@ -7,15 +7,15 @@ import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
 import org.bukkit.NamespacedKey;
 
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-
 /**
- * Bootstrap class for registering imbuement recipes.
- * This class is responsible for setting up all imbuement crafting recipes in the system.
+ * Gives the Imbuement Pedestal a socketing recipe for every pair of an item with sockets and a socketable it can
+ * hold.
+ * <p>
+ * Items and socketables can arrive in either order and at any time, as plugins register theirs: each pair gets its
+ * recipe once both are registered.
  */
 @Singleton
 public class ImbuementRecipeBootstrap {
@@ -23,39 +23,64 @@ public class ImbuementRecipeBootstrap {
     private final ItemRegistry itemRegistry;
     private final ItemFactory itemFactory;
     private final ImbuementRecipeRegistry imbuementRecipeRegistry;
-    private final Set<SocketableItem> socketables;
+    private final SocketableRegistry socketableRegistry;
 
     @Inject
     ImbuementRecipeBootstrap(ItemRegistry itemRegistry, ItemFactory itemFactory,
-                             ImbuementRecipeRegistry imbuementRecipeRegistry, Set<SocketableItem> socketables) {
+                             ImbuementRecipeRegistry imbuementRecipeRegistry, SocketableRegistry socketableRegistry) {
         this.itemRegistry = itemRegistry;
         this.itemFactory = itemFactory;
         this.imbuementRecipeRegistry = imbuementRecipeRegistry;
-        this.socketables = socketables;
+        this.socketableRegistry = socketableRegistry;
     }
 
     public void register() {
         for (BaseItem alreadyRegistered : itemRegistry.getItems().values()) {
-            registerRecipe(itemRegistry, alreadyRegistered, socketables);
+            registerHolder(alreadyRegistered);
         }
 
-        itemRegistry.addRegisterCallback((key, item) -> registerRecipe(itemRegistry, item, socketables));
+        itemRegistry.addRegisterCallback((key, item) -> {
+            registerHolder(item);
+            // A plugin may register its socketable before its feature content registers the item
+            if (item instanceof SocketableItem socketableItem
+                    && socketableRegistry.getItems().contains(socketableItem)) {
+                registerSocketable(socketableItem);
+            }
+        });
+        socketableRegistry.addRegisterCallback(this::registerSocketable);
     }
 
-    private void registerRecipe(ItemRegistry itemRegistry, BaseItem baseItem, Set<SocketableItem> socketables) {
-        final Optional<SocketableContainerComponent> containerOpt = baseItem.getComponent(SocketableContainerComponent.class);
-        if (containerOpt.isEmpty()) {
+    /** Adds the recipes of an item that may have sockets, for every socketable it can hold. */
+    private void registerHolder(BaseItem holder) {
+        if (holder.getComponent(SocketableContainerComponent.class).isEmpty()) {
             return;
         }
+        for (SocketableItem socketableItem : socketableRegistry.getItems()) {
+            registerRecipe(holder, socketableItem);
+        }
+    }
 
-        final NamespacedKey itemKey = Objects.requireNonNull(itemRegistry.getKey(baseItem));
-        for (SocketableItem socketableItem : socketables) {
-            if (socketableItem.getSocketable().canApply(baseItem)) {
-                final NamespacedKey socketableKey = Objects.requireNonNull(itemRegistry.getKey(socketableItem));
-                final String key = itemKey.getKey() + "_" + socketableKey.getKey();
-                final NamespacedKey combinationKey = new NamespacedKey(itemKey.getNamespace(), key);
-                imbuementRecipeRegistry.registerRecipe(combinationKey, new SocketableImbuementRecipe(itemFactory, baseItem, socketableItem));
+    /** Adds the recipes of a socketable, for every registered item that can hold it. */
+    private void registerSocketable(SocketableItem socketableItem) {
+        for (BaseItem holder : itemRegistry.getItems().values()) {
+            if (holder.getComponent(SocketableContainerComponent.class).isPresent()) {
+                registerRecipe(holder, socketableItem);
             }
         }
     }
-} 
+
+    private void registerRecipe(BaseItem holder, SocketableItem socketableItem) {
+        if (!socketableItem.getSocketable().canApply(holder)) {
+            return;
+        }
+        final NamespacedKey itemKey = itemRegistry.getKey(holder);
+        final NamespacedKey socketableKey = itemRegistry.getKey(socketableItem);
+        if (itemKey == null || socketableKey == null) {
+            // Its item isn't registered yet: the recipe is added when it is
+            return;
+        }
+        final String key = itemKey.getKey() + "_" + socketableKey.getKey();
+        final NamespacedKey combinationKey = new NamespacedKey(itemKey.getNamespace(), key);
+        imbuementRecipeRegistry.registerRecipe(combinationKey, new SocketableImbuementRecipe(itemFactory, holder, socketableItem));
+    }
+}

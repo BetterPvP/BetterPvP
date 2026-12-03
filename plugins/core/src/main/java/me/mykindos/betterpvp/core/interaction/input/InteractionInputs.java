@@ -26,27 +26,34 @@ public enum InteractionInputs implements InteractionInput {
     HOLD("hold"),
 
     // Movement inputs
-    JUMP("jump"), // todo: implement
+    JUMP("jump"),
     DOUBLE_JUMP("double-jump"), // todo: implement
     SNEAK_START("sneak"),
     SNEAK_END("sneak-release"),
-    SPRINT_START("sprint"), // todo: implement
+    SPRINT_START("sprint"),
 
     // Item action inputs
-    DROP_ITEM("drop-item"), // todo: implement
+    DROP_ITEM("drop-item"),
     SWAP_HAND(Component.keybind("key.swapOffhand").appendSpace()
             .append(Translations.component("core.interaction.input.key"))),
     THROW("throw"),
 
+    // Bow inputs
+    BOW_DRAW("bow-draw"),
+    BOW_SHOOT("bow-shoot"),
+
     // Passive trigger inputs (allow multiple roots)
     DAMAGE_DEALT("damage-dealt", true),
     DAMAGE_TAKEN("damage-taken", true),
-    PROJECTILE_HIT("projectile-hit", true), // todo: implement
+    PROJECTILE_LAUNCH("projectile-launch", true),
+    PROJECTILE_HIT("projectile-hit", true),
     KILL("kill", true),
     BLOCK_BREAK("block-break", true),
 
     // Passive (no trigger, effect delegated to interaction)
     PASSIVE("passive", true),
+    // Every tick, but only for actors whose chain has a node bound to it
+    TICK("tick", true),
     NONE("");
 
     @Getter

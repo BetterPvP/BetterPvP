@@ -332,19 +332,52 @@ public final class FeatureChecks {
         final Set<String> copies = new TreeSet<>();
         injected.forEach((owner, types) -> {
             for (Type type : types) {
-                final Type key = unwrapProvider(type);
-                if (!(rawClass(key) instanceof Class<?> raw)) {
-                    continue;
-                }
-                final Set<String> fromThatPlugin = offered.get(pluginRoot(raw.getPackageName()));
-                if (fromThatPlugin == null || fromThatPlugin.contains(key.getTypeName())
-                        || provided.contains(key.getTypeName()) || !daggerBuildsItself(raw)) {
-                    continue;
-                }
-                copies.add(owner + " -> " + key.getTypeName());
+                findCopies(owner, type, offered, provided, new HashSet<>(), copies);
             }
         });
         return copies;
+    }
+
+    /**
+     * Reports {@code type} when the component would build its own copy of another plugin's singleton. An unscoped
+     * class of another plugin is built in this component too, so its own dependencies are followed: a singleton it
+     * takes is copied just the same, though the plugin never names it.
+     */
+    private static void findCopies(String path, Type type, Map<String, Set<String>> offered, Set<String> provided,
+                                   Set<Class<?>> seen, Set<String> copies) {
+        final Type key = unwrapProvider(type);
+        if (!(rawClass(key) instanceof Class<?> raw)) {
+            return;
+        }
+        final Set<String> fromThatPlugin = offered.get(pluginRoot(raw.getPackageName()));
+        if (fromThatPlugin == null || fromThatPlugin.contains(key.getTypeName())
+                || provided.contains(key.getTypeName())) {
+            return;
+        }
+        final String here = path + " -> " + key.getTypeName();
+        if (daggerBuildsItself(raw)) {
+            copies.add(here);
+            return;
+        }
+        if (!seen.add(raw)) {
+            return;
+        }
+        try {
+            for (Constructor<?> constructor : raw.getDeclaredConstructors()) {
+                if (constructor.isAnnotationPresent(Inject.class)) {
+                    for (Type parameter : constructor.getGenericParameterTypes()) {
+                        findCopies(here, parameter, offered, provided, seen, copies);
+                    }
+                }
+            }
+            for (Field field : raw.getDeclaredFields()) {
+                if (field.isAnnotationPresent(Inject.class)) {
+                    findCopies(here, field.getGenericType(), offered, provided, seen, copies);
+                }
+            }
+        } catch (TypeNotPresentException | LinkageError optionalPluginMissing) {
+            // Takes a type of a plugin that isn't on the test classpath, as the owners above may
+        }
     }
 
     /** {@code me.mykindos.betterpvp.core} for anything in core, and the same depth for each plugin. */

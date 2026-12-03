@@ -44,6 +44,9 @@ import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
+import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
+import me.mykindos.betterpvp.core.interaction.state.InteractionStateManager;
+import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemLoader;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
@@ -141,6 +144,8 @@ public interface CoreServices {
 
     AchievementManager achievementManager();
 
+    ActiveInteractionTracker activeInteractionTracker();
+
     AgonesLifecycle agonesLifecycle();
 
     BlockBatchStore blockBatchStore();
@@ -226,6 +231,10 @@ public interface CoreServices {
     GuiScreens guiScreens();
 
     IndicatorService indicatorService();
+
+    InteractionExecutor interactionExecutor();
+
+    InteractionStateManager interactionStateManager();
 
     InviteHandler inviteHandler();
 

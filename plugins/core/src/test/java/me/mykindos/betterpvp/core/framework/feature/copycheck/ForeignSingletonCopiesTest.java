@@ -9,6 +9,8 @@ import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
+import me.mykindos.betterpvp.core.framework.feature.copysource.CoreStandIns.ReachedSingleton;
+import me.mykindos.betterpvp.core.framework.feature.copysource.CoreStandIns.UnscopedWithSingleton;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -57,7 +59,7 @@ class ForeignSingletonCopiesTest {
 
         @Inject
         Listener(ClientManager offered, Provider<UnofferedSingleton> copied, ProvidedSingleton provided,
-                 Unscoped fresh, Plugin plugin) {
+                 Unscoped fresh, UnscopedWithSingleton middle, Plugin plugin) {
         }
     }
 
@@ -80,9 +82,12 @@ class ForeignSingletonCopiesTest {
     }
 
     @Test
-    @DisplayName("reports only the singleton neither offered nor provided, through a provider too")
-    void reportsTheUnofferedSingleton() {
-        assertEquals(Set.of(Listener.class.getName() + " -> " + UnofferedSingleton.class.getTypeName()),
+    @DisplayName("reports the singletons neither offered nor provided, through a provider or an unscoped class too")
+    void reportsTheUnofferedSingletons() {
+        assertEquals(Set.of(
+                        Listener.class.getName() + " -> " + UnofferedSingleton.class.getTypeName(),
+                        Listener.class.getName() + " -> " + UnscopedWithSingleton.class.getTypeName()
+                                + " -> " + ReachedSingleton.class.getTypeName()),
                 foreignSingletonCopies(PluginComponent.class));
     }
 

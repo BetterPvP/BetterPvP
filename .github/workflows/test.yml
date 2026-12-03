@@ -23,6 +23,9 @@ jobs:
     timeout-minutes: 30
 
     steps:
+      - name: Start the clock
+        run: echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -54,7 +57,8 @@ jobs:
         uses: ./.github/actions/test-images
 
       - name: Run unit tests and build jars
-        run: ./gradlew test shadowJar
+        # Its output names the test tasks that ran and those that came from the build cache, for the comment
+        run: ./gradlew test shadowJar | tee gradle-test.log
 
       # No Guice, getInjector(), Reflections or service locator outside di-allowlist, which holds only the proxy's entry point.
       - name: Check the dependency injection allowlist
@@ -85,6 +89,7 @@ jobs:
           key: ${{ steps.build-cache.outputs.key }}
 
       - name: Publish unit test summary
+        id: results
         if: always()
         uses: EnricoMi/publish-unit-test-result-action@v2
         with:
@@ -92,6 +97,20 @@ jobs:
             **/build/test-results/test/**/*.xml
           check_run: false
           job_summary: true
+          # Its comment adds up the suites' durations, so test-comment says how long the job took instead
+          comment_mode: off
+
+      # Forks get no write token, so they only see the job summary
+      - name: Comment the unit test results
+        if: always() && steps.results.outputs.json != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: ./.github/actions/test-comment
+        with:
+          header: unit-tests
+          title: Test results
+          results: ${{ steps.results.outputs.json }}
+          gradle-log: gradle-test.log
+          task: test
+          started: ${{ env.STARTED }}
 
       - name: Upload unit test coverage data
         uses: actions/upload-artifact@v4
@@ -108,6 +127,9 @@ jobs:
     timeout-minutes: 30
 
     steps:
+      - name: Start the clock
+        run: echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -138,7 +160,7 @@ jobs:
         uses: ./.github/actions/test-images
 
       - name: Run cross-service tests
-        run: ./gradlew :core:networkTest :clans:networkTest
+        run: ./gradlew :core:networkTest :clans:networkTest | tee gradle-network-test.log
 
       - name: Save the build cache
         if: always() && github.event_name == 'push'
@@ -148,6 +170,7 @@ jobs:
           key: ${{ steps.build-cache.outputs.key }}
 
       - name: Publish cross-service test summary
+        id: results
         if: always()
         uses: EnricoMi/publish-unit-test-result-action@v2
         with:
@@ -156,6 +179,18 @@ jobs:
           check_run: false
           job_summary: true
           check_name: Cross-service test results
+          comment_mode: off
+
+      - name: Comment the cross-service test results
+        if: always() && steps.results.outputs.json != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: ./.github/actions/test-comment
+        with:
+          header: cross-service-tests
+          title: Cross-service test results
+          results: ${{ steps.results.outputs.json }}
+          gradle-log: gradle-network-test.log
+          task: networkTest
+          started: ${{ env.STARTED }}
 
       - name: Upload cross-service coverage data
         uses: actions/upload-artifact@v4

@@ -112,7 +112,7 @@ public class BlockToss extends ChargeSkill implements Listener, InteractSkill, C
     }
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return cooldown - (level - 1d) * cooldownDecreasePerLevel;
     }
 

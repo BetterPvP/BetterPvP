@@ -255,7 +255,7 @@ public class NapalmArrow extends PrepareArrowSkill implements ThrowableListener,
     }
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return cooldown - ((level - 1) * cooldownDecreasePerLevel);
     }
 

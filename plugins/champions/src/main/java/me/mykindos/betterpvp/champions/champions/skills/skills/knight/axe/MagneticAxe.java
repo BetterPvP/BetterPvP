@@ -120,7 +120,7 @@ public class MagneticAxe extends Skill implements InteractSkill, Listener, Coold
     }
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return cooldown - (level - 1d) * cooldownDecreasePerLevel;
     }
 

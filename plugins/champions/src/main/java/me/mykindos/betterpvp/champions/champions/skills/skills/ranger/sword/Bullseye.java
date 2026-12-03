@@ -109,7 +109,7 @@ public class Bullseye extends ChannelSkill implements CooldownSkill, InteractSki
     }
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return cooldown - ((level - 1) * cooldownDecreasePerLevel);
     }
 

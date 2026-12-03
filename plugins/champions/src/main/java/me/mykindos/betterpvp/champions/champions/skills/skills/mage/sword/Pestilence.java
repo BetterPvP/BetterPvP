@@ -201,7 +201,7 @@ public class Pestilence extends ChannelSkill implements InteractSkill, CooldownS
     }
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return cooldown - ((level - 1) * cooldownDecreasePerLevel);
     }
 
@@ -218,7 +218,7 @@ public class Pestilence extends ChannelSkill implements InteractSkill, CooldownS
     }
 
     @Override
-    public float getEnergy(int level) {
+    public float getBaseEnergy(int level) {
         return energy;
     }
 }

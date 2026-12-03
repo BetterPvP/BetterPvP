@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.SkillValueFloors;
 import me.mykindos.betterpvp.champions.champions.skills.types.CrowdControlSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergyChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
@@ -262,10 +263,10 @@ public class UnstoppableForce extends ChannelSkill implements InteractSkill, Ene
     }
 
     public double getCooldown(int level) {
-        return cooldown - ((level - 1) * cooldownDecreasePerLevel);
+        return SkillValueFloors.cooldown(cooldown - ((level - 1) * cooldownDecreasePerLevel));
     }
 
-    public float getEnergy(int level) {
+    public float getBaseEnergy(int level) {
         return (float) (energy - ((level - 1) * energyDecreasePerLevel));
     }
 

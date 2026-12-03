@@ -123,7 +123,7 @@ public class Takedown extends Skill implements InteractSkill, CooldownSkill, Lis
     }
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
 
         return cooldown - ((level - 1) * cooldownDecreasePerLevel);
     }

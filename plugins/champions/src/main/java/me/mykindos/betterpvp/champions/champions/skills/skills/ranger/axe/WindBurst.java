@@ -88,7 +88,7 @@ public class WindBurst extends Skill implements InteractSkill, CooldownSkill, Li
         return Translations.componentLines("champions.skill.ranger.wind-burst.description", radius, damage, cooldown);
     }
 
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return cooldown - ((level - 1) * cooldownDecreasePerLevel);
     }
 

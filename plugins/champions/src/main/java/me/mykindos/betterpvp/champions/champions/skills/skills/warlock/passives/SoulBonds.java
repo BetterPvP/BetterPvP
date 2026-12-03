@@ -253,7 +253,7 @@ public class SoulBonds extends ActiveToggleSkill implements EnergySkill, HealthS
 
 
     @Override
-    public float getEnergy(int level) {
+    public float getBaseEnergy(int level) {
         return (float) (energy - ((level - 1) * energyDecreasePerLevel));
     }
 

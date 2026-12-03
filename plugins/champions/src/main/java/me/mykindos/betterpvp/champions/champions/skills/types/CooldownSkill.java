@@ -7,9 +7,16 @@ import org.bukkit.entity.Player;
 public interface CooldownSkill extends IChampionsSkill {
 
     /**
-     * This method's purpose is to return the cooldown duration in seconds for the given skill level.
+     * This method's purpose is to return the cooldown duration in seconds for the given skill level, before the floor.
      */
-    double getCooldown(int level);
+    double getBaseCooldown(int level);
+
+    /**
+     * @return the cooldown in seconds at {@code level}, never below {@link SkillValueFloors#MIN_COOLDOWN}
+     */
+    default double getCooldown(int level) {
+        return SkillValueFloors.cooldown(getBaseCooldown(level));
+    }
 
     /**
      * This method's purpose is to indicate whether the player should be informed when the cooldown has finished.

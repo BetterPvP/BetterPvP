@@ -189,7 +189,7 @@ public class Immolate extends ActiveToggleSkill implements EnergySkill, Throwabl
     }
 
     @Override
-    public float getEnergy(int level) {
+    public float getBaseEnergy(int level) {
         return (float) (energy - ((level - 1) * energyDecreasePerLevel));
     }
 

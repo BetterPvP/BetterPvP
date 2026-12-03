@@ -74,7 +74,7 @@ public class Skullsplitter extends Skill implements InteractSkill, Listener, Coo
     }
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return cooldown - ((level - 1) * cooldownDecreasePerLevel);
     }
 

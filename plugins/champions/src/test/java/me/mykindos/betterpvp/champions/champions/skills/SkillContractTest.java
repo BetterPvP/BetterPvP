@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.champions.champions.skills;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.ChampionsComponent;
 import me.mykindos.betterpvp.champions.ChampionsHarness;
+import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergyChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
@@ -131,6 +132,44 @@ class SkillContractTest {
         }
         if (skill instanceof EnergyChannelSkill channel) {
             assertNeverRises(skill, "energy per second", level -> channel.getEnergy(level));
+        }
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("skills")
+    @DisplayName("keeps a positive cooldown and energy cost, and a description, at level 15")
+    void staysPositivePastItsMaxLevel(Skill skill) {
+        final int level = 15;
+        if (skill instanceof CooldownSkill cooldown) {
+            assertTrue(cooldown.getCooldown(level) > 0, skill.getName() + "'s cooldown at level " + level);
+        }
+        if (skill instanceof EnergySkill energy && energy.getEnergy(1) > 0) {
+            assertTrue(energy.getEnergy(level) > 0, skill.getName() + "'s energy at level " + level);
+        }
+        if (skill instanceof EnergyChannelSkill channel && channel.getEnergy(1) > 0) {
+            assertTrue(channel.getEnergy(level) > 0, skill.getName() + "'s energy per second at level " + level);
+        }
+        if (skill instanceof ActiveToggleSkill toggle && toggle.getEnergyStartCost(1) > 0) {
+            assertTrue(toggle.getEnergyStartCost(level) > 0, skill.getName() + "'s start cost at level " + level);
+        }
+        final Component[] description = skill.getDescription(level);
+        assertTrue(description != null && description.length > 0, skill.getName() + " has no description at " + level);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("skills")
+    @DisplayName("isn't changed by the cooldown and energy floors up to its max level")
+    void floorsOnlyApplyPastTheMaxLevel(Skill skill) {
+        for (int level = 1; level <= skill.getMaxLevel(); level++) {
+            if (skill instanceof CooldownSkill cooldown) {
+                assertEquals(cooldown.getBaseCooldown(level), cooldown.getCooldown(level), skill.getName() + "'s cooldown at " + level);
+            }
+            if (skill instanceof EnergySkill energy) {
+                assertEquals(energy.getBaseEnergy(level), energy.getEnergy(level), skill.getName() + "'s energy at " + level);
+            }
+            if (skill instanceof EnergyChannelSkill channel) {
+                assertEquals(channel.getBaseEnergy(level), channel.getEnergy(level), skill.getName() + "'s energy at " + level);
+            }
         }
     }
 

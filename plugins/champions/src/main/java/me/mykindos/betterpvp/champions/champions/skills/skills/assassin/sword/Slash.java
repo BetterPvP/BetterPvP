@@ -178,7 +178,7 @@ public class Slash extends Skill implements InteractSkill, CooldownSkill, Listen
     }
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return cooldown - (level * cooldownDecreasePerLevel);
     }
 

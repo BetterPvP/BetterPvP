@@ -107,7 +107,6 @@ jobs:
         with:
           header: unit-tests
           title: Test results
-          results: ${{ steps.results.outputs.json }}
           gradle-log: gradle-test.log
           task: test
           started: ${{ env.STARTED }}
@@ -187,7 +186,6 @@ jobs:
         with:
           header: cross-service-tests
           title: Cross-service test results
-          results: ${{ steps.results.outputs.json }}
           gradle-log: gradle-network-test.log
           task: networkTest
           started: ${{ env.STARTED }}

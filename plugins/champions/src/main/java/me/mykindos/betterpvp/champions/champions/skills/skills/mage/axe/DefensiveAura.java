@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -64,9 +65,9 @@ public class DefensiveAura extends Skill implements InteractSkill, CooldownSkill
 
     @Override
     public Component[] getDescription(int level) {
-        Component radius = getValueComponent(this::getRadius, level);
-        Component duration = getValueComponent(this::getDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component radius = getValueComponent(SkillStat.RADIUS, this::getRadius, level);
+        Component duration = getValueComponent(SkillStat.DURATION, this::getDuration, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.mage.defensive-aura.description",
                 radius,
@@ -103,16 +104,16 @@ public class DefensiveAura extends Skill implements InteractSkill, CooldownSkill
 
     @Override
     public boolean activate(Player player, int level) {
-        championsManager.getEffects().addEffect(player, player, EffectTypes.HEALTH_BOOST, getName(), healthBoostStrength, (long) (getDuration(level) * 1000L));
+        championsManager.getEffects().addEffect(player, player, EffectTypes.HEALTH_BOOST, getName(), healthBoostStrength, (long) (stat(player, SkillStat.DURATION, getDuration(level)) * 1000L));
         AttributeInstance playerMaxHealth = player.getAttribute(Attribute.MAX_HEALTH);
         player.playSound(player, Sound.ENTITY_ZOMBIE_VILLAGER_CONVERTED, 1f, 0.8f);
         if (playerMaxHealth != null) {
             double userHeal = UtilEntity.health(player, 4d * healthBoostStrength);
             final StatContainer playerStatContainer = championsManager.getClientManager().search().online(player).getStatContainer();
             playerStatContainer.incrementStat(ClientStat.HEAL_SELF_DEFENSIVE_AURA, userHeal);
-            for (Player target : UtilPlayer.getNearbyAllies(player, player.getLocation(), getRadius(level))) {
+            for (Player target : UtilPlayer.getNearbyAllies(player, player.getLocation(), stat(player, SkillStat.RADIUS, getRadius(level)))) {
 
-                championsManager.getEffects().addEffect(target, player, EffectTypes.HEALTH_BOOST, getName(), healthBoostStrength, (long) (getDuration(level) * 1000L));
+                championsManager.getEffects().addEffect(target, player, EffectTypes.HEALTH_BOOST, getName(), healthBoostStrength, (long) (stat(player, SkillStat.DURATION, getDuration(level)) * 1000L));
                 AttributeInstance targetMaxHealth = target.getAttribute(Attribute.MAX_HEALTH);
                 if (targetMaxHealth != null) {
                     double targetHeal = UtilEntity.health(target, 4d * healthBoostStrength);
@@ -131,7 +132,7 @@ public class DefensiveAura extends Skill implements InteractSkill, CooldownSkill
             double r = rIncrement;
             int count = 0;
             final Location center = player.getLocation();
-            final int colorIncrement = (int)(255 / getRadius(level) * rIncrement);
+            final int colorIncrement = (int)(255 / stat(player, SkillStat.RADIUS, getRadius(level)) * rIncrement);
 
             final Collection<Player> receivers = center.getWorld().getNearbyPlayers(center, 48);
 
@@ -142,7 +143,7 @@ public class DefensiveAura extends Skill implements InteractSkill, CooldownSkill
                     double addY = 0.2;
                     double addZ = r * Math.cos(Math.toRadians(degree));
                     Location newLocation = new Location(center.getWorld(), center.getX() + addX, center.getY() + addY, center.getZ() + addZ);
-                    if (r < getRadius(level)) {
+                    if (r < stat(player, SkillStat.RADIUS, getRadius(level))) {
                         Particle.DUST.builder()
                                 .data(new Particle.DustOptions(org.bukkit.Color.fromRGB(255, Math.max(255 - colorIncrement * count, 0), Math.max(255 - colorIncrement * count, 0)), 1.5f))
                                 .location(newLocation)

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import com.destroystokyo.paper.ParticleBuilder;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -86,9 +87,9 @@ public class NapalmArrow extends PrepareArrowSkill implements ThrowableListener,
 
     @Override
     public Component[] getDescription(int level) {
-        Component duration = getValueComponent(this::getDuration, level);
-        Component burnDuration = getValueComponent(this::getBurnDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component duration = getValueComponent(SkillStat.DURATION, this::getDuration, level);
+        Component burnDuration = getValueComponent(SkillStat.DURATION, this::getBurnDuration, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component ignites = Translations.component("champions.skill.effect.ignites.name").color(NamedTextColor.WHITE);
         return Translations.componentLines("champions.skill.ranger.napalm-arrow.description", duration, burnDuration, cooldown, ignites);
     }
@@ -121,7 +122,7 @@ public class NapalmArrow extends PrepareArrowSkill implements ThrowableListener,
 
         for (int i = 0; i < numFlames; i++) {
             Item fire = world.dropItem(arrowLocation.add(0.0D, 0.0D, 0.0D), new ItemStack(Material.BLAZE_POWDER));
-            ThrowableItem throwableItem = new ThrowableItem(this, fire, player, getName(), (long) (getDuration(level) * 1000L));
+            ThrowableItem throwableItem = new ThrowableItem(this, fire, player, getName(), (long) (stat(player, SkillStat.DURATION, getDuration(level)) * 1000L));
             throwableItem.setRemoveInWater(true);
             throwableItem.setCanHitFriendlies(false);
             championsManager.getThrowables().addThrowable(throwableItem);
@@ -169,12 +170,12 @@ public class NapalmArrow extends PrepareArrowSkill implements ThrowableListener,
                     damager,
                     null,
                     new SkillDamageCause(this).withBukkitCause(FIRE),
-                    getDamage(level),
+                    stat(damager, SkillStat.DAMAGE, getDamage(level)),
                     "Napalm Arrow");
             cde.setDamageDelay(damageDelay);
             damageEventProcessor.processDamageEvent(cde);
             if (!cde.isCancelled()) {
-                UtilEntity.setFire(hit, damager, (long) getBurnDuration(level) * 1000L);
+                UtilEntity.setFire(hit, damager, (long) stat(damager, SkillStat.DURATION, getBurnDuration(level)) * 1000L);
             }
         }
     }
@@ -199,7 +200,7 @@ public class NapalmArrow extends PrepareArrowSkill implements ThrowableListener,
 
         int level = getLevel(player);
         if (level > 0) {
-            UtilServer.runTaskLater(champions, () -> event.getDamagee().setFireTicks((int) (getBurnDuration(level) * 20)), 1);
+            UtilServer.runTaskLater(champions, () -> event.getDamagee().setFireTicks((int) (stat(player, SkillStat.DURATION, getBurnDuration(level)) * 20)), 1);
         }
     }
 

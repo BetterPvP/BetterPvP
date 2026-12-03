@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword;
 
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -71,7 +72,7 @@ public class Slash extends Skill implements InteractSkill, CooldownSkill, Listen
         Component distance = getValueComponent(this::getDistance, level);
         Component damage = getValueComponent(this::getDamage, level);
         Component cooldownReduction = getValueComponent(this::getCooldownDecrease, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.assassin.slash.description",
                 distance,

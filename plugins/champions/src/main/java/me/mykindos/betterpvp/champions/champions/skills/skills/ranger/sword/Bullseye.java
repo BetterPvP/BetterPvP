@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.sword;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import com.destroystokyo.paper.ParticleBuilder;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -77,7 +78,7 @@ public class Bullseye extends ChannelSkill implements CooldownSkill, InteractSki
     public Component[] getDescription(int level) {
         Component curveDistance = getValueComponent(this::getCurveDistance, level);
         Component bonusDamage = getValueComponent(this::getBonusDamage, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.ranger.bullseye.description", curveDistance, bonusDamage, cooldown);
     }
 
@@ -217,7 +218,7 @@ public class Bullseye extends ChannelSkill implements CooldownSkill, InteractSki
             championsManager.getCooldowns().removeCooldown(damager, getName(), true);
             championsManager.getCooldowns().use(damager,
                     getName(),
-                    getCooldown(playerLevel),
+                    getCooldown(damager, playerLevel),
                     true,
                     true,
                     isCancellable(),

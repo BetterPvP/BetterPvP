@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -71,11 +72,11 @@ public class BullsCharge extends Skill implements Listener, InteractSkill, Coold
     public Component[] getDescription(int level) {
         Component speed = Translations.component("champions.skill.effect.speed",
                 Component.text(UtilFormat.getRomanNumeral(speedStrength))).color(NamedTextColor.WHITE);
-        Component speedDuration = getValueComponent(this::getSpeedDuration, level);
+        Component speedDuration = getValueComponent(SkillStat.DURATION, this::getSpeedDuration, level);
         Component slowness = Translations.component("champions.skill.effect.slowness",
                 Component.text(UtilFormat.getRomanNumeral(slownessStrength))).color(NamedTextColor.WHITE);
-        Component slowDuration = getValueComponent(this::getSlowDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component slowDuration = getValueComponent(SkillStat.DURATION, this::getSlowDuration, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.knight.bulls-charge.description",
                 speed,
@@ -96,10 +97,10 @@ public class BullsCharge extends Skill implements Listener, InteractSkill, Coold
 
     @Override
     public boolean activate(Player player, int level) {
-        championsManager.getEffects().addEffect(player, EffectTypes.SPEED, getName(), speedStrength, (long) (getSpeedDuration(level) * 1000L));
+        championsManager.getEffects().addEffect(player, EffectTypes.SPEED, getName(), speedStrength, (long) (stat(player, SkillStat.DURATION, getSpeedDuration(level)) * 1000L));
         UtilSound.playSound(player.getWorld(), player, Sound.ENTITY_ENDERMAN_SCREAM, 1.5F, 0);
         player.getWorld().playEffect(player.getLocation(), Effect.DESTROY_BLOCK, Material.OBSIDIAN.createBlockData());
-        running.put(player.getUniqueId(), System.currentTimeMillis() + (long)(getSpeedDuration(level) * 1000));
+        running.put(player.getUniqueId(), System.currentTimeMillis() + (long)(stat(player, SkillStat.DURATION, getSpeedDuration(level)) * 1000));
         return true;
     }
 
@@ -129,7 +130,7 @@ public class BullsCharge extends Skill implements Listener, InteractSkill, Coold
                 int level = getLevel(damager);
                 event.setKnockback(false);
 
-                championsManager.getEffects().addEffect(damagee, damager, EffectTypes.SLOWNESS, slownessStrength, (long) (getSlowDuration(level) * 1000L));
+                championsManager.getEffects().addEffect(damagee, damager, EffectTypes.SLOWNESS, slownessStrength, (long) (stat(damager, SkillStat.DURATION, getSlowDuration(level)) * 1000L));
                 championsManager.getEffects().removeEffect(damager, EffectTypes.SPEED, getName());
 
                 damager.getWorld().playSound(damager.getLocation(), Sound.ENTITY_ENDERMAN_SCREAM, 1.5F, 0.0F);

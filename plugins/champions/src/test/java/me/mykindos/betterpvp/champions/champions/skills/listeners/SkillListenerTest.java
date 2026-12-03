@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.champions.champions.builds.BuildSkill;
 import me.mykindos.betterpvp.champions.champions.builds.menus.events.SkillDequipEvent;
 import me.mykindos.betterpvp.champions.champions.builds.menus.events.SkillEquipEvent;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
@@ -101,7 +102,7 @@ class SkillListenerTest {
         when(player.isSwimming()).thenReturn(false);
         when(player.isInBubbleColumn()).thenReturn(false);
         listener = new SkillListener(cooldowns, mock(EnergyService.class), mock(ChampionsSkillManager.class),
-                new SkillUseGates(new InLiquidOnly()));
+                new SkillUseGates(new InLiquidOnly()), SkillStatService.unmodified());
         loadout = new SkillLoadoutListener(mock(BuildManager.class), mock(RoleManager.class), clients, combat);
     }
 

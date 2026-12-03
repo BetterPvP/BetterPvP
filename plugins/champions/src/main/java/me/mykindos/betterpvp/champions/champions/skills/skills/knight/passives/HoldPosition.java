@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.passives;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -58,7 +59,7 @@ public class HoldPosition extends Skill implements CooldownToggleSkill, Listener
         Component slowness = Translations.component("champions.skill.effect.slowness",
                 Component.text(UtilFormat.getRomanNumeral(slownessStrength))).color(NamedTextColor.WHITE);
         Component duration = getValueComponent(this::getDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component[] components = Translations.componentLines(
                 "champions.skill.knight.hold-position.description",
                 resistance,

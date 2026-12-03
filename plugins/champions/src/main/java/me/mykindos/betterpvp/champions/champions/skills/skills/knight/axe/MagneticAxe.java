@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -91,8 +92,8 @@ public class MagneticAxe extends Skill implements InteractSkill, Listener, Coold
 
     @Override
     public Component[] getDescription(int level) {
-        Component damage = getValueComponent(this::getDamage, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component damage = getValueComponent(SkillStat.DAMAGE, this::getDamage, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.knight.magnetic-axe.description",
                 damage,
@@ -149,10 +150,10 @@ public class MagneticAxe extends Skill implements InteractSkill, Listener, Coold
                 player,
                 hitboxSize,
                 rightHandPosition,
-                (long) (getDuration(level) * 1000L),
+                (long) (stat(player, SkillStat.DURATION, getDuration(level)) * 1000L),
                 axeItem,
                 slot,
-                getDamage(level),
+                stat(player, SkillStat.DAMAGE, getDamage(level)),
                 getSpeed(),
                 this, damageEventProcessor);
 

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
@@ -57,6 +58,8 @@ class LeechTest {
 
     @BeforeEach
     void setUp() {
+        // The stat lookup is a real one with no modifiers, not a deep stub that would turn every stat into 0
+        when(manager.getSkillStats()).thenReturn(SkillStatService.unmodified());
         server = MockBukkit.mock();
         warlock = new HealablePlayer(server);
         server.addPlayer(warlock);

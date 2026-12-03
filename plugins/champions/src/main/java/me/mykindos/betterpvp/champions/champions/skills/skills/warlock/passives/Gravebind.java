@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.passives;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -61,7 +62,7 @@ public class Gravebind extends Skill implements CooldownToggleSkill, Listener, C
         Component radius = getValueComponent(this::getRadius, level, 1);
         Component duration = getValueComponent(this::getDuration, level, 2);
         Component telegraph = getValueComponent(lvl -> telegraphDuration, level, 2);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.warlock.gravebind.description", radius, telegraph, duration, cooldown);
     }
 

@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe;
 
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -83,7 +84,7 @@ public class Fissure extends Skill implements InteractSkill, CooldownSkill, List
     public Component[] getDescription(int level) {
         Component slowDuration = getValueComponent(this::getSlowDuration, level);
         Component damage = getValueComponent(this::getDamage, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component slowness = Translations.component("champions.skill.effect.slowness",
                 Component.text("II")).color(NamedTextColor.WHITE);
         return Translations.componentLines("champions.skill.mage.fissure.description", slowDuration, damage, cooldown, slowness);

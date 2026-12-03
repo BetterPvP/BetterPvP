@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe;
 
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import com.destroystokyo.paper.ParticleBuilder;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -91,10 +92,10 @@ public class FireBlast extends Skill implements InteractSkill, CooldownSkill, Li
 
     @Override
     public Component[] getDescription(int level) {
-        Component radius = getValueComponent(this::getRadius, level);
-        Component damage = getValueComponent(this::getDamage, level);
-        Component fireDuration = getValueComponent(this::getFireDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component radius = getValueComponent(SkillStat.RADIUS, this::getRadius, level);
+        Component damage = getValueComponent(SkillStat.DAMAGE, this::getDamage, level);
+        Component fireDuration = getValueComponent(SkillStat.DURATION, this::getFireDuration, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.mage.fire-blast.description", radius, damage, fireDuration, cooldown);
     }
 
@@ -160,7 +161,7 @@ public class FireBlast extends Skill implements InteractSkill, CooldownSkill, Li
     }
 
     private void doExplosion(Player shooter, Location fireballLocation, int level) {
-        final List<KeyValue<LivingEntity, EntityProperty>> nearby = UtilEntity.getNearbyEntities(shooter, fireballLocation, getRadius(level), EntityProperty.ALL);
+        final List<KeyValue<LivingEntity, EntityProperty>> nearby = UtilEntity.getNearbyEntities(shooter, fireballLocation, stat(shooter, SkillStat.RADIUS, getRadius(level)), EntityProperty.ALL);
 
         new ParticleBuilder(Particle.EXPLOSION)
                 .location(fireballLocation)
@@ -168,7 +169,7 @@ public class FireBlast extends Skill implements InteractSkill, CooldownSkill, Li
                 .receivers(60)
                 .spawn();
 
-        double radius = getRadius(level);
+        double radius = stat(shooter, SkillStat.RADIUS, getRadius(level));
 
         if (shooter.getLocation().getWorld().equals(fireballLocation.getWorld()) &&
                 shooter.getLocation().distance(fireballLocation) <= radius &&
@@ -187,14 +188,14 @@ public class FireBlast extends Skill implements InteractSkill, CooldownSkill, Li
                 VelocityData velocityData = new VelocityData(direction, velocityMultiplier, false, 0.0D, yAdd, yMax, groundBoost);
                 UtilVelocity.velocity(target, shooter, velocityData, VelocityType.CUSTOM);
 
-                double fireDuration = getFireDuration(level);
+                double fireDuration = stat(shooter, SkillStat.DURATION, getFireDuration(level));
                 if (property != EntityProperty.FRIENDLY) {
 
                     damageEventProcessor.processDamageEvent(new DamageEvent(target,
                             shooter,
                             null,
                             new SkillDamageCause(this).withCategory(RANGED).withBukkitCause(FIRE),
-                            getDamage(level),
+                            stat(shooter, SkillStat.DAMAGE, getDamage(level)),
                             "Fire Blast"));
                     UtilServer.runTaskLater(champions, () -> UtilEntity.setFire(target, shooter, (long) (1000L * fireDuration)), 2);
 

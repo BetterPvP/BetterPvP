@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import com.destroystokyo.paper.ParticleBuilder;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -142,7 +143,7 @@ public class VanguardsMight extends ChannelSkill implements CooldownSkill, Inter
     public Component[] getDescription(int level) {
         Component reduction = getValueComponent(this::getDamageReduction, level, 100, 0, "%");
         Component duration = getValueComponent(this::getMaxStrengthDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.knight.vanguards-might.description",
                 reduction,

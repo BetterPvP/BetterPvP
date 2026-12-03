@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import com.destroystokyo.paper.ParticleBuilder;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -96,7 +97,7 @@ public class TriShot extends PrepareArrowSkill implements OffensiveSkill {
     public Component[] getDescription(int level) {
         Component numTridents = getValueComponent(this::getNumTridents, level, 0);
         Component damage = getValueComponent(this::getDamage, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.ranger.tri-shot.description", numTridents, damage, cooldown);
     }
 
@@ -197,7 +198,7 @@ public class TriShot extends PrepareArrowSkill implements OffensiveSkill {
             dataMap.remove(playerId);
             championsManager.getCooldowns().use(Bukkit.getPlayer(playerId),
                     getName(),
-                    getCooldown(level),
+                    getCooldown(player, level),
                     true,
                     true,
                     isCancellable(),

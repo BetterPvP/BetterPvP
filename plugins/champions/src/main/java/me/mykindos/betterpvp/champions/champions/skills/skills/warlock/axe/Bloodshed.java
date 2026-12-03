@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -62,9 +63,9 @@ public class Bloodshed extends Skill implements InteractSkill, CooldownSkill, He
     @Override
     public Component[] getDescription(int level) {
         Component healthReduction = getValueComponent(this::getHealthReduction, level);
-        Component radius = getValueComponent(this::getRadius, level);
-        Component duration = getValueComponent(this::getDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component radius = getValueComponent(SkillStat.RADIUS, this::getRadius, level);
+        Component duration = getValueComponent(SkillStat.DURATION, this::getDuration, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component healthReductionPerPlayer = getValueComponent(this::getHealthReductionPerPlayerAffected, level);
         Component speedII = Translations.component("champions.skill.effect.speed",
                 Component.text("II")).color(NamedTextColor.WHITE);
@@ -108,25 +109,25 @@ public class Bloodshed extends Skill implements InteractSkill, CooldownSkill, He
         double healthReduction = getHealthReduction(level);
 
 
-        championsManager.getEffects().addEffect(player, EffectTypes.SPEED, speedStrength, (long) (duration * 1000));
+        championsManager.getEffects().addEffect(player, EffectTypes.SPEED, speedStrength, (long) (stat(player, SkillStat.DURATION, duration) * 1000));
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_RAVAGER_ROAR, 2.0f, 0.3f);
         player.playSound(player.getLocation(), Sound.BLOCK_CONDUIT_AMBIENT, 2.0f, 2.0f);
 
-        for (Player target : UtilPlayer.getNearbyAllies(player, player.getLocation(), (radius + level))) {
+        for (Player target : UtilPlayer.getNearbyAllies(player, player.getLocation(), stat(player, SkillStat.RADIUS, radius + level))) {
 
             if(player.getHealth() - (healthReduction + getHealthReductionPerPlayerAffected(level)) < 1) {
                 break;
             }
 
-            championsManager.getEffects().addEffect(target, EffectTypes.SPEED, speedStrength, (long) (duration * 1000));
-            UtilMessage.message(target, getName(), "champions.skill.warlock.bloodshed.gave-speed", Component.text(player.getName(), NamedTextColor.YELLOW), Translations.component("champions.skill.effect.speed", Component.text(UtilFormat.getRomanNumeral(speedStrength))).color(NamedTextColor.WHITE), Component.text(String.valueOf(getDuration(level)), NamedTextColor.GREEN));
+            championsManager.getEffects().addEffect(target, EffectTypes.SPEED, speedStrength, (long) (stat(player, SkillStat.DURATION, duration) * 1000));
+            UtilMessage.message(target, getName(), "champions.skill.warlock.bloodshed.gave-speed", Component.text(player.getName(), NamedTextColor.YELLOW), Translations.component("champions.skill.effect.speed", Component.text(UtilFormat.getRomanNumeral(speedStrength))).color(NamedTextColor.WHITE), Component.text(String.valueOf(stat(player, SkillStat.DURATION, getDuration(level))), NamedTextColor.GREEN));
             player.playSound(player.getLocation(), Sound.BLOCK_CONDUIT_AMBIENT, 2.0f, 2.0f);
             healthReduction += getHealthReductionPerPlayerAffected(level);
 
         }
         UtilPlayer.slowHealth(champions, player, -healthReduction, 5, false);
 
-        BloodCircleEffect.runEffect(player.getLocation().add(new Vector(0, 0.1, 0)), getRadius(level), Color.fromRGB(255, 150, 255), Color.fromRGB(255, 100, 100));
+        BloodCircleEffect.runEffect(player.getLocation().add(new Vector(0, 0.1, 0)), stat(player, SkillStat.RADIUS, getRadius(level)), Color.fromRGB(255, 150, 255), Color.fromRGB(255, 100, 100));
         final Collection<Player> receivers = player.getWorld().getNearbyPlayers(player.getLocation(), 48);
         new BukkitRunnable() {
             int t = 0;
@@ -135,7 +136,7 @@ public class Bloodshed extends Skill implements InteractSkill, CooldownSkill, He
             @Override
             public void run() {
                 for (int i = 0; i < 8; i++) {
-                    Location l = center.clone().add(new Vector(getRadius(level) * mult, 0.5d * t, 0).rotateAroundY(Math.toRadians(45d*i + 36d*t)));
+                    Location l = center.clone().add(new Vector(stat(player, SkillStat.RADIUS, getRadius(level)) * mult, 0.5d * t, 0).rotateAroundY(Math.toRadians(45d*i + 36d*t)));
                     Particle.SNOWFLAKE.builder()
                             .location(l)
                             .receivers(receivers)

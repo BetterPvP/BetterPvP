@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -57,7 +58,7 @@ public class Leap extends Skill implements InteractSkill, CooldownSkill, Listene
 
     @Override
     public Component[] getDescription(int level) {
-        final Component cooldown = getValueComponent(this::getCooldown, level);
+        final Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         final Component slowed = Translations.component("champions.skill.effect.slowed.name").color(NamedTextColor.WHITE);
         return Translations.componentLines("champions.skill.assassin.leap.description", cooldown, slowed);
     }

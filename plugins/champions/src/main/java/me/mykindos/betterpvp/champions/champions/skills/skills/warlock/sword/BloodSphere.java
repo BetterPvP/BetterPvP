@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -64,11 +65,11 @@ public class BloodSphere extends Skill implements CooldownSkill, InteractSkill, 
 
     @Override
     public Component[] getDescription(int level) {
-        Component damagePerSec = getValueComponent(this::getDamagePerSecond, level);
-        Component radius = getValueComponent(this::getRadius, level);
+        Component damagePerSec = getValueComponent(SkillStat.DAMAGE, this::getDamagePerSecond, level);
+        Component radius = getValueComponent(SkillStat.RADIUS, this::getRadius, level);
         Component maxHealthPerSec = getValueComponent(this::getMaxHealthPerSecond, level);
         Component impactMultiplier = Component.text(String.format("%.0f", getImpactHealthMultiplier(level) * 100), NamedTextColor.GREEN);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.warlock.blood-sphere.description", damagePerSec, radius, maxHealthPerSec, impactMultiplier, cooldown);
     }
 
@@ -124,8 +125,8 @@ public class BloodSphere extends Skill implements CooldownSkill, InteractSkill, 
                 (long) ((expireSeconds + (expireSecondsIncreasePerLevel * (level - 1))) * 1000d),
                 getGrowthPerSecond(level),
                 getMaxHealthPerSecond(level),
-                getDamagePerSecond(level),
-                getRadius(level),
+                stat(player, SkillStat.DAMAGE, getDamagePerSecond(level)),
+                stat(player, SkillStat.RADIUS, getRadius(level)),
                 getImpactHealthMultiplier(level),
                 passiveTravelSpeed,
                 applyTravelSpeed,

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -84,7 +85,7 @@ public class WindBurst extends Skill implements InteractSkill, CooldownSkill, Li
     public Component[] getDescription(int level) {
         Component radius = getValueComponent(this::getRadius, level);
         Component damage = getValueComponent(this::getDamage, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.ranger.wind-burst.description", radius, damage, cooldown);
     }
 

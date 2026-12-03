@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -90,7 +91,7 @@ public class Takedown extends Skill implements InteractSkill, CooldownSkill, Lis
                 NamedTextColor.YELLOW
         );
         Component duration = getValueComponent(this::getDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.brute.takedown.description",
                 damage,

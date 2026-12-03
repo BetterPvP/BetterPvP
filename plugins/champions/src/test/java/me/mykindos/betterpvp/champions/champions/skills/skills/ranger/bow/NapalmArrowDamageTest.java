@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
@@ -47,6 +48,7 @@ class NapalmArrowDamageTest {
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
         final ChampionsManager championsManager = mock(ChampionsManager.class, Answers.RETURNS_DEEP_STUBS);
+        when(championsManager.getSkillStats()).thenReturn(SkillStatService.unmodified());
         final NapalmArrow napalm = new NapalmArrow(champions, championsManager, processor) {
             @Override
             protected int getLevel(Player player) {

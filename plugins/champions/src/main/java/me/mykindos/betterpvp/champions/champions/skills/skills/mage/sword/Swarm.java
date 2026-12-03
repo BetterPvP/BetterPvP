@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword;
 
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.Data;
@@ -72,7 +73,7 @@ public class Swarm extends ChannelSkill implements InteractSkill, EnergyChannelS
 
     @Override
     public Component[] getDescription(int level) {
-        Component energy = getValueComponent(this::getEnergy, level);
+        Component energy = getValueComponent(SkillStat.ENERGY, this::getEnergy, level);
         return Translations.componentLines("champions.skill.mage.swarm.description", energy);
     }
 
@@ -125,7 +126,7 @@ public class Swarm extends ChannelSkill implements InteractSkill, EnergyChannelS
             int level = getLevel(cur);
             if (level <= 0) {
                 iterator.remove();
-            } else if (!championsManager.getEnergy().use(cur, getName(), getEnergy(level) / 20, true)) {
+            } else if (!championsManager.getEnergy().use(cur, getName(), getEnergy(cur, level) / 20, true)) {
                 iterator.remove();
             } else if (!isHolding(cur)) {
                 iterator.remove();

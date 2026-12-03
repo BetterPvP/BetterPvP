@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.sword;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -65,7 +66,7 @@ public class Disengage extends ChannelSkill implements CooldownSkill, InteractSk
     public Component[] getDescription(int level) {
         Component channelDuration = getValueComponent(this::getChannelDuration, level);
         Component slowDuration = getValueComponent(this::getSlowDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component slownessIV = Translations.component("champions.skill.effect.slowness",
                 Component.text("IV")).color(NamedTextColor.WHITE);
         return Translations.componentLines("champions.skill.ranger.disengage.description", channelDuration, slowDuration, cooldown, slownessIV);

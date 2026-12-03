@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -73,8 +74,8 @@ public class StaticLazer extends ChargeSkill implements InteractSkill, EnergyCha
         Component chargePerSecond = Component.text(String.format("%.0f%%", getChargePerSecond(level) * 100), NamedTextColor.GREEN);
         Component damage = getValueComponent(this::getDamage, level);
         Component range = getValueComponent(this::getRange, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
-        Component energy = getValueComponent(this::getEnergyPerSecond, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
+        Component energy = getValueComponent(SkillStat.ENERGY, this::getEnergyPerSecond, level);
         return Translations.componentLines("champions.skill.mage.static-lazer.description", chargePerSecond, damage, range, cooldown, energy);
     }
 
@@ -152,7 +153,7 @@ public class StaticLazer extends ChargeSkill implements InteractSkill, EnergyCha
         championsManager.getCooldowns().removeCooldown(player, getName(), true);
         championsManager.getCooldowns().use(player,
                 getName(),
-                getCooldown(level),
+                getCooldown(player, level),
                 true,
                 true,
                 isCancellable(),
@@ -233,7 +234,7 @@ public class StaticLazer extends ChargeSkill implements InteractSkill, EnergyCha
 
     public TickBehavior getTickBehavior(Player player, ChargeData chargeData, int level) {
         Gamer gamer = championsManager.getClientManager().search().online(player).getGamer();
-        if (isHolding(player) && gamer.isHoldingRightClick() && championsManager.getEnergy().use(player, getName(), getEnergyPerSecond(level) / 20, true)) {
+        if (isHolding(player) && gamer.isHoldingRightClick() && championsManager.getEnergy().use(player, getName(), (float) stat(player, SkillStat.ENERGY, getEnergyPerSecond(level)) / 20, true)) {
             return TickBehavior.TICK;
         }
         return TickBehavior.USE;

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.passives;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -58,8 +59,8 @@ public class Immolate extends ActiveToggleSkill implements EnergySkill, Throwabl
     @Override
     public Component[] getDescription(int level) {
         Component fireTickDuration = getValueComponent(this::getFireTickDuration, level);
-        Component energyStartCost = getValueComponent(this::getEnergyStartCost, level);
-        Component energy = getValueComponent(this::getEnergy, level);
+        Component energyStartCost = getValueComponent(SkillStat.ENERGY, this::getEnergyStartCost, level);
+        Component energy = getValueComponent(SkillStat.ENERGY, this::getEnergy, level);
         Component speedI = Translations.component("champions.skill.effect.speed",
                 Component.text("I")).color(NamedTextColor.WHITE);
         Component strengthI = Translations.component("champions.skill.effect.strength",
@@ -105,7 +106,7 @@ public class Immolate extends ActiveToggleSkill implements EnergySkill, Throwabl
 
     @Override
     public void toggleActive(Player player) {
-        if (championsManager.getEnergy().use(player, getName(), getEnergyStartCost(player.getLevel()), false)) {
+        if (championsManager.getEnergy().use(player, getName(), (float) stat(player, SkillStat.ENERGY, getEnergyStartCost(player.getLevel())), false)) {
             UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.mage.immolate.on", Translations.component("champions.skill.toggle.on").color(NamedTextColor.GREEN));
         } else {
             cancel(player);
@@ -151,7 +152,7 @@ public class Immolate extends ActiveToggleSkill implements EnergySkill, Throwabl
         int level = getLevel(player);
         if (level <= 0) {
             return false;
-        } else if (!championsManager.getEnergy().use(player, getName(), getEnergy(level) / 20, true)) {
+        } else if (!championsManager.getEnergy().use(player, getName(), getEnergy(player, level) / 20, true)) {
             return false;
         } else if (championsManager.getEffects().hasEffect(player, EffectTypes.SILENCE) && !canUseWhileSilenced()) {
             return false;

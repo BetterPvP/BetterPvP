@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -85,10 +86,10 @@ public class SeismicSlam extends Skill implements InteractSkill, CooldownSkill, 
 
     @Override
     public Component[] getDescription(int level) {
-        Component radius = getValueComponent(this::getRadius, level);
-        Component damage = getValueComponent(this::getSlamDamage, level);
+        Component radius = getValueComponent(SkillStat.RADIUS, this::getRadius, level);
+        Component damage = getValueComponent(SkillStat.DAMAGE, this::getSlamDamage, level);
         Component bonusDamage = getValueComponent(this::getBonusDamagePerTenBlocks, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.brute.seismic-slam.description",
                 radius,
@@ -156,7 +157,7 @@ public class SeismicSlam extends Skill implements InteractSkill, CooldownSkill, 
     public void slam(final Player player, SeismicSlamData data) {
 
         int level = getLevel(player);
-        List<LivingEntity> targets = UtilEntity.getNearbyEnemies(player, player.getLocation(), getRadius(level));
+        List<LivingEntity> targets = UtilEntity.getNearbyEnemies(player, player.getLocation(), stat(player, SkillStat.RADIUS, getRadius(level)));
 
         for (LivingEntity target : targets) {
             if (target.equals(player)) {
@@ -166,7 +167,7 @@ public class SeismicSlam extends Skill implements InteractSkill, CooldownSkill, 
             if (target.getLocation().getY() - player.getLocation().getY() >= 3) {
                 continue;
             }
-            double percentageMultiplier = 1 - (UtilMath.offset(player, target) / getRadius(level));
+            double percentageMultiplier = 1 - (UtilMath.offset(player, target) / stat(player, SkillStat.RADIUS, getRadius(level)));
 
             double scaledVelocity = 0.6 + percentageMultiplier * 0.4;
             Vector trajectory = UtilVelocity.getTrajectory2d(player.getLocation().toVector(), target.getLocation().toVector());
@@ -191,8 +192,8 @@ public class SeismicSlam extends Skill implements InteractSkill, CooldownSkill, 
 
     public double calculateDamage(Player player, LivingEntity target, SeismicSlamData data) {
         int level = getLevel(player);
-        double minDamage = getSlamDamage(level) / 4;
-        double maxDistance = getRadius(level);
+        double minDamage = stat(player, SkillStat.DAMAGE, getSlamDamage(level)) / 4;
+        double maxDistance = stat(player, SkillStat.RADIUS, getRadius(level));
 
         double distance = player.getLocation().distance(target.getLocation());
         double distanceFactor = 1 - (distance / maxDistance);
@@ -200,7 +201,7 @@ public class SeismicSlam extends Skill implements InteractSkill, CooldownSkill, 
 
         double verticalDistanceBonus = Math.min(8, (Math.abs(data.getMaxY() - target.getLocation().getY()) / 10) * bonusDamagePerTenBlocks);
 
-        return minDamage + (verticalDistanceBonus + (getSlamDamage(level) - minDamage)) * distanceFactor;
+        return minDamage + (verticalDistanceBonus + (stat(player, SkillStat.DAMAGE, getSlamDamage(level)) - minDamage)) * distanceFactor;
     }
 
     @Override

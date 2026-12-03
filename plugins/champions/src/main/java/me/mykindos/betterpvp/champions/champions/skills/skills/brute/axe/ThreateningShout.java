@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -84,9 +85,9 @@ public class ThreateningShout extends Skill implements Listener, InteractSkill, 
                 UtilFormat.getRomanNumeral(vulnerabilityStrength),
                 NamedTextColor.YELLOW
         );
-        Component duration = getValueComponent(this::getDuration, level);
-        Component damage = getValueComponent(this::getDamage, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component duration = getValueComponent(SkillStat.DURATION, this::getDuration, level);
+        Component damage = getValueComponent(SkillStat.DAMAGE, this::getDamage, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component[] components = Translations.componentLines(
                 "champions.skill.brute.threatening-shout.description",
                 vul,
@@ -181,9 +182,9 @@ public class ThreateningShout extends Skill implements Listener, InteractSkill, 
                                         player,
                                         null,
                                         new SkillDamageCause(ThreateningShout.this),
-                                        getDamage(level),
+                                        stat(player, SkillStat.DAMAGE, getDamage(level)),
                                         "Threatening Shout"));
-                                championsManager.getEffects().addEffect(target, EffectTypes.VULNERABILITY, vulnerabilityStrength, (long) (getDuration(level) * 1000L));
+                                championsManager.getEffects().addEffect(target, EffectTypes.VULNERABILITY, vulnerabilityStrength, (long) (stat(player, SkillStat.DURATION, getDuration(level)) * 1000L));
                                 UtilMessage.message(player, getName(), "champions.skill.hit-target", Component.text(target.getName(), NamedTextColor.YELLOW), getDisplayName().color(NamedTextColor.GREEN));
                                 damagedEntities.add(target);
                             }

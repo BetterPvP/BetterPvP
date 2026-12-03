@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -104,7 +105,7 @@ public class Wreath extends Skill implements InteractSkill, Listener, HealthSkil
         Component slowDuration = getValueComponent(this::getSlowDuration, level);
         Component healthPerHit = getValueComponent(this::getHealthPerEnemyHit, level);
         Component maxCharges = getValueComponent(this::getMaxCharges, level);
-        Component rechargeSeconds = getValueComponent(this::getRechargeSeconds, level);
+        Component rechargeSeconds = getValueComponent(SkillStat.COOLDOWN, this::getRechargeSeconds, level);
         return Translations.componentLines("champions.skill.warlock.wreath.description", damage, slowRoman, slowDuration, healthPerHit, maxCharges, rechargeSeconds);
     }
 
@@ -249,7 +250,7 @@ public class Wreath extends Skill implements InteractSkill, Listener, HealthSkil
                 continue; // skip if already at max charges
             }
 
-            if (!championsManager.getCooldowns().use(player, getName(), getRechargeSeconds(level), false, true, true)) {
+            if (!championsManager.getCooldowns().use(player, getName(), stat(player, SkillStat.COOLDOWN, getRechargeSeconds(level)), false, true, true)) {
                 continue; // skip if not enough time has passed
             }
 
@@ -272,7 +273,7 @@ public class Wreath extends Skill implements InteractSkill, Listener, HealthSkil
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_RAVAGER_ATTACK, 2.0f, 1.8f);
 
         if (curCharges >= getMaxCharges(level)) {
-            championsManager.getCooldowns().use(player, getName(), getRechargeSeconds(level), false, true, true);
+            championsManager.getCooldowns().use(player, getName(), stat(player, SkillStat.COOLDOWN, getRechargeSeconds(level)), false, true, true);
         }
 
         final int newCharges = curCharges - 1;

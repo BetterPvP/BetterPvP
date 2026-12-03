@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.passives;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -71,7 +72,7 @@ public class Rally extends Skill implements CooldownToggleSkill, Listener, BuffS
         Component radius = getValueComponent(this::getRadius, level, 1);
         Component resistance = Translations.component("champions.skill.effect.resistance",
                 Component.text(UtilFormat.getRomanNumeral(resistanceStrength))).color(NamedTextColor.WHITE);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.knight.rally.description", duration, radius, resistance, cooldown);
     }
 

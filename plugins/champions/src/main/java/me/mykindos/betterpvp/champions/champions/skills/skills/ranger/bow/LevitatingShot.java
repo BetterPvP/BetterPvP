@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import com.destroystokyo.paper.ParticleBuilder;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -46,7 +47,7 @@ public class LevitatingShot extends PrepareArrowSkill implements OffensiveSkill,
     @Override
     public Component[] getDescription(int level) {
         Component duration = getValueComponent(this::getDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component levitationIV = Translations.component("champions.skill.effect.levitation",
                 Component.text("IV")).color(NamedTextColor.WHITE);
         Component levitation = Translations.component("champions.skill.effect.levitation.name").color(NamedTextColor.WHITE);

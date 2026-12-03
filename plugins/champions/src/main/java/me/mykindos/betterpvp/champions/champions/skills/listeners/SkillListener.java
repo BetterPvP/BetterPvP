@@ -5,6 +5,7 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Data;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
@@ -52,16 +53,18 @@ public class SkillListener implements Listener {
     private final EnergyService energyService;
     private final ChampionsSkillManager skillManager;
     private final SkillUseGates gates;
+    private final SkillStatService skillStats;
 
     private final Map<UUID, DelayedEntry> delayedCooldowns = new WeakHashMap<>();
 
     @Inject
     SkillListener(CooldownManager cooldownManager, EnergyService energyService, ChampionsSkillManager skillManager,
-                  SkillUseGates gates) {
+                  SkillUseGates gates, SkillStatService skillStats) {
         this.cooldownManager = cooldownManager;
         this.energyService = energyService;
         this.skillManager = skillManager;
         this.gates = gates;
+        this.skillStats = skillStats;
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -77,8 +80,9 @@ public class SkillListener implements Listener {
             return;
         }
 
-        if (skill instanceof EnergySkill energySkill && !(skill instanceof ActiveToggleSkill)) {
-            if (energySkill.getEnergy(level) > 0) {
+        if (skill instanceof EnergySkill && !(skill instanceof ActiveToggleSkill)) {
+            final float energy = skillStats.getEnergy(player, skill, level);
+            if (energy > 0) {
                 if (skill instanceof CooldownSkill cooldownSkill) {
                     if (cooldownManager.hasCooldown(player, skill.getName())) {
                         if (cooldownSkill.showCooldownFinished()) {
@@ -88,7 +92,7 @@ public class SkillListener implements Listener {
                         return;
                     }
                 }
-                if (!energyService.use(player, skill.getName(), energySkill.getEnergy(level), true)) {
+                if (!energyService.use(player, skill.getName(), energy, true)) {
                     event.setCancelled(true);
                     return;
                 }
@@ -119,7 +123,7 @@ public class SkillListener implements Listener {
                 delayedCooldowns.put(id, new DelayedEntry(cooldownSkill, level));
                 // do not start cooldown now
             } else {
-                if (!cooldownManager.use(player, skill.getName(), cooldownSkill.getCooldown(level),
+                if (!cooldownManager.use(player, skill.getName(), skillStats.getCooldown(player, cooldownSkill, level),
                         cooldownSkill.showCooldownFinished(), true, cooldownSkill.isCancellable(), cooldownSkill::shouldDisplayActionBar, cooldownSkill.getPriority())) {
                     event.setCancelled(true);
                 }
@@ -262,7 +266,7 @@ public class SkillListener implements Listener {
             if (!delayed.skill.isUsingSkill(player)) {
                 cooldownManager.use(player,
                         delayed.skill.getName(),
-                        delayed.skill.getCooldown(delayed.level),
+                        skillStats.getCooldown(player, delayed.skill, delayed.level),
                         delayed.skill.showCooldownFinished(),
                         true,
                         delayed.skill.isCancellable(),

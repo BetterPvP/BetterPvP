@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
@@ -67,9 +68,9 @@ public class IcePrison extends Skill implements InteractSkill, CooldownSkill, Li
 
     @Override
     public Component[] getDescription(int level) {
-        Component sphereSize = getValueComponent(this::getSphereSize, level, 0);
-        Component duration = getValueComponent(this::getDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component sphereSize = getValueComponent(SkillStat.RADIUS, this::getSphereSize, level, 0);
+        Component duration = getValueComponent(SkillStat.DURATION, this::getDuration, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.mage.ice-prison.description", sphereSize, duration, cooldown);
     }
 
@@ -129,12 +130,14 @@ public class IcePrison extends Skill implements InteractSkill, CooldownSkill, Li
         center.getWorld().playSound(center, Sound.BLOCK_GLASS_STEP, 1f, 1f);
         center.getWorld().playSound(center, Sound.BLOCK_GLASS_BREAK, 1f, 0.8f);
 
-        for (Location loc : UtilMath.sphere(center, sphereSize, true)) {
+        final Player thrower = throwableItem.getThrower() instanceof Player p ? p : null;
+        final int size = (int) stat(thrower, SkillStat.RADIUS, sphereSize);
+        for (Location loc : UtilMath.sphere(center, size, true)) {
             if (BlockKinds.isRedstone(loc.getBlock())) continue;
             if (loc.getBlock().getType() == Material.AIR || BlockKinds.airFoliage(loc.getBlock())) {
                 int level = getLevel((Player) throwableItem.getThrower());
                 if (throwableItem.getThrower() instanceof Player player) {
-                    double duration = getDuration(level) + (((double) (center.getBlockY() - loc.getBlockY()) / sphereSize) * variance);
+                    double duration = stat(player, SkillStat.DURATION, getDuration(level)) + (((double) (center.getBlockY() - loc.getBlockY()) / size) * variance);
                     if (blockHandler.addRestoreBlock(player, loc.getBlock(), Material.ICE, (long) (duration * 1000), true, getName()) == null) {
                         continue;
                     }

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.passives;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -74,8 +75,8 @@ public class SoulBonds extends ActiveToggleSkill implements EnergySkill, HealthS
         Component healSpeed = getValueComponent(this::getHealSpeed, level);
         Component receiveMultiplier = Component.text(String.format("%.0f", getReceiveMultiplier(level) * 100), NamedTextColor.GREEN);
         Component healOnHit = getValueComponent(this::getHealOnHit, level);
-        Component energyStart = getValueComponent(this::getEnergyStartCost, level);
-        Component energyPerSec = getValueComponent(this::getEnergy, level);
+        Component energyStart = getValueComponent(SkillStat.ENERGY, this::getEnergyStartCost, level);
+        Component energyPerSec = getValueComponent(SkillStat.ENERGY, this::getEnergy, level);
         return Translations.componentLines("champions.skill.warlock.soul-bonds.description", radius, healSpeed, receiveMultiplier, healOnHit, energyStart, energyPerSec);
     }
 
@@ -129,7 +130,7 @@ public class SoulBonds extends ActiveToggleSkill implements EnergySkill, HealthS
 
     @Override
     public void toggleActive(Player player) {
-        if (championsManager.getEnergy().use(player, getName(), getEnergyStartCost(getLevel(player)), false)) {
+        if (championsManager.getEnergy().use(player, getName(), (float) stat(player, SkillStat.ENERGY, getEnergyStartCost(getLevel(player))), false)) {
             UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.warlock.soul-bonds.on", Translations.component("champions.skill.toggle.on").color(NamedTextColor.GREEN));
         }
     }
@@ -142,7 +143,7 @@ public class SoulBonds extends ActiveToggleSkill implements EnergySkill, HealthS
 
         if (player != null) {
             int level = getLevel(player);
-            if (level <= 0 || !championsManager.getEnergy().use(player, getName(), getEnergy(level) / 20, true)
+            if (level <= 0 || !championsManager.getEnergy().use(player, getName(), getEnergy(player, level) / 20, true)
                     || championsManager.getEffects().hasEffect(player, EffectTypes.SILENCE)) {
                 return false;
             } else {

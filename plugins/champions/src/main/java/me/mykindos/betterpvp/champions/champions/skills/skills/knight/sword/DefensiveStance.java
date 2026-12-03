@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword;
 
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -76,8 +77,8 @@ public class DefensiveStance extends ChannelSkill implements CooldownSkill, Inte
     public Component[] getDescription(int level) {
         Component reduction = getValueComponent(this::getDamageReduction, level, 100, 0, "%");
         Component damage = getValueComponent(this::getDamage, level);
-        Component energy = getValueComponent(this::getEnergy, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component energy = getValueComponent(SkillStat.ENERGY, this::getEnergy, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.knight.defensive-stance.description",
                 reduction,
@@ -174,7 +175,7 @@ public class DefensiveStance extends ChannelSkill implements CooldownSkill, Inte
 
             Gamer gamer = championsManager.getClientManager().search().online(player).getGamer();
             if (!gamer.isHoldingRightClick()
-                    || !championsManager.getEnergy().use(player, getName(), getEnergy(level) / 20, true)
+                    || !championsManager.getEnergy().use(player, getName(), getEnergy(player, level) / 20, true)
                     || (level <= 0)
                     || !isHolding(player)) {
 

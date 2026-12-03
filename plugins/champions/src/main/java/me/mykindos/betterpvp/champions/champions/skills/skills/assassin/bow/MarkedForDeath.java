@@ -1,6 +1,7 @@
 
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.bow;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import com.destroystokyo.paper.ParticleBuilder;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -52,7 +53,7 @@ public class MarkedForDeath extends PrepareArrowSkill implements DebuffSkill {
         Component strength = Translations.component("champions.skill.effect.vulnerability",
                 Component.text(UtilFormat.getRomanNumeral(getVulnerabilityStrength(level)))).color(NamedTextColor.WHITE);
         Component duration = getValueComponent(this::getDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component[] components = Translations.componentLines(
                 "champions.skill.assassin.marked-for-death.description",
                 strength,

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import com.destroystokyo.paper.ParticleBuilder;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -90,7 +91,7 @@ public class TetherShot extends PrepareArrowSkill implements InteractSkill, Cool
         Component duration = getValueComponent(this::getDuration, level);
         Component damage = getValueComponent(this::getDamage, level);
         Component slowDuration = getValueComponent(this::getSlowDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component slowing = Translations.component("champions.skill.effect.slowing.name").color(NamedTextColor.WHITE);
         return Translations.componentLines("champions.skill.ranger.tether-shot.description", radius, duration, damage, slowDuration, cooldown, slowing);
     }

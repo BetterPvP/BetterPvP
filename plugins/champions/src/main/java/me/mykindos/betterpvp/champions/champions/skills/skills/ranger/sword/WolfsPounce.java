@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.sword;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.AllArgsConstructor;
@@ -77,7 +78,7 @@ public class WolfsPounce extends ChargeSkill implements InteractSkill, CooldownS
         Component chargePerSecond = getValueComponent(this::getChargePerSecond, level, 0);
         Component damage = getValueComponent(this::getDamage, level);
         Component slowDuration = getValueComponent(this::getSlowDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component slownessII = Translations.component("champions.skill.effect.slowness",
                 Component.text("II")).color(NamedTextColor.WHITE);
         return Translations.componentLines("champions.skill.ranger.wolfs-pounce.description", chargePerSecond, damage, slowDuration, cooldown, slownessII);
@@ -143,7 +144,7 @@ public class WolfsPounce extends ChargeSkill implements InteractSkill, CooldownS
         championsManager.getCooldowns().removeCooldown(player, getName(), true);
         championsManager.getCooldowns().use(player,
                 getName(),
-                getCooldown(level),
+                getCooldown(player, level),
                 true,
                 true,
                 isCancellable(),

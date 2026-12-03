@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
@@ -83,8 +84,8 @@ public class UnstoppableForce extends ChannelSkill implements InteractSkill, Ene
     @Override
     public Component[] getDescription(int level) {
         Component damage = getValueComponent(this::getDamage, level);
-        Component energy = getValueComponent(this::getEnergy, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component energy = getValueComponent(SkillStat.ENERGY, this::getEnergy, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines(
                 "champions.skill.knight.unstoppable-force.description",
                 damage,
@@ -135,7 +136,7 @@ public class UnstoppableForce extends ChannelSkill implements InteractSkill, Ene
             if (level <= 0) {
                 finishUnstoppableForce(player);
                 iterator.remove();
-            } else if (!championsManager.getEnergy().use(player, getName(), getEnergy(level) / 20, true)) {
+            } else if (!championsManager.getEnergy().use(player, getName(), getEnergy(player, level) / 20, true)) {
                 finishUnstoppableForce(player);
                 iterator.remove();
             } else if (!isHolding(player)) {
@@ -187,7 +188,7 @@ public class UnstoppableForce extends ChannelSkill implements InteractSkill, Ene
     }
 
     private void finishUnstoppableForce(Player player) {
-        championsManager.getCooldowns().use(player, getName(), getCooldown(getLevel(player)), true,
+        championsManager.getCooldowns().use(player, getName(), getCooldown(player, getLevel(player)), true,
                 true, false, isHolding(player) && (getType() == SkillType.AXE));
         championsManager.getEffects().removeEffect(player, EffectTypes.NO_JUMP, getName());
         removeStepHeight(player);

@@ -9,6 +9,9 @@ import me.mykindos.betterpvp.champions.champions.builds.GamerBuilds;
 import me.mykindos.betterpvp.champions.champions.builds.RoleBuild;
 import me.mykindos.betterpvp.champions.champions.builds.menus.events.SkillUpdateEvent;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillWeapons;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModifier;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
@@ -26,6 +29,7 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.Objects;
@@ -448,5 +452,92 @@ public abstract class Skill implements IChampionsSkill {
     @Override
     public boolean isHolding(Player player) {
         return hasSkill(player) && SkillWeapons.isHolding(player, getType());
+    }
+
+    // ---- Modifiable stats (CLANS-211) ----
+
+    /** The player whose modifiers {@link #getValueComponent(SkillStat, IntToDoubleFunction, int)} shows, if any. */
+    private static final ThreadLocal<Player> DESCRIPTION_VIEWER = new ThreadLocal<>();
+
+    /**
+     * @param player the player using the skill, or null for no one
+     * @param base   this skill's own value of {@code stat} for the player's level
+     * @return {@code base} with every {@link SkillStatModifier} the player has applied, then the stat's floor
+     */
+    public double stat(@Nullable Player player, SkillStat stat, double base) {
+        final SkillStatService stats = championsManager.getSkillStats();
+        return stats == null ? base : stats.apply(player, this, stat, base);
+    }
+
+    /**
+     * @return this skill's cooldown at {@code level} for {@code player}, in seconds, with their modifiers applied
+     * @throws ClassCastException if this skill has no cooldown
+     */
+    public double getCooldown(@Nullable Player player, int level) {
+        return stat(player, SkillStat.COOLDOWN, ((CooldownSkill) this).getCooldown(level));
+    }
+
+    /**
+     * @return this skill's energy cost at {@code level} for {@code player}, with their modifiers applied, 0 if it
+     * costs no energy
+     */
+    public float getEnergy(@Nullable Player player, int level) {
+        final float base;
+        if (this instanceof EnergySkill energySkill) {
+            base = energySkill.getEnergy(level);
+        } else if (this instanceof EnergyChannelSkill channelSkill) {
+            base = channelSkill.getEnergy(level);
+        } else {
+            return 0;
+        }
+        return (float) stat(player, SkillStat.ENERGY, base);
+    }
+
+    /**
+     * The description at {@code level} as {@code viewer} sees it: values described with a {@link SkillStat} show
+     * the viewer's modifiers.
+     *
+     * @param viewer the player reading the description, or null for the unmodified values
+     */
+    public Component[] getDescription(@Nullable Player viewer, int level) {
+        final Player previous = DESCRIPTION_VIEWER.get();
+        DESCRIPTION_VIEWER.set(viewer);
+        try {
+            return getDescription(level);
+        } finally {
+            if (previous == null) {
+                DESCRIPTION_VIEWER.remove();
+            } else {
+                DESCRIPTION_VIEWER.set(previous);
+            }
+        }
+    }
+
+    /**
+     * As {@link #getValueComponent(IntToDoubleFunction, int)}, for a value that is {@code stat} of this skill, so it
+     * shows the modifiers of the player reading the description (see {@link #getDescription(Player, int)}).
+     */
+    public Component getValueComponent(SkillStat stat, IntToDoubleFunction method, int level) {
+        return getValueComponent(viewed(stat, method), level);
+    }
+
+    public Component getValueComponent(SkillStat stat, IntToDoubleFunction method, int level, int decimalPlaces) {
+        return getValueComponent(viewed(stat, method), level, decimalPlaces);
+    }
+
+    public Component getValueComponent(SkillStat stat, IntToDoubleFunction method, int level, double multiplier, int decimalPlaces) {
+        return getValueComponent(viewed(stat, method), level, multiplier, decimalPlaces);
+    }
+
+    public Component getValueComponent(SkillStat stat, IntToDoubleFunction method, int level, double multiplier, int decimalPlaces, String suffix) {
+        return getValueComponent(viewed(stat, method), level, multiplier, decimalPlaces, suffix);
+    }
+
+    private IntToDoubleFunction viewed(SkillStat stat, IntToDoubleFunction method) {
+        final Player viewer = DESCRIPTION_VIEWER.get();
+        if (viewer == null) {
+            return method;
+        }
+        return level -> stat(viewer, stat, method.applyAsDouble(level));
     }
 }

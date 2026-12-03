@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.axe;
 
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.AllArgsConstructor;
@@ -105,7 +106,7 @@ public class Clone extends Skill implements InteractSkill, CooldownSkill, Listen
         Component baseHealth = getValueComponent(this::getBaseHealth, level);
         Component healthRegen = getValueComponent(this::getHealthRegen, level);
         Component effectDuration = getValueComponent(this::getBaseEffectDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component blindnessII = Translations.component("champions.skill.effect.blindness",
                 Component.text("II")).color(NamedTextColor.WHITE);
         Component slownessI = Translations.component("champions.skill.effect.slowness",

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.passives;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -60,7 +61,7 @@ public class RootingAxe extends Skill implements PassiveSkill, CooldownSkill, De
     @Override
     public Component[] getDescription(int level) {
         Component duration = getValueComponent(this::getDuration, level);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.mage.rooting-axe.description", duration, cooldown);
     }
 
@@ -107,7 +108,7 @@ public class RootingAxe extends Skill implements PassiveSkill, CooldownSkill, De
             if (BlockKinds.airFoliage(blockUnder) && !BlockKinds.airFoliage(blockMoreUnder)) {
                 if (!BlockKinds.airFoliage(block) && !block.isLiquid() && !blockMoreUnder.isLiquid()) {
 
-                    if (championsManager.getCooldowns().use(damager, getName(), getCooldown(level), false)) {
+                    if (championsManager.getCooldowns().use(damager, getName(), getCooldown(damager, level), false)) {
                         damagee.teleport(damagee.getLocation().add(0, -1, 0));
                         damagee.getWorld().playEffect(damagee.getLocation(), Effect.DESTROY_BLOCK, damagee.getLocation().getBlock().getBlockData());
                         championsManager.getEffects().addEffect(damagee, damager, EffectTypes.NO_JUMP, (long) (getDuration(level) * 1000));

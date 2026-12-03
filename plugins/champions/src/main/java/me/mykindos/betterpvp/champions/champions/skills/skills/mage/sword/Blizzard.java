@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -73,7 +74,7 @@ public class Blizzard extends ChannelSkill implements InteractSkill, EnergyChann
     @Override
     public Component[] getDescription(int level) {
         Component slowDuration = getValueComponent(this::getSlowDuration, level);
-        Component energy = getValueComponent(this::getEnergy, level);
+        Component energy = getValueComponent(SkillStat.ENERGY, this::getEnergy, level);
         Component slownessIII = Translations.component("champions.skill.effect.slowness",
                 Component.text("III")).color(NamedTextColor.WHITE);
         return Translations.componentLines("champions.skill.mage.blizzard.description", slowDuration, energy, slownessIII);
@@ -174,7 +175,7 @@ public class Blizzard extends ChannelSkill implements InteractSkill, EnergyChann
             int level = getLevel(player);
             if (!hasSkill(player)) {
                 iterator.remove();
-            } else if (!championsManager.getEnergy().use(player, getName(), getEnergy(level) / 20, true)) {
+            } else if (!championsManager.getEnergy().use(player, getName(), getEnergy(player, level) / 20, true)) {
                 iterator.remove();
             } else if (!isHolding(player)) {
                 iterator.remove();

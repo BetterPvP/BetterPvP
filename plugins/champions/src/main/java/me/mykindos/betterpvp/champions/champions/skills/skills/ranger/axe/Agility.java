@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.axe;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import com.destroystokyo.paper.ParticleBuilder;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -73,7 +74,7 @@ public class Agility extends Skill implements InteractSkill, CooldownSkill, List
                 Component.text(UtilFormat.getRomanNumeral(speedStrength))).color(NamedTextColor.WHITE);
         Component duration = getValueComponent(this::getDuration, level);
         Component damageReduction = getValueComponent(this::getDamageReduction, level, 100, 0);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.ranger.agility.description", speed, duration, damageReduction, cooldown);
     }
 

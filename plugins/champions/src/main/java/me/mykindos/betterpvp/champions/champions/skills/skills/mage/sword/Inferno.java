@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword;
 
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -78,7 +79,7 @@ public class Inferno extends ChannelSkill implements InteractSkill, EnergyChanne
     public Component[] getDescription(int level) {
         Component fireDuration = getValueComponent(this::getFireDuration, level);
         Component damage = getValueComponent(this::getDamage, level);
-        Component energy = getValueComponent(this::getEnergyPerSecond, level);
+        Component energy = getValueComponent(SkillStat.ENERGY, this::getEnergyPerSecond, level);
         return Translations.componentLines("champions.skill.mage.inferno.description", fireDuration, damage, energy);
     }
 
@@ -178,7 +179,7 @@ public class Inferno extends ChannelSkill implements InteractSkill, EnergyChanne
             if (level <= 0) {
                 iterator.remove();
             }
-            if (!championsManager.getEnergy().use(cur, getName(), getEnergy(level) / 20, true)) {
+            if (!championsManager.getEnergy().use(cur, getName(), getEnergy(cur, level) / 20, true)) {
                 iterator.remove();
             } else {
                 Item fire = cur.getWorld().dropItem(cur.getEyeLocation(), new ItemStack(Material.BLAZE_POWDER));

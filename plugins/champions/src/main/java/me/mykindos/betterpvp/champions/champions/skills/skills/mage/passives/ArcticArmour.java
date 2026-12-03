@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.passives;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
@@ -73,8 +74,8 @@ public class ArcticArmour extends ActiveToggleSkill implements EnergySkill, Defe
     public Component[] getDescription(int level) {
         Component radius = getValueComponent(this::getRadius, level);
         Component slowDuration = getValueComponent(this::getSlowDuration, level);
-        Component energyStartCost = getValueComponent(this::getEnergyStartCost, level);
-        Component energy = getValueComponent(this::getEnergy, level);
+        Component energyStartCost = getValueComponent(SkillStat.ENERGY, this::getEnergyStartCost, level);
+        Component energy = getValueComponent(SkillStat.ENERGY, this::getEnergy, level);
         Component resistanceI = Translations.component("champions.skill.effect.resistance",
                 Component.text("I")).color(NamedTextColor.WHITE);
         Component slownessI = Translations.component("champions.skill.effect.slowness",
@@ -128,7 +129,7 @@ public class ArcticArmour extends ActiveToggleSkill implements EnergySkill, Defe
             return false;
         }
 
-        if (!championsManager.getEnergy().use(player, getName(), getEnergy(level) / 20, true)) {
+        if (!championsManager.getEnergy().use(player, getName(), getEnergy(player, level) / 20, true)) {
             return false;
         }
 
@@ -227,7 +228,7 @@ public class ArcticArmour extends ActiveToggleSkill implements EnergySkill, Defe
 
     @Override
     public void toggleActive(Player player) {
-        if (championsManager.getEnergy().use(player, getName(), getEnergyStartCost(getLevel(player)), false)) {
+        if (championsManager.getEnergy().use(player, getName(), (float) stat(player, SkillStat.ENERGY, getEnergyStartCost(getLevel(player))), false)) {
             UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.mage.arctic-armour.on", Translations.component("champions.skill.toggle.on").color(NamedTextColor.GREEN));
         }
         else

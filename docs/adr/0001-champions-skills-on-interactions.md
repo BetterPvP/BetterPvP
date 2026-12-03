@@ -52,8 +52,13 @@ What the spike added:
 - **`Skill.interactionDriven`:** makes a ported skill's legacy handlers do nothing. `SkillListener` and
   `SkillActivationListener` skip ported skills.
 
-It compiles, and the existing skill-listener tests pass. It was **not** run on a live server or load-tested. Behaviour
-parity is judged by reading the code. Proving it in play is the job of the CLANS-227 pilot.
+To test an override coming from an item, the spike also adds a **Recoil Augment**. While a player holds an axe with
+it socketed, Leap throws them backwards instead (`SkillChainService.overrideWhenSocketed` reads the held weapon's
+sockets). The wall kick, cooldown and gates are unchanged.
+
+It compiles, and the existing skill-listener tests pass. It was playtested on a standalone server: Leap (with the wall
+kick) and Static Lazer work, after the fix for gap 14, and the Recoil Augment overrides Leap only while its axe is held. It was not load-tested, and full behaviour parity is still the
+job of the CLANS-227 pilot.
 
 ## Findings: what fits
 
@@ -89,6 +94,29 @@ Each gap is assigned to the subtask that should close it.
 | 11 | **Behaviour hidden in gate methods.** Leap's wall kick runs inside `canUse`, so it fires even while Leap is on cooldown. Expect more of these. | Leap | Audit each skill's `canUse` / `shouldCancel*` while porting it. | CLANS-227 / CLANS-228 |
 | 12 | **A third level calculation** was needed to give the interaction the real level, because `getLevel` is muted for ported skills. | All three | `SkillLevelService` first, so every path shares one calculation. | CLANS-209 |
 | 13 | **Passives must not fire the use event.** They never did. Firing it on every hit would run the silence and safe-zone gates and their messages. | Barbed Arrows | Fire the use event for actives only (the spike does). | CLANS-227 |
+| 14 | **A plugin silently gets its own interaction services.** `CoreServices` didn't expose `InteractionExecutor`, `ActiveInteractionTracker` or `InteractionStateManager`. They have `@Inject` constructors, so Dagger built Champions a second copy of each. Nothing ticks the second tracker, so a `Running` interaction never advances and its chain swallows every later click. Leap hid this, because it finishes on the click. | Static Lazer (found in playtest) | Expose all three through `CoreServices`. The spike does this. Add a test that a plugin component returns core's instances. | CLANS-283 (health) |
+| 15 | **Plugins can't add socketables.** Core's socketable set is a closed Dagger multibinding, so only core's runes and gems get Imbuement Pedestal recipes. `SocketableRegistry` isn't in `CoreServices`, so a plugin's socketable can't be registered, and an item holding one loads with it as an unknown rune. The spike's Recoil Augment had to live in core for this reason. | Recoil Augment | Let a plugin register socketables with core: expose the registry through `CoreServices`, and have the pedestal recipes pick up socketables registered later. Augment definitions then live in Champions next to the skills they change. | CLANS-212 / CLANS-214 |
+
+## Where behaviour is registered
+
+In the spike, `SkillInteractionListener` ports every skill and registers every override (`chains.port(...)`,
+`chains.overrideWhenSocketed(...)`). That was only a convenient place that runs at startup. The real system has no
+registration calls at all: Dagger collects two sets.
+
+- **A skill's behaviour is bound with the skill.** Each interaction class has an `@Inject` constructor for what it
+  uses and states its own skill and trigger. Each role's module binds it with `@Binds @IntoSet SkillInteraction<?>`.
+  The trigger lives on the interaction because it can't be worked out from the slot: weapon skills start on right
+  click, drop or left click, and passives on damage, the bow or ticks.
+- **An override is bound with its augment.** Each override augment states which skill (skill-specific) or which tag
+  (generic) it changes and supplies the replacement, bound with `@Binds @IntoSet SkillOverride`. A skill can't own its
+  overrides: it would have to know every augment that rewrites it, and a generic override like Multishot applies to
+  many skills.
+- **`SkillChainService` takes both sets** in its constructor. A skill runs as an interaction exactly when one is bound
+  for it, which replaces the spike's `interactionDriven` flag. Adding a skill port or an augment is a new class and one
+  binding, with no edits to the skill, the router or the listener.
+
+`SkillInteraction` reads the level through `SkillChainService` today, so `SkillChainService` taking the set of
+interactions would be a dependency cycle. Moving the level calculation to `SkillLevelService` (CLANS-209) breaks it.
 
 ## Performance
 
@@ -106,13 +134,17 @@ Not measured. This is reasoning only.
 ## Consequences
 
 - **CLANS-219** is a node swap per player, through the chain source. It no longer needs the per-player guard
-  approach.
-- **CLANS-226** takes gaps 1-4, 7 and 8 (6 is optional), and should build on the executor overload from the
-  spike.
+  approach. Overrides are bound per augment into a `SkillOverride` set, and resolved from the held weapon's and
+  armour's sockets.
+- **CLANS-226** takes gaps 1-4, 7 and 8 (6 is optional), and should build on the executor overload from the spike.
+  It needs CLANS-283 (gap 14) first, or any channel it ports won't tick.
 - **CLANS-227** builds the real adapter (gaps 5, 9, 10, 13), ports one role, and replaces the spike's
-  `interactionDriven` flag with the real switch between the legacy and interaction paths.
+  `interactionDriven` flag with the real switch between the legacy and interaction paths: the set of bound
+  `SkillInteraction`s.
 - **CLANS-218** gives projectile skills one launch path built on the new projectile inputs.
-- **CLANS-209** should land before CLANS-227, so the adapter reads one level calculation.
+- **CLANS-212 / CLANS-214** take gap 15, so augment definitions can live in Champions and still socket at the pedestal.
+- **CLANS-209** should land before CLANS-227, so the adapter reads one level calculation and `SkillChainService` can
+  take the bound interactions without a dependency cycle.
 - **Risk:** migrating 108 skills will cause behaviour regressions. Each role needs a playtest before the next one
   moves. Running state is lost when a player's chain is swapped (an override applied mid-channel cancels it), which
   is acceptable.

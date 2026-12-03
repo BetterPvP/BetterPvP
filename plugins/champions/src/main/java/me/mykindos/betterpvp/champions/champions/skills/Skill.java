@@ -30,18 +30,14 @@ import me.mykindos.betterpvp.champions.champions.skills.types.TeamSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.UtilitySkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.WorldSkill;
-import me.mykindos.betterpvp.champions.effects.ChampionsEffectTypes;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
-import me.mykindos.betterpvp.core.effects.Effect;
-import me.mykindos.betterpvp.core.effects.EffectType;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 
 import java.util.Objects;
@@ -491,40 +487,19 @@ public abstract class Skill implements IChampionsSkill {
         return Optional.empty();
     }
 
+    /**
+     * @return the level of this skill for the player, with every level modifier's bonus, 0 if they don't have it
+     */
     protected int getLevel(Player player) {
-        Optional<BuildSkill> skillOptional = getSkill(player);
-        int level = skillOptional.map(BuildSkill::getLevel).orElse(0);
-
-        if (level == 0) return 0;
-
-        //prevent passive skills working in spectator
-        if (this instanceof PassiveSkill passiveSkill &&
-                player.getGameMode() == GameMode.SPECTATOR &&
-                !passiveSkill.enabledInSpectator()) {
-            return 0;
-        }
-
-        // If its a passive that has no action, return standard level
-        // Passives such as intimidation and backstab do not gain additional levels from boosters
-        if(this.getType().isPassive() && !(this instanceof ToggleSkill)) {
-            return level;
-        }
-
-        if (SkillWeapons.isHolding(player, getType()) && SkillWeapons.hasBooster(player)) {
-            level++;
-        }
-
-        EffectType effectType = ChampionsEffectTypes.getBoostEffectForSkill(getType());
-        if (effectType != null) {
-            Optional<Effect> effectOptional = championsManager.getEffects().getEffect(player, effectType);
-            if (effectOptional.isPresent()) {
-                level += effectOptional.get().getAmplifier();
-            }
-        }
-
-        return level;
+        return championsManager.getSkillLevels().getEffectiveLevel(player, this);
     }
 
+    /**
+     * @return the level the player's active build gives this skill, without bonuses, 0 if it doesn't hold it
+     */
+    public int getBuildLevel(Player player) {
+        return getSkill(player).map(BuildSkill::getLevel).orElse(0);
+    }
 
     @Override
     public boolean isHolding(Player player) {

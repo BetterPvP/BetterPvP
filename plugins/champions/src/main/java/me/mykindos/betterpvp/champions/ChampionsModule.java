@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.champions.champions.commands.KitConfig;
 import me.mykindos.betterpvp.champions.champions.roles.RolesFeature;
 import me.mykindos.betterpvp.champions.champions.skills.SkillDisplayConfig;
 import me.mykindos.betterpvp.champions.champions.skills.SkillsFeature;
+import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelModule;
 import me.mykindos.betterpvp.champions.combat.ChampionsCombatConfig;
 import me.mykindos.betterpvp.champions.combat.CombatFeature;
 import me.mykindos.betterpvp.champions.commands.AdminFeature;
@@ -29,7 +30,7 @@ import me.mykindos.betterpvp.core.framework.feature.Feature;
 /**
  * The features of the Champions plugin and its typed configs. Each feature is built only on servers it runs on.
  */
-@Module
+@Module(includes = SkillLevelModule.class)
 interface ChampionsModule {
 
     @Binds

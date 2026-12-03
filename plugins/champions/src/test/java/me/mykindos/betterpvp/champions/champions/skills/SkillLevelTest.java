@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
 import me.mykindos.betterpvp.champions.champions.builds.GamerBuilds;
 import me.mykindos.betterpvp.champions.champions.builds.RoleBuild;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
+import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevels;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.core.Core;
@@ -74,6 +75,7 @@ class SkillLevelTest {
         when(manager.getBuilds()).thenReturn(buildManager);
         when(manager.getRoles()).thenReturn(roles);
         when(manager.getEffects()).thenReturn(effects);
+        when(manager.getSkillLevels()).thenReturn(SkillLevels.standard(effects));
         when(effects.getEffect(eq(player), any())).thenReturn(Optional.empty());
         final Client client = mock(Client.class, RETURNS_DEEP_STUBS);
         when(client.getGamer().getPlayer()).thenReturn(player);

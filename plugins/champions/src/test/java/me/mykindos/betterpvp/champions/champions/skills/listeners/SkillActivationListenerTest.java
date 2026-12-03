@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.champions.champions.builds.GamerBuilds;
 import me.mykindos.betterpvp.champions.champions.builds.RoleBuild;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevels;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
 import me.mykindos.betterpvp.champions.effects.ChampionsEffectTypes;
@@ -107,7 +108,7 @@ class SkillActivationListenerTest {
         final Plugin plugin = MockBukkit.createMockPlugin();
         server.getPluginManager().registerEvent(PlayerUseSkillEvent.class, mock(Listener.class), EventPriority.NORMAL,
                 (l, e) -> used.add((PlayerUseSkillEvent) e), plugin);
-        listener = new SkillActivationListener(builds, roles, cooldowns, effects, clients, mock(ItemFactory.class));
+        listener = new SkillActivationListener(builds, roles, cooldowns, SkillLevels.standard(effects), clients, mock(ItemFactory.class));
     }
 
     @AfterEach

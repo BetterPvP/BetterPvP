@@ -244,6 +244,7 @@ public final class PluginHarness<P extends BPvPPlugin, C> implements AutoCloseab
             MockBukkit.unmock();
             pluginLookups.close();
             Core.setCurrentRealm(previousRealm);
+            TestPostgres.close(database);
         }
     }
 

@@ -1,5 +1,7 @@
 package me.mykindos.betterpvp.core.framework.feature;
 
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import me.mykindos.betterpvp.core.database.AsyncDSLContext;
 import me.mykindos.betterpvp.core.database.Database;
@@ -15,6 +17,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -73,13 +76,35 @@ public final class TestPostgres {
             throw new IllegalStateException("Could not create " + name, e);
         }
 
-        final DataSource source = server().getDatabase("postgres", name);
+        final DataSource source = pooled(name);
         final ClassLoader classLoader = TestPostgres.class.getClassLoader();
         migrate(source, classLoader, "classpath:core-migrations/postgres/", "global");
         if (location != null) {
             migrate(source, classLoader, location, table);
         }
         return source;
+    }
+
+    /**
+     * The database behind a pool, as a server's is. Without one every query opens a connection of its own, which starts
+     * a Postgres backend, and code that queries once per row, such as loading the shops, spends seconds doing that.
+     * Tests that don't {@link #close} their database leave the pool, which lets its idle connections go.
+     */
+    private static DataSource pooled(String name) {
+        final HikariConfig config = new HikariConfig();
+        config.setPoolName(name);
+        config.setDataSource(server().getDatabase("postgres", name));
+        config.setMaximumPoolSize(4);
+        config.setMinimumIdle(0);
+        config.setIdleTimeout(TimeUnit.SECONDS.toMillis(10));
+        return new HikariDataSource(config);
+    }
+
+    /** Closes the pool behind {@code database}, giving its connections back to the server. */
+    public static void close(@NotNull Database database) {
+        if (database.getConnection().getDataSource() instanceof HikariDataSource pool) {
+            pool.close();
+        }
     }
 
     private static void migrate(DataSource source, ClassLoader classLoader, String location, String table) {
@@ -95,7 +120,8 @@ public final class TestPostgres {
     private static synchronized EmbeddedPostgres server() {
         if (postgres == null) {
             try {
-                postgres = EmbeddedPostgres.start();
+                // Room for the pools of tests that never close their database, until their idle connections go
+                postgres = EmbeddedPostgres.builder().setServerConfig("max_connections", "300").start();
             } catch (IOException e) {
                 throw new UncheckedIOException("Could not start the embedded Postgres", e);
             }

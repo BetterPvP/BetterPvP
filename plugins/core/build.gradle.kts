@@ -98,6 +98,8 @@ dependencies {
     // PluginHarness, which boots a plugin's component in MockBukkit over an embedded Postgres
     testFixturesApi(libs.bundles.test)
     testFixturesApi("org.mockito:mockito-core:5.23.0")
+    // TestPostgres pools each database's connections, as a server's database does
+    testFixturesImplementation(libs.hikari.cp)
     // OptionalPlugins makes a plugin instance without running its constructor, the version Mockito brings
     testFixturesImplementation("org.objenesis:objenesis:3.3")
     // CoreServices hands out services built on PacketEvents, and a proxy of it loads every type it returns

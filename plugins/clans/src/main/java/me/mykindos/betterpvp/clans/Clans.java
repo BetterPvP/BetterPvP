@@ -1,3 +1,4 @@
+// CI cache trial: a change in Clans only (do not merge)
 package me.mykindos.betterpvp.clans;
 
 import lombok.CustomLog;

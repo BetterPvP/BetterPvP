@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.interaction;
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
 import me.mykindos.betterpvp.core.interaction.listener.InteractionListener;
+import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 import me.mykindos.betterpvp.core.interaction.state.InteractionStateManager;
 import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
 import me.mykindos.betterpvp.core.interaction.tracker.HoldTracker;
@@ -22,9 +23,9 @@ public final class InteractionsFeature implements Feature {
 
     @Inject
     InteractionsFeature(InteractionListener inputs, InteractionStateManager state, ActiveInteractionTracker active,
-                        HoldTracker holds) {
-        this.listeners = List.of(inputs, holds);
-        this.tickers = List.of(state, active);
+                        HoldTracker holds, ActorStateStore actorState) {
+        this.listeners = List.of(inputs, holds, actorState);
+        this.tickers = List.of(state, active, actorState);
     }
 
     @Override

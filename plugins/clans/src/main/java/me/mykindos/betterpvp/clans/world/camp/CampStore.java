@@ -1,0 +1,180 @@
+package me.mykindos.betterpvp.clans.world.camp;
+
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import lombok.CustomLog;
+import me.mykindos.betterpvp.core.world.site.SiteKey;
+import me.mykindos.betterpvp.core.world.site.storage.SiteRecord;
+import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
+import me.mykindos.betterpvp.core.world.site.storage.StaleSiteRecordException;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Reads and writes camp records, through whatever {@link SiteStorage} is bound.
+ * <p>
+ * A record is held for as long as the clan is around, because the questions asked of it come from the main thread
+ * while a world is being opened and cannot wait on a store that may be another machine away. Each {@link #load(long)}
+ * reads it again, so a camp opened here starts from what was last written anywhere. Writing is never waited on.
+ * <p>
+ * Each record is written at the version it was read at, one write at a time per clan, so a record some other server
+ * has written since is refused rather than overwritten. A refused record is read again, so this server holds what the
+ * other one wrote and its next write lands on top of it.
+ */
+@Singleton
+@CustomLog
+public class CampStore {
+
+    private final SiteStorage storage;
+    private final Map<Long, Camp> records = new ConcurrentHashMap<>();
+    private final Map<Long, Long> versions = new ConcurrentHashMap<>();
+    private final Map<Long, CompletableFuture<Void>> writing = new ConcurrentHashMap<>();
+    private final Set<Long> changed = ConcurrentHashMap.newKeySet();
+
+    @Inject
+    CampStore(@NotNull SiteStorage storage) {
+        this.storage = storage;
+    }
+
+    /**
+     * Reads a clan's camp, or makes an empty one for a clan that has never had a camp before, and fails when the record
+     * cannot be read. Reading is what puts it within reach of {@link #cached(long)}, so anything that will need it
+     * should ask well before it does.
+     * <p>
+     * A camp read before is read again, because another server may have hosted and written it since. The newer record
+     * replaces the held one only while this server has nothing of its own still to write, since that would be lost.
+     */
+    public @NotNull CompletableFuture<Camp> load(long clanId) {
+        return storage.read(Camps.keyFor(clanId))
+                .thenApply(found -> {
+                    final Optional<Camp> camp = found.map(record -> record.as(Camp.class));
+                    final long version = found.map(SiteRecord::getVersion).orElse(0L);
+                    final Long held = versions.putIfAbsent(clanId, version);
+                    if (held != null && version > held && camp.isPresent() && !writingOwnChanges(clanId)) {
+                        records.put(clanId, camp.get());
+                        versions.put(clanId, version);
+                    }
+                    return camp;
+                })
+                .whenComplete((found, ex) -> {
+                    if (ex != null) {
+                        // Nothing is held in its place, so the next load reads it again and no camp opens empty
+                        log.error("Could not read the camp record for clan {}", clanId, ex).submit();
+                    }
+                })
+                .thenApply(found -> records.computeIfAbsent(clanId, unused -> found.orElseGet(Camp::new)));
+    }
+
+    private boolean writingOwnChanges(long clanId) {
+        final CompletableFuture<Void> write = writing.get(clanId);
+        return changed.contains(clanId) || (write != null && !write.isDone());
+    }
+
+    /** A clan's camp as it was last read, or empty when it has not been read yet. */
+    public @NotNull Optional<Camp> cached(long clanId) {
+        return Optional.ofNullable(records.get(clanId));
+    }
+
+    /** Notes that a clan's camp changed, so the next {@link #flush()} writes it down. */
+    public void changed(long clanId) {
+        changed.add(clanId);
+    }
+
+    /** Writes every camp that changed since the last flush. */
+    public @NotNull CompletableFuture<Void> flush() {
+        final List<CompletableFuture<Void>> writes = new ArrayList<>();
+        for (Long clanId : List.copyOf(changed)) {
+            changed.remove(clanId);
+            writes.add(save(clanId));
+        }
+        return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
+    }
+
+    /**
+     * Writes what is held for a clan, and fails when it was not written, so a caller that lets go of the camp
+     * afterwards keeps it instead. Does nothing for one that is not held at all.
+     */
+    public @NotNull CompletableFuture<Void> save(long clanId) {
+        final Camp camp = records.get(clanId);
+        if (camp == null) {
+            return CompletableFuture.completedFuture(null);
+        }
+
+        changed.remove(clanId);
+        final byte[] data;
+        try {
+            data = SiteStorage.MAPPER.writeValueAsBytes(camp);
+        } catch (Exception ex) {
+            log.error("Could not write the camp record for clan {}", clanId, ex).submit();
+            changed.add(clanId);
+            return CompletableFuture.failedFuture(ex);
+        }
+
+        return writing.compute(clanId, (id, previous) -> previous == null
+                ? write(clanId, data)
+                // A write that failed does not stop the next one, which carries the latest camp anyway
+                : previous.handle((unused, ex) -> null).thenCompose(unused -> write(clanId, data)));
+    }
+
+    private @NotNull CompletableFuture<Void> write(long clanId, byte @NotNull [] data) {
+        final Long version = versions.get(clanId);
+        if (version == null) {
+            log.warn("Not writing the camp record for clan {}, it was never read", clanId).submit();
+            return CompletableFuture.failedFuture(new IllegalStateException("The camp record for clan " + clanId
+                    + " was never read"));
+        }
+
+        return storage.write(Camps.keyFor(clanId), data, version)
+                .thenAccept(written -> versions.replace(clanId, version, written))
+                .exceptionallyCompose(ex -> {
+                    if (ex.getCause() instanceof StaleSiteRecordException) {
+                        log.warn("Not writing the camp record for clan {}, it was written elsewhere since. Reading it again",
+                                clanId).submit();
+                        return reread(clanId).thenCompose(unused -> CompletableFuture.failedFuture(ex));
+                    }
+                    log.error("Could not write the camp record for clan {}", clanId, ex).submit();
+                    // The next flush tries again
+                    changed.add(clanId);
+                    return CompletableFuture.failedFuture(ex);
+                });
+    }
+
+    private @NotNull CompletableFuture<Void> reread(long clanId) {
+        return storage.read(Camps.keyFor(clanId))
+                .thenAccept(found -> found.ifPresent(record -> {
+                    if (records.containsKey(clanId)) {
+                        records.put(clanId, record.as(Camp.class));
+                        versions.put(clanId, record.getVersion());
+                    }
+                }))
+                .exceptionally(ex -> {
+                    log.error("Could not read the camp record for clan {} again", clanId, ex).submit();
+                    return null;
+                });
+    }
+
+    /** Throws a camp away for good, for a clan that no longer exists. */
+    public void delete(long clanId) {
+        records.remove(clanId);
+        versions.remove(clanId);
+        writing.remove(clanId);
+        changed.remove(clanId);
+        storage.delete(Camps.keyFor(clanId)).exceptionally(ex -> {
+            log.error("Could not delete the camp record for clan {}", clanId, ex).submit();
+            return null;
+        });
+    }
+
+    /** Drops what is held in memory without touching the store. */
+    public void forget(long clanId) {
+        records.remove(clanId);
+        versions.remove(clanId);
+    }
+}

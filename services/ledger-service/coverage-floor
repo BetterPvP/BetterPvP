@@ -1,0 +1,2 @@
+# Line coverage this module may not fall below, in percent. Only raise it. Checked by ./gradlew coverageFloors.
+ledger-service=94

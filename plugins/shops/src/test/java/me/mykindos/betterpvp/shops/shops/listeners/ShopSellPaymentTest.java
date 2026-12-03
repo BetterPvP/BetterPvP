@@ -1,0 +1,145 @@
+package me.mykindos.betterpvp.shops.shops.listeners;
+
+import me.mykindos.betterpvp.core.client.gamer.Gamer;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.components.shops.ShopCurrency;
+import me.mykindos.betterpvp.core.components.shops.events.PlayerSellItemEvent;
+import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
+import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerParty;
+import me.mykindos.betterpvp.core.framework.economy.ledger.Movement;
+import me.mykindos.betterpvp.core.inventory.inventory.Inventory;
+import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.ledger.LedgerReceipt;
+import me.mykindos.betterpvp.ledger.LedgerStatus;
+import me.mykindos.betterpvp.shops.Shops;
+import me.mykindos.betterpvp.shops.shops.ShopManager;
+import me.mykindos.betterpvp.shops.shops.items.DynamicShopItem;
+import me.mykindos.betterpvp.shops.shops.services.ShopItemSellService;
+import org.bukkit.Bukkit;
+import org.bukkit.Server;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.plugin.PluginManager;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Field;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/** Items taken for a sale are paid for, or handed back once the ledger says no payment landed. */
+class ShopSellPaymentTest {
+
+    private final ControlledLedger ledger = new ControlledLedger();
+    private final Player player = mock(Player.class, RETURNS_DEEP_STUBS);
+    private final PlayerInventory pocket = mock(PlayerInventory.class);
+    private final DynamicShopItem diamonds = mock(DynamicShopItem.class);
+    private final ItemStack stack = mock(ItemStack.class);
+    private ShopListener listener;
+    private PlayerSellItemEvent sale;
+
+    @BeforeAll
+    static void server() throws ReflectiveOperationException {
+        if (Bukkit.getServer() == null) {
+            final Server server = mock(Server.class, RETURNS_DEEP_STUBS);
+            when(server.getPluginManager()).thenReturn(mock(PluginManager.class));
+            // setServer would boot Paper's build info, which a plugin's test classpath can't
+            final Field field = Bukkit.class.getDeclaredField("server");
+            field.setAccessible(true);
+            field.set(null, server);
+        }
+    }
+
+    @BeforeEach
+    void setUp() {
+        when(player.getInventory()).thenReturn(pocket);
+        final ShopItemSellService sells = mock(ShopItemSellService.class);
+        when(sells.canSellItem(any(), any())).thenReturn(true);
+        when(sells.getItemName(any())).thenReturn("Diamond");
+        when(diamonds.getSellPrice()).thenReturn(10);
+        when(diamonds.getMaxStock()).thenReturn(1_000);
+        when(stack.getAmount()).thenReturn(5);
+        when(stack.clone()).thenReturn(stack);
+
+        final Inventory storage = mock(Inventory.class);
+        when(storage.getSize()).thenReturn(1);
+        when(storage.getItem(0)).thenReturn(stack);
+
+        listener = new ShopListener(mock(ItemRegistry.class), mock(ItemFactory.class), mock(ClientManager.class), sells,
+                mock(ShopManager.class), ledger, mock(Shops.class));
+        // A lost answer is asked about again at once, so the test answers each attempt in turn
+        listener.retryDelay = Runnable::run;
+        sale = new PlayerSellItemEvent(player, mock(Gamer.class), diamonds, storage, ShopCurrency.COINS);
+        sale.setRequestedAmount(5);
+    }
+
+    @Test
+    void aSaleWhoseAnswerIsLostChangesNoStockUntilTheLedgerAnswers() {
+        listener.onFinalSellItem(sale);
+        ledger.answer(LedgerStatus.UNAVAILABLE);
+
+        verify(diamonds, never()).setCurrentStock(anyInt());
+        verify(pocket, never()).addItem(any(ItemStack[].class));
+    }
+
+    @Test
+    void aSaleTheLedgerTurnsDownHandsTheItemsBack() {
+        listener.onFinalSellItem(sale);
+        ledger.answer(LedgerStatus.UNAVAILABLE);
+        ledger.answer(LedgerStatus.INVALID);
+
+        verify(pocket).addItem(stack);
+        verify(diamonds, never()).setCurrentStock(anyInt());
+    }
+
+    @Test
+    void aPaidSaleRaisesTheStockAndKeepsTheItems() {
+        listener.onFinalSellItem(sale);
+        ledger.answer(LedgerStatus.POSTED);
+
+        verify(diamonds).setCurrentStock(anyInt());
+        verify(pocket, never()).addItem(any(ItemStack[].class));
+    }
+
+    /** Holds each posting until the test answers it, the oldest first. */
+    private static final class ControlledLedger implements Ledger {
+
+        private final List<CompletableFuture<LedgerReceipt>> pending = new CopyOnWriteArrayList<>();
+
+        void answer(LedgerStatus status) {
+            pending.stream().filter(future -> !future.isDone()).findFirst()
+                    .ifPresent(future -> future.complete(LedgerReceipt.of(status)));
+        }
+
+        @Override
+        public @NotNull CompletableFuture<LedgerReceipt> post(@NotNull List<Movement> movements, @Nullable String reference) {
+            final CompletableFuture<LedgerReceipt> future = new CompletableFuture<>();
+            pending.add(future);
+            return future;
+        }
+
+        @Override
+        public @NotNull CompletableFuture<LedgerReceipt> open(@NotNull LedgerParty party) {
+            return CompletableFuture.completedFuture(LedgerReceipt.of(LedgerStatus.POSTED));
+        }
+
+        @Override
+        public boolean isAvailable() {
+            return true;
+        }
+    }
+}

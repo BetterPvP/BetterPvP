@@ -3,24 +3,27 @@
 
 // Projects
 rootProject.name = "BetterPvP"
-include(":clans")
-include(":core")
-include(":structure-format")
-include(":champions")
-include(":shops")
-include(":progression")
-include(":game")
-include(":placement-service")
-include(":ledger")
-include(":ledger-service")
-include(":network-protocol")
-include(":sessions")
-include(":sessions-service")
-include(":files-service")
-include(":clans-protocol")
-include(":clans-service")
-include(":proxy")
-include(":metrics")
+// Projects, grouped by kind. Each keeps its name, so project(":core") works wherever its directory is.
+listOf("core", "clans", "champions", "progression", "shops", "game", "proxy").forEach {
+    include(":$it")
+    project(":$it").projectDir = file("plugins/$it")
+}
+listOf("placement-service", "sessions-service", "clans-service", "ledger-service", "files-service").forEach {
+    include(":$it")
+    project(":$it").projectDir = file("services/$it")
+}
+listOf("network-protocol", "clans-protocol", "sessions", "ledger").forEach {
+    include(":$it")
+    project(":$it").projectDir = file("protocol/$it")
+}
+listOf("structure-format", "metrics", "service-lease").forEach {
+    include(":$it")
+    project(":$it").projectDir = file("libs/$it")
+}
+listOf("smoke-test").forEach {
+    include(":$it")
+    project(":$it").projectDir = file("tests/$it")
+}
 
 if (File("./private/").exists()) {
     include(":private:events")
@@ -32,6 +35,8 @@ if (File("./private/").exists()) {
 
 pluginManagement {
     repositories {
+        // Google's copy of Maven Central first, since Central rate-limits busy CI runners
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         gradlePluginPortal()
         mavenLocal()
         mavenCentral()
@@ -53,11 +58,13 @@ dependencyResolutionManagement {
     versionCatalogs {
         create("libs") {
             // Versions
-            version("paper", "26.3.build.+")
+            // Exact builds, so every build uses the same Paper and none has to list the repository's versions to pick one
+            version("paper", "26.3.build.272-stable")
             version("paperweight", "2.0.0-beta.24")
             version("jackson", "2.17.2")
             version("sidebar", "2.8.3")
-            version("mockbukkit", "4.117.0")
+            version("mockbukkit", "4.130.0")
+            version("jacoco", "0.8.14")
             version("junit", "5.13.0-M2")
             version("jooq", "3.19.3")
             version("postgres", "42.7.4")
@@ -81,9 +88,12 @@ dependencyResolutionManagement {
             // Library - Tests
             library("junit-jupiter", "org.junit.jupiter", "junit-jupiter").versionRef("junit")
             library("reflections", "org.reflections:reflections:0.10.2")
-            library("mockbukkit", "org.mockbukkit.mockbukkit", "mockbukkit-v26.2").versionRef("mockbukkit")
-            // MockBukkit carries 26.2 registry data, so tests run on the matching API.
-            library("paper-api-test", "io.papermc.paper", "paper-api").version("26.2.build.+")
+            // MockBukkit for 26.3, so tests run on the Minecraft version the plugins compile against. The test API is held at
+            // 26.3 build 252, the last build before Paper added the world_clock registry, because MockBukkit has no data for
+            // that registry and fails to start without it. Once a MockBukkit release ships world_clock data, set the test API
+            // back to versionRef("paper").
+            library("mockbukkit", "org.mockbukkit.mockbukkit", "mockbukkit-v26.3").versionRef("mockbukkit")
+            library("paper-api-test", "io.papermc.paper", "paper-api").version("26.3.build.252-stable")
 
             // Library - Paper
             library("paper-api", "io.papermc.paper", "paper-api").versionRef("paper")
@@ -140,9 +150,13 @@ dependencyResolutionManagement {
             // Library - Protocol
             library("libsdisguises", "me.libraryaddict.disguises", "libsdisguises").version("26.9.26")
             library("packetevents", "com.github.retrooper", "packetevents-spigot").version("2.14.0")
+            library("mcprotocollib", "org.geysermc.mcprotocollib", "protocol").version("26.3-4")
 
-            // Library - Guice
-            library("guice", "com.google.inject", "guice").version("7.0.0")
+            // Library - Dagger
+            version("dagger", "2.60.1")
+            library("dagger", "com.google.dagger", "dagger").versionRef("dagger")
+            library("dagger-compiler", "com.google.dagger", "dagger-compiler").versionRef("dagger")
+            library("jakarta-inject", "jakarta.inject", "jakarta.inject-api").version("2.0.1")
 
             // Library - NATS
             library("jnats", "io.nats", "jnats").version("2.27.0")
@@ -169,8 +183,6 @@ dependencyResolutionManagement {
                     "jackson-core",
                     "jackson-annotations",
                     "jackson-databind",
-                    "guice",
-                    "reflections",
                     "okhttp",
                     "zip4j",
                     "json",

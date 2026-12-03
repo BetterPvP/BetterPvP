@@ -2,8 +2,10 @@ name: CI - Unit Tests
 
 on:
   push:
-    branches: ["master", "season-3", "camps"]
+    branches: ["master", "season-3", "camps", "camps/main", "camps/health"]
   pull_request:
+  # The merge queue runs the same jobs on each queued group before it lands on camps/health
+  merge_group:
   workflow_dispatch:
 
 concurrency:
@@ -21,6 +23,9 @@ jobs:
     timeout-minutes: 30
 
     steps:
+      - name: Start the clock
+        run: echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -30,20 +35,61 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      # Only pushes to the long-lived branches save the cache. Pull requests read the cache of the branch they target.
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
-          cache-read-only: ${{ github.event_name != 'push' }}
+          cache-disabled: true
+
+      - name: Restore Gradle dependencies
+        id: dependencies
+        uses: ./.github/actions/gradle-dependencies
+
+      - name: Restore the build cache
+        id: build-cache
+        uses: ./.github/actions/gradle-build-cache
+        with:
+          job: test
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
+      - name: Pull the test images
+        uses: ./.github/actions/test-images
+
       - name: Run unit tests and build jars
-        run: ./gradlew test shadowJar
+        # Its output names the test tasks that ran and those that came from the build cache, for the comment
+        run: ./gradlew test shadowJar | tee gradle-test.log
+
+      # No Guice, getInjector(), Reflections or service locator outside di-allowlist, which holds only the proxy's entry point.
+      - name: Check the dependency injection allowlist
+        if: always()
+        run: |
+          status=0
+          ./gradlew diAllowlist || status=$?
+          cat build/reports/di/summary.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      # This job resolves every module, so its pushes save the dependencies for the pull requests that target the
+      # branch. They resolved even when a test failed.
+      - name: Save Gradle dependencies
+        if: always() && github.event_name != 'pull_request' && github.event_name != 'merge_group' && steps.dependencies.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: ${{ steps.dependencies.outputs.key }}
+
+      # Pushes save what this run built and tested, for the next push and the pull requests that target the branch
+      - name: Save the build cache
+        if: always() && github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: ${{ steps.build-cache.outputs.key }}
 
       - name: Publish unit test summary
+        id: results
         if: always()
         uses: EnricoMi/publish-unit-test-result-action@v2
         with:
@@ -51,11 +97,110 @@ jobs:
             **/build/test-results/test/**/*.xml
           check_run: false
           job_summary: true
+          # Its comment adds up the suites' durations, so test-comment says how long the job took instead
+          comment_mode: off
+
+      # Forks get no write token, so they only see the job summary
+      - name: Comment the unit test results
+        if: always() && steps.results.outputs.json != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: ./.github/actions/test-comment
+        with:
+          header: unit-tests
+          title: Test results
+          gradle-log: gradle-test.log
+          task: test
+          started: ${{ env.STARTED }}
+
+      - name: Upload unit test coverage data
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-test
+          # The classes the tests ran against, so the coverage job reports on them without compiling them again
+          path: |
+            **/build/jacoco/test.exec
+            **/build/classes/java/main
 
   # Real NATS, Postgres and network services in Docker, kept out of the unit tests so those stay fast
   network-test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+
+    steps:
+      - name: Start the clock
+        run: echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-disabled: true
+
+      - name: Restore Gradle dependencies
+        uses: ./.github/actions/gradle-dependencies
+
+      - name: Restore the build cache
+        id: build-cache
+        uses: ./.github/actions/gradle-build-cache
+        with:
+          job: network-test
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Pull the test images
+        uses: ./.github/actions/test-images
+
+      - name: Run cross-service tests
+        run: ./gradlew :core:networkTest :clans:networkTest | tee gradle-network-test.log
+
+      - name: Save the build cache
+        if: always() && github.event_name == 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.gradle/caches/build-cache-1
+          key: ${{ steps.build-cache.outputs.key }}
+
+      - name: Publish cross-service test summary
+        id: results
+        if: always()
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        with:
+          files: |
+            **/build/test-results/networkTest/**/*.xml
+          check_run: false
+          job_summary: true
+          check_name: Cross-service test results
+          comment_mode: off
+
+      - name: Comment the cross-service test results
+        if: always() && steps.results.outputs.json != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: ./.github/actions/test-comment
+        with:
+          header: cross-service-tests
+          title: Cross-service test results
+          gradle-log: gradle-network-test.log
+          task: networkTest
+          started: ${{ env.STARTED }}
+
+      - name: Upload cross-service coverage data
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-network-test
+          path: "**/build/jacoco/networkTest.exec"
+
+  # Line coverage from both test runs, checked against each module's coverage-floor file
+  coverage:
+    needs: [test, network-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout
@@ -70,21 +215,38 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
-          cache-read-only: true
+          cache-disabled: true
+
+      - name: Restore Gradle dependencies
+        uses: ./.github/actions/gradle-dependencies
+
+      # The test job's, for buildSrc, which this job compiles too. It saves nothing.
+      - name: Restore the build cache
+        uses: ./.github/actions/gradle-build-cache
+        with:
+          job: test
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
-      - name: Run cross-service tests
-        run: ./gradlew :core:networkTest :clans:networkTest
-
-      - name: Publish cross-service test summary
-        if: always()
-        uses: EnricoMi/publish-unit-test-result-action@v2
+      - name: Download coverage data
+        uses: actions/download-artifact@v4
         with:
-          files: |
-            **/build/test-results/networkTest/**/*.xml
-          check_run: false
-          job_summary: true
-          check_name: Cross-service test results
+          pattern: coverage-*
+          merge-multiple: true
+
+      - name: Check coverage floors
+        # The test job's classes came with the coverage data, so nothing is compiled here
+        run: ./gradlew coverageFloors -x compileJava
+
+      - name: Publish coverage summary
+        if: always()
+        run: cat build/reports/coverage/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Forks get no write token, so they only see the job summary
+      - name: Comment coverage on the pull request
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: coverage
+          path: build/reports/coverage/summary.md

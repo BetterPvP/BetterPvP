@@ -44,7 +44,7 @@ The numbers come from `fleets` in `deploy/network/values.yaml`.
 | Service | What it does | Stores |
 |---|---|---|
 | `placement-service` | Picks the server for each join and camp, allocates spares through Agones, and announces outdated servers during a rollout | NATS key-value |
-| `sessions-service` | Keeps the lease on which server owns each player, and which proxy each account is on | in memory, rebuilt from heartbeats |
+| `sessions-service` | Keeps the lease on which server owns each player, and which proxy each account is on. Only the instance holding the `<prefix>-sessions-owner` key answers, and rollouts replace the pod instead of overlapping two | in memory, rebuilt from heartbeats |
 | `clans-service` | Applies clan changes one at a time and announces each one. Runs as a single replica to keep that order | `betterpvp` database |
 | `ledger-service` | Keeps balances and postings. Each call is all or nothing | `ledger` database |
 

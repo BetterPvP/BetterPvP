@@ -1,0 +1,22 @@
+package me.mykindos.betterpvp.game.framework.listener.world;
+
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import org.bukkit.entity.EntityType;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
+
+@Singleton
+public class WorldListener implements Listener {
+
+    @Inject
+    WorldListener() {
+    }
+
+    @EventHandler
+    public void onFallBlock(EntityChangeBlockEvent event) {
+        if (event.getEntityType() != EntityType.FALLING_BLOCK) return;
+        event.setCancelled(true);
+    }
+}

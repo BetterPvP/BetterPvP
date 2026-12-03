@@ -1,6 +1,6 @@
 # One image per standalone service, built from its Gradle installDist output:
 #   ./gradlew :clans-service:installDist
-#   docker build -f docker/service/Dockerfile --build-arg SERVICE=clans-service clans-service/build/install/clans-service
+#   docker build -f docker/service/Dockerfile --build-arg SERVICE=clans-service services/clans-service/build/install/clans-service
 FROM eclipse-temurin:25-jre-noble
 ARG SERVICE
 ARG REVISION=dev

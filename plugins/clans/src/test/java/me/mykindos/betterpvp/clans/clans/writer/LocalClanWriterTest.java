@@ -1,0 +1,206 @@
+package me.mykindos.betterpvp.clans.clans.writer;
+
+import me.mykindos.betterpvp.clans.Clans;
+import me.mykindos.betterpvp.clans.ClansComponent;
+import me.mykindos.betterpvp.clans.ClansHarness;
+import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.ClanProperty;
+import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
+import me.mykindos.betterpvp.clans.clans.pillage.StoredPillage;
+import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
+import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;
+import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
+import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
+import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
+import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
+import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
+import me.mykindos.betterpvp.core.components.clans.data.ClanTerritory;
+import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.OptionalInt;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * A network of one server writes every clan change straight to its own tables, and both sides of a relation at once.
+ */
+class LocalClanWriterTest {
+
+    private PluginHarness<Clans, ClansComponent> harness;
+    private ClanRepository repository;
+    private ClanMemberStore members;
+    private ClanRelationStore relations;
+    private ClanTerritoryStore territories;
+    private ClanPillageStore pillageStore;
+    private LocalClanWriter writer;
+    private Clan wolves;
+    private Clan bears;
+
+    @BeforeEach
+    void setUp() {
+        harness = ClansHarness.boot();
+        repository = harness.getComponent().clanRepository();
+        members = harness.getComponent().clanMemberStore();
+        relations = harness.getComponent().clanRelationStore();
+        territories = harness.getComponent().clanTerritoryStore();
+        pillageStore = harness.getComponent().clanPillageStore();
+        writer = new LocalClanWriter(repository, members, relations, territories, pillageStore,
+                harness.getComponent()::campPermissions);
+        wolves = created(1, "Wolves");
+        bears = created(2, "Bears");
+    }
+
+    @AfterEach
+    void tearDown() {
+        harness.close();
+    }
+
+    @Test
+    void aClanIsCreatedRenamedAndDisbanded() {
+        assertEquals(List.of(1L, 2L), repository.getIds().stream().sorted().toList());
+
+        wolves.setName("Dire Wolves");
+        writer.rename(wolves);
+        assertEquals("Dire Wolves", repository.getName(1).orElseThrow());
+
+        writer.disband(wolves);
+        assertEquals(List.of(2L), repository.getIds());
+    }
+
+    @Test
+    void membersJoinChangeRankHandOverAndLeave() {
+        final PlayerMock leader = harness.join("Leader");
+        final PlayerMock heir = harness.join("Heir");
+        final ClanMember first = new ClanMember(leader.getUniqueId(), ClanMember.MemberRank.LEADER, "Leader");
+        final ClanMember second = new ClanMember(heir.getUniqueId(), ClanMember.MemberRank.RECRUIT, "Heir");
+        writer.addMember(wolves, first);
+        writer.addMember(wolves, second);
+
+        second.setRank(ClanMember.MemberRank.MEMBER);
+        writer.promote(wolves, second);
+        assertEquals(ClanMember.MemberRank.MEMBER, rankOf(second));
+
+        second.setRank(ClanMember.MemberRank.RECRUIT);
+        writer.demote(wolves, second);
+        assertEquals(ClanMember.MemberRank.RECRUIT, rankOf(second));
+
+        first.setRank(ClanMember.MemberRank.ADMIN);
+        second.setRank(ClanMember.MemberRank.LEADER);
+        writer.transferLeadership(wolves, first, second);
+        assertEquals(ClanMember.MemberRank.ADMIN, rankOf(first));
+        assertEquals(ClanMember.MemberRank.LEADER, rankOf(second));
+
+        writer.removeMember(wolves, first);
+        assertEquals(1, members.getMembers(1).size());
+    }
+
+    @Test
+    void anAllianceAndItsTrustAreWrittenForBothClans() {
+        writer.ally(wolves, bears);
+        assertEquals(Map.of(2L, false), relations.getAllianceIds(1));
+        assertEquals(Map.of(1L, false), relations.getAllianceIds(2));
+
+        writer.setTrust(wolves, bears, true);
+        assertEquals(Map.of(2L, true), relations.getAllianceIds(1));
+        assertEquals(Map.of(1L, true), relations.getAllianceIds(2));
+
+        writer.removeAlliance(wolves, bears);
+        assertTrue(relations.getAllianceIds(1).isEmpty());
+        assertTrue(relations.getAllianceIds(2).isEmpty());
+    }
+
+    @Test
+    void anEnmityStartsEvenAndAKillMovesBothSidesDominance() {
+        writer.enemy(wolves, bears);
+        assertEquals(Map.of(2L, 0), relations.getEnemyIds(1));
+        assertEquals(Map.of(1L, 0), relations.getEnemyIds(2));
+
+        writer.killDominance(wolves, new ClanEnemy(bears, 15), bears, new ClanEnemy(wolves, 0), 15);
+        assertEquals(Map.of(2L, 15), relations.getEnemyIds(1));
+
+        writer.setDominance(bears, new ClanEnemy(wolves, 5));
+        assertEquals(Map.of(1L, 5), relations.getEnemyIds(2));
+
+        writer.removeEnemy(wolves, bears);
+        assertTrue(relations.getEnemyIds(1).isEmpty());
+        assertTrue(relations.getEnemyIds(2).isEmpty());
+    }
+
+    @Test
+    void aPillageEndsTheEnmityAndIsRecorded() {
+        writer.enemy(wolves, bears);
+        final Pillage pillage = new Pillage(wolves, bears);
+        final long now = System.currentTimeMillis();
+        pillage.setPillageStartTime(now);
+        pillage.setPillageFinishTime(now + 600_000);
+
+        assertTrue(writer.pillage(pillage).join());
+
+        assertTrue(relations.getEnemyIds(1).isEmpty());
+        assertTrue(relations.getEnemyIds(2).isEmpty());
+        assertEquals(List.of(new StoredPillage(1, 2, now, now + 600_000)), pillageStore.getActivePillages(1));
+    }
+
+    @Test
+    void landIsClaimedAndUnclaimed() {
+        writer.claim(wolves, "world/ 0/ 0");
+        writer.claim(wolves, "world/ 0/ 1");
+        writer.unclaim(wolves, "world/ 0/ 0");
+
+        assertEquals(List.of("world/ 0/ 1"), territories.getTerritoryChunks(1));
+    }
+
+    @Test
+    void propertiesAreQueuedUntilFlushedAndATotalIsStoredAsThisServerHoldsIt() {
+        writer.saveProperty(wolves, ClanProperty.POINTS.name(), 3);
+        wolves.getProperties().put(ClanProperty.EXPERIENCE.name(), 12.5);
+        writer.addToProperty(wolves, ClanProperty.EXPERIENCE.name(), BigDecimal.ONE);
+        assertTrue(repository.getProperties(1).isEmpty());
+
+        writer.flushProperties(false);
+
+        final Map<String, String> stored = repository.getProperties(1).intoMap(row -> row.value1(), row -> row.value2());
+        assertEquals("3", stored.get(ClanProperty.POINTS.name()));
+        assertEquals("12.5", stored.get(ClanProperty.EXPERIENCE.name()));
+    }
+
+    @Test
+    void energyDrainsByTheLandHeld() {
+        wolves.setEnergy(1000);
+        wolves.getTerritory().add(new ClanTerritory("world/ 0/ 0"));
+
+        final OptionalInt left = writer.drainEnergy(wolves, 1).join();
+
+        assertTrue(left.isPresent());
+        assertTrue(left.getAsInt() < 1000, "Left " + left.getAsInt());
+        assertEquals(left.getAsInt(), wolves.getEnergy());
+    }
+
+    @Test
+    void aClanWithoutACoreStoresAnEmptyHome() {
+        writer.setCore(wolves);
+
+        assertEquals("", repository.getHome(1));
+    }
+
+    private Clan created(long id, String name) {
+        final Clan clan = new Clan(id);
+        clan.setName(name);
+        assertTrue(writer.create(clan).join());
+        return clan;
+    }
+
+    private ClanMember.MemberRank rankOf(ClanMember member) {
+        return members.getMembers(1).stream().filter(stored -> stored.getUuid().equals(member.getUuid()))
+                .findFirst().orElseThrow().getRank();
+    }
+
+}

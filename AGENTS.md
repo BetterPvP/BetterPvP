@@ -8,7 +8,7 @@ BetterPvP is a Minecraft network: Paper plugins for the game servers, a Velocity
 
 - Work is tracked on [plan.brauw.dev](https://plan.brauw.dev/betterpvp). Pick up the ticket you were given, or create one for new work, and follow its acceptance criteria.
 - Branch off `camps/main` and open the pull request back into `camps/main`, unless the ticket says otherwise.
-- Name branches after the ticket: `feature/CLANS-123-short-description`. Work too small for a ticket uses `feature/short-description`.
+- Name branches with Itsaplan's template: `camps/CLANS-123-short-description`. Work without a ticket uses `camps/short-description`.
 - Never put an agent or tool name such as `claude`, `codex` or `junie` in a branch name.
 - Never attribute a commit or pull request to an AI. Leave out `Co-Authored-By` trailers that name an agent, and never add "Generated with Claude Code" or a similar line. Commits use the git identity configured on the machine.
 - Start the pull request title with the ticket key when there is one (`CLANS-123 Short summary`), then describe the outcome in plain words, not a list of files.
@@ -19,47 +19,66 @@ BetterPvP is a Minecraft network: Paper plugins for the game servers, a Velocity
 
 ## Layout
 
-| Module | What it is |
-|---|---|
-| `core` | The shared Paper plugin every server runs: clients, chat, commands, items, menus, translations, database, stats, the message bus and Agones integration |
-| `clans` | The Clans game mode: clans, camps, islands, voyages, world content |
-| `champions` | Classes, skills and builds |
-| `progression` | Professions such as mining and woodcutting |
-| `shops` | Shops, shopkeeper NPCs and the auction house |
-| `game` | Minigame framework used by Champions |
-| `proxy` | The Velocity plugin: placement on join, maintenance, resource packs, `/server` |
-| `placement-service` | Decides which server each player and camp goes to, and allocates servers through Agones |
-| `sessions-service` | Keeps the lease on which server owns each player |
-| `clans-service` | Applies clan changes in order. Runs as a single replica |
-| `ledger-service` | Balances and postings, each call all or nothing |
-| `network-protocol`, `clans-protocol`, `sessions`, `ledger` | Message types and topics shared between plugins and services |
-| `metrics` | Prometheus exporter and NATS metrics |
-| `structure-format` | Schematic capture and loading |
-| `deploy/` | Helm charts, Argo CD apps and scripts for the cluster. Read `deploy/README.md` and `deploy/NODES.md` before changing anything there |
-| `docker/` | The server and proxy images |
-| `private/` | Paid and private modules (dungeons, events, store). Only present when that repository is checked out there |
+Modules are grouped by kind. Each keeps its Gradle name wherever its folder is, so `./gradlew :clans:test` and `project(":core")` don't name the group. Below, `<module>` means a module's folder, such as `plugins/core`.
 
-`clans/shelved/` holds features that are parked. Don't build on it.
+| Folder | Module | What it is |
+|---|---|---|
+| `plugins/` | `core` | The shared Paper plugin every server runs: clients, chat, commands, items, menus, translations, database, stats, the message bus and Agones integration |
+| | `clans` | The Clans game mode: clans, camps, islands, voyages, world content |
+| | `champions` | Classes, skills and builds |
+| | `progression` | Professions such as mining and woodcutting |
+| | `shops` | Shops, shopkeeper NPCs and the auction house |
+| | `game` | Minigame framework used by Champions |
+| | `proxy` | The Velocity plugin: placement on join, maintenance, resource packs, `/server` |
+| `services/` | `placement-service` | Decides which server each player and camp goes to, and allocates servers through Agones |
+| | `sessions-service` | Keeps the lease on which server owns each player |
+| | `clans-service` | Applies clan changes in order. Runs as a single replica |
+| | `ledger-service` | Balances and postings, each call all or nothing |
+| | `files-service` | The files page: browse and download the files of the network's pods |
+| `protocol/` | `network-protocol`, `clans-protocol`, `sessions`, `ledger` | Message types and topics shared between plugins and services |
+| `libs/` | `structure-format` | Schematic capture and loading |
+| | `metrics` | Prometheus exporter and NATS metrics |
+| | `service-lease` | The lease a service holds so only one instance does the work |
+| `tests/` | `smoke-test` | Bots join a real server and play through the basics, and its startup is checked against `startup-baseline.properties` |
+| `deploy/` | | Helm charts, Argo CD apps and scripts for the cluster. Read `deploy/README.md` and `deploy/NODES.md` before changing anything there |
+| `docker/` | | The server and proxy images |
+| `private/` | | Paid and private modules (dungeons, events, store). Only present when that repository is checked out there |
+
+`plugins/clans/shelved/` holds features that are parked. Don't build on it.
 
 ## Build and test
 
 - Java 25 toolchain, Gradle wrapper. The Paper API version and every library are in `settings.gradle.kts`.
 - Build everything: `./gradlew build`. Plugin jars: `./gradlew shadowJar`.
 - Unit tests: `./gradlew test`, or one module with `./gradlew :clans:test`. They use JUnit 5 and MockBukkit.
+- To test a flow through a plugin, boot its real Dagger component with `PluginHarness` from core's test fixtures, fire a Bukkit event and assert on the service it reaches. It runs in MockBukkit over an embedded Postgres, so it needs no Docker. `ShopsHarness` and `ProgressionHarness` show the setup.
 - Cross-service tests run real NATS, Postgres and the services in Docker: `./gradlew :core:networkTest :clans:networkTest`. They live in the `networkTest` source set, not `test`.
 - CI runs both on every pull request (`.github/workflows/test.yml`), and both have to pass.
+- Public CI builds without `private/`. The `Private modules` check checks out BetterPvP-Private (the same-named branch, or camps/health) on pull requests into camps/health, compiles its modules and runs `NoGuiceTest` with them. Its log shows only what failed, never private source.
 - Run the tests for the modules you touched before opening a pull request. Add a unit test for each `[auto]` acceptance criterion.
+- Check line coverage with `./gradlew test coverageFloors`. It prints each module's coverage and fails if one is below its floor in `<module>/coverage-floor`. CI counts the cross-service tests too, so with Docker running use `./gradlew test :core:networkTest :clans:networkTest coverageFloors` to see the same numbers. Generated jOOQ and Lombok code don't count.
+- `<module>/coverage-target` holds where the module's floor is heading, shown in the table's Target column. Money and player placement aim above the 80% services bar, game modules at 40%. A key like `core.framework.economy` is a package of a module, with its own floor and target, kept in that module's files.
+- Each module keeps its floor and target in files of its own, so pull requests for different modules don't conflict. A file may only name its own module's keys.
+- Floors only rise. When the table says a floor can rise, raise it in the same pull request. Lowering a floor needs a reason in the pull request description.
+- `./gradlew diAllowlist` fails when a main source imports `com.google.inject` or `org.reflections`, calls `getInjector()`, or looks services up as a locator (`getPlugin(X.class).getServices()`, or a static field set from `getServices()`), and isn't listed in `di-allowlist` at the repository root. Pass services through constructors instead. The list holds only the proxy's Velocity entry point: never add to it. CI runs it on every pull request.
 - On Windows, git needs `core.longpaths` set to check out the whole tree.
 
 ## Code conventions
 
-- **Dependency injection is Guice.** Classes are `@Singleton` and take dependencies through an `@Inject` constructor. Don't reach for static singletons.
-- **Listeners** are annotated `@BPvPListener` and found automatically. A listener for an optional plugin also takes `@PluginAdapter("<plugin>")`.
-- **Config** values are fields with `@Config(path = "...", defaultValue = "...")`.
+- **Dependency injection is Dagger.** Core and every plugin build their services with it, and Guice is not on the classpath (`NoGuiceTest`). Classes are jakarta `@Singleton` and take dependencies through an `@Inject` constructor. Don't reach for static singletons or look services up.
+- **A plugin** has:
+  - a `<Plugin>Component` that depends on `CoreServices`. It can only use the core services listed there. To offer one more, add it to `CoreServices`, in alphabetical order.
+  - a `<Plugin>Module` that puts each feature into the feature map with `@Binds @IntoMap @ClassKey(SomeFeature.class)`.
+  - one class per feature that implements `Feature`. Its constructor takes everything the feature registers and returns it from `listeners()`, `commands()`, `tickers()`, `reloadables()` and `content()` (items, leaderboards, tips, achievements). `enable()` and `disable()` handle anything else. `FeatureRegistry` builds a feature only when its `@RunsOn` and `@PluginAdapter` allow it on this server. A feature that runs everywhere has no `@RunsOn` at all. `@RunsOn(ServerRole.ALL)` only widens a class inside a narrower package, and the roles tests reject a list of every role. [docs/features-by-role.md](docs/features-by-role.md) lists where each feature runs. After changing either annotation, rewrite it with `./gradlew test -PupdateFeatureDocs`.
+  - no classpath scanning. Write injected constructors out and keep them package-private, not Lombok-generated.
+  - sub-commands wired explicitly. A small, fixed set is constructor parameters of the parent command. A large or open-ended set, such as `/clan`'s, goes in a module with one `@Binds @IntoSet` per sub-command. The parent sorts the set by name once in its constructor, because set order is not guaranteed. A test then asserts that every sub-command class is bound exactly once.
+  - two tests built on core's test fixtures (`testImplementation(testFixtures(project(":core")))`). A binding test asserts `FeatureChecks.unboundHandlers("<package>")` is empty. A roles test compares `featuresPerRole(featuresIn(<Plugin>Module.class))` with a table of which features run on each role. See Shops' tests.
+- **Core** is built the same way. `CoreComponent` is the `CoreServices` plugins get, and core's own features sit in `Core{Item,World,System}Features`.
+- **Config** for new code is a typed class per feature: a Lombok `@Value` class with a static `read(ExtendedYamlConfiguration)` that reads each value with a `getOrSave` method, so missing defaults get written to the file. Provide it as a `@Singleton` `TypedConfig<X>` from `TypedConfig.of(plugin, "<file>", X::read)`. Callers hold the `TypedConfig` and call `get()` each time they need a value, and the plugin's reload re-reads it. `FishingConfig` in Progression is the example.
 - **Logging** uses Lombok's `@CustomLog`. Lombok is used throughout (`@Getter`, `@Builder`, and so on).
 - **Database** access is Postgres through jOOQ. Schema changes are Flyway migrations under `<module>/src/main/resources/<module>-migrations/postgres/<area>/`, named `V<yyyyMMdd>_<n>__<Description>.sql`. Never edit a migration that has shipped. Add a new one.
 - **Don't block the main thread** with database or network calls. Do them async and come back to the main thread to touch the world or a player.
-- **Talking between servers** goes through `MessageBus` in `core/.../framework/net`: `publish` to tell every server something, `request` or `ask` when an answer has to come back. Handlers run off the main thread. Payloads are flat string maps. Put the topic and message keys in the matching protocol module so plugins and services share them. Tests use `LocalMessageBus` or `RecordingMessageBus`, not NATS.
+- **Talking between servers** goes through `MessageBus` in `plugins/core/.../framework/net`: `publish` to tell every server something, `request` or `ask` when an answer has to come back. Handlers run off the main thread. Payloads are flat string maps. Put the topic and message keys in the matching protocol module so plugins and services share them. Tests use `LocalMessageBus` or `RecordingMessageBus`, not NATS.
 - **Anything a player could trigger repeatedly**, such as tab completion or chat, must not make a network call each time. Answer from a cache kept warm in the background, and cap the results.
 - Comments explain why, in plain sentences. Keep them short, and don't narrate what the code already says.
 
@@ -79,6 +98,9 @@ All text a player sees is translated. Never hard-code English in a message, item
 - A merge only builds images. Nothing reaches the cluster until someone runs the "Roll out the network" action. The exception is a change to `deploy/` on its own, which applies as soon as it's merged.
 - Server roles are `spawn`, `resource`, `camp`, `dungeon` and `event`, set in `deploy/network/values.yaml`. Every server shares the `network` realm and the NATS prefix `bpvp`.
 - Don't run `kubectl`, `deploy/up.sh`, `deploy/down.sh` or the rollout action against a shared cluster unless you were asked to.
+- To check a commit on a box, pin the whole commit with `deploy/pin.sh <commit>`, never `BPVP_TAG` alone from another checkout: the images, the charts Argo CD renders and the check scripts then all come from that commit. Pins take the full SHA (`git rev-parse <commit>`), since short ones are refused. `deploy/pin.sh ci` puts the box back.
+- Staging is the `STAGING` server of the playtest service (BetterPvP/playtest). Each Itsaplan issue gets its own playtest server when it moves to the Playtest column. ClansTest-1 is retired.
+- Playtesting is done by people. Agents don't join a server or run in-game tests.
 
 ## Secrets
 

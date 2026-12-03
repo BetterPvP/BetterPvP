@@ -21,8 +21,11 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
+@SkillTags(SkillTag.MELEE)
 public class Overwhelm extends Skill implements PassiveSkill, DamageSkill {
 
     private double bonusDamage;

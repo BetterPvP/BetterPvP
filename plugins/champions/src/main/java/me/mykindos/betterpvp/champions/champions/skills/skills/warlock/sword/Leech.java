@@ -42,8 +42,11 @@ import java.util.List;
 import java.util.Objects;
 
 import static me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory.MAGIC;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
+@SkillTags(SkillTag.MELEE)
 public class Leech extends PrepareSkill implements CooldownSkill, HealthSkill, OffensiveSkill, DamageSkill {
 
     private final List<LeechData> leechData = new ArrayList<>();

@@ -27,8 +27,11 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 import static me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory.MELEE;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Singleton
+@SkillTags(SkillTag.MELEE)
 public class Cleave extends Skill implements PassiveSkill, Listener, OffensiveSkill, CrowdControlSkill {
 
     private double baseDistance;

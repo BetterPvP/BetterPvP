@@ -51,9 +51,12 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.FIRE;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 
 @Singleton
+@SkillTags(SkillTag.AREA)
 public class NapalmArrow extends PrepareArrowSkill implements ThrowableListener, FireSkill, OffensiveSkill {
 
     private double baseBurnDuration;

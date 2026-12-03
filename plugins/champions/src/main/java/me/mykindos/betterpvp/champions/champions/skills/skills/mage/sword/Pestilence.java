@@ -33,9 +33,12 @@ import java.util.WeakHashMap;
 import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTag;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 
 @Slf4j
 @Singleton
+@SkillTags(SkillTag.PROJECTILE)
 public class Pestilence extends ChannelSkill implements InteractSkill, CooldownSkill, EnergyChannelSkill, CrowdControlSkill, OffensiveSkill, DebuffSkill {
 
     private final WeakHashMap<Player, ChargeData> charging = new WeakHashMap<>();

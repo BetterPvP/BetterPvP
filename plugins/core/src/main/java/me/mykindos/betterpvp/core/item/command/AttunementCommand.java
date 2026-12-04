@@ -8,13 +8,19 @@ import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.attunement.GuiAttunement;
 import me.mykindos.betterpvp.core.item.component.impl.purity.PurityComponent;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
+import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistribution;
 import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 /**
  * Admin command to attune or unattune items.
@@ -25,6 +31,9 @@ import java.util.Optional;
  *   /attune toggle - Toggle attuned state for held item
  *   /attune set <true|false> --all - Set attuned state for all items in inventory
  *   /attune toggle --all - Toggle attuned state for all items in inventory
+ *   /attune sockets <n> - Attune held item and give it exactly n rune sockets (0 to the most an item can hold),
+ *                         keeping its socketed runes and augments; refused if n is below how many are socketed
+ *   /attune sockets <n> --all - Do the same for every socketable item in inventory
  *
  * Permission: Admin only
  */
@@ -66,6 +75,14 @@ public class AttunementCommand extends Command {
         // Validate we have a subcommand after removing --all
         if (commandArgs.length == 0) {
             UtilMessage.message(player, "core.prefix.attunement", "core.command.attune.usage");
+            return;
+        }
+
+        // A bad socket count is the same for every item, so refuse it once up front
+        if (commandArgs[0].equalsIgnoreCase("sockets")
+                && (commandArgs.length < 2 || parseSockets(commandArgs[1]) == null)) {
+            UtilMessage.message(player, "core.prefix.attunement", "core.command.attune.sockets.usage",
+                    RuneSlotDistribution.MAX_SOCKETS);
             return;
         }
 
@@ -152,6 +169,9 @@ public class AttunementCommand extends Command {
                 }
                 newAttunedState = Boolean.parseBoolean(args[1]);
             }
+            case "sockets" -> {
+                return setSockets(player, instance, purity, args, slot);
+            }
             default -> {
                 UtilMessage.message(player, "core.prefix.attunement", "core.command.attune.unknown_subcommand");
                 return false;
@@ -173,5 +193,84 @@ public class AttunementCommand extends Command {
         }
 
         return true;
+    }
+
+    /**
+     * Attunes an item and gives it an exact number of rune sockets, keeping the runes and augments already in them.
+     * The socket count in {@code args[1]} has already been checked.
+     *
+     * @return true if the item was changed
+     */
+    private boolean setSockets(Player player, ItemInstance instance, PurityComponent purity, String[] args, int slot) {
+        final boolean held = slot == -1;
+        final int requested = parseSockets(args[1]);
+
+        final Optional<SocketableContainerComponent> containerOpt =
+                instance.getComponent(SocketableContainerComponent.class);
+        if (containerOpt.isEmpty()) {
+            if (held) {
+                UtilMessage.message(player, "core.prefix.attunement", "core.command.attune.sockets.no_sockets");
+            }
+            return false;
+        }
+
+        final SocketableContainerComponent container = containerOpt.get();
+        final int sockets = Math.min(requested, RuneSlotDistribution.MAX_SOCKETS);
+        final int filled = container.getSocketables().size() + container.getUnknownRunes().size();
+        if (sockets < filled) {
+            if (held) {
+                UtilMessage.message(player, "core.prefix.attunement", "core.command.attune.sockets.too_few", filled);
+            }
+            return false;
+        }
+
+        final SocketableContainerComponent newContainer = new SocketableContainerComponent(
+                sockets,
+                Math.max(container.getMaxSockets(), sockets),
+                container.getSocketables(),
+                container.getUnknownRunes());
+        final ItemInstance newInstance = instance.withComponent(purity.withAttuned(true)).withComponent(newContainer);
+
+        if (held) {
+            player.getInventory().setItemInMainHand(newInstance.createItemStack());
+            if (sockets < requested) {
+                UtilMessage.message(player, "core.prefix.attunement", "core.command.attune.sockets.clamped",
+                        RuneSlotDistribution.MAX_SOCKETS);
+            }
+            UtilMessage.message(player, "core.prefix.attunement", "core.command.attune.sockets.success", sockets);
+        } else {
+            player.getInventory().setItem(slot, newInstance.createItemStack());
+        }
+        return true;
+    }
+
+    /**
+     * @return the socket count, or null if it isn't a whole number of at least zero
+     */
+    private static Integer parseSockets(String arg) {
+        try {
+            final int sockets = Integer.parseInt(arg);
+            return sockets < 0 ? null : sockets;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    @Override
+    public List<String> processTabComplete(CommandSender sender, String[] args) {
+        final List<String> options = new ArrayList<>();
+        if (args.length == 1) {
+            options.addAll(List.of("set", "toggle", "sockets"));
+        } else if (args.length == 2 && args[0].equalsIgnoreCase("set")) {
+            options.addAll(List.of("true", "false"));
+        } else if (args.length == 2 && args[0].equalsIgnoreCase("sockets")) {
+            IntStream.rangeClosed(0, RuneSlotDistribution.MAX_SOCKETS).mapToObj(String::valueOf).forEach(options::add);
+        } else if (args.length == 2 && args[0].equalsIgnoreCase("toggle")
+                || args.length == 3 && !args[0].equalsIgnoreCase("toggle")) {
+            options.add("--all");
+        }
+        final String typed = args.length == 0 ? "" : args[args.length - 1].toLowerCase();
+        options.removeIf(option -> !option.startsWith(typed));
+        return options;
     }
 }

@@ -87,8 +87,8 @@ public class ImbuementPedestal extends SmartBlock implements FurnitureBlock, Dat
             data.refreshDisplayEntities();
         }
 
-        // Handle item removal (left-click)
-        if (action.isLeftClick()) {
+        // Left-click, or sneak + right-click in any game mode, takes the last item back
+        if (action.isLeftClick() || action.isRightClick() && player.isSneaking()) {
             return handleItemRemoval(data, player);
         }
 
@@ -149,18 +149,19 @@ public class ImbuementPedestal extends SmartBlock implements FurnitureBlock, Dat
     }
 
     /**
-     * Handles removing items from the pedestal.
+     * Hands the last item on the pedestal back to the player.
+     *
+     * @return whether the click was taken: an empty pedestal leaves it alone, so a left-click starts breaking it
      */
     private boolean handleItemRemoval(@NotNull ImbuementPedestalData data, @NotNull Player player) {
         if (!data.hasItems()) {
-            new SoundEffect(Sound.BLOCK_ANVIL_BREAK, 0.5f, 0.5f).play(player);
             return false;
         }
 
-        // Can't remove items during recipe execution
+        // Can't remove items during recipe execution, nor break the pedestal under them
         if (data.getRecipeExecutor().isExecutingRecipe()) {
             new SoundEffect(Sound.BLOCK_ANVIL_BREAK, 0.5f, 0.5f).play(player);
-            return false;
+            return true;
         }
 
         ItemInstance removedItem = data.removeLastItem();
@@ -222,23 +223,28 @@ public class ImbuementPedestal extends SmartBlock implements FurnitureBlock, Dat
         }
 
         // Add the item to the pedestal
-        if (data.addItem(placed)) {
-            // Remove the item from player's hand
-            player.getEquipment().setItemInMainHand(leftInHand);
-            new SoundEffect(Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.5f, 1.5f).play(player);
-
-            // Say why a socketable and an item don't socket, such as a full item or a conflicting augment
-            if (!data.getItemManager().hasRecipe()) {
-                final Component refusal = SocketableImbuementRecipe.refusal(data.getItemManager().getItems());
-                if (refusal != null) {
-                    UtilMessage.message(player, "core.prefix.imbuement", refusal.colorIfAbsent(NamedTextColor.RED));
-                    new SoundEffect(Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.5f).play(player);
-                }
-            }
-            return true;
+        if (!data.addItem(placed)) {
+            return false;
         }
 
-        return false;
+        // A socketable and an item that can't socket, such as a full item, a crystal that changes nothing on it or one
+        // that isn't implemented yet, don't stay: the piece just placed goes back, so the player keeps the other one on
+        // the pedestal and can try another. That holds in either order, since the pair is only refused once both are
+        // down. A piece that just doesn't make a recipe yet, such as a crystal waiting for its item, stays.
+        if (!data.getItemManager().hasRecipe()) {
+            final Component refusal = SocketableImbuementRecipe.refusal(data.getItemManager().getItems());
+            if (refusal != null) {
+                data.removeLastItem();
+                UtilMessage.message(player, "core.prefix.imbuement", refusal.colorIfAbsent(NamedTextColor.RED));
+                new SoundEffect(Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.5f).play(player);
+                return true;
+            }
+        }
+
+        // Take the item from the player's hand
+        player.getEquipment().setItemInMainHand(leftInHand);
+        new SoundEffect(Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.5f, 1.5f).play(player);
+        return true;
     }
 
 

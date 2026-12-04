@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInterac
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileChain;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileSkillInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileVolley;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectile;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectiles;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
@@ -41,7 +42,6 @@ import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -54,10 +54,12 @@ import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.PROJECTILE;
  * bow, throws one (each costs an arrow), at most one per {@code tridentDelay}; once the last is thrown the cooldown
  * starts. A trident's hit deals the skill's damage.
  * <p>
- * It is on the shared projectile path: the volley's size is the skill's projectile count, from a base of its
- * trident count, so Multishot adds two tridents to it, and each trident carries the use's modifiers (Multishot's
- * damage, Pierce, Chain). The tridents are thrown one at a time, so each keeps its own hits rather than sharing
- * Multishot's: a target can be hit by every trident of the volley, as before. Damage goes through the stat lookup.
+ * It is on the shared projectile path: the volley's charges are the skill's projectile count, from a base of its
+ * trident count. A projectile augment does not add charges: what it adds to the count is thrown with each charge
+ * instead, so with Multishot every charge is a spread of tridents ({@link #volley}). Each trident carries the use's
+ * modifiers (Multishot's damage, Pierce, Chain). The tridents of one charge share Multishot's hits, so a target is hit
+ * at most once per charge, but each charge has its own: a target can be hit by every charge of the volley, as
+ * before. Damage goes through the stat lookup.
  * <p>
  * The volley is kept in the actor scope and dropped on quit or death, as the listener's map was. A click while the
  * volley is readied throws a trident and costs nothing ({@link #beforeCosts}), as {@code canUse} did; the melee swing
@@ -126,15 +128,37 @@ public class TriShotInteraction extends ProjectileSkillInteraction<TriShot, Trid
     @Override
     public @NotNull InteractionResult fire(@NotNull Player player, int level, @NotNull InteractionContext context,
                                            @NotNull Vector aim, @NotNull UnaryOperator<ProjectileModifiers> change) {
-        final ProjectileModifiers modifiers = change.apply(modifiers(player, level));
+        final ProjectileModifiers base = modifiers(player, level);
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_BLAZE_AMBIENT, 2.5F, 2.0F);
-        state.set(player.getUniqueId(), TriShot.VOLLEY, new TriShot.Volley(modifiers.count(), modifiers));
+        state.set(player.getUniqueId(), TriShot.VOLLEY, volley(base, change.apply(base)));
         skill.showVolley(player);
         return InteractionResult.Success.ADVANCE;
     }
 
     /**
-     * Throws the volley's next trident, unless the last went too recently or the player has no arrow. Once the volley
+     * The volley a use readies: as many charges as the skill's own count, each throwing one trident plus whatever a
+     * change (Multishot) added to the count, spread as the change says.
+     *
+     * @param base    the use's modifiers before any augment
+     * @param changed the use's modifiers after the augments
+     * @return the volley
+     */
+    static @NotNull TriShot.Volley volley(@NotNull ProjectileModifiers base, @NotNull ProjectileModifiers changed) {
+        final int perCharge = Math.max(1, changed.count() - base.count() + 1);
+        return new TriShot.Volley(base.count(), changed.withCount(perCharge));
+    }
+
+    /**
+     * @return what one charge of {@code volley} throws with: the volley's modifiers, with a fresh set of shared hits
+     * when it has one, so that the tridents of a charge share hits but each charge has its own
+     */
+    static @NotNull ProjectileModifiers charge(@NotNull TriShot.Volley volley) {
+        final ProjectileModifiers modifiers = volley.getModifiers();
+        return modifiers.sharedHits() != null ? modifiers.withSharedHits() : modifiers;
+    }
+
+    /**
+     * Throws the volley's next charge, unless the last went too recently or the player has no arrow. Once the volley
      * is thrown, its cooldown starts.
      */
     void shoot(@NotNull Player player, int level, long now) {
@@ -152,7 +176,7 @@ public class TriShotInteraction extends ProjectileSkillInteraction<TriShot, Trid
         }
 
         volley.shoot(now);
-        launch(player, level, player.getLocation().getDirection(), volley.getModifiers());
+        ProjectileVolley.fire(this, player, level, player.getLocation().getDirection(), charge(volley));
         player.getWorld().playSound(player.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_1, 2.0F, 2.0F);
 
         if (volley.getShot() >= volley.getTotal()) {
@@ -196,8 +220,12 @@ public class TriShotInteraction extends ProjectileSkillInteraction<TriShot, Trid
     private void tridentHit(@NotNull Player player, int level, @NotNull DamageEvent event, @NotNull Thrown thrown) {
         final LivingEntity target = event.getLivingDamagee();
         final ProjectileModifiers modifiers = thrown.modifiers;
-        final int hit = thrown.hits.size();
-        thrown.hits.add(target.getUniqueId());
+        if (!thrown.hits.add(target.getUniqueId())) {
+            // Another trident of the same charge already hit them
+            event.setCancelled(true);
+            return;
+        }
+        final int hit = thrown.hitCount++;
         final double amount = modifiers.hitDamage(
                 modifiers.damage(skill.stat(player, SkillStat.DAMAGE, skill.getDamage(level))), hit);
 
@@ -227,17 +255,19 @@ public class TriShotInteraction extends ProjectileSkillInteraction<TriShot, Trid
     }
 
     /**
-     * A thrown trident: its trail while it flies, and the targets it has hit.
+     * A thrown trident: its trail while it flies, and the targets its charge has hit.
      */
     static final class Thrown implements SkillProjectile {
 
         private final Trident trident;
         private final ProjectileModifiers modifiers;
-        private final Set<UUID> hits = new HashSet<>();
+        private final Set<UUID> hits;
+        private int hitCount;
 
         Thrown(@NotNull Trident trident, @NotNull ProjectileModifiers modifiers) {
             this.trident = trident;
             this.modifiers = modifiers;
+            this.hits = modifiers.hitSet();
         }
 
         @Override

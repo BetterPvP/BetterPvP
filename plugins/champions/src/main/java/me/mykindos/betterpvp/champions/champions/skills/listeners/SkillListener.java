@@ -5,20 +5,16 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Data;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
-import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionUseEvent;
 import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.PrepareArrowSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PrepareSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerCanUseSkillEvent;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerUseSkillEvent;
-import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
-import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -49,27 +45,30 @@ import java.util.WeakHashMap;
 @CustomLog
 public class SkillListener implements Listener {
 
-    private final CooldownManager cooldownManager;
-    private final EnergyService energyService;
     private final ChampionsSkillManager skillManager;
     private final SkillUseGates gates;
-    private final SkillStatService skillStats;
+    private final SkillCosts costs;
 
     private final Map<UUID, DelayedEntry> delayedCooldowns = new WeakHashMap<>();
 
     @Inject
-    SkillListener(CooldownManager cooldownManager, EnergyService energyService, ChampionsSkillManager skillManager,
-                  SkillUseGates gates, SkillStatService skillStats) {
-        this.cooldownManager = cooldownManager;
-        this.energyService = energyService;
+    SkillListener(ChampionsSkillManager skillManager, SkillUseGates gates, SkillCosts costs) {
         this.skillManager = skillManager;
         this.gates = gates;
-        this.skillStats = skillStats;
+        this.costs = costs;
     }
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onUseSkill(PlayerUseSkillEvent event) {
         if (event.isCancelled()) return;
+
+        // A skill on interactions runs its own gate behaviour and costs, here, so they keep their place in the order
+        if (event instanceof SkillInteractionUseEvent use) {
+            if (!use.payCosts()) {
+                event.setCancelled(true);
+            }
+            return;
+        }
 
         final @NotNull Player player = event.getPlayer();
         final IChampionsSkill skill = event.getSkill();
@@ -80,38 +79,9 @@ public class SkillListener implements Listener {
             return;
         }
 
-        if (skill instanceof EnergySkill && !(skill instanceof ActiveToggleSkill)) {
-            final float energy = skillStats.getEnergy(player, skill, level);
-            if (energy > 0) {
-                if (skill instanceof CooldownSkill cooldownSkill) {
-                    if (cooldownManager.hasCooldown(player, skill.getName())) {
-                        if (cooldownSkill.showCooldownFinished()) {
-                            cooldownManager.informCooldown(player, skill.getName());
-                        }
-                        event.setCancelled(true);
-                        return;
-                    }
-                }
-                if (!energyService.use(player, skill.getName(), energy, true)) {
-                    event.setCancelled(true);
-                    return;
-                }
-            }
-
-        }
-
-        if (skill instanceof CooldownSkill cooldownSkill && !(skill instanceof PrepareArrowSkill)) {
-            if (cooldownSkill.isDelayedSkill()) {
-
-                // if they already have a cooldown, prevent as usual
-                if (cooldownManager.hasCooldown(player, skill.getName())) {
-                    if (cooldownSkill.showCooldownFinished()) {
-                        cooldownManager.informCooldown(player, skill.getName());
-                    }
-                    event.setCancelled(true);
-                    return;
-                }
-
+        switch (costs.pay(player, skill, level)) {
+            case REFUSED -> event.setCancelled(true);
+            case PAID_COOLDOWN_LATER -> {
                 // prevent spamming by cancelling if player is already tracked as using a delayed skill
                 final @NotNull UUID id = player.getUniqueId();
                 if (delayedCooldowns.containsKey(id)) {
@@ -119,27 +89,13 @@ public class SkillListener implements Listener {
                     return;
                 }
 
-                // allow use but track for delayed cooldown processing
-                delayedCooldowns.put(id, new DelayedEntry(cooldownSkill, level));
-                // do not start cooldown now
-            } else {
-                if (!cooldownManager.use(player, skill.getName(), skillStats.getCooldown(player, cooldownSkill, level),
-                        cooldownSkill.showCooldownFinished(), true, cooldownSkill.isCancellable(), cooldownSkill::shouldDisplayActionBar, cooldownSkill.getPriority())) {
-                    event.setCancelled(true);
-                }
+                // allow use but track for delayed cooldown processing; do not start the cooldown now
+                delayedCooldowns.put(id, new DelayedEntry((CooldownSkill) skill, level));
             }
-        } else if (skill instanceof PrepareArrowSkill prepareArrowSkill) {
-            if (cooldownManager.hasCooldown(player, skill.getName())) {
-
-                if (prepareArrowSkill.showCooldownFinished()) {
-                    UtilMessage.message(player, "core.prefix.cooldown", "champions.skill.cooldown",
-                            skill.getDisplayName().color(NamedTextColor.GREEN),
-                            Component.text(String.valueOf(Math.max(0, cooldownManager.getAbilityRecharge(player, skill.getName()).getRemaining())), NamedTextColor.GREEN));
-                }
-                event.setCancelled(true);
+            case PAID -> {
+                // the cooldown has started
             }
         }
-
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -150,7 +106,11 @@ public class SkillListener implements Listener {
         IChampionsSkill skill = event.getSkill();
         int level = event.getLevel();
 
-        if (skill instanceof InteractSkill interactSkill) {
+        if (event instanceof SkillInteractionUseEvent use) {
+            if (!use.activate()) {
+                event.setCancelled(true);
+            }
+        } else if (skill instanceof InteractSkill interactSkill) {
             if (!interactSkill.activate(player, level)) {
                 event.setCancelled(true);
             }
@@ -264,14 +224,7 @@ public class SkillListener implements Listener {
 
             // if still using skill, skip; otherwise, start cooldown and remove entry
             if (!delayed.skill.isUsingSkill(player)) {
-                cooldownManager.use(player,
-                        delayed.skill.getName(),
-                        skillStats.getCooldown(player, delayed.skill, delayed.level),
-                        delayed.skill.showCooldownFinished(),
-                        true,
-                        delayed.skill.isCancellable(),
-                        delayed.skill::shouldDisplayActionBar,
-                        delayed.skill.getPriority());
+                costs.startCooldown(player, delayed.skill, delayed.level);
 
                 iterator.remove();
             }

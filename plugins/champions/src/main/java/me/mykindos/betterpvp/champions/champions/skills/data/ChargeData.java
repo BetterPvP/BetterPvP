@@ -1,5 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.data;
 
+import me.mykindos.betterpvp.champions.champions.skills.interaction.RunningSkills;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
@@ -142,6 +144,20 @@ public class ChargeData {
         return getActionBar(
                 gmr -> gmr.isOnline() && chargeDataMap.containsKey(gmr.getPlayer()) && skill.isHolding(gmr.getPlayer()) && additionalShowCondition.test(gmr),
                 gmr -> chargeDataMap.get(gmr.getPlayer())
+        );
+    }
+
+    /**
+     * Get the action bar display for a skill on interactions: shown while the player holds the skill's weapon and
+     * its interaction is running with a {@link SkillInteraction#CHARGE}.
+     *
+     * @param skill   The skill to get the action bar for
+     * @param running Where the running skills are read from
+     */
+    public static DisplayObject<Component> getActionBar(IChampionsSkill skill, RunningSkills running) {
+        return getActionBar(
+                gmr -> gmr.isOnline() && skill.isHolding(gmr.getPlayer()) && running.charge(gmr.getPlayer(), skill) != null,
+                gmr -> running.charge(gmr.getPlayer(), skill)
         );
     }
 }

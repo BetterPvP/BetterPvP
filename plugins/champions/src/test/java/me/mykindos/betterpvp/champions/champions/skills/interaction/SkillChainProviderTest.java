@@ -13,8 +13,11 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.interaction.Interaction;
 import me.mykindos.betterpvp.core.interaction.chain.InteractionChain;
+import me.mykindos.betterpvp.core.interaction.chain.InteractionChainNode;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInput;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
+import me.mykindos.betterpvp.core.interaction.timing.InputCount;
+import me.mykindos.betterpvp.core.interaction.timing.Timing;
 import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -262,6 +265,36 @@ class SkillChainProviderTest {
                 Set.of(leapBinding, new Binding(leap, InteractionInputs.LEFT_CLICK)), Set.of(), item -> null));
     }
 
+    @Test
+    @DisplayName("a weapon skill's background roots run whatever is held, beside the passives")
+    void weaponBackgroundChainIsAlwaysOffered() {
+        final Skill flash = skill("Flash");
+        final Binding flashBinding = new Binding(flash, InteractionInputs.RIGHT_CLICK, InteractionInputs.TICK);
+        provider = new SkillChainProvider(buildManager, roleManager, tracker, Set.of(flashBinding, smokeBinding),
+                Set.of(), item -> item.getType() == Material.IRON_AXE ? SkillType.AXE : null);
+        equip(bob, Role.ASSASSIN, Map.of(SkillType.AXE, flash, SkillType.PASSIVE_A, smoke));
+
+        final List<InteractionChain> withAxe = provider.getChains(bob, axe);
+        final List<InteractionChain> withStick = provider.getChains(bob, stick);
+
+        assertEquals(3, withAxe.size(), "the axe chain, the passive and Flash's background chain");
+        assertEquals(flash.getName(), rootName(withAxe.getFirst()));
+        assertEquals(withAxe.subList(1, 3), withStick);
+        assertEquals(InteractionInputs.TICK, withStick.get(1).getRoots().getFirst().getTriggerInput());
+    }
+
+    @Test
+    @DisplayName("a background root must start on an input that allows several roots")
+    void backgroundRootsNeedMultiRootInputs() {
+        final Skill flash = skill("Flash");
+        final Binding bad = new Binding(flash, InteractionInputs.RIGHT_CLICK, InteractionInputs.LEFT_CLICK);
+        provider = new SkillChainProvider(buildManager, roleManager, tracker, Set.of(bad), Set.of(),
+                item -> item.getType() == Material.IRON_AXE ? SkillType.AXE : null);
+        equip(bob, Role.ASSASSIN, Map.of(SkillType.AXE, flash));
+
+        assertThrows(IllegalStateException.class, () -> provider.getChains(bob, axe));
+    }
+
     // MARK: Helpers
 
     private void equip(Player player, Role role, Map<SkillType, Skill> skills) {
@@ -302,10 +335,16 @@ class SkillChainProviderTest {
         private final Skill skill;
         private final InteractionInput trigger;
         private final Interaction interaction;
+        private final InteractionInput background;
 
         private Binding(Skill skill, InteractionInput trigger) {
+            this(skill, trigger, null);
+        }
+
+        private Binding(Skill skill, InteractionInput trigger, InteractionInput background) {
             this.skill = skill;
             this.trigger = trigger;
+            this.background = background;
             this.interaction = mock(Interaction.class);
             final String name = skill.getName();
             when(interaction.getName()).thenReturn(name);
@@ -324,6 +363,12 @@ class SkillChainProviderTest {
         @Override
         public @NotNull Interaction getInteraction() {
             return interaction;
+        }
+
+        @Override
+        public @NotNull List<InteractionChainNode> createBackgroundNodes() {
+            return background == null ? List.of()
+                    : List.of(new InteractionChainNode(background, interaction, Timing.ZERO, Timing.ZERO, InputCount.ONE));
         }
     }
 }

@@ -58,6 +58,38 @@ class ActorStateStoreTest {
     }
 
     @Test
+    void stateMarkedKeptOnDeathOutlivesDeathButNotQuitting() {
+        final ActorKey<Integer> charges = ActorKey.keptOnDeath("test:charges");
+        final Player player = player();
+        store.set(player.getUniqueId(), HITS, 3);
+        store.set(player.getUniqueId(), charges, 2);
+
+        final PlayerDeathEvent death = mock(PlayerDeathEvent.class);
+        when(death.getEntity()).thenReturn(player);
+        store.onDeath(death);
+
+        assertEquals(Optional.empty(), store.get(player.getUniqueId(), HITS));
+        assertEquals(Optional.of(2), store.get(player.getUniqueId(), charges));
+
+        final PlayerQuitEvent quit = mock(PlayerQuitEvent.class);
+        when(quit.getPlayer()).thenReturn(player);
+        store.onQuit(quit);
+        assertTrue(store.isEmpty(player.getUniqueId()));
+    }
+
+    @Test
+    void removingOneEntryLeavesTheRest() {
+        final UUID actor = UUID.randomUUID();
+        store.set(actor, HITS, 3);
+        store.set(actor, MARK, "marked");
+
+        store.remove(actor, MARK);
+
+        assertEquals(Optional.empty(), store.get(actor, MARK));
+        assertEquals(Optional.of(3), store.get(actor, HITS));
+    }
+
+    @Test
     void aMobDyingEmptiesItsScopeToo() {
         final LivingEntity mob = entity();
         store.set(mob.getUniqueId(), HITS, 3);

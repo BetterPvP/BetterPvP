@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.interaction.source;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.interaction.chain.InteractionChain;
-import me.mykindos.betterpvp.core.interaction.chain.InteractionChainNode;
 import me.mykindos.betterpvp.core.interaction.component.InteractionContainerComponent;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
@@ -17,9 +16,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -121,6 +118,30 @@ public class InteractionDispatcher {
     }
 
     /**
+     * Send an input that allows several roots to the actor's own chains only, never to the item's. For inputs fired
+     * so often that resolving the held item each time would cost too much, such as {@link
+     * me.mykindos.betterpvp.core.interaction.input.EarlyDamageInputs}.
+     *
+     * @param entity             the actor
+     * @param input              the input, which must allow several roots
+     * @param item               the item the input came from, which picks the actor's chains (a weapon slot)
+     * @param executionDataSetup optional callback to set execution-scoped data
+     * @return true if any chain ran or consumed the input
+     */
+    public boolean dispatchToActorChains(@NotNull LivingEntity entity, @NotNull InteractionInput input,
+                                         @Nullable ItemStack item,
+                                         @Nullable Consumer<InteractionContext> executionDataSetup) {
+        if (!input.allowsMultipleRoots()) {
+            throw new IllegalArgumentException(input.getName() + " goes to one chain; use dispatch");
+        }
+        boolean any = false;
+        for (InteractionChain chain : actorChains(entity, input, item)) {
+            any |= run(entity, input, chain, null, item, executionDataSetup);
+        }
+        return any;
+    }
+
+    /**
      * @return whether the item's chain or one of the actor's chains binds the input, so a caller firing an input
      * nobody asked for (a tick) can skip actors that have nothing bound to it
      */
@@ -138,18 +159,7 @@ public class InteractionDispatcher {
      * @return whether a root of the chain, or a node anywhere below one, starts on this input
      */
     public static boolean binds(@NotNull InteractionChain chain, @NotNull InteractionInput input) {
-        if (!chain.findRoots(input).isEmpty()) {
-            return true;
-        }
-        final Deque<InteractionChainNode> pending = new ArrayDeque<>(chain.getRoots());
-        while (!pending.isEmpty()) {
-            final InteractionChainNode node = pending.pop();
-            if (node.findChild(input).isPresent()) {
-                return true;
-            }
-            pending.addAll(node.getChildren());
-        }
-        return false;
+        return chain.binds(input);
     }
 
     /**

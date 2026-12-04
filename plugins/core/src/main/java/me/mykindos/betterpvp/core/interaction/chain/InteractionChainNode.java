@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * A node in an interaction chain tree.
@@ -151,6 +152,18 @@ public class InteractionChainNode {
     public void addChild(@NotNull InteractionChainNode child) {
         child.parent = this;
         children.add(child);
+        structureChanged();
+    }
+
+    /** Bumped whenever a chain anywhere gains a root or a node gains a child, so cached chain shapes are redone. */
+    private static final AtomicLong STRUCTURE_VERSION = new AtomicLong();
+
+    static void structureChanged() {
+        STRUCTURE_VERSION.incrementAndGet();
+    }
+
+    static long structureVersion() {
+        return STRUCTURE_VERSION.get();
     }
 
     /**

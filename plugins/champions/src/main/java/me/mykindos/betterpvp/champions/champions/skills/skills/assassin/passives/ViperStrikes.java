@@ -2,34 +2,29 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passive
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import lombok.Getter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Sound;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
 
 @Singleton
 @SkillTags({SkillTag.MELEE, SkillTag.DEBUFF, SkillTag.OFFENSIVE})
-public class ViperStrikes extends Skill implements PassiveSkill, Listener {
+public class ViperStrikes extends Skill implements PassiveSkill {
 
     private double baseDuration;
 
     private double durationIncreasePerLevel;
 
+    @Getter
     private int poisonStrength;
 
     @Inject
@@ -67,7 +62,7 @@ public class ViperStrikes extends Skill implements PassiveSkill, Listener {
         return result;
     }
 
-    private double getDuration(int level) {
+    double getDuration(int level) {
         return baseDuration + (level - 1) * durationIncreasePerLevel;
     }
 
@@ -88,17 +83,5 @@ public class ViperStrikes extends Skill implements PassiveSkill, Listener {
         return SkillType.PASSIVE_B;
     }
 
-    @EventHandler
-    public void onDamage(DamageEvent event) {
-        if (event.isCancelled() || !event.isDamageeLiving()) return;
-        if (!event.getCause().getCategories().contains(DamageCauseCategory.MELEE)) return;
-        if (!(event.getDamager() instanceof Player damager)) return;
-        int level = getLevel(damager);
-        if (level <= 0) return;
-
-        championsManager.getEffects().addEffect(event.getLivingDamagee(), damager, EffectTypes.POISON, poisonStrength, (long) (getDuration(level) * 1000L));
-        event.getDamagee().getWorld().playSound(damager.getLocation(), Sound.ENTITY_SPIDER_HURT, 1f, 2f);
-        event.addReason(getName());
-    }
 
 }

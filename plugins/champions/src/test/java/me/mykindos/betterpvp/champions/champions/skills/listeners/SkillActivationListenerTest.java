@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.listeners;
 
+import me.mykindos.betterpvp.champions.champions.skills.interaction.RunningSkills;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
 import me.mykindos.betterpvp.champions.champions.builds.BuildSkill;
 import me.mykindos.betterpvp.champions.champions.builds.GamerBuilds;
@@ -108,7 +109,8 @@ class SkillActivationListenerTest {
         final Plugin plugin = MockBukkit.createMockPlugin();
         server.getPluginManager().registerEvent(PlayerUseSkillEvent.class, mock(Listener.class), EventPriority.NORMAL,
                 (l, e) -> used.add((PlayerUseSkillEvent) e), plugin);
-        listener = new SkillActivationListener(builds, roles, cooldowns, SkillLevels.standard(effects), clients, mock(ItemFactory.class));
+        listener = new SkillActivationListener(builds, roles, cooldowns, SkillLevels.standard(effects), clients, mock(ItemFactory.class),
+                mock(RunningSkills.class));
     }
 
     @AfterEach

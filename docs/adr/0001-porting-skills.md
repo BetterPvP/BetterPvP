@@ -1,0 +1,90 @@
+# Porting a skill onto interactions
+
+How to move a Champions skill off listeners and onto core's interaction system, as the Assassin pilot did (CLANS-227).
+[ADR 0001](0001-champions-skills-on-interactions.md) says why. This page says how, for CLANS-228 and later roles.
+
+## The shape
+
+A ported skill is two classes and one binding.
+
+- **The skill class** keeps its config, level scaling, description, tags and anything the UI reads. It stops
+  implementing `InteractSkill` and `Listener`, and loses `canUse`, `activate`, `getActions` and its `@EventHandler`
+  methods. Getters the interaction needs become package-private (or `@Getter`).
+- **An interaction class** next to it, `<Skill>Interaction extends SkillInteraction<Skill>`. It has an `@Inject`
+  constructor taking the skill, `SkillLevelService`, `SkillCosts` and whatever the behaviour uses, and passes its
+  trigger to `super`. It is a `@Singleton` and holds no per-player state.
+- **One line in the role's module** (`AssassinInteractions` for Assassin):
+  `@Binds @IntoSet SkillInteraction<?> leap(LeapInteraction interaction);`. Include the module from
+  `ChampionsModule`. A skill runs on interactions exactly when it is bound, so nothing else has to change.
+
+`AssassinInteractionsTest` shows the test each role module wants: every ported skill bound once, and no ported skill
+left a `Listener`, an `InteractSkill` or an `@EventHandler`.
+
+## Where each piece of the old skill goes
+
+| Before | After |
+|---|---|
+| `activate(player, level)` | `start(player, level, context)`. Return `Success.ADVANCE`, or `Running` to keep going. |
+| Work in `canUse` that happens even when the skill can't be paid for (Leap's wall kick, Blink's deblink) | `beforeCosts`. Return a result to end the use there with no cost and no cooldown (the use event is cancelled, so stats don't count it). Return null to go on. |
+| A refusal in `canUse` ("no charges left") | `beforeCosts` returning `Fail(CONDITIONS)` after messaging the player. |
+| A plain gate that sends no message | `addStartCondition` in the constructor. |
+| Energy and cooldown | Nothing: `SkillCosts` charges them, through the stat lookup, inside the use event. A delayed skill's cooldown starts when the execution ends. |
+| Channel ticks (`isHolding`, an updater over a map of players) | `tick(player, level, context)` on later runs of a `Running` result. |
+| `ChannelSkill`'s silence, stun, levitation and water listeners | `ChannelInterrupts.of(skill)` added as sustain conditions. |
+| Charge kept in a `WeakHashMap<Player, ChargeData>` | `context.set(SkillInteraction.CHARGE, data)`. `RunningSkills` reads it for the action bar. |
+| The channel shield | Override `blockingItem`. `SkillActivationListener` asks `RunningSkills`. |
+| Clean-up when the channel stops | `end(player, level, context, result)`, which runs however the execution ended. |
+| Per-player maps that outlive one use (Blink's origin, Flash's charges) | `ActorStateStore` with an `ActorKey`. State is dropped on quit and death; use `ActorKey.keptOnDeath` for state that survived death before. |
+| A passive's `DamageEvent` handler | A passive `SkillInteraction` on `EarlyDamageInputs.DAMAGE_DEALT_<PRIORITY>` (or `DAMAGE_TAKEN_…`) matching the handler's old priority. Read the event from `InputMeta.DAMAGE_EVENT`. |
+| An active skill's own damage, tick or other background handler | An inner `SkillInteraction` returned from `getBackground()`, on an input that allows several roots (`TICK`, the damage inputs). It runs whatever the player holds, as the listener did. |
+| `UpdateEvent` loops over every player with the skill | A background interaction on `TICK`. Use `Bukkit.getCurrentTick() % n` for a slower period. |
+
+## What the adapter keeps the same
+
+- **The use event.** An active skill fires a `SkillInteractionUseEvent`, which is a `PlayerUseInteractSkillEvent`, so
+  every gate (disabled, slowed, silenced, stunned, safe zones, game rules) and every watcher (stats, quests, portable
+  classes) behaves as before, in the same order. `SkillListener` calls back into the interaction for the costs at
+  HIGH and `start` at HIGHEST. Passives and background interactions never fire it (they never did).
+- **Clicks.** A click skill gets a second root for the sneaking variant of its click, and refuses clicks on blocks
+  `SkillActivationListener` skipped (`BlockKinds.usable`) and the click right after opening a door.
+- **Listener priority.** `EarlyDamageInputs` fire at LOW, NORMAL, HIGH and HIGHEST, to actor chains only, so a passive
+  keeps its place among the other damage listeners. Core's `DAMAGE_DEALT` and `DAMAGE_TAKEN` still fire at MONITOR.
+- **Level.** Fixed from `SkillLevelService` when the execution starts and passed to every hook.
+
+## Differences to know about
+
+These are deliberate, and each was checked against the listener version.
+
+- Core cancels the `PlayerInteractEvent` when a skill starts. The listener version left it uncancelled.
+- The held item's own interaction chain wins a click that a skill also binds (CLANS-226).
+- Early damage inputs skip a hit that is already cancelled. Blink's old suffocation handler didn't, which only
+  mattered for a hit another plugin cancelled before NORMAL.
+- Blink's origin is dropped on death, so a respawned player can't deblink to where they died.
+- Flash doesn't recharge while the player is dead (actor chains aren't ticked for a dead player), so a charge can come
+  up to one recharge period later after a respawn. Flash's charges are kept through death, as before.
+
+## Cost
+
+A damage event costs about 2.5 µs on interactions for an Assassin, against about 0.9 µs for the 80 damage handlers
+on listeners (see the ADR's Performance section). Each role that moves takes its handlers off every damage event, so
+porting is not a performance risk. Re-run `DamageInputTimingTest` with `BPVP_TIMINGS=1` if a role adds many background
+roots on damage or ticks.
+
+## Auditing gate methods
+
+Read each skill's `canUse`, `shouldCancel*` and `activate` before porting it. Anything that **does** something (moves
+the player, sends a message, spends a charge) goes in `beforeCosts` or `start`, in the same order. Anything that only
+**refuses** becomes a start condition, or a `beforeCosts` fail if it messages the player. Note what you found in the
+pull request.
+
+## What the pilot left on listeners
+
+The Assassin pilot moved Leap, Blink, Flash, Backstab, Shocking Strikes and Viper Strikes. Still on listeners, for the
+next slice:
+
+- Bow (`PrepareArrowSkill`): Marked for Death, Silencing Arrow, Smoke Arrow, Toxic Arrow. These want the projectile
+  inputs from CLANS-296 and a "prepared" state in the actor scope.
+- Sword: Evade and Illusion (channels: use `Running`, `ChannelInterrupts`, `blockingItem`), Excessive Force, Phantom
+  Blade, Sever, Slash, Concussion.
+- Passives: Combo Attack, Silencing Strikes, Recall, Smoke Bomb (Recall and Smoke Bomb toggle on drop).
+- Trait: Blur.

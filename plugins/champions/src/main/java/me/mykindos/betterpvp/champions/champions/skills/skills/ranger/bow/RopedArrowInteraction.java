@@ -31,8 +31,9 @@ import org.jetbrains.annotations.NotNull;
  * fall damage of the landing.
  * <p>
  * The listener pulled from a {@code ProjectileHitEvent} handler; here that is {@link #landed}, and the arrow is on the
- * shared projectile path for prepared arrows. With Multishot each arrow of the shot pulls in turn, so the ranger goes
- * where the last of them landed.
+ * shared projectile path for prepared arrows, so Pierce and Chain work on it. It fires only its one arrow: Multishot
+ * doesn't apply ({@link #allowsExtraProjectiles}), since with several arrows pulling in turn the ranger couldn't tell
+ * which one would take them.
  */
 @Singleton
 public class RopedArrowInteraction extends PreparedArrowSkillInteraction<RopedArrow> {
@@ -53,6 +54,14 @@ public class RopedArrowInteraction extends PreparedArrowSkillInteraction<RopedAr
      */
     @Override
     protected void hit(@NotNull Player caster, @NotNull LivingEntity target, int level) {
+    }
+
+    /**
+     * One arrow, one pull: several would each pull the ranger in turn, to wherever the last one landed.
+     */
+    @Override
+    public boolean allowsExtraProjectiles() {
+        return false;
     }
 
     @Override

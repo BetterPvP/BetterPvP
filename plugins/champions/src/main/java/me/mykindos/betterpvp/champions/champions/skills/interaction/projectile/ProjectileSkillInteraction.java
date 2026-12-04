@@ -64,6 +64,15 @@ public abstract class ProjectileSkillInteraction<S extends Skill, P> extends Ski
     }
 
     /**
+     * @return whether the skill may fire more projectiles than its own, so that Multishot can add some. A skill whose
+     * effect is tied to a single projectile, such as one that pulls the caster to where it lands (Roped Arrow), says
+     * no: with several, the player couldn't tell which one would take them
+     */
+    public boolean allowsExtraProjectiles() {
+        return true;
+    }
+
+    /**
      * @return how this use fires: by default one projectile per {@link SkillStat#PROJECTILE_COUNT}, from a base of
      * {@link #baseCount}, carrying nothing else
      */

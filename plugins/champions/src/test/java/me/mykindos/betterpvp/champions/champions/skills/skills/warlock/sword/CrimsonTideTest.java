@@ -45,6 +45,7 @@ class CrimsonTideTest {
     private PlayerMock warlock;
     private CrimsonTideInteraction tide;
     private boolean holding;
+    private long now = 1_000_000L;
 
     @BeforeEach
     void setUp() {
@@ -61,7 +62,7 @@ class CrimsonTideTest {
         when(orb.getLocation()).thenReturn(new Location(warlock.getWorld(), 3, 65.62, 4));
 
         tide = new CrimsonTideInteraction(sphere, InteractionRuns.levels(1), mock(SkillCosts.class), state,
-                player -> holding);
+                player -> holding, () -> now);
     }
 
     @AfterEach
@@ -89,6 +90,7 @@ class CrimsonTideTest {
     void releaseEndsSteering() {
         launched();
         holding = false;
+        now += CrimsonTideInteraction.HOLD_GAP_MS + 1;
         tide.steer(warlock);
 
         holding = true;
@@ -107,7 +109,30 @@ class CrimsonTideTest {
         verify(orb, never()).returnNow();
 
         holding = false;
+        now += CrimsonTideInteraction.HOLD_GAP_MS + 1;
         tide.steer(warlock);
+        now += 50;
+        assertInstanceOf(InteractionResult.Fail.class, tide.beforeCosts(warlock, 1, new InteractionContext()));
+        verify(orb).returnNow();
+    }
+
+    @Test
+    @DisplayName("a held click that repeats keeps steering and never recalls, even when the hold detector misses it")
+    void repeatingClickIsAHold() {
+        launched();
+        holding = false;
+        for (int i = 0; i < 10; i++) {
+            now += 200; // a held right click repeats every 4 ticks
+            assertInstanceOf(InteractionResult.Fail.class, tide.beforeCosts(warlock, 1, new InteractionContext()));
+            tide.steer(warlock);
+            assertTrue(tide.steering(warlock));
+        }
+        verify(orb, never()).returnNow();
+        verify(orb, org.mockito.Mockito.times(10)).steer(any());
+
+        now += CrimsonTideInteraction.HOLD_GAP_MS + 1;
+        tide.steer(warlock);
+        assertFalse(tide.steering(warlock));
         assertInstanceOf(InteractionResult.Fail.class, tide.beforeCosts(warlock, 1, new InteractionContext()));
         verify(orb).returnNow();
     }

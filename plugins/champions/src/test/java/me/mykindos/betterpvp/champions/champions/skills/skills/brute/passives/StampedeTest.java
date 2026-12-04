@@ -3,7 +3,9 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.brute.passives;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.client.gamer.Gamer;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
+import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
@@ -52,6 +54,7 @@ class StampedeTest {
     private PlayerMock brute;
     private PlayerMock target;
     private Stampede stampede;
+    private StampedeInteraction interaction;
 
     @BeforeEach
     void setUp() {
@@ -69,14 +72,11 @@ class StampedeTest {
         config.set("skills.brute.stampede.durationPerStackDecreasePerLevel", 0.0);
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(config);
-        stampede = new Stampede(champions, manager) {
-            @Override
-            protected int getLevel(Player player) {
-                return 2;
-            }
-        };
+        final ActorStateStore state = InteractionRuns.state();
+        stampede = new Stampede(champions, manager, state);
         stampede.loadConfig();
-        stampede.trackPlayer(brute, mock(Gamer.class));
+        interaction = new StampedeInteraction(stampede, InteractionRuns.levels(2), mock(SkillCosts.class), effects,
+                state);
     }
 
     @AfterEach
@@ -90,7 +90,7 @@ class StampedeTest {
     void defaultNumbers() {
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        final Stampede defaults = new Stampede(champions, manager);
+        final Stampede defaults = new Stampede(champions, manager, InteractionRuns.state());
         defaults.loadConfig();
 
         assertEquals(4.0, defaults.getDurationPerStack(1));
@@ -122,13 +122,13 @@ class StampedeTest {
         sprintStacks(3);
 
         final DamageEvent hit = melee(target, brute);
-        stampede.onHit(hit);
+        interaction.hit(brute, 2, hit);
 
         assertEquals(BASE_HIT + 3 * stampede.getDamage(2), hit.getModifiedDamage(), 1e-9);
         assertFalse(hit.isKnockback(), "Stampede's own knockback replaces vanilla's");
 
         final DamageEvent next = melee(target, brute);
-        stampede.onHit(next);
+        interaction.hit(brute, 2, next);
         assertEquals(BASE_HIT, next.getModifiedDamage(), 1e-9);
     }
 
@@ -136,14 +136,14 @@ class StampedeTest {
     @DisplayName("a sneaking hit, or one without stacks, adds nothing")
     void noBonusWithoutStacksOrWhileSneaking() {
         final DamageEvent unstacked = melee(target, brute);
-        stampede.onHit(unstacked);
+        interaction.hit(brute, 2, unstacked);
         assertEquals(BASE_HIT, unstacked.getModifiedDamage(), 1e-9);
         assertTrue(unstacked.isKnockback());
 
         sprintStacks(2);
         brute.setSneaking(true);
         final DamageEvent sneaking = melee(target, brute);
-        stampede.onHit(sneaking);
+        interaction.hit(brute, 2, sneaking);
         assertEquals(BASE_HIT, sneaking.getModifiedDamage(), 1e-9);
     }
 
@@ -152,11 +152,11 @@ class StampedeTest {
     void takingAHitLosesTheStacks() {
         sprintStacks(2);
 
-        stampede.onDamage(melee(brute, target));
+        interaction.struck(brute);
 
         verify(effects, Mockito.atLeastOnce()).removeEffect(eq(brute), any(), eq("Stampede"));
         final DamageEvent hit = melee(target, brute);
-        stampede.onHit(hit);
+        interaction.hit(brute, 2, hit);
         assertEquals(BASE_HIT, hit.getModifiedDamage(), 1e-9);
     }
 
@@ -170,7 +170,7 @@ class StampedeTest {
 
         verify(effects, times(1)).removeEffect(eq(brute), any(), eq("Stampede"));
         final DamageEvent hit = melee(target, brute);
-        stampede.onHit(hit);
+        interaction.hit(brute, 2, hit);
         assertEquals(BASE_HIT, hit.getModifiedDamage(), 1e-9);
     }
 
@@ -181,7 +181,7 @@ class StampedeTest {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-        stampede.updateSpeed();
+        interaction.update(brute, 2);
     }
 
     /** Sprints until {@code stacks} stacks are built: one tick to start, then one stack a tick. */

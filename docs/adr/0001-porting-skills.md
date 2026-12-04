@@ -130,7 +130,23 @@ These are deliberate, and each was checked against the listener version.
 - **What may stay a listener.** An interaction implements `Listener` only for events core has no input for: velocity
   (Bull's Charge), effects received (Unstoppable Force), allies who don't have the skill (Rally), the entity click
   (Hilt Smash), the summoned horse (Ride), and a projectile's flight (Magnetic Axe, Battlebind, until CLANS-218).
-  `SkillsFeature` registers those. Say why in the class comment.
+  `SkillsFeature` registers those. Say why in the class comment. Brute adds two: Colossus (velocity) and Bloodlust
+  (kills credited by the damage log, which the `KILL` input, keyed on the vanilla killer, misses).
+
+## Charges (Brute, CLANS-228)
+
+- **A charge skill drops `ChargeSkill`**, which brings listener behaviour, and implements `ChargedSkill` instead, so
+  it keeps its "charge" lore tag and loads `baseCharge` / `chargeIncreasePerLevel`.
+- **The charge is a `Running` execution** that puts its `ChargeData` in `SkillInteraction.CHARGE` for the action bar,
+  ticks it while the input is held, and acts on release. Mark the skill `isDelayedSkill()` so its cooldown starts when
+  the release ends.
+- **A charged projectile skill** (Flesh Hook) is a `ProjectileSkillInteraction` that overrides `fire` to stash the
+  use's `ProjectileModifiers` change in the context and return `Running`; `tick` fires the volley with that change on
+  release. Multishot, Pierce and Chain (which call `fire` from `start`) then work on a charge without touching the
+  shared projectile classes.
+- **A skill that needs to outlast its use and still be echoed** (Seismic Slam's landing, Threatening Shout's wave)
+  returns a success from `start` and carries on from a background `TICK` or a scheduled task, since Echo does not
+  recast a `Running` result.
 
 ## Cost
 
@@ -148,7 +164,7 @@ pull request.
 
 ## What is left on listeners
 
-Knight moved entirely onto interactions in CLANS-228.
+Knight and Brute moved entirely onto interactions in CLANS-228.
 
 ### Assassin
 

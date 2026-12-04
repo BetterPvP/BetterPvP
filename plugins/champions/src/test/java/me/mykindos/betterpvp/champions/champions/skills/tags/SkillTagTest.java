@@ -6,7 +6,7 @@ import me.mykindos.betterpvp.champions.ChampionsHarness;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ChargeSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ChargedSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergyChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
@@ -122,11 +122,11 @@ class SkillTagTest {
 
     private static List<String> usageLabels(Skill skill) {
         final List<String> labels = new ArrayList<>();
-        if (skill instanceof ChargeSkill) labels.add("charge");
+        if (skill instanceof ChargedSkill) labels.add("charge");
         if (skill instanceof PreparedArrowSkill) labels.add("arrow");
         if (skill instanceof EnergySkill || skill instanceof EnergyChannelSkill) labels.add("energy");
         if (skill instanceof ToggledSkill) labels.add("toggle");
-        if (skill instanceof ChannelledSkill && !(skill instanceof ChargeSkill)) labels.add("channel");
+        if (skill instanceof ChannelledSkill && !(skill instanceof ChargedSkill)) labels.add("channel");
         return labels.stream().map(label -> "champions.skill.tag." + label).toList();
     }
 

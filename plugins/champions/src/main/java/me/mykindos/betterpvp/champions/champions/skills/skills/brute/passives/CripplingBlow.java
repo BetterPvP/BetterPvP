@@ -5,32 +5,28 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.data.SkillWeapons;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
+import lombok.Getter;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
+import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 
+/**
+ * Crippling Blow: its config and description. What it does is {@link CripplingBlowInteraction}.
+ */
 @Singleton
 @SkillTags({SkillTag.MELEE, SkillTag.DEBUFF})
 public class CripplingBlow extends Skill implements PassiveSkill {
 
     private double baseDuration;
-
     private double durationIncreasePerLevel;
-
+    @Getter
     private int slownessStrength;
 
     @Inject
@@ -49,7 +45,7 @@ public class CripplingBlow extends Skill implements PassiveSkill {
                 UtilFormat.getRomanNumeral(slownessStrength),
                 NamedTextColor.YELLOW
         );
-        Component duration = getValueComponent(this::getDuration, level);
+        Component duration = getValueComponent(SkillStat.DURATION, this::getDuration, level);
         return Translations.componentLines(
                 "champions.skill.brute.crippling-blow.description",
                 slowness,
@@ -66,27 +62,8 @@ public class CripplingBlow extends Skill implements PassiveSkill {
         return Role.BRUTE;
     }
 
-
-    @EventHandler (priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onDamage(DamageEvent event) {
-        if (!event.isDamageeLiving()) return;
-        if (!(event.getDamager() instanceof Player player)) return;
-        if (!event.getCause().getCategories().contains(DamageCauseCategory.MELEE)) return;
-        if (!SkillWeapons.isHolding(player, SkillType.AXE)) return;
-
-        int level = getLevel(player);
-        if (level > 0) {
-            LivingEntity target = event.getLivingDamagee();
-            championsManager.getEffects().addEffect(target, player, EffectTypes.SLOWNESS, slownessStrength, (long) (getDuration(level) * 1000));
-            event.addReason(getName());
-            event.setKnockback(false);
-        }
-
-    }
-
     @Override
     public SkillType getType() {
-
         return SkillType.PASSIVE_B;
     }
 
@@ -96,5 +73,4 @@ public class CripplingBlow extends Skill implements PassiveSkill {
         durationIncreasePerLevel = getConfig("durationIncreasePerLevel", 0.5, Double.class);
         slownessStrength = getConfig("slownessStrength", 1, Integer.class);
     }
-
 }

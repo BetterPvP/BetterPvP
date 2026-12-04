@@ -122,7 +122,7 @@ different node for the skill's slot, and the skill's own interaction is never of
 
 Only skills on interactions can be overridden, so the first wave covers the ported Assassin and Knight skills and
 every skill the generic overrides can wrap. Each is a `SkillOverride`; skill-specific ones are bound in their role's
-module (`AssassinOverrides`, `KnightOverrides`), generic ones in `GenericOverrides`. An override's own numbers (Multishot's ×1.2 cooldown,
+module (`AssassinOverrides`, `KnightOverrides`, `BruteOverrides`), generic ones in `GenericOverrides`. An override's own numbers (Multishot's ×1.2 cooldown,
 Shadowstep's +2 s, Concentrated's radius) are `SkillOverride.stat` changes, read through the stat lookup by
 `OverrideStatModifier` for the player the override applies to, so they show in costs and descriptions too.
 
@@ -132,6 +132,8 @@ Shadowstep's +2 s, Concentrated's radius) are `SkillOverride.stat` changes, read
 | Ambush | `AmbushInteraction` is Backstab with a wider arc behind the target. |
 | Juggernaut | `JuggernautInteraction` rewrites Bulls Charge: the first enemy hit while charging isn't slowed but carried in front of the knight for up to `carry` seconds, the charge's knockback guard held throughout. Driving them into a solid block hits them again for the pick-up hit's damage, stuns them for `stun` seconds and ends the carry. |
 | Boomerang | `BoomerangInteraction` throws a `BoomerangAxeProjectile` through Magnetic Axe's own throw (placeholder, return, guards): it flies 16 blocks out through enemies, then back, hitting each enemy once each way at `damage` of the axe's damage. A block turns it back early. |
+| Maelstrom | `MaelstromInteraction` rewrites Whirlwind Sword as a `channel`-second channel: every `pulse` seconds it pulls the enemies around the brute in for `damage` of Whirlwind Sword's damage, through Whirlwind Sword's own pull. The brute has Slowness II while channelling; releasing the sword, or a channel interrupt, ends it early. |
+| Grappling Hook | `GrapplingHookInteraction` is Flesh Hook (same charge, throw, cooldown and projectile augments) where the hook pulls the brute to what it hits: an enemy it catches still takes Flesh Hook's damage, a block takes none. The brute takes no fall damage until they next land. |
 | Multishot | Adds 2 projectiles to whatever the skill fires (TriShot-style skills fire 5), over the wider of its cone and the skill's own. The projectiles of one use share their hits (`ProjectileModifiers.sharedHits`), so a target is hit by at most one. |
 | Pierce | Adds pierces, each pass at reduced damage. It doesn't target skills whose projectiles already pass through everything (`piercesEveryTarget`, e.g. Phantom Blade). |
 | Chain | After a hit, `ProjectileChain` jumps to the nearest enemy not yet hit, at reduced damage per jump. |
@@ -139,7 +141,7 @@ Shadowstep's +2 s, Concentrated's radius) are `SkillOverride.stat` changes, read
 | Concentrated | `ConcentratedInteraction` keeps the skill's behaviour; its stat change shrinks the radius and raises damage and healing. |
 
 **Unimplemented overrides are gated.** A behaviour override augment with no `SkillOverride` bound for its id (the
-skills of roles not yet on interactions: Maelstrom, Grappling Hook, Meteor, Glacial Wall, Cluster Bomb, Wildfire,
+skills of roles not yet on interactions: Meteor, Glacial Wall, Cluster Bomb, Wildfire,
 Crimson Tide, Blood Pact) is registered but not implemented (`SkillAugmentRegistry.implementedBy`), so it is not
 obtainable: the 3-to-1 reroll never gives or upgrades it, and the Imbuement Pedestal refuses it
 (`champions.augment.socket.unimplemented`). `/augments` still gives it, with a warning. Binding its override in the

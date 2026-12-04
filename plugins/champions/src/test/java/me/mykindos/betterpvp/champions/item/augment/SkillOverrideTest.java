@@ -41,6 +41,7 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.mockito.ArgumentCaptor;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -66,6 +67,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -231,6 +233,47 @@ class SkillOverrideTest {
 
         assertSame(bobs, chains.getChains(bob, new ItemStack(PLAIN_AXE)).getFirst());
         verify(tracker, never()).cancelChain(eq(bob.getUniqueId()), any());
+    }
+
+    @Test
+    @DisplayName("swapping back and forth cancels every chain left behind, background ones included, exactly once")
+    void eachSwapCleansUpExactlyOnce() {
+        equip(alice, blink);
+        sockets.put(AUGMENTED_AXE, List.of(tier("shadowstep", 1)));
+
+        final List<List<InteractionChain>> held = new ArrayList<>();
+        for (Material material : List.of(AUGMENTED_AXE, PLAIN_AXE, AUGMENTED_AXE, PLAIN_AXE)) {
+            hold(alice, material);
+            final List<InteractionChain> side = chains.getChains(alice, new ItemStack(material));
+            // Reading again, and an unrelated change, start and stop nothing
+            assertSameChains(side, chains.getChains(alice, new ItemStack(material)));
+            changed(alice);
+            assertSameChains(side, chains.getChains(alice, new ItemStack(material)));
+            final boolean overridden = material == AUGMENTED_AXE;
+            assertEquals(overridden, root(side) == shadowstep, material + " roots the right behaviour");
+            assertEquals(!overridden, interactions(side).stream().anyMatch(SkillOverrideTest::isBlinks),
+                    "Blink's own nodes, its background handler included, are there only without the override");
+            held.add(side);
+        }
+
+        final ArgumentCaptor<InteractionChain> cancelled = ArgumentCaptor.forClass(InteractionChain.class);
+        verify(tracker, atLeast(0)).cancelChain(eq(alice.getUniqueId()), cancelled.capture());
+        final List<InteractionChain> left = held.subList(0, 3).stream().flatMap(List::stream).toList();
+        assertEquals(left.size(), cancelled.getAllValues().size(), "one cancel per chain left behind");
+        for (InteractionChain chain : left) {
+            assertEquals(1, cancelled.getAllValues().stream().filter(c -> c == chain).count(),
+                    "cancelled exactly once: " + root(List.of(chain)));
+        }
+        for (InteractionChain chain : held.getLast()) {
+            assertTrue(cancelled.getAllValues().stream().noneMatch(c -> c == chain), "the chains in hand keep running");
+        }
+    }
+
+    private static void assertSameChains(List<InteractionChain> expected, List<InteractionChain> actual) {
+        assertEquals(expected.size(), actual.size());
+        for (int i = 0; i < expected.size(); i++) {
+            assertSame(expected.get(i), actual.get(i));
+        }
     }
 
     @Test

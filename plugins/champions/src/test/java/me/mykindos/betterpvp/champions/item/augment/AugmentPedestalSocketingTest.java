@@ -8,20 +8,31 @@ import me.mykindos.betterpvp.champions.item.WeaponsFeature;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
 import me.mykindos.betterpvp.core.imbuement.SocketableImbuementRecipe;
 import me.mykindos.betterpvp.core.item.BaseItem;
+import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableGroup;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.serialization.RuneContainerSerializer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.SplittableRandom;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -29,6 +40,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Socketing Augment Crystals at the Imbuement Pedestal (CLANS-214), through the same recipe the pedestal registers
@@ -108,6 +122,67 @@ class AugmentPedestalSocketingTest {
         // And an override goes on an item that only holds stat augments
         assertTrue(new SocketableImbuementRecipe(itemFactory, bow, chain)
                 .matches(List.of(itemFactory.create(chain), socketedItem(bow, 4, swiftness.getTier()))));
+    }
+
+    @Test
+    @DisplayName("after a save and load, a bow mixing a rune, repeated augments and an override still refuses the rune and a second override, and takes another copy")
+    void mixedSocketsKeepTheirRulesThroughSaveAndLoad() {
+        final BaseItem bow = bow();
+        final Socketable rune = rune();
+        final SkillAugmentTier swiftness = crystal("swiftness", 2).getTier();
+        final SkillAugmentTier multishot = crystal("multishot", 1).getTier();
+        final SocketableRegistry registry = mock(SocketableRegistry.class);
+        when(registry.getRune(any())).thenAnswer(invocation -> {
+            final NamespacedKey key = invocation.getArgument(0);
+            return key.equals(rune.getKey()) ? Optional.of(rune) : augments.getTier(key).map(Socketable.class::cast);
+        });
+        final RuneContainerSerializer serializer = new RuneContainerSerializer(registry);
+        final List<Socketable> held = List.of(rune, swiftness, multishot, swiftness);
+
+        final PersistentDataContainer saved = ItemStack.of(Material.BOW).getItemMeta().getPersistentDataContainer();
+        serializer.serialize(new SocketableContainerComponent(5, 5, held), saved);
+        final SocketableContainerComponent loaded = serializer.deserialize(mock(ItemInstance.class), saved);
+        assertEquals(held, loaded.getSocketables(), "the order and every copy survive");
+        assertTrue(loaded.hasAvailableSockets());
+        final ItemInstance target = itemFactory.create(bow).withComponent(loaded);
+
+        assertKey("core.block.imbuement.socket.duplicate", SocketableImbuementRecipe.refusal(rune, target));
+        assertNull(SocketableImbuementRecipe.refusal(swiftness, target), "a third Swiftness goes in");
+        assertNull(SocketableImbuementRecipe.refusal(crystal("efficiency", 1).getTier(), target));
+        for (String override : List.of("multishot", "chain")) {
+            assertKey("champions.augment.socket.override_conflict",
+                    SocketableImbuementRecipe.refusal(crystal(override, 1).getTier(), target));
+        }
+    }
+
+    private static Socketable rune() {
+        final NamespacedKey key = new NamespacedKey("core", "test_rune");
+        return new Socketable() {
+            @Override
+            public @NotNull NamespacedKey getKey() {
+                return key;
+            }
+
+            @Override
+            public @NotNull String getName() {
+                return "Test Rune";
+            }
+
+            @Override
+            public @NotNull String getDescription() {
+                return "";
+            }
+
+            @Override
+            public @NotNull Collection<@NotNull SocketableGroup> getGroups() {
+                return List.of();
+            }
+
+            @Override
+            public boolean canApply(@NotNull Item item) {
+                return true;
+            }
+        };
     }
 
     @Test

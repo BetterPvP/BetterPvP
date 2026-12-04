@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.champions.champions.skills.listeners;
 
-import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionUseEvent;
@@ -70,8 +69,7 @@ class SkillInteractionUseTest {
     private final CooldownManager cooldowns = mock(CooldownManager.class);
     private final SkillLevelService levels = mock(SkillLevelService.class);
     private final SkillCosts costs = new SkillCosts(cooldowns, mock(EnergyService.class), SkillStatService.unmodified());
-    private final SkillListener listener = new SkillListener(mock(ChampionsSkillManager.class),
-            new SkillUseGates(new Unimpaired()), costs);
+    private final SkillListener listener = new SkillListener(new SkillUseGates(new Unimpaired()));
     private final Player player = mock(Player.class);
     private final InteractionActor actor = mock(InteractionActor.class);
     private final List<Event> fired = new ArrayList<>();

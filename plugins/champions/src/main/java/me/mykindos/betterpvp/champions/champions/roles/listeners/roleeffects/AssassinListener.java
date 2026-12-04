@@ -5,15 +5,12 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.roles.RoleEffect;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
-import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrows;
-import me.mykindos.betterpvp.champions.champions.skills.types.PrepareSkill;
 import me.mykindos.betterpvp.champions.combat.RoleBowService;
 import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
-import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -46,18 +43,16 @@ public class AssassinListener implements Listener, ConfigAccessor {
     private final RoleManager roleManager;
     private final EffectManager effectManager;
     private final CombatFeaturesService combatFeaturesService;
-    private final ChampionsSkillManager skillManager;
     private final RoleBowService roleBowService;
     private final PreparedArrows preparedArrows;
 
     @Inject
     AssassinListener(Champions champions, RoleManager roleManager, EffectManager effectManager,
-                            CombatFeaturesService combatFeaturesService, ChampionsSkillManager skillManager,
+                            CombatFeaturesService combatFeaturesService,
                             RoleBowService roleBowService, PreparedArrows preparedArrows) {
         this.roleManager = roleManager;
         this.effectManager = effectManager;
         this.combatFeaturesService = combatFeaturesService;
-        this.skillManager = skillManager;
         this.roleBowService = roleBowService;
         this.preparedArrows = preparedArrows;
         loadConfig(champions.getConfig());
@@ -118,13 +113,7 @@ public class AssassinListener implements Listener, ConfigAccessor {
     }
 
     private boolean hasPreparedBowSkill(Player player) {
-        if (preparedArrows.isPrepared(player)) {
-            return true; // a bow skill on interactions
-        }
-        return skillManager.getObjects().values().stream()
-                .filter(skill -> skill.getType() == SkillType.BOW)
-                .filter(PrepareSkill.class::isInstance)
-                .anyMatch(skill -> ((PrepareSkill) skill).isPrepared(player));
+        return preparedArrows.isPrepared(player);
     }
 
     @Override

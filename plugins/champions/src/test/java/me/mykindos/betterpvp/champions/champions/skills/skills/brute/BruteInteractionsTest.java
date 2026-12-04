@@ -32,11 +32,8 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.Whirl
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.WhirlwindSwordInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ChargeSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChargedSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -89,9 +86,6 @@ class BruteInteractionsTest {
             if (!PassiveSkill.class.isAssignableFrom(skill)) {
                 assertFalse(Listener.class.isAssignableFrom(skill), skill.getSimpleName() + " is still a listener");
             }
-            assertFalse(InteractSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still activates on clicks");
-            assertFalse(ChannelSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still channels on listeners");
-            assertFalse(ChargeSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still charges on listeners");
             for (Method method : skill.getDeclaredMethods()) {
                 assertFalse(method.isAnnotationPresent(EventHandler.class), skill.getSimpleName() + "." + method.getName());
             }
@@ -102,6 +96,5 @@ class BruteInteractionsTest {
     void channelsAndChargesStillReadAsSuch() {
         assertTrue(ChannelledSkill.class.isAssignableFrom(BattleTaunt.class), "Battle Taunt is a channel");
         assertTrue(ChargedSkill.class.isAssignableFrom(FleshHook.class), "Flesh Hook is a charge");
-        assertTrue(ChargedSkill.class.isAssignableFrom(ChargeSkill.class), "listener charge skills still tag as charges");
     }
 }

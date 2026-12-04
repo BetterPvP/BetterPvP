@@ -4,7 +4,7 @@ import me.mykindos.betterpvp.champions.champions.skills.interaction.RunningSkill
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
-import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.utilities.UtilTime;
@@ -114,7 +114,7 @@ public class ChargeData {
     }
 
     /**
-     * Get the action bar display for a {@link ChannelSkill}. Only displays if the player is holding skill item
+     * Get the action bar display for a {@link ChannelledSkill}. Only displays if the player is holding skill item
      * and the player is in the charge map.
      *
      * @param skill         The skill to get the action bar for
@@ -130,7 +130,7 @@ public class ChargeData {
     }
 
     /**
-     * Get the action bar display for a {@link ChannelSkill}. Only displays if the player is holding skill item
+     * Get the action bar display for a {@link ChannelledSkill}. Only displays if the player is holding skill item
      * and the player is in the charge map.
      *
      * @param skill                   The skill to get the action bar for

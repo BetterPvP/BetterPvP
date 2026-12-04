@@ -44,15 +44,10 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword.Static
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword.StaticLazerInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword.Swarm;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword.SwarmInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggledSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ChargeSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChargedSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ToggledSkill;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -108,11 +103,6 @@ class MageInteractionsTest {
             if (!PassiveSkill.class.isAssignableFrom(skill)) {
                 assertFalse(Listener.class.isAssignableFrom(skill), skill.getSimpleName() + " is still a listener");
             }
-            assertFalse(InteractSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still activates on clicks");
-            assertFalse(ChannelSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still channels on listeners");
-            assertFalse(ChargeSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still charges on listeners");
-            assertFalse(ToggleSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still toggles on listeners");
-            assertFalse(ActiveToggleSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still ticks on listeners");
             for (Class<?> type = skill; type != Skill.class; type = type.getSuperclass()) {
                 for (Method method : type.getDeclaredMethods()) {
                     assertFalse(method.isAnnotationPresent(EventHandler.class),

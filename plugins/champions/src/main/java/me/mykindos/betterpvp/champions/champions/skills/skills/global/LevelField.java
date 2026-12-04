@@ -7,38 +7,25 @@ import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.champions.combat.damage.SkillDamageModifier;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
-import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
-import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
-import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilEntity;
-import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.UtilPlayer;
-import me.mykindos.betterpvp.core.utilities.events.EntityProperty;
-import me.mykindos.betterpvp.core.utilities.model.data.CustomDataType;
 import me.mykindos.betterpvp.core.utilities.model.display.component.PermanentComponent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Chicken;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 
-import java.util.HashMap;
-import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
+
+/**
+ * Level Field: its config, description and action bar. What it does is {@link LevelFieldInteraction}.
+ */
 @Singleton
 @SkillTags({SkillTag.DAMAGE, SkillTag.OFFENSIVE, SkillTag.DEFENSIVE})
 public class LevelField extends Skill implements PassiveSkill {
@@ -52,7 +39,8 @@ public class LevelField extends Skill implements PassiveSkill {
     private double baseDamageReduced;
     private double damagedReducedPerLevel;
 
-    private HashMap<UUID, Integer> playerNearbyDifferenceMap = new HashMap<>();
+    /** What the action bar shows for each player tracked with the skill; {@link LevelFieldInteraction} keeps it up to date. */
+    private final Map<UUID, Integer> playerNearbyDifferenceMap = new ConcurrentHashMap<>();
 
     private final PermanentComponent actionBarComponent = new PermanentComponent(gamer -> {
         Player player = gamer.getPlayer();
@@ -120,7 +108,7 @@ public class LevelField extends Skill implements PassiveSkill {
     public double getDamage(int level) {
         return baseDamage + ((level - 1) * damageIncreasePerLevel);
     }
-    private double getDamageReduction(int level) {
+    double getDamageReduction(int level) {
         return baseDamageReduced + ((level - 1) * damagedReducedPerLevel);
     }
 
@@ -134,100 +122,11 @@ public class LevelField extends Skill implements PassiveSkill {
         return SkillType.GLOBAL;
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onDamageReceive(DamageEvent event) {
-        if(!(event.getDamagee() instanceof Player defender)) return;
-        if (event.isCancelled()) return;
-        if (event.getBukkitCause() != DamageCause.ENTITY_ATTACK) return;
-
-        int level = getLevel(defender);
-        if (level > 0) {
-            processLevelFieldSkill(defender, event, false, level);
-        }
-    }
-
-    @EventHandler (priority = EventPriority.LOW)
-    public void onDamageDeal(DamageEvent event) {
-        if(!(event.getDamager() instanceof Player attacker)) return;
-        if (event.isCancelled()) return;
-        if (!event.getCause().getCategories().contains(DamageCauseCategory.MELEE)) return;
-
-        var level = getLevel(attacker);
-        if (level > 0) {
-            processLevelFieldSkill(attacker, event, true, level);
-        }
-    }
-
-    private int getEffectiveNearbyEnemies(List<LivingEntity> nearbyEnemiesList) {
-        int playerEnemies = 0;
-        int nonPlayerEnemies = 0;
-
-        for (LivingEntity enemy : nearbyEnemiesList) {
-            if (enemy instanceof Player) {
-                playerEnemies++;
-            } else {
-                nonPlayerEnemies++;
-            }
-        }
-
-        return playerEnemies + (nonPlayerEnemies / 2);
-    }
-
-    private void processLevelFieldSkill(Player relevantPlayer, DamageEvent event, boolean isAttacker, int level) {
-        List<LivingEntity> nearbyEnemiesList = UtilEntity.getNearbyEnemies(relevantPlayer, relevantPlayer.getLocation(), radius);
-        nearbyEnemiesList.removeIf(e -> e instanceof Chicken || e.hasMetadata("AlmPet") || UtilEntity.isPlayerSpawned(e) || e.getPersistentDataContainer().has(CoreNamespaceKeys.OWNER, CustomDataType.UUID));
-        int nearbyEnemies = getEffectiveNearbyEnemies(nearbyEnemiesList);;
-        int nearbyAllies = UtilPlayer.getNearbyAllies(relevantPlayer, relevantPlayer.getLocation(), radius).size() + 1;
-        int nearbyDifference = nearbyEnemies - nearbyAllies;
-
-        if (nearbyDifference < 1) return;
-
-        double damageMod = Math.min(nearbyDifference, getMaxEnemies(level));
-
-        if (isAttacker) {
-            event.addModifier(new SkillDamageModifier.Flat(this, damageMod * getDamage(level)));
-        } else {
-            event.addModifier(new SkillDamageModifier.Flat(this, -damageMod * getDamageReduction(level)));
-        }
-    }
-
-    @UpdateEvent(delay = 250)
-    public void updateDisplay() {
-        HashMap<UUID, Integer> updatedMap = new HashMap<>();
-
-        for (UUID playerUUID : playerNearbyDifferenceMap.keySet()) {
-            Player player = Bukkit.getPlayer(playerUUID);
-            if (player == null) continue;
-
-            int level = getLevel(player);
-            if (level <= 0) continue;
-
-            double radius = getRadius(level);
-            if (player.isOnline()) {
-                List<KeyValue<LivingEntity, EntityProperty>> nearbyEntities = UtilEntity.getNearbyEntities(player, radius);
-                nearbyEntities.removeIf((livingEnt) -> {
-                    LivingEntity e = livingEnt.get();
-                    return e instanceof Chicken || e.hasMetadata("AlmPet") || UtilEntity.isPlayerSpawned(e) || e.getPersistentDataContainer().has(CoreNamespaceKeys.OWNER, CustomDataType.UUID);
-                });
-
-                int playerEnemies = (int) nearbyEntities.stream()
-                        .filter(k -> k.getValue() == EntityProperty.ENEMY)
-                        .filter(k -> k.get() instanceof Player)
-                        .count();
-                int nonPlayerEnemies = (int) nearbyEntities.stream()
-                        .filter(k -> k.getValue() == EntityProperty.ENEMY)
-                        .filter(k -> !(k.get() instanceof Player))
-                        .count();
-                int nearbyEnemies = playerEnemies + (nonPlayerEnemies / 2);
-
-                int nearbyAllies = (int) nearbyEntities.stream().filter(k -> k.getValue() == EntityProperty.FRIENDLY).count() + 1;
-                int nearbyDifference = nearbyEnemies - nearbyAllies;
-
-                updatedMap.put(playerUUID, nearbyDifference);
-
-            }
-        }
-        playerNearbyDifferenceMap = updatedMap;
+    /**
+     * @param difference enemies less allies near the player, as the action bar shows it
+     */
+    void setNearbyDifference(Player player, int difference) {
+        playerNearbyDifferenceMap.computeIfPresent(player.getUniqueId(), (id, previous) -> difference);
     }
 
     @Override

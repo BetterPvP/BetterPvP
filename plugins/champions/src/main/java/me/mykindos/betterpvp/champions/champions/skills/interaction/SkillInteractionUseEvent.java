@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 /**
  * The use event an active skill on interactions fires when its input starts it. It is a
  * {@link PlayerUseInteractSkillEvent}, so every listener that gates or watches skill use treats it exactly like a
- * click on a skill still on listeners: disabled skills, slowness, silence and stun, clan safe zones, game and CTF
+ * click on a skill used to: disabled skills, slowness, silence and stun, clan safe zones, game and CTF
  * rules, Frenzy, quests, stats and portable classes.
  * <p>
  * {@code SkillListener} calls back into the interaction where it would otherwise run the skill itself: its gate

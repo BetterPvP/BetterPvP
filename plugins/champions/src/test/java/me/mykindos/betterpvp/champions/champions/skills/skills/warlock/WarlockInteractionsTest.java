@@ -34,14 +34,9 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword.Lee
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword.LeechInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword.Wreath;
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword.WreathInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggledSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.PrepareSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PreparedSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ToggledSkill;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -87,11 +82,6 @@ class WarlockInteractionsTest {
             if (!PassiveSkill.class.isAssignableFrom(skill)) {
                 assertFalse(Listener.class.isAssignableFrom(skill), skill.getSimpleName() + " is still a listener");
             }
-            assertFalse(InteractSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still activates on clicks");
-            assertFalse(ChannelSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still channels on listeners");
-            assertFalse(ToggleSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still toggles on listeners");
-            assertFalse(PrepareSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still prepares on listeners");
-            assertFalse(ActiveToggleSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still runs on the toggle updater");
             for (Method method : skill.getDeclaredMethods()) {
                 assertFalse(method.isAnnotationPresent(EventHandler.class), skill.getSimpleName() + "." + method.getName());
             }

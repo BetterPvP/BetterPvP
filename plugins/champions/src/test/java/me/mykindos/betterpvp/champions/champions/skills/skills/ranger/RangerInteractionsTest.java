@@ -54,12 +54,9 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.sword.Wolf
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.sword.WolfsPounceInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChargedSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.PrepareArrowSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -117,9 +114,6 @@ class RangerInteractionsTest {
             if (!PassiveSkill.class.isAssignableFrom(skill)) {
                 assertFalse(Listener.class.isAssignableFrom(skill), skill.getSimpleName() + " is still a listener");
             }
-            assertFalse(InteractSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still activates on clicks");
-            assertFalse(ChannelSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still channels on listeners");
-            assertFalse(PrepareArrowSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still prepares on listeners");
             for (Method method : skill.getDeclaredMethods()) {
                 assertFalse(method.isAnnotationPresent(EventHandler.class), skill.getSimpleName() + "." + method.getName());
             }

@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.champions.champions.skills.data.ChargeData;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
+import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.interaction.AbstractInteraction;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
 import me.mykindos.betterpvp.core.interaction.actor.InteractionActor;
@@ -48,7 +49,7 @@ import java.util.Map;
  * cooldown waits for it to end ({@link CooldownSkill#isDelayedSkill()}) starts it when the execution finishes. A
  * {@link #beforeCosts} result is a use that costs nothing and starts no cooldown, such as Leap's wall kick.
  * <p>
- * <b>Gate behaviour is explicit.</b> {@link Skill#canUse} is never called. A ported skill moves whatever its
+ * <b>Gate behaviour is explicit.</b> There is no {@code canUse} any more. A ported skill moves whatever its
  * {@code canUse} or {@code shouldCancel*} did into {@link #beforeCosts}, a start condition or a sustain condition.
  * <p>
  * <b>Channels.</b> {@link #start} may return {@link InteractionResult.Running}; later runs go to {@link #tick}.
@@ -151,11 +152,11 @@ public abstract class SkillInteraction<S extends Skill> extends AbstractInteract
     }
 
     /**
-     * @return whether starting this fires the use event: an active skill's own interaction does, a passive and a
-     * background interaction never do
+     * @return whether starting this fires the use event: an active skill's own interaction does; a passive, a global
+     * skill and a background interaction never do
      */
     protected boolean firesUseEvent() {
-        return !skill.getType().isPassive();
+        return !skill.getType().isPassive() && skill.getType() != SkillType.GLOBAL;
     }
 
     @Override

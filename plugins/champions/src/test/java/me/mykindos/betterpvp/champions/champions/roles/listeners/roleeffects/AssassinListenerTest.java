@@ -2,17 +2,13 @@ package me.mykindos.betterpvp.champions.champions.roles.listeners.roleeffects;
 
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
-import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
-import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrows;
-import me.mykindos.betterpvp.champions.champions.skills.types.PrepareSkill;
 import me.mykindos.betterpvp.champions.combat.RoleBowService;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
-import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -30,7 +26,6 @@ import org.mockito.Answers;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -51,9 +46,7 @@ class AssassinListenerTest {
     private final RoleManager roles = mock(RoleManager.class);
     private final EffectManager effects = mock(EffectManager.class);
     private final CombatFeaturesService features = mock(CombatFeaturesService.class);
-    private final ChampionsSkillManager skills = mock(ChampionsSkillManager.class);
     private final RoleBowService bows = mock(RoleBowService.class);
-    private final PrepareSkill bowSkill = mock(PrepareSkill.class);
     private final PreparedArrows preparedArrows = mock(PreparedArrows.class);
     private ServerMock server;
     private MockedStatic<JavaPlugin> plugin;
@@ -71,8 +64,6 @@ class AssassinListenerTest {
         knight = server.addPlayer();
         when(roles.hasRole(assassin, Role.ASSASSIN)).thenReturn(true);
         when(features.isActive(any())).thenReturn(true);
-        when(bowSkill.getType()).thenReturn(SkillType.BOW);
-        when(skills.getObjects()).thenReturn(Map.<String, Skill>of("Bow Skill", bowSkill));
         listener = listener(new ExtendedYamlConfiguration());
     }
 
@@ -144,23 +135,11 @@ class AssassinListenerTest {
 
         final EntityShootBowEvent unprepared = shot();
         listener.onAssassinShootBow(unprepared);
-        when(bowSkill.isPrepared(assassin)).thenReturn(true);
+        when(preparedArrows.isPrepared(assassin)).thenReturn(true);
         final EntityShootBowEvent prepared = shot();
         listener.onAssassinShootBow(prepared);
 
         verify(unprepared).setCancelled(true);
-        verify(prepared, never()).setCancelled(anyBoolean());
-    }
-
-    @Test
-    @DisplayName("with prepared-only bows, a bow skill prepared on interactions lets the shot through")
-    void preparedOnInteractions() {
-        when(bows.isOnlyWhilePrepared(Role.ASSASSIN)).thenReturn(true);
-        when(preparedArrows.isPrepared(assassin)).thenReturn(true);
-
-        final EntityShootBowEvent prepared = shot();
-        listener.onAssassinShootBow(prepared);
-
         verify(prepared, never()).setCancelled(anyBoolean());
     }
 
@@ -182,7 +161,7 @@ class AssassinListenerTest {
     private AssassinListener listener(ExtendedYamlConfiguration config) {
         final Champions champions = mock(Champions.class);
         when(champions.getConfig()).thenReturn(config);
-        return new AssassinListener(champions, roles, effects, features, skills, bows, preparedArrows);
+        return new AssassinListener(champions, roles, effects, features, bows, preparedArrows);
     }
 
     private static DamageEvent melee(PlayerMock damagee, PlayerMock damager) {

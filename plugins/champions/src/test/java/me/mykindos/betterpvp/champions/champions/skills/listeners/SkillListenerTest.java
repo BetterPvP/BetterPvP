@@ -5,20 +5,14 @@ import me.mykindos.betterpvp.champions.champions.builds.BuildSkill;
 import me.mykindos.betterpvp.champions.champions.builds.menus.events.SkillDequipEvent;
 import me.mykindos.betterpvp.champions.champions.builds.menus.events.SkillEquipEvent;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
-import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
-import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionUseEvent;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerUseSkillEvent;
-import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
-import me.mykindos.betterpvp.core.energy.EnergyService;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -34,32 +28,25 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyDouble;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.withSettings;
 
 /**
- * Pins when a skill may be used and what using, equipping and unequipping one does, before SkillListener is split
- * (CLANS-121). The slowness, levitation, silence and stun gates are left out: their potion and effect types need a
+ * Pins when a skill may be used and what using, equipping and unequipping one does: the gates, and the costs and start
+ * that a skill's interaction runs from inside the use event. The slowness, levitation, silence and stun gates are left out: their potion and effect types need a
  * running Paper server and Core plugin to load, which a plugin's unit tests do not have.
  */
 @DisplayName("Using a skill")
 class SkillListenerTest {
 
-    private final CooldownManager cooldowns = mock(CooldownManager.class);
     private final ClientManager clients = mock(ClientManager.class, RETURNS_DEEP_STUBS);
     private final CombatFeaturesService combat = mock(CombatFeaturesService.class);
     private final Player player = mock(Player.class);
@@ -101,8 +88,7 @@ class SkillListenerTest {
         when(player.getLocation()).thenReturn(standing);
         when(player.isSwimming()).thenReturn(false);
         when(player.isInBubbleColumn()).thenReturn(false);
-        listener = new SkillListener(mock(ChampionsSkillManager.class), new SkillUseGates(new InLiquidOnly()),
-                new SkillCosts(cooldowns, mock(EnergyService.class), SkillStatService.unmodified()));
+        listener = new SkillListener(new SkillUseGates(new InLiquidOnly()));
         loadout = new SkillLoadoutListener(mock(BuildManager.class), mock(RoleManager.class), clients, combat);
     }
 
@@ -135,83 +121,49 @@ class SkillListenerTest {
     }
 
     @Test
-    @DisplayName("a skill still cooling down is refused, and one that is ready starts its cooldown")
-    void cooldown() {
-        final CooldownSkill skill = skill(CooldownSkill.class);
-        when(skill.getCooldown(anyInt())).thenReturn(5.0);
+    @DisplayName("a skill on interactions pays its costs where the listener did, and refused costs cancel the use")
+    void costs() {
+        final IChampionsSkill skill = skill(IChampionsSkill.class);
+        final boolean[] paid = {false};
 
-        when(cooldowns.use(eq(player), eq("Test"), anyDouble(), anyBoolean(), anyBoolean(), anyBoolean(), any(),
-                anyInt())).thenReturn(false);
-        PlayerUseSkillEvent event = use(skill);
+        PlayerUseSkillEvent event = use(skill, () -> false, () -> true);
         listener.onUseSkill(event);
-        assertTrue(event.isCancelled(), "still cooling down");
+        assertTrue(event.isCancelled(), "refused");
 
-        when(cooldowns.use(eq(player), eq("Test"), anyDouble(), anyBoolean(), anyBoolean(), anyBoolean(), any(),
-                anyInt())).thenReturn(true);
-        event = use(skill);
+        event = use(skill, () -> paid[0] = true, () -> true);
         listener.onUseSkill(event);
-        assertFalse(event.isCancelled(), "ready");
+        assertTrue(paid[0], "paid");
+        assertFalse(event.isCancelled(), "paid");
     }
 
     @Test
-    @DisplayName("a delayed skill starts its cooldown only once the player stops using it, and cannot be used twice meanwhile")
-    void delayedCooldown() {
-        final CooldownSkill skill = skill(CooldownSkill.class);
-        when(skill.isDelayedSkill()).thenReturn(true);
-        when(skill.getCooldown(anyInt())).thenReturn(5.0);
-        when(skill.canUse(player)).thenReturn(true);
-        final PlayerUseSkillEvent first = use(skill);
+    @DisplayName("finishing a use starts the skill, and a refused start cancels the use")
+    void finish() {
+        final IChampionsSkill skill = skill(IChampionsSkill.class);
+        when(skill.displayWhenUsed()).thenReturn(false);
+        final boolean[] started = {false};
 
-        listener.onUseSkill(first);
-        assertFalse(first.isCancelled());
-        final PlayerUseSkillEvent second = use(skill);
-        listener.onUseSkill(second);
-        assertTrue(second.isCancelled(), "already in use");
+        PlayerUseSkillEvent event = use(skill, () -> true, () -> started[0] = true);
+        listener.onFinishUseSkill(event);
+        assertTrue(started[0], "started");
+        assertFalse(event.isCancelled(), "started");
 
-        when(skill.isUsingSkill(player)).thenReturn(true);
-        try (var bukkit = mockStatic(Bukkit.class)) {
-            bukkit.when(() -> Bukkit.getPlayer(any(UUID.class))).thenReturn(player);
-            when(player.isOnline()).thenReturn(true);
-            listener.processDelayedCooldowns();
-            verify(cooldowns, never()).use(eq(player), eq("Test"), anyDouble(), anyBoolean(), anyBoolean(),
-                    anyBoolean(), any(), anyInt());
-
-            when(skill.isUsingSkill(player)).thenReturn(false);
-            listener.processDelayedCooldowns();
-            verify(cooldowns).use(eq(player), eq("Test"), anyDouble(), anyBoolean(), anyBoolean(), anyBoolean(),
-                    any(), anyInt());
-        }
+        event = use(skill, () -> true, () -> false);
+        listener.onFinishUseSkill(event);
+        assertTrue(event.isCancelled(), "refused");
     }
 
     @Test
-    @DisplayName("finishing a use activates an interact skill, and a refused activation cancels the use")
-    void finishInteract() {
-        final InteractSkill skill = mock(InteractSkill.class,
-                withSettings().extraInterfaces(IChampionsSkill.class));
-        final IChampionsSkill asSkill = (IChampionsSkill) skill;
-        when(asSkill.getClassType()).thenReturn(Role.KNIGHT);
-        when(asSkill.getDisplayName()).thenReturn(Component.text("Test"));
-        when(asSkill.displayWhenUsed()).thenReturn(false);
-        when(skill.activate(player, 1)).thenReturn(false);
-        final PlayerUseSkillEvent event = new PlayerUseSkillEvent(player, asSkill, 1);
+    @DisplayName("a use event that no interaction fired runs nothing")
+    void plainUseEvent() {
+        final IChampionsSkill skill = skill(IChampionsSkill.class);
+        final PlayerUseSkillEvent event = use(skill);
 
+        listener.onUseSkill(event);
         listener.onFinishUseSkill(event);
 
-        verify(skill).activate(player, 1);
-        assertTrue(event.isCancelled());
-    }
-
-    @Test
-    @DisplayName("finishing a use toggles a toggle skill")
-    void finishToggle() {
-        final ToggleSkill skill = mock(ToggleSkill.class,
-                withSettings().extraInterfaces(IChampionsSkill.class));
-        final IChampionsSkill asSkill = (IChampionsSkill) skill;
-        when(asSkill.displayWhenUsed()).thenReturn(false);
-
-        listener.onFinishUseSkill(new PlayerUseSkillEvent(player, asSkill, 2));
-
-        verify(skill).toggle(player, 2);
+        assertFalse(event.isCancelled());
+        verify(skill, never()).displayWhenUsed();
     }
 
     @Test
@@ -267,6 +219,21 @@ class SkillListenerTest {
         return new PlayerUseSkillEvent(player, skill, 1);
     }
 
+    /** A use fired by a skill's interaction, which pays and starts as given. */
+    private PlayerUseSkillEvent use(IChampionsSkill skill, BooleanSupplier payCosts, BooleanSupplier activate) {
+        return new SkillInteractionUseEvent(player, skill, 1, new SkillInteractionUseEvent.Use() {
+            @Override
+            public boolean payCosts() {
+                return payCosts.getAsBoolean();
+            }
+
+            @Override
+            public boolean activate() {
+                return activate.getAsBoolean();
+            }
+        });
+    }
+
     /** A usable, enabled skill of {@code type} named Test, allowing none of the conditions that refuse a skill. */
     private <T extends IChampionsSkill> T skill(Class<T> type) {
         final T skill = mock(type);
@@ -274,14 +241,12 @@ class SkillListenerTest {
         when(skill.getClassType()).thenReturn(Role.KNIGHT);
         when(skill.getDisplayName()).thenReturn(Component.text("Test"));
         when(skill.isEnabled()).thenReturn(true);
-        when(skill.canUse(any())).thenReturn(true);
         when(skill.canUseWhileSlowed()).thenReturn(false);
         when(skill.canUseWhileLevitating()).thenReturn(false);
         when(skill.canUseInLiquid()).thenReturn(false);
         when(skill.canUseWhileSilenced()).thenReturn(false);
         when(skill.canUseWhileStunned()).thenReturn(false);
         when(skill.ignoreNegativeEffects()).thenReturn(false);
-        when(cooldowns.hasCooldown(any(), anyString())).thenReturn(false);
         return skill;
     }
 }

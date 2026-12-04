@@ -12,14 +12,15 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.energy.events.UpdateMaxEnergyEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
 
+/**
+ * Energy Pool: its config and description. What it does is {@link EnergyPoolInteraction}.
+ */
 @Singleton
 @SkillTags(SkillTag.BUFF)
 public class EnergyPool extends Skill implements PassiveSkill {
@@ -76,17 +77,6 @@ public class EnergyPool extends Skill implements PassiveSkill {
     @Override
     public Role getClassType() {
         return null;
-    }
-
-    @EventHandler
-    public void onUpdateMaxEnergy(UpdateMaxEnergyEvent event) {
-        final Player player = event.getPlayer();
-
-        int level = getLevel(player);
-        if (level > 0) {
-            event.setNewMax(event.getNewMax() + getEnergyIncrease(level));
-        }
-
     }
 
     @Override

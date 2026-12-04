@@ -63,7 +63,7 @@ class SkillsFeatureWiringTest {
             }
         }
         assertEquals(new HashSet<>(handlers).size(), handlers.size(), "A handler is declared twice: " + handlers);
-        // Seventeen handlers: four in SkillListener, six in SkillActivationListener and seven in SkillLoadoutListener
-        assertEquals(17, handlers.size(), "Unexpected handlers: " + handlers);
+        // Thirteen handlers: four in SkillListener, two in SkillActivationListener and seven in SkillLoadoutListener
+        assertEquals(13, handlers.size(), "Unexpected handlers: " + handlers);
     }
 }

@@ -6,33 +6,22 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.data.SilencingStrikesData;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.UtilTime;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
 
-import java.util.ArrayList;
-import java.util.List;
 
+/**
+ * Silencing Strikes: its config and description. What it does is {@link SilencingStrikesInteraction}.
+ */
 @Singleton
 @SkillTags({SkillTag.MELEE, SkillTag.DEBUFF, SkillTag.OFFENSIVE})
-public class SilencingStrikes extends Skill implements PassiveSkill, Listener {
-
-    public List<SilencingStrikesData> data = new ArrayList<>();
+public class SilencingStrikes extends Skill implements PassiveSkill {
 
     @Inject
     SilencingStrikes(Champions champions, ChampionsManager championsManager) {
@@ -96,49 +85,7 @@ public class SilencingStrikes extends Skill implements PassiveSkill, Listener {
     }
 
 
-    @EventHandler
-    public void onDamage(DamageEvent event) {
-        if (event.isCancelled()) return;
-        if (!event.getCause().getCategories().contains(DamageCauseCategory.MELEE)) return;
-        if (!(event.getDamager() instanceof Player damager)) return;
-        if (!(event.getDamagee() instanceof Player damagee)) return;
-
-        int level = getLevel(damager);
-        if (level > 0) {
-            SilencingStrikesData silenceData = getSilencingStrikesData(damager, damagee);
-            if (silenceData == null) {
-                silenceData = new SilencingStrikesData(damager.getUniqueId(), damagee.getUniqueId());
-                data.add(silenceData);
-            }
-
-            silenceData.addCount();
-            silenceData.setLastHit(System.currentTimeMillis());
-            event.addReason(getName());
-            if (silenceData.getCount() == getHitsNeeded(level)) {
-                championsManager.getEffects().addEffect(damagee, EffectTypes.SILENCE, (long) ((getDuration(level) * 1000L)));
-                data.remove(silenceData);
-            }
-        }
-
-    }
-
-
-    @UpdateEvent
-    public void onUpdate() {
-        data.removeIf(silenceData -> UtilTime.elapsed(silenceData.getLastHit(), (long) (getTimeSpan(0) * 1000L)));
-    }
-
-    public SilencingStrikesData getSilencingStrikesData(Player damager, Player damagee) {
-        for (SilencingStrikesData silenceData : data) {
-            if (silenceData.getPlayer().equals(damager.getUniqueId())) {
-                if (silenceData.getTarget().equals(damagee.getUniqueId())) {
-                    return silenceData;
-                }
-            }
-        }
-        return null;
-    }
-
+    @Override
     public void loadSkillConfig() {
         hitsNeeded = getConfig("hitsNeeded", 3, Integer.class);
         timeSpan = getConfig("timeSpan", 0.8, Double.class);

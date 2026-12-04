@@ -201,7 +201,7 @@ public class SocketableContainerComponent implements ItemComponent, LoreComponen
                 line = line.append(Component.text(" ×" + group.getValue(), NamedTextColor.WHITE));
             }
             loreLines.add(line);
-            loreLines.addAll(socketable.getDescriptionLines());
+            loreLines.addAll(socketable.getDescriptionLines(group.getValue()));
 
             remaining--;
             if (remaining > 0 || unused > 0) {

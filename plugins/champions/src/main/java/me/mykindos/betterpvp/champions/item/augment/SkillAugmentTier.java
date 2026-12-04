@@ -17,6 +17,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.StringJoiner;
@@ -122,7 +123,46 @@ public final class SkillAugmentTier implements Socketable {
 
     @Override
     public @NotNull List<Component> getDescriptionLines() {
-        final List<Double> values = augment.values(tier);
+        return describe(augment.values(tier));
+    }
+
+    /**
+     * Copies of a level or stat augment stack, so their lore shows the total: {@code count} Axe Mastery II give 2 ×
+     * {@code count} levels. A behaviour override doesn't stack (one per item), so it keeps its own values.
+     */
+    @Override
+    public @NotNull List<Component> getDescriptionLines(int count) {
+        return describe(stackedValues(count));
+    }
+
+    /**
+     * The values of {@code count} copies of this tier acting together, worked out by the same code that applies them
+     * in game: bonus levels by {@link AugmentContext#bonusLevels()}, stat increases and reductions by
+     * {@link AugmentStatModifier#stackedValue}. Values that don't stack stay as they are for one copy.
+     *
+     * @param count how many copies, at least 1
+     * @return every value, in the order they are declared
+     */
+    public @NotNull List<Double> stackedValues(int count) {
+        final List<Double> single = augment.values(tier);
+        if (count <= 1 || augment.getKind().isOverride()) {
+            return single;
+        }
+        final AugmentContext copies = AugmentContext.of(Collections.nCopies(count, this));
+        final List<Double> stacked = new ArrayList<>(single.size());
+        for (int i = 0; i < single.size(); i++) {
+            final String name = augment.getValues().get(i).name();
+            final Double value = switch (augment.getKind()) {
+                case LEVEL -> name.equals("levels") ? (double) copies.bonusLevels() : null;
+                case STAT -> AugmentStatModifier.stackedValue(copies, name);
+                default -> null;
+            };
+            stacked.add(value != null ? value : single.get(i));
+        }
+        return stacked;
+    }
+
+    private @NotNull List<Component> describe(List<Double> values) {
         final ComponentLike[] args = new ComponentLike[values.size()];
         for (int i = 0; i < values.size(); i++) {
             args[i] = augment.getValues().get(i).render(values.get(i));

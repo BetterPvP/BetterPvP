@@ -91,6 +91,20 @@ public interface Socketable {
     }
 
     /**
+     * Gets the description of {@code count} copies of this socketable, socketed on one item. An item's socket lore
+     * shows copies as one entry, so a socketable whose copies stack shows their combined effect here.
+     *
+     * <p>Defaults to {@link #getDescriptionLines()}, which is right for socketables that don't
+     * {@link #allowsDuplicates() allow duplicates} and for those whose copies don't stack.</p>
+     *
+     * @param count how many copies the item holds, at least 1
+     * @return The description lines of that many copies
+     */
+    default @NotNull List<Component> getDescriptionLines(int count) {
+        return getDescriptionLines();
+    }
+
+    /**
      * Whether an item may hold more than one copy of this socketable. Runes and gems are unique on an item, so this
      * is false by default. Skill augments allow duplicates.
      *

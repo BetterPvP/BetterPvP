@@ -6,6 +6,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Arrays;
 import java.util.List;
 
@@ -96,10 +97,12 @@ public record AugmentValue(@NotNull String name, @NotNull Format format, @NotNul
         }
 
         /**
-         * @return {@code value} written in this format, with no trailing zeros
+         * @return {@code value} written in this format, to at most two decimals and with no trailing zeros, so a
+         * stacked reduction such as {@code 1 − 0.8²} reads as 36% rather than 35.99999999999999%
          */
         public String text(double value) {
-            final BigDecimal scaled = BigDecimal.valueOf(value).multiply(BigDecimal.valueOf(scale));
+            final BigDecimal scaled = BigDecimal.valueOf(value).multiply(BigDecimal.valueOf(scale))
+                    .setScale(2, RoundingMode.HALF_UP);
             return prefix + scaled.stripTrailingZeros().toPlainString() + suffix;
         }
     }

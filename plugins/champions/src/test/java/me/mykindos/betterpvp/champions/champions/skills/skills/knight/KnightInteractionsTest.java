@@ -42,11 +42,8 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.Ripo
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.RiposteInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.VanguardsMight;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.VanguardsMightInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ToggledSkill;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -101,9 +98,6 @@ class KnightInteractionsTest {
             if (!PassiveSkill.class.isAssignableFrom(skill)) {
                 assertFalse(Listener.class.isAssignableFrom(skill), skill.getSimpleName() + " is still a listener");
             }
-            assertFalse(InteractSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still activates on clicks");
-            assertFalse(ChannelSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still channels on listeners");
-            assertFalse(ToggleSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still toggles on listeners");
             for (Method method : skill.getDeclaredMethods()) {
                 assertFalse(method.isAnnotationPresent(EventHandler.class), skill.getSimpleName() + "." + method.getName());
             }

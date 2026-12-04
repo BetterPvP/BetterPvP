@@ -3,6 +3,12 @@
 How to move a Champions skill off listeners and onto core's interaction system, as the Assassin pilot did (CLANS-227).
 [ADR 0001](0001-champions-skills-on-interactions.md) says why. This page says how, for CLANS-228 and later roles.
 
+Every loaded skill now runs on interactions, and the listener path is gone (CLANS-228): `SkillListener` only runs the
+gates and calls back into the interaction, `SkillActivationListener` no longer turns clicks and drops into uses, and the
+listener base types (`InteractSkill`, `ToggleSkill`, `ChannelSkill`, `ChargeSkill`, `BowChargeSkill`, `PrepareSkill`,
+`PrepareArrowSkill`, `ActiveToggleSkill`, `CooldownToggleSkill`) and core's `PlayerUseToggleSkillEvent` were deleted.
+Where this page names them, it says what a skill used to be. A new skill is written the ported way from the start.
+
 ## The shape
 
 A ported skill is two classes and one binding.
@@ -196,9 +202,22 @@ the player, sends a message, spends a charge) goes in `beforeCosts` or `start`, 
 **refuses** becomes a start condition, or a `beforeCosts` fail if it messages the player. Note what you found in the
 pull request.
 
+## Global skills (CLANS-228)
+
+Global skills moved for consistency; augments don't target them, so `SkillChainProvider` applies no override in the
+global slot. The global slot's chain is offered whatever is held, like a passive's, and a global skill fires no use
+event (Swim checks silence, its internal cooldown and its energy itself, as it did).
+
+- **Break Fall** is damage taken at `HIGHEST`; **Level Field** is damage dealt at `LOW` and taken at `HIGHEST`, with a
+  background tick every fifth tick for its action bar count; **Tranquility** is a tick every fifth tick.
+- **Swim** has a root on `SNEAK_START` and one on `SNEAK_END`, since the listener ran on every sneak toggle.
+- **Still a listener**, like Colossus: Energy Pool (`UpdateMaxEnergyEvent`) and Fast Recovery (`RegenerateEnergyEvent`),
+  for which core has no input.
+
 ## What is left on listeners
 
-Knight, Brute, Warlock and Ranger moved entirely onto interactions in CLANS-228.
+Knight, Brute, Warlock, Ranger and the global skills moved entirely onto interactions in CLANS-228. Traits are not
+skills in a build slot and keep their own listeners.
 
 Mage moved entirely onto interactions in CLANS-228, with Meteor and Glacial Wall bound as overrides. What it added:
 
@@ -218,5 +237,5 @@ Every loaded Assassin skill runs on interactions: the CLANS-227 pilot (Leap, Bli
 Viper Strikes), CLANS-218 (Phantom Blade and the four bow skills), and CLANS-228 (Evade, Illusion, Excessive Force,
 Sever, Slash, Combo Attack, Silencing Strikes, Recall, Smoke Bomb). Handlers left as listeners, each for an event core
 has no input for: Sever's entity click, Evade's velocity, Excessive Force's knockback strength, Illusion's decoy
-dying, and Smoke Bomb's interact, pickup, effect-expiry and death. Concussion is deprecated and not loaded, so it
-stays as it is. The trait Blur is not ported.
+dying, and Smoke Bomb's interact, pickup, effect-expiry and death. Concussion was deprecated and not loaded; it was
+deleted with the listener path. The trait Blur is not ported.

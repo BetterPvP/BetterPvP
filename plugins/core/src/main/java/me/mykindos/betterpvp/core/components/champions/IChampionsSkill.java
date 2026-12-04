@@ -49,10 +49,6 @@ public interface IChampionsSkill extends ISkill {
 
     boolean canUseInLiquid();
 
-    default boolean canUse(Player player) {
-        return true;
-    }
-
     default boolean displayWhenUsed() {
         return true;
     }

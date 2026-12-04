@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.champions.champions.skills.listeners;
 
-import me.mykindos.betterpvp.champions.champions.skills.interaction.RunningSkills;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
@@ -8,28 +7,12 @@ import me.mykindos.betterpvp.champions.champions.builds.BuildSkill;
 import me.mykindos.betterpvp.champions.champions.builds.GamerBuilds;
 import me.mykindos.betterpvp.champions.champions.builds.RoleBuild;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
-import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillWeapons;
-import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
-import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.client.gamer.Gamer;
-import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.RunningSkills;
 import me.mykindos.betterpvp.core.combat.click.events.RightClickEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.components.champions.events.PlayerUseInteractSkillEvent;
-import me.mykindos.betterpvp.core.components.champions.events.PlayerUseToggleSkillEvent;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
-import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.item.model.WeaponItem;
-import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
-import me.mykindos.betterpvp.core.utilities.UtilItem;
-import me.mykindos.betterpvp.core.utilities.UtilServer;
-import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -37,105 +20,34 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.Optional;
-import java.util.UUID;
 
-/** Turns clicks and drops with a skill weapon into skill uses, and holds back clicks that should not use one. */
+/**
+ * What a click with a skill weapon does besides starting a skill: the shield a running skill blocks with, and the
+ * clicks on doors and sponges that should not use the held item. Clicks and drops start skills on core's interaction
+ * system ({@code SkillInteraction}, CLANS-228), which also skips the click right after opening a door.
+ */
 @Singleton
 public class SkillActivationListener implements Listener {
 
     private final BuildManager buildManager;
     private final RoleManager roleManager;
     private final CooldownManager cooldownManager;
-    private final SkillLevelService skillLevels;
-    private final ClientManager clientManager;
-    private final ItemFactory itemFactory;
     private final RunningSkills runningSkills;
-
-    private final HashSet<UUID> inventoryDrop = new HashSet<>();
 
     @Inject
     SkillActivationListener(BuildManager buildManager, RoleManager roleManager, CooldownManager cooldownManager,
-                            SkillLevelService skillLevels, ClientManager clientManager, ItemFactory itemFactory,
                             RunningSkills runningSkills) {
         this.buildManager = buildManager;
         this.roleManager = roleManager;
         this.cooldownManager = cooldownManager;
-        this.skillLevels = skillLevels;
-        this.clientManager = clientManager;
-        this.itemFactory = itemFactory;
         this.runningSkills = runningSkills;
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onInventoryDrop(InventoryClickEvent event) {
-        if (event.getAction().name().contains("DROP")) {
-            if (event.getWhoClicked() instanceof Player player) {
-                inventoryDrop.add(player.getUniqueId());
-            }
-        }
-    }
-
-    @EventHandler
-    public void onQuit(PlayerQuitEvent event) {
-        inventoryDrop.remove(event.getPlayer().getUniqueId());
-    }
-
-    @EventHandler
-    public void onDrop(PlayerDropItemEvent event) {
-        Player player = event.getPlayer();
-        if (inventoryDrop.contains(player.getUniqueId())) {
-            inventoryDrop.remove(player.getUniqueId());
-            return;
-        }
-        ItemStack droppedItem = event.getItemDrop().getItemStack();
-
-        final SkillType type = SkillWeapons.getTypeFrom(droppedItem);
-        if (type != SkillType.SWORD && type != SkillType.AXE) {
-            final Optional<ItemInstance> itemOpt = itemFactory.fromItemStack(droppedItem);
-            if (itemOpt.isEmpty()) {
-                return; // Not a valid item
-            }
-
-            ItemInstance itemInstance = itemOpt.get();
-            if (!(itemInstance.getBaseItem() instanceof WeaponItem)) {
-                return;
-            }
-        }
-
-        Role role = roleManager.getRole(player).orElse(null);
-        if (role == null) return;
-
-        Optional<GamerBuilds> gamerBuildsOptional = buildManager.getObject(player.getUniqueId().toString());
-        if (gamerBuildsOptional.isPresent()) {
-            GamerBuilds builds = gamerBuildsOptional.get();
-
-            RoleBuild build = builds.getActiveBuild(role);
-            if (build == null) return;
-
-                for (BuildSkill buildSkill : build.getActiveSkills()) {
-                    // Skip if not a toggle skill
-                    if (!(buildSkill.getSkill() instanceof ToggleSkill)) continue;
-
-                    // Check if they have booster
-                    int level = getLevel(player, buildSkill);
-
-                    UtilServer.callEvent(new PlayerUseToggleSkillEvent(player, buildSkill.getSkill(), level));
-                    event.setCancelled(true);
-                }
-            }
-        }
-
-    // Show shield for channel skills
+    /** Shows the shield of the skill in the held weapon's slot, as it asks while running or ready. */
     @EventHandler
     public void onRightClick(RightClickEvent event) {
         Player player = event.getPlayer();
@@ -150,34 +62,18 @@ public class SkillActivationListener implements Listener {
         if (role == null) return;
 
         Optional<GamerBuilds> gamerBuildsOptional = buildManager.getObject(player.getUniqueId().toString());
-        if (gamerBuildsOptional.isPresent()) {
-            GamerBuilds builds = gamerBuildsOptional.get();
+        if (gamerBuildsOptional.isEmpty()) {
+            return;
+        }
 
-            RoleBuild build = builds.getActiveBuild(role);
-            if (build == null) return;
+        RoleBuild build = gamerBuildsOptional.get().getActiveBuild(role);
+        if (build == null) return;
 
-            // A skill on interactions says what it blocks with while it runs
-            final BuildSkill inSlot = build.getBuildSkill(skillType);
-            if (inSlot != null && inSlot.getSkill() != null) {
-                final ItemStack blocking = runningSkills.blockingItem(player, inSlot.getSkill());
-                if (blocking != null) {
-                    event.setBlockingItem(blocking);
-                    return;
-                }
-            }
-
-            Optional<Skill> skillOptional = build.getActiveSkills().stream()
-                    .map(BuildSkill::getSkill)
-                    .filter(skill -> skill instanceof InteractSkill && skill.getType() == skillType).findFirst();
-
-            if (skillOptional.isPresent()) {
-                Skill skill = skillOptional.get();
-
-                if (skill instanceof ChannelSkill channelSkill) {
-                    if (channelSkill.shouldShowShield(player)) {
-                        event.setBlockingItem(channelSkill.isShieldInvisible() ? RightClickEvent.INVISIBLE_BLOCKING_ITEM : ItemStack.of(Material.SHIELD));
-                    }
-                }
+        final BuildSkill inSlot = build.getBuildSkill(skillType);
+        if (inSlot != null && inSlot.getSkill() != null) {
+            final ItemStack blocking = runningSkills.blockingItem(player, inSlot.getSkill());
+            if (blocking != null) {
+                event.setBlockingItem(blocking);
             }
         }
     }
@@ -205,76 +101,5 @@ public class SkillActivationListener implements Listener {
             }
         }
 
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onSkillActivate(PlayerInteractEvent event) {
-        if (event.getAction() == Action.PHYSICAL) return;
-        if (event.getHand() == EquipmentSlot.OFF_HAND) return;
-        if (event.useItemInHand() == Event.Result.DENY) return;
-        if (BlockKinds.usable(event.getClickedBlock())) return;
-        if (cooldownManager.hasCooldown(event.getPlayer(), "DoorAccess")) return;
-
-
-        final Player player = event.getPlayer();
-        final Client client = clientManager.search().online(player);
-        final Gamer gamer = client.getGamer();
-
-        final ItemStack mainHand = player.getInventory().getItemInMainHand();
-        final Block clickedBlock = event.getClickedBlock();
-
-        if (clickedBlock != null) {
-            if (UtilItem.isAxe(mainHand) && BlockKinds.isLog(clickedBlock.getType())) {
-                if (gamer.isInCombat()) {
-                    event.setUseInteractedBlock(Event.Result.DENY);
-                    event.setUseItemInHand(Event.Result.DENY);
-                } else {
-                    return;
-                }
-            }
-        }
-
-        SkillType skillType = SkillWeapons.getTypeFrom(mainHand);
-        if (skillType == null) {
-            return;
-        }
-
-        if (skillType != SkillType.BOW && (event.getAction() == Action.LEFT_CLICK_AIR || event.getAction() == Action.LEFT_CLICK_BLOCK)) {
-            return;
-        }
-
-        Role role = roleManager.getRole(player).orElse(null);
-        if (role == null) return;
-
-        Optional<GamerBuilds> gamerBuildsOptional = buildManager.getObject(player.getUniqueId().toString());
-        if (gamerBuildsOptional.isPresent()) {
-            GamerBuilds builds = gamerBuildsOptional.get();
-
-            RoleBuild build = builds.getActiveBuild(role);
-            if (build == null) return;
-
-                Optional<Skill> skillOptional = build.getActiveSkills().stream()
-                        .map(BuildSkill::getSkill)
-                        .filter(skill -> skill instanceof InteractSkill && skill.getType() == skillType).findFirst();
-
-            if (skillOptional.isPresent()) {
-                Skill skill = skillOptional.get();
-
-                if (skill instanceof InteractSkill interactSkill) {
-                    if (!Arrays.asList(interactSkill.getActions()).contains(event.getAction())) {
-                        return;
-                    }
-                }
-
-                int level = getLevel(player, build.getBuildSkill(skillType));
-                UtilServer.callEvent(new PlayerUseInteractSkillEvent(player, skill, level));
-
-            }
-
-        }
-    }
-
-    private int getLevel(Player player, BuildSkill buildSkill) {
-        return skillLevels.getEffectiveLevel(player, buildSkill.getSkill(), buildSkill.getLevel());
     }
 }

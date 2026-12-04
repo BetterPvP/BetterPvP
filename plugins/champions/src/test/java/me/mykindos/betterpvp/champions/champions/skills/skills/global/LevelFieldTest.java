@@ -2,6 +2,8 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.global;
 
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
+import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
@@ -44,6 +46,8 @@ class LevelFieldTest {
     private PlayerMock fielder;
     private Location here;
     private LevelField field;
+    private LevelFieldInteraction interaction;
+    private int level;
 
     @BeforeEach
     void setUp() {
@@ -145,33 +149,34 @@ class LevelFieldTest {
     }
 
     @Test
-    @DisplayName("a player without the skill, or a hit that isn't melee, is unchanged")
-    void onlyWithTheSkillAndMelee() {
+    @DisplayName("a hit that isn't melee is unchanged")
+    void onlyMelee() {
         final Player enemy = player(2);
         player(3);
         player(4);
 
         final DamageEvent arrow = new DamageEvent(fielder, enemy, null,
                 new VanillaDamageCause(EntityDamageEvent.DamageCause.PROJECTILE), HIT, "Arrow");
-        field.onDamageReceive(arrow);
+        interaction.defend(fielder, level, arrow);
         assertEquals(HIT, arrow.getModifiedDamage(), 1e-9);
 
-        field = field(0);
-        assertEquals(HIT, attack(enemy), 1e-9);
-        assertEquals(HIT, defend(enemy), 1e-9);
+        final DamageEvent shot = new DamageEvent(enemy, fielder, null,
+                new VanillaDamageCause(EntityDamageEvent.DamageCause.PROJECTILE), HIT, "Arrow");
+        interaction.attack(fielder, level, shot);
+        assertEquals(HIT, shot.getModifiedDamage(), 1e-9);
     }
 
     private double attack(LivingEntity enemy) {
         final DamageEvent hit = new DamageEvent(enemy, fielder, null,
                 new VanillaDamageCause(EntityDamageEvent.DamageCause.ENTITY_ATTACK), HIT, "Melee");
-        field.onDamageDeal(hit);
+        interaction.attack(fielder, level, hit);
         return hit.getModifiedDamage();
     }
 
     private double defend(LivingEntity enemy) {
         final DamageEvent hit = new DamageEvent(fielder, enemy, null,
                 new VanillaDamageCause(EntityDamageEvent.DamageCause.ENTITY_ATTACK), HIT, "Melee");
-        field.onDamageReceive(hit);
+        interaction.defend(fielder, level, hit);
         return hit.getModifiedDamage();
     }
 
@@ -188,13 +193,10 @@ class LevelFieldTest {
     private LevelField field(int level) {
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        final LevelField skill = new LevelField(champions, mock(ChampionsManager.class)) {
-            @Override
-            protected int getLevel(Player player) {
-                return level;
-            }
-        };
+        final LevelField skill = new LevelField(champions, mock(ChampionsManager.class));
         skill.loadConfig();
+        this.level = level;
+        this.interaction = new LevelFieldInteraction(skill, mock(SkillLevelService.class), mock(SkillCosts.class));
         return skill;
     }
 }

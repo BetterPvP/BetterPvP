@@ -54,7 +54,7 @@ import java.util.function.Function;
  * <p>
  * <b>One chain per slot.</b> Sword, axe and bow skills can all start on right click, and a chain allows one root per
  * click, so each slot has its own chain. An input gets the chain of the slot of the item it came from (a sword's
- * right click reaches the sword skill only), plus both passive chains, whatever is held.
+ * right click reaches the sword skill only), plus both passive chains and the global skill's, whatever is held.
  * <p>
  * <b>Stable chains.</b> Running state is keyed by chain id, so each player's chain for a slot is kept (in an
  * {@link ActorChainCache}) for as long as the behaviour in that slot is the same {@link SkillInteractionBinding}. When
@@ -70,7 +70,7 @@ import java.util.function.Function;
  * one exception is drawing a bow ({@link InteractionInputs#BOW_DRAW}), which only a bow sends.
  * <p>
  * A skill takes part only when a {@link SkillInteraction} is bound for it ({@code @Binds @IntoSet} in its role's
- * module): that is the switch between the listener and interaction paths.
+ * module); a skill with none bound gets no chain here.
  */
 @Singleton
 public class SkillChainProvider implements ActorChainProvider, Listener {
@@ -80,7 +80,7 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
 
     /** The slots a build holds a skill in. */
     private static final List<SkillType> SLOTS = List.of(SkillType.SWORD, SkillType.AXE, SkillType.BOW,
-            SkillType.PASSIVE_A, SkillType.PASSIVE_B);
+            SkillType.PASSIVE_A, SkillType.PASSIVE_B, SkillType.GLOBAL);
 
     private final BuildManager buildManager;
     private final RoleManager roleManager;
@@ -101,7 +101,7 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
 
     /**
      * A player's chains: one per weapon slot, offered while its weapon is held, and the chains offered whatever is
-     * held (both passives, and each weapon skill's background chain).
+     * held (both passives, the global skill, and each weapon skill's background chain).
      */
     private record Loadout(@NotNull Map<SkillType, InteractionChain> weapons, @NotNull List<InteractionChain> always) {
 
@@ -274,7 +274,7 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
         final List<InteractionChain> backgrounds = new ArrayList<>(3);
         for (SkillType slot : SLOTS) {
             final SkillInteractionBinding binding = bindingFor(player, slot);
-            if (slot.isPassive()) {
+            if (alwaysOffered(slot)) {
                 // A passive's chain is offered whatever is held, so its background roots go in it
                 chains.get(id, new ChainSlot(slot, false), binding, () -> build(binding.createNodes(),
                         binding.createBackgroundNodes())).ifPresent(passives::add);
@@ -291,6 +291,13 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
                 ? Loadout.EMPTY : new Loadout(weapons, List.copyOf(passives));
         loadouts.put(id, loadout);
         return loadout;
+    }
+
+    /**
+     * @return whether the slot's chain is offered whatever is held: the passives and the global skill
+     */
+    private static boolean alwaysOffered(@NotNull SkillType slot) {
+        return slot.isPassive() || slot == SkillType.GLOBAL;
     }
 
     private static @NotNull InteractionChain build(@NotNull List<InteractionChainNode> roots,
@@ -317,9 +324,8 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
             return null;
         }
         final SkillInteractionBinding own = bindings.get(skill);
-        if (own == null) {
-            // Not ported: its legacy handlers still run it, so an override here would run alongside them
-            return null;
+        if (own == null || slot == SkillType.GLOBAL) {
+            return own; // augments don't target global skills
         }
         for (SkillChainOverride override : overrides) {
             final SkillInteractionBinding replacement = override.override(player, skill, slot, own);

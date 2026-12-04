@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.champions.champions.skills;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.ChampionsComponent;
 import me.mykindos.betterpvp.champions.ChampionsHarness;
-import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggledSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergyChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
@@ -149,7 +149,7 @@ class SkillContractTest {
         if (skill instanceof EnergyChannelSkill channel && channel.getEnergy(1) > 0) {
             assertTrue(channel.getEnergy(level) > 0, skill.getName() + "'s energy per second at level " + level);
         }
-        if (skill instanceof ActiveToggleSkill toggle && toggle.getEnergyStartCost(1) > 0) {
+        if (skill instanceof ActiveToggledSkill toggle && toggle.getEnergyStartCost(1) > 0) {
             assertTrue(toggle.getEnergyStartCost(level) > 0, skill.getName() + "'s start cost at level " + level);
         }
         final Component[] description = skill.getDescription(level);

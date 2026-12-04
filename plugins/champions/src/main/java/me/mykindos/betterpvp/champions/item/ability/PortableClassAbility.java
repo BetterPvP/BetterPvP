@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.combat.events.CustomEntityVelocityEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerUseInteractSkillEvent;
-import me.mykindos.betterpvp.core.components.champions.events.PlayerUseToggleSkillEvent;
 import me.mykindos.betterpvp.core.interaction.AbstractInteraction;
 import me.mykindos.betterpvp.core.interaction.DisplayedInteraction;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
@@ -223,17 +222,9 @@ public class PortableClassAbility extends AbstractInteraction implements Listene
         }
     }
 
-    // Cancel if they use an interact ability
+    // Cancel if they use a skill: every skill use, a toggle's included, fires this
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     void onAbility(PlayerUseInteractSkillEvent event) {
-        if (event.getPlayer() instanceof Player player && tasks.containsKey(player)) {
-            cancel(player);
-        }
-    }
-
-    // Cancel if they use a toggle skill
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    void onToggle(PlayerUseToggleSkillEvent event) {
         if (event.getPlayer() instanceof Player player && tasks.containsKey(player)) {
             cancel(player);
         }

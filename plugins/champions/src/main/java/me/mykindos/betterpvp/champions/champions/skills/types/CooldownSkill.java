@@ -51,18 +51,10 @@ public interface CooldownSkill extends IChampionsSkill {
     /**
      * This method's purpose is to mark the skill as using a delayed cooldown flow.
      * <p>
-     * If true, then the skill will not start its cooldown immediately upon use. Instead, it will rely on the
-     * {@link #isUsingSkill(Player)} method to determine when to start the cooldown.
+     * If true, then the skill will not start its cooldown immediately upon use: its interaction starts it when the
+     * use ends.
      */
     default boolean isDelayedSkill() {
-        return false;
-    }
-
-    /**
-     * This method's purpose is to let a delayed-skill implementation report whether the player is still actively using
-     * it. If this method returns false (at any point), the cooldown will start.
-     */
-    default boolean isUsingSkill(Player player) {
         return false;
     }
 

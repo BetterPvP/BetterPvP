@@ -11,14 +11,13 @@ import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.energy.events.RegenerateEnergyEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
 
+/**
+ * Fast Recovery: its config and description. What it does is {@link FastRecoveryInteraction}.
+ */
 @Singleton
 @SkillTags(SkillTag.BUFF)
 public class FastRecovery extends Skill implements PassiveSkill {
@@ -64,17 +63,6 @@ public class FastRecovery extends Skill implements PassiveSkill {
     @Override
     public Role getClassType() {
         return null;
-    }
-
-    @EventHandler
-    public void onEnergyRegen(RegenerateEnergyEvent event) {
-        Player player = event.getPlayer();
-
-        int level = getLevel(player);
-        if (level > 0) {
-            event.setEnergy(event.getEnergy() * (1.0 + getPercentage(level)));
-        }
-
     }
 
     @Override

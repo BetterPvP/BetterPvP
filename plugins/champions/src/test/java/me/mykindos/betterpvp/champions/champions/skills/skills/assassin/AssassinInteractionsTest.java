@@ -41,12 +41,9 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.Se
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.SeverInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.Slash;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.SlashInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ToggledSkill;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -97,7 +94,6 @@ class AssassinInteractionsTest {
             if (!PassiveSkill.class.isAssignableFrom(skill)) {
                 assertFalse(Listener.class.isAssignableFrom(skill), skill.getSimpleName() + " is still a listener");
             }
-            assertFalse(InteractSkill.class.isAssignableFrom(skill), skill.getSimpleName() + " still activates on clicks");
             for (Method method : skill.getDeclaredMethods()) {
                 assertFalse(method.isAnnotationPresent(EventHandler.class), skill.getSimpleName() + "." + method.getName());
             }
@@ -114,11 +110,9 @@ class AssassinInteractionsTest {
     void channelsAndTogglesStillReadAsThem() {
         for (Class<?> channel : List.of(Evade.class, Illusion.class)) {
             assertTrue(ChannelledSkill.class.isAssignableFrom(channel), channel.getSimpleName());
-            assertFalse(ChannelSkill.class.isAssignableFrom(channel), channel.getSimpleName() + " keeps ChannelSkill's listeners");
         }
         for (Class<?> toggle : List.of(Recall.class, SmokeBomb.class)) {
             assertTrue(ToggledSkill.class.isAssignableFrom(toggle), toggle.getSimpleName());
-            assertFalse(ToggleSkill.class.isAssignableFrom(toggle), toggle.getSimpleName() + " still toggles on the listener path");
         }
     }
 }

@@ -103,7 +103,7 @@ class SkillChainProviderTest {
                 Material.BOW, SkillType.BOW);
         provider = new SkillChainProvider(buildManager, roleManager, tracker,
                 Set.of(leapBinding, blinkBinding, lazerBinding, barbsBinding, smokeBinding),
-                Set.of((player, skill, slot) -> skill == leap ? override.get() : null),
+                Set.of((player, skill, slot, base) -> skill == leap ? override.get() : null),
                 item -> slots.get(item.getType()));
 
         when(roleManager.getRole(any())).thenAnswer(call -> Optional.ofNullable(roles.get(call.getArgument(0))));

@@ -315,7 +315,7 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
             return null;
         }
         for (SkillChainOverride override : overrides) {
-            final SkillInteractionBinding replacement = override.override(player, skill, slot);
+            final SkillInteractionBinding replacement = override.override(player, skill, slot, own);
             if (replacement != null) {
                 return replacement;
             }

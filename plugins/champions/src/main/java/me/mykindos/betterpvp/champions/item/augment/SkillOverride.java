@@ -1,0 +1,117 @@
+package me.mykindos.betterpvp.champions.item.augment;
+
+import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionBinding;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.WrappingSkillInteraction;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.function.Predicate;
+
+/**
+ * What a behaviour override augment does to a skill (CLANS-219): the behaviour that runs instead of the skill's own,
+ * for a player who has the augment socketed where the skill reads it. Everyone else keeps the skill's own behaviour,
+ * because the replacement only goes in that player's chain.
+ * <p>
+ * <b>Bound with its augment.</b> Each override augment contributes one with {@code @Binds @IntoSet SkillOverride} (or
+ * {@code @Provides @IntoSet} with one of the factories here), and {@link AugmentSkillOverrides} reads the set. A skill
+ * doesn't own its overrides: it would have to know every augment that rewrites it, and a generic override applies to
+ * many skills.
+ * <p>
+ * <b>Target.</b> The augment's own target and requirement ({@link SkillAugment#appliesTo}) already decide which skills
+ * it can affect. {@link #targets} narrows that to the skills this implementation can actually replace, such as the
+ * projectile skills on the shared launch path (CLANS-218). An override with no implementation for a skill does nothing
+ * to it, and doesn't stop another override from applying.
+ * <p>
+ * <b>Replacement.</b> {@link #replace} is asked once per skill and tier, and its answer is kept: the same binding is
+ * used for every player with that tier, so their chain is kept while it applies. Build it on {@link SkillInteraction}
+ * (skill-specific: rewrite the skill) or {@link WrappingSkillInteraction} (generic: wrap the skill's own behaviour),
+ * so the skill's level, config, stat lookup, use event, gates and costs still apply, and level and stat augments still
+ * work with it.
+ */
+public interface SkillOverride {
+
+    /**
+     * @return the id of the augment this is the behaviour of, such as {@code shadowstep}
+     */
+    @NotNull String getAugmentId();
+
+    /**
+     * @param skill a skill the augment applies to
+     * @return whether this can replace that skill's behaviour
+     */
+    boolean targets(@NotNull Skill skill);
+
+    /**
+     * Builds the behaviour to run instead of {@code base}. Asked once per skill and tier; the answer is kept.
+     *
+     * @param base the skill's own behaviour, which a generic override wraps
+     * @param tier the augment tier socketed, for its values
+     * @return the replacement, which must be for {@code base}'s skill; null if this can't replace it after all
+     */
+    @Nullable SkillInteractionBinding replace(@NotNull SkillInteractionBinding base, @NotNull SkillAugmentTier tier);
+
+    /**
+     * A skill-specific override: {@code replacement} rewrites the one skill it is for.
+     *
+     * @param augmentId   the augment's id
+     * @param skill       the skill it rewrites
+     * @param replacement builds the behaviour for a tier
+     */
+    static @NotNull SkillOverride ofSkill(@NotNull String augmentId, @NotNull Skill skill,
+                                          @NotNull Function<@NotNull SkillAugmentTier,
+                                                  @NotNull SkillInteractionBinding> replacement) {
+        return of(augmentId, candidate -> candidate == skill, (base, tier) -> replacement.apply(tier));
+    }
+
+    /**
+     * A generic override: {@code wrap} builds the behaviour around the skill's own, for every skill {@code targets}
+     * accepts. Only skills on the interaction system can be wrapped.
+     *
+     * @param augmentId the augment's id
+     * @param targets   the skills it can wrap
+     * @param wrap      builds the wrapper around a skill's own behaviour for a tier
+     */
+    static @NotNull SkillOverride wrapping(@NotNull String augmentId, @NotNull Predicate<@NotNull Skill> targets,
+                                           @NotNull BiFunction<@NotNull SkillInteraction<?>, @NotNull SkillAugmentTier,
+                                                   @Nullable SkillInteractionBinding> wrap) {
+        return of(augmentId, targets, (base, tier) -> base instanceof SkillInteraction<?> interaction
+                ? wrap.apply(interaction, tier) : null);
+    }
+
+    /**
+     * @param augmentId the augment's id
+     * @param targets   the skills it can replace
+     * @param replace   builds the replacement from the skill's own behaviour and the tier
+     */
+    static @NotNull SkillOverride of(@NotNull String augmentId, @NotNull Predicate<@NotNull Skill> targets,
+                                     @NotNull BiFunction<@NotNull SkillInteractionBinding, @NotNull SkillAugmentTier,
+                                             @Nullable SkillInteractionBinding> replace) {
+        final String id = SkillAugment.normaliseId(augmentId);
+        return new SkillOverride() {
+            @Override
+            public @NotNull String getAugmentId() {
+                return id;
+            }
+
+            @Override
+            public boolean targets(@NotNull Skill skill) {
+                return targets.test(skill);
+            }
+
+            @Override
+            public @Nullable SkillInteractionBinding replace(@NotNull SkillInteractionBinding base,
+                                                             @NotNull SkillAugmentTier tier) {
+                return replace.apply(base, tier);
+            }
+
+            @Override
+            public String toString() {
+                return "SkillOverride[" + id + "]";
+            }
+        };
+    }
+}

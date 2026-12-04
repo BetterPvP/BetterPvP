@@ -157,15 +157,20 @@ class AugmentPedestalSocketingTest {
         final BaseItem sword = item("core:standard_sword");
         final BaseItem bow = bow();
 
-        // Multishot changes skills on the shared projectile path: Phantom Blade on swords, and the assassin's
-        // prepared arrows on bows, but no axe skill
+        // Multishot changes skills on the shared projectile path: Phantom Blade and Flesh Hook on swords,
+        // Skullsplitter on axes, and the assassin's prepared arrows on bows
         final AugmentCrystalItem multishot = crystal("multishot", 3);
         assertAccepts(multishot, sword);
+        assertAccepts(multishot, axe);
         assertAccepts(multishot, bow);
-        assertUnusable(multishot, axe);
 
-        // It fits an axe, as every active augment does; it would just do nothing there
-        assertTrue(multishot.getSocketable().canApply(axe));
+        // Echo doesn't recast prepared arrows, the only bow skills on interactions so far
+        final AugmentCrystalItem echo = crystal("echo", 1);
+        assertAccepts(echo, axe);
+        assertUnusable(echo, bow);
+
+        // It fits a bow, as every active augment does; it would just do nothing there
+        assertTrue(echo.getSocketable().canApply(bow));
 
         // A skill-specific override with no behaviour bound yet (Meteor) is refused as unimplemented instead, before
         // this check: see anUnimplementedOverrideIsRefused

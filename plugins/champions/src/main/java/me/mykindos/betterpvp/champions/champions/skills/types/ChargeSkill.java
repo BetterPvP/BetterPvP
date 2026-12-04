@@ -10,7 +10,7 @@ import org.bukkit.entity.Player;
 import java.util.Iterator;
 import java.util.WeakHashMap;
 @CustomLog
-public abstract class ChargeSkill extends ChannelSkill {
+public abstract class ChargeSkill extends ChannelSkill implements ChargedSkill {
     protected final WeakHashMap<Player, ChargeData> charging = new WeakHashMap<>();
     protected ChargeSkill(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);

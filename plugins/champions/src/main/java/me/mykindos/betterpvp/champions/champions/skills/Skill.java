@@ -15,7 +15,7 @@ import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ChargeSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ChargedSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergyChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
@@ -138,7 +138,7 @@ public abstract class Skill implements IChampionsSkill {
     @Override
     public Component getTags() {
         Component component = Component.empty();
-        if (this instanceof ChargeSkill) {
+        if (this instanceof ChargedSkill) {
             component = component.append(tagComponent("charge", NamedTextColor.AQUA));
         }
         if (this instanceof PreparedArrowSkill) {
@@ -150,7 +150,7 @@ public abstract class Skill implements IChampionsSkill {
         if (this instanceof ToggledSkill) {
             component = component.append(tagComponent("toggle", NamedTextColor.GRAY));
         }
-        if (this instanceof ChannelledSkill && !(this instanceof ChargeSkill)) {
+        if (this instanceof ChannelledSkill && !(this instanceof ChargedSkill)) {
             component = component.append(tagComponent("channel", NamedTextColor.BLUE));
         }
         for (SkillTag tag : getSkillTags()) {
@@ -259,7 +259,7 @@ public abstract class Skill implements IChampionsSkill {
             energyStartCostDecreasePerLevel = getConfig("energyStartCostDecreasePerLevel", 0.0, Number.class).doubleValue();
         }
 
-        if (this instanceof ChargeSkill) {
+        if (this instanceof ChargedSkill) {
             baseCharge = getConfig("baseCharge", 0.40, Number.class).doubleValue();
             chargeIncreasePerLevel = getConfig("chargeIncreasePerLevel", 0.10, Number.class).doubleValue();
         }

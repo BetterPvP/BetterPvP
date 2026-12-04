@@ -15,6 +15,8 @@ import me.mykindos.betterpvp.core.interaction.executor.ExecutionPipeline;
 import me.mykindos.betterpvp.core.interaction.executor.InputRouter;
 import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
 import me.mykindos.betterpvp.core.interaction.executor.ResultHandler;
+import me.mykindos.betterpvp.core.interaction.source.ActorChainRegistry;
+import me.mykindos.betterpvp.core.interaction.source.InteractionDispatcher;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInput;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.interaction.state.InteractionStateManager;
@@ -112,7 +114,7 @@ class ActionInputListenerTest {
                 build(ExecutionPipeline.class, new Class<?>[0]),
                 build(ResultHandler.class, new Class<?>[]{InteractionStateManager.class}, states));
         when(active.getActiveInteractions()).thenReturn(running);
-        listener = new ActionInputListener(itemFactory, executor, active);
+        listener = new ActionInputListener(new InteractionDispatcher(itemFactory, executor, active, new ActorChainRegistry()));
 
         final InteractionContainerComponent.Builder builder = InteractionContainerComponent.builder();
         for (InteractionInputs input : NEW_INPUTS) {

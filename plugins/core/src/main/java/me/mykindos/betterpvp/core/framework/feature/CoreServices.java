@@ -45,6 +45,8 @@ import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
+import me.mykindos.betterpvp.core.interaction.source.ActorChainRegistry;
+import me.mykindos.betterpvp.core.interaction.source.InteractionDispatcher;
 import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 import me.mykindos.betterpvp.core.interaction.state.InteractionStateManager;
 import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
@@ -148,6 +150,8 @@ public interface CoreServices {
 
     ActiveInteractionTracker activeInteractionTracker();
 
+    ActorChainRegistry actorChainRegistry();
+
     ActorStateStore actorStateStore();
 
     AgonesLifecycle agonesLifecycle();
@@ -235,6 +239,8 @@ public interface CoreServices {
     GuiScreens guiScreens();
 
     IndicatorService indicatorService();
+
+    InteractionDispatcher interactionDispatcher();
 
     InteractionExecutor interactionExecutor();
 

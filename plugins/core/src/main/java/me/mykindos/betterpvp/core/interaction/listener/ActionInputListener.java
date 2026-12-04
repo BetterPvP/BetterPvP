@@ -6,12 +6,9 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.interaction.context.InputMeta;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
-import me.mykindos.betterpvp.core.interaction.context.InteractionItemContext;
-import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInput;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
-import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
-import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.interaction.source.InteractionDispatcher;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -29,11 +26,11 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerToggleSprintEvent;
+import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -45,25 +42,21 @@ import java.util.function.Consumer;
  * {@link InteractionInputs#BOW_DRAW}, {@link InteractionInputs#BOW_SHOOT}, {@link InteractionInputs#DROP_ITEM},
  * {@link InteractionInputs#SPRINT_START} and {@link InteractionInputs#TICK}.
  * <p>
- * Like the inputs in {@link InteractionListener}, each one runs the chain of the item that caused it: the bow for bow
- * inputs, the dropped item for drops, and the shooter's or player's main hand for the rest.
+ * Like the inputs in {@link InteractionListener}, each one goes through {@link InteractionDispatcher} with the item that
+ * caused it: the bow for bow inputs, the dropped item for drops, and the shooter's or player's main hand for the rest.
+ * The dispatcher offers it to that item's chain and to the actor's own chains.
  */
 @Singleton
 public class ActionInputListener implements Listener {
 
-    private final ItemFactory itemFactory;
-    private final InteractionExecutor executor;
-    private final ActiveInteractionTracker activeInteractionTracker;
+    private final InteractionDispatcher dispatcher;
 
     /** Players whose next drop comes from an inventory screen rather than the drop key. */
     private final Set<UUID> inventoryDrops = ConcurrentHashMap.newKeySet();
 
     @Inject
-    ActionInputListener(ItemFactory itemFactory, InteractionExecutor executor,
-                        ActiveInteractionTracker activeInteractionTracker) {
-        this.itemFactory = itemFactory;
-        this.executor = executor;
-        this.activeInteractionTracker = activeInteractionTracker;
+    ActionInputListener(InteractionDispatcher dispatcher) {
+        this.dispatcher = dispatcher;
     }
 
     // MARK: Projectiles
@@ -193,8 +186,8 @@ public class ActionInputListener implements Listener {
     // MARK: Tick
 
     /**
-     * Fires {@link InteractionInputs#TICK} once a tick, only for players whose held item's chain has a node bound to
-     * it, so players without one cost a lookup and nothing more.
+     * Fires {@link InteractionInputs#TICK} once a tick, only for players whose held item's chain or own chains have a
+     * node bound to it, so players without one cost a lookup and nothing more.
      */
     @UpdateEvent
     public void onTick() {
@@ -203,33 +196,20 @@ public class ActionInputListener implements Listener {
                 continue;
             }
 
-            final Optional<InteractionItemContext> context = InteractionItemContext.fromMainHand(player, itemFactory);
-            if (context.isEmpty() || context.get().container().findRoot(InteractionInputs.TICK).isEmpty()) {
-                continue;
-            }
-
-            final InteractionItemContext ctx = context.get();
-            executor.processInput(player, InteractionInputs.TICK, ctx.itemInstance(), ctx.itemStack(),
-                    activeInteractionTracker.getActiveInteractions(), null);
+            // The dispatcher only offers a tick to chains that bind it
+            dispatcher.dispatch(player, InteractionInputs.TICK, player.getInventory().getItemInMainHand(), null);
         }
     }
 
     private boolean processMainHand(@NotNull LivingEntity entity, @NotNull InteractionInput input,
                                     @Nullable Consumer<InteractionContext> executionDataSetup) {
-        final Optional<InteractionItemContext> context = InteractionItemContext.fromMainHand(entity, itemFactory);
-        return context.isPresent() && run(entity, input, context.get(), executionDataSetup);
+        final EntityEquipment equipment = entity.getEquipment();
+        final ItemStack mainHand = equipment == null ? null : equipment.getItemInMainHand();
+        return dispatcher.dispatch(entity, input, mainHand, executionDataSetup);
     }
 
     private boolean process(@NotNull LivingEntity entity, @NotNull ItemStack itemStack, @NotNull InteractionInput input,
                             @Nullable Consumer<InteractionContext> executionDataSetup) {
-        final Optional<InteractionItemContext> context = InteractionItemContext.from(itemStack, itemFactory);
-        return context.isPresent() && run(entity, input, context.get(), executionDataSetup);
-    }
-
-    private boolean run(@NotNull LivingEntity entity, @NotNull InteractionInput input,
-                        @NotNull InteractionItemContext context,
-                        @Nullable Consumer<InteractionContext> executionDataSetup) {
-        return executor.processInput(entity, input, context.itemInstance(), context.itemStack(),
-                activeInteractionTracker.getActiveInteractions(), executionDataSetup);
+        return dispatcher.dispatch(entity, input, itemStack, executionDataSetup);
     }
 }

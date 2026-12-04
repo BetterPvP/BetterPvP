@@ -1,11 +1,13 @@
 package me.mykindos.betterpvp.champions.champions.skills;
 
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillChainProvider;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.RootedSkillListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillActivationListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillChatListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillLoadoutListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillStatListener;
+import me.mykindos.betterpvp.core.interaction.source.ActorChainRegistry;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.junit.jupiter.api.DisplayName;
@@ -34,7 +36,8 @@ class SkillsFeatureWiringTest {
         final SkillLoadoutListener loadout = mock(SkillLoadoutListener.class);
 
         final List<Listener> registered = new ArrayList<>(new SkillsFeature(skills, mock(RootedSkillListener.class),
-                mock(SkillChatListener.class), use, activation, loadout, mock(SkillStatListener.class)).listeners());
+                mock(SkillChatListener.class), use, activation, loadout, mock(SkillStatListener.class),
+                mock(SkillChainProvider.class), new ActorChainRegistry()).listeners());
 
         for (Listener listener : List.of(use, activation, loadout)) {
             assertEquals(1, registered.stream().filter(listener::equals).count(),

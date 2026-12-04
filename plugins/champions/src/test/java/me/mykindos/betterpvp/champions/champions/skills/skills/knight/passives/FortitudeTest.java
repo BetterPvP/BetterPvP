@@ -9,9 +9,12 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
-import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.plugin.java.JavaPlugin;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
+import me.mykindos.betterpvp.core.interaction.context.InputMeta;
+import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -24,6 +27,7 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -40,7 +44,8 @@ class FortitudeTest {
     private ServerMock server;
     private MockedStatic<JavaPlugin> plugin;
     private HealablePlayer knight;
-    private Fortitude fortitude;
+    private FortitudeInteraction fortitude;
+    private int level;
 
     @BeforeEach
     void setUp() {
@@ -77,7 +82,7 @@ class FortitudeTest {
     @DisplayName("a hit of 5 is healed back in two steps of 2.5, then it stops")
     void healsTheHitBack() throws InterruptedException {
         knight.setHealth(10);
-        fortitude.onHit(hit(5.0));
+        fortitude.onHit(knight, level, hit(5.0));
 
         healTicks(4);
 
@@ -88,7 +93,7 @@ class FortitudeTest {
     @DisplayName("a hit bigger than the cap is only healed up to the cap")
     void capped() throws InterruptedException {
         knight.setHealth(5);
-        fortitude.onHit(hit(18.0));
+        fortitude.onHit(knight, level, hit(18.0));
 
         healTicks(8);
 
@@ -100,7 +105,7 @@ class FortitudeTest {
     void antiHeal() throws InterruptedException {
         when(effects.hasEffect(knight, EffectTypes.ANTI_HEAL)).thenReturn(true);
         knight.setHealth(10);
-        fortitude.onHit(hit(5.0));
+        fortitude.onHit(knight, level, hit(5.0));
 
         healTicks(4);
 
@@ -112,7 +117,9 @@ class FortitudeTest {
     void withoutTheSkill() throws InterruptedException {
         fortitude = fortitude(0);
         knight.setHealth(10);
-        fortitude.onHit(hit(5.0));
+        final InteractionContext context = new InteractionContext();
+        context.set(InputMeta.DAMAGE_EVENT, hit(5.0));
+        assertFalse(InteractionRuns.start(fortitude, knight, context).isSuccess());
 
         healTicks(4);
 
@@ -122,7 +129,7 @@ class FortitudeTest {
     private void healTicks(int ticks) throws InterruptedException {
         for (int i = 0; i < ticks; i++) {
             Thread.sleep(2);
-            fortitude.update();
+            fortitude.heal(knight, level);
         }
     }
 
@@ -139,17 +146,14 @@ class FortitudeTest {
         return skill;
     }
 
-    private Fortitude fortitude(int level) {
+    private FortitudeInteraction fortitude(int level) {
+        this.level = level;
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(config);
-        final Fortitude skill = new Fortitude(champions, manager) {
-            @Override
-            protected int getLevel(Player player) {
-                return level;
-            }
-        };
+        final Fortitude skill = new Fortitude(champions, manager);
         skill.loadConfig();
-        return skill;
+        return new FortitudeInteraction(skill, InteractionRuns.levels(level), mock(SkillCosts.class),
+                InteractionRuns.state(), effects, mock(ClientManager.class, RETURNS_DEEP_STUBS));
     }
 
     /** MockBukkit can't heal a player, so this one heals the way a real one does. */

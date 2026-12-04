@@ -242,6 +242,14 @@ public abstract class SkillInteraction<S extends Skill> extends AbstractInteract
     }
 
     /**
+     * @return what the player blocks with on a right click with the skill's weapon while the skill is <i>not</i>
+     * running (Shield Smash and Unstoppable Force show a shield whenever they are ready), or null for none
+     */
+    public @Nullable ItemStack idleBlockingItem(@NotNull Player player) {
+        return null;
+    }
+
+    /**
      * Runs once an execution that {@link #start started} has ended, however it ended (finished, interrupted,
      * cancelled, timed out).
      */

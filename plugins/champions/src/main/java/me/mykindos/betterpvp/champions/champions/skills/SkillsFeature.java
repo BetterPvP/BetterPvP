@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.champions.champions.skills;
 
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillChainProvider;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectiles;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.RootedSkillListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillActivationListener;
@@ -16,6 +17,7 @@ import org.bukkit.event.Listener;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Using skills: the skills themselves, activation, roots, skill stats and skill previews in chat, the chains that run
@@ -38,13 +40,20 @@ public final class SkillsFeature implements Feature {
             SkillStatListener skillStatListener,
             SkillChainProvider skillChains,
             SkillProjectiles skillProjectiles,
-            ActorChainRegistry actorChains) {
+            ActorChainRegistry actorChains,
+            Set<SkillInteraction<?>> interactions) {
         this.skillChains = skillChains;
         this.skillProjectiles = skillProjectiles;
         this.actorChains = actorChains;
         listeners.addAll(List.of(rootedSkillListener, skillChatListener, skillListener, skillActivationListener,
                 skillLoadoutListener, skillStatListener, skillChains, skillProjectiles));
         skills.getSkills().stream()
+                .filter(Listener.class::isInstance)
+                .map(Listener.class::cast)
+                .forEach(listeners::add);
+        // What a ported skill still has to hear that no input carries: events about other entities, its projectiles
+        // and its items. Each such handler says why it is not an input.
+        interactions.stream()
                 .filter(Listener.class::isInstance)
                 .map(Listener.class::cast)
                 .forEach(listeners::add);

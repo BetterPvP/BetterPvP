@@ -7,20 +7,15 @@ import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.champions.combat.damage.SkillDamageModifier;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 
+/**
+ * Sacrifice: its config and description. What it does is {@link SacrificeInteraction}.
+ */
 @Singleton
 @SkillTags({SkillTag.MELEE, SkillTag.DAMAGE, SkillTag.OFFENSIVE})
 public class Sacrifice extends Skill implements PassiveSkill {
@@ -63,26 +58,6 @@ public class Sacrifice extends Skill implements PassiveSkill {
         return SkillType.PASSIVE_B;
     }
 
-
-    @EventHandler(priority = EventPriority.HIGH)
-    public void onHit(DamageEvent event) {
-        if (event.isCancelled()) return;
-        if (event.getBukkitCause() != DamageCause.ENTITY_ATTACK) return;
-        if (event.getDamager() instanceof Player damager) {
-            int level = getLevel(damager);
-            if (level > 0) {
-                event.addModifier(new SkillDamageModifier.Multiplier(this, (1.0 + getPercentage(level))));
-            }
-
-        }
-
-        if (event.getDamagee() instanceof Player damagee) {
-            int level = getLevel(damagee);
-            if (level > 0) {
-                event.addModifier(new SkillDamageModifier.Multiplier(this, (1.0 + getPercentage(level))));
-            }
-        }
-    }
     public void loadSkillConfig() {
         basePercentage = getConfig("basePercentage", 0.08, Double.class);
         percentageIncreasePerLevel = getConfig("percentageIncreasePerLevel", 0.08, Double.class);

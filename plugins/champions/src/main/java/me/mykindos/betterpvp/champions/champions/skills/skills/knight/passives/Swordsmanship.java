@@ -1,35 +1,24 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.passives;
 
-
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.data.SkillWeapons;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.champions.combat.damage.SkillDamageModifier;
-import me.mykindos.betterpvp.core.client.Client;
-import me.mykindos.betterpvp.core.client.gamer.Gamer;
-import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import me.mykindos.betterpvp.core.utilities.UtilTime;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 
-import java.util.WeakHashMap;
 
+/**
+ * Swordsmanship: its config and description. What it does is {@link SwordsmanshipInteraction}.
+ */
 @Singleton
 @SkillTags({SkillTag.MELEE, SkillTag.DAMAGE, SkillTag.OFFENSIVE})
 public class Swordsmanship extends Skill implements PassiveSkill {
@@ -40,9 +29,6 @@ public class Swordsmanship extends Skill implements PassiveSkill {
     private double timeOutOfCombatDecreasePerLevel;
     private double baseDamagePerCharge;
     private double damageIncreasePerLevel;
-
-
-    private final WeakHashMap<Player, Integer> charges = new WeakHashMap<>();
 
     @Inject
     Swordsmanship(Champions champions, ChampionsManager championsManager) {
@@ -99,49 +85,6 @@ public class Swordsmanship extends Skill implements PassiveSkill {
     @Override
     public SkillType getType() {
         return SkillType.PASSIVE_A;
-    }
-
-    @EventHandler(priority = EventPriority.HIGH)
-    public void onDamage(DamageEvent event) {
-        if (event.isCancelled()) return;
-        if (!event.getCause().getCategories().contains(DamageCauseCategory.MELEE)) return;
-        if (!(event.getDamager() instanceof Player player)) return;
-        if (!charges.containsKey(player)) return;
-        if (!SkillWeapons.isHolding(player, SkillType.SWORD)) return;
-
-        int level = getLevel(player);
-        if (level > 0) {
-            int charge = charges.get(player);
-            event.addModifier(new SkillDamageModifier.Flat(this, getDamage(charge, level)));
-            charges.remove(player);
-        }
-    }
-
-    @UpdateEvent(delay = 250)
-    public void addCharge() {
-
-        for(Client client : championsManager.getClientManager().getLoaded()) {
-            Player cur = client.getGamer().getPlayer();
-            if(cur == null) continue;
-
-            int level = getLevel(cur);
-            if (level > 0) {
-                if (charges.containsKey(cur)) {
-                    Gamer gamer = championsManager.getClientManager().search().online(cur).getGamer();
-                    if (UtilTime.elapsed(gamer.getLastDamaged(), (long) getTimeOutOfCombat(level))) {
-                        if (!championsManager.getCooldowns().use(cur, getName(), timeBetweenCharges, false)) return;
-                        int charge = charges.get(cur);
-                        if (charge < level) {
-                            charge = Math.min(level, charge + 1);
-                            UtilMessage.message(cur, getClassType().getDisplayName(), "champions.skill.knight.swordsmanship.charge", Component.text(String.valueOf(charge), NamedTextColor.YELLOW));
-                            charges.put(cur, charge);
-                        }
-                    }
-                } else {
-                    charges.put(cur, 0);
-                }
-            }
-        }
     }
 
     @Override

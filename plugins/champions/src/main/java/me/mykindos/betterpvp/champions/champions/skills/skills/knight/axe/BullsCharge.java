@@ -3,47 +3,28 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import lombok.Getter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
-import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
-import me.mykindos.betterpvp.core.combat.events.CustomEntityVelocityEvent;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import me.mykindos.betterpvp.core.utilities.UtilSound;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Bukkit;
-import org.bukkit.Effect;
-import org.bukkit.Material;
-import org.bukkit.Sound;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
 
-import java.util.HashMap;
-import java.util.UUID;
 
 @Singleton
 @SkillTags({SkillTag.MELEE, SkillTag.MOVEMENT, SkillTag.BUFF, SkillTag.DEBUFF})
-public class BullsCharge extends Skill implements Listener, InteractSkill, CooldownSkill {
-
-    private final HashMap<UUID, Long> running = new HashMap<>();
+/**
+ * Bulls Charge: its config and description. What it does is {@link BullsChargeInteraction}.
+ */
+@Getter
+public class BullsCharge extends Skill implements CooldownSkill {
 
     private double speedDuration;
     private double speedDurationIncreasePerLevel;
@@ -90,91 +71,6 @@ public class BullsCharge extends Skill implements Listener, InteractSkill, Coold
 
     public double getSlowDuration(int level) {
         return slowDuration + (level - 1) * slowDurationIncreasePerLevel;
-    }
-
-    @Override
-    public boolean activate(Player player, int level) {
-        championsManager.getEffects().addEffect(player, EffectTypes.SPEED, getName(), speedStrength, (long) (stat(player, SkillStat.DURATION, getSpeedDuration(level)) * 1000L));
-        UtilSound.playSound(player.getWorld(), player, Sound.ENTITY_ENDERMAN_SCREAM, 1.5F, 0);
-        player.getWorld().playEffect(player.getLocation(), Effect.DESTROY_BLOCK, Material.OBSIDIAN.createBlockData());
-        running.put(player.getUniqueId(), System.currentTimeMillis() + (long)(stat(player, SkillStat.DURATION, getSpeedDuration(level)) * 1000));
-        return true;
-    }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onDamage(DamageEvent event) {
-        if (!event.isDamageeLiving()) return;
-
-        if (event.getDamagee() instanceof Player player) {
-            if (running.containsKey(player.getUniqueId())) {
-                event.setKnockback(false);
-            }
-        }
-
-        if (!event.getCause().getCategories().contains(DamageCauseCategory.MELEE)) {
-            return;
-        }
-
-        if (event.getDamager() instanceof Player damager) {
-
-            final LivingEntity damagee = event.getLivingDamagee();
-
-            if (running.containsKey(damager.getUniqueId())) {
-                if (expire(damager.getUniqueId())) {
-                    running.remove(damager.getUniqueId());
-                    return;
-                }
-                int level = getLevel(damager);
-                event.setKnockback(false);
-
-                championsManager.getEffects().addEffect(damagee, damager, EffectTypes.SLOWNESS, slownessStrength, (long) (stat(damager, SkillStat.DURATION, getSlowDuration(level)) * 1000L));
-                championsManager.getEffects().removeEffect(damager, EffectTypes.SPEED, getName());
-
-                damager.getWorld().playSound(damager.getLocation(), Sound.ENTITY_ENDERMAN_SCREAM, 1.5F, 0.0F);
-                damager.getWorld().playSound(damager.getLocation(), Sound.ENTITY_ZOMBIE_ATTACK_IRON_DOOR, 1.5F, 0.5F);
-
-                if (event.getDamagee() instanceof Player damaged) {
-                    UtilMessage.message(damaged, getClassType().getDisplayName(), "champions.skill.hit-by", Component.text(damager.getName(), NamedTextColor.YELLOW), getDisplayName().color(NamedTextColor.GREEN).append(Component.text(" " + level, NamedTextColor.GREEN)));
-                }
-
-                UtilMessage.message(damager, getClassType().getDisplayName(), "champions.skill.hit-target", Component.text(event.getDamagee().getName(), NamedTextColor.YELLOW), getDisplayName().color(NamedTextColor.GREEN).append(Component.text(" " + level, NamedTextColor.GREEN)));
-                running.remove(damager.getUniqueId());
-            }
-        }
-    }
-
-    @EventHandler
-    public void onKnockback(CustomEntityVelocityEvent event) {
-        if (!(event.getEntity() instanceof Player player)) return;
-        if (event.getSource() != null && UtilEntity.isEntityFriendly(player, event.getSource())) return;
-        if (running.containsKey(player.getUniqueId())) {
-            event.setCancelled(true);
-        }
-    }
-
-    @UpdateEvent(delay = 100)
-    public void onUpdate() {
-        running.entrySet().removeIf(entry -> expire(entry.getKey()));
-    }
-
-    private boolean expire(UUID uiid) {
-        if (running.get(uiid) - System.currentTimeMillis() <= 0) {
-            Player player = Bukkit.getPlayer(uiid);
-            if (player == null) {
-                return true;
-            }
-
-            int level = getLevel(player);
-            UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.ended", getDisplayName().color(NamedTextColor.GREEN), Component.text(String.valueOf(level), NamedTextColor.GREEN));
-            return true;
-        }
-
-        return false;
-    }
-
-    @Override
-    public Action[] getActions() {
-        return SkillActions.RIGHT_CLICK;
     }
 
     @Override

@@ -19,7 +19,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-public abstract class ChannelSkill extends Skill implements Listener {
+public abstract class ChannelSkill extends Skill implements ChannelledSkill, Listener {
 
     protected final Set<UUID> active = new HashSet<>();
     public ChannelSkill(Champions champions, ChampionsManager championsManager) {

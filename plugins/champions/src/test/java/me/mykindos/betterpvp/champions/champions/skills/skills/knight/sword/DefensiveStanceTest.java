@@ -12,6 +12,14 @@ import me.mykindos.betterpvp.core.energy.EnergyService;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.ChannelInterrupts;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.RunningSkills;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
+import me.mykindos.betterpvp.core.interaction.InteractionResult;
+import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
+import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteraction;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -22,6 +30,7 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockito.ArgumentCaptor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -49,7 +58,9 @@ class DefensiveStanceTest {
     private final Gamer gamer = mock(Gamer.class);
     private ServerMock server;
     private PlayerMock knight;
-    private DefensiveStance stance;
+    private final RunningSkills running = mock(RunningSkills.class);
+    private DefensiveStance skill;
+    private DefensiveStanceInteraction stance;
 
     @BeforeEach
     void setUp() {
@@ -63,14 +74,17 @@ class DefensiveStanceTest {
         when(gamer.isHoldingRightClick()).thenReturn(true);
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        stance = new DefensiveStance(champions, manager, processor) {
+        skill = new DefensiveStance(champions, manager) {
             @Override
-            protected int getLevel(Player player) {
-                return 1;
+            public boolean isHolding(Player player) {
+                return true;
             }
         };
-        stance.loadConfig();
-        stance.activate(knight, 1);
+        skill.loadConfig();
+        stance = new DefensiveStanceInteraction(skill, InteractionRuns.levels(1), mock(SkillCosts.class),
+                mock(ChannelInterrupts.class), clients, energy, running, processor);
+        // The knight has taken the stance
+        when(running.find(knight, skill)).thenReturn(Optional.of(mock(ActiveInteraction.class)));
     }
 
     @AfterEach
@@ -84,7 +98,7 @@ class DefensiveStanceTest {
         final PlayerMock attacker = attackerAt(0.5, 3.5);
 
         final DamageEvent hit = melee(attacker);
-        stance.onDamage(hit);
+        stance.block(knight, 1, hit);
 
         assertEquals(0.0, hit.getModifiedDamage(), 1e-9);
         final ArgumentCaptor<DamageEvent> counter = ArgumentCaptor.forClass(DamageEvent.class);
@@ -98,7 +112,7 @@ class DefensiveStanceTest {
     @DisplayName("a hit from behind gets through untouched")
     void rearHitsGetThrough() {
         final DamageEvent hit = melee(attackerAt(0.5, -2.5));
-        stance.onDamage(hit);
+        stance.block(knight, 1, hit);
 
         assertEquals(HIT, hit.getModifiedDamage(), 1e-9);
         verify(processor, never()).processDamageEvent(any());
@@ -109,13 +123,13 @@ class DefensiveStanceTest {
     void onlyWhileHeld() {
         when(gamer.isHoldingRightClick()).thenReturn(false);
         final DamageEvent released = melee(attackerAt(0.5, 3.5));
-        stance.onDamage(released);
+        stance.block(knight, 1, released);
         assertEquals(HIT, released.getModifiedDamage(), 1e-9);
 
         final PlayerMock other = server.addPlayer();
         final DamageEvent notActive = new DamageEvent(other, attackerAt(0.5, 3.5), null,
                 new VanillaDamageCause(EntityDamageEvent.DamageCause.ENTITY_ATTACK), HIT, "Melee");
-        stance.onDamage(notActive);
+        stance.block(other, 1, notActive);
         assertEquals(HIT, notActive.getModifiedDamage(), 1e-9);
 
         verify(processor, never()).processDamageEvent(any());
@@ -126,21 +140,22 @@ class DefensiveStanceTest {
     void arrowsGetThrough() {
         final DamageEvent arrow = new DamageEvent(knight, attackerAt(0.5, 3.5), null,
                 new VanillaDamageCause(EntityDamageEvent.DamageCause.PROJECTILE), HIT, "Arrow");
-        stance.onDamage(arrow);
+        stance.block(knight, 1, arrow);
 
         assertEquals(HIT, arrow.getModifiedDamage(), 1e-9);
     }
 
     @Test
-    @DisplayName("running out of energy drops the stance")
+    @DisplayName("holding on with the energy keeps the stance, running out of it drops the stance")
     void energyRunsOut() {
+        when(energy.use(any(Player.class), anyString(), anyDouble(), anyBoolean())).thenReturn(true);
+        assertInstanceOf(InteractionResult.Running.class, stance.tick(knight, 1, new InteractionContext()));
+
         when(energy.use(any(Player.class), anyString(), anyDouble(), anyBoolean())).thenReturn(false);
 
-        stance.useEnergy();
-        final DamageEvent hit = melee(attackerAt(0.5, 3.5));
-        stance.onDamage(hit);
+        final InteractionResult result = stance.tick(knight, 1, new InteractionContext());
 
-        assertEquals(HIT, hit.getModifiedDamage(), 1e-9);
+        assertSame(InteractionResult.Success.ADVANCE, result, "the channel ends");
     }
 
     private PlayerMock attackerAt(double x, double z) {

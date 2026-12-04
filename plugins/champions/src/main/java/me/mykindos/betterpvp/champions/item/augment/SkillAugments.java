@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
-import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ToggledSkill;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
@@ -31,8 +31,8 @@ public final class SkillAugments {
 
     /** A skill Echo can recast: one with a cooldown that is not a toggle, a channel or a movement skill. */
     private static final Predicate<IChampionsSkill> ECHOABLE = skill -> skill instanceof CooldownSkill
-            && !(skill instanceof ToggleSkill)
-            && !(skill instanceof ChannelSkill)
+            && !(skill instanceof ToggledSkill)
+            && !(skill instanceof ChannelledSkill)
             && !skill.hasSkillTag(SkillTag.MOVEMENT);
 
     private SkillAugments() {

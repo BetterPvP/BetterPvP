@@ -5,32 +5,23 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.data.SkillWeapons;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
-import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
-import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilEntity;
-import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.events.EntityProperty;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Particle;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
 
 import static me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory.MELEE;
 
+/**
+ * Cleave: its config and description. What it does is {@link CleaveInteraction}.
+ */
 @Singleton
 @SkillTags({SkillTag.MELEE, SkillTag.CROWD_CONTROL, SkillTag.OFFENSIVE})
-public class Cleave extends Skill implements PassiveSkill, Listener {
+public class Cleave extends Skill implements PassiveSkill {
 
     private double baseDistance;
     private double distanceIncreasePerLevel;
@@ -39,12 +30,9 @@ public class Cleave extends Skill implements PassiveSkill, Listener {
     private int maxEnemiesHit;
     private int maxEnemiesHitIncreasePerLevel;
 
-    private final DamageEventProcessor damageEventProcessor;
-
     @Inject
-    Cleave(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
+    Cleave(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
-        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -88,39 +76,6 @@ public class Cleave extends Skill implements PassiveSkill, Listener {
     @Override
     public SkillType getType() {
         return SkillType.PASSIVE_A;
-    }
-
-    @EventHandler
-    public void onCustomDamage(DamageEvent event) {
-        if (event.isCancelled()) return;
-        if (!event.getCause().getCategories().contains(DamageCauseCategory.MELEE)) return;
-        if (event.getCause() instanceof SkillDamageCause) return; // no skills triggering cleave
-        if (!(event.getDamager() instanceof Player damager)) return;
-        if (!SkillWeapons.isHolding(damager, SkillType.AXE)) return;
-        if (event.hasReason(getName())) return; // Don't get stuck in an endless damage loop
-        if (UtilEntity.isPlayerSpawned(event.getDamagee())) return;
-
-        int level = getLevel(damager);
-
-        int enemiesHit = 0;
-        if (level > 0) {
-            event.getDamagee().getWorld().spawnParticle(Particle.SWEEP_ATTACK, event.getDamagee().getLocation().add(0, 0.5, 0), 1, 0, 0, 0, 0);
-            for (var target : UtilEntity.getNearbyEntities(damager, event.getDamagee().getLocation(), getDistance(level), EntityProperty.ENEMY)) {
-                if (target.get().equals(event.getDamagee())) continue;
-                if (!damager.hasLineOfSight(target.getKey())) continue;
-                if (enemiesHit >= getMaxEnemiesHit(level)) continue;
-
-                DamageEvent cde = new DamageEvent(target.getKey(),
-                        damager,
-                        null,
-                        new SkillDamageCause(this).withCategory(MELEE).withKnockback(true),
-                        event.getDamage() * getPercentageOfDamage(level),
-                        getName());
-                cde.getDurabilityParameters().disableAttackerDurability();
-                damageEventProcessor.processDamageEvent(cde);
-                enemiesHit++;
-            }
-        }
     }
 
     @Override

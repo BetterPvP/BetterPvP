@@ -39,6 +39,25 @@ left a `Listener`, an `InteractSkill` or an `@EventHandler`.
 | An active skill's own damage, tick or other background handler | An inner `SkillInteraction` returned from `getBackground()`, on an input that allows several roots (`TICK`, the damage inputs). It runs whatever the player holds, as the listener did. |
 | `UpdateEvent` loops over every player with the skill | A background interaction on `TICK`. Use `Bukkit.getCurrentTick() % n` for a slower period. |
 
+## Projectile skills
+
+A skill that fires projectiles extends `ProjectileSkillInteraction<Skill, P>` instead of `SkillInteraction` (CLANS-218).
+It doesn't write `start`: it writes `launch(player, level, direction, modifiers)`, which fires **one** projectile in
+`direction`, and optionally `fired(...)` for what happens once per use (sounds, state). `ProjectileVolley` calls
+`launch` once per direction of the use's `ProjectileModifiers`: a count (the skill's `PROJECTILE_COUNT` stat, from a
+base of `baseCount`), a spread in degrees, and what each projectile carries (damage multiplier, pierces, chains). Without
+augments that is one projectile straight ahead, so a ported skill behaves as before. Apply `modifiers.damage(...)` to
+each projectile's damage, and honour `pierces` and `chains` where the projectile stops on a hit; the projectile
+augments (CLANS-220) set them by overriding `modifiers`.
+
+A projectile that lives on after the launch (a `Projectile` subclass with its own tick) implements `SkillProjectile`
+and is handed to `SkillProjectiles.track`. That ticks it, finishes it when it is done or its caster loses the skill,
+and discards it when they quit or die, instead of a map in the skill and an `@UpdateEvent` loop. `SkillProjectiles.of`
+finds a caster's projectiles again (Phantom Blade recalls to its blade this way). Call `SkillProjectiles.discard` from
+the skill's `invalidatePlayer` if unequipping removed them before.
+
+`PhantomBladeInteraction` is the example.
+
 ## What the adapter keeps the same
 
 - **The use event.** An active skill fires a `SkillInteractionUseEvent`, which is a `PlayerUseInteractSkillEvent`, so
@@ -79,12 +98,12 @@ pull request.
 
 ## What the pilot left on listeners
 
-The Assassin pilot moved Leap, Blink, Flash, Backstab, Shocking Strikes and Viper Strikes. Still on listeners, for the
-next slice:
+The Assassin pilot moved Leap, Blink, Flash, Backstab, Shocking Strikes and Viper Strikes, and CLANS-218 moved Phantom
+Blade onto the shared projectile path. Still on listeners, for the next slice:
 
 - Bow (`PrepareArrowSkill`): Marked for Death, Silencing Arrow, Smoke Arrow, Toxic Arrow. These want the projectile
   inputs from CLANS-296 and a "prepared" state in the actor scope.
-- Sword: Evade and Illusion (channels: use `Running`, `ChannelInterrupts`, `blockingItem`), Excessive Force, Phantom
-  Blade, Sever, Slash, Concussion.
+- Sword: Evade and Illusion (channels: use `Running`, `ChannelInterrupts`, `blockingItem`), Excessive Force, Sever,
+  Slash, Concussion.
 - Passives: Combo Attack, Silencing Strikes, Recall, Smoke Bomb (Recall and Smoke Bomb toggle on drop).
 - Trait: Blur.

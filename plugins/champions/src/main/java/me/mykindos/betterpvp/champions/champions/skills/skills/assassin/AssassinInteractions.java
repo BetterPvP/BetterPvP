@@ -10,9 +10,10 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe.Leap
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.BackstabInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.ShockingStrikesInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.ViperStrikesInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.PhantomBladeInteraction;
 
 /**
- * The assassin skills that run on interactions (CLANS-227). A skill listed here runs as its interaction, and its
+ * The assassin skills that run on interactions (CLANS-227; Phantom Blade with the shared projectile path, CLANS-218). A skill listed here runs as its interaction, and its
  * class holds only config and description; the rest of the role still runs on listeners until it moves.
  */
 @Module
@@ -41,4 +42,8 @@ public interface AssassinInteractions {
     @Binds
     @IntoSet
     SkillInteraction<?> viperStrikes(ViperStrikesInteraction interaction);
+
+    @Binds
+    @IntoSet
+    SkillInteraction<?> phantomBlade(PhantomBladeInteraction interaction);
 }

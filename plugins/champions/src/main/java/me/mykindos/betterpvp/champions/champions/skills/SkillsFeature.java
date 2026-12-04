@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.champions.champions.skills;
 
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillChainProvider;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectiles;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.RootedSkillListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillActivationListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillChatListener;
@@ -17,13 +18,14 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Using skills: the skills themselves, activation, roots, skill stats and skill previews in chat, and the chains that
- * run skills on core's interaction system.
+ * Using skills: the skills themselves, activation, roots, skill stats and skill previews in chat, the chains that run
+ * skills on core's interaction system, and the projectiles those skills have in flight.
  */
 public final class SkillsFeature implements Feature {
 
     private final List<Listener> listeners = new ArrayList<>();
     private final SkillChainProvider skillChains;
+    private final SkillProjectiles skillProjectiles;
     private final ActorChainRegistry actorChains;
 
     @Inject
@@ -35,11 +37,13 @@ public final class SkillsFeature implements Feature {
             SkillLoadoutListener skillLoadoutListener,
             SkillStatListener skillStatListener,
             SkillChainProvider skillChains,
+            SkillProjectiles skillProjectiles,
             ActorChainRegistry actorChains) {
         this.skillChains = skillChains;
+        this.skillProjectiles = skillProjectiles;
         this.actorChains = actorChains;
         listeners.addAll(List.of(rootedSkillListener, skillChatListener, skillListener, skillActivationListener,
-                skillLoadoutListener, skillStatListener, skillChains));
+                skillLoadoutListener, skillStatListener, skillChains, skillProjectiles));
         skills.getSkills().stream()
                 .filter(Listener.class::isInstance)
                 .map(Listener.class::cast)
@@ -53,7 +57,7 @@ public final class SkillsFeature implements Feature {
 
     @Override
     public Collection<Object> tickers() {
-        return List.of(skillChains);
+        return List.of(skillChains, skillProjectiles);
     }
 
     @Override

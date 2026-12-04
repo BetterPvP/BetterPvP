@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.data;
 
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectile;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
@@ -32,7 +33,7 @@ import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.PROJECTILE;
  * A thrown blade that passes through every enemy in its path before embedding itself where it stops.
  * It hangs at that position for a limited time, during which the caster can recall to it.
  */
-public class PhantomBladeProjectile extends Projectile {
+public class PhantomBladeProjectile extends Projectile implements SkillProjectile {
 
     private final ItemDisplay display;
     private final double damage;
@@ -149,6 +150,25 @@ public class PhantomBladeProjectile extends Projectile {
 
     public void remove() {
         display.remove();
+    }
+
+    /**
+     * Done once it was marked for removal or hung for its full anchor time.
+     */
+    @Override
+    public boolean isFinished() {
+        return isMarkForRemoval() || hasFaded();
+    }
+
+    @Override
+    public void finish() {
+        fade();
+        remove();
+    }
+
+    @Override
+    public void discard() {
+        remove();
     }
 
     /**

@@ -61,6 +61,13 @@ Crystals at launch. `GLOBAL` skills and traits are never targeted.
   an orb in flight, a field on the ground, a buff with a duration. Swapping weapons mid-flight doesn't change it.
   Passives with no activation, such as on-hit effects, read the current values every time.
 
+**In code (CLANS-215).** `AugmentResolver.getAugments(player, skill)` returns the `AugmentContext` for one skill:
+the crystals read as above, kept only when the augment is enabled, its predicate matches the skill and the skill is
+in the player's active build, with copies of the same tier merged. Its helpers follow [Stacking](#stacking):
+`bonusLevels()`, `increaseMultiplier(value)`, `reductionMultiplier(value)` and `overrides()`. Results are cached per
+player and skill, and cleared by `SkillChainProvider`'s invalidation (build, role, skill (de)equip, held item, armour
+and socket changes), so the level, stat and override code all see the same set.
+
 ## Override conflicts
 
 Only one behaviour override can apply to a skill at once. Conflicts are settled like this:

@@ -32,6 +32,7 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockbukkit.mockbukkit.entity.ZombieMock;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -256,6 +257,25 @@ class SkillChainProviderTest {
 
         assertNotSame(before, provider.getChains(alice, sword).getFirst());
         verify(tracker, never()).cancelChain(any(), any());
+    }
+
+    @Test
+    @DisplayName("invalidation listeners hear every trigger that invalidates a loadout, and a player who leaves")
+    void invalidationListeners() {
+        final List<UUID> heard = new ArrayList<>();
+        provider.addInvalidationListener(heard::add);
+
+        final ApplyBuildEvent applyBuild = mock(ApplyBuildEvent.class);
+        when(applyBuild.getPlayer()).thenReturn(alice);
+        final RoleChangeEvent roleChange = mock(RoleChangeEvent.class);
+        when(roleChange.getLivingEntity()).thenReturn(bob);
+
+        provider.onApplyBuild(applyBuild);
+        provider.onEquipmentChange(equipmentChange(alice));
+        provider.onRoleChange(roleChange);
+        provider.forget(bob.getUniqueId());
+
+        assertEquals(List.of(alice.getUniqueId(), alice.getUniqueId(), bob.getUniqueId(), bob.getUniqueId()), heard);
     }
 
     @Test

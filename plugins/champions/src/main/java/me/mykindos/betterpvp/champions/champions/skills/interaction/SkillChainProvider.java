@@ -42,6 +42,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
@@ -106,6 +108,9 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
     /** Players whose loadout changed and whose old chains are still to be retired. */
     private final Set<UUID> stale = ConcurrentHashMap.newKeySet();
 
+    /** Told whenever a player's loadout is invalidated or forgotten. */
+    private final List<Consumer<UUID>> invalidationListeners = new CopyOnWriteArrayList<>();
+
     @Inject
     SkillChainProvider(BuildManager buildManager, RoleManager roleManager, ActiveInteractionTracker tracker,
                        Set<SkillInteraction<?>> bindings, Set<SkillChainOverride> overrides) {
@@ -162,6 +167,7 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
     public void invalidate(@NotNull Player player) {
         loadouts.remove(player.getUniqueId());
         stale.add(player.getUniqueId());
+        invalidationListeners.forEach(listener -> listener.accept(player.getUniqueId()));
     }
 
     @Override
@@ -169,6 +175,18 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
         loadouts.remove(actorId);
         stale.remove(actorId);
         chains.forget(actorId);
+        invalidationListeners.forEach(listener -> listener.accept(actorId));
+    }
+
+    /**
+     * Tells {@code listener} the id of every player whose loadout is invalidated or forgotten, before their loadout
+     * is worked out again. A cache kept per player and skill, such as the resolved augments (CLANS-215), clears on
+     * the same triggers this way, without listening for them itself.
+     *
+     * @param listener called with the player's unique ID
+     */
+    public void addInvalidationListener(@NotNull Consumer<UUID> listener) {
+        invalidationListeners.add(listener);
     }
 
     /**

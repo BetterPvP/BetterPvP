@@ -7,38 +7,20 @@ import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.champions.combat.damage.SkillDamageModifier;
-import me.mykindos.betterpvp.core.client.gamer.Gamer;
-import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilEntity;
-import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Bukkit;
-import org.bukkit.Effect;
-import org.bukkit.Location;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
-import java.util.UUID;
 
+/**
+ * Frailty: its config and description. What it does is {@link FrailtyInteraction}.
+ */
 @Singleton
 @SkillTags({SkillTag.MELEE, SkillTag.OFFENSIVE})
 public class Frailty extends Skill implements PassiveSkill {
-
-    private final Set<UUID> active = new HashSet<>();
 
     private double baseHealthPercent;
 
@@ -76,79 +58,6 @@ public class Frailty extends Skill implements PassiveSkill {
     @Override
     public Role getClassType() {
         return Role.WARLOCK;
-    }
-
-    @Override
-    public void trackPlayer(Player player, Gamer gamer) {
-        active.add(player.getUniqueId());
-    }
-
-    @Override
-    public void invalidatePlayer(Player player, Gamer gamer) {
-        active.remove(player.getUniqueId());
-    }
-
-    @UpdateEvent(delay = 1000)
-    public void monitorActives() {
-        active.removeIf(uuid -> {
-
-            Player player = Bukkit.getPlayer(uuid);
-            if (player != null) {
-                return !hasSkill(player);
-            }
-
-            return true;
-        });
-
-        Bukkit.getOnlinePlayers().forEach(player -> {
-            if (hasSkill(player)) {
-                active.add(player.getUniqueId());
-            }
-        });
-
-    }
-
-    @UpdateEvent(delay = 1000)
-    public void onUpdate() {
-        if (active.isEmpty()) return;
-        active.forEach(uuid -> {
-            Player player = Bukkit.getPlayer(uuid);
-            if (player != null) {
-                int level = getLevel(player);
-                if (level <= 0) return;
-                for (LivingEntity target : UtilEntity.getNearbyEnemies(player, player.getLocation(), 5)) {
-                    if (UtilPlayer.getHealthPercentage(target) < getHealthPercent(level)) {
-                        championsManager.getEffects().addEffect(target, player, EffectTypes.WITHER, 1, 1500);
-                    }
-                }
-            }
-        });
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onDamage(DamageEvent event) {
-        if (!event.isDamageeLiving()) return;
-        if (!event.getCause().getCategories().contains(DamageCauseCategory.MELEE)) return;
-        if (!(event.getDamager() instanceof Player damager)) return;
-
-        int level = getLevel(damager);
-        if (level > 0) {
-            if (event.getDamagee() instanceof Player damagee) {
-                if (championsManager.getEffects().hasEffect(damagee, EffectTypes.IMMUNE)) {
-                    return;
-                }
-            }
-
-            final LivingEntity damagee = Objects.requireNonNull(event.getLivingDamagee());
-            if (UtilPlayer.getHealthPercentage(damagee) < getHealthPercent(level)) {
-                Location locationToPlayEffect = event.getDamagee().getLocation().add(0, 1, 0);
-                event.getDamagee().getWorld().playEffect(locationToPlayEffect, Effect.COPPER_WAX_ON, 0);
-                double damageIncrease = 1 + getDamagePercent(level);
-                event.addModifier(new SkillDamageModifier.Multiplier(this, damageIncrease));
-;
-            }
-        }
-
     }
 
     @Override

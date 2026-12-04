@@ -4,10 +4,17 @@ import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.ToggleDrops;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
+import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
+import me.mykindos.betterpvp.core.energy.EnergyService;
+import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
+import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 import me.mykindos.betterpvp.core.utilities.events.EntityProperty;
 import me.mykindos.betterpvp.core.utilities.events.FetchNearbyEntityEvent;
 import org.bukkit.Location;
@@ -29,6 +36,7 @@ import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -50,7 +58,11 @@ class SoulBondsTest {
     private MockedStatic<JavaPlugin> plugin;
     private HealablePlayer warlock;
     private PlayerMock ally;
+    private final EnergyService energy = mock(EnergyService.class);
+    private final EffectManager effects = mock(EffectManager.class);
+    private final ActorStateStore state = InteractionRuns.state();
     private SoulBonds bonds;
+    private SoulBondsInteraction interaction;
 
     @BeforeEach
     void setUp() {
@@ -73,8 +85,10 @@ class SoulBondsTest {
                 (listener, event) -> ((FetchNearbyEntityEvent<?>) event).getEntities()
                         .forEach(entry -> entry.setValue(EntityProperty.FRIENDLY)),
                 MockBukkit.createMockPlugin());
-        when(manager.getEnergy().use(any(), anyString(), anyDouble(), anyBoolean())).thenReturn(true);
-        bonds = bonds(2);
+        when(energy.use(any(), anyString(), anyDouble(), anyBoolean())).thenReturn(true);
+        bonds = bonds();
+        interaction = new SoulBondsInteraction(bonds, InteractionRuns.levels(2), mock(SkillCosts.class),
+                mock(Champions.class), energy, effects, state, mock(ToggleDrops.class));
     }
 
     @AfterEach
@@ -100,7 +114,7 @@ class SoulBondsTest {
         warlock.setHealth(20);
         ally.setHealth(10);
 
-        assertTrue(bonds.onUpdate(warlock));
+        assertNull(interaction.bond(warlock, 2));
         assertEquals(17.5, warlock.getHealth(), 1e-9);
         assertEquals(10.0, ally.getHealth(), 1e-9);
 
@@ -114,7 +128,7 @@ class SoulBondsTest {
         warlock.setHealth(10);
         ally.setHealth(20);
 
-        bonds.onUpdate(warlock);
+        interaction.bond(warlock, 2);
         server.getScheduler().performTicks(40);
 
         assertEquals(17.5, ally.getHealth(), 1e-9);
@@ -126,12 +140,12 @@ class SoulBondsTest {
     void limits() {
         warlock.setHealth(20);
         ally.setHealth(18.5);
-        bonds.onUpdate(warlock);
+        interaction.bond(warlock, 2);
         assertEquals(20.0, warlock.getHealth(), 1e-9);
 
         warlock.setHealth(2.4);
         ally.setHealth(0.3);
-        bonds.onUpdate(warlock);
+        interaction.bond(warlock, 2);
         assertEquals(2.4, warlock.getHealth(), 1e-9);
     }
 
@@ -141,8 +155,8 @@ class SoulBondsTest {
         warlock.setHealth(20);
         ally.setHealth(10);
 
-        bonds.onUpdate(warlock);
-        bonds.onUpdate(warlock);
+        interaction.bond(warlock, 2);
+        interaction.bond(warlock, 2);
 
         assertEquals(17.5, warlock.getHealth(), 1e-9);
     }
@@ -153,12 +167,12 @@ class SoulBondsTest {
         warlock.setHealth(20);
         ally.setHealth(10);
 
-        when(manager.getEffects().hasEffect(warlock, EffectTypes.SILENCE)).thenReturn(true);
-        assertFalse(bonds.onUpdate(warlock));
+        when(effects.hasEffect(warlock, EffectTypes.SILENCE)).thenReturn(true);
+        assertEquals("Silenced", interaction.bond(warlock, 2));
 
-        when(manager.getEffects().hasEffect(warlock, EffectTypes.SILENCE)).thenReturn(false);
-        when(manager.getEnergy().use(any(), anyString(), anyDouble(), anyBoolean())).thenReturn(false);
-        assertFalse(bonds.onUpdate(warlock));
+        when(effects.hasEffect(warlock, EffectTypes.SILENCE)).thenReturn(false);
+        when(energy.use(any(), anyString(), anyDouble(), anyBoolean())).thenReturn(false);
+        assertEquals("", interaction.bond(warlock, 2));
 
         assertEquals(20.0, warlock.getHealth(), 1e-9);
     }
@@ -167,12 +181,33 @@ class SoulBondsTest {
     @DisplayName("while it runs, each melee hit heals the warlock 1.5 at level 2")
     void healsOnHit() {
         warlock.setHealth(10);
-        bonds.onMeleeHit(hit());
+        assertFalse(interaction.lifeSteal(warlock, 2, hit()));
         assertEquals(10.0, warlock.getHealth(), 1e-9);
 
-        bonds.toggle(warlock, 2);
-        bonds.onMeleeHit(hit());
+        interaction.start(warlock, 2, new InteractionContext());
+        assertTrue(interaction.lifeSteal(warlock, 2, hit()));
         assertEquals(11.5, warlock.getHealth(), 1e-9);
+    }
+
+    @Test
+    @DisplayName("dropping the weapon turns it on for the start cost, and again turns it off for free")
+    void toggles() {
+        interaction.start(warlock, 2, new InteractionContext());
+        assertTrue(bonds.isActive(warlock));
+
+        interaction.start(warlock, 2, new InteractionContext());
+        assertFalse(bonds.isActive(warlock));
+        org.mockito.Mockito.verify(energy, org.mockito.Mockito.times(1)).use(any(), anyString(), anyDouble(), anyBoolean());
+    }
+
+    @Test
+    @DisplayName("losing the skill turns the bond off")
+    void losingTheSkill() {
+        interaction.start(warlock, 2, new InteractionContext());
+
+        bonds.invalidatePlayer(warlock, null);
+
+        assertFalse(bonds.isActive(warlock));
     }
 
     private DamageEvent hit() {
@@ -180,15 +215,10 @@ class SoulBondsTest {
                 new VanillaDamageCause(EntityDamageEvent.DamageCause.ENTITY_ATTACK), 4.0, "Melee");
     }
 
-    private SoulBonds bonds(int level) {
+    private SoulBonds bonds() {
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        final SoulBonds skill = new SoulBonds(champions, manager) {
-            @Override
-            protected int getLevel(Player player) {
-                return level;
-            }
-        };
+        final SoulBonds skill = new SoulBonds(champions, manager, state);
         skill.loadConfig();
         return skill;
     }

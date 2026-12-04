@@ -25,7 +25,7 @@ import java.util.Set;
 import java.util.UUID;
 
 @Getter
-public abstract class ActiveToggleSkill extends Skill implements ToggleSkill, Listener {
+public abstract class ActiveToggleSkill extends Skill implements ToggleSkill, ActiveToggledSkill, Listener {
 
     protected final Set<UUID> active = new HashSet<>();
 

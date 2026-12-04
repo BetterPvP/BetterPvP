@@ -148,6 +148,21 @@ These are deliberate, and each was checked against the listener version.
   returns a success from `start` and carries on from a background `TICK` or a scheduled task, since Echo does not
   recast a `Running` result.
 
+## Warlock (CLANS-228)
+
+- **An active toggle** (Soul Bonds) drops `ActiveToggleSkill` for `ActiveToggledSkill`, which keeps the start-cost
+  config, the "used" message off and the use free of the per-second energy. The interaction toggles an actor-state
+  flag on `DROP_ITEM`; a `TICK` background drains energy and turns it off with a reason when the warlock is silenced,
+  levitated, stunned or in water, where the listener turned it off when the effect landed.
+- **A prepared hit** (Leech) drops `PrepareSkill` for `PreparedSkill`, so it still skips the "used" message. The
+  prepared flag is actor state; a `DAMAGE_DEALT_NORMAL` background consumes it.
+- **A skill paid for in health** (Bloodshed, Clone, Blood Pact) refuses in `beforeCosts` through `HealthSacrifice`.
+- **Blood Sphere** is a `ProjectileSkillInteraction`: the orb is an area effect, so it counts as already piercing,
+  Multishot's orbs share what they have drained, and Chain jumps on a target's first drain.
+- **What stays a listener**: Blood Barrier (the shield is on allies), Tormented Soil (damage to anyone in the soil),
+  Clone (the clone mob's targeting, hits, relations and death) and Leech (the links involve other entities and break on
+  their death, cleanse or quit).
+
 ## Cost
 
 A damage event costs about 2.5 µs on interactions for an Assassin, against about 0.9 µs for the 80 damage handlers
@@ -164,7 +179,7 @@ pull request.
 
 ## What is left on listeners
 
-Knight and Brute moved entirely onto interactions in CLANS-228.
+Knight, Brute and Warlock moved entirely onto interactions in CLANS-228.
 
 ### Assassin
 

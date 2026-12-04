@@ -7,10 +7,11 @@ import lombok.Data;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionUseEvent;
 import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggledSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.PrepareSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.PreparedSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
@@ -125,12 +126,12 @@ public class SkillListener implements Listener {
     }
 
     private void sendSkillUsed(Player player, IChampionsSkill skill, int level) {
-        if (skill instanceof PrepareSkill || skill instanceof PreparedArrowSkill) {
+        if (skill instanceof PreparedSkill || skill instanceof PreparedArrowSkill) {
             UtilMessage.message(player, skill.getClassType().getDisplayName(), "champions.skill.prepared",
                     skill.getDisplayName().color(NamedTextColor.GREEN), Component.text(String.valueOf(level), NamedTextColor.GREEN));
 
         } else {
-            if (!(skill instanceof ChannelledSkill) && !(skill instanceof ActiveToggleSkill)) {
+            if (!(skill instanceof ChannelledSkill) && !(skill instanceof ActiveToggledSkill)) {
                 UtilMessage.message(player, skill.getClassType().getDisplayName(), "champions.skill.used",
                         skill.getDisplayName().color(NamedTextColor.GREEN), Component.text(String.valueOf(level), NamedTextColor.GREEN));
             }

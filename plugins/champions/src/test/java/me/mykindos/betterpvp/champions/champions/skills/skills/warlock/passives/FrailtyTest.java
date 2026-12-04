@@ -3,7 +3,10 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.passives
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.client.gamer.Gamer;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
+import me.mykindos.betterpvp.core.interaction.context.InputMeta;
+import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
@@ -25,6 +28,7 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -50,6 +54,7 @@ class FrailtyTest {
     private PlayerMock warlock;
     private PlayerMock target;
     private Frailty frailty;
+    private FrailtyInteraction interaction;
 
     @BeforeEach
     void setUp() {
@@ -62,13 +67,9 @@ class FrailtyTest {
         target = server.addPlayer();
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        frailty = new Frailty(champions, manager) {
-            @Override
-            protected int getLevel(Player player) {
-                return player == warlock ? 2 : 0;
-            }
-        };
+        frailty = new Frailty(champions, manager);
         frailty.loadConfig();
+        interaction = interaction(2);
     }
 
     @AfterEach
@@ -92,7 +93,7 @@ class FrailtyTest {
         target.setHealth(8);
 
         final DamageEvent hit = melee(target, warlock);
-        frailty.onDamage(hit);
+        interaction.hit(warlock, 2, hit);
 
         assertEquals(HIT * 1.25, hit.getModifiedDamage(), 1e-9);
     }
@@ -102,12 +103,12 @@ class FrailtyTest {
     void healthyOrImmuneTargetsDont() {
         target.setHealth(12);
         final DamageEvent healthy = melee(target, warlock);
-        frailty.onDamage(healthy);
+        interaction.hit(warlock, 2, healthy);
 
         target.setHealth(4);
         when(effects.hasEffect(target, EffectTypes.IMMUNE)).thenReturn(true);
         final DamageEvent immune = melee(target, warlock);
-        frailty.onDamage(immune);
+        interaction.hit(warlock, 2, immune);
 
         assertEquals(HIT, healthy.getModifiedDamage(), 1e-9);
         assertEquals(HIT, immune.getModifiedDamage(), 1e-9);
@@ -116,10 +117,12 @@ class FrailtyTest {
     @Test
     @DisplayName("a player without the skill adds nothing")
     void withoutTheSkill() {
-        warlock.setHealth(2);
+        target.setHealth(2);
 
-        final DamageEvent hit = melee(warlock, target);
-        frailty.onDamage(hit);
+        final DamageEvent hit = melee(target, warlock);
+        final InteractionContext context = new InteractionContext();
+        context.set(InputMeta.DAMAGE_EVENT, hit);
+        assertFalse(InteractionRuns.start(interaction(0), warlock, context).isSuccess());
 
         assertEquals(HIT, hit.getModifiedDamage(), 1e-9);
     }
@@ -138,13 +141,15 @@ class FrailtyTest {
         final PlayerMock distant = server.addPlayer();
         distant.teleport(here.clone().add(20, 0, 0));
         distant.setHealth(2);
-        frailty.trackPlayer(warlock, mock(Gamer.class));
-
-        frailty.onUpdate();
+        interaction.aura(warlock, 2);
 
         verify(effects).addEffect(eq(target), eq(warlock), any(), eq(1), eq(1500L));
         verify(effects, never()).addEffect(eq(healthy), any(Player.class), any(), anyInt(), anyLong());
         verify(effects, never()).addEffect(eq(distant), any(Player.class), any(), anyInt(), anyLong());
+    }
+
+    private FrailtyInteraction interaction(int level) {
+        return new FrailtyInteraction(frailty, InteractionRuns.levels(level), mock(SkillCosts.class), effects);
     }
 
     private static DamageEvent melee(Player damagee, Player damager) {

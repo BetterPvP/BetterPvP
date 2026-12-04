@@ -13,6 +13,8 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.ShockingStrikesInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.ViperStrikes;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.ViperStrikesInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.PhantomBlade;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.PhantomBladeInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import org.bukkit.event.EventHandler;
@@ -35,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 class AssassinInteractionsTest {
 
     private static final List<Class<?>> PORTED = List.of(Leap.class, Blink.class, Flash.class, Backstab.class,
-            ShockingStrikes.class, ViperStrikes.class);
+            ShockingStrikes.class, ViperStrikes.class, PhantomBlade.class);
 
     @Test
     void everyPortedSkillIsBoundExactlyOnce() {
@@ -45,7 +47,8 @@ class AssassinInteractionsTest {
                 .collect(Collectors.toList());
 
         assertEquals(Set.of(LeapInteraction.class, BlinkInteraction.class, FlashInteraction.class,
-                BackstabInteraction.class, ShockingStrikesInteraction.class, ViperStrikesInteraction.class),
+                BackstabInteraction.class, ShockingStrikesInteraction.class, ViperStrikesInteraction.class,
+                PhantomBladeInteraction.class),
                 Set.copyOf(bound));
         assertEquals(bound.size(), Set.copyOf(bound).size(), "bound twice");
     }

@@ -47,6 +47,11 @@ public final class SkillAugment {
     private final int defaultRerollWeight;
 
     private boolean enabled = true;
+    /**
+     * Whether what the augment does exists in the game. A behaviour override is only implemented once a
+     * {@link SkillOverride} is bound for it (see {@link SkillAugmentRegistry}); until then it is unobtainable.
+     */
+    private boolean implemented = true;
     private int dropWeight;
     private int rerollWeight;
     private final double[][] tierValues;
@@ -213,6 +218,22 @@ public final class SkillAugment {
             result.add(value);
         }
         return result;
+    }
+
+    /**
+     * @param implemented whether what the augment does exists in the game, set by {@link SkillAugmentRegistry} from
+     *                    the bound {@link SkillOverride}s
+     */
+    void setImplemented(boolean implemented) {
+        this.implemented = implemented;
+    }
+
+    /**
+     * @return whether players can get this augment: it is enabled and does something. A crystal of an augment that
+     * isn't obtainable never comes out of a reroll and is refused at the Imbuement Pedestal; staff can still give it.
+     */
+    public boolean isObtainable() {
+        return enabled && implemented;
     }
 
     /**

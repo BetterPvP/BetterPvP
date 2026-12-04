@@ -103,7 +103,7 @@ public final class AugmentReroll {
                 return null;
             }
         }
-        if (first.getTier() >= first.getAugment().getTiers() || !first.getAugment().isEnabled()) {
+        if (first.getTier() >= first.getAugment().getTiers() || !first.getAugment().isObtainable()) {
             return null;
         }
         return new Outcome(first.getAugment(), first.getTier() + 1);
@@ -201,7 +201,7 @@ public final class AugmentReroll {
     }
 
     /**
-     * @return every enabled augment with a positive reroll weight and a tier of {@code rarity}, at that tier
+     * @return every obtainable augment (enabled and implemented) with a positive reroll weight and a tier of {@code rarity}, at that tier
      */
     public @NotNull List<Outcome> candidates(@NotNull ItemRarity rarity) {
         final List<Outcome> candidates = new ArrayList<>();
@@ -209,7 +209,7 @@ public final class AugmentReroll {
             return candidates;
         }
         for (SkillAugment augment : pool.get()) {
-            if (!augment.isEnabled() || augment.getRerollWeight() <= 0) {
+            if (!augment.isObtainable() || augment.getRerollWeight() <= 0) {
                 continue;
             }
             final int tier = rarity.ordinal() - augment.getBaseRarity().ordinal() + 1;

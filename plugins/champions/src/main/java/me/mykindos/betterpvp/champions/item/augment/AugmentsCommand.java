@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -93,6 +94,24 @@ public class AugmentsCommand extends Command {
         UtilMessage.message(player, "core.prefix.command", "champions.command.augments.given",
                 Component.text(crystals.size(), NamedTextColor.GREEN),
                 Component.text(target.getName(), NamedTextColor.YELLOW));
+        warnUnimplemented(player, crystals);
+    }
+
+    /**
+     * Staff may hand out crystals players can't get, whose behaviour isn't in the game yet; they do nothing and the
+     * pedestal refuses them, so say which.
+     */
+    private void warnUnimplemented(Player player, List<AugmentCrystalItem> crystals) {
+        final List<Component> unimplemented = crystals.stream()
+                .map(crystal -> crystal.getTier().getAugment())
+                .filter(augment -> !augment.isImplemented())
+                .distinct()
+                .map(augment -> augment.displayName().color(NamedTextColor.YELLOW))
+                .toList();
+        if (!unimplemented.isEmpty()) {
+            UtilMessage.message(player, "core.prefix.command", "champions.command.augments.unimplemented",
+                    Component.join(JoinConfiguration.commas(true), unimplemented));
+        }
     }
 
     private Component usage() {

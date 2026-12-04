@@ -14,6 +14,7 @@ import me.mykindos.betterpvp.champions.champions.skills.SkillDisplayConfig;
 import me.mykindos.betterpvp.champions.champions.skills.SkillsFeature;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionModule;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverrideModule;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightOverrides;
 import me.mykindos.betterpvp.champions.item.augment.override.GenericOverrides;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinOverrides;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinInteractions;
@@ -41,7 +42,7 @@ import me.mykindos.betterpvp.core.framework.feature.Feature;
  */
 @Module(includes = {SkillLevelModule.class, SkillStatModule.class, SkillInteractionModule.class,
         SkillOverrideModule.class, AssassinInteractions.class, KnightInteractions.class, AugmentStatModule.class,
-        GenericOverrides.class, AssassinOverrides.class})
+        GenericOverrides.class, AssassinOverrides.class, KnightOverrides.class})
 interface ChampionsModule {
 
     @Binds

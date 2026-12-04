@@ -131,12 +131,19 @@ public class AxeProjectile extends Projectile {
 
 
 
+        strike(damagee, damage);
+    }
+
+    /**
+     * Hits {@code damagee} with the axe for {@code amount} damage.
+     */
+    protected void strike(LivingEntity damagee, double amount) {
         damagee.getWorld().playSound(damagee.getLocation(), Sound.ITEM_MACE_SMASH_AIR, 2.0F, 1.0F);
         damageEventProcessor.processDamageEvent(new DamageEvent(damagee,
                 caster,
                 null,
                 new SkillDamageCause(skill, false, DamageCause.DEFAULT_DELAY, true).withBukkitCause(PROJECTILE),
-                damage,
+                amount,
                 skill.getName()));
         UtilMessage.message(caster, skill.getClassType().getDisplayName(), "champions.skill.hit-target", Component.text(damagee.getName(), NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN));
         UtilMessage.message(damagee, skill.getClassType().getDisplayName(), "champions.skill.hit-by", Component.text(caster.getName(), NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN));

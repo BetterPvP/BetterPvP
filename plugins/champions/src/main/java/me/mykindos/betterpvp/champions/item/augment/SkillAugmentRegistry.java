@@ -1,7 +1,9 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
 import com.google.common.base.Preconditions;
+import com.google.common.base.Suppliers;
 import jakarta.inject.Inject;
+import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.Champions;
@@ -18,11 +20,20 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * Every {@link SkillAugment} Champions knows. Registering an augment registers each of its tiers with core's
  * {@link SocketableRegistry}, together with that tier's {@link AugmentCrystalItem}, so items holding it load with it
  * and the Imbuement Pedestal can socket it.
+ * <p>
+ * <b>Implemented.</b> A behaviour override augment does something only once a {@link SkillOverride} is bound for it.
+ * One with none bound is registered (items holding it still load) but marked not implemented, which makes it
+ * unobtainable ({@link SkillAugment#isObtainable()}): rerolls never give it and the pedestal refuses it. Binding its
+ * override un-gates it, with nothing else to change.
  */
 @Singleton
 @CustomLog
@@ -35,6 +46,7 @@ public class SkillAugmentRegistry implements Reloadable {
     private final AugmentItemTypes itemTypes;
     private final AugmentConfig config;
     private final AugmentUsability usability;
+    private final Predicate<SkillAugment> implemented;
 
     private final Map<String, SkillAugment> augments = new LinkedHashMap<>();
     private final Map<NamespacedKey, SkillAugmentTier> tiers = new LinkedHashMap<>();
@@ -43,28 +55,57 @@ public class SkillAugmentRegistry implements Reloadable {
 
     @Inject
     SkillAugmentRegistry(Champions champions, SocketableRegistry socketableRegistry, ItemRegistry itemRegistry,
-                         SkillAugmentUsability usability) {
+                         SkillAugmentUsability usability, Provider<Set<SkillOverride>> overrides) {
         this(socketableRegistry, itemRegistry, new ItemRegistryAugmentItemTypes(itemRegistry),
                 new AugmentConfig() {
                     @Override
                     public <T> @NotNull T get(@NotNull String path, @NotNull T defaultValue, @NotNull Class<T> type) {
                         return champions.getConfig(CONFIG).getOrSaveObject(path, defaultValue, type);
                     }
-                }, usability);
+                }, usability, implementedBy(overrides::get));
     }
 
+    /**
+     * A registry in which every augment is implemented and usable anywhere it targets.
+     */
     SkillAugmentRegistry(SocketableRegistry socketableRegistry, ItemRegistry itemRegistry, AugmentItemTypes itemTypes,
             AugmentConfig config) {
         this(socketableRegistry, itemRegistry, itemTypes, config, AugmentUsability.ANYWHERE);
     }
 
+    /**
+     * A registry in which every augment is implemented.
+     */
     SkillAugmentRegistry(SocketableRegistry socketableRegistry, ItemRegistry itemRegistry, AugmentItemTypes itemTypes,
             AugmentConfig config, AugmentUsability usability) {
+        this(socketableRegistry, itemRegistry, itemTypes, config, usability, augment -> true);
+    }
+
+    /**
+     * @param implemented whether an augment's behaviour exists; see {@link #implementedBy}
+     */
+    SkillAugmentRegistry(SocketableRegistry socketableRegistry, ItemRegistry itemRegistry, AugmentItemTypes itemTypes,
+            AugmentConfig config, AugmentUsability usability, Predicate<SkillAugment> implemented) {
         this.socketableRegistry = socketableRegistry;
         this.itemRegistry = itemRegistry;
         this.itemTypes = itemTypes;
         this.config = config;
         this.usability = usability;
+        this.implemented = implemented;
+    }
+
+    /**
+     * @param overrides every bound override behaviour, read once when first asked
+     * @return whether an augment is implemented: level and stat augments always are, a behaviour override is when at
+     * least one {@link SkillOverride} is bound for its id
+     */
+    static @NotNull Predicate<SkillAugment> implementedBy(
+            @NotNull Supplier<? extends Set<SkillOverride>> overrides) {
+        final Supplier<Set<String>> ids = Suppliers.memoize(
+                () -> overrides.get().stream()
+                        .map(override -> SkillAugment.normaliseId(override.getAugmentId()))
+                        .collect(Collectors.toUnmodifiableSet()));
+        return augment -> !augment.getKind().isOverride() || ids.get().contains(augment.getId());
     }
 
     /**
@@ -86,6 +127,11 @@ public class SkillAugmentRegistry implements Reloadable {
         Preconditions.checkArgument(!augments.containsKey(augment.getId()), "Augment %s is already registered",
                 augment.getId());
         augment.load(config);
+        augment.setImplemented(implemented.test(augment));
+        if (!augment.isImplemented()) {
+            log.warn("Augment {} has no behaviour bound, so it can't be obtained or socketed", augment.getId())
+                    .submit();
+        }
         augments.put(augment.getId(), augment);
         for (int tier = 1; tier <= augment.getTiers(); tier++) {
             final SkillAugmentTier socketable = new SkillAugmentTier(augment, tier, itemTypes, usability);
@@ -103,6 +149,13 @@ public class SkillAugmentRegistry implements Reloadable {
      */
     public @NotNull Collection<SkillAugment> getAugments() {
         return Collections.unmodifiableCollection(augments.values());
+    }
+
+    /**
+     * @return every registered augment players can get: enabled, and with its behaviour in the game
+     */
+    public @NotNull List<SkillAugment> getObtainableAugments() {
+        return augments.values().stream().filter(SkillAugment::isObtainable).toList();
     }
 
     /**

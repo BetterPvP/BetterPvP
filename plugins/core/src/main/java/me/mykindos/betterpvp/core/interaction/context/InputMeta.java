@@ -68,6 +68,15 @@ public final class InputMeta {
      */
     public static final ExecutionKey<Double> FINAL_DAMAGE = ExecutionKey.ofDouble("input.final_damage");
 
+    // ==================== Click Input Properties ====================
+    // Populated when a click on a block triggers a click input
+
+    /**
+     * The block that was clicked. Absent for a click in the air.
+     * Available for: LEFT_CLICK, RIGHT_CLICK, SHIFT_LEFT_CLICK, SHIFT_RIGHT_CLICK
+     */
+    public static final ExecutionKey<Block> CLICKED_BLOCK = ExecutionKey.of("input.clicked_block");
+
     // ==================== Kill Input Properties ====================
     // Populated when KILL input triggers
 

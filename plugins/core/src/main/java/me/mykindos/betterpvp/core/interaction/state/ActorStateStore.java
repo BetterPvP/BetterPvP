@@ -25,8 +25,9 @@ import java.util.function.UnaryOperator;
  * like. Chain and execution data in {@code InteractionContext} die with the chain; this does not.
  * <p>
  * Values are stored per actor under an {@link ActorKey}. An entry may carry an expiry, after which it reads as absent,
- * so marks and stacks lapse without a tick loop. An actor's entries are dropped when the actor quits or dies, so
- * interactions write no cleanup code of their own.
+ * so marks and stacks lapse without a tick loop. An actor's entries are dropped when the actor quits or dies (except
+ * keys made with {@link ActorKey#keptOnDeath}, which last until they quit), so interactions write no cleanup code of
+ * their own.
  */
 @Singleton
 public class ActorStateStore implements Listener {
@@ -132,8 +133,12 @@ public class ActorStateStore implements Listener {
      * @return the removed value, or empty if there was none or it had expired
      */
     public <T> Optional<T> remove(@NotNull InteractionActor actor, @NotNull ActorKey<T> key) {
-        final Optional<T> current = get(actor.getUniqueId(), key);
-        final Map<ActorKey<?>, Entry> actorStates = states.get(actor.getUniqueId());
+        return remove(actor.getUniqueId(), key);
+    }
+
+    public <T> Optional<T> remove(@NotNull UUID actorId, @NotNull ActorKey<T> key) {
+        final Optional<T> current = get(actorId, key);
+        final Map<ActorKey<?>, Entry> actorStates = states.get(actorId);
         if (actorStates != null) {
             actorStates.remove(key);
         }
@@ -169,7 +174,10 @@ public class ActorStateStore implements Listener {
         if (event.isCancelled()) {
             return;
         }
-        removeActor(event.getEntity().getUniqueId());
+        final Map<ActorKey<?>, Entry> actorStates = states.get(event.getEntity().getUniqueId());
+        if (actorStates != null) {
+            actorStates.keySet().removeIf(key -> !key.isKeptOnDeath());
+        }
     }
 
     /**

@@ -101,8 +101,8 @@ class SkillListenerTest {
         when(player.getLocation()).thenReturn(standing);
         when(player.isSwimming()).thenReturn(false);
         when(player.isInBubbleColumn()).thenReturn(false);
-        listener = new SkillListener(cooldowns, mock(EnergyService.class), mock(ChampionsSkillManager.class),
-                new SkillUseGates(new InLiquidOnly()), SkillStatService.unmodified());
+        listener = new SkillListener(mock(ChampionsSkillManager.class), new SkillUseGates(new InLiquidOnly()),
+                new SkillCosts(cooldowns, mock(EnergyService.class), SkillStatService.unmodified()));
         loadout = new SkillLoadoutListener(mock(BuildManager.class), mock(RoleManager.class), clients, combat);
     }
 

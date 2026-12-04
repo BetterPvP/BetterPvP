@@ -19,6 +19,7 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.interaction.chain.InteractionChain;
+import me.mykindos.betterpvp.core.interaction.chain.InteractionChainNode;
 import me.mykindos.betterpvp.core.interaction.source.ActorChainCache;
 import me.mykindos.betterpvp.core.interaction.source.ActorChainProvider;
 import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
@@ -33,6 +34,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -57,8 +59,12 @@ import java.util.function.Function;
  * socket change on an item they have on. Slots whose behaviour didn't change keep their chain, so swapping armour
  * doesn't cut a sword channel short. Call {@link #invalidate(Player)} for anything else that changes an override.
  * <p>
- * A skill takes part only when a {@link SkillInteractionBinding} is bound for it. Until a role is ported (CLANS-227)
- * none is, and this provider returns no chains at all.
+ * <b>Background chains.</b> A weapon skill's {@link SkillInteractionBinding#createBackgroundNodes() background roots}
+ * (ticks, damage) sit in a second chain for its slot that is offered whatever is held, so they run while the player
+ * holds another weapon, as the skill's listeners did. A passive's go in its own chain, which is always offered.
+ * <p>
+ * A skill takes part only when a {@link SkillInteraction} is bound for it ({@code @Binds @IntoSet} in its role's
+ * module): that is the switch between the listener and interaction paths.
  */
 @Singleton
 public class SkillChainProvider implements ActorChainProvider, Listener {
@@ -72,22 +78,42 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
     private final Map<Skill, SkillInteractionBinding> bindings;
     private final List<SkillChainOverride> overrides;
     private final Function<@NotNull ItemStack, @Nullable SkillType> slotOf;
-    private final ActorChainCache<SkillType> chains;
+    private final ActorChainCache<ChainSlot> chains;
 
-    /** Each player's chain per slot, worked out since their loadout last changed. */
-    private final Map<UUID, Map<SkillType, InteractionChain>> loadouts = new ConcurrentHashMap<>();
+    /** Each player's chains, worked out since their loadout last changed. */
+    private final Map<UUID, Loadout> loadouts = new ConcurrentHashMap<>();
+
+    /**
+     * Where a chain sits: a slot's own chain, or the background chain of a weapon slot, which holds the roots that run
+     * whatever is held.
+     */
+    private record ChainSlot(@NotNull SkillType slot, boolean background) {
+    }
+
+    /**
+     * A player's chains: one per weapon slot, offered while its weapon is held, and the chains offered whatever is
+     * held (both passives, and each weapon skill's background chain).
+     */
+    private record Loadout(@NotNull Map<SkillType, InteractionChain> weapons, @NotNull List<InteractionChain> always) {
+
+        static final Loadout EMPTY = new Loadout(Map.of(), List.of());
+
+        boolean isEmpty() {
+            return weapons.isEmpty() && always.isEmpty();
+        }
+    }
 
     /** Players whose loadout changed and whose old chains are still to be retired. */
     private final Set<UUID> stale = ConcurrentHashMap.newKeySet();
 
     @Inject
     SkillChainProvider(BuildManager buildManager, RoleManager roleManager, ActiveInteractionTracker tracker,
-                       Set<SkillInteractionBinding> bindings, Set<SkillChainOverride> overrides) {
+                       Set<SkillInteraction<?>> bindings, Set<SkillChainOverride> overrides) {
         this(buildManager, roleManager, tracker, bindings, overrides, SkillWeapons::getTypeFrom);
     }
 
     SkillChainProvider(BuildManager buildManager, RoleManager roleManager, ActiveInteractionTracker tracker,
-                       Set<SkillInteractionBinding> bindings, Set<SkillChainOverride> overrides,
+                       Collection<? extends SkillInteractionBinding> bindings, Set<SkillChainOverride> overrides,
                        Function<@NotNull ItemStack, @Nullable SkillType> slotOf) {
         this.buildManager = buildManager;
         this.roleManager = roleManager;
@@ -110,27 +136,20 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
             return List.of();
         }
 
-        final Map<SkillType, InteractionChain> loadout = loadout(player);
+        final Loadout loadout = loadout(player);
         if (loadout.isEmpty()) {
             return List.of();
         }
 
-        final List<InteractionChain> result = new ArrayList<>(3);
         final SkillType weaponSlot = item == null || item.getType().isAir() ? null : slotOf.apply(item);
-        if (weaponSlot != null && !weaponSlot.isPassive()) {
-            final InteractionChain weaponChain = loadout.get(weaponSlot);
-            if (weaponChain != null) {
-                result.add(weaponChain);
-            }
+        final InteractionChain weaponChain = weaponSlot == null || weaponSlot.isPassive()
+                ? null : loadout.weapons().get(weaponSlot);
+        if (weaponChain == null) {
+            return loadout.always();
         }
-        final InteractionChain passiveA = loadout.get(SkillType.PASSIVE_A);
-        if (passiveA != null) {
-            result.add(passiveA);
-        }
-        final InteractionChain passiveB = loadout.get(SkillType.PASSIVE_B);
-        if (passiveB != null) {
-            result.add(passiveB);
-        }
+        final List<InteractionChain> result = new ArrayList<>(loadout.always().size() + 1);
+        result.add(weaponChain);
+        result.addAll(loadout.always());
         return result;
     }
 
@@ -217,25 +236,50 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
 
     // MARK: Building
 
-    private @NotNull Map<SkillType, InteractionChain> loadout(@NotNull Player player) {
+    private @NotNull Loadout loadout(@NotNull Player player) {
         final UUID id = player.getUniqueId();
-        final Map<SkillType, InteractionChain> cached = loadouts.get(id);
+        final Loadout cached = loadouts.get(id);
         if (cached != null) {
             return cached;
         }
 
         stale.remove(id);
-        final Map<SkillType, InteractionChain> loadout = new EnumMap<>(SkillType.class);
+        final Map<SkillType, InteractionChain> weapons = new EnumMap<>(SkillType.class);
+        final List<InteractionChain> passives = new ArrayList<>(2);
+        final List<InteractionChain> backgrounds = new ArrayList<>(3);
         for (SkillType slot : SLOTS) {
             final SkillInteractionBinding binding = bindingFor(player, slot);
-            chains.get(id, slot, binding, () -> {
-                final InteractionChain chain = new InteractionChain();
-                chain.addRoot(binding.createNode());
-                return chain;
-            }).ifPresent(chain -> loadout.put(slot, chain));
+            if (slot.isPassive()) {
+                // A passive's chain is offered whatever is held, so its background roots go in it
+                chains.get(id, new ChainSlot(slot, false), binding, () -> build(binding.createNodes(),
+                        binding.createBackgroundNodes())).ifPresent(passives::add);
+                continue;
+            }
+            chains.get(id, new ChainSlot(slot, false), binding, () -> build(binding.createNodes(), List.of()))
+                    .ifPresent(chain -> weapons.put(slot, chain));
+            final List<InteractionChainNode> background = binding == null ? List.of() : binding.createBackgroundNodes();
+            chains.get(id, new ChainSlot(slot, true), background.isEmpty() ? null : binding,
+                    () -> build(List.of(), background)).ifPresent(backgrounds::add);
         }
+        passives.addAll(backgrounds);
+        final Loadout loadout = weapons.isEmpty() && passives.isEmpty()
+                ? Loadout.EMPTY : new Loadout(weapons, List.copyOf(passives));
         loadouts.put(id, loadout);
         return loadout;
+    }
+
+    private static @NotNull InteractionChain build(@NotNull List<InteractionChainNode> roots,
+                                                   @NotNull List<InteractionChainNode> background) {
+        final InteractionChain chain = new InteractionChain();
+        roots.forEach(chain::addRoot);
+        for (InteractionChainNode node : background) {
+            if (!node.getTriggerInput().allowsMultipleRoots()) {
+                throw new IllegalStateException("A background root must start on an input that allows several roots,"
+                        + " not " + node.getTriggerInput().getName());
+            }
+            chain.addRoot(node);
+        }
+        return chain;
     }
 
     /**

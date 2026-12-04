@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.listeners;
 
+import me.mykindos.betterpvp.champions.champions.skills.interaction.RunningSkills;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
@@ -58,18 +59,21 @@ public class SkillActivationListener implements Listener {
     private final SkillLevelService skillLevels;
     private final ClientManager clientManager;
     private final ItemFactory itemFactory;
+    private final RunningSkills runningSkills;
 
     private final HashSet<UUID> inventoryDrop = new HashSet<>();
 
     @Inject
     SkillActivationListener(BuildManager buildManager, RoleManager roleManager, CooldownManager cooldownManager,
-                            SkillLevelService skillLevels, ClientManager clientManager, ItemFactory itemFactory) {
+                            SkillLevelService skillLevels, ClientManager clientManager, ItemFactory itemFactory,
+                            RunningSkills runningSkills) {
         this.buildManager = buildManager;
         this.roleManager = roleManager;
         this.cooldownManager = cooldownManager;
         this.skillLevels = skillLevels;
         this.clientManager = clientManager;
         this.itemFactory = itemFactory;
+        this.runningSkills = runningSkills;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -151,6 +155,16 @@ public class SkillActivationListener implements Listener {
 
             RoleBuild build = builds.getActiveBuild(role);
             if (build == null) return;
+
+            // A skill on interactions says what it blocks with while it runs
+            final BuildSkill inSlot = build.getBuildSkill(skillType);
+            if (inSlot != null && inSlot.getSkill() != null) {
+                final ItemStack blocking = runningSkills.blockingItem(player, inSlot.getSkill());
+                if (blocking != null) {
+                    event.setBlockingItem(blocking);
+                    return;
+                }
+            }
 
             Optional<Skill> skillOptional = build.getActiveSkills().stream()
                     .map(BuildSkill::getSkill)

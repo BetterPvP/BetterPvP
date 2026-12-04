@@ -121,6 +121,30 @@ public class InteractionDispatcher {
     }
 
     /**
+     * Send an input that allows several roots to the actor's own chains only, never to the item's. For inputs fired
+     * so often that resolving the held item each time would cost too much, such as {@link
+     * me.mykindos.betterpvp.core.interaction.input.EarlyDamageInputs}.
+     *
+     * @param entity             the actor
+     * @param input              the input, which must allow several roots
+     * @param item               the item the input came from, which picks the actor's chains (a weapon slot)
+     * @param executionDataSetup optional callback to set execution-scoped data
+     * @return true if any chain ran or consumed the input
+     */
+    public boolean dispatchToActorChains(@NotNull LivingEntity entity, @NotNull InteractionInput input,
+                                         @Nullable ItemStack item,
+                                         @Nullable Consumer<InteractionContext> executionDataSetup) {
+        if (!input.allowsMultipleRoots()) {
+            throw new IllegalArgumentException(input.getName() + " goes to one chain; use dispatch");
+        }
+        boolean any = false;
+        for (InteractionChain chain : actorChains(entity, input, item)) {
+            any |= run(entity, input, chain, null, item, executionDataSetup);
+        }
+        return any;
+    }
+
+    /**
      * @return whether the item's chain or one of the actor's chains binds the input, so a caller firing an input
      * nobody asked for (a tick) can skip actors that have nothing bound to it
      */

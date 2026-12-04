@@ -206,7 +206,8 @@ public class InteractionListener implements Listener, PacketListener {
             default -> null;
         };
 
-        if (input != null && dispatcher.dispatch(player, input, itemStack, null)) {
+        final Consumer<InteractionContext> dataSetup = block == null ? null : c -> c.set(InputMeta.CLICKED_BLOCK, block);
+        if (input != null && dispatcher.dispatch(player, input, itemStack, dataSetup)) {
             event.setCancelled(true);
         }
     }

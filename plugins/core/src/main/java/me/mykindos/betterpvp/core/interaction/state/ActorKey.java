@@ -14,9 +14,11 @@ import org.jetbrains.annotations.NotNull;
 public final class ActorKey<T> {
 
     private final String name;
+    private final boolean keptOnDeath;
 
-    private ActorKey(@NotNull String name) {
+    private ActorKey(@NotNull String name, boolean keptOnDeath) {
         this.name = name;
+        this.keptOnDeath = keptOnDeath;
     }
 
     /**
@@ -27,7 +29,26 @@ public final class ActorKey<T> {
      * @return a new actor key
      */
     public static <T> ActorKey<T> of(@NotNull String name) {
-        return new ActorKey<>(name);
+        return new ActorKey<>(name, false);
+    }
+
+    /**
+     * Create a key whose value survives the actor's death and is only dropped when they quit, for state the actor
+     * keeps through a respawn, such as charges that build up over time.
+     *
+     * @param name the unique name for this key
+     * @param <T>  the value type
+     * @return a new actor key
+     */
+    public static <T> ActorKey<T> keptOnDeath(@NotNull String name) {
+        return new ActorKey<>(name, true);
+    }
+
+    /**
+     * @return whether the value survives the actor's death
+     */
+    public boolean isKeptOnDeath() {
+        return keptOnDeath;
     }
 
     @NotNull

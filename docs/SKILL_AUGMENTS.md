@@ -83,6 +83,33 @@ Only one behaviour override can apply to a skill at once. Conflicts are settled 
 
    Losing overrides do nothing, and their lore line says which augment beat them (*Overridden by Ambush*).
 
+An override augment that has no implementation for a skill yet doesn't count, so it never blocks one that does.
+
+## Behaviour overrides in code (CLANS-219)
+
+Skills are singletons shared by every player, so an override never switches anything off. It changes one player's
+**chain** instead ([ADR 0001](adr/0001-champions-skills-on-interactions.md)): the player with the augment gets a
+different node for the skill's slot, and the skill's own interaction is never offered their inputs.
+
+- **`SkillOverride`** is what an override augment does, bound with its augment: `@Binds @IntoSet SkillOverride`, or
+  `@Provides @IntoSet` with `SkillOverride.ofSkill(...)` (skill-specific) or `SkillOverride.wrapping(...)` (generic).
+  It names its augment id, says which skills it can replace (`targets`, on top of the augment's own target and
+  requirement), and builds the replacement for a skill and tier. The replacement is built once per skill, override and
+  tier, then reused, so a player who keeps the same crystal keeps their chain.
+- **Skill-specific** replacements extend `SkillInteraction` and rewrite the skill. **Generic** ones extend
+  `WrappingSkillInteraction`, which by default does exactly what the wrapped skill does (its conditions, hooks and
+  background included) and overrides only what it changes. Either way the use event, gates, costs, level, config and
+  stat lookup are the skill's, so level and stat augments still apply.
+- **`AugmentSkillOverrides`** is the `SkillChainOverride` that `SkillChainProvider` asks when it builds a player's
+  chains. It reads `AugmentResolver` (held weapon for actives, worn armour for passives), picks the winner as in
+  [Override conflicts](#override-conflicts), and returns its replacement. `getWinner(player, skill)` says which augment
+  won, for lore.
+- **Switching over** is a chain rebuild: a held item, armour, socket, build or role change makes `SkillChainProvider`
+  ask again, and a slot whose behaviour changed gets a new chain while the old one's running execution is cancelled
+  (its `end` runs), mid-channel or mid-toggle included.
+- Only skills on the interaction system can be overridden. A skill still on listeners would run its handlers beside
+  the replacement, so its overrides do nothing until its role is ported.
+
 ## Stacking
 
 All modifiers on a skill are applied in this order, then the floors:

@@ -1,0 +1,25 @@
+package me.mykindos.betterpvp.champions.item.augment;
+
+import dagger.Binds;
+import dagger.Module;
+import dagger.multibindings.IntoSet;
+import dagger.multibindings.Multibinds;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillChainOverride;
+
+import java.util.Set;
+
+/**
+ * Wires the behaviour override framework (CLANS-219) into the skill chains: {@link AugmentSkillOverrides} is the
+ * {@link SkillChainOverride} that reads players' sockets, and declares the {@link SkillOverride} set each override
+ * augment binds its behaviour into ({@code @Binds @IntoSet SkillOverride}), so it exists while none is bound.
+ */
+@Module
+public interface SkillOverrideModule {
+
+    @Multibinds
+    Set<SkillOverride> skillOverrides();
+
+    @Binds
+    @IntoSet
+    SkillChainOverride augmentOverrides(AugmentSkillOverrides overrides);
+}

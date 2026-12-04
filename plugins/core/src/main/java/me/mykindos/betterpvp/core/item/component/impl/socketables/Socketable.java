@@ -127,6 +127,16 @@ public interface Socketable {
     }
 
     /**
+     * Why this socketable can't be socketed into anything, whatever the item, such as a skill augment whose behaviour
+     * isn't in the game yet. The pedestal refuses it as soon as it is placed, even with no item to socket it into.
+     *
+     * @return a localised reason to show the player, or null if some item may take this socketable
+     */
+    default @Nullable Component getStandaloneRefusal() {
+        return null;
+    }
+
+    /**
      * Why this socketable can't join {@code target}, an item it otherwise fits, that already holds {@code socketed}.
      * Skill augments use it to refuse an item none of whose skills they could change. Defaults to
      * {@link #getSocketRefusal(List)}, which doesn't need the item.

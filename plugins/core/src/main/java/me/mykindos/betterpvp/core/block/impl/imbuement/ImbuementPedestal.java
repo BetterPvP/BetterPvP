@@ -204,6 +204,16 @@ public class ImbuementPedestal extends SmartBlock implements FurnitureBlock, Dat
             return false;
         }
 
+        // A socketable that goes on no item, such as a crystal not in the game yet, never goes down, even on its own
+        if (isSocketable) {
+            final Component standalone = ((SocketableItem) itemInstance.getBaseItem()).getSocketable().getStandaloneRefusal();
+            if (standalone != null) {
+                UtilMessage.message(player, "core.prefix.imbuement", standalone.colorIfAbsent(NamedTextColor.RED));
+                new SoundEffect(Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.5f).play(player);
+                return true;
+            }
+        }
+
         // A socket takes one socketable, so only one is taken from a stack
         final ItemInstance placed;
         final ItemStack leftInHand;

@@ -118,6 +118,13 @@ class AugmentGatingTest {
         assertNull(tier("swiftness", 1).unimplementedRefusal());
     }
 
+    @Test
+    @DisplayName("an unimplemented crystal is refused on its own, with no item, and an implemented one isn't")
+    void standaloneRefusal() {
+        assertNotNull(tier("meteor", 1).getStandaloneRefusal());
+        assertNull(tier("axe-mastery", 1).getStandaloneRefusal());
+    }
+
     private SkillAugmentTier tier(String id, int tier) {
         return new SkillAugmentTier(catalogue.get(id), tier, NO_ITEMS);
     }

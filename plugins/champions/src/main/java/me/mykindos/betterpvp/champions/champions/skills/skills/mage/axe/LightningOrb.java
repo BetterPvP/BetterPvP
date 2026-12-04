@@ -3,42 +3,27 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import lombok.Getter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
-import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
-import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
-import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
-import me.mykindos.betterpvp.core.combat.throwables.ThrowableItem;
-import me.mykindos.betterpvp.core.combat.throwables.ThrowableListener;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.utilities.UtilEntity;
-import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import org.bukkit.Material;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
-import org.bukkit.entity.Item;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
-import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
-import org.bukkit.inventory.ItemStack;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.core.locale.Translations;
 
+/**
+ * Lightning Orb, on right click with an axe: an orb that bursts after a delay or on the first enemy it touches,
+ * striking, shocking, slowing and hurting every enemy near it. Its behaviour is {@link LightningOrbInteraction}; this
+ * class holds its config and description.
+ */
 @Singleton
 @SkillTags({SkillTag.PROJECTILE, SkillTag.DAMAGE, SkillTag.AREA, SkillTag.DEBUFF, SkillTag.OFFENSIVE})
-public class LightningOrb extends Skill implements InteractSkill, CooldownSkill, Listener, ThrowableListener {
+public class LightningOrb extends Skill implements CooldownSkill {
 
     private double delay;
     private double baseRadius;
@@ -46,19 +31,18 @@ public class LightningOrb extends Skill implements InteractSkill, CooldownSkill,
     private double radiusIncreasePerLevel;
     private double baseSlowDuration;
     private double slowDurationIncreasePerLevel;
+    @Getter
     private int slowStrength;
     private double baseShockDuration;
     private double shockDurationIncreasePerLevel;
     private double baseDamage;
     private double damageIncreasePerLevel;
+    @Getter
     private double velocityStrength;
 
-    private final DamageEventProcessor damageEventProcessor;
-
     @Inject
-    LightningOrb(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
+    LightningOrb(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
-        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -117,57 +101,6 @@ public class LightningOrb extends Skill implements InteractSkill, CooldownSkill,
     }
 
     @Override
-    public void onThrowableHit(ThrowableItem throwableItem, LivingEntity thrower, LivingEntity hit) {
-        Player playerThrower = (Player) thrower;
-
-        int level = getLevel(playerThrower);
-        if (level > 0) {
-            activateOrb(playerThrower, throwableItem, level);
-        }
-
-        throwableItem.getItem().remove();
-    }
-
-    @Override
-    public void onTick(ThrowableItem throwableItem) {
-        if ((throwableItem.getAge() / 50) > getDelay(getLevel((Player) throwableItem.getThrower())) * 20) {
-            activateOrb((Player) throwableItem.getThrower(), throwableItem, getLevel((Player) throwableItem.getThrower()));
-            throwableItem.getItem().remove();
-        } else {
-            throwableItem.getLastLocation().getWorld().playSound(throwableItem.getLastLocation(), Sound.BLOCK_LAVA_EXTINGUISH, 0.6f, 1.6f);
-            throwableItem.getLastLocation().getWorld().spawnParticle(Particle.FIREWORK, throwableItem.getLastLocation(), 1);
-        }
-    }
-
-    private void activateOrb(Player playerThrower, ThrowableItem throwableItem, int level) {
-        for (LivingEntity ent : UtilEntity.getNearbyEnemies(playerThrower, throwableItem.getItem().getLocation(), stat(playerThrower, SkillStat.RADIUS, getRadius(level)))) {
-            if (!throwableItem.getImmunes().contains(ent) && ent.hasLineOfSight(throwableItem.getItem().getLocation())) {
-                championsManager.getEffects().addEffect(ent, playerThrower, EffectTypes.SLOWNESS, slowStrength, (long) (stat(playerThrower, SkillStat.DURATION, getSlowDuration(level)) * 1000));
-                championsManager.getEffects().addEffect(ent, EffectTypes.SHOCK, (long) (stat(playerThrower, SkillStat.DURATION, getShockDuration(level)) * 1000));
-                playerThrower.getLocation().getWorld().strikeLightning(ent.getLocation());
-                damageEventProcessor.processDamageEvent(new DamageEvent(ent,
-                        playerThrower,
-                        null,
-                        new SkillDamageCause(this).withBukkitCause(DamageCause.PROJECTILE).withCategory(DamageCauseCategory.RANGED).withCategory(DamageCauseCategory.MAGIC),
-                        stat(playerThrower, SkillStat.DAMAGE, getDamage(level)),
-                        getName()));
-            }
-        }
-    }
-
-    @Override
-    public boolean activate(Player player, int level) {
-        Item orb = player.getWorld().dropItem(player.getEyeLocation().add(player.getLocation().getDirection().multiply(velocityStrength)), new ItemStack(Material.DIAMOND_BLOCK));
-        orb.setVelocity(player.getLocation().getDirection());
-        orb.setCanPlayerPickup(false);
-        orb.setCanMobPickup(false);
-        ThrowableItem throwableItem = new ThrowableItem(this, orb, player, "Lightning Orb", 5000, false);
-        championsManager.getThrowables().addThrowable(throwableItem);
-        throwableItem.getLastLocation().getWorld().playSound(throwableItem.getLastLocation(), Sound.ENTITY_SILVERFISH_HURT, 2f, 1f);
-        return true;
-    }
-
-    @Override
     public void loadSkillConfig() {
         baseRadius = getConfig("radiusDistance", 4.0, Double.class);
         radiusIncreasePerLevel = getConfig("radiusIncreasePerLevel", 0.5, Double.class);
@@ -188,8 +121,4 @@ public class LightningOrb extends Skill implements InteractSkill, CooldownSkill,
         delayDecreasePerLevel = getConfig("delayDecreasePerLevel", 0.0, Double.class);
     }
 
-    @Override
-    public Action[] getActions() {
-        return SkillActions.RIGHT_CLICK;
-    }
 }

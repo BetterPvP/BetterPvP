@@ -143,7 +143,8 @@ Shadowstep's +2 s, Concentrated's radius) are `SkillOverride.stat` changes, read
 | Concentrated | `ConcentratedInteraction` keeps the skill's behaviour; its stat change shrinks the radius and raises damage and healing. |
 
 **Unimplemented overrides are gated.** A behaviour override augment with no `SkillOverride` bound for its id (the
-skills of roles not yet on interactions: Meteor, Glacial Wall, Cluster Bomb, Wildfire) is registered but not implemented (`SkillAugmentRegistry.implementedBy`), so it is not
+skills of roles not yet on interactions: Cluster Bomb, Wildfire) is registered but not implemented
+(`SkillAugmentRegistry.implementedBy`), so it is not
 obtainable: the 3-to-1 reroll never gives or upgrades it, and the Imbuement Pedestal refuses it
 (`champions.augment.socket.unimplemented`). `/augments` still gives it, with a warning. Binding its override in the
 role's migration (CLANS-228) un-gates it with nothing else to change.

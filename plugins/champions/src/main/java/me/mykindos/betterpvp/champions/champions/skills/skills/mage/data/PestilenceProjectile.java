@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.data;
 
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectile;
 import me.mykindos.betterpvp.core.combat.events.EntityCanHurtEntityEvent;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -20,22 +21,30 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
 
-public class PestilenceProjectile extends Projectile {
+/**
+ * One Pestilence cloud in flight: it weakens each enemy it touches and turns towards the nearest enemy in range it
+ * hasn't touched, until none is left or it goes too long without one. {@code SkillProjectiles} ticks it.
+ */
+public class PestilenceProjectile extends Projectile implements SkillProjectile {
 
-    private final Set<LivingEntity> hitEntities = new HashSet<>();
+    private final Set<UUID> hitEntities;
+    private final Consumer<LivingEntity> struck;
     private final EffectManager effectManager;
     private final double radius;
     private final double weaknessDuration;
     private final int weaknessLevel;
     private long lastTargetTime;
 
-    public PestilenceProjectile(@Nullable Player caster, double hitboxSize, Location location, long aliveTime, EffectManager effectManager, double radius, double weaknessDuration, int weaknessLevel) {
+    public PestilenceProjectile(@Nullable Player caster, double hitboxSize, Location location, long aliveTime, EffectManager effectManager, double radius, double weaknessDuration, int weaknessLevel, Set<UUID> hits, Consumer<LivingEntity> struck) {
         super(caster, hitboxSize, location, aliveTime);
+        this.hitEntities = hits;
+        this.struck = struck;
         this.lastTargetTime = getCreationTime();
         this.effectManager = effectManager;
         this.radius = radius;
@@ -68,7 +77,7 @@ public class PestilenceProjectile extends Projectile {
 
     @Override
     protected boolean canCollideWith(Entity entity) {
-        if (!super.canCollideWith(entity) || hitEntities.contains(entity)) {
+        if (!super.canCollideWith(entity) || hitEntities.contains(entity.getUniqueId())) {
             return false;
         }
 
@@ -101,7 +110,7 @@ public class PestilenceProjectile extends Projectile {
 
         // Apply weakness
         LivingEntity livingEntity = (LivingEntity) hitEntity;
-        hitEntities.add(livingEntity);
+        hitEntities.add(livingEntity.getUniqueId());
         new SoundEffect(Sound.ENTITY_SILVERFISH_DEATH, 1f, 0.5f).play(livingEntity.getLocation());
         new SoundEffect(Sound.ENTITY_SILVERFISH_DEATH, 1f, 0.5f).play(location);
         this.effectManager.addEffect(livingEntity,
@@ -110,11 +119,12 @@ public class PestilenceProjectile extends Projectile {
                 "Pestilence",
                 weaknessLevel,
                 (long) (weaknessDuration * 1000));
+        struck.accept(livingEntity);
 
         // Redirect if possible, otherwise, remove
         final List<LivingEntity> nearby = UtilEntity.getNearbyEnemies(caster, location, radius);
         final Optional<LivingEntity> closest = nearby.stream()
-                .filter(entity -> !hitEntities.contains(entity))
+                .filter(entity -> !hitEntities.contains(entity.getUniqueId()))
                 .filter(entity -> !entity.equals(caster))
                 .min(Comparator.comparingDouble(entity -> entity.getLocation().distanceSquared(location)));
 
@@ -137,5 +147,20 @@ public class PestilenceProjectile extends Projectile {
         }
 
         return CollisionResult.CONTINUE; // Continue so it doesn't stop the ray
+    }
+
+    @Override
+    public boolean isFinished() {
+        return isMarkForRemoval() || isExpired();
+    }
+
+    @Override
+    public void finish() {
+        markForRemoval = true;
+    }
+
+    @Override
+    public void discard() {
+        markForRemoval = true;
     }
 }

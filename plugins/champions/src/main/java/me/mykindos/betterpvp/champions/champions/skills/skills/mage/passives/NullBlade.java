@@ -7,19 +7,11 @@ import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.energy.events.EnergyEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilEntity;
-import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
 
 @Singleton
 @SkillTags({SkillTag.MELEE, SkillTag.OFFENSIVE})
@@ -47,24 +39,6 @@ public class NullBlade extends Skill implements PassiveSkill {
     @Override
     public Role getClassType() {
         return Role.MAGE;
-    }
-
-    @EventHandler
-    public void onDamage(DamageEvent event) {
-        if (!event.getCause().getCategories().contains(DamageCauseCategory.MELEE)) return;
-        if (UtilEntity.isPlayerSpawned(event.getDamagee())) return;
-
-        if (!(event.getDamager() instanceof Player dam)) return;
-
-        int level = getLevel(dam);
-        if (level > 0) {
-            double degeneration = getSiphonedEnergy(level);
-
-            if (event.getDamagee() instanceof Player target) {
-                championsManager.getEnergy().degenerateEnergy(target, degeneration, EnergyEvent.Cause.CUSTOM);
-            }
-            championsManager.getEnergy().regenerateEnergy(dam, degeneration, EnergyEvent.Cause.CUSTOM);
-        }
     }
 
     @Override

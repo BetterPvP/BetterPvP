@@ -7,17 +7,11 @@ import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.text.Component;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.entity.EntityCombustEvent;
-import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 
 @Singleton
 @SkillTags({SkillTag.BUFF, SkillTag.DEFENSIVE})
@@ -46,29 +40,6 @@ public class MoltenShield extends Skill implements PassiveSkill {
     @Override
     public SkillType getType() {
         return SkillType.PASSIVE_B;
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onDamage(DamageEvent e) {
-        if (!(e.getDamagee() instanceof Player player)) return;
-        final DamageCause cause = e.getBukkitCause();
-        if (cause == DamageCause.LAVA || cause == DamageCause.FIRE || cause == DamageCause.FIRE_TICK) {
-            if (hasSkill(player)) {
-                e.cancel("Skill Molten Shield");
-            }
-        }
-
-    }
-
-
-    @EventHandler
-    public void onCombust(EntityCombustEvent event) {
-        if (event.getEntity() instanceof Player player) {
-            int level = getLevel(player);
-            if (level > 0) {
-                event.setCancelled(true);
-            }
-        }
     }
 
 }

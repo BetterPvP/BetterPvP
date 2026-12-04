@@ -5,21 +5,15 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.UtilPlayer;
-import me.mykindos.betterpvp.core.utilities.events.EntityProperty;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 
 @Singleton
 @SkillTags({SkillTag.BUFF, SkillTag.DEFENSIVE, SkillTag.HEALTH, SkillTag.TEAM})
@@ -44,7 +38,7 @@ public class HolyLight extends Skill implements PassiveSkill {
 
     @Override
     public Component[] getDescription(int level) {
-        Component radius = getValueComponent(this::getRadius, level);
+        Component radius = getValueComponent(SkillStat.RADIUS, this::getRadius, level);
         Component regenerationI = Translations.component("champions.skill.effect.regeneration",
                 Component.text("I")).color(NamedTextColor.WHITE);
         Component regenerationII = Translations.component("champions.skill.effect.regeneration",
@@ -68,24 +62,6 @@ public class HolyLight extends Skill implements PassiveSkill {
     @Override
     public SkillType getType() {
         return SkillType.PASSIVE_B;
-    }
-
-    private void activate(Player player, int level) {
-        championsManager.getEffects().addEffect(player, player, EffectTypes.REGENERATION, getName(), regenerationStrength, (long) getDuration(level) * 1000, true);
-        for (var target : UtilPlayer.getNearbyPlayers(player, player.getLocation(), getRadius(level), EntityProperty.FRIENDLY)) {
-            championsManager.getEffects().addEffect(target.getKey(), player, EffectTypes.REGENERATION, getName(), allyRegenerationStrength, (long) getDuration(level) * 1000, true);
-        }
-    }
-
-
-    @UpdateEvent(delay = 500)
-    public void updateHolyLight() {
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            int level = getLevel(player);
-            if (level > 0) {
-                activate(player, level);
-            }
-        }
     }
 
     @Override

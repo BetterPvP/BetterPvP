@@ -113,16 +113,16 @@ class AugmentPedestalSocketingTest {
     @Test
     @DisplayName("a crystal whose behaviour isn't in the game yet is refused, even on an empty item it targets")
     void anUnimplementedOverrideIsRefused() {
-        final BaseItem axe = item("core:standard_axe");
-        final AugmentCrystalItem meteor = crystal("meteor", 1);
-        final ItemInstance crystalInstance = itemFactory.create(meteor);
-        final ItemInstance empty = socketedItem(axe, 4);
+        final BaseItem bow = bow();
+        final AugmentCrystalItem bomb = crystal("cluster-bomb", 1);
+        final ItemInstance crystalInstance = itemFactory.create(bomb);
+        final ItemInstance empty = socketedItem(bow, 4);
 
-        assertTrue(meteor.getSocketable().canApply(axe), "Meteor targets axes");
-        assertFalse(new SocketableImbuementRecipe(itemFactory, axe, meteor).matches(List.of(crystalInstance, empty)));
+        assertTrue(bomb.getSocketable().canApply(bow), "Cluster Bomb targets bows");
+        assertFalse(new SocketableImbuementRecipe(itemFactory, bow, bomb).matches(List.of(crystalInstance, empty)));
         final TranslatableComponent message = assertKey("champions.augment.socket.unimplemented",
                 SocketableImbuementRecipe.refusal(List.of(empty, crystalInstance)));
-        assertEquals(meteor.getTier().getSocketedName(), message.arguments().get(0).asComponent());
+        assertEquals(bomb.getTier().getSocketedName(), message.arguments().get(0).asComponent());
     }
 
     @Test
@@ -158,7 +158,8 @@ class AugmentPedestalSocketingTest {
         final BaseItem bow = bow();
 
         // Multishot changes skills on the shared projectile path: Phantom Blade and Flesh Hook on swords,
-        // Skullsplitter on axes, and the assassin's prepared arrows on bows
+        // Skullsplitter and the mage's Fire Blast, Ice Prison and Lightning Orb on axes, and the assassin's prepared
+        // arrows on bows
         final AugmentCrystalItem multishot = crystal("multishot", 3);
         assertAccepts(multishot, sword);
         assertAccepts(multishot, axe);
@@ -172,7 +173,7 @@ class AugmentPedestalSocketingTest {
         // It fits a bow, as every active augment does; it would just do nothing there
         assertTrue(echo.getSocketable().canApply(bow));
 
-        // A skill-specific override with no behaviour bound yet (Meteor) is refused as unimplemented instead, before
+        // A skill-specific override with no behaviour bound yet (Cluster Bomb) is refused as unimplemented instead, before
         // this check: see anUnimplementedOverrideIsRefused
 
         // Level and stat augments change every skill they apply to

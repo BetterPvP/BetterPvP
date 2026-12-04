@@ -1,17 +1,29 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword;
 
-import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.ChannelInterrupts;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectiles;
+import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
+import me.mykindos.betterpvp.champions.champions.skills.skills.mage.MageTests;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
+import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
+import me.mykindos.betterpvp.core.energy.EnergyService;
+import me.mykindos.betterpvp.core.interaction.InteractionResult;
+import me.mykindos.betterpvp.core.interaction.actor.InteractionActor;
+import me.mykindos.betterpvp.core.interaction.context.InputMeta;
+import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import org.bukkit.Location;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Snowball;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -29,9 +41,11 @@ import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -50,17 +64,22 @@ import static org.mockito.Mockito.when;
 /**
  * Blizzard: after 20 energy up front, holding right click throws a snowball every tick for a little energy each,
  * pushing the mage back. A snowball that hits pushes its target and slows them, for 2 seconds at level 1 and a
- * quarter second more each level.
+ * quarter second more each level, and deals no damage.
  */
 @DisplayName("Blizzard")
 class BlizzardTest {
 
     private final ChampionsManager manager = mock(ChampionsManager.class, RETURNS_DEEP_STUBS);
+    private final EnergyService energy = mock(EnergyService.class);
+    private final EffectManager effects = mock(EffectManager.class);
+    private final SkillLevelService levels = InteractionRuns.levels(2);
     private ServerMock server;
     private MockedStatic<JavaPlugin> plugin;
     private RaisingPlayer mage;
     private PlayerMock target;
     private Blizzard blizzard;
+    private SkillProjectiles projectiles;
+    private BlizzardInteraction interaction;
 
     @BeforeEach
     void setUp() {
@@ -74,8 +93,20 @@ class BlizzardTest {
         server.addPlayer(mage);
         mage.teleport(new Location(mage.getWorld(), 0, 64, 0));
         target = server.addPlayer();
-        when(manager.getEnergy().use(any(), anyString(), anyDouble(), anyBoolean())).thenReturn(true);
-        blizzard = blizzard(2);
+        when(energy.use(any(), anyString(), anyDouble(), anyBoolean())).thenReturn(true);
+
+        final Champions champions = mock(Champions.class);
+        when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
+        blizzard = new Blizzard(champions, manager) {
+            @Override
+            public boolean isHolding(org.bukkit.entity.Player player) {
+                return true;
+            }
+        };
+        blizzard.loadConfig();
+        projectiles = MageTests.projectiles(levels);
+        interaction = new BlizzardInteraction(blizzard, levels, mock(SkillCosts.class), mock(ChannelInterrupts.class),
+                energy, effects, projectiles);
     }
 
     @AfterEach
@@ -90,65 +121,93 @@ class BlizzardTest {
         assertEquals(2.0, blizzard.getSlowDuration(1));
         assertEquals(2.25, blizzard.getSlowDuration(2));
         assertEquals(0.3, blizzard.getPushForwardStrength(2));
+        assertEquals(3, blizzard.getSlowStrength());
     }
 
     @Test
     @DisplayName("starting costs 20 energy, and without it nothing starts")
     void startCost() {
-        assertTrue(blizzard.activate(mage, 2));
-        verify(manager.getEnergy()).use(mage, "Blizzard", 20.0, true);
+        assertInstanceOf(InteractionResult.Running.class, start(mage));
+        verify(energy).use(mage, "Blizzard", 20.0, true);
 
         final PlayerMock broke = server.addPlayer();
-        when(manager.getEnergy().use(eq(broke), anyString(), anyDouble(), anyBoolean())).thenReturn(false);
-        assertFalse(blizzard.activate(broke, 2));
+        when(energy.use(eq(broke), anyString(), anyDouble(), anyBoolean())).thenReturn(false);
+        assertInstanceOf(InteractionResult.Fail.class, start(broke));
     }
 
     @Test
     @DisplayName("while right click is held it throws a snowball every tick, for energy each one")
     void throwsWhileHeld() {
-        blizzard.activate(mage, 2);
+        final InteractionContext context = new InteractionContext();
+        interaction.fire(mage, 2, context, mage.getLocation().getDirection(), UnaryOperator.identity());
 
-        blizzard.onUpdate();
-        blizzard.onUpdate();
+        assertInstanceOf(InteractionResult.Running.class, interaction.tick(mage, 2, context));
+        assertInstanceOf(InteractionResult.Running.class, interaction.tick(mage, 2, context));
 
-        assertEquals(2, snowballs().size());
-        verify(manager.getEnergy(), times(2)).use(mage, "Blizzard", blizzard.getEnergy(2) / 20, true);
+        assertEquals(2, mage.thrown.size());
+        assertEquals(2, projectiles.of(mage, blizzard).size());
+        verify(energy, times(2)).use(mage, "Blizzard", blizzard.getEnergy(mage, 2) / 20, true);
     }
 
     @Test
     @DisplayName("letting go of right click, or running out of energy, stops it")
     void stops() {
-        blizzard.activate(mage, 2);
+        final InteractionContext context = new InteractionContext();
+        interaction.fire(mage, 2, context, mage.getLocation().getDirection(), UnaryOperator.identity());
         mage.raised = false;
-        blizzard.onUpdate();
+        assertEquals(InteractionResult.Success.ADVANCE, interaction.tick(mage, 2, context));
+
         mage.raised = true;
-        blizzard.onUpdate();
+        when(energy.use(any(), anyString(), anyDouble(), anyBoolean())).thenReturn(false);
+        assertEquals(InteractionResult.Success.ADVANCE, interaction.tick(mage, 2, context));
 
-        blizzard.activate(mage, 2);
-        when(manager.getEnergy().use(any(), anyString(), anyDouble(), anyBoolean())).thenReturn(false);
-        blizzard.onUpdate();
-        when(manager.getEnergy().use(any(), anyString(), anyDouble(), anyBoolean())).thenReturn(true);
-        blizzard.onUpdate();
-
-        assertTrue(snowballs().isEmpty());
+        assertTrue(mage.thrown.isEmpty());
     }
 
     @Test
     @DisplayName("a snowball that hits slows the target for 2.25 seconds at level 2 and deals no damage, once")
     void snowballSlows() {
-        blizzard.activate(mage, 2);
-        blizzard.onUpdate();
-        final Snowball snowball = snowballs().getFirst();
+        final InteractionContext context = new InteractionContext();
+        interaction.fire(mage, 2, context, mage.getLocation().getDirection(), UnaryOperator.identity());
+        interaction.tick(mage, 2, context);
+        final Snowball snowball = mage.thrown.getFirst();
 
         final DamageEvent hit = hitBy(snowball);
-        blizzard.onHit(hit);
+        runHit(hit);
 
-        verify(manager.getEffects()).addEffect(target, mage, EffectTypes.SLOWNESS, 3, 2250L);
+        verify(effects).addEffect(target, mage, EffectTypes.SLOWNESS, 3, 2250L);
         assertTrue(hit.isCancelled());
+        assertFalse(snowball.isValid(), "the snowball is spent");
+    }
 
-        final DamageEvent again = hitBy(snowball);
-        blizzard.onHit(again);
-        assertFalse(again.isCancelled());
+    @Test
+    @DisplayName("with Multishot each tick throws several snowballs, which slow a target once between them")
+    void multishot() {
+        final InteractionContext context = new InteractionContext();
+        interaction.fire(mage, 2, context, mage.getLocation().getDirection(),
+                modifiers -> modifiers.withCount(3).withSpread(10).withSharedHits());
+        interaction.tick(mage, 2, context);
+        assertEquals(3, mage.thrown.size());
+
+        runHit(hitBy(mage.thrown.get(0)));
+        final DamageEvent second = hitBy(mage.thrown.get(1));
+        runHit(second);
+
+        verify(effects, times(1)).addEffect(eq(target), eq(mage), eq(EffectTypes.SLOWNESS), anyInt(), anyLong());
+        assertTrue(second.isCancelled(), "the second snowball still deals no damage");
+    }
+
+    @Test
+    @DisplayName("with Pierce a snowball goes on past the target it hit")
+    void pierce() {
+        final List<BlizzardInteraction.Flake> launched = new ArrayList<>();
+        launched.add(interaction.launch(mage, 2, mage.getLocation().getDirection(),
+                ProjectileModifiers.SINGLE.withPierces(1)));
+
+        runHit(hitBy(launched.getFirst().getSnowball()));
+
+        assertEquals(1, projectiles.<BlizzardInteraction.Flake>of(mage, blizzard).stream()
+                .filter(flake -> flake.getSnowball().isValid()).count(), "a snowball flies on");
     }
 
     @Test
@@ -158,15 +217,26 @@ class BlizzardTest {
         mage.thrown.clear();
 
         final DamageEvent hit = hitBy(snowball);
-        blizzard.onHit(hit);
+        runHit(hit);
 
-        verify(manager.getEffects(), never())
-                .addEffect(any(LivingEntity.class), any(LivingEntity.class), any(), anyInt(), anyLong());
+        verify(effects, never()).addEffect(any(LivingEntity.class), any(LivingEntity.class), any(), anyInt(), anyLong());
         assertFalse(hit.isCancelled());
     }
 
-    private List<Snowball> snowballs() {
-        return mage.thrown;
+    private InteractionResult start(PlayerMock player) {
+        return interaction.fire(player, 2, new InteractionContext(), player.getLocation().getDirection(),
+                UnaryOperator.identity());
+    }
+
+    private void runHit(DamageEvent hit) {
+        final InteractionContext context = new InteractionContext();
+        // The damage event is execution data, which starting an execution clears, so it goes in after the start
+        context.startExecution();
+        context.set(InputMeta.FIRST_RUN, true);
+        context.set(InputMeta.DAMAGE_EVENT, hit);
+        final InteractionActor actor = mock(InteractionActor.class);
+        when(actor.getEntity()).thenReturn(mage);
+        interaction.getBackground().getFirst().execute(actor, context, null, null);
     }
 
     private DamageEvent hitBy(Snowball snowball) {
@@ -175,29 +245,6 @@ class BlizzardTest {
         when(source.getDirectEntity()).thenReturn(snowball);
         return new DamageEvent(target, mage, snowball, source,
                 new VanillaDamageCause(EntityDamageEvent.DamageCause.PROJECTILE), 0.0);
-    }
-
-    private Blizzard blizzard(int level) {
-        final Champions champions = mock(Champions.class);
-        when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        final Blizzard skill = new Blizzard(champions, manager) {
-            @Override
-            protected int getLevel(Player player) {
-                return level;
-            }
-
-            @Override
-            public boolean isHolding(Player player) {
-                return true;
-            }
-
-            @Override
-            public boolean hasSkill(Player player) {
-                return level > 0;
-            }
-        };
-        skill.loadConfig();
-        return skill;
     }
 
     /** MockBukkit can't raise a hand or set a shooter, so this one holds right click until told to let go, and keeps what it throws. */

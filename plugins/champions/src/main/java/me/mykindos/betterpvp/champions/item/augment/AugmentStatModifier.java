@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModificati
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModifier;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -88,6 +89,25 @@ public class AugmentStatModifier implements SkillStatModifier {
             return SkillStatModification.NONE;
         }
         return new SkillStatModification(0, increase, multiplier);
+    }
+
+    /**
+     * The combined size of one stat value over {@code augments}, as {@link #modification} applies it: an increase as
+     * the summed fraction, a reduction as {@code 1 − Π (1 − reduction)}. Lore uses it to show copies' stacked effect.
+     *
+     * @param valueName the name of an increase or reduction value, such as {@code cooldown-reduction}
+     * @return the stacked value, or null if {@code valueName} names no stat's increase or reduction
+     */
+    public static @Nullable Double stackedValue(@NotNull AugmentContext augments, @NotNull String valueName) {
+        for (SkillStat stat : SkillStat.values()) {
+            if (INCREASES.get(stat).equals(valueName)) {
+                return modification(augments, stat).increase();
+            }
+            if (REDUCTIONS.get(stat).equals(valueName)) {
+                return 1 - modification(augments, stat).multiplier();
+            }
+        }
+        return null;
     }
 
     /**

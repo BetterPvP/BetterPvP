@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.champions.item.augment;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.ChampionsComponent;
 import me.mykindos.betterpvp.champions.ChampionsHarness;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.item.ArmorFeature;
 import me.mykindos.betterpvp.champions.item.WeaponsFeature;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
@@ -15,7 +16,11 @@ import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegi
 import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.serialization.RuneContainerSerializer;
 import me.mykindos.betterpvp.core.item.model.ArmorItem;
 import me.mykindos.betterpvp.core.item.model.WeaponItem;
+import me.mykindos.betterpvp.core.locale.TranslationService;
+import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.text.TranslatableComponent;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.translation.GlobalTranslator;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
@@ -29,6 +34,7 @@ import org.junit.jupiter.api.TestInstance;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -58,6 +64,9 @@ class AugmentSocketsTest {
     void boot() {
         harness = ChampionsHarness.boot(WeaponsFeature.class, ArmorFeature.class, AugmentsFeature.class);
         augments = harness.getComponent().skillAugmentRegistry();
+        GlobalTranslator.translator().addSource(TranslationService.translator());
+        TranslationService.translator().registerBundle(AugmentSocketsTest.class.getClassLoader(),
+                "translations.champions");
     }
 
     @AfterAll
@@ -139,6 +148,49 @@ class AugmentSocketsTest {
             assertTrue(loaded.getUnknownRunes().isEmpty());
             assertTrue(loaded.hasRune(rune) == held.contains(rune), "rune handlers still find the rune");
         }
+    }
+
+    @Test
+    @DisplayName("copies of a level or stat augment show their stacked effect in the item's lore")
+    void stackedCopiesShowTheirTotal() {
+        // Level bonuses add up
+        assertLore(List.of("[✔] Axe Mastery II", "Your equipped axe skill gains 2 levels."), "axe-mastery", 2, 1);
+        assertLore(List.of("[✔] Axe Mastery II ×2", "Your equipped axe skill gains 4 levels."), "axe-mastery", 2, 2);
+        assertLore(List.of("[✔] Axe Mastery II ×4", "Your equipped axe skill gains 8 levels."), "axe-mastery", 2, 4);
+
+        // Increases add up: 2 × 15% and 4 × 15%
+        assertLore(List.of("[✔] Potency III ×2", "Skills deal 30% more damage."), "potency", 3, 2);
+        assertLore(List.of("[✔] Potency III ×4", "Skills deal 60% more damage."), "potency", 3, 4);
+
+        // Reductions multiply: 1 − 0.8² and 1 − 0.8⁴
+        assertLore(List.of("[✔] Swiftness IV", "Skill cooldowns are 20% shorter."), "swiftness", 4, 1);
+        assertLore(List.of("[✔] Swiftness IV ×2", "Skill cooldowns are 36% shorter."), "swiftness", 4, 2);
+        assertLore(List.of("[✔] Swiftness IV ×4", "Skill cooldowns are 59.04% shorter."), "swiftness", 4, 4);
+    }
+
+    @Test
+    @DisplayName("the stacked lore matches what the stat modifier applies in game")
+    void stackedValuesMatchTheStatModifier() {
+        final SkillAugmentTier swiftness = tier("swiftness", 4);
+        final AugmentContext four = AugmentContext.of(List.of(swiftness, swiftness, swiftness, swiftness));
+        final double multiplier = AugmentStatModifier.modification(four,
+                SkillStat.COOLDOWN).multiplier();
+
+        assertEquals(1 - multiplier, swiftness.stackedValues(4).getFirst(), 1e-9);
+        assertEquals(8.0, tier("axe-mastery", 2).stackedValues(4).getFirst());
+        // Behaviour overrides don't stack, so they keep one copy's values
+        assertEquals(tier("multishot", 2).stackedValues(1), tier("multishot", 2).stackedValues(3));
+    }
+
+    private void assertLore(List<String> expected, String id, int tier, int copies) {
+        final SkillAugmentTier augment = tier(id, tier);
+        final SocketableContainerComponent container = new SocketableContainerComponent(copies, copies,
+                java.util.Collections.nCopies(copies, augment));
+        final List<String> lines = container.getLines(mock(ItemInstance.class)).stream()
+                .map(line -> PlainTextComponentSerializer.plainText()
+                        .serialize(Translations.render(line, Locale.ENGLISH)))
+                .toList();
+        assertEquals(expected, lines);
     }
 
     private SkillAugmentTier tier(String id, int tier) {

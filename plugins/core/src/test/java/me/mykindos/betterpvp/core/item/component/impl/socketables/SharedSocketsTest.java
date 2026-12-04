@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -137,6 +138,8 @@ class SharedSocketsTest {
         when(socketable.getName()).thenReturn(id);
         when(socketable.getSocketedName()).thenReturn(Component.text(id));
         when(socketable.getDescriptionLines()).thenReturn(List.of(Component.text(id + " description")));
+        // Socketables whose copies don't stack describe any number of copies as one
+        when(socketable.getDescriptionLines(anyInt())).thenAnswer(invocation -> socketable.getDescriptionLines());
         when(socketable.allowsDuplicates()).thenReturn(duplicates);
         when(socketable.getSocketColor()).thenReturn(color);
         return socketable;

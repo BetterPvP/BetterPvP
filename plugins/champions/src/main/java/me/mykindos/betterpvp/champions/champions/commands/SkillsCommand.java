@@ -65,7 +65,7 @@ public class SkillsCommand extends Command {
             GamerBuilds builds = gamerBuildsOptional.get();
             RoleBuild build = role == null ? null : builds.getActiveBuild(role);
             if (build != null) {
-                UtilMessage.message(player, "core.prefix.skills", Translations.component("champions.command.skills.target-build", Component.text(target.getName(), NamedTextColor.YELLOW)).appendNewline().append(build.getBuildComponent()));
+                UtilMessage.message(player, "core.prefix.skills", Translations.component("champions.command.skills.target-build", Component.text(target.getName(), NamedTextColor.YELLOW)).appendNewline().append(build.getBuildComponent(target)));
                 return;
             }
 
@@ -78,7 +78,7 @@ public class SkillsCommand extends Command {
             Role role = roleManager.getRole(player).orElse(null);
             RoleBuild build = role == null ? null : builds.getActiveBuild(role);
             if (build != null) {
-                UtilMessage.message(player, "core.prefix.skills", Translations.component("champions.command.skills.your-build").appendNewline().append(build.getBuildComponent()));
+                UtilMessage.message(player, "core.prefix.skills", Translations.component("champions.command.skills.your-build").appendNewline().append(build.getBuildComponent(player)));
             }
         }
     }

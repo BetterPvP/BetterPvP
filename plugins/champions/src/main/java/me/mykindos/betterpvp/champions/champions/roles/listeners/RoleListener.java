@@ -169,7 +169,7 @@ public class RoleListener implements Listener {
 
             RoleBuild build = builds.getActiveBuild(role);
             if (build != null) {
-                return build.getBuildComponent();
+                return build.getBuildComponent(player);
             }
         }
         return Component.empty();

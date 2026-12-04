@@ -57,7 +57,9 @@ public class SkillDescription extends Command {
         if (args.length > 1) {
             try {
                 level = Integer.parseInt(args[1]);
-                if (level > skill.getMaxLevel() + 1 || level < 0) {
+                // Bonus levels can take the player's own skill past its max level, so that level is shown too
+                final int maxShown = Math.max(skill.getMaxLevel() + 1, skill.getBuildLevel(player) + skill.getBonusLevels(player));
+                if (level > maxShown || level < 0) {
                     throw new NumberFormatException("level too high");
                 }
             } catch (NumberFormatException ex) {

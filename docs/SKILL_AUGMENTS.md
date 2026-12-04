@@ -110,6 +110,28 @@ different node for the skill's slot, and the skill's own interaction is never of
 - Only skills on the interaction system can be overridden. A skill still on listeners would run its handlers beside
   the replacement, so its overrides do nothing until its role is ported.
 
+## First wave of behaviour augments (CLANS-220)
+
+Only skills on interactions can be overridden, so the first wave covers the ported Assassin skills and every skill
+the generic overrides can wrap. Each is a `SkillOverride`; skill-specific ones are bound in their role's module
+(`AssassinOverrides`), generic ones in `GenericOverrides`. An override's own numbers (Multishot's ×1.2 cooldown,
+Shadowstep's +2 s, Concentrated's radius) are `SkillOverride.stat` changes, read through the stat lookup by
+`OverrideStatModifier` for the player the override applies to, so they show in costs and descriptions too.
+
+| Augment | How |
+|---|---|
+| Shadowstep | `ShadowstepInteraction` rewrites Blink: lands behind the enemy in sight within Blink's range, facing them, else a normal blink. No De-Blink, so Blink's suffocation handler is gone too. |
+| Ambush | `AmbushInteraction` is Backstab with a wider arc behind the target. |
+| Multishot | Adds 2 projectiles to whatever the skill fires (TriShot-style skills fire 5), over the wider of its cone and the skill's own. The projectiles of one use share their hits (`ProjectileModifiers.sharedHits`), so a target is hit by at most one. |
+| Pierce | Adds pierces, each pass at reduced damage. It doesn't target skills whose projectiles already pass through everything (`piercesEveryTarget`, e.g. Phantom Blade). |
+| Chain | After a hit, `ProjectileChain` jumps to the nearest enemy not yet hit, at reduced damage per jump. |
+| Echo | `EchoInteraction` casts the skill again after the delay, free. A projectile skill fires again in its first aim with weaker projectiles; any other skill casts again where the caster is, with damage, healing and duration scaled while it recasts. |
+| Concentrated | `ConcentratedInteraction` keeps the skill's behaviour; its stat change shrinks the radius and raises damage and healing. |
+
+The projectile augments are `ProjectileOverride`s: the skill's own behaviour, firing through
+`ProjectileSkillInteraction.fire` with a change to the use's `ProjectileModifiers`. A projectile skill applies
+pierces, chains and shared hits in its projectile; Phantom Blade does chains and shared hits.
+
 ## Stacking
 
 All modifiers on a skill are applied in this order, then the floors:

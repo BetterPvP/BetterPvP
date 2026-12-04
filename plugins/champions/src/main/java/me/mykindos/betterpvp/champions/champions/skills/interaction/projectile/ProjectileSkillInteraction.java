@@ -13,6 +13,7 @@ import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 /**
  * A projectile skill on interactions (CLANS-218). Every use goes through the shared launch path: {@link #start} works
@@ -20,8 +21,9 @@ import java.util.List;
  * direction. The skill writes only how one projectile is fired, and what happens once per use in {@link #fired}.
  * <p>
  * The count is the skill's {@link SkillStat#PROJECTILE_COUNT} stat, so a stat modifier that adds projectiles works on
- * every projectile skill. The rest of the modifiers are {@link ProjectileModifiers#SINGLE}'s until the projectile
- * augments set them (CLANS-220), by overriding {@link #modifiers}.
+ * every projectile skill. The rest of the modifiers are {@link ProjectileModifiers#SINGLE}'s; the projectile augments
+ * (CLANS-220) change them for one player by wrapping the skill ({@link ProjectileOverride}), which fires through
+ * {@link #fire} with a change to the modifiers.
  *
  * @param <S> the skill
  * @param <P> what one launch produces
@@ -36,9 +38,29 @@ public abstract class ProjectileSkillInteraction<S extends Skill, P> extends Ski
 
     @Override
     protected @NotNull InteractionResult start(@NotNull Player player, int level, @NotNull InteractionContext context) {
-        final ProjectileModifiers modifiers = modifiers(player, level);
-        final List<P> launched = ProjectileVolley.fire(this, player, level, aim(player), modifiers);
+        return fire(player, level, context, aim(player), UnaryOperator.identity());
+    }
+
+    /**
+     * One use of the skill, with its modifiers changed: what {@link #start} does, for a wrapper that changes how the
+     * skill fires (Multishot, Pierce, Chain) or fires it again (Echo).
+     *
+     * @param aim    where the volley goes
+     * @param change what to do to this use's modifiers before firing
+     * @return the use's result
+     */
+    public @NotNull InteractionResult fire(@NotNull Player player, int level, @NotNull InteractionContext context,
+                                           @NotNull Vector aim, @NotNull UnaryOperator<ProjectileModifiers> change) {
+        final ProjectileModifiers modifiers = change.apply(modifiers(player, level));
+        final List<P> launched = ProjectileVolley.fire(this, player, level, aim, modifiers);
         return fired(player, level, context, launched);
+    }
+
+    /**
+     * @return whether each projectile already passes through every target it meets, so that pierces add nothing
+     */
+    public boolean piercesEveryTarget() {
+        return false;
     }
 
     /**
@@ -60,7 +82,7 @@ public abstract class ProjectileSkillInteraction<S extends Skill, P> extends Ski
     /**
      * @return where the caster aims: where they look, by default
      */
-    protected @NotNull Vector aim(@NotNull Player player) {
+    public @NotNull Vector aim(@NotNull Player player) {
         return player.getLocation().getDirection();
     }
 

@@ -1,6 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.data;
 
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileChain;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectile;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
@@ -23,7 +25,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Transformation;
 
-import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -32,6 +33,9 @@ import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.PROJECTILE;
 /**
  * A thrown blade that passes through every enemy in its path before embedding itself where it stops.
  * It hangs at that position for a limited time, during which the caster can recall to it.
+ * <p>
+ * The use's {@link ProjectileModifiers} decide whom it may hit: with Multishot, every blade of the volley shares one
+ * set of hits, so a target is hit by at most one of them; with Chain, each hit jumps on to nearby enemies.
  */
 public class PhantomBladeProjectile extends Projectile implements SkillProjectile {
 
@@ -40,13 +44,23 @@ public class PhantomBladeProjectile extends Projectile implements SkillProjectil
     private final Skill skill;
     private final long anchorTime;
     private final DamageEventProcessor damageEventProcessor;
-    private final Set<UUID> hitEntities = new HashSet<>();
+    private final ProjectileModifiers modifiers;
+    private final Set<UUID> hitEntities;
 
     public PhantomBladeProjectile(Player caster, double hitboxSize, Location location, long flightTime, long anchorTime,
                                   ItemStack blade, double damage, Skill skill,
                                   DamageEventProcessor damageEventProcessor) {
+        this(caster, hitboxSize, location, flightTime, anchorTime, blade, damage, skill, damageEventProcessor,
+                ProjectileModifiers.SINGLE);
+    }
+
+    public PhantomBladeProjectile(Player caster, double hitboxSize, Location location, long flightTime, long anchorTime,
+                                  ItemStack blade, double damage, Skill skill,
+                                  DamageEventProcessor damageEventProcessor, ProjectileModifiers modifiers) {
         super(caster, hitboxSize, location, flightTime);
         this.damage = damage;
+        this.modifiers = modifiers;
+        this.hitEntities = modifiers.hitSet();
         this.skill = skill;
         this.anchorTime = anchorTime;
         this.display = location.getWorld().spawn(location, ItemDisplay.class, spawned -> {
@@ -101,7 +115,10 @@ public class PhantomBladeProjectile extends Projectile implements SkillProjectil
         }
 
         if (hit instanceof LivingEntity target && hitEntities.add(target.getUniqueId())) {
-            pierce(target);
+            pierce(target, damage);
+            if (modifiers.chains() > 0) {
+                ProjectileChain.jump(caster, target, damage, modifiers, hitEntities, this::pierce);
+            }
         }
 
         return CollisionResult.CONTINUE;
@@ -121,7 +138,7 @@ public class PhantomBladeProjectile extends Projectile implements SkillProjectil
         new SoundEffect(Sound.ENTITY_ILLUSIONER_PREPARE_MIRROR, 1.6f, 0.5f).play(this.location);
     }
 
-    private void pierce(LivingEntity target) {
+    private void pierce(LivingEntity target, double damage) {
         damageEventProcessor.processDamageEvent(new DamageEvent(target,
                 caster,
                 null,

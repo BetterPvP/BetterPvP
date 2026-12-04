@@ -4,6 +4,9 @@ import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionBinding;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.WrappingSkillInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModification;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -31,6 +34,10 @@ import java.util.function.Predicate;
  * (skill-specific: rewrite the skill) or {@link WrappingSkillInteraction} (generic: wrap the skill's own behaviour),
  * so the skill's level, config, stat lookup, use event, gates and costs still apply, and level and stat augments still
  * work with it.
+ * <p>
+ * <b>Its own numbers.</b> An override may also change the skill's stats while it applies, such as Multishot's
+ * ×1.2 cooldown or Concentrated's smaller radius ({@link #stat}). These are read through the stat lookup for the player
+ * the override applies to, after the stat augments, so descriptions and costs show them too.
  */
 public interface SkillOverride {
 
@@ -53,6 +60,93 @@ public interface SkillOverride {
      * @return the replacement, which must be for {@code base}'s skill; null if this can't replace it after all
      */
     @Nullable SkillInteractionBinding replace(@NotNull SkillInteractionBinding base, @NotNull SkillAugmentTier tier);
+
+    /**
+     * How this override changes one of the skill's numbers for a player it applies to: its own multipliers, which
+     * come after the stat augments (see Stacking in {@code docs/SKILL_AUGMENTS.md}).
+     *
+     * @param player the player the override applies to
+     * @param skill  the skill
+     * @param stat   the number read
+     * @param tier   the augment tier socketed
+     * @return the change, {@link SkillStatModification#NONE} by default
+     */
+    default @NotNull SkillStatModification stat(@NotNull Player player, @NotNull Skill skill, @NotNull SkillStat stat,
+                                                @NotNull SkillAugmentTier tier) {
+        return SkillStatModification.NONE;
+    }
+
+    /**
+     * @param stats how the override changes the skill's numbers while it applies
+     * @return this override, with those changes as its {@link #stat}
+     */
+    default @NotNull SkillOverride withStats(@NotNull StatChange stats) {
+        final SkillOverride self = this;
+        return new SkillOverride() {
+            @Override
+            public @NotNull String getAugmentId() {
+                return self.getAugmentId();
+            }
+
+            @Override
+            public boolean targets(@NotNull Skill skill) {
+                return self.targets(skill);
+            }
+
+            @Override
+            public @Nullable SkillInteractionBinding replace(@NotNull SkillInteractionBinding base,
+                                                             @NotNull SkillAugmentTier tier) {
+                return self.replace(base, tier);
+            }
+
+            @Override
+            public @NotNull SkillStatModification stat(@NotNull Player player, @NotNull Skill skill,
+                                                       @NotNull SkillStat stat, @NotNull SkillAugmentTier tier) {
+                return self.stat(player, skill, stat, tier).and(stats.change(player, skill, stat, tier));
+            }
+
+            @Override
+            public String toString() {
+                return self.toString();
+            }
+        };
+    }
+
+    /**
+     * How an override changes a skill's numbers; see {@link #stat}.
+     */
+    @FunctionalInterface
+    interface StatChange {
+
+        @NotNull SkillStatModification change(@NotNull Player player, @NotNull Skill skill, @NotNull SkillStat stat,
+                                              @NotNull SkillAugmentTier tier);
+
+        /**
+         * @return a change that multiplies the one stat by the augment's value {@code valueName}
+         */
+        static @NotNull StatChange multiplier(@NotNull SkillStat stat, @NotNull String valueName) {
+            return (player, skill, read, tier) -> read == stat
+                    ? SkillStatModification.multiplier(tier.getAugment().value(valueName, tier.getTier()))
+                    : SkillStatModification.NONE;
+        }
+
+        /**
+         * @return a change that adds the augment's value {@code valueName} to the one stat
+         */
+        static @NotNull StatChange flat(@NotNull SkillStat stat, @NotNull String valueName) {
+            return (player, skill, read, tier) -> read == stat
+                    ? SkillStatModification.flat(tier.getAugment().value(valueName, tier.getTier()))
+                    : SkillStatModification.NONE;
+        }
+
+        /**
+         * @return this change followed by {@code other}
+         */
+        default @NotNull StatChange and(@NotNull StatChange other) {
+            return (player, skill, stat, tier) -> change(player, skill, stat, tier)
+                    .and(other.change(player, skill, stat, tier));
+        }
+    }
 
     /**
      * A skill-specific override: {@code replacement} rewrites the one skill it is for.

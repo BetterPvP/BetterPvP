@@ -110,10 +110,19 @@ public class PhantomBladeInteraction extends ProjectileSkillInteraction<PhantomB
                 blade,
                 modifiers.damage(skill.getDamage(level)),
                 skill,
-                damageEventProcessor);
+                damageEventProcessor,
+                modifiers);
         projectile.redirect(direction.clone().multiply(skill.getSpeed()));
         projectiles.track(player, skill, projectile);
         return projectile;
+    }
+
+    /**
+     * The blade already passes through every enemy in its path.
+     */
+    @Override
+    public boolean piercesEveryTarget() {
+        return true;
     }
 
     @Override

@@ -27,9 +27,19 @@ import org.jetbrains.annotations.NotNull;
 @Singleton
 public class BackstabInteraction extends SkillInteraction<Backstab> {
 
+    /** Half the arc behind the target that counts as behind, in degrees: a 120° arc. */
+    static final double BEHIND = 60;
+
     @Inject
     BackstabInteraction(Backstab skill, SkillLevelService levels, SkillCosts costs) {
         super(skill, EarlyDamageInputs.DAMAGE_DEALT_NORMAL, levels, costs);
+    }
+
+    /**
+     * @return the largest angle between the damager's and the target's facing that counts as a hit from behind
+     */
+    protected double maxAngle(@NotNull Player damager, int level) {
+        return BEHIND;
     }
 
     @Override
@@ -39,7 +49,8 @@ public class BackstabInteraction extends SkillInteraction<Backstab> {
             return InteractionResult.Success.ADVANCE;
         }
 
-        if (UtilMath.getAngle(damager.getLocation().getDirection(), event.getDamagee().getLocation().getDirection()) < 60) {
+        if (UtilMath.getAngle(damager.getLocation().getDirection(), event.getDamagee().getLocation().getDirection())
+                < maxAngle(damager, level)) {
             event.addModifier(new SkillDamageModifier.Flat(skill, skill.stat(damager, SkillStat.DAMAGE, skill.getDamageModifier(level))));
             damager.getWorld().playSound(event.getDamagee().getLocation().add(0, 1, 0), Sound.ENTITY_PLAYER_HURT, 1f, 2f);
             damager.getWorld().playEffect(event.getDamagee().getLocation().add(0, 1, 0), Effect.DESTROY_BLOCK, Material.REDSTONE_BLOCK.createBlockData());

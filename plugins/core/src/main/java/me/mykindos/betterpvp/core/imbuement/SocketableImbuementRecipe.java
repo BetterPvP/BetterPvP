@@ -136,7 +136,8 @@ public class SocketableImbuementRecipe extends ImbuementRecipe {
             return null;
         }
 
-        if (containerOpt.get().hasRune(socketableItem.getSocketable())) {
+        final Socketable socketable = socketableItem.getSocketable();
+        if (!socketable.allowsDuplicates() && containerOpt.get().hasRune(socketable)) {
             return null;
         }
 

@@ -7,6 +7,8 @@ import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.RuneItem
 import me.mykindos.betterpvp.core.item.component.impl.stat.ItemStat;
 import me.mykindos.betterpvp.core.utilities.ComponentWrapper;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
@@ -85,6 +87,38 @@ public interface Socketable {
      */
     default @NotNull List<Component> getDescriptionLines() {
         return ComponentWrapper.wrapLine(miniMessage.deserialize("<gray>" + getDescription()));
+    }
+
+    /**
+     * Whether an item may hold more than one copy of this socketable. Runes and gems are unique on an item, so this
+     * is false by default. Skill augments allow duplicates.
+     *
+     * @return true if an item may hold several copies of this socketable
+     */
+    default boolean allowsDuplicates() {
+        return false;
+    }
+
+    /**
+     * The name shown for this socketable in an item's socket lore, rendered per viewer at the packet boundary.
+     *
+     * <p>Defaults to {@link #getDisplayName()}. A socketable whose display name describes the item it comes as (such
+     * as an Augment Crystal) overrides this with the name of the effect alone.</p>
+     *
+     * @return The name shown in a filled socket
+     */
+    default @NotNull Component getSocketedName() {
+        return getDisplayName();
+    }
+
+    /**
+     * The colour of this socketable's name in an item's socket lore. Runes and gems are green; augments use their
+     * rarity colour so the two are easy to tell apart.
+     *
+     * @return The colour of the socketed name
+     */
+    default @NotNull TextColor getSocketColor() {
+        return NamedTextColor.GREEN;
     }
 
     /**

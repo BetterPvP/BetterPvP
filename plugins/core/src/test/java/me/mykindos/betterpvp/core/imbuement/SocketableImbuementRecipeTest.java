@@ -64,6 +64,35 @@ class SocketableImbuementRecipeTest {
     }
 
     @Test
+    @DisplayName("a socketable that allows duplicates matches an item that already holds it, while it has room")
+    void duplicatesMatchWhileThereIsRoom() {
+        when(rune.allowsDuplicates()).thenReturn(true);
+
+        assertTrue(recipe.matches(slots(runeStack(1),
+                swordStack(1, new SocketableContainerComponent(4, 4, List.of(rune, rune, rune))))));
+        assertFalse(recipe.matches(slots(runeStack(1),
+                swordStack(1, new SocketableContainerComponent(4, 4, List.of(rune, rune, rune, rune))))));
+    }
+
+    @Test
+    @DisplayName("socketing a duplicate adds another copy")
+    void socketingADuplicateAddsACopy() {
+        when(rune.allowsDuplicates()).thenReturn(true);
+        final ItemInstance target = bench.instance(swordStack(1,
+                new SocketableContainerComponent(4, 4, List.of(rune, otherRune, rune))));
+        final SocketableContainerComponent[] applied = new SocketableContainerComponent[1];
+        when(target.withComponent(any())).thenAnswer(invocation -> {
+            applied[0] = invocation.getArgument(0);
+            return target;
+        });
+
+        recipe.applyRuneToItems(List.of(bench.instance(runeStack(1)), target));
+
+        assertEquals(List.of(rune, otherRune, rune, rune), applied[0].getSocketables());
+        assertEquals(3, applied[0].count(rune));
+    }
+
+    @Test
     @DisplayName("stacked runes, two items, a missing part or a third item don't match")
     void wrongCountsDontMatch() {
         final SocketableContainerComponent free = new SocketableContainerComponent(2, 2);

@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableGrou
 import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.NotNull;
 
@@ -49,11 +50,35 @@ public final class SkillAugmentTier implements Socketable {
 
     @Override
     public @NotNull Component getDisplayName() {
+        return Translations.component("champions.augment.crystal.name", getSocketedName());
+    }
+
+    /**
+     * Any number of copies of one augment may go on an item. Their effects stack.
+     */
+    @Override
+    public boolean allowsDuplicates() {
+        return true;
+    }
+
+    /**
+     * In a socket an augment is shown by its own name and tier, without the crystal it came as.
+     */
+    @Override
+    public @NotNull Component getSocketedName() {
         Component name = augment.displayName();
         if (augment.getTiers() > 1) {
             name = name.append(Component.text(" " + SkillAugment.numeral(tier)));
         }
-        return Translations.component("champions.augment.crystal.name", name);
+        return name;
+    }
+
+    /**
+     * In a socket an augment takes its tier's rarity colour, which tells it apart from the green runes.
+     */
+    @Override
+    public @NotNull TextColor getSocketColor() {
+        return getRarity().getColor();
     }
 
     @Override

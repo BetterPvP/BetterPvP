@@ -18,6 +18,7 @@ import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import org.bukkit.Location;
+import org.bukkit.entity.Item;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -32,10 +33,12 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -169,6 +172,23 @@ class RangerOverridesTest {
         assertEquals(List.of(4.0, 5.0), WildfireInteraction.rings(3, 1, 2, 10));
         assertEquals(List.of(4.0, 5.0), WildfireInteraction.rings(3, 1, 4, 3));
         assertEquals(List.of(), WildfireInteraction.rings(3, 0, 4, 10));
+    }
+
+    @Test
+    @DisplayName("the field waits to grow until most of the burst has come down")
+    void growsOnceSettled() {
+        assertTrue(WildfireInteraction.settled(List.of()));
+        assertFalse(WildfireInteraction.settled(List.of(flame(false, true), flame(false, true), flame(true, true))));
+        assertTrue(WildfireInteraction.settled(List.of(flame(true, true), flame(false, true), flame(true, true))));
+        assertTrue(WildfireInteraction.settled(List.of(flame(false, false), flame(true, true))));
+    }
+
+    private Item flame(boolean onGround, boolean valid) {
+        final Item item = mock(Item.class);
+        when(item.isOnGround()).thenReturn(onGround);
+        when(item.isValid()).thenReturn(valid);
+        when(item.isDead()).thenReturn(!valid);
+        return item;
     }
 
     private SkillAugmentTier tier(String id, int tier) {

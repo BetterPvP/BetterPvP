@@ -100,8 +100,10 @@ public class NapalmArrowInteraction extends PreparedArrowSkillInteraction<Napalm
 
     /**
      * The field of napalm at {@code location}: the skill's flames thrown out around it.
+     *
+     * @return the flames thrown, in the air until they land
      */
-    protected void burst(@NotNull Player caster, @NotNull Location location, int level) {
+    protected @NotNull List<Item> burst(@NotNull Player caster, @NotNull Location location, int level) {
         final double spread = spread(caster, level);
         final List<Item> flames = new ArrayList<>();
         for (int i = 0; i < skill.getNumFlames(); i++) {
@@ -112,7 +114,9 @@ public class NapalmArrowInteraction extends PreparedArrowSkillInteraction<Napalm
             flame.setVelocity(new Vector(x, y, z));
             flames.add(flame);
         }
+        final List<Item> thrown = List.copyOf(flames);
         glow(location.getWorld(), flames);
+        return thrown;
     }
 
     /**

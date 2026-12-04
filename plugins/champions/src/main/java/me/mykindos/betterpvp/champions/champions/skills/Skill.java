@@ -477,6 +477,15 @@ public abstract class Skill implements IChampionsSkill {
         return getSkill(player).map(BuildSkill::getLevel).orElse(0);
     }
 
+    /**
+     * @return the levels the player has on top of their build's level for this skill right now, from every level
+     * modifier (booster weapon, skill boosts, level augments); 0 if they don't have it
+     */
+    public int getBonusLevels(Player player) {
+        final int buildLevel = getBuildLevel(player);
+        return buildLevel <= 0 ? 0 : Math.max(0, getLevel(player) - buildLevel);
+    }
+
     @Override
     public boolean isHolding(Player player) {
         return hasSkill(player) && SkillWeapons.isHolding(player, getType());

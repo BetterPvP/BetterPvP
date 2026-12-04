@@ -23,13 +23,18 @@ public class BuildSkill {
     }
 
     public Component getComponent(boolean boosted) {
+        return getComponent(boosted ? 1 : 0);
+    }
+
+    /**
+     * @param bonusLevels the levels added on top of the build's, such as a booster weapon's or level augments'
+     * @return {@code Name (level)} with the bonus levels added, empty if no skill is slotted
+     */
+    public Component getComponent(int bonusLevels) {
         if (skill == null) {
             return Component.empty();
         }
-        int displayLevel = getLevel();
-        if (boosted) {
-            displayLevel++;
-        }
+        final int displayLevel = getLevel() + bonusLevels;
         return Component.empty()
                 .append(skill.getDisplayName().color(NamedTextColor.YELLOW))
                 .append(Component.text(" ("))

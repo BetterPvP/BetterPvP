@@ -104,12 +104,13 @@ public class PreparedArrows implements Listener {
     }
 
     /**
-     * @return the prepared arrow of the skill the player has in flight as {@code arrow}, or null if it is none
+     * @return the prepared arrow of the skill the player has in flight as {@code arrow}, or null if it is none. A
+     * skill may track more than its arrows (Tether Shot's tether), so anything else is skipped.
      */
     public @Nullable PreparedArrow find(@NotNull Player player, @NotNull Skill skill, @NotNull Arrow arrow) {
-        for (PreparedArrow tracked : projectiles.<PreparedArrow>of(player, skill)) {
-            if (tracked.getArrow() == arrow) {
-                return tracked;
+        for (SkillProjectile tracked : projectiles.<SkillProjectile>of(player, skill)) {
+            if (tracked instanceof PreparedArrow prepared && prepared.getArrow() == arrow) {
+                return prepared;
             }
         }
         return null;

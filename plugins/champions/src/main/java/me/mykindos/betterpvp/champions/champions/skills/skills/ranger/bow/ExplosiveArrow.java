@@ -1,55 +1,27 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
-import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
-import com.destroystokyo.paper.ParticleBuilder;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import lombok.Getter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
-import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
+import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
-import me.mykindos.betterpvp.champions.champions.skills.types.PrepareArrowSkill;
-import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
-import me.mykindos.betterpvp.core.combat.events.VelocityType;
-import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
+import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilEntity;
-import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.UtilServer;
-import me.mykindos.betterpvp.core.utilities.UtilVelocity;
-import me.mykindos.betterpvp.core.utilities.math.VelocityData;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.core.locale.Translations;
-import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
-import org.bukkit.entity.Arrow;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.block.Action;
-import org.bukkit.event.entity.EntityShootBowEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.event.entity.ProjectileHitEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.util.Vector;
+import net.kyori.adventure.text.Component;
 
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-
-import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.PROJECTILE;
-
+/**
+ * Explosive Arrow: the next arrow explodes where it lands. Its behaviour is {@link ExplosiveArrowInteraction}.
+ */
 @Singleton
+@Getter
 @SkillTags({SkillTag.PROJECTILE, SkillTag.CROWD_CONTROL, SkillTag.DAMAGE, SkillTag.AREA, SkillTag.OFFENSIVE})
-public class ExplosiveArrow extends PrepareArrowSkill {
+public class ExplosiveArrow extends Skill implements PreparedArrowSkill {
 
     private double baseDamage;
     private double damageIncreasePerLevel;
@@ -59,13 +31,10 @@ public class ExplosiveArrow extends PrepareArrowSkill {
     private boolean groundBoost;
     private double yMax;
     private double yAdd;
-    private final Map<UUID, Arrow> explosiveArrows = new HashMap<>();
-    private final DamageEventProcessor damageEventProcessor;
 
     @Inject
-    ExplosiveArrow(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
+    ExplosiveArrow(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
-        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -97,108 +66,6 @@ public class ExplosiveArrow extends PrepareArrowSkill {
     @Override
     public SkillType getType() {
         return SkillType.BOW;
-    }
-
-    private void doExplosion(Player player, Location arrowLocation, int level) {
-        List<LivingEntity> enemies = UtilEntity.getNearbyEnemies(player, arrowLocation, stat(player, SkillStat.RADIUS, getRadius(level)));
-        Location explosionCenter = arrowLocation.clone().add(0, -2, 0);
-
-        for (LivingEntity enemy : enemies) {
-            Vector direction = enemy.getLocation().toVector().subtract(explosionCenter.toVector()).normalize();
-            VelocityData velocityData = new VelocityData(direction, velocityMultiplier, false, 0.0D, yAdd, yMax, groundBoost);
-            UtilVelocity.velocity(enemy, player, velocityData, VelocityType.CUSTOM);
-            damageEventProcessor.processDamageEvent(new DamageEvent(enemy,
-                    player,
-                    null,
-                    new SkillDamageCause(this).withBukkitCause(PROJECTILE),
-                    stat(player, SkillStat.DAMAGE, getDamage(level)),
-                    "Explosive Arrow"));
-        }
-
-        if (arrowLocation.distance(player.getLocation()) <= stat(player, SkillStat.RADIUS, getRadius(level))) {
-            Vector direction = player.getLocation().toVector().subtract(explosionCenter.toVector()).normalize();
-            VelocityData velocityData = new VelocityData(direction, velocityMultiplier, false, 0.0D, yAdd, yMax, groundBoost);
-            UtilVelocity.velocity(player, player, velocityData, VelocityType.CUSTOM);
-        }
-
-        Particle.EXPLOSION_EMITTER.builder()
-                .location(arrowLocation)
-                .receivers(60)
-                .spawn();
-    }
-
-    @Override
-    public boolean activate(Player player, int level) {
-        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_BLAZE_AMBIENT, 2.5F, 2.0F);
-        active.add(player.getUniqueId());
-        return true;
-    }
-
-    @Override
-    public void onHit(Player damager, LivingEntity target, int level) {
-        //ignore
-    }
-
-    @Override
-    public void processEntityShootBowEvent(EntityShootBowEvent event, Player player, int level, Arrow arrow) {
-        explosiveArrows.put(player.getUniqueId(), arrow);
-    }
-
-    @EventHandler
-    public void onArrowHit(ProjectileHitEvent event) {
-        if (!(event.getEntity() instanceof Arrow arrow)) return;
-        if (!(arrow.getShooter() instanceof Player player)) return;
-        if (!hasSkill(player)) return;
-        if (!explosiveArrows.containsValue(arrow)) return;
-
-        int level = getLevel(player);
-        Location arrowLocation = arrow.getLocation();
-
-        explosiveArrows.remove(player.getUniqueId());
-        player.getWorld().playSound(arrowLocation, Sound.ENTITY_GENERIC_EXPLODE, 1.0F, 1.0F);
-        UtilServer.runTaskLater(champions, () -> doExplosion(player, arrowLocation, level), 1);
-        //delay required or else doesnt work
-    }
-
-    @EventHandler
-    public void onPlayerQuit(PlayerQuitEvent event) {
-        UUID playerId = event.getPlayer().getUniqueId();
-        explosiveArrows.remove(playerId);
-    }
-
-    @EventHandler
-    public void onPlayerDeath(PlayerDeathEvent event) {
-        UUID playerId = event.getEntity().getUniqueId();
-        explosiveArrows.remove(playerId);
-    }
-
-    @UpdateEvent
-    public void updateArrowTrail() {
-        Iterator<Arrow> iterator = explosiveArrows.values().iterator();
-        while (iterator.hasNext()) {
-            Arrow arrow = iterator.next();
-            if (arrow.isDead() || !arrow.isValid()) {
-                iterator.remove();
-            } else {
-                displayTrail(arrow.getLocation());
-            }
-        }
-    }
-
-    @Override
-    public void displayTrail(Location location) {
-        new ParticleBuilder(Particle.POOF)
-                .location(location)
-                .count(1)
-                .offset(0.1, 0.1, 0.1)
-                .speed(0)
-                .receivers(60)
-                .spawn();
-    }
-
-    @Override
-    public Action[] getActions() {
-        return SkillActions.LEFT_CLICK;
     }
 
     @Override

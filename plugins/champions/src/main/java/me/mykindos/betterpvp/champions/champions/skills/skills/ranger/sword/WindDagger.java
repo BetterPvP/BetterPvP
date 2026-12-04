@@ -7,41 +7,22 @@ import lombok.Getter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
-import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.data.DaggerProjectile;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
-import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
-import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Location;
-import org.bukkit.Sound;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
-import org.bukkit.inventory.ItemStack;
 
-import java.util.Iterator;
-import java.util.Map;
-import java.util.WeakHashMap;
-
+/**
+ * Wind Dagger: its config and description. What it does is {@link WindDaggerInteraction}.
+ */
 @Singleton
 @Getter
 @SkillTags({SkillTag.PROJECTILE, SkillTag.DAMAGE, SkillTag.OFFENSIVE})
-public class WindDagger extends Skill implements InteractSkill, Listener, CooldownSkill {
+public class WindDagger extends Skill implements CooldownSkill {
 
-    private final WeakHashMap<Player, DaggerProjectile> daggerDataMap = new WeakHashMap<>();
-    private final DamageEventProcessor damageEventProcessor;
     private double baseDamage;
     private double damagePerLevel;
     private double baseCooldownReduction;
@@ -51,9 +32,8 @@ public class WindDagger extends Skill implements InteractSkill, Listener, Cooldo
     private double speed;
 
     @Inject
-    WindDagger(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
+    WindDagger(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
-        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
@@ -64,7 +44,7 @@ public class WindDagger extends Skill implements InteractSkill, Listener, Cooldo
     @Override
     public Component[] getDescription(int level) {
         Component duration = getValueComponent(this::getDuration, level);
-        Component damage = getValueComponent(this::getDamage, level);
+        Component damage = getValueComponent(SkillStat.DAMAGE, this::getDamage, level);
         Component cooldownReduction = getValueComponent(this::getCooldownReduction, level);
         Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.ranger.wind-dagger.description", duration, damage, cooldownReduction, cooldown);
@@ -95,71 +75,6 @@ public class WindDagger extends Skill implements InteractSkill, Listener, Cooldo
     @Override
     public SkillType getType() {
         return SkillType.SWORD;
-    }
-
-    @Override
-    public Action[] getActions() {
-        return SkillActions.RIGHT_CLICK;
-    }
-
-    @Override
-    public boolean activate(Player player, int level) {
-        player.getWorld().playSound(player.getLocation(), Sound.ITEM_TRIDENT_THROW, 1.0F, 2.0F);
-
-        DaggerProjectile existingData = daggerDataMap.remove(player);
-        if (existingData != null) {
-            existingData.remove();
-        }
-
-        ItemStack swordItem = player.getInventory().getItemInMainHand();
-        Location swordLocation = player.getEyeLocation().add(player.getLocation().getDirection().multiply(1.0));
-        DaggerProjectile data = new DaggerProjectile(
-                player,
-                getHitboxSize(),
-                swordLocation,
-                (long) (getDuration() * 1000),
-                swordItem,
-                getDamage(level),
-                this
-        , damageEventProcessor);
-        data.redirect(player.getLocation().getDirection().multiply(getSpeed()));
-
-        daggerDataMap.put(player, data);
-        return true;
-    }
-
-    @UpdateEvent
-    public void tick() {
-        Iterator<Map.Entry<Player, DaggerProjectile>> iterator = daggerDataMap.entrySet().iterator();
-
-        while (iterator.hasNext()) {
-            Map.Entry<Player, DaggerProjectile> entry = iterator.next();
-            Player player = entry.getKey();
-            DaggerProjectile data = entry.getValue();
-
-            if (data == null) {
-                iterator.remove();
-                continue; // no data?
-            }
-
-            if (player == null || !player.isOnline() || !hasSkill(player) || data.isMarkForRemoval() || data.isExpired()) {
-                data.remove();
-                iterator.remove();
-                continue; // Remove if no player is not online, no skill, or expired
-            }
-
-            data.tick();
-        }
-    }
-
-    @EventHandler (ignoreCancelled = true)
-    public void reduceCooldown(DamageEvent event) {
-        if (!event.getCause().getCategories().contains(DamageCauseCategory.MELEE)) return;
-        if (!(event.getDamager() instanceof Player player)) return;
-        if (!hasSkill(player)) return;
-
-        int level = getLevel(player);
-        this.championsManager.getCooldowns().reduceCooldown(player, getName(), getCooldownReduction(level));
     }
 
     @Override

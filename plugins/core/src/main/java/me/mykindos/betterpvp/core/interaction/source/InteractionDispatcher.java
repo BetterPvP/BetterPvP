@@ -28,7 +28,7 @@ import java.util.function.Consumer;
  * <b>Precedence.</b>
  * <ul>
  *     <li><b>Inputs that allow several roots</b> ({@link InteractionInput#allowsMultipleRoots()}: damage dealt and
- *     taken, kills, projectile hits and the like) go to every chain: the item's first, then each actor chain. An
+ *     taken, kills, projectile hits, bow shots and the like) go to every chain: the item's first, then each actor chain. An
  *     armour-sourced passive therefore fires whatever is held.</li>
  *     <li><b>Other inputs</b> (clicks, drop, swap, throw...) go to one chain, the first that takes them:
  *     <ol>

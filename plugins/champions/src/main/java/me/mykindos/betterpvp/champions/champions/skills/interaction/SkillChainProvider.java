@@ -66,9 +66,8 @@ import java.util.function.Function;
  * <b>Background chains.</b> A weapon skill's {@link SkillInteractionBinding#createBackgroundNodes() background roots}
  * (ticks, damage) sit in a second chain for its slot that is offered whatever is held, so they run while the player
  * holds another weapon, as the skill's listeners did. A passive's go in its own chain, which is always offered. They
- * start on inputs that reach every chain, so they never take an input from another chain; the one exception is a bow
- * input ({@link InteractionInputs#BOW_SHOOT}, a prepared arrow's shot), which only a bow sends and only a bow skill
- * binds.
+ * start on inputs that reach every chain (a bow shot among them), so they never take an input from another chain; the
+ * one exception is drawing a bow ({@link InteractionInputs#BOW_DRAW}), which only a bow sends.
  * <p>
  * A skill takes part only when a {@link SkillInteraction} is bound for it ({@code @Binds @IntoSet} in its role's
  * module): that is the switch between the listener and interaction paths.
@@ -77,8 +76,7 @@ import java.util.function.Function;
 public class SkillChainProvider implements ActorChainProvider, Listener {
 
     /** The inputs a background root may start on although they go to one chain: a bow sends them, not a click. */
-    private static final Set<InteractionInput> BOW_INPUTS = Set.of(InteractionInputs.BOW_DRAW,
-            InteractionInputs.BOW_SHOOT);
+    private static final Set<InteractionInput> BOW_INPUTS = Set.of(InteractionInputs.BOW_DRAW);
 
     /** The slots a build holds a skill in. */
     private static final List<SkillType> SLOTS = List.of(SkillType.SWORD, SkillType.AXE, SkillType.BOW,

@@ -40,7 +40,8 @@ public enum InteractionInputs implements InteractionInput {
 
     // Bow inputs
     BOW_DRAW("bow-draw"),
-    BOW_SHOOT("bow-shoot"),
+    // A shot reaches every chain: a bow skill's readied arrow and the bow passives all react to the same shot
+    BOW_SHOOT("bow-shoot", true),
 
     // Passive trigger inputs (allow multiple roots)
     DAMAGE_DEALT("damage-dealt", true),

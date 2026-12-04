@@ -1,0 +1,177 @@
+package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
+
+import me.mykindos.betterpvp.champions.Champions;
+import me.mykindos.betterpvp.champions.champions.ChampionsManager;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionBinding;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrows;
+import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
+import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerOverrides;
+import me.mykindos.betterpvp.champions.item.augment.AugmentContext;
+import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
+import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
+import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
+import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
+import me.mykindos.betterpvp.champions.item.augment.SkillAugments;
+import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
+import me.mykindos.betterpvp.core.components.champions.SkillType;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
+import org.bukkit.Location;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+/**
+ * The Ranger's behaviour overrides (CLANS-228): Cluster Bomb rewrites Explosive Arrow, Wildfire rewrites Napalm Arrow,
+ * only for the player holding the crystal, and swapping the crystal swaps the behaviour cleanly.
+ */
+@DisplayName("Ranger behaviour overrides")
+class RangerOverridesTest {
+
+    private final SkillLevelService levels = InteractionRuns.levels(1);
+    private final SkillCosts costs = mock(SkillCosts.class);
+    private final PreparedArrows arrows = mock(PreparedArrows.class);
+    private final DamageEventProcessor damage = mock(DamageEventProcessor.class);
+    private final AugmentItemTypes items = mock(AugmentItemTypes.class);
+    private final Map<String, SkillAugment> catalogue = new HashMap<>();
+    private final Map<UUID, List<SkillAugmentTier>> held = new HashMap<>();
+
+    private ServerMock server;
+    private PlayerMock alice;
+    private PlayerMock bob;
+    private ExplosiveArrowInteraction explosiveArrow;
+    private NapalmArrowInteraction napalmArrow;
+    private AugmentSkillOverrides overrides;
+
+    @BeforeEach
+    void setUp() {
+        server = MockBukkit.mock();
+        alice = server.addPlayer("Alice");
+        bob = server.addPlayer("Bob");
+        SkillAugments.launch().forEach(augment -> catalogue.put(augment.getId(), augment));
+
+        final Champions champions = mock(Champions.class);
+        when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
+        final ChampionsManager manager = mock(ChampionsManager.class);
+        final ExplosiveArrow explosive = new ExplosiveArrow(champions, manager);
+        explosive.loadConfig();
+        final NapalmArrow napalm = new NapalmArrow(champions, manager);
+        napalm.loadConfig();
+        explosiveArrow = mock(ExplosiveArrowInteraction.class);
+        when(explosiveArrow.getSkill()).thenReturn(explosive);
+        napalmArrow = mock(NapalmArrowInteraction.class);
+        when(napalmArrow.getSkill()).thenReturn(napalm);
+
+        overrides = new AugmentSkillOverrides(
+                (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
+                List.of(RangerOverrides.clusterBomb(explosiveArrow, levels, costs, arrows, champions, damage),
+                        RangerOverrides.wildfire(napalmArrow, levels, costs, arrows, champions, manager, damage)));
+    }
+
+    @AfterEach
+    void tearDown() {
+        MockBukkit.unmock();
+    }
+
+    @Test
+    @DisplayName("Cluster Bomb replaces Alice's Explosive Arrow: 4 bomblets after 0.5 s at 40% damage and half radius")
+    void clusterBombOnlyForAlice() {
+        held.put(alice.getUniqueId(), List.of(tier("cluster-bomb", 1)));
+
+        final ClusterBombInteraction clusterBomb = assertInstanceOf(ClusterBombInteraction.class,
+                overrides.override(alice, explosiveArrow.getSkill(), SkillType.BOW, explosiveArrow));
+        assertSame(explosiveArrow.getSkill(), clusterBomb.getSkill());
+        assertEquals(4, clusterBomb.getBomblets());
+        assertEquals(0.5, clusterBomb.getDelaySeconds(), 1e-9);
+        assertEquals(0.40, clusterBomb.getDamageShare(), 1e-9);
+        assertEquals(0.5, clusterBomb.getRadiusMultiplier(), 1e-9);
+    }
+
+    @Test
+    @DisplayName("Bob, without the crystal, keeps Explosive Arrow and Napalm Arrow")
+    void bobIsUnaffected() {
+        held.put(alice.getUniqueId(), List.of(tier("cluster-bomb", 1)));
+
+        assertNull(overrides.override(bob, explosiveArrow.getSkill(), SkillType.BOW, explosiveArrow));
+        assertNull(overrides.override(bob, napalmArrow.getSkill(), SkillType.BOW, napalmArrow));
+    }
+
+    @Test
+    @DisplayName("Wildfire replaces Alice's Napalm Arrow, growing 1 block a second up to 2 / 3 / 4 blocks by tier")
+    void wildfireOnlyForAlice() {
+        final double[] expected = {2, 3, 4};
+        for (int tier = 1; tier <= 3; tier++) {
+            held.put(alice.getUniqueId(), List.of(tier("wildfire", tier)));
+            final WildfireInteraction wildfire = assertInstanceOf(WildfireInteraction.class,
+                    overrides.override(alice, napalmArrow.getSkill(), SkillType.BOW, napalmArrow));
+            assertEquals(1.0, wildfire.getGrowthPerSecond(), 1e-9);
+            assertEquals(expected[tier - 1], wildfire.getMaxGrowth(), 1e-9);
+        }
+        assertNull(overrides.override(bob, napalmArrow.getSkill(), SkillType.BOW, napalmArrow));
+    }
+
+    @Test
+    @DisplayName("each override only rewrites its own skill")
+    void ownSkillOnly() {
+        held.put(alice.getUniqueId(), List.of(tier("wildfire", 1)));
+        assertNull(overrides.override(alice, explosiveArrow.getSkill(), SkillType.BOW, explosiveArrow));
+        held.put(alice.getUniqueId(), List.of(tier("cluster-bomb", 1)));
+        assertNull(overrides.override(alice, napalmArrow.getSkill(), SkillType.BOW, napalmArrow));
+    }
+
+    @Test
+    @DisplayName("the same crystal keeps the same node; another tier or no crystal swaps it")
+    void cleanSwitchOver() {
+        held.put(alice.getUniqueId(), List.of(tier("wildfire", 1)));
+        final SkillInteractionBinding first = overrides.override(alice, napalmArrow.getSkill(), SkillType.BOW, napalmArrow);
+        assertSame(first, overrides.override(alice, napalmArrow.getSkill(), SkillType.BOW, napalmArrow));
+
+        held.put(alice.getUniqueId(), List.of(tier("wildfire", 2)));
+        assertNotSame(first, overrides.override(alice, napalmArrow.getSkill(), SkillType.BOW, napalmArrow));
+
+        held.remove(alice.getUniqueId());
+        assertNull(overrides.override(alice, napalmArrow.getSkill(), SkillType.BOW, napalmArrow));
+    }
+
+    @Test
+    @DisplayName("the bomblets land evenly around the blast")
+    void bombletsScatter() {
+        final Location center = new Location(alice.getWorld(), 0, 64, 0);
+        final List<Location> spots = ClusterBombInteraction.scatter(center, 2, 4);
+
+        assertEquals(4, spots.size());
+        for (Location spot : spots) {
+            assertEquals(2.0, spot.distance(center), 1e-9);
+        }
+    }
+
+    @Test
+    @DisplayName("the field grows a ring a second until it has grown its most or burns out")
+    void fieldGrows() {
+        assertEquals(List.of(4.0, 5.0), WildfireInteraction.rings(3, 1, 2, 10));
+        assertEquals(List.of(4.0, 5.0), WildfireInteraction.rings(3, 1, 4, 3));
+        assertEquals(List.of(), WildfireInteraction.rings(3, 0, 4, 10));
+    }
+
+    private SkillAugmentTier tier(String id, int tier) {
+        return new SkillAugmentTier(catalogue.get(id), tier, items);
+    }
+}

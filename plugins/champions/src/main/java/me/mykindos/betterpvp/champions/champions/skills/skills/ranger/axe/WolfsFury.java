@@ -1,47 +1,26 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.axe;
 
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
-import com.destroystokyo.paper.ParticleBuilder;
-import io.papermc.paper.event.player.PlayerArmSwingEvent;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
-import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
-import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import me.mykindos.betterpvp.core.locale.Translations;
-import org.bukkit.Color;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
-import org.bukkit.inventory.EquipmentSlot;
 
-import java.util.Iterator;
-import java.util.Map;
-import java.util.WeakHashMap;
-
+/**
+ * Wolfs Fury: its config and description. What it does is {@link WolfsFuryInteraction}.
+ */
 @Singleton
 @SkillTags({SkillTag.MELEE, SkillTag.BUFF, SkillTag.OFFENSIVE})
-public class WolfsFury extends Skill implements InteractSkill, CooldownSkill, Listener {
-    private final WeakHashMap<Player, Long> active = new WeakHashMap<>();
-    private final WeakHashMap<Player, Integer> missedSwings = new WeakHashMap<>();
+public class WolfsFury extends Skill implements CooldownSkill {
     private double baseDuration;
     private double durationIncreasePerLevel;
     private int strengthLevel;
@@ -61,7 +40,7 @@ public class WolfsFury extends Skill implements InteractSkill, CooldownSkill, Li
 
     @Override
     public Component[] getDescription(int level) {
-        Component duration = getValueComponent(this::getDuration, level);
+        Component duration = getValueComponent(SkillStat.DURATION, this::getDuration, level);
         Component maxMissedSwings = getValueComponent(this::getMaxMissedSwings, level);
         Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         Component strengthII = Translations.component("champions.skill.effect.strength",
@@ -95,103 +74,6 @@ public class WolfsFury extends Skill implements InteractSkill, CooldownSkill, Li
     @Override
     public double getBaseCooldown(int level) {
         return cooldown - ((level - 1) * cooldownDecreasePerLevel);
-    }
-
-    @EventHandler
-    public void onDamage(DamageEvent e) {
-        if (!e.getCause().getCategories().contains(DamageCauseCategory.MELEE)) return;
-        if (!(e.getDamager() instanceof Player damager)) return;
-        if (!active.containsKey(damager)) return;
-
-        int level = getLevel(damager);
-        if (level > 0) {
-            e.setKnockback(false);
-            e.addReason(getName());
-        }
-        missedSwings.put(damager, 0);
-    }
-
-    @UpdateEvent
-    public void onUpdate() {
-        Iterator<Map.Entry<Player, Long>> iterator = active.entrySet().iterator();
-        while (iterator.hasNext()) {
-            Map.Entry<Player, Long> entry = iterator.next();
-            Player player = entry.getKey();
-            if (player == null) {
-                iterator.remove();
-            } else {
-                spawnSkillParticles(player);
-                if (entry.getValue() - System.currentTimeMillis() <= 0) {
-                    expire(player, true);
-                    iterator.remove();
-                }
-            }
-        }
-    }
-
-    private void spawnSkillParticles(Player player) {
-        Particle.DustOptions dustOptions = new Particle.DustOptions(Color.fromRGB(255, 0, 0), 0.75F);
-        new ParticleBuilder(Particle.DUST)
-                .location(player.getLocation().add(0, 1, 0))
-                .count(1)
-                .offset(0.3, 0.6, 0.3)
-                .speed(0)
-                .receivers(60)
-                .data(dustOptions)
-                .spawn();
-    }
-
-    private boolean expire(Player player, boolean force) {
-        if (player == null) {
-            return true;
-        }
-
-        if ((active.get(player) - System.currentTimeMillis() <= 0) || force || player.isDead()) {
-            missedSwings.remove(player);
-            deactivate(player);
-            return true;
-        }
-
-        return false;
-    }
-
-    @EventHandler
-    public void onMiss(PlayerArmSwingEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND) return;
-
-        Player player = event.getPlayer();
-
-        int level = getLevel(player);
-
-        if (level > 0) {
-            if (active.containsKey(player)) {
-                missedSwings.put(player, missedSwings.getOrDefault(player, 0) + 1);
-                if (missedSwings.get(player) >= getMaxMissedSwings(level)) {
-                    expire(player, true);
-                    active.remove(player);
-                }
-            }
-        }
-    }
-
-    @Override
-    public boolean activate(Player player, int level) {
-        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_WOLF_GROWL, 2f, 1.2f);
-        active.put(player, (long) (System.currentTimeMillis() + (getDuration(level) * 1000L)));
-        championsManager.getEffects().addEffect(player, EffectTypes.STRENGTH, getName(), getStrengthLevel(level), (long) (getDuration(level) * 1000L));
-        return true;
-    }
-
-    public void deactivate(Player player) {
-        UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.ended", getDisplayName().color(NamedTextColor.GREEN), Component.text(String.valueOf(getLevel(player)), NamedTextColor.GREEN));
-        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_WOLF_WHINE, 2f, 1);
-        championsManager.getEffects().removeEffect(player, EffectTypes.STRENGTH, getName());
-
-    }
-
-    @Override
-    public Action[] getActions() {
-        return SkillActions.RIGHT_CLICK;
     }
 
     @Override

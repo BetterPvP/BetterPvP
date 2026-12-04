@@ -7,7 +7,9 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableItem;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
-import org.bukkit.entity.Player;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrows;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,12 +51,10 @@ class NapalmArrowDamageTest {
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
         final ChampionsManager championsManager = mock(ChampionsManager.class, Answers.RETURNS_DEEP_STUBS);
         when(championsManager.getSkillStats()).thenReturn(SkillStatService.unmodified());
-        final NapalmArrow napalm = new NapalmArrow(champions, championsManager, processor) {
-            @Override
-            protected int getLevel(Player player) {
-                return 1;
-            }
-        };
+        final NapalmArrow skill = new NapalmArrow(champions, championsManager);
+        skill.loadConfig();
+        final NapalmArrowInteraction napalm = new NapalmArrowInteraction(skill, InteractionRuns.levels(1),
+                mock(SkillCosts.class), mock(PreparedArrows.class), champions, championsManager, processor);
 
         napalm.onThrowableHit(mock(ThrowableItem.class), ranger, target);
 
@@ -62,6 +62,6 @@ class NapalmArrowDamageTest {
         verify(processor).processDamageEvent(hit.capture());
         assertSame(target, hit.getValue().getDamagee());
         assertSame(ranger, hit.getValue().getDamager());
-        assertEquals(napalm.getDamage(1), hit.getValue().getDamage());
+        assertEquals(skill.getDamage(1), hit.getValue().getDamage());
     }
 }

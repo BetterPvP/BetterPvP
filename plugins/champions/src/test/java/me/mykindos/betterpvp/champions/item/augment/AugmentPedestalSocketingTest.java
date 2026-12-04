@@ -115,14 +115,21 @@ class AugmentPedestalSocketingTest {
     void anUnimplementedOverrideIsRefused() {
         final BaseItem bow = bow();
         final AugmentCrystalItem bomb = crystal("cluster-bomb", 1);
-        final ItemInstance crystalInstance = itemFactory.create(bomb);
-        final ItemInstance empty = socketedItem(bow, 4);
+        // Every override has its behaviour bound now (CLANS-228), so this one stands in for the next that doesn't
+        final SkillAugment augment = bomb.getTier().getAugment();
+        augment.setImplemented(false);
+        try {
+            final ItemInstance crystalInstance = itemFactory.create(bomb);
+            final ItemInstance empty = socketedItem(bow, 4);
 
-        assertTrue(bomb.getSocketable().canApply(bow), "Cluster Bomb targets bows");
-        assertFalse(new SocketableImbuementRecipe(itemFactory, bow, bomb).matches(List.of(crystalInstance, empty)));
-        final TranslatableComponent message = assertKey("champions.augment.socket.unimplemented",
-                SocketableImbuementRecipe.refusal(List.of(empty, crystalInstance)));
-        assertEquals(bomb.getTier().getSocketedName(), message.arguments().get(0).asComponent());
+            assertTrue(bomb.getSocketable().canApply(bow), "Cluster Bomb targets bows");
+            assertFalse(new SocketableImbuementRecipe(itemFactory, bow, bomb).matches(List.of(crystalInstance, empty)));
+            final TranslatableComponent message = assertKey("champions.augment.socket.unimplemented",
+                    SocketableImbuementRecipe.refusal(List.of(empty, crystalInstance)));
+            assertEquals(bomb.getTier().getSocketedName(), message.arguments().get(0).asComponent());
+        } finally {
+            augment.setImplemented(true);
+        }
     }
 
     @Test
@@ -173,8 +180,8 @@ class AugmentPedestalSocketingTest {
         // It fits a bow, as every active augment does; it would just do nothing there
         assertTrue(echo.getSocketable().canApply(bow));
 
-        // A skill-specific override with no behaviour bound yet (Cluster Bomb) is refused as unimplemented instead, before
-        // this check: see anUnimplementedOverrideIsRefused
+        // A skill-specific override with no behaviour bound is refused as unimplemented instead, before this check: see
+        // anUnimplementedOverrideIsRefused
 
         // Level and stat augments change every skill they apply to
         assertAccepts(crystal("bow-mastery", 1), bow);

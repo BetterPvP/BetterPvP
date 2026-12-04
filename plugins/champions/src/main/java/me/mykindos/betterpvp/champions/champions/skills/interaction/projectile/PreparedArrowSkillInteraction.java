@@ -22,6 +22,7 @@ import org.bukkit.entity.Arrow;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -53,9 +54,9 @@ import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.PROJECTILE;
  * <p>
  * A subclass writes what the skill does: {@link #hit}, {@link #trail}, and optionally {@link #prepared} (the sound of
  * readying it), {@link #armed} (once per arrow fired, for a skill that changes its arrow) and {@link #fired} (once per
- * shot). A skill that also reacts to its arrow landing on a block adds a background interaction on
- * {@link InteractionInputs#PROJECTILE_HIT} to {@link #getBackground()} and finds its arrow with
- * {@link PreparedArrows#find}.
+ * shot). A skill that reacts to its arrow landing (Explosive Arrow, Napalm Arrow and the like) returns true from
+ * {@link #reactsToLanding()} and writes {@link #landed}, which runs once per arrow of the shot, on
+ * {@link InteractionInputs#PROJECTILE_HIT}, whether it hit a block or an entity.
  *
  * @param <S> the skill
  */
@@ -72,7 +73,9 @@ public abstract class PreparedArrowSkillInteraction<S extends Skill & PreparedAr
                                             @NotNull SkillCosts costs, @NotNull PreparedArrows arrows) {
         super(skill, InteractionInputs.LEFT_CLICK, levels, costs);
         this.arrows = arrows;
-        this.background = List.of(new Shot(), new Hit());
+        this.background = reactsToLanding()
+                ? List.of(new Shot(), new Hit(), new Landed())
+                : List.of(new Shot(), new Hit());
     }
 
     @Override
@@ -178,6 +181,24 @@ public abstract class PreparedArrowSkillInteraction<S extends Skill & PreparedAr
      */
     protected abstract void trail(@NotNull Location location);
 
+    /**
+     * @return whether the skill does something where its arrow lands, in {@link #landed}. Asked once, while this is
+     * built, so it must not read the subclass's fields.
+     */
+    protected boolean reactsToLanding() {
+        return false;
+    }
+
+    /**
+     * Runs once for each arrow of a shot, where it first lands: on a block or on an entity, before the hit's damage.
+     * Only asked when {@link #reactsToLanding()}.
+     *
+     * @param arrow the arrow, still in flight
+     * @param event the hit, which may still be cancelled
+     */
+    protected void landed(@NotNull Player caster, int level, @NotNull Arrow arrow, @NotNull ProjectileHitEvent event) {
+    }
+
     /** The readied shot, fired when the player looses an arrow. */
     private final class Shot extends SkillInteraction<S> {
 
@@ -205,6 +226,36 @@ public abstract class PreparedArrowSkillInteraction<S extends Skill & PreparedAr
             arrows.take(player, skill);
             final ProjectileModifiers modifiers = change.apply(modifiers(player, level));
             return fired(player, level, context, shoot(player, level, event, shot, modifiers));
+        }
+    }
+
+    /** An arrow of a shot landing on a block or an entity, once per arrow. */
+    private final class Landed extends SkillInteraction<S> {
+
+        /** Put on an arrow once it has landed, so a piercing arrow lands once. */
+        private static final String LANDED = "bpvp_prepared_arrow_landed";
+
+        private Landed() {
+            super(PreparedArrowSkillInteraction.this.skill, InteractionInputs.PROJECTILE_HIT,
+                    PreparedArrowSkillInteraction.this.levels, PreparedArrowSkillInteraction.this.costs);
+        }
+
+        @Override
+        protected boolean firesUseEvent() {
+            return false;
+        }
+
+        @Override
+        protected @NotNull InteractionResult start(@NotNull Player player, int level,
+                                                   @NotNull InteractionContext context) {
+            final ProjectileHitEvent event = context.getOrNull(InputMeta.PROJECTILE_HIT_EVENT);
+            if (event == null || !(event.getEntity() instanceof Arrow arrow)
+                    || arrow.getScoreboardTags().contains(LANDED) || arrows.find(player, skill, arrow) == null) {
+                return InteractionResult.Success.ADVANCE;
+            }
+            arrow.addScoreboardTag(LANDED);
+            landed(player, level, arrow, event);
+            return InteractionResult.Success.ADVANCE;
         }
     }
 

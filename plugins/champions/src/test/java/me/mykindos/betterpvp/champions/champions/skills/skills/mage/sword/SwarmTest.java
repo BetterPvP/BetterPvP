@@ -1,14 +1,25 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword;
 
-import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.ChannelInterrupts;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectiles;
+import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
+import me.mykindos.betterpvp.champions.champions.skills.skills.mage.MageTests;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
+import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
+import me.mykindos.betterpvp.core.energy.EnergyService;
+import me.mykindos.betterpvp.core.interaction.InteractionResult;
+import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.events.EntityProperty;
 import me.mykindos.betterpvp.core.utilities.events.FetchNearbyEntityEvent;
@@ -33,13 +44,13 @@ import org.mockito.Mockito;
 import java.util.Collection;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
-import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -54,15 +65,21 @@ import static org.mockito.Mockito.when;
 class SwarmTest {
 
     private final ChampionsManager manager = mock(ChampionsManager.class, RETURNS_DEEP_STUBS);
+    private final ClientManager clients = mock(ClientManager.class, RETURNS_DEEP_STUBS);
+    private final EnergyService energy = mock(EnergyService.class);
+    private final EffectManager effects = mock(EffectManager.class);
     private final DamageEventProcessor damage = mock(DamageEventProcessor.class);
     private final ExtendedYamlConfiguration config = new ExtendedYamlConfiguration();
     private final Gamer gamer = mock(Gamer.class);
+    private final SkillLevelService levels = InteractionRuns.levels(1);
     private ServerMock server;
     private MockedStatic<JavaPlugin> plugin;
     private PlayerMock mage;
     private PlayerMock enemy;
     private Location here;
     private Swarm swarm;
+    private SkillProjectiles projectiles;
+    private SwarmInteraction interaction;
 
     @BeforeEach
     void setUp() {
@@ -84,10 +101,10 @@ class SwarmTest {
                 (listener, event) -> ((FetchNearbyEntityEvent<?>) event).getEntities()
                         .forEach(entry -> entry.setValue(EntityProperty.ENEMY)),
                 MockBukkit.createMockPlugin());
-        when(manager.getClientManager().search().online(any(Player.class)).getGamer()).thenReturn(gamer);
+        when(clients.search().online(any(Player.class)).getGamer()).thenReturn(gamer);
         when(gamer.isHoldingRightClick()).thenReturn(true);
-        when(manager.getEnergy().use(any(), anyString(), anyDouble(), anyBoolean())).thenReturn(true);
-        swarm = swarm(1);
+        when(energy.use(any(), anyString(), anyDouble(), anyBoolean())).thenReturn(true);
+        build();
     }
 
     @AfterEach
@@ -99,30 +116,29 @@ class SwarmTest {
     @Test
     @DisplayName("while right click is held it sends out a bat every tick, marked as the mage's, for energy each one")
     void sendsBats() {
-        swarm.activate(mage, 1);
+        final InteractionContext context = new InteractionContext();
+        interaction.start(mage, 1, context);
 
-        swarm.checkChannelling();
-        swarm.checkChannelling();
+        interaction.tick(mage, 1, context);
+        interaction.tick(mage, 1, context);
 
         assertEquals(2, bats().size());
         assertTrue(bats().stream().allMatch(UtilEntity::isPlayerSpawned));
-        verify(manager.getEnergy(), times(2)).use(mage, "Swarm", swarm.getEnergy(1) / 20, true);
+        assertEquals(2, projectiles.of(mage, swarm).size());
+        verify(energy, times(2)).use(mage, "Swarm", swarm.getEnergy(mage, 1) / 20, true);
     }
 
     @Test
     @DisplayName("letting go of right click, or running out of energy, stops the bats")
     void stops() {
-        swarm.activate(mage, 1);
+        final InteractionContext context = new InteractionContext();
+        interaction.start(mage, 1, context);
         when(gamer.isHoldingRightClick()).thenReturn(false);
-        swarm.checkChannelling();
-        when(gamer.isHoldingRightClick()).thenReturn(true);
-        swarm.checkChannelling();
+        assertEquals(InteractionResult.Success.ADVANCE, interaction.tick(mage, 1, context));
 
-        swarm.activate(mage, 1);
-        when(manager.getEnergy().use(any(), anyString(), anyDouble(), anyBoolean())).thenReturn(false);
-        swarm.checkChannelling();
-        when(manager.getEnergy().use(any(), anyString(), anyDouble(), anyBoolean())).thenReturn(true);
-        swarm.checkChannelling();
+        when(gamer.isHoldingRightClick()).thenReturn(true);
+        when(energy.use(any(), anyString(), anyDouble(), anyBoolean())).thenReturn(false);
+        assertEquals(InteractionResult.Success.ADVANCE, interaction.tick(mage, 1, context));
 
         assertTrue(bats().isEmpty());
     }
@@ -130,36 +146,28 @@ class SwarmTest {
     @Test
     @DisplayName("a bat on an enemy deals 1 damage, shocks them for 0.8 seconds and is spent")
     void batHits() {
-        swarm.activate(mage, 1);
-        swarm.checkChannelling();
+        final SwarmInteraction.BatFlight bat = interaction.sendBat(mage, 1);
 
-        swarm.batHit();
+        interaction.flutter(bat);
 
         final ArgumentCaptor<DamageEvent> hit = ArgumentCaptor.forClass(DamageEvent.class);
         verify(damage).processDamageEvent(hit.capture());
         assertEquals(enemy, hit.getValue().getDamagee());
         assertEquals(mage, hit.getValue().getDamager());
         assertEquals(1.0, hit.getValue().getModifiedDamage(), 1e-9);
-        verify(manager.getEffects()).addEffect(enemy, EffectTypes.SHOCK, 800L);
+        verify(effects).addEffect(enemy, EffectTypes.SHOCK, 800L);
         assertTrue(bats().isEmpty());
+        assertTrue(bat.isFinished(), "a spent bat is done");
     }
 
     @Test
-    @DisplayName("a player is hit by one bat at most every half second")
-    void hitCooldown() throws InterruptedException {
-        swarm.activate(mage, 1);
-        // The first hit loads its classes cold, which can take longer than the half second itself
-        swarm.checkChannelling();
-        swarm.batHit();
-        swarm.destroyBats();
-        Thread.sleep(510);
-        clearInvocations(damage);
+    @DisplayName("a player is hit by one bat at most every half second, whoever's bats they are")
+    void hitCooldown() {
+        final SwarmInteraction.BatFlight first = interaction.sendBat(mage, 1);
+        final SwarmInteraction.BatFlight second = interaction.sendBat(mage, 1);
 
-        swarm.activate(mage, 1);
-
-        swarm.checkChannelling();
-        swarm.checkChannelling();
-        swarm.batHit();
+        interaction.flutter(first);
+        interaction.flutter(second);
 
         verify(damage, times(1)).processDamageEvent(any());
         assertEquals(1, bats().size());
@@ -169,47 +177,45 @@ class SwarmTest {
     @DisplayName("an enemy a couple of blocks from the bat isn't hit")
     void outOfReach() {
         enemy.teleport(here.clone().add(2, 0, 0));
-        swarm.activate(mage, 1);
-        swarm.checkChannelling();
+        final SwarmInteraction.BatFlight bat = interaction.sendBat(mage, 1);
 
-        swarm.batHit();
+        interaction.flutter(bat);
 
         verify(damage, never()).processDamageEvent(any());
+        assertFalse(bat.isFinished());
     }
 
     @Test
-    @DisplayName("bats are gone once their lifespan runs out")
+    @DisplayName("bats are done once their lifespan runs out, and go when they are")
     void batsExpire() throws InterruptedException {
         config.set("skills.mage.swarm.batLifespan", 0.0);
-        swarm = swarm(1);
-        swarm.activate(mage, 1);
-        swarm.checkChannelling();
+        build();
+        final SwarmInteraction.BatFlight bat = interaction.sendBat(mage, 1);
 
         Thread.sleep(2);
-        swarm.destroyBats();
+        projectiles.tick();
 
+        assertTrue(bat.isFinished());
         assertTrue(bats().isEmpty());
+        assertTrue(projectiles.of(mage, swarm).isEmpty());
     }
 
     private Collection<Bat> bats() {
         return mage.getWorld().getEntitiesByClass(Bat.class).stream().filter(Bat::isValid).toList();
     }
 
-    private Swarm swarm(int level) {
+    private void build() {
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(config);
-        final Swarm skill = new Swarm(champions, manager, damage) {
-            @Override
-            protected int getLevel(Player player) {
-                return level;
-            }
-
+        swarm = new Swarm(champions, manager) {
             @Override
             public boolean isHolding(Player player) {
                 return true;
             }
         };
-        skill.loadConfig();
-        return skill;
+        swarm.loadConfig();
+        projectiles = MageTests.projectiles(levels);
+        interaction = new SwarmInteraction(swarm, levels, mock(SkillCosts.class), mock(ChannelInterrupts.class),
+                clients, energy, effects, damage, projectiles, InteractionRuns.state());
     }
 }

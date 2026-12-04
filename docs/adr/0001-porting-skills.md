@@ -181,6 +181,18 @@ pull request.
 
 Knight, Brute and Warlock moved entirely onto interactions in CLANS-228.
 
+Mage moved entirely onto interactions in CLANS-228, with Meteor and Glacial Wall bound as overrides. What it added:
+
+- **A charge** (Static Lazer, Pestilence, Block Toss) keeps a `ChargeData` under `CHARGE` in the running execution,
+  which the charge bar reads, and fires on letting go. The class implements `ChargedSkill`.
+- **A channel or charge that throws** overrides `fire` to keep the use's change to its modifiers in the context, and
+  fires the `ProjectileVolley` from `tick` or on release (Blizzard, Inferno, Pestilence, Block Toss).
+- **Mage toggles** (Arctic Armour, Immolate, Void) extend `MageToggle` and `MageToggleInteraction`: drop to toggle,
+  the start cost through the energy stat, and a background tick that turns the toggle off on an interrupt. The class
+  implements `ActiveToggledSkill`. A toggle is off after death, since its state is dropped.
+- **Still a listener**, with a reason in the class comment: Ice Prison's shatter on death, and combustion for Molten
+  Shield and Immolate (core has no input for either).
+
 ### Assassin
 
 Every loaded Assassin skill runs on interactions: the CLANS-227 pilot (Leap, Blink, Flash, Backstab, Shocking Strikes,

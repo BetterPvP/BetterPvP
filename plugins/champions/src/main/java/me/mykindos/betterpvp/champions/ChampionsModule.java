@@ -17,6 +17,8 @@ import me.mykindos.betterpvp.champions.item.augment.SkillOverrideModule;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.BruteInteractions;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.BruteOverrides;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightOverrides;
+import me.mykindos.betterpvp.champions.champions.skills.skills.mage.MageInteractions;
+import me.mykindos.betterpvp.champions.champions.skills.skills.mage.MageOverrides;
 import me.mykindos.betterpvp.champions.item.augment.override.GenericOverrides;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinOverrides;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinInteractions;
@@ -46,9 +48,9 @@ import me.mykindos.betterpvp.core.framework.feature.Feature;
  */
 @Module(includes = {SkillLevelModule.class, SkillStatModule.class, SkillInteractionModule.class,
         SkillOverrideModule.class, AssassinInteractions.class, KnightInteractions.class, BruteInteractions.class,
-        WarlockInteractions.class, AugmentStatModule.class,
+        WarlockInteractions.class, MageInteractions.class, AugmentStatModule.class,
         GenericOverrides.class, AssassinOverrides.class, KnightOverrides.class, BruteOverrides.class,
-        WarlockOverrides.class})
+        WarlockOverrides.class, MageOverrides.class})
 interface ChampionsModule {
 
     @Binds

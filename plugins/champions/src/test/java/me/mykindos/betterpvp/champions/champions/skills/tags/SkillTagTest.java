@@ -5,13 +5,13 @@ import me.mykindos.betterpvp.champions.ChampionsComponent;
 import me.mykindos.betterpvp.champions.ChampionsHarness;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChargeSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergyChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PrepareArrowSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ToggledSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
@@ -125,8 +125,8 @@ class SkillTagTest {
         if (skill instanceof ChargeSkill) labels.add("charge");
         if (skill instanceof PrepareArrowSkill) labels.add("arrow");
         if (skill instanceof EnergySkill || skill instanceof EnergyChannelSkill) labels.add("energy");
-        if (skill instanceof ToggleSkill) labels.add("toggle");
-        if (skill instanceof ChannelSkill && !(skill instanceof ChargeSkill)) labels.add("channel");
+        if (skill instanceof ToggledSkill) labels.add("toggle");
+        if (skill instanceof ChannelledSkill && !(skill instanceof ChargeSkill)) labels.add("channel");
         return labels.stream().map(label -> "champions.skill.tag." + label).toList();
     }
 
@@ -185,7 +185,7 @@ class SkillTagTest {
         assertEquals(lower("Fire Blast", "Ice Prison", "Lightning Orb"), names(manager.getSkills(mageAxeProjectiles)));
 
         final SkillSelector echo = SkillSelector.ANY.implementing(CooldownSkill.class)
-                .notImplementing(ToggleSkill.class, ChannelSkill.class)
+                .notImplementing(ToggledSkill.class, ChannelledSkill.class)
                 .withoutTags(SkillTag.MOVEMENT);
         assertTrue(echo.test(skill("Fire Blast")));
         assertFalse(echo.test(skill("Blink")), "Blink is a movement skill");

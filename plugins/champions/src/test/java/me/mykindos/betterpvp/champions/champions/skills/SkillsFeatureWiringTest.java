@@ -18,6 +18,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
@@ -38,7 +39,8 @@ class SkillsFeatureWiringTest {
 
         final List<Listener> registered = new ArrayList<>(new SkillsFeature(skills, mock(RootedSkillListener.class),
                 mock(SkillChatListener.class), use, activation, loadout, mock(SkillStatListener.class),
-                mock(SkillChainProvider.class), mock(SkillProjectiles.class), new ActorChainRegistry()).listeners());
+                mock(SkillChainProvider.class), mock(SkillProjectiles.class), new ActorChainRegistry(),
+                Set.of()).listeners());
 
         for (Listener listener : List.of(use, activation, loadout)) {
             assertEquals(1, registered.stream().filter(listener::equals).count(),

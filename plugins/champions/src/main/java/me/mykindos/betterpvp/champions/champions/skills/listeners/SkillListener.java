@@ -7,7 +7,7 @@ import lombok.Data;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionUseEvent;
 import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PrepareSkill;
@@ -129,7 +129,7 @@ public class SkillListener implements Listener {
                     skill.getDisplayName().color(NamedTextColor.GREEN), Component.text(String.valueOf(level), NamedTextColor.GREEN));
 
         } else {
-            if (!(skill instanceof ChannelSkill) && !(skill instanceof ActiveToggleSkill)) {
+            if (!(skill instanceof ChannelledSkill) && !(skill instanceof ActiveToggleSkill)) {
                 UtilMessage.message(player, skill.getClassType().getDisplayName(), "champions.skill.used",
                         skill.getDisplayName().color(NamedTextColor.GREEN), Component.text(String.valueOf(level), NamedTextColor.GREEN));
             }

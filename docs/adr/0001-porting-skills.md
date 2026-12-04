@@ -82,6 +82,28 @@ These are deliberate, and each was checked against the listener version.
 - Flash doesn't recharge while the player is dead (actor chains aren't ticked for a dead player), so a charge can come
   up to one recharge period later after a respawn. Flash's charges are kept through death, as before.
 
+## Channels, toggles and what stays a listener (Knight, CLANS-228)
+
+- **A channel** is one `Running` execution: return `new InteractionResult.Running(Long.MAX_VALUE)` and stop it from
+  `tick` by returning a success. Per-use state (Riposte's raise time, Vanguard's Might's phase) goes in the context, so
+  each use starts clean. A background interaction reads the running execution through `RunningSkills.context` or
+  `find` (Defensive Stance's block, Riposte's parry, Vanguard's Might's absorb). Add `ChannelInterrupts.of(skill)` as
+  sustain conditions, or call `ChannelInterrupts.interrupted` from `tick` when the skill reacts to an interrupt rather
+  than ending on one (Vanguard's Might).
+- **A toggle** starts on `DROP_ITEM` with `ToggleDrops.weaponDropped()` as a start condition, and returns true from
+  `firesUseEvent()` (it is passive but used like an active skill).
+- **The ported class drops `ChannelSkill` or `CooldownToggleSkill`**, since both bring listener behaviour. It
+  implements `ChannelledSkill` or `ToggledSkill` instead, which lore, the "used" message, weapon boosts and Echo
+  eligibility read, so nothing a player sees changes.
+- **A shield** while running is `blockingItem`; a shield while idle (Shield Smash, Unstoppable Force when ready) is
+  `idleBlockingItem`.
+- **A skill that isn't a `CooldownSkill`** but has a cooldown of its own (Unstoppable Force) checks it in
+  `beforeCosts` and starts it in `end`.
+- **What may stay a listener.** An interaction implements `Listener` only for events core has no input for: velocity
+  (Bull's Charge), effects received (Unstoppable Force), allies who don't have the skill (Rally), the entity click
+  (Hilt Smash), the summoned horse (Ride), and a projectile's flight (Magnetic Axe, Battlebind, until CLANS-218).
+  `SkillsFeature` registers those. Say why in the class comment.
+
 ## Cost
 
 A damage event costs about 2.5 µs on interactions for an Assassin, against about 0.9 µs for the 80 damage handlers
@@ -96,7 +118,11 @@ the player, sends a message, spends a charge) goes in `beforeCosts` or `start`, 
 **refuses** becomes a start condition, or a `beforeCosts` fail if it messages the player. Note what you found in the
 pull request.
 
-## What the pilot left on listeners
+## What is left on listeners
+
+Knight moved entirely onto interactions in CLANS-228.
+
+### Assassin
 
 The Assassin pilot moved Leap, Blink, Flash, Backstab, Shocking Strikes and Viper Strikes, and CLANS-218 moved Phantom
 Blade onto the shared projectile path. Still on listeners, for the next slice:

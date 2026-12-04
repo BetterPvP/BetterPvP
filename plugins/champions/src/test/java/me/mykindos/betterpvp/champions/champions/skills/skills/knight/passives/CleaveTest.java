@@ -19,6 +19,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
+import me.mykindos.betterpvp.core.interaction.context.InputMeta;
+import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -55,6 +59,8 @@ class CleaveTest {
     private PlayerMock target;
     private Location here;
     private Cleave cleave;
+    private CleaveInteraction interaction;
+    private int level;
 
     @BeforeEach
     void setUp() {
@@ -94,7 +100,7 @@ class CleaveTest {
         final Player first = player(2);
         final Player second = player(3);
 
-        cleave.onCustomDamage(hit(target));
+        cleave(hit(target));
 
         final List<DamageEvent> cleaved = cleaved(2);
         assertTrue(cleaved.stream().anyMatch(event -> event.getDamagee() == first));
@@ -112,7 +118,7 @@ class CleaveTest {
         player(2);
         cleave = cleave(2);
 
-        cleave.onCustomDamage(hit(target));
+        cleave(hit(target));
 
         final List<DamageEvent> cleaved = cleaved(1);
         assertEquals(HIT * 0.75, cleaved.getFirst().getModifiedDamage(), 1e-9);
@@ -129,7 +135,7 @@ class CleaveTest {
         player(3.5);
         player(0.5);
 
-        cleave.onCustomDamage(hit(target));
+        cleave(hit(target));
 
         cleaved(5);
     }
@@ -139,7 +145,7 @@ class CleaveTest {
     void outOfReach() {
         player(8);
 
-        cleave.onCustomDamage(hit(target));
+        cleave(hit(target));
 
         verify(damage, never()).processDamageEvent(any());
     }
@@ -150,15 +156,18 @@ class CleaveTest {
         player(2);
 
         knight.getInventory().setItemInMainHand(new ItemStack(Material.IRON_AXE));
-        cleave.onCustomDamage(hit(target));
+        cleave(hit(target));
         knight.getInventory().setItemInMainHand(axe());
 
-        cleave.onCustomDamage(new DamageEvent(target, knight, null, new SkillDamageCause(cleave), HIT, "Skill"));
-        cleave.onCustomDamage(new DamageEvent(target, knight, null,
+        cleave(new DamageEvent(target, knight, null, new SkillDamageCause(cleave), HIT, "Skill"));
+        cleave(new DamageEvent(target, knight, null,
                 new VanillaDamageCause(EntityDamageEvent.DamageCause.ENTITY_ATTACK), HIT, "Cleave"));
 
-        cleave = cleave(0);
-        cleave.onCustomDamage(hit(target));
+        level = 0;
+        interaction = null;
+        final InteractionContext context = new InteractionContext();
+        context.set(InputMeta.DAMAGE_EVENT, hit(target));
+        assertFalse(InteractionRuns.start(interaction(), knight, context).isSuccess(), "no skill, no cleave");
 
         verify(damage, never()).processDamageEvent(any());
     }
@@ -188,15 +197,24 @@ class CleaveTest {
     }
 
     private Cleave cleave(int level) {
+        this.level = level;
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        final Cleave skill = new Cleave(champions, mock(ChampionsManager.class), damage) {
-            @Override
-            protected int getLevel(Player player) {
-                return level;
-            }
-        };
+        final Cleave skill = new Cleave(champions, mock(ChampionsManager.class));
         skill.loadConfig();
+        interaction = null;
         return skill;
+    }
+
+    private CleaveInteraction interaction() {
+        if (interaction == null || interaction.getSkill() != cleave) {
+            interaction = new CleaveInteraction(cleave, InteractionRuns.levels(level), mock(SkillCosts.class), damage);
+        }
+        return interaction;
+    }
+
+    /** The knight lands the hit, as the damage input hands it to the interaction. */
+    private void cleave(DamageEvent hit) {
+        interaction().cleave(knight, level, hit);
     }
 }

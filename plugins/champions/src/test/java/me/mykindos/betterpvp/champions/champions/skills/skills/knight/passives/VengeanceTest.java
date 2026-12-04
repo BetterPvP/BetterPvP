@@ -5,9 +5,11 @@ import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
-import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
+import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -33,7 +35,9 @@ class VengeanceTest {
     private ServerMock server;
     private PlayerMock knight;
     private PlayerMock enemy;
-    private Vengeance vengeance;
+    private Vengeance skill;
+    private VengeanceInteraction vengeance;
+    private ActorStateStore state;
 
     @BeforeEach
     void setUp() {
@@ -43,13 +47,10 @@ class VengeanceTest {
         when(champions.isEnabled()).thenReturn(true);
         when(champions.getName()).thenReturn("Champions");
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        vengeance = new Vengeance(champions, mock(ChampionsManager.class)) {
-            @Override
-            protected int getLevel(Player player) {
-                return player == knight ? 2 : 0;
-            }
-        };
-        vengeance.loadConfig();
+        skill = new Vengeance(champions, mock(ChampionsManager.class));
+        skill.loadConfig();
+        state = InteractionRuns.state();
+        vengeance = new VengeanceInteraction(skill, InteractionRuns.levels(2), mock(SkillCosts.class), state);
     }
 
     @AfterEach
@@ -61,10 +62,10 @@ class VengeanceTest {
     @Test
     @DisplayName("adds 0.75 a hit taken at level 1 and a quarter more each level, capped at 1.5 and half a point more each level")
     void defaultNumbers() {
-        assertEquals(0.75, vengeance.getDamage(1));
-        assertEquals(1.0, vengeance.getDamage(2));
-        assertEquals(1.5, vengeance.getMaxDamage(1));
-        assertEquals(2.0, vengeance.getMaxDamage(2));
+        assertEquals(0.75, skill.getDamage(1));
+        assertEquals(1.0, skill.getDamage(2));
+        assertEquals(1.5, skill.getMaxDamage(1));
+        assertEquals(2.0, skill.getMaxDamage(2));
     }
 
     @Test
@@ -87,14 +88,14 @@ class VengeanceTest {
     @Test
     @DisplayName("damage from something other than a player doesn't count, and an arrow doesn't spend the bonus")
     void onlyPlayerHitsCountAndMeleeSpends() {
-        vengeance.onDamage(new DamageEvent(knight, null, null,
+        vengeance.onDamaged(knight, new DamageEvent(knight, null, null,
                 new VanillaDamageCause(EntityDamageEvent.DamageCause.FALL), 2.0, "Fall"));
         assertEquals(HIT, strike(), 1e-9);
 
         takeHits(1);
         final DamageEvent arrow = new DamageEvent(enemy, knight, null,
                 new VanillaDamageCause(EntityDamageEvent.DamageCause.PROJECTILE), HIT, "Arrow");
-        vengeance.onHit(arrow);
+        vengeance.onHit(knight, 2, arrow);
         assertEquals(HIT, arrow.getModifiedDamage(), 1e-9);
         assertEquals(HIT + 1.0, strike(), 1e-9);
     }
@@ -106,7 +107,7 @@ class VengeanceTest {
 
         final PlayerDeathEvent death = mock(PlayerDeathEvent.class);
         when(death.getEntity()).thenReturn(knight);
-        vengeance.onPlayerDeath(death);
+        state.onDeath(death);
 
         assertEquals(HIT, strike(), 1e-9);
     }
@@ -116,15 +117,18 @@ class VengeanceTest {
     void theStoreExpires() {
         strike();
         takeHits(2);
+        final long resetAt = state.get(knight.getUniqueId(), VengeanceInteraction.RESET_AT).orElseThrow();
+        assertEquals(6000.0, resetAt - System.currentTimeMillis(), 100.0);
 
-        server.getScheduler().performTicks(121);
+        // Six seconds on
+        state.set(knight.getUniqueId(), VengeanceInteraction.RESET_AT, System.currentTimeMillis() - 1);
 
         assertEquals(HIT, strike(), 1e-9);
     }
 
     private void takeHits(int hits) {
         for (int i = 0; i < hits; i++) {
-            vengeance.onDamage(new DamageEvent(knight, enemy, null,
+            vengeance.onDamaged(knight, new DamageEvent(knight, enemy, null,
                     new VanillaDamageCause(EntityDamageEvent.DamageCause.ENTITY_ATTACK), 2.0, "Melee"));
         }
     }
@@ -132,7 +136,7 @@ class VengeanceTest {
     private double strike() {
         final DamageEvent hit = new DamageEvent(enemy, knight, null,
                 new VanillaDamageCause(EntityDamageEvent.DamageCause.ENTITY_ATTACK), HIT, "Melee");
-        vengeance.onHit(hit);
+        vengeance.onHit(knight, 2, hit);
         return hit.getModifiedDamage();
     }
 }

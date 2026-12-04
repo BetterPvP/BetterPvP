@@ -14,14 +14,14 @@ import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModifier;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ChannelSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChargeSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergyChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PrepareArrowSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ToggledSkill;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
@@ -147,10 +147,10 @@ public abstract class Skill implements IChampionsSkill {
         if (this instanceof EnergyChannelSkill || this instanceof EnergySkill) {
             component = component.append(tagComponent("energy", NamedTextColor.YELLOW));
         }
-        if (this instanceof ToggleSkill) {
+        if (this instanceof ToggledSkill) {
             component = component.append(tagComponent("toggle", NamedTextColor.GRAY));
         }
-        if (this instanceof ChannelSkill && !(this instanceof ChargeSkill)) {
+        if (this instanceof ChannelledSkill && !(this instanceof ChargeSkill)) {
             component = component.append(tagComponent("channel", NamedTextColor.BLUE));
         }
         for (SkillTag tag : getSkillTags()) {

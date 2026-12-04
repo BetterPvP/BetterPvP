@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.passives;
 
+import me.mykindos.betterpvp.champions.champions.skills.types.ToggledSkill;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -7,33 +8,26 @@ import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
-import me.mykindos.betterpvp.champions.champions.skills.types.CooldownToggleSkill;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.champions.champions.skills.data.SkillWeapons;
+import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
+import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.UtilMath;
-import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
-import org.bukkit.potion.PotionEffectType;
-import org.bukkit.scheduler.BukkitRunnable;
 
-import java.util.Random;
 
+/**
+ * Hold Position: its config and description. What it does is {@link HoldPositionInteraction}, on a weapon drop. It
+ * was a {@code CooldownToggleSkill}; it keeps that cooldown's action bar and priority.
+ */
 @Singleton
 @SkillTags(SkillTag.BUFF)
-public class HoldPosition extends Skill implements CooldownToggleSkill, Listener {
+public class HoldPosition extends Skill implements CooldownSkill, ToggledSkill {
 
     public double baseDuration;
 
@@ -42,7 +36,6 @@ public class HoldPosition extends Skill implements CooldownToggleSkill, Listener
     public int resistanceStrength;
 
     public int slownessStrength;
-
 
     @Inject
     HoldPosition(Champions champions, ChampionsManager championsManager) {
@@ -97,60 +90,21 @@ public class HoldPosition extends Skill implements CooldownToggleSkill, Listener
         return SkillType.PASSIVE_A;
     }
 
-    @EventHandler (priority = EventPriority.HIGHEST)
-    public void onDamage(DamageEvent event) {
-        if (event.isCancelled()) return;
-        if (!(event.getDamagee() instanceof Player player)) return;
-        if (!hasSkill(player)) return;
+    /** Shown on the action bar while a sword or axe is held, as a {@code CooldownToggleSkill}'s cooldown is. */
+    @Override
+    public boolean shouldDisplayActionBar(Gamer gamer) {
+        Player player = gamer.getPlayer();
+        return player != null && (SkillWeapons.isHolding(player, SkillType.AXE) || SkillWeapons.isHolding(player, SkillType.SWORD));
+    }
 
-        if (player.hasPotionEffect(PotionEffectType.RESISTANCE)) {
-            event.setKnockback(false);
-        }
+    @Override
+    public int getPriority() {
+        return 1001;
     }
 
     @Override
     public double getBaseCooldown(int level) {
         return cooldown - ((level - 1) * cooldownDecreasePerLevel);
-    }
-
-
-    @Override
-    public void toggle(Player player, int level) {
-        long duration = (long) (getDuration(level) * 1000);
-        championsManager.getEffects().addEffect(player, player, EffectTypes.RESISTANCE, resistanceStrength, duration);
-        championsManager.getEffects().addEffect(player, player, EffectTypes.SLOWNESS, slownessStrength, duration);
-        championsManager.getEffects().addEffect(player, player, EffectTypes.NO_JUMP, duration);
-        championsManager.getEffects().addEffect(player, player, EffectTypes.NO_SPRINT, duration);
-        player.setSprinting(false);
-        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 1F, 0.5F);
-
-        long durationTicks = (long) (getDuration(level) * 20);
-        new BukkitRunnable() {
-            long ticksRun = 0;
-
-            @Override
-            public void run() {
-                if (ticksRun > durationTicks || getLevel(player) <= 0) {
-                    UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.ended", getDisplayName().color(NamedTextColor.GREEN), Component.text(String.valueOf(getLevel(player)), NamedTextColor.GREEN));
-                    this.cancel();
-                    return;
-                }
-
-                spawnMobSpellParticles(player);
-                ticksRun++;
-            }
-        }.runTaskTimer(champions, 0, 1);
-    }
-
-    private void spawnMobSpellParticles(Player player) {
-        Location loc = player.getLocation();
-        Random random = UtilMath.RANDOM;
-        for (int i = 0; i < 5; i++) {
-            double x = loc.getX() + (random.nextDouble() - 0.5) * 0.9;
-            double y = loc.getY() + (0.25 + (random.nextDouble() - 0.5) * 0.9);
-            double z = loc.getZ() + (random.nextDouble() - 0.5) * 0.9;
-            player.getWorld().spawnParticle(Particle.ENTITY_EFFECT, new Location(loc.getWorld(), x, y, z), 0, 0.5, 0.5, 0.5, 0, org.bukkit.Color.BLACK);
-        }
     }
 
     public void loadSkillConfig() {

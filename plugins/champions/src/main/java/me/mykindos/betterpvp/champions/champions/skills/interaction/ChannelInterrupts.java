@@ -67,6 +67,18 @@ public class ChannelInterrupts {
         return conditions;
     }
 
+    /**
+     * @return whether one of the skill's interrupts holds for the player now: for a skill that keeps running past its
+     * channel and only reacts to an interrupt (Vanguard's Might), rather than ending on one
+     */
+    public boolean interrupted(@NotNull Player player, @NotNull IChampionsSkill skill) {
+        return (!skill.canUseWhileSilenced() && hasEffect.test(player, EffectTypes.SILENCE))
+                || (!skill.canUseWhileLevitating() && hasEffect.test(player, EffectTypes.LEVITATION))
+                || (!skill.canUseWhileStunned() && hasEffect.test(player, EffectTypes.STUN))
+                || inWater.test(player)
+                || (!skill.canUseInLiquid() && walkingIntoWater.test(player));
+    }
+
     private @NotNull InteractionCondition without(@NotNull EffectType effect) {
         return (actor, context) -> hasEffect.test(actor.getEntity(), effect)
                 ? ConditionResult.fail() : ConditionResult.success();

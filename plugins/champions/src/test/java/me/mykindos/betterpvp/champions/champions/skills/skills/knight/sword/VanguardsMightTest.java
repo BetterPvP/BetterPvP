@@ -8,9 +8,15 @@ import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.effects.EffectManager;
-import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.plugin.java.JavaPlugin;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.ChannelInterrupts;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.RunningSkills;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
+import me.mykindos.betterpvp.core.interaction.InteractionResult;
+import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,6 +29,10 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -53,7 +63,11 @@ class VanguardsMightTest {
     private MockedStatic<JavaPlugin> plugin;
     private BlockingPlayer knight;
     private PlayerMock attacker;
-    private VanguardsMight vanguard;
+    private final RunningSkills running = mock(RunningSkills.class);
+    private final ChannelInterrupts interrupts = mock(ChannelInterrupts.class);
+    private VanguardsMight skill;
+    private VanguardsMightInteraction vanguard;
+    private InteractionContext channel;
 
     @BeforeEach
     void setUp() {
@@ -70,13 +84,12 @@ class VanguardsMightTest {
         when(champions.isEnabled()).thenReturn(true);
         when(champions.getName()).thenReturn("Champions");
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        vanguard = new VanguardsMight(champions, manager) {
-            @Override
-            protected int getLevel(Player player) {
-                return LEVEL;
-            }
-        };
-        vanguard.loadConfig();
+        skill = new VanguardsMight(champions, manager, running);
+        skill.loadConfig();
+        vanguard = new VanguardsMightInteraction(skill, InteractionRuns.levels(LEVEL), mock(SkillCosts.class),
+                interrupts, mock(ClientManager.class, RETURNS_DEEP_STUBS), effects, running);
+        channel = new InteractionContext();
+        when(running.context(knight, skill)).thenReturn(Optional.of(channel));
     }
 
     @AfterEach
@@ -91,20 +104,20 @@ class VanguardsMightTest {
         startBlocking();
 
         final DamageEvent hit = hit(10.0);
-        vanguard.onDamageTaken(hit);
+        vanguard.absorb(knight, LEVEL, hit);
 
         assertEquals(3.0, hit.getModifiedDamage(), 1e-9);
         assertFalse(hit.isKnockback());
-        assertTrue(vanguard.shouldShowShield(knight));
+        assertNotNull(vanguard.blockingItem(knight, channel), "the shield shows");
     }
 
     @Test
     @DisplayName("a hit before the block is raised is taken in full")
     void notBlockingTakesItAll() {
-        vanguard.activate(knight, LEVEL);
+        vanguard.start(knight, LEVEL, channel);
 
         final DamageEvent hit = hit(10.0);
-        vanguard.onDamageTaken(hit);
+        vanguard.absorb(knight, LEVEL, hit);
 
         assertEquals(10.0, hit.getModifiedDamage(), 1e-9);
         assertTrue(hit.isKnockback());
@@ -114,17 +127,17 @@ class VanguardsMightTest {
     @DisplayName("letting go after absorbing 10 damage gives Strength I for a fifth of the level's 5.5 seconds")
     void absorbedDamageBecomesStrength() {
         startBlocking();
-        vanguard.onDamageTaken(hit(10.0));
+        vanguard.absorb(knight, LEVEL, hit(10.0));
 
         knight.raised = false;
-        vanguard.onUpdate();
-        assertTrue(vanguard.isUsingSkill(knight), "Still passing the charge on");
+        assertInstanceOf(InteractionResult.Running.class, vanguard.tick(knight, LEVEL, channel),
+                "Still passing the charge on");
         server.getScheduler().performTicks(20);
-        vanguard.updateActionBars();
+        final InteractionResult result = vanguard.tick(knight, LEVEL, channel);
 
         // 2% charge per point of damage, so 20%, of 3 seconds and 2.5 more per level: 1.1 seconds
         verify(effects).addEffect(eq(knight), eq(knight), any(), eq("Vanguards Might"), eq(1), eq(1100L), eq(false));
-        assertTrue(vanguard.isUsingSkill(knight), "Strength is still running");
+        assertInstanceOf(InteractionResult.Running.class, result, "Strength is still running");
     }
 
     @Test
@@ -133,30 +146,32 @@ class VanguardsMightTest {
         startBlocking();
 
         knight.raised = false;
-        vanguard.onUpdate();
-        vanguard.updateActionBars();
+        final InteractionResult result = vanguard.tick(knight, LEVEL, channel);
 
         verify(effects, never()).addEffect(any(), any(), any(), anyString(), anyInt(), anyLong(), anyBoolean());
-        assertFalse(vanguard.isUsingSkill(knight));
+        assertSame(InteractionResult.Success.ADVANCE, result);
     }
 
     @Test
-    @DisplayName("cancelling while blocking ends it with nothing absorbed")
-    void cancellingGivesNothing() {
+    @DisplayName("an interrupt while blocking ends it with nothing absorbed")
+    void interruptGivesNothing() {
         startBlocking();
-        vanguard.onDamageTaken(hit(10.0));
+        vanguard.absorb(knight, LEVEL, hit(10.0));
 
-        vanguard.onCancel(knight);
-        vanguard.updateActionBars();
+        when(interrupts.interrupted(knight, skill)).thenReturn(true);
+        final InteractionResult result = vanguard.tick(knight, LEVEL, channel);
 
         verify(effects, never()).addEffect(any(), any(), any(), anyString(), anyInt(), anyLong(), anyBoolean());
-        assertFalse(vanguard.shouldShowShield(knight));
+        assertNull(vanguard.blockingItem(knight, channel));
+        assertSame(InteractionResult.Success.ADVANCE, result);
     }
 
     private void startBlocking() {
-        vanguard.activate(knight, LEVEL);
+        vanguard.start(knight, LEVEL, channel);
         knight.raised = true;
-        vanguard.onUpdate();
+        vanguard.tick(knight, LEVEL, channel);
+        // Leave out the passive charge of that tick, so only absorbed damage counts
+        channel.getOrNull(VanguardsMightInteraction.DATA).setCharge(0f);
     }
 
     private DamageEvent hit(double damage) {

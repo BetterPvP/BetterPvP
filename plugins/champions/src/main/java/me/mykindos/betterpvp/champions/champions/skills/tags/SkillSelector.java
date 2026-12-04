@@ -16,12 +16,12 @@ import java.util.function.Predicate;
  * An augment uses one to say which skills it can modify. An empty set puts no limit on its part, so {@link #ANY}
  * matches every skill.
  * <p>
- * How a skill is used is its skill type, such as {@code CooldownSkill}, {@code ToggleSkill} or {@code ChannelSkill},
+ * How a skill is used is its skill type, such as {@code CooldownSkill}, {@code ToggledSkill} or {@code ChannelledSkill},
  * so those are matched by class rather than by tag. For example, Echo wants cooldown skills that are not toggles,
  * channels or movement:
  * <pre>{@code
  * SkillSelector.ANY.implementing(CooldownSkill.class)
- *         .notImplementing(ToggleSkill.class, ChannelSkill.class)
+ *         .notImplementing(ToggledSkill.class, ChannelledSkill.class)
  *         .withoutTags(SkillTag.MOVEMENT)
  * }</pre>
  *

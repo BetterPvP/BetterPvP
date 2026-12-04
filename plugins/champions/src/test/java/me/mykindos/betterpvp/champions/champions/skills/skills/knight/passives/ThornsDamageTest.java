@@ -8,6 +8,8 @@ import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,23 +50,20 @@ class ThornsDamageTest {
         config.set("skills.knight.thorns.internalCooldown", 0.0);
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(config);
-        final Thorns thorns = new Thorns(champions, mock(ChampionsManager.class), processor) {
-            @Override
-            protected int getLevel(Player player) {
-                return 1;
-            }
-        };
+        final Thorns skill = new Thorns(champions, mock(ChampionsManager.class));
+        final ThornsInteraction thorns = new ThornsInteraction(skill, InteractionRuns.levels(1), mock(SkillCosts.class),
+                processor, InteractionRuns.state());
 
         // The first hit only starts the attacker's cooldown, and a later one is answered once it has passed
-        thorns.onDamage(melee(knight, attacker));
+        thorns.thorns(knight, 1, melee(knight, attacker));
         Thread.sleep(5);
-        thorns.onDamage(melee(knight, attacker));
+        thorns.thorns(knight, 1, melee(knight, attacker));
 
         final ArgumentCaptor<DamageEvent> hit = ArgumentCaptor.forClass(DamageEvent.class);
         verify(processor).processDamageEvent(hit.capture());
         assertSame(attacker, hit.getValue().getDamagee());
         assertSame(knight, hit.getValue().getDamager());
-        assertEquals(thorns.getDamage(1), hit.getValue().getDamage());
+        assertEquals(skill.getDamage(1), hit.getValue().getDamage());
     }
 
     private static DamageEvent melee(Player damagee, Player damager) {

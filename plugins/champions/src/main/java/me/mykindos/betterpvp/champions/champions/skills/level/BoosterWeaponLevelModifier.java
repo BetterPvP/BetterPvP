@@ -4,7 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillWeapons;
-import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ToggledSkill;
 import org.bukkit.entity.Player;
 
 /**
@@ -29,7 +29,7 @@ public class BoosterWeaponLevelModifier implements SkillLevelModifier {
      * Passives such as Intimidation and Backstab gain no levels from boosters or skill boosts, apart from toggles.
      */
     static boolean gainsWeaponBoosts(Skill skill) {
-        return !skill.getType().isPassive() || skill instanceof ToggleSkill;
+        return !skill.getType().isPassive() || skill instanceof ToggledSkill;
     }
 
 }

@@ -122,6 +122,11 @@ public abstract class WrappingSkillInteraction<S extends Skill> extends SkillInt
         return base.blockingItem(player, context);
     }
 
+    @Override
+    public @Nullable ItemStack idleBlockingItem(@NotNull Player player) {
+        return base.idleBlockingItem(player);
+    }
+
     private static @NotNull List<InteractionCondition> concat(@NotNull List<InteractionCondition> first,
                                                               @NotNull List<InteractionCondition> second) {
         if (second.isEmpty()) {

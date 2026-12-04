@@ -24,6 +24,7 @@ import me.mykindos.betterpvp.champions.item.KatanaFeature;
 import me.mykindos.betterpvp.champions.item.LegendsFeature;
 import me.mykindos.betterpvp.champions.item.SuppliesFeature;
 import me.mykindos.betterpvp.champions.item.WeaponsFeature;
+import me.mykindos.betterpvp.champions.item.augment.AugmentStatModule;
 import me.mykindos.betterpvp.champions.item.augment.AugmentsFeature;
 import me.mykindos.betterpvp.champions.settings.SettingsFeature;
 import me.mykindos.betterpvp.champions.stats.StatsFeature;
@@ -35,7 +36,7 @@ import me.mykindos.betterpvp.core.framework.feature.Feature;
  * The features of the Champions plugin and its typed configs. Each feature is built only on servers it runs on.
  */
 @Module(includes = {SkillLevelModule.class, SkillStatModule.class, SkillInteractionModule.class,
-        AssassinInteractions.class})
+        AssassinInteractions.class, AugmentStatModule.class})
 interface ChampionsModule {
 
     @Binds

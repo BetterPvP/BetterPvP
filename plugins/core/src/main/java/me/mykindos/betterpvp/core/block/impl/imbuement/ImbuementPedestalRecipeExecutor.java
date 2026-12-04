@@ -4,7 +4,6 @@ import com.google.common.base.Preconditions;
 import lombok.Getter;
 import lombok.Setter;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipe;
-import me.mykindos.betterpvp.core.imbuement.SocketableImbuementRecipe;
 import me.mykindos.betterpvp.core.imbuement.StandardImbuementRecipe;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
@@ -204,12 +203,8 @@ public class ImbuementPedestalRecipeExecutor {
      * Creates the primary result item for the recipe.
      */
     private ItemStack createPrimaryResult(@NotNull ImbuementRecipe recipe, @NotNull List<ItemInstance> currentItems) {
-        if (recipe instanceof SocketableImbuementRecipe runeRecipe) {
-            // For rune recipes, we need to pass the current items so the result reflects their state
-            return runeRecipe.applyRuneToItems(currentItems).createItemStack();
-        } else {
-            return recipe.createResult().getPrimaryResult().createItemStack();
-        }
+        // The recipe decides from the placed items, so socketing keeps the item's state and a reroll can roll
+        return recipe.createResult(currentItems).createItemStack();
     }
 
     /**

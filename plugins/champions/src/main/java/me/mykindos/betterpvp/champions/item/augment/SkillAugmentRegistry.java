@@ -38,6 +38,7 @@ public class SkillAugmentRegistry implements Reloadable {
     private final Map<String, SkillAugment> augments = new LinkedHashMap<>();
     private final Map<NamespacedKey, SkillAugmentTier> tiers = new LinkedHashMap<>();
     private final Map<NamespacedKey, AugmentCrystalItem> crystals = new LinkedHashMap<>();
+    private final AugmentReroll reroll = new AugmentReroll(this::getAugments);
 
     @Inject
     SkillAugmentRegistry(Champions champions, SocketableRegistry socketableRegistry, ItemRegistry itemRegistry) {
@@ -62,6 +63,7 @@ public class SkillAugmentRegistry implements Reloadable {
      * Registers every launch augment that isn't registered yet.
      */
     public void registerLaunchAugments() {
+        reroll.load(config);
         for (SkillAugment augment : SkillAugments.launch()) {
             if (!augments.containsKey(augment.getId())) {
                 register(augment);
@@ -131,8 +133,16 @@ public class SkillAugmentRegistry implements Reloadable {
         return result;
     }
 
+    /**
+     * @return the 3-to-1 reroll over every registered augment, with its odds from config
+     */
+    public @NotNull AugmentReroll getReroll() {
+        return reroll;
+    }
+
     @Override
     public void reload() {
         augments.values().forEach(augment -> augment.load(config));
+        reroll.load(config);
     }
 }

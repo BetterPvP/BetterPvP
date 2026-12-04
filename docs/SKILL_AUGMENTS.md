@@ -225,17 +225,24 @@ all, so any one Legendary skill-specific crystal is about 1 drop in 150.
 
 ## Reroll (CLANS-222)
 
-Three Augment Crystals go in at the Imbuement Pedestal and one comes out. The recipe follows the same pattern as
-`MirrorOfKalandraImbuementRecipe`.
+Three Augment Crystals go in at the Imbuement Pedestal and one comes out
+(`AugmentRerollImbuementRecipe`, logic in `AugmentReroll`). Before it runs, the pedestal shows the rarity floor and
+the odds of each rarity, and the player right-clicks again to confirm.
 
-- **Upgrade.** Three copies of the same augment at the same tier make that augment one tier higher. The pedestal
-  refuses this at the augment's top tier.
-- **Reroll.** Any other three crystals make a random augment, picked by the **Reroll** weights above. Any augment can
-  come out, including the ones put in. Rarity of the result:
-  1. The target rarity is the *lowest* rarity of the three inputs. There is a 25% chance it goes up one step,
-     but never to Mythical.
-  2. The result gets whichever of its own tiers matches the target rarity. If the augment's lowest tier is already
-     higher, it gets tier I. If its highest tier is lower, it gets its top tier.
+- **Upgrade.** Three copies of the same augment at the same tier make that augment one tier higher. At the
+  augment's top tier they reroll like any other three.
+- **Reroll.** Any other three crystals make a random augment. Any augment can come out, weapon or armour, including
+  the ones put in.
+  1. The *floor* is the lowest rarity of the three inputs. The result is never lower, and never Mythical.
+  2. Starting at the floor, roll for each rarity step up and stop at the first failure. Each step succeeds with
+     `base-step-chance` (8%) plus `bonus-per-input-above-floor` (4%) for every input above the floor, capped at
+     `max-step-chance` (50%), so nothing guarantees an upgrade. Three Commons give about 92% Common, 7.4% Uncommon
+     and 0.6% Rare.
+  3. Within the rolled rarity, pick an augment that has a tier of that rarity, by its **Reroll** weight above. It
+     gets that tier. A rarity no enabled augment reaches is skipped.
+
+Settings live under `reroll` in `augments.yml`: `base-step-chance`, `bonus-per-input-above-floor`,
+`max-step-chance`, `max-steps` (how many steps a reroll can climb, 4) and `upgrade-identical`.
 
 Reroll weights are drop weights shifted toward overrides. Legendary single-tier augments weigh 10 instead of 6. This
 makes the reroll the main, but still rare, way to chase a build-defining crystal without it flooding drops.

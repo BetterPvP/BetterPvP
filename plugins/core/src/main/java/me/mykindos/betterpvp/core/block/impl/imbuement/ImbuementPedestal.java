@@ -127,18 +127,17 @@ public class ImbuementPedestal extends SmartBlock implements FurnitureBlock, Dat
             return false;
         }
 
-        // A socketable that warns before socketing (such as an Augment Crystal) needs a second click to confirm
-        if (data.getItemManager().getCurrentRecipe() instanceof SocketableImbuementRecipe socketRecipe) {
-            final List<Component> warning = socketRecipe.getSocketableItem().getSocketable().getSocketWarning();
-            if (!warning.isEmpty() && !data.confirm(player, System.currentTimeMillis(), CONFIRM_WINDOW_MILLIS)) {
-                for (Component line : warning) {
-                    UtilMessage.message(player, "core.prefix.imbuement", line.colorIfAbsent(NamedTextColor.YELLOW));
-                }
-                UtilMessage.message(player, "core.prefix.imbuement",
-                        Translations.component("core.block.imbuement.socket.confirm").color(NamedTextColor.GRAY));
-                new SoundEffect(Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.0f).play(player);
-                return true;
+        // A recipe that warns first (such as socketing an Augment Crystal or rerolling three) needs a second click
+        final List<Component> confirmation = data.getItemManager().getCurrentRecipe()
+                .getConfirmation(data.getItemManager().getItems());
+        if (!confirmation.isEmpty() && !data.confirm(player, System.currentTimeMillis(), CONFIRM_WINDOW_MILLIS)) {
+            for (Component line : confirmation) {
+                UtilMessage.message(player, "core.prefix.imbuement", line.colorIfAbsent(NamedTextColor.YELLOW));
             }
+            UtilMessage.message(player, "core.prefix.imbuement",
+                    Translations.component("core.block.imbuement.socket.confirm").color(NamedTextColor.GRAY));
+            new SoundEffect(Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.0f).play(player);
+            return true;
         }
 
         // Execute the recipe

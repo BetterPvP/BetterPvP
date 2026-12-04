@@ -44,6 +44,7 @@ import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.sidebar.SidebarController;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
+import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
 import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
 import me.mykindos.betterpvp.core.interaction.source.ActorChainRegistry;
 import me.mykindos.betterpvp.core.interaction.source.InteractionDispatcher;
@@ -237,6 +238,8 @@ public interface CoreServices {
     GlobalCombatStatsRepository globalCombatStatsRepository();
 
     GuiScreens guiScreens();
+
+    ImbuementRecipeRegistry imbuementRecipeRegistry();
 
     IndicatorService indicatorService();
 

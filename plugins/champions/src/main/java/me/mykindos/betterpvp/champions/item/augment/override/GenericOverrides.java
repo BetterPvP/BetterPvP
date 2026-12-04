@@ -39,7 +39,8 @@ import java.util.function.UnaryOperator;
  *     <li><b>Multishot</b> adds projectiles to whatever the skill fires (so a skill that fires one fires 3, and one
  *     that already fires several fires 2 more), spread over its cone or the skill's own, whichever is wider. Each
  *     does less damage, and the projectiles of one use share their hits: a target is hit by at most one of them.
- *     Cooldown ×1.2.</li>
+ *     Cooldown ×1.2. A skill whose effect hangs on its one projectile (Roped Arrow, which pulls the ranger to where
+ *     it lands) allows no extra ones, so it doesn't target it.</li>
  *     <li><b>Pierce</b> lets each projectile pass through more enemies, each pass at reduced damage. Skills whose
  *     projectiles already pass through everything (Phantom Blade) gain nothing, so it doesn't target them.</li>
  *     <li><b>Chain</b> makes each hit jump on to the nearest enemy not yet hit, at reduced damage per jump.</li>
@@ -58,7 +59,7 @@ public interface GenericOverrides {
     @Provides
     @IntoSet
     static SkillOverride multishot(Set<SkillInteraction<?>> interactions) {
-        return projectile("multishot", interactions, interaction -> true, tier -> {
+        return projectile("multishot", interactions, ProjectileSkillInteraction::allowsExtraProjectiles, tier -> {
             final int extra = (int) tier.getAugment().value("projectiles", tier.getTier()) - 1;
             final double spread = tier.getAugment().value("spread", tier.getTier());
             final double damage = tier.getAugment().value("damage", tier.getTier());

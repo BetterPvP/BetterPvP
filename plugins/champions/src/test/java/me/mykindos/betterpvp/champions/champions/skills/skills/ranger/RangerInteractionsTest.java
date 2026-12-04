@@ -58,6 +58,7 @@ import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChargedSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileSkillInteraction;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.junit.jupiter.api.Test;
@@ -71,6 +72,8 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mock;
 
 /**
  * Every ranger skill is bound to its interaction once, and keeps no listener or click behaviour of its own, so nothing
@@ -131,6 +134,16 @@ class RangerInteractionsTest {
         for (Class<?> prepared : List.of(LevitatingShot.class, ExplosiveArrow.class, NapalmArrow.class,
                 RopedArrow.class, StormSphere.class, TetherShot.class, MarkOfTheWolf.class, TriShot.class)) {
             assertTrue(PreparedArrowSkill.class.isAssignableFrom(prepared), prepared.getSimpleName() + " prepares an arrow");
+        }
+    }
+
+    @Test
+    void ropedArrowFiresOnlyItsOneArrow() {
+        // Several arrows would each pull the ranger in turn, so Multishot leaves Roped Arrow alone
+        assertFalse(mock(RopedArrowInteraction.class, CALLS_REAL_METHODS).allowsExtraProjectiles());
+        for (Class<? extends ProjectileSkillInteraction<?, ?>> other : List.of(NapalmArrowInteraction.class,
+                TetherShotInteraction.class, WindDaggerInteraction.class)) {
+            assertTrue(mock(other, CALLS_REAL_METHODS).allowsExtraProjectiles(), other.getSimpleName());
         }
     }
 }

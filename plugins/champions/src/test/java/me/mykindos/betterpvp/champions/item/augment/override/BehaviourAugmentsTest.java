@@ -81,11 +81,13 @@ class BehaviourAugmentsTest {
     private final Skill thrown = skill(Skill.class, "Thrown", SkillType.SWORD);
     private final Skill piercing = skill(Skill.class, "Piercing", SkillType.SWORD);
     private final Skill slam = skill(Skill.class, "Slam", SkillType.AXE);
+    private final Skill roped = skill(Skill.class, "Roped", SkillType.BOW);
 
     private SkillInteraction<Blink> blinkBase;
     private SkillInteraction<Backstab> backstabBase;
     private Volley thrownBase;
     private Volley piercingBase;
+    private Volley ropedBase;
     private Counting slamBase;
 
     private ServerMock server;
@@ -106,11 +108,13 @@ class BehaviourAugmentsTest {
         backstabBase = new Counting(backstab).as();
         thrownBase = new Volley(thrown, false);
         piercingBase = new Volley(piercing, true);
+        ropedBase = new Volley(roped, false);
+        ropedBase.single = true;
         slamBase = new Counting(slam);
         when(levels.getEffectiveLevel(any(), any())).thenReturn(3);
 
         final Set<SkillInteraction<?>> interactions = Set.of(blinkBase, backstabBase, thrownBase, piercingBase,
-                slamBase);
+                ropedBase, slamBase);
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(worn.getOrDefault(player.getUniqueId(), List.of())),
                 List.of(AssassinOverrides.shadowstep(blink, levels, costs, mock(TeleportRules.class)),
@@ -161,6 +165,22 @@ class BehaviourAugmentsTest {
         assertNull(overrides.override(alice, slam, SkillType.AXE, slamBase), "Slam fires no projectiles");
         worn.put(alice.getUniqueId(), List.of(tier("shadowstep", 1)));
         assertNull(overrides.override(alice, slam, SkillType.AXE, slamBase), "Shadowstep rewrites Blink only");
+    }
+
+    @Test
+    @DisplayName("Multishot skips a skill that allows no extra projectiles (Roped Arrow), which Pierce and Chain still change")
+    void multishotSkipsSingleProjectileSkills() {
+        worn.put(alice.getUniqueId(), List.of(tier("multishot", 1)));
+        assertNull(overrides.override(alice, roped, SkillType.BOW, ropedBase));
+        assertTrue(overrides.getWinner(alice, roped).isEmpty(), "so its lore can say it does nothing there");
+        assertTrue(stats.getModification(alice, roped, SkillStat.COOLDOWN).isNone(), "nor raises its cooldown");
+        // The same crystal still works on the bow's other projectile skills
+        assertNotNull(overrides.override(alice, thrown, SkillType.SWORD, thrownBase));
+
+        for (String id : List.of("pierce", "chain")) {
+            worn.put(alice.getUniqueId(), List.of(tier(id, 1)));
+            assertInstanceOf(ProjectileOverride.class, overrides.override(alice, roped, SkillType.BOW, ropedBase), id);
+        }
     }
 
     // MARK: Skill-specific
@@ -392,6 +412,7 @@ class BehaviourAugmentsTest {
     private final class Volley extends ProjectileSkillInteraction<Skill, ProjectileModifiers> {
 
         private final boolean piercesAll;
+        private boolean single;
         private List<ProjectileModifiers> launched = new ArrayList<>();
         private final List<Vector> directions = new ArrayList<>();
         private Vector aimed = new Vector(0, 0, 1);
@@ -404,6 +425,11 @@ class BehaviourAugmentsTest {
         @Override
         public boolean piercesEveryTarget() {
             return piercesAll;
+        }
+
+        @Override
+        public boolean allowsExtraProjectiles() {
+            return !single;
         }
 
         @Override

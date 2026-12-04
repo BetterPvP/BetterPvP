@@ -161,10 +161,11 @@ class SkillAugmentRegistryTest {
                 .filter(augment -> !augment.isImplemented())
                 .map(SkillAugment::getId)
                 .toList();
-        // Ranger isn't on interactions yet (CLANS-228), so its overrides wait for it
-        assertEquals(List.of("cluster-bomb", "wildfire"), gated);
+        // Every role is on interactions (CLANS-228), so every override is implemented
+        assertEquals(List.of(), gated);
         for (String id : List.of("shadowstep", "ambush", "juggernaut", "boomerang", "maelstrom", "grappling-hook",
-                "crimson-tide", "blood-pact", "meteor", "glacial-wall", "multishot", "echo")) {
+                "crimson-tide", "blood-pact", "meteor", "glacial-wall", "cluster-bomb", "wildfire", "multishot",
+                "echo")) {
             assertTrue(registry.getAugment(id).orElseThrow().isObtainable(), id);
         }
         assertFalse(registry.getObtainableAugments().stream().anyMatch(augment -> gated.contains(augment.getId())));

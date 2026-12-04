@@ -23,6 +23,8 @@ import me.mykindos.betterpvp.champions.item.augment.override.GenericOverrides;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinOverrides;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinInteractions;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightInteractions;
+import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerInteractions;
+import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerOverrides;
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.WarlockInteractions;
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.WarlockOverrides;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelModule;
@@ -48,9 +50,9 @@ import me.mykindos.betterpvp.core.framework.feature.Feature;
  */
 @Module(includes = {SkillLevelModule.class, SkillStatModule.class, SkillInteractionModule.class,
         SkillOverrideModule.class, AssassinInteractions.class, KnightInteractions.class, BruteInteractions.class,
-        WarlockInteractions.class, MageInteractions.class, AugmentStatModule.class,
+        WarlockInteractions.class, MageInteractions.class, RangerInteractions.class, AugmentStatModule.class,
         GenericOverrides.class, AssassinOverrides.class, KnightOverrides.class, BruteOverrides.class,
-        WarlockOverrides.class, MageOverrides.class})
+        WarlockOverrides.class, MageOverrides.class, RangerOverrides.class})
 interface ChampionsModule {
 
     @Binds

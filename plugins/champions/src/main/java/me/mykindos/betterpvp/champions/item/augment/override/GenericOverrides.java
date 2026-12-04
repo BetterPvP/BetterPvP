@@ -6,6 +6,7 @@ import dagger.multibindings.IntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrowSkillInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileOverride;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileSkillInteraction;
@@ -93,10 +94,10 @@ public interface GenericOverrides {
     @IntoSet
     static SkillOverride echo(Set<SkillInteraction<?>> interactions, Echoes echoes) {
         final Map<Skill, SkillInteraction<?>> bySkill = bySkill(interactions);
-        // A prepared arrow's use readies the next shot rather than firing, so recasting it would only ready it again
+        // A prepared arrow's use readies the next shot rather than firing (Tri-Shot's its volley), so recasting it
+        // would only ready it again
         return SkillOverride.wrapping("echo",
-                        skill -> bySkill.containsKey(skill)
-                                && !(bySkill.get(skill) instanceof PreparedArrowSkillInteraction<?>),
+                        skill -> bySkill.containsKey(skill) && !(skill instanceof PreparedArrowSkill),
                         (base, tier) -> echo(base, tier, echoes))
                 .withStats(StatChange.multiplier(SkillStat.COOLDOWN, "cooldown-multiplier")
                         .and((player, skill, stat, tier) -> {

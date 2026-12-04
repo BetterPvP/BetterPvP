@@ -163,6 +163,25 @@ These are deliberate, and each was checked against the listener version.
   Clone (the clone mob's targeting, hits, relations and death) and Leech (the links involve other entities and break on
   their death, cleanse or quit).
 
+## Bow passives, charges and projectiles (Ranger, CLANS-228)
+
+- **A bow passive that marks its shots** (Longshot, Farshot, Sharpshooter, Barbed Arrows, Biotic Quiver, Heavy Arrows,
+  Barrage) tracks each one as a `RangerShot` in `SkillProjectiles` from a background root on `BOW_SHOOT` (and
+  `PROJECTILE_LAUNCH` for a thrown trident). The shot draws the trail and is done once it lands; `RangerShot.take`
+  makes its hit count once. Nothing else keeps a map of projectiles.
+- **A bow-draw charge** (Heavy Arrows, Barrage) extends `BowChargeInteraction`: a `Running` execution on `BOW_DRAW`
+  that waits a second, then grows its `CHARGE` until the bow is let go. The skill implements `ChargedSkill` instead of
+  `BowChargeSkill`, and shows `ChargeData.getActionBar(skill, running)`.
+- **A sword charge** (Wolf's Pounce) is the same on `RIGHT_CLICK`, released when right click is let go.
+- **State a skill keeps between uses** goes in `ActorStateStore`: `ActorKey.keptOnDeath` where the listener's map
+  survived death (Sharpshooter's streak, Kinetics' charges, Storm Sphere's sphere), `ActorKey.of` otherwise.
+- **Tri-Shot** is a `ProjectileSkillInteraction`, so Multishot adds tridents to the volley; each trident keeps its own
+  hits, since they are thrown one at a time. Echo is excluded for every `PreparedArrowSkill`, Tri-Shot included.
+- **What stays a listener:** Storm Sphere (the lightning's fire), Tether Shot (the bats' damage), Mark of the Wolf (an
+  ally's hit on a marked enemy), Agility and Wolf's Fury (a swing that misses reaches no chain), Biotic Quiver (an
+  arrow hitting an ally fires no damage event and has to be cancelled before it lands) and Kinetics (the flight toggle
+  that is its second jump, and unequipping, which the tick no longer reaches).
+
 ## Cost
 
 A damage event costs about 2.5 µs on interactions for an Assassin, against about 0.9 µs for the 80 damage handlers
@@ -179,7 +198,7 @@ pull request.
 
 ## What is left on listeners
 
-Knight, Brute and Warlock moved entirely onto interactions in CLANS-228.
+Knight, Brute, Warlock and Ranger moved entirely onto interactions in CLANS-228.
 
 Mage moved entirely onto interactions in CLANS-228, with Meteor and Glacial Wall bound as overrides. What it added:
 

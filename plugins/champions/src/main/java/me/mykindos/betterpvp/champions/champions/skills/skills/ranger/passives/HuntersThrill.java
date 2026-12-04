@@ -1,36 +1,27 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.passives;
 
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.data.StackingHitData;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.effects.EffectTypes;
-import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Arrow;
-import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
-import org.bukkit.entity.Trident;
-import org.bukkit.event.EventHandler;
 
-import java.util.WeakHashMap;
-
+/**
+ * Hunters Thrill: its config and description. What it does is {@link HuntersThrillInteraction}.
+ */
 @Singleton
 @SkillTags({SkillTag.MOVEMENT, SkillTag.BUFF})
 public class HuntersThrill extends Skill implements PassiveSkill {
-
-    private final WeakHashMap<Player, StackingHitData> data = new WeakHashMap<>();
 
     private double baseMaxTimeBetweenShots;
 
@@ -56,7 +47,7 @@ public class HuntersThrill extends Skill implements PassiveSkill {
     @Override
     public Component[] getDescription(int level) {
         Component maxTimeBetweenShots = getValueComponent(this::getMaxTimeBetweenShots, level);
-        Component duration = getValueComponent(this::getDuration, level);
+        Component duration = getValueComponent(SkillStat.DURATION, this::getDuration, level);
         Component speed = Translations.component("champions.skill.effect.speed",
                 Component.text(UtilFormat.getRomanNumeral(maxConsecutiveHits))).color(NamedTextColor.WHITE);
         return Translations.componentLines("champions.skill.ranger.hunters-thrill.description", maxTimeBetweenShots, duration, speed);
@@ -64,6 +55,10 @@ public class HuntersThrill extends Skill implements PassiveSkill {
 
     public double getMaxTimeBetweenShots(int level) {
         return baseMaxTimeBetweenShots + ((level - 1) * maxTimeBetweenShotsIncreasePerLevel);
+    }
+
+    public int getMaxConsecutiveHits() {
+        return maxConsecutiveHits;
     }
 
     public double getDuration(int level) {
@@ -75,32 +70,6 @@ public class HuntersThrill extends Skill implements PassiveSkill {
         return Role.RANGER;
     }
 
-    @EventHandler (ignoreCancelled = true)
-    public void onArrowHit(DamageEvent event) {
-        Projectile projectile = event.getProjectile();
-        boolean isArrow = projectile instanceof Arrow;
-        boolean isTrident = projectile instanceof Trident;
-        if (!(isArrow) && !(isTrident)) return;
-        if (!(event.getDamager() instanceof Player damager)) return;
-
-        int level = getLevel(damager);
-        if (level > 0) {
-            if (!data.containsKey(damager)) {
-                data.put(damager, new StackingHitData());
-            }
-
-            StackingHitData hitData = data.get(damager);
-            hitData.addCharge();
-            championsManager.getEffects().addEffect(damager, EffectTypes.SPEED, Math.min(maxConsecutiveHits, hitData.getCharge()), (long) (getDuration(level) * 1000));
-        }
-
-    }
-
-
-    @UpdateEvent(delay = 100)
-    public void updateHuntersThrillData() {
-        data.entrySet().removeIf(entry -> System.currentTimeMillis() > entry.getValue().getLastHit() + (long) ((getMaxTimeBetweenShots(getLevel(entry.getKey()))) * 1000L));
-    }
 
     @Override
     public SkillType getType() {

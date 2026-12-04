@@ -2,6 +2,10 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.passives;
 
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.TestProjectiles;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.combat.ChampionsCombatConfig;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
@@ -10,9 +14,7 @@ import me.mykindos.betterpvp.core.config.TypedConfig;
 import org.bukkit.Location;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.Arrow;
-import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.EntityShootBowEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -40,7 +42,8 @@ class FarshotTest {
     private PlayerMock ranger;
     private PlayerMock target;
     private Location origin;
-    private Farshot farshot;
+    private Farshot skill;
+    private FarshotInteraction farshot;
 
     @BeforeEach
     void setUp() {
@@ -49,7 +52,7 @@ class FarshotTest {
         target = server.addPlayer();
         origin = new Location(ranger.getWorld(), 0, 64, 0);
         when(combat.get()).thenReturn(new ChampionsCombatConfig(false, 6.0, false, true, 1.5, 0.8));
-        farshot = farshot(2);
+        farshot = farshot();
     }
 
     @AfterEach
@@ -60,10 +63,10 @@ class FarshotTest {
     @Test
     @DisplayName("ranges from 2 to 11 at level 1 and 2 more each level, at full strength from 40 blocks")
     void defaultNumbers() {
-        assertEquals(2.0, farshot.getMinDamage(2));
-        assertEquals(11.0, farshot.getMaxDamage(1));
-        assertEquals(13.0, farshot.getMaxDamage(2));
-        assertEquals(40.0, farshot.getMaxDistance(2));
+        assertEquals(2.0, skill.getMinDamage(2));
+        assertEquals(11.0, skill.getMaxDamage(1));
+        assertEquals(13.0, skill.getMaxDamage(2));
+        assertEquals(40.0, skill.getMaxDistance(2));
     }
 
     @Test
@@ -84,20 +87,19 @@ class FarshotTest {
     }
 
     @Test
-    @DisplayName("a ranger without the skill keeps the normal arrow damage")
-    void withoutTheSkill() {
-        farshot = farshot(0);
+    @DisplayName("an arrow shot without the skill marking it keeps the normal damage")
+    void unmarkedArrow() {
+        final Arrow arrow = mock(Arrow.class);
+        when(arrow.getLocation()).thenReturn(origin.clone());
 
-        assertEquals(ARROW, hitAt(shoot(), 40), 1e-9);
+        assertEquals(ARROW, hitAt(arrow, 40), 1e-9);
     }
 
     private Arrow shoot() {
         final Arrow arrow = mock(Arrow.class);
         when(arrow.getLocation()).thenReturn(origin.clone());
-        final EntityShootBowEvent shot = mock(EntityShootBowEvent.class);
-        when(shot.getEntity()).thenReturn(ranger);
-        when(shot.getProjectile()).thenReturn(arrow);
-        farshot.onShoot(shot);
+        when(arrow.isValid()).thenReturn(true);
+        farshot.shoot(ranger, arrow);
         return arrow;
     }
 
@@ -108,20 +110,18 @@ class FarshotTest {
         when(source.getDirectEntity()).thenReturn(arrow);
         final DamageEvent damage = new DamageEvent(target, ranger, arrow, source,
                 new VanillaDamageCause(EntityDamageEvent.DamageCause.PROJECTILE), ARROW);
-        farshot.onDamage(damage);
+        farshot.hit(ranger, 2, damage);
         return damage.getDamage();
     }
 
-    private Farshot farshot(int level) {
+    private FarshotInteraction farshot() {
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        final Farshot skill = new Farshot(champions, mock(ChampionsManager.class), combat) {
-            @Override
-            protected int getLevel(Player player) {
-                return level;
-            }
-        };
+        final ChampionsManager manager = mock(ChampionsManager.class);
+        when(manager.getSkillStats()).thenReturn(SkillStatService.unmodified());
+        skill = new Farshot(champions, manager);
         skill.loadConfig();
-        return skill;
+        return new FarshotInteraction(skill, InteractionRuns.levels(2), mock(SkillCosts.class),
+                TestProjectiles.of(InteractionRuns.levels(2)), combat);
     }
 }

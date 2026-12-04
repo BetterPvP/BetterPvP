@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.core.imbuement.SocketableImbuementRecipe;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
+import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import net.kyori.adventure.text.Component;
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
 import java.util.List;
+import java.util.SplittableRandom;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -147,6 +149,49 @@ class AugmentPedestalSocketingTest {
         final ItemInstance target = socketedItem(holder, 1);
         assertTrue(crystal.getSocketable().canApply(holder), crystal + " goes on " + holder.getClass().getSimpleName());
         assertNull(SocketableImbuementRecipe.refusal(List.of(itemFactory.create(crystal), target)));
+    }
+
+    @Test
+    @DisplayName("three Augment Crystals reroll at the pedestal into one no lower than the lowest, after showing the odds")
+    void threeCrystalsReroll() {
+        final AugmentRerollImbuementRecipe recipe = new AugmentRerollImbuementRecipe(itemFactory, augments,
+                new SplittableRandom(222));
+        final List<ItemInstance> placed = List.of(itemFactory.create(crystal("swiftness", 2)),
+                itemFactory.create(crystal("pierce", 1)), itemFactory.create(crystal("meteor", 1)));
+
+        assertTrue(recipe.matches(placed));
+        assertFalse(recipe.matches(placed.subList(0, 2)), "two crystals are not enough");
+        assertFalse(recipe.matches(List.of(placed.get(0), placed.get(1), placed.get(2),
+                itemFactory.create(crystal("chain", 1)))), "four crystals are too many");
+        assertFalse(recipe.matches(List.of(placed.get(0), placed.get(1), itemFactory.create(item("core:standard_axe")))),
+                "only crystals reroll");
+
+        final List<Component> confirmation = recipe.getConfirmation(placed);
+        assertEquals(3, confirmation.size());
+        assertKey("champions.augment.reroll.consumed", confirmation.get(0));
+        assertKey("champions.augment.reroll.floor", confirmation.get(1));
+        assertKey("champions.augment.reroll.odds", confirmation.get(2));
+
+        for (int i = 0; i < 200; i++) {
+            final AugmentCrystalItem result = assertInstanceOf(AugmentCrystalItem.class,
+                    recipe.createResult(placed).getBaseItem());
+            assertTrue(result.getTier().getRarity().isAtLeast(ItemRarity.UNCOMMON),
+                    result + " is below the Uncommon floor");
+        }
+    }
+
+    @Test
+    @DisplayName("three identical crystals show the upgrade they make, and make it")
+    void threeIdenticalCrystalsUpgrade() {
+        final AugmentRerollImbuementRecipe recipe = new AugmentRerollImbuementRecipe(itemFactory, augments,
+                new SplittableRandom(1));
+        final List<ItemInstance> placed = List.of(itemFactory.create(crystal("chain", 2)),
+                itemFactory.create(crystal("chain", 2)), itemFactory.create(crystal("chain", 2)));
+
+        final List<Component> confirmation = recipe.getConfirmation(placed);
+        assertEquals(2, confirmation.size());
+        assertKey("champions.augment.reroll.upgrade", confirmation.get(1));
+        assertEquals(crystal("chain", 3), recipe.createResult(placed).getBaseItem());
     }
 
     private void assertRefuses(AugmentCrystalItem crystal, BaseItem holder) {

@@ -77,6 +77,19 @@ public class SocketableImbuementRecipe extends ImbuementRecipe {
     }
 
     @Override
+    public @NotNull ItemInstance createResult(@NotNull List<ItemInstance> placedItems) {
+        return applyRuneToItems(placedItems);
+    }
+
+    /**
+     * The socketable's own warning, such as an Augment Crystal saying it is used up for good.
+     */
+    @Override
+    public @NotNull List<Component> getConfirmation(@NotNull List<ItemInstance> placedItems) {
+        return socketableItem.getSocketable().getSocketWarning();
+    }
+
+    @Override
     public boolean matches(@NotNull Map<Integer, ItemStack> items) {
         List<ItemInstance> itemInstances = new ArrayList<>();
         for (ItemStack stack : items.values()) {

@@ -2,3 +2,10 @@
 # Each augment has its own section, keyed by its id:
 #   enabled, drop-weight, reroll-weight, and tiers.<tier>.<value> for every per-tier value.
 # Missing values are filled in with their defaults when Champions loads.
+#
+# reroll: the 3-to-1 Augment Crystal reroll at the Imbuement Pedestal (CLANS-222).
+#   base-step-chance: chance of each rarity step up from the lowest input rarity (the floor). Default 0.08.
+#   bonus-per-input-above-floor: added to that chance for each input above the floor. Default 0.04.
+#   max-step-chance: cap on a step's chance, below 1 so nothing guarantees an upgrade. Default 0.5.
+#   max-steps: how many rarity steps above the floor a reroll can climb. Default 4.
+#   upgrade-identical: three identical crystals make the next tier instead of a random one. Default true.

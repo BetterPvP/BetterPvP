@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.recipe.Recipe;
 import me.mykindos.betterpvp.core.recipe.RecipeAccess;
 import me.mykindos.betterpvp.core.recipe.RecipeType;
+import net.kyori.adventure.text.Component;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -49,6 +50,29 @@ public abstract class ImbuementRecipe implements Recipe<ImbuementRecipeResult> {
     @Override
     public @NotNull RecipeType getType() {
         return RecipeType.IMBUEMENT;
+    }
+
+    /**
+     * Makes the item this recipe gives for the items actually placed on the pedestal. Recipes whose result depends
+     * on those items, such as socketing or a random reroll, override this; the rest give {@link #createResult()}.
+     *
+     * @param placedItems the items on the pedestal, which this recipe matched
+     * @return the live result
+     */
+    public @NotNull ItemInstance createResult(@NotNull List<ItemInstance> placedItems) {
+        return createResult().getPrimaryResult();
+    }
+
+    /**
+     * Lines the pedestal shows before it runs this recipe on {@code placedItems}, such as a warning that something is
+     * used up for good or the odds of a random result. When there are any, the player has to click a second time to
+     * confirm.
+     *
+     * @param placedItems the items on the pedestal, which this recipe matched
+     * @return the lines to show, or an empty list to run the recipe on the first click
+     */
+    public @NotNull List<Component> getConfirmation(@NotNull List<ItemInstance> placedItems) {
+        return List.of();
     }
 
     @Override

@@ -1,0 +1,133 @@
+package me.mykindos.betterpvp.champions.item.augment;
+
+import me.mykindos.betterpvp.champions.Champions;
+import me.mykindos.betterpvp.champions.ChampionsComponent;
+import me.mykindos.betterpvp.champions.ChampionsHarness;
+import me.mykindos.betterpvp.champions.item.ArmorFeature;
+import me.mykindos.betterpvp.champions.item.WeaponsFeature;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
+import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
+import me.mykindos.betterpvp.core.locale.TranslationService;
+import me.mykindos.betterpvp.core.locale.Translations;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.translation.GlobalTranslator;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Augment Crystal lore (CLANS-223): kind, tier, the skills an augment affects and its values at every tier, in every
+ * shipped language.
+ */
+@DisplayName("Augment Crystal lore")
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class AugmentLoreTest {
+
+    private static final List<String> LOCALES =
+            List.of("en", "es", "ar", "fr", "nl", "de", "pl", "ru", "zh", "ja", "ko", "ms");
+
+    private PluginHarness<Champions, ChampionsComponent> harness;
+    private SkillAugmentRegistry augments;
+
+    @BeforeAll
+    void boot() {
+        harness = ChampionsHarness.boot(WeaponsFeature.class, ArmorFeature.class, AugmentsFeature.class);
+        augments = harness.getComponent().skillAugmentRegistry();
+        GlobalTranslator.translator().addSource(TranslationService.translator());
+        TranslationService.translator().registerBundle(AugmentLoreTest.class.getClassLoader(), "translations.core");
+        TranslationService.translator().registerBundle(AugmentLoreTest.class.getClassLoader(),
+                "translations.champions");
+    }
+
+    @AfterAll
+    void stop() {
+        harness.close();
+    }
+
+    @Test
+    @DisplayName("a stat crystal shows its kind, tier, target and the value at every tier")
+    void statCrystal() {
+        assertEquals(List.of(
+                "Stat augment, tier II of IV",
+                "Skill cooldowns are 12% shorter.",
+                "",
+                "Affects the weapon's skill, or both passives on armour.",
+                "",
+                "By tier:",
+                "I Cooldown 8%",
+                "II Cooldown 12%",
+                "III Cooldown 16%",
+                "IV Cooldown 20%"), lore(tier("swiftness", 2), Locale.ENGLISH));
+    }
+
+    @Test
+    @DisplayName("a skill override names its skill and role, and has no tier list with one tier")
+    void skillOverrideCrystal() {
+        assertEquals(List.of(
+                "Skill Override augment",
+                "Blink teleports you behind the enemy you are looking at, facing them. No De-Blink.",
+                "Cooldown +2s.",
+                "",
+                "Affects Blink (Assassin)."), lore(tier("shadowstep", 1), Locale.ENGLISH));
+    }
+
+    @Test
+    @DisplayName("an augment that needs a tag says so, and keeps the tag for lore")
+    void tagRequirement() {
+        final SkillAugment expanse = augments.getAugment("expanse").orElseThrow();
+        assertEquals(Set.of(SkillTag.AREA), expanse.getRequiredTags());
+        assertTrue(lore(tier("expanse", 1), Locale.ENGLISH).contains("Only skills tagged AoE."));
+        assertTrue(lore(tier("echo", 1), Locale.ENGLISH).stream()
+                .anyMatch(line -> line.startsWith("Only skills with a cooldown")));
+    }
+
+    @Test
+    @DisplayName("tier lines leave out values that are the same at every tier")
+    void tierLinesShowOnlyChangingValues() {
+        // Multishot: projectiles and damage change with the tier, the spread and cooldown multiplier don't
+        final List<String> lines = lore(tier("multishot", 1), Locale.ENGLISH);
+        final List<String> tiers = lines.subList(lines.indexOf("By tier:") + 1, lines.size());
+        assertEquals(3, tiers.size());
+        assertTrue(tiers.stream().noneMatch(line -> line.contains("Spread")), tiers.toString());
+    }
+
+    @Test
+    @DisplayName("every crystal's lore resolves in every shipped language")
+    void everyLanguageResolves() {
+        for (SkillAugment augment : augments.getAugments()) {
+            for (int tier = 1; tier <= augment.getTiers(); tier++) {
+                final SkillAugmentTier socketable = tier(augment.getId(), tier);
+                for (String language : LOCALES) {
+                    final Locale locale = Locale.forLanguageTag(language);
+                    final List<String> lines = lore(socketable, locale);
+                    lines.forEach(line -> assertFalse(line.contains("champions.") || line.contains("core."),
+                            augment.getId() + " " + language + ": " + line));
+                    assertFalse(plain(socketable.getDisplayName(), locale).contains("champions."));
+                }
+            }
+        }
+    }
+
+    private List<String> lore(SkillAugmentTier tier, Locale locale) {
+        return tier.getItemDescriptionLines().stream().map(line -> plain(line, locale)).toList();
+    }
+
+    private static String plain(Component component, Locale locale) {
+        return PlainTextComponentSerializer.plainText().serialize(Translations.render(component, locale));
+    }
+
+    private SkillAugmentTier tier(String id, int tier) {
+        return augments.getTier(augments.getAugment(id).orElseThrow().socketableKey(tier)).orElseThrow();
+    }
+}

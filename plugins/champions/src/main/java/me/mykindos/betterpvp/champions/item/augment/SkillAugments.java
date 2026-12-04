@@ -90,7 +90,7 @@ public final class SkillAugments {
                         .value(percent("strength", 0.70))
                         .weights(30, 35).build(),
                 SkillAugment.builder("echo", "Echo", AugmentKind.GENERIC_OVERRIDE, EPIC, 2)
-                        .target(AugmentTarget.ACTIVE).requires(ECHOABLE)
+                        .target(AugmentTarget.ACTIVE).requires(ECHOABLE, "champions.augment.requirement.echoable")
                         .value(seconds("delay", 1))
                         .value(percent("strength", 0.40, 0.60))
                         .value(multiplier("cooldown-multiplier", 1.25))

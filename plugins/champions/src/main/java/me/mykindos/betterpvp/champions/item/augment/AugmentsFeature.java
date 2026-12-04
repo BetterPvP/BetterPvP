@@ -14,7 +14,7 @@ import java.util.Random;
 
 /**
  * Skill augments: the launch Augment Crystals, their 3-to-1 reroll at the Imbuement Pedestal, and the
- * {@code /augments} staff command that hands them out.
+ * {@code /augments} staff command that hands them out, and {@code /augmentsockets} to edit what an item holds.
  */
 public final class AugmentsFeature implements Feature {
 
@@ -23,21 +23,23 @@ public final class AugmentsFeature implements Feature {
 
     private final SkillAugmentRegistry registry;
     private final AugmentsCommand command;
+    private final AugmentSocketsCommand socketsCommand;
     private final ImbuementRecipeRegistry imbuementRecipes;
     private final ItemFactory itemFactory;
 
     @Inject
-    AugmentsFeature(SkillAugmentRegistry registry, AugmentsCommand command, ImbuementRecipeRegistry imbuementRecipes,
-                    ItemFactory itemFactory) {
+    AugmentsFeature(SkillAugmentRegistry registry, AugmentsCommand command, AugmentSocketsCommand socketsCommand,
+                    ImbuementRecipeRegistry imbuementRecipes, ItemFactory itemFactory) {
         this.registry = registry;
         this.command = command;
+        this.socketsCommand = socketsCommand;
         this.imbuementRecipes = imbuementRecipes;
         this.itemFactory = itemFactory;
     }
 
     @Override
     public Collection<Command> commands() {
-        return List.of(command);
+        return List.of(command, socketsCommand);
     }
 
     @Override

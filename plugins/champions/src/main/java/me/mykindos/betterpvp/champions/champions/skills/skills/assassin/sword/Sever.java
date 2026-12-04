@@ -11,37 +11,20 @@ import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.components.champions.events.PlayerUseSkillEvent;
-import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
-import me.mykindos.betterpvp.core.utilities.UtilEntity;
-import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.UtilMath;
-import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import me.mykindos.betterpvp.core.utilities.UtilPlayer;
-import me.mykindos.betterpvp.core.utilities.UtilServer;
-import me.mykindos.betterpvp.core.utilities.events.EntityProperty;
-import org.bukkit.Sound;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.inventory.EquipmentSlot;
 
-import java.util.WeakHashMap;
 
+/**
+ * Sever: its config and description. What it does is {@link SeverInteraction}.
+ */
 @Singleton
 @SkillTags({SkillTag.MELEE, SkillTag.DEBUFF, SkillTag.OFFENSIVE})
-public class Sever extends Skill implements CooldownSkill, Listener {
+public class Sever extends Skill implements CooldownSkill {
     private double baseDuration;
     private double durationIncreasePerLevel;
     private double hitDistance;
-    private WeakHashMap<Player, Boolean> rightClicked = new WeakHashMap<>();
 
     @Inject
     Sever(Champions champions, ChampionsManager championsManager) {
@@ -91,58 +74,8 @@ public class Sever extends Skill implements CooldownSkill, Listener {
         return SkillType.SWORD;
     }
 
-    @EventHandler
-    public void onEntityInteract(PlayerInteractEntityEvent event) {
-        if (event.getHand() == EquipmentSlot.OFF_HAND) return;
-        if (event.getRightClicked() instanceof LivingEntity entity) {
-            rightClicked.put(event.getPlayer(), true);
-            onInteract(event.getPlayer(), entity);
-            event.setCancelled(true);
-        }
-
-    }
-
-    @EventHandler
-    public void onInteract(PlayerInteractEvent event) {
-        if (event.getHand() == EquipmentSlot.OFF_HAND || !event.getAction().isRightClick()) return;
-        if (BlockKinds.usable(event.getClickedBlock())) return;
-        if (!rightClicked.getOrDefault(event.getPlayer(), false)) { // This means onInteract wasn't called through onEntityInteract
-            if (championsManager.getCooldowns().hasCooldown(event.getPlayer(), "DoorAccess")) return;
-            onInteract(event.getPlayer(), null);
-        }
-        rightClicked.remove(event.getPlayer()); // Reset the flag for next interactions
-    }
-
-    private void onInteract(Player player, LivingEntity ent) {
-        if (!isHolding(player)) return;
-
-        int level = getLevel(player);
-        if (level <= 0) {
-            return;
-        }
-
-        final PlayerUseSkillEvent event = UtilServer.callEvent(new PlayerUseSkillEvent(player, this, level));
-        if (event.isCancelled()) {
-            return;
-        }
-
-        if (ent == null) {
-            player.getWorld().playSound(player.getLocation(), Sound.ENTITY_SPIDER_HURT, 1.0F, 0.5F);
-            UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.failed", getDisplayName().color(NamedTextColor.GREEN), Component.text(String.valueOf(level), NamedTextColor.GREEN));
-            return;
-        }
-
-        boolean withinRange = UtilMath.offset(player, ent) <= hitDistance;
-        if (UtilPlayer.isCreativeOrSpectator(ent) || UtilEntity.getRelation(player, ent) == EntityProperty.FRIENDLY || !withinRange) {
-            UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.failed", getDisplayName().color(NamedTextColor.GREEN), Component.text(String.valueOf(level), NamedTextColor.GREEN));
-            player.getWorld().playSound(player.getLocation(), Sound.ENTITY_SPIDER_HURT, 1.0F, 0.5F);
-        } else {
-            championsManager.getEffects().addEffect(ent, player, EffectTypes.BLEED, 1, (long) (getDuration(level) * 1000L));
-            UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.assassin.sever.severed", Component.text(ent.getName(), NamedTextColor.GREEN));
-            UtilMessage.message(ent, getClassType().getDisplayName(), "champions.skill.assassin.sever.severed-by", Component.text(player.getName(), NamedTextColor.GREEN));
-            player.getWorld().playSound(player.getLocation(), Sound.ENTITY_SPIDER_HURT, 1.0F, 1.5F);
-        }
-
+    double getHitDistance() {
+        return hitDistance;
     }
 
     @Override

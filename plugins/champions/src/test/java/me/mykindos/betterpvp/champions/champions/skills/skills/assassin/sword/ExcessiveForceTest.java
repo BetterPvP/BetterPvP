@@ -2,13 +2,16 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword;
 
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
-import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
+import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.CustomKnockbackEvent;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
-import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
+import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
+import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -19,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.mockito.Answers;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -48,23 +52,22 @@ class ExcessiveForceTest {
     private static final int LEVEL = 2;
 
     private final ChampionsManager manager = mock(ChampionsManager.class);
-    private final RoleManager roles = mock(RoleManager.class);
     private final CooldownManager cooldowns = mock(CooldownManager.class);
     private ExtendedYamlConfiguration config;
     private ServerMock server;
     private PlayerMock assassin;
     private PlayerMock target;
+    private ActorStateStore state;
     private ExcessiveForce force;
+    private ExcessiveForceInteraction interaction;
 
     @BeforeEach
     void setUp() throws IOException, InvalidConfigurationException {
         server = MockBukkit.mock();
         assassin = server.addPlayer();
         target = server.addPlayer();
-        when(manager.getRoles()).thenReturn(roles);
-        when(manager.getCooldowns()).thenReturn(cooldowns);
-        when(roles.hasRole(assassin, Role.ASSASSIN)).thenReturn(true);
         config = shippedConfig();
+        state = InteractionRuns.state();
         force = force();
     }
 
@@ -93,13 +96,13 @@ class ExcessiveForceTest {
     @Test
     @DisplayName("while active, a melee hit knocks back again at 75% strength")
     void activeHitsKnockBack() {
-        force.activate(assassin, LEVEL);
+        use();
 
         final DamageEvent hit = melee();
         hit.setKnockback(false);
-        force.setKnockback(hit);
+        interaction.setKnockback(assassin, hit);
         final CustomKnockbackEvent knockback = new CustomKnockbackEvent(target, assassin, 4.0, hit);
-        force.onKnockback(knockback);
+        interaction.onKnockback(knockback);
 
         assertTrue(hit.isKnockback());
         assertEquals(0.75, knockback.getMultiplier(), 1e-9);
@@ -110,9 +113,9 @@ class ExcessiveForceTest {
     void inactiveHitsDont() {
         final DamageEvent hit = melee();
         hit.setKnockback(false);
-        force.setKnockback(hit);
+        interaction.setKnockback(assassin, hit);
         final CustomKnockbackEvent knockback = new CustomKnockbackEvent(target, assassin, 4.0, hit);
-        force.onKnockback(knockback);
+        interaction.onKnockback(knockback);
 
         assertFalse(hit.isKnockback());
         assertEquals(1.0, knockback.getMultiplier(), 1e-9);
@@ -125,47 +128,48 @@ class ExcessiveForceTest {
         config.set("skills.assassin.excessiveforce.baseDuration", 0.0);
         config.set("skills.assassin.excessiveforce.durationPerLevel", 0.0);
         force = force();
-        force.activate(assassin, LEVEL);
+        use();
 
         Thread.sleep(2);
-        force.onUpdate();
+        interaction.expire(assassin, LEVEL);
 
         verify(cooldowns).removeCooldown(assassin, "Excessive Force", true);
         verify(cooldowns).use(eq(assassin), eq("Excessive Force"), eq(16.0), anyBoolean(), eq(true), anyBoolean(),
                 any(Predicate.class));
         final DamageEvent hit = melee();
         hit.setKnockback(false);
-        force.setKnockback(hit);
+        interaction.setKnockback(assassin, hit);
         assertFalse(hit.isKnockback());
     }
 
     @Test
-    @DisplayName("an assassin who changes class loses it without starting the cooldown")
+    @DisplayName("an assassin who unequips it or changes class loses it without starting the cooldown")
     @SuppressWarnings("unchecked")
-    void changingClassEndsIt() {
-        force.activate(assassin, LEVEL);
-        when(roles.hasRole(assassin, Role.ASSASSIN)).thenReturn(false);
+    void unequippingEndsIt() {
+        use();
+        force.invalidatePlayer(assassin, mock(Gamer.class, Answers.RETURNS_DEEP_STUBS));
 
-        force.onUpdate();
+        interaction.expire(assassin, LEVEL);
 
         verify(cooldowns, never()).use(any(Player.class), anyString(), anyDouble(), anyBoolean(), anyBoolean(),
                 anyBoolean(), any(Predicate.class));
         final DamageEvent hit = melee();
         hit.setKnockback(false);
-        force.setKnockback(hit);
+        interaction.setKnockback(assassin, hit);
         assertFalse(hit.isKnockback());
+    }
+
+    private void use() {
+        interaction.start(assassin, LEVEL, new InteractionContext());
     }
 
     private ExcessiveForce force() {
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(config);
-        final ExcessiveForce skill = new ExcessiveForce(champions, manager) {
-            @Override
-            protected int getLevel(Player player) {
-                return LEVEL;
-            }
-        };
+        final ExcessiveForce skill = new ExcessiveForce(champions, manager, state);
         skill.loadConfig();
+        interaction = new ExcessiveForceInteraction(skill, InteractionRuns.levels(LEVEL), mock(SkillCosts.class), state,
+                cooldowns);
         return skill;
     }
 

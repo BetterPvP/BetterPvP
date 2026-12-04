@@ -152,11 +152,9 @@ Knight moved entirely onto interactions in CLANS-228.
 
 ### Assassin
 
-The Assassin pilot moved Leap, Blink, Flash, Backstab, Shocking Strikes and Viper Strikes, and CLANS-218 moved Phantom
-Blade and the four bow skills (Marked for Death, Silencing Arrow, Smoke Arrow, Toxic Arrow) onto the shared projectile
-path. Still on listeners, for the next slice:
-
-- Sword: Evade and Illusion (channels: use `Running`, `ChannelInterrupts`, `blockingItem`), Excessive Force, Sever,
-  Slash, Concussion.
-- Passives: Combo Attack, Silencing Strikes, Recall, Smoke Bomb (Recall and Smoke Bomb toggle on drop).
-- Trait: Blur.
+Every loaded Assassin skill runs on interactions: the CLANS-227 pilot (Leap, Blink, Flash, Backstab, Shocking Strikes,
+Viper Strikes), CLANS-218 (Phantom Blade and the four bow skills), and CLANS-228 (Evade, Illusion, Excessive Force,
+Sever, Slash, Combo Attack, Silencing Strikes, Recall, Smoke Bomb). Handlers left as listeners, each for an event core
+has no input for: Sever's entity click, Evade's velocity, Excessive Force's knockback strength, Illusion's decoy
+dying, and Smoke Bomb's interact, pickup, effect-expiry and death. Concussion is deprecated and not loaded, so it
+stays as it is. The trait Blur is not ported.

@@ -85,6 +85,10 @@ public final class SkillAugmentTier implements Socketable {
      */
     @Override
     public @Nullable Component getSocketRefusal(@NotNull List<Socketable> socketed) {
+        final Component unimplemented = unimplementedRefusal();
+        if (unimplemented != null) {
+            return unimplemented;
+        }
         if (!augment.getKind().isOverride()) {
             return null;
         }
@@ -98,12 +102,17 @@ public final class SkillAugmentTier implements Socketable {
     }
 
     /**
-     * An augment that couldn't change any skill the item is used with is refused before anything else: a weapon is
-     * used with every skill of its weapon type, an armour piece with every passive of its role
+     * A crystal whose behaviour isn't in the game yet is refused first, whatever the item
+     * ({@link #unimplementedRefusal()}). Then an augment that couldn't change any skill the item is used with: a weapon
+     * is used with every skill of its weapon type, an armour piece with every passive of its role
      * ({@link AugmentUsability}). Then the one-override rule above applies.
      */
     @Override
     public @Nullable Component getSocketRefusal(@NotNull Item target, @NotNull List<Socketable> socketed) {
+        final Component unimplemented = unimplementedRefusal();
+        if (unimplemented != null) {
+            return unimplemented;
+        }
         if (!usableOn(target)) {
             return Translations.component("champions.augment.socket.no_skill", getSocketedName());
         }
@@ -122,6 +131,19 @@ public final class SkillAugmentTier implements Socketable {
             }
         }
         return true;
+    }
+
+    /**
+     * A crystal whose behaviour isn't in the game yet (a behaviour override with no {@link SkillOverride} bound, see
+     * {@link SkillAugmentRegistry}) would do nothing in a socket, so the pedestal refuses it. Staff can still give one.
+     *
+     * @return why this crystal can't be socketed, or null when its augment is implemented
+     */
+    @Nullable Component unimplementedRefusal() {
+        if (augment.isImplemented()) {
+            return null;
+        }
+        return Translations.component("champions.augment.socket.unimplemented", getSocketedName());
     }
 
     /**

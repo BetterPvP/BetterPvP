@@ -154,6 +154,38 @@ class SkillAugmentRegistryTest {
         assertTrue(Arrays.stream(target.getInventory().getContents()).allMatch(Objects::isNull));
     }
 
+    @Test
+    @DisplayName("only the behaviour overrides with a bound implementation are obtainable, on the real bindings")
+    void unimplementedOverridesAreGated() {
+        final List<String> gated = registry.getAugments().stream()
+                .filter(augment -> !augment.isImplemented())
+                .map(SkillAugment::getId)
+                .toList();
+        // Mage, Ranger, Brute and Warlock aren't on interactions yet (CLANS-228), so their overrides wait for them
+        assertEquals(List.of("maelstrom", "grappling-hook", "meteor", "glacial-wall", "cluster-bomb", "wildfire",
+                "crimson-tide", "blood-pact"), gated);
+        for (String id : List.of("shadowstep", "ambush", "juggernaut", "boomerang", "multishot", "echo")) {
+            assertTrue(registry.getAugment(id).orElseThrow().isObtainable(), id);
+        }
+        assertFalse(registry.getObtainableAugments().stream().anyMatch(augment -> gated.contains(augment.getId())));
+    }
+
+    @Test
+    @DisplayName("staff can still give an unimplemented crystal")
+    void commandStillGivesUnimplemented() {
+        final PlayerMock admin = harness.join("AugmentAdmin3");
+        final PlayerMock target = harness.join("AugmentTarget3");
+        final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemRegistry(),
+                harness.getServices().itemFactory());
+
+        command.execute(admin, harness.client(admin), target.getName(), "cluster-bomb");
+
+        assertEquals(List.of("champions:cluster_bomb_1"), Arrays.stream(target.getInventory().getContents())
+                .filter(Objects::nonNull)
+                .map(this::socketableKey)
+                .toList());
+    }
+
     private String socketableKey(ItemStack stack) {
         final SocketableItem item = (SocketableItem) harness.getServices().itemFactory().fromItemStack(stack)
                 .orElseThrow().getBaseItem();

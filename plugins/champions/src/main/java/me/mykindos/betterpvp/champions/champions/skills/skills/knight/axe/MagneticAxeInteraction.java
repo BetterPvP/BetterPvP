@@ -74,6 +74,24 @@ public class MagneticAxeInteraction extends SkillInteraction<MagneticAxe> implem
 
     @Override
     protected @NotNull InteractionResult start(@NotNull Player player, int level, @NotNull InteractionContext context) {
+        return throwAxe(player, level, AxeProjectile::new);
+    }
+
+    /**
+     * How a thrown axe is made: Magnetic Axe's own, or an override's ({@link BoomerangInteraction}).
+     */
+    @FunctionalInterface
+    interface AxeFactory {
+        @NotNull AxeProjectile create(Player caster, double hitboxSize, Location location, long aliveTime,
+                                      ItemStack axe, int slot, double damage, double speed, MagneticAxe skill,
+                                      DamageEventProcessor damageEventProcessor);
+    }
+
+    /**
+     * Throws the held axe as the projectile {@code factory} makes. This skill keeps the real axe while it flies and
+     * hands it back when it returns, whichever behaviour threw it.
+     */
+    @NotNull InteractionResult throwAxe(@NotNull Player player, int level, @NotNull AxeFactory factory) {
         if (!skill.isHolding(player)) return new InteractionResult.Fail(InteractionResult.FailReason.CONDITIONS);
 
         ItemStack axeItem = player.getInventory().getItemInMainHand();
@@ -85,7 +103,7 @@ public class MagneticAxeInteraction extends SkillInteraction<MagneticAxe> implem
         Vector perpendicularAxis = player.getLocation().getDirection().crossProduct(new Vector(0, 1, 0)).normalize();
         Location rightHandPosition = player.getLocation().add(0, 1, 0).add(perpendicularAxis.multiply(0.3));
 
-        AxeProjectile projectile = new AxeProjectile(
+        AxeProjectile projectile = factory.create(
                 player,
                 skill.getHitboxSize(),
                 rightHandPosition,
@@ -104,6 +122,12 @@ public class MagneticAxeInteraction extends SkillInteraction<MagneticAxe> implem
         data.computeIfAbsent(player, key -> new ArrayList<>()).add(projectile);
         return InteractionResult.Success.ADVANCE;
     }
+
+    /** @return the axes {@code player} has in flight */
+    @NotNull List<AxeProjectile> thrown(@NotNull Player player) {
+        return data.getOrDefault(player, List.of());
+    }
+
     @UpdateEvent
     public void checkCollide() {
         Iterator<Map.Entry<Player, List<AxeProjectile>>> iterator = data.entrySet().iterator();

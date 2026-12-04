@@ -111,6 +111,21 @@ class AugmentPedestalSocketingTest {
     }
 
     @Test
+    @DisplayName("a crystal whose behaviour isn't in the game yet is refused, even on an empty item it targets")
+    void anUnimplementedOverrideIsRefused() {
+        final BaseItem axe = item("core:standard_axe");
+        final AugmentCrystalItem meteor = crystal("meteor", 1);
+        final ItemInstance crystalInstance = itemFactory.create(meteor);
+        final ItemInstance empty = socketedItem(axe, 4);
+
+        assertTrue(meteor.getSocketable().canApply(axe), "Meteor targets axes");
+        assertFalse(new SocketableImbuementRecipe(itemFactory, axe, meteor).matches(List.of(crystalInstance, empty)));
+        final TranslatableComponent message = assertKey("champions.augment.socket.unimplemented",
+                SocketableImbuementRecipe.refusal(List.of(empty, crystalInstance)));
+        assertEquals(meteor.getTier().getSocketedName(), message.arguments().get(0).asComponent());
+    }
+
+    @Test
     @DisplayName("a crystal only goes on the items its augment can target")
     void crystalsOnlyGoOnItemsTheyTarget() {
         final BaseItem axe = item("core:standard_axe");
@@ -152,8 +167,8 @@ class AugmentPedestalSocketingTest {
         // It fits an axe, as every active augment does; it would just do nothing there
         assertTrue(multishot.getSocketable().canApply(axe));
 
-        // A skill-specific override whose skill has no behaviour override yet changes nothing anywhere
-        assertUnusable(crystal("meteor", 1), axe);
+        // A skill-specific override with no behaviour bound yet (Meteor) is refused as unimplemented instead, before
+        // this check: see anUnimplementedOverrideIsRefused
 
         // Level and stat augments change every skill they apply to
         assertAccepts(crystal("bow-mastery", 1), bow);

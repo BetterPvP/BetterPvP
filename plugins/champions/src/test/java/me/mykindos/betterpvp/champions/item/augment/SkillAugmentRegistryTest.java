@@ -1,0 +1,162 @@
+package me.mykindos.betterpvp.champions.item.augment;
+
+import me.mykindos.betterpvp.champions.Champions;
+import me.mykindos.betterpvp.champions.ChampionsComponent;
+import me.mykindos.betterpvp.champions.ChampionsHarness;
+import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
+import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
+import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
+import org.bukkit.NamespacedKey;
+import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.mockito.ArgumentCaptor;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.verify;
+
+/**
+ * The launch augments as Champions registers them with core, on the real component.
+ */
+@DisplayName("The skill augment registry")
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class SkillAugmentRegistryTest {
+
+    private PluginHarness<Champions, ChampionsComponent> harness;
+    private SkillAugmentRegistry registry;
+    private List<Skill> skills;
+
+    @BeforeAll
+    void boot() {
+        harness = ChampionsHarness.boot(AugmentsFeature.class);
+        registry = harness.getComponent().skillAugmentRegistry();
+        final ChampionsSkillManager manager = harness.getComponent().skillManager();
+        manager.loadSkills();
+        skills = new ArrayList<>(manager.getObjects().values());
+    }
+
+    @AfterAll
+    void stop() {
+        harness.close();
+    }
+
+    @Test
+    @DisplayName("registers every launch augment when the feature enables")
+    void launchAugmentsRegistered() {
+        assertEquals(SkillAugments.launch().stream().map(SkillAugment::getId).toList(),
+                registry.getAugments().stream().map(SkillAugment::getId).toList());
+    }
+
+    @Test
+    @DisplayName("gives core a socketable and an Augment Crystal for every tier")
+    void everyTierRegisteredWithCore() {
+        // The harness's socketable registry is a mock: core's own tests cover what it does with a registration
+        final SocketableRegistry socketables = harness.getServices().socketableRegistry();
+        final ArgumentCaptor<Socketable> registeredSocketables = ArgumentCaptor.forClass(Socketable.class);
+        final ArgumentCaptor<SocketableItem> registeredItems = ArgumentCaptor.forClass(SocketableItem.class);
+        verify(socketables, atLeastOnce()).register(registeredSocketables.capture(), registeredItems.capture());
+        final Map<NamespacedKey, SocketableItem> registered = new HashMap<>();
+        for (int i = 0; i < registeredSocketables.getAllValues().size(); i++) {
+            registered.put(registeredSocketables.getAllValues().get(i).getKey(), registeredItems.getAllValues().get(i));
+        }
+
+        final ItemRegistry items = harness.getServices().itemRegistry();
+        int tiers = 0;
+        for (SkillAugment augment : registry.getAugments()) {
+            for (int tier = 1; tier <= augment.getTiers(); tier++) {
+                tiers++;
+                final SocketableItem item = registered.get(augment.socketableKey(tier));
+                assertTrue(item != null, "No socketable for " + augment.socketableKey(tier));
+                final SkillAugmentTier augmentTier = (SkillAugmentTier) item.getSocketable();
+                assertSame(augment, augmentTier.getAugment());
+                assertEquals(tier, augmentTier.getTier());
+
+                final AugmentCrystalItem crystal = (AugmentCrystalItem) items.getItem(augment.crystalKey(tier));
+                assertSame(item, crystal);
+                assertEquals(augment.rarity(tier),
+                        harness.getServices().itemFactory().create(crystal).getRarity());
+                assertFalse(augmentTier.canApply(crystal), "A crystal can't hold a crystal");
+            }
+        }
+        assertEquals(56, tiers);
+        assertEquals(56, registry.getCrystals().size());
+        assertEquals(56, registered.size());
+    }
+
+    @Test
+    @DisplayName("aims every skill-specific augment at a real skill of the right slot")
+    void skillSpecificTargetsExist() {
+        for (SkillAugment augment : registry.getAugments()) {
+            if (augment.getTarget() != AugmentTarget.SKILL) {
+                continue;
+            }
+            final List<Skill> targets = skills.stream().filter(augment::appliesTo).toList();
+            assertEquals(1, targets.size(), augment.getId() + " targets " + targets);
+            assertEquals(augment.getSkillType(), targets.getFirst().getType(), augment.getId());
+        }
+    }
+
+    @Test
+    @DisplayName("lets every augment affect at least one skill")
+    void everyAugmentAffectsSomething() {
+        for (SkillAugment augment : registry.getAugments()) {
+            assertTrue(skills.stream().anyMatch(augment::appliesTo), augment.getId() + " affects no skill");
+        }
+    }
+
+    @Test
+    @DisplayName("hands out every tier of an augment's crystals with /augments")
+    void commandGivesEveryTier() {
+        final PlayerMock admin = harness.join("AugmentAdmin");
+        final PlayerMock target = harness.join("AugmentTarget");
+        final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemRegistry(),
+                harness.getServices().itemFactory());
+
+        command.execute(admin, harness.client(admin), target.getName(), "swiftness");
+
+        final List<String> given = Arrays.stream(target.getInventory().getContents())
+                .filter(Objects::nonNull)
+                .map(this::socketableKey)
+                .toList();
+        assertEquals(List.of("champions:swiftness_1", "champions:swiftness_2", "champions:swiftness_3",
+                "champions:swiftness_4"), given);
+    }
+
+    @Test
+    @DisplayName("gives nothing for an augment it doesn't know")
+    void commandRejectsUnknownAugment() {
+        final PlayerMock admin = harness.join("AugmentAdmin2");
+        final PlayerMock target = harness.join("AugmentTarget2");
+        final AugmentsCommand command = new AugmentsCommand(registry, harness.getServices().itemRegistry(),
+                harness.getServices().itemFactory());
+
+        command.execute(admin, harness.client(admin), target.getName(), "not-an-augment");
+
+        assertTrue(Arrays.stream(target.getInventory().getContents()).allMatch(Objects::isNull));
+    }
+
+    private String socketableKey(ItemStack stack) {
+        final SocketableItem item = (SocketableItem) harness.getServices().itemFactory().fromItemStack(stack)
+                .orElseThrow().getBaseItem();
+        return item.getSocketable().getKey().toString();
+    }
+}

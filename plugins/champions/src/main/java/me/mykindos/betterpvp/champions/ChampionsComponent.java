@@ -6,6 +6,7 @@ import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.npc.KitSelectorListener;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
+import me.mykindos.betterpvp.champions.item.augment.SkillAugmentRegistry;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
 
@@ -24,6 +25,8 @@ public interface ChampionsComponent extends ChampionsServices {
     ChampionsSkillManager skillManager();
 
     KitSelectorListener kitSelectorListener();
+
+    SkillAugmentRegistry skillAugmentRegistry();
 
     @Component.Factory
     interface Factory {

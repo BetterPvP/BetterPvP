@@ -23,6 +23,7 @@ import me.mykindos.betterpvp.champions.item.KatanaFeature;
 import me.mykindos.betterpvp.champions.item.LegendsFeature;
 import me.mykindos.betterpvp.champions.item.SuppliesFeature;
 import me.mykindos.betterpvp.champions.item.WeaponsFeature;
+import me.mykindos.betterpvp.champions.item.augment.AugmentsFeature;
 import me.mykindos.betterpvp.champions.settings.SettingsFeature;
 import me.mykindos.betterpvp.champions.stats.StatsFeature;
 import me.mykindos.betterpvp.champions.tips.TipsFeature;
@@ -104,6 +105,11 @@ interface ChampionsModule {
     @IntoMap
     @ClassKey(SuppliesFeature.class)
     Feature supplies(SuppliesFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(AugmentsFeature.class)
+    Feature augments(AugmentsFeature feature);
 
     @Provides
     @Singleton

@@ -1,0 +1,4 @@
+# Skill augments (Augment Crystals). See docs/SKILL_AUGMENTS.md.
+# Each augment has its own section, keyed by its id:
+#   enabled, drop-weight, reroll-weight, and tiers.<tier>.<value> for every per-tier value.
+# Missing values are filled in with their defaults when Champions loads.

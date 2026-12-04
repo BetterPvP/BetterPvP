@@ -1,0 +1,352 @@
+package me.mykindos.betterpvp.champions.item.augment;
+
+import com.google.common.base.Preconditions;
+import lombok.Getter;
+import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
+import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
+import me.mykindos.betterpvp.core.components.champions.SkillType;
+import me.mykindos.betterpvp.core.item.ItemRarity;
+import me.mykindos.betterpvp.core.locale.Translations;
+import net.kyori.adventure.text.Component;
+import org.bukkit.NamespacedKey;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.function.Predicate;
+
+/**
+ * One augment of the catalogue, such as Swiftness or Multishot, with all its tiers. Each tier is socketed as its own
+ * {@link SkillAugmentTier} and comes as its own {@link AugmentCrystalItem}.
+ * <p>
+ * The id, kind, base rarity, tier count and target are fixed in code because socketed items store a key made from
+ * the id and tier. The per-tier values and the drop and reroll weights come from {@code augments.yml}.
+ */
+@Getter
+public final class SkillAugment {
+
+    public static final String NAMESPACE = "champions";
+
+    private final @NotNull String id;
+    private final @NotNull String name;
+    private final @NotNull AugmentKind kind;
+    private final @NotNull ItemRarity baseRarity;
+    private final int tiers;
+    private final @NotNull AugmentTarget target;
+    private final @Nullable Role skillRole;
+    private final @Nullable String skillName;
+    private final @Nullable SkillType skillType;
+    private final @NotNull Predicate<IChampionsSkill> requirement;
+    private final @NotNull List<AugmentValue> values;
+    private final int defaultDropWeight;
+    private final int defaultRerollWeight;
+
+    private boolean enabled = true;
+    private int dropWeight;
+    private int rerollWeight;
+    private final double[][] tierValues;
+
+    private SkillAugment(Builder builder) {
+        Preconditions.checkArgument(builder.id.matches("[a-z0-9]+(-[a-z0-9]+)*"), "Augment id %s is not kebab case",
+                builder.id);
+        Preconditions.checkArgument(builder.tiers >= 1, "Augment %s has no tiers", builder.id);
+        Preconditions.checkArgument(builder.baseRarity.ordinal() + builder.tiers - 1 <= ItemRarity.LEGENDARY.ordinal(),
+                "Augment %s would reach past Legendary at its top tier", builder.id);
+        Preconditions.checkArgument((builder.target == AugmentTarget.SKILL) == (builder.skillName != null),
+                "Augment %s must name a skill exactly when it targets one", builder.id);
+        for (AugmentValue value : builder.values) {
+            Preconditions.checkArgument(value.defaults().size() == 1 || value.defaults().size() == builder.tiers,
+                    "Value %s of augment %s needs one default or one per tier", value.name(), builder.id);
+        }
+        Preconditions.checkArgument(builder.values.stream().map(AugmentValue::name).distinct().count()
+                == builder.values.size(), "Augment %s has two values with the same name", builder.id);
+
+        this.id = builder.id;
+        this.name = builder.name;
+        this.kind = builder.kind;
+        this.baseRarity = builder.baseRarity;
+        this.tiers = builder.tiers;
+        this.target = builder.target;
+        this.skillRole = builder.skillRole;
+        this.skillName = builder.skillName;
+        this.skillType = builder.skillType;
+        this.requirement = builder.requirement;
+        this.values = List.copyOf(builder.values);
+        this.defaultDropWeight = builder.dropWeight;
+        this.defaultRerollWeight = builder.rerollWeight;
+        this.dropWeight = builder.dropWeight;
+        this.rerollWeight = builder.rerollWeight;
+        this.tierValues = new double[tiers][values.size()];
+        for (int tier = 1; tier <= tiers; tier++) {
+            for (int i = 0; i < values.size(); i++) {
+                tierValues[tier - 1][i] = values.get(i).defaultAt(tier);
+            }
+        }
+    }
+
+    /**
+     * Starts an augment.
+     *
+     * @param id         its id in kebab case, saved on items so it must never change
+     * @param name       its English name, for logs
+     * @param kind       what it does
+     * @param baseRarity the rarity of tier I
+     * @param tiers      how many tiers it has
+     */
+    public static Builder builder(String id, String name, AugmentKind kind, ItemRarity baseRarity, int tiers) {
+        return new Builder(id, name, kind, baseRarity, tiers);
+    }
+
+    /**
+     * @return the rarity of {@code tier}: the base rarity moved up one step for each tier above I
+     */
+    public @NotNull ItemRarity rarity(int tier) {
+        checkTier(tier);
+        return ItemRarity.values()[baseRarity.ordinal() + tier - 1];
+    }
+
+    /**
+     * @return the key of the socketable for {@code tier}, such as {@code champions:sword_mastery_2}
+     */
+    public @NotNull NamespacedKey socketableKey(int tier) {
+        checkTier(tier);
+        return new NamespacedKey(NAMESPACE, id.replace('-', '_') + "_" + tier);
+    }
+
+    /**
+     * @return the key of the Augment Crystal item for {@code tier}, such as {@code champions:sword_mastery_2_crystal}
+     */
+    public @NotNull NamespacedKey crystalKey(int tier) {
+        return new NamespacedKey(NAMESPACE, socketableKey(tier).getKey() + "_crystal");
+    }
+
+    /**
+     * @return the kinds of item this augment can be socketed into
+     */
+    public @NotNull Set<AugmentSlot> slots() {
+        return switch (target) {
+            case SWORD, AXE, BOW, ACTIVE -> EnumSet.of(AugmentSlot.WEAPON);
+            case PASSIVE -> EnumSet.of(AugmentSlot.ARMOR);
+            case ANY -> EnumSet.allOf(AugmentSlot.class);
+            case SKILL -> skillType != null && skillType.isPassive()
+                    ? EnumSet.of(AugmentSlot.ARMOR)
+                    : EnumSet.of(AugmentSlot.WEAPON);
+        };
+    }
+
+    /**
+     * @param weaponType the skill type of a weapon, or null for an item that is no skill weapon
+     * @return whether a weapon of that type accepts this augment
+     */
+    public boolean acceptsWeapon(@Nullable SkillType weaponType) {
+        if (weaponType == null || !isWeaponType(weaponType)) {
+            return false;
+        }
+        return switch (target) {
+            case SWORD -> weaponType == SkillType.SWORD;
+            case AXE -> weaponType == SkillType.AXE;
+            case BOW -> weaponType == SkillType.BOW;
+            case ACTIVE, ANY -> true;
+            case PASSIVE -> false;
+            case SKILL -> weaponType == skillType;
+        };
+    }
+
+    /**
+     * @param armorRole the role whose armour a piece is, or null if it is no role's armour
+     * @return whether that armour piece accepts this augment
+     */
+    public boolean acceptsArmor(@Nullable Role armorRole) {
+        return switch (target) {
+            case PASSIVE, ANY -> true;
+            case SKILL -> skillType != null && skillType.isPassive() && armorRole != null && armorRole == skillRole;
+            case SWORD, AXE, BOW, ACTIVE -> false;
+        };
+    }
+
+    /**
+     * Whether this augment can affect {@code skill}. It still only affects it for a player who has the skill equipped
+     * and the crystal socketed where it counts.
+     */
+    public boolean appliesTo(@NotNull IChampionsSkill skill) {
+        final SkillType type = skill.getType();
+        if (type == null || type == SkillType.GLOBAL || type == SkillType.TRAIT) {
+            return false;
+        }
+        final boolean targeted = switch (target) {
+            case SWORD -> type == SkillType.SWORD;
+            case AXE -> type == SkillType.AXE;
+            case BOW -> type == SkillType.BOW;
+            case ACTIVE -> isWeaponType(type);
+            case PASSIVE -> type.isPassive();
+            case ANY -> isWeaponType(type) || type.isPassive();
+            case SKILL -> skill.getClassType() == skillRole && skill.getName().equalsIgnoreCase(skillName);
+        };
+        return targeted && requirement.test(skill);
+    }
+
+    /**
+     * @return the value named {@code valueName} at {@code tier}
+     */
+    public double value(@NotNull String valueName, int tier) {
+        checkTier(tier);
+        for (int i = 0; i < values.size(); i++) {
+            if (values.get(i).name().equals(valueName)) {
+                return tierValues[tier - 1][i];
+            }
+        }
+        throw new IllegalArgumentException("Augment " + id + " has no value " + valueName);
+    }
+
+    /**
+     * @return every value at {@code tier}, in the order they are declared
+     */
+    public @NotNull List<Double> values(int tier) {
+        checkTier(tier);
+        final List<Double> result = new ArrayList<>(values.size());
+        for (double value : tierValues[tier - 1]) {
+            result.add(value);
+        }
+        return result;
+    }
+
+    /**
+     * Reads the tunable parts of this augment from {@code config}, saving the defaults of any that are missing.
+     */
+    public void load(@NotNull AugmentConfig config) {
+        enabled = config.get(id + ".enabled", true, Boolean.class);
+        dropWeight = config.get(id + ".drop-weight", defaultDropWeight, Number.class).intValue();
+        rerollWeight = config.get(id + ".reroll-weight", defaultRerollWeight, Number.class).intValue();
+        for (int tier = 1; tier <= tiers; tier++) {
+            for (int i = 0; i < values.size(); i++) {
+                final AugmentValue value = values.get(i);
+                final String path = id + ".tiers." + tier + "." + value.name();
+                tierValues[tier - 1][i] = config.get(path, value.defaultAt(tier), Number.class).doubleValue();
+            }
+        }
+    }
+
+    /**
+     * @return the translatable name of this augment, without a tier
+     */
+    public @NotNull Component displayName() {
+        return Translations.component("champions.augment." + id + ".name");
+    }
+
+    /**
+     * @return the base key of this augment's translatable description lines
+     */
+    public @NotNull String descriptionKey() {
+        return "champions.augment." + id + ".description";
+    }
+
+    @Override
+    public String toString() {
+        return "SkillAugment[" + id + "]";
+    }
+
+    private void checkTier(int tier) {
+        Preconditions.checkArgument(tier >= 1 && tier <= tiers, "Augment %s has no tier %s", id, tier);
+    }
+
+    private static boolean isWeaponType(SkillType type) {
+        return type == SkillType.SWORD || type == SkillType.AXE || type == SkillType.BOW;
+    }
+
+    /**
+     * Builds a {@link SkillAugment}.
+     */
+    public static final class Builder {
+
+        private final String id;
+        private final String name;
+        private final AugmentKind kind;
+        private final ItemRarity baseRarity;
+        private final int tiers;
+        private AugmentTarget target = AugmentTarget.ANY;
+        private Role skillRole;
+        private String skillName;
+        private SkillType skillType;
+        private Predicate<IChampionsSkill> requirement = skill -> true;
+        private final List<AugmentValue> values = new ArrayList<>();
+        private int dropWeight;
+        private int rerollWeight;
+
+        private Builder(String id, String name, AugmentKind kind, ItemRarity baseRarity, int tiers) {
+            this.id = id;
+            this.name = name;
+            this.kind = kind;
+            this.baseRarity = baseRarity;
+            this.tiers = tiers;
+        }
+
+        /** Targets a slot or group of skills. Use {@link #skill} to target one named skill. */
+        public Builder target(AugmentTarget target) {
+            Preconditions.checkArgument(target != AugmentTarget.SKILL, "Use skill(...) to target one skill");
+            this.target = target;
+            return this;
+        }
+
+        /** Targets one named skill, which a weapon of {@code type} or that role's armour uses. */
+        public Builder skill(Role role, String name, SkillType type) {
+            this.target = AugmentTarget.SKILL;
+            this.skillRole = role;
+            this.skillName = name;
+            this.skillType = type;
+            return this;
+        }
+
+        /** Only affects skills that have {@code tag}. */
+        public Builder requires(SkillTag tag) {
+            return requires(skill -> skill.hasSkillTag(tag));
+        }
+
+        /** Only affects skills that pass {@code requirement}, on top of any earlier requirement. */
+        public Builder requires(Predicate<IChampionsSkill> requirement) {
+            this.requirement = this.requirement.and(requirement);
+            return this;
+        }
+
+        public Builder value(AugmentValue value) {
+            this.values.add(value);
+            return this;
+        }
+
+        /** The default drop and reroll weights, relative across the whole Augment Crystal pool. */
+        public Builder weights(int drop, int reroll) {
+            this.dropWeight = drop;
+            this.rerollWeight = reroll;
+            return this;
+        }
+
+        public SkillAugment build() {
+            return new SkillAugment(this);
+        }
+    }
+
+    /**
+     * @return {@code tier} as a Roman numeral, such as III
+     */
+    public static @NotNull String numeral(int tier) {
+        return switch (tier) {
+            case 1 -> "I";
+            case 2 -> "II";
+            case 3 -> "III";
+            case 4 -> "IV";
+            case 5 -> "V";
+            default -> Integer.toString(tier);
+        };
+    }
+
+    /**
+     * @return the id of an augment as written in an argument, such as {@code sword-mastery}
+     */
+    public static @NotNull String normaliseId(@NotNull String argument) {
+        return argument.toLowerCase(Locale.ROOT).replace('_', '-');
+    }
+}

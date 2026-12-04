@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class ChampionsFeatureRolesTest {
 
-    private static final Set<String> ALL = Set.of("AchievementsFeature", "AdminFeature", "ArmorFeature",
+    private static final Set<String> ALL = Set.of("AchievementsFeature", "AdminFeature", "ArmorFeature", "AugmentsFeature",
             "BuildsFeature", "CombatFeature", "KatanaFeature", "LegendsFeature", "RolesFeature", "SettingsFeature",
             "SkillsFeature", "StatsFeature", "SuppliesFeature", "TipsFeature", "WeaponsFeature");
 

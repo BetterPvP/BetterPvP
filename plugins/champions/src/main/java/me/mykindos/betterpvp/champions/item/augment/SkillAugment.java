@@ -42,6 +42,10 @@ public final class SkillAugment {
     private final @Nullable String skillName;
     private final @Nullable SkillType skillType;
     private final @NotNull Predicate<IChampionsSkill> requirement;
+    /** The tags a skill needs for this augment to affect it, for lore. */
+    private final @NotNull Set<SkillTag> requiredTags;
+    /** The translation keys of the requirements that are not tags, for lore, such as Echo's. */
+    private final @NotNull List<String> requirementKeys;
     private final @NotNull List<AugmentValue> values;
     private final int defaultDropWeight;
     private final int defaultRerollWeight;
@@ -81,6 +85,8 @@ public final class SkillAugment {
         this.skillName = builder.skillName;
         this.skillType = builder.skillType;
         this.requirement = builder.requirement;
+        this.requiredTags = builder.requiredTags.isEmpty() ? Set.of() : Set.copyOf(EnumSet.copyOf(builder.requiredTags));
+        this.requirementKeys = List.copyOf(builder.requirementKeys);
         this.values = List.copyOf(builder.values);
         this.defaultDropWeight = builder.dropWeight;
         this.defaultRerollWeight = builder.rerollWeight;
@@ -260,6 +266,34 @@ public final class SkillAugment {
     }
 
     /**
+     * @return the translatable name of this augment's kind, such as Level or Behaviour Override
+     */
+    public @NotNull Component kindName() {
+        return Translations.component("champions.augment.kind." + kind.name().toLowerCase(Locale.ROOT).replace('_', '-'));
+    }
+
+    /**
+     * @return the translatable name of the skills this augment targets: the named skill and its role, or a group of
+     * skills such as the equipped sword skill
+     */
+    public @NotNull Component targetName() {
+        if (target == AugmentTarget.SKILL && skillRole != null && skillName != null) {
+            final String skillKey = "champions.skill." + skillRole.name().toLowerCase(Locale.ROOT) + "."
+                    + skillName.toLowerCase(Locale.ROOT).replace(' ', '-') + ".name";
+            return Translations.component("champions.augment.target.skill", Translations.component(skillKey),
+                    skillRole.getDisplayName());
+        }
+        return Translations.component("champions.augment.target." + target.name().toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * @return the translatable name of the value named {@code valueName}, such as Cooldown Reduction
+     */
+    public static @NotNull Component valueName(@NotNull String valueName) {
+        return Translations.component("champions.augment.value." + valueName);
+    }
+
+    /**
      * @return the base key of this augment's translatable description lines
      */
     public @NotNull String descriptionKey() {
@@ -294,6 +328,8 @@ public final class SkillAugment {
         private String skillName;
         private SkillType skillType;
         private Predicate<IChampionsSkill> requirement = skill -> true;
+        private final Set<SkillTag> requiredTags = EnumSet.noneOf(SkillTag.class);
+        private final List<String> requirementKeys = new ArrayList<>();
         private final List<AugmentValue> values = new ArrayList<>();
         private int dropWeight;
         private int rerollWeight;
@@ -324,6 +360,7 @@ public final class SkillAugment {
 
         /** Only affects skills that have {@code tag}. */
         public Builder requires(SkillTag tag) {
+            this.requiredTags.add(tag);
             return requires(skill -> skill.hasSkillTag(tag));
         }
 
@@ -331,6 +368,15 @@ public final class SkillAugment {
         public Builder requires(Predicate<IChampionsSkill> requirement) {
             this.requirement = this.requirement.and(requirement);
             return this;
+        }
+
+        /**
+         * Only affects skills that pass {@code requirement}, which crystal lore describes with the line at
+         * {@code translationKey}.
+         */
+        public Builder requires(Predicate<IChampionsSkill> requirement, String translationKey) {
+            this.requirementKeys.add(translationKey);
+            return requires(requirement);
         }
 
         public Builder value(AugmentValue value) {

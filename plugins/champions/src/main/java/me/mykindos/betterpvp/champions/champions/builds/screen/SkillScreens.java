@@ -12,6 +12,10 @@ import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.champions.champions.skills.traits.Trait;
 import me.mykindos.betterpvp.champions.combat.RoleBowService;
+import me.mykindos.betterpvp.champions.item.augment.AugmentContext;
+import me.mykindos.betterpvp.champions.item.augment.AugmentResolver;
+import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
+import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -70,15 +74,20 @@ public class SkillScreens {
     private final ChampionsSkillManager skillManager;
     private final RoleBowService roleBowService;
     private final RoleManager roleManager;
+    private final AugmentResolver augments;
+    private final AugmentSkillOverrides overrides;
 
     @Inject
     SkillScreens(GuiScreens screens, BuildManager buildManager, ChampionsSkillManager skillManager,
-                        RoleBowService roleBowService, RoleManager roleManager) {
+                        RoleBowService roleBowService, RoleManager roleManager, AugmentResolver augments,
+                        AugmentSkillOverrides overrides) {
         this.screens = screens;
         this.buildManager = buildManager;
         this.skillManager = skillManager;
         this.roleBowService = roleBowService;
         this.roleManager = roleManager;
+        this.augments = augments;
+        this.overrides = overrides;
     }
 
     /** Opens the class screen with a tab for every class, starting on the class the player wears or wore last. */
@@ -332,15 +341,61 @@ public class SkillScreens {
         };
     }
 
+    /**
+     * A skill's tooltip as {@code viewer} sees it. For a skill in their active build it shows the augments that affect
+     * it right now: the boosted level, values with their modifiers, and, when a behaviour override rewrites the skill,
+     * the override's description in place of the skill's own.
+     */
     private Component skillTip(Skill skill, Player viewer) {
         final Locale locale = viewer.locale();
+        final AugmentContext applying = augments.getAugments(viewer, skill);
+        final Optional<AugmentContext.ActiveAugment> override = applying.isEmpty()
+                ? Optional.empty()
+                : overrides.getApplied(viewer, skill).map(AugmentSkillOverrides.Applied::augment);
+
         final List<Component> lines = new ArrayList<>();
-        lines.add(skill.getDisplayName().color(NamedTextColor.WHITE).decorate(TextDecoration.BOLD));
+        Component name = skill.getDisplayName().color(NamedTextColor.WHITE).decorate(TextDecoration.BOLD);
+        if (override.isPresent()) {
+            name = name.append(Component.space()).append(Translations.component("champions.menu.skill.overridden")
+                    .color(override.get().tier().getRarity().getColor()).decoration(TextDecoration.BOLD, false));
+        }
+        lines.add(name);
         if (skill.getTags() != null) {
             lines.add(skill.getTags());
         }
+
+        final int buildLevel = skill.getBuildLevel(viewer);
+        final int bonusLevels = buildLevel > 0 ? skill.getBonusLevels(viewer) : 0;
+        final int augmentLevels = Math.min(bonusLevels, applying.bonusLevels());
+        if (augmentLevels > 0) {
+            lines.add(Translations.component("champions.menu.skill.augment-level",
+                    Component.text(buildLevel + bonusLevels, NamedTextColor.GREEN),
+                    Component.text(augmentLevels, NamedTextColor.GREEN)).color(NamedTextColor.GRAY));
+        }
         lines.add(Component.empty());
-        Arrays.stream(skill.getDescription(viewer, 1)).map(line -> line.colorIfAbsent(NamedTextColor.GRAY)).forEach(lines::add);
+
+        if (override.isPresent()) {
+            final SkillAugmentTier tier = override.get().tier();
+            lines.add(Translations.component("champions.menu.skill.overridden-by",
+                    tier.getSocketedName().color(tier.getRarity().getColor())).color(NamedTextColor.GRAY));
+            tier.getEffectLines().forEach(lines::add);
+        } else {
+            final int level = Math.max(1, buildLevel + bonusLevels);
+            Arrays.stream(skill.getDescription(viewer, level)).map(line -> line.colorIfAbsent(NamedTextColor.GRAY)).forEach(lines::add);
+        }
+
+        if (!applying.isEmpty()) {
+            lines.add(Component.empty());
+            lines.add(Translations.component("champions.menu.skill.augments").color(NamedTextColor.GRAY));
+            for (AugmentContext.ActiveAugment active : applying.augments()) {
+                Component entry = Component.text("- ", NamedTextColor.DARK_GRAY)
+                        .append(active.tier().getSocketedName().color(active.tier().getRarity().getColor()));
+                if (active.copies() > 1) {
+                    entry = entry.append(Component.text(" ×" + active.copies(), NamedTextColor.WHITE));
+                }
+                lines.add(entry);
+            }
+        }
         return render(Component.join(JoinConfiguration.newlines(), lines), locale);
     }
 

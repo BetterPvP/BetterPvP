@@ -9,8 +9,12 @@ import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableGroup;
 import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.utilities.ComponentWrapper;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
+import net.kyori.adventure.text.JoinConfiguration;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.NotNull;
@@ -30,6 +34,9 @@ import java.util.StringJoiner;
  */
 @Getter
 public final class SkillAugmentTier implements Socketable {
+
+    /** The width augment lore wraps at, as other item lore does. */
+    private static final int WRAP_WIDTH = 30;
 
     private final @NotNull SkillAugment augment;
     private final int tier;
@@ -200,6 +207,106 @@ public final class SkillAugmentTier implements Socketable {
     }
 
     /**
+     * The lore of this tier's Augment Crystal: its kind and tier, what it does, which skills it affects and what it
+     * does at every tier. The kinds of item it fits are listed under it by the socketable item's own lore.
+     */
+    @Override
+    public @NotNull List<Component> getItemDescriptionLines() {
+        final List<Component> lines = new ArrayList<>();
+        final Component kind = augment.kindName().color(getRarity().getColor());
+        lines.add(augment.getTiers() > 1
+                ? Translations.component("champions.augment.lore.header", kind,
+                        Component.text(SkillAugment.numeral(tier), NamedTextColor.WHITE),
+                        Component.text(SkillAugment.numeral(augment.getTiers()), NamedTextColor.WHITE))
+                        .color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false)
+                : Translations.component("champions.augment.lore.header.single", kind)
+                        .color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
+        lines.addAll(getDescriptionLines());
+
+        lines.add(Component.empty());
+        lines.add(wrapped(Translations.component("champions.augment.lore.affects",
+                augment.targetName().color(NamedTextColor.WHITE))));
+        if (!augment.getRequiredTags().isEmpty()) {
+            final List<Component> tags = augment.getRequiredTags().stream()
+                    .sorted()
+                    .map(tag -> Translations.component(tag.getTranslationKey()).color(tag.getColor()))
+                    .toList();
+            lines.add(wrapped(Translations.component("champions.augment.lore.requires-tags",
+                    Component.join(JoinConfiguration.commas(true), tags))));
+        }
+        for (String requirement : augment.getRequirementKeys()) {
+            lines.add(wrapped(Translations.component(requirement)));
+        }
+
+        final List<Component> tiers = tierLines();
+        if (!tiers.isEmpty()) {
+            lines.add(Component.empty());
+            lines.add(Translations.component("champions.augment.lore.tiers")
+                    .color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
+            lines.addAll(tiers);
+        }
+        return lines;
+    }
+
+    /**
+     * One line per tier with the values that change from tier to tier, this tier's highlighted. Values that are the
+     * same at every tier are left out, since the description above already shows them.
+     */
+    private @NotNull List<Component> tierLines() {
+        if (augment.getTiers() <= 1) {
+            return List.of();
+        }
+        final List<AugmentValue> declared = augment.getValues();
+        final List<Integer> changing = new ArrayList<>();
+        for (int i = 0; i < declared.size(); i++) {
+            final int index = i;
+            final double first = augment.values(1).get(index);
+            for (int other = 2; other <= augment.getTiers(); other++) {
+                if (augment.values(other).get(index) != first) {
+                    changing.add(index);
+                    break;
+                }
+            }
+        }
+        if (changing.isEmpty()) {
+            return List.of();
+        }
+
+        final List<Component> lines = new ArrayList<>(augment.getTiers());
+        for (int other = 1; other <= augment.getTiers(); other++) {
+            final boolean current = other == tier;
+            final List<Double> values = augment.values(other);
+            final List<Component> parts = new ArrayList<>(changing.size());
+            for (int index : changing) {
+                final AugmentValue value = declared.get(index);
+                final Component amount = current
+                        ? value.render(values.get(index))
+                        : Component.text(value.format().text(values.get(index)), NamedTextColor.DARK_GRAY);
+                parts.add(Translations.component("champions.augment.lore.tier-value",
+                        SkillAugment.valueName(value.name()), amount));
+            }
+            final TextColor colour = current ? NamedTextColor.WHITE : NamedTextColor.DARK_GRAY;
+            lines.add(Component.text(SkillAugment.numeral(other) + " ", colour)
+                    .append(Component.join(JoinConfiguration.commas(true), parts).color(colour))
+                    .decoration(TextDecoration.ITALIC, false));
+        }
+        return lines;
+    }
+
+    /**
+     * The lines of what this tier does, without deferred wrapping, for screens that are not item lore (such as the
+     * build menu), which can't wrap them per viewer.
+     */
+    public @NotNull List<Component> getEffectLines() {
+        return Arrays.asList(Translations.componentLines(augment.descriptionKey(), renderedValues(augment.values(tier))));
+    }
+
+    private static @NotNull Component wrapped(@NotNull Component line) {
+        return ComponentWrapper.markForWrap(line.colorIfAbsent(NamedTextColor.GRAY)
+                .decoration(TextDecoration.ITALIC, false), WRAP_WIDTH);
+    }
+
+    /**
      * Copies of a level or stat augment stack, so their lore shows the total: {@code count} Axe Mastery II give 2 ×
      * {@code count} levels. A behaviour override doesn't stack (one per item), so it keeps its own values.
      */
@@ -235,12 +342,22 @@ public final class SkillAugmentTier implements Socketable {
         return stacked;
     }
 
+    /**
+     * The description lines for {@code values}, marked to be word-wrapped per viewer, since a description can run
+     * longer than a lore line in any language.
+     */
     private @NotNull List<Component> describe(List<Double> values) {
+        return Arrays.stream(Translations.componentLines(augment.descriptionKey(), renderedValues(values)))
+                .map(line -> ComponentWrapper.markForWrap(line, WRAP_WIDTH))
+                .toList();
+    }
+
+    private @NotNull ComponentLike[] renderedValues(List<Double> values) {
         final ComponentLike[] args = new ComponentLike[values.size()];
         for (int i = 0; i < values.size(); i++) {
             args[i] = augment.getValues().get(i).render(values.get(i));
         }
-        return Arrays.asList(Translations.componentLines(augment.descriptionKey(), args));
+        return args;
     }
 
     @Override

@@ -91,6 +91,17 @@ public interface Socketable {
     }
 
     /**
+     * The lines shown on the item this socketable comes as, such as a rune or an Augment Crystal, above the list of
+     * items it fits. Defaults to {@link #getDescriptionLines()}; a socketable that has more to say about itself before
+     * it is socketed, such as an augment's kind, tiers and targets, overrides this.
+     *
+     * @return The lines of the socketable's own item
+     */
+    default @NotNull List<Component> getItemDescriptionLines() {
+        return getDescriptionLines();
+    }
+
+    /**
      * Gets the description of {@code count} copies of this socketable, socketed on one item. An item's socket lore
      * shows copies as one entry, so a socketable whose copies stack shows their combined effect here.
      *

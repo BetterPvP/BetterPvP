@@ -7,16 +7,17 @@ import me.mykindos.betterpvp.core.block.SmartBlockInstance;
 import me.mykindos.betterpvp.core.block.data.DataHolder;
 import me.mykindos.betterpvp.core.block.data.SmartBlockDataSerializer;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipeRegistry;
+import me.mykindos.betterpvp.core.imbuement.SocketableImbuementRecipe;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.component.impl.purity.PurityComponent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
-import me.mykindos.betterpvp.core.item.component.impl.socketables.gems.GemItem;
-import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.RuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableItem;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -24,6 +25,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import me.mykindos.betterpvp.core.block.custom.FurnitureBlock;
@@ -44,6 +46,9 @@ public class ImbuementPedestal extends SmartBlock implements FurnitureBlock, Dat
             .hardness(5)
             .sounds(Material.STONE)
             .build();
+
+    /** How long the second right-click that confirms a warned socketing may take. */
+    private static final long CONFIRM_WINDOW_MILLIS = 10_000L;
 
     private final ItemFactory itemFactory;
     private final ImbuementRecipeRegistry imbuementRecipeRegistry;
@@ -101,7 +106,7 @@ public class ImbuementPedestal extends SmartBlock implements FurnitureBlock, Dat
 
         // Handle item placement if player has an item
         final Optional<ItemInstance> itemOpt = itemFactory.fromItemStack(itemInHand);
-        return itemOpt.filter(itemInstance -> handleItemPlacement(data, player, itemInstance)).isPresent();
+        return itemOpt.filter(itemInstance -> handleItemPlacement(data, player, itemInHand, itemInstance)).isPresent();
     }
 
     /**
@@ -120,6 +125,20 @@ public class ImbuementPedestal extends SmartBlock implements FurnitureBlock, Dat
         if (data.getRecipeExecutor().isExecutingRecipe()) {
             new SoundEffect(Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.5f).play(player);
             return false;
+        }
+
+        // A socketable that warns before socketing (such as an Augment Crystal) needs a second click to confirm
+        if (data.getItemManager().getCurrentRecipe() instanceof SocketableImbuementRecipe socketRecipe) {
+            final List<Component> warning = socketRecipe.getSocketableItem().getSocketable().getSocketWarning();
+            if (!warning.isEmpty() && !data.confirm(player, System.currentTimeMillis(), CONFIRM_WINDOW_MILLIS)) {
+                for (Component line : warning) {
+                    UtilMessage.message(player, "core.prefix.imbuement", line.colorIfAbsent(NamedTextColor.YELLOW));
+                }
+                UtilMessage.message(player, "core.prefix.imbuement",
+                        Translations.component("core.block.imbuement.socket.confirm").color(NamedTextColor.GRAY));
+                new SoundEffect(Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.0f).play(player);
+                return true;
+            }
         }
 
         // Execute the recipe
@@ -160,7 +179,8 @@ public class ImbuementPedestal extends SmartBlock implements FurnitureBlock, Dat
     /**
      * Handles placing items on the pedestal.
      */
-    private boolean handleItemPlacement(@NotNull ImbuementPedestalData data, @NotNull Player player, @NotNull ItemInstance itemInstance) {
+    private boolean handleItemPlacement(@NotNull ImbuementPedestalData data, @NotNull Player player,
+                                        @NotNull ItemStack itemInHand, @NotNull ItemInstance itemInstance) {
         // Check if pedestal is full
         if (data.isFull()) {
             UtilMessage.message(player, "core.prefix.imbuement", Translations.component("core.block.imbuement.full").color(NamedTextColor.RED));
@@ -174,21 +194,48 @@ public class ImbuementPedestal extends SmartBlock implements FurnitureBlock, Dat
             return false;
         }
 
-        boolean isRune = itemInstance.getBaseItem() instanceof RuneItem || itemInstance.getBaseItem() instanceof GemItem;
+        boolean isSocketable = itemInstance.getBaseItem() instanceof SocketableItem;
         boolean isAttunedWithSockets = itemInstance.getComponent(PurityComponent.class).map(PurityComponent::isAttuned).orElse(false)
                 && itemInstance.getComponent(SocketableContainerComponent.class).map(runeContainer -> runeContainer.getSockets() > 0).orElse(false);
 
-        if (!isRune && !isAttunedWithSockets) {
+        if (!isSocketable && !isAttunedWithSockets) {
             UtilMessage.message(player, "core.prefix.imbuement", Translations.component("core.block.imbuement.invalid_item").color(NamedTextColor.RED));
             new SoundEffect(Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.5f).play(player);
             return false;
         }
 
+        // A socket takes one socketable, so only one is taken from a stack
+        final ItemInstance placed;
+        final ItemStack leftInHand;
+        if (isSocketable && itemInHand.getAmount() > 1) {
+            final ItemStack single = itemInHand.clone();
+            single.setAmount(1);
+            final Optional<ItemInstance> singleOpt = itemFactory.fromItemStack(single);
+            if (singleOpt.isEmpty()) {
+                return false;
+            }
+            placed = singleOpt.get();
+            leftInHand = itemInHand.clone();
+            leftInHand.setAmount(itemInHand.getAmount() - 1);
+        } else {
+            placed = itemInstance;
+            leftInHand = ItemStack.empty();
+        }
+
         // Add the item to the pedestal
-        if (data.addItem(itemInstance)) {
+        if (data.addItem(placed)) {
             // Remove the item from player's hand
-            player.getEquipment().setItemInMainHand(ItemStack.empty());
+            player.getEquipment().setItemInMainHand(leftInHand);
             new SoundEffect(Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.5f, 1.5f).play(player);
+
+            // Say why a socketable and an item don't socket, such as a full item or a conflicting augment
+            if (!data.getItemManager().hasRecipe()) {
+                final Component refusal = SocketableImbuementRecipe.refusal(data.getItemManager().getItems());
+                if (refusal != null) {
+                    UtilMessage.message(player, "core.prefix.imbuement", refusal.colorIfAbsent(NamedTextColor.RED));
+                    new SoundEffect(Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.5f).play(player);
+                }
+            }
             return true;
         }
 

@@ -12,6 +12,7 @@ import net.kyori.adventure.text.ComponentLike;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -59,6 +60,32 @@ public final class SkillAugmentTier implements Socketable {
     @Override
     public boolean allowsDuplicates() {
         return true;
+    }
+
+    /**
+     * An item holds at most one behaviour override, even a second copy of the same one (see Override conflicts in
+     * {@code docs/SKILL_AUGMENTS.md}). Level and stat augments are never refused here.
+     */
+    @Override
+    public @Nullable Component getSocketRefusal(@NotNull List<Socketable> socketed) {
+        if (!augment.getKind().isOverride()) {
+            return null;
+        }
+        for (Socketable other : socketed) {
+            if (other instanceof SkillAugmentTier held && held.getAugment().getKind().isOverride()) {
+                return Translations.component("champions.augment.socket.override_conflict",
+                        getSocketedName(), held.getSocketedName());
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Socketing is permanent: the crystal is used up and nothing can be removed, so the pedestal asks first.
+     */
+    @Override
+    public @NotNull List<Component> getSocketWarning() {
+        return Arrays.asList(Translations.rawComponentLines("champions.augment.socket.warning", getSocketedName()));
     }
 
     /**

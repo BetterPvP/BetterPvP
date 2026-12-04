@@ -1,0 +1,188 @@
+package me.mykindos.betterpvp.champions.item.augment;
+
+import me.mykindos.betterpvp.champions.Champions;
+import me.mykindos.betterpvp.champions.ChampionsComponent;
+import me.mykindos.betterpvp.champions.ChampionsHarness;
+import me.mykindos.betterpvp.champions.item.ArmorFeature;
+import me.mykindos.betterpvp.champions.item.WeaponsFeature;
+import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
+import me.mykindos.betterpvp.core.imbuement.SocketableImbuementRecipe;
+import me.mykindos.betterpvp.core.item.BaseItem;
+import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.item.ItemInstance;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TranslatableComponent;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Socketing Augment Crystals at the Imbuement Pedestal (CLANS-214), through the same recipe the pedestal registers
+ * for every item and socketable. The items are matched as instances, because this harness doesn't save components
+ * to item stacks.
+ */
+@DisplayName("Socketing Augment Crystals at the Imbuement Pedestal")
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class AugmentPedestalSocketingTest {
+
+    private PluginHarness<Champions, ChampionsComponent> harness;
+    private SkillAugmentRegistry augments;
+    private ItemFactory itemFactory;
+
+    @BeforeAll
+    void boot() {
+        harness = ChampionsHarness.boot(WeaponsFeature.class, ArmorFeature.class, AugmentsFeature.class);
+        augments = harness.getComponent().skillAugmentRegistry();
+        itemFactory = harness.getServices().itemFactory();
+    }
+
+    @AfterAll
+    void stop() {
+        harness.close();
+    }
+
+    @Test
+    @DisplayName("four identical crystals fill all four sockets of an axe, and a fifth is refused for want of a socket")
+    void fourIdenticalCrystalsFillAnAxe() {
+        final BaseItem axe = item("core:standard_axe");
+        final AugmentCrystalItem crystal = crystal("swiftness", 4);
+        final SocketableImbuementRecipe recipe = new SocketableImbuementRecipe(itemFactory, axe, crystal);
+        ItemInstance socketed = socketedItem(axe, 4);
+
+        for (int copy = 1; copy <= 4; copy++) {
+            final ItemInstance crystalInstance = itemFactory.create(crystal);
+            assertTrue(recipe.matches(List.of(crystalInstance, socketed)), "crystal " + copy + " matches");
+            assertNull(SocketableImbuementRecipe.refusal(List.of(crystalInstance, socketed)));
+            socketed = recipe.applyRuneToItems(List.of(crystalInstance, socketed));
+        }
+
+        final SocketableContainerComponent container = container(socketed);
+        assertEquals(4, container.count(crystal.getTier()));
+        assertFalse(container.hasAvailableSockets());
+
+        final ItemInstance fifth = itemFactory.create(crystal);
+        assertFalse(recipe.matches(List.of(fifth, socketed)));
+        assertKey("core.block.imbuement.socket.no_free_socket",
+                SocketableImbuementRecipe.refusal(List.of(fifth, socketed)));
+    }
+
+    @Test
+    @DisplayName("a second behaviour override is refused with a message naming both, even another copy of the same one")
+    void aConflictingOverrideIsRefused() {
+        final BaseItem axe = item("core:standard_axe");
+        final AugmentCrystalItem multishot = crystal("multishot", 1);
+        final AugmentCrystalItem meteor = crystal("meteor", 1);
+        final AugmentCrystalItem swiftness = crystal("swiftness", 1);
+        final ItemInstance withOverride = socketedItem(axe, 4, multishot.getTier());
+
+        for (AugmentCrystalItem second : List.of(meteor, multishot)) {
+            final ItemInstance crystalInstance = itemFactory.create(second);
+            assertFalse(new SocketableImbuementRecipe(itemFactory, axe, second)
+                    .matches(List.of(crystalInstance, withOverride)), second + " is refused");
+
+            final Component refusal = SocketableImbuementRecipe.refusal(List.of(withOverride, crystalInstance));
+            final TranslatableComponent message = assertKey("champions.augment.socket.override_conflict", refusal);
+            assertEquals(second.getTier().getSocketedName(), message.arguments().get(0).asComponent());
+            assertEquals(multishot.getTier().getSocketedName(), message.arguments().get(1).asComponent());
+        }
+
+        // Level and stat augments still go next to an override
+        assertTrue(new SocketableImbuementRecipe(itemFactory, axe, swiftness)
+                .matches(List.of(itemFactory.create(swiftness), withOverride)));
+        // And an override goes on an item that only holds stat augments
+        assertTrue(new SocketableImbuementRecipe(itemFactory, axe, meteor)
+                .matches(List.of(itemFactory.create(meteor), socketedItem(axe, 4, swiftness.getTier()))));
+    }
+
+    @Test
+    @DisplayName("a crystal only goes on the items its augment can target")
+    void crystalsOnlyGoOnItemsTheyTarget() {
+        final BaseItem axe = item("core:standard_axe");
+        final BaseItem sword = item("core:standard_sword");
+        final BaseItem assassinArmor = armor("ReinforcedAssassinChestplate");
+        final BaseItem knightArmor = armor("ReinforcedKnightHelmet");
+
+        // Weapon crystals: only weapons of the type they target
+        assertAccepts(crystal("axe-mastery", 1), axe);
+        assertRefuses(crystal("axe-mastery", 1), sword);
+        assertRefuses(crystal("multishot", 1), assassinArmor);
+        // Armour crystals: only armour
+        assertAccepts(crystal("passive-mastery", 1), knightArmor);
+        assertRefuses(crystal("passive-mastery", 1), axe);
+        // Skill-specific overrides: only items that can use the skill
+        assertAccepts(crystal("meteor", 1), axe);
+        assertRefuses(crystal("meteor", 1), sword);
+        assertAccepts(crystal("ambush", 1), assassinArmor);
+        assertRefuses(crystal("ambush", 1), knightArmor);
+        // Crystals for any slot
+        assertAccepts(crystal("swiftness", 1), sword);
+        assertAccepts(crystal("swiftness", 1), knightArmor);
+    }
+
+    @Test
+    @DisplayName("a crystal warns that it is used up and can't be removed before it is socketed")
+    void crystalsWarnBeforeSocketing() {
+        final SkillAugmentTier tier = crystal("swiftness", 2).getTier();
+        final List<Component> warning = tier.getSocketWarning();
+
+        assertEquals(2, warning.size());
+        assertKey("champions.augment.socket.warning.1", warning.get(0));
+        assertKey("champions.augment.socket.warning.2", warning.get(1));
+        assertEquals(tier.getSocketedName(), ((TranslatableComponent) warning.get(0)).arguments().getFirst().asComponent());
+    }
+
+    private void assertAccepts(AugmentCrystalItem crystal, BaseItem holder) {
+        final ItemInstance target = socketedItem(holder, 1);
+        assertTrue(crystal.getSocketable().canApply(holder), crystal + " goes on " + holder.getClass().getSimpleName());
+        assertNull(SocketableImbuementRecipe.refusal(List.of(itemFactory.create(crystal), target)));
+    }
+
+    private void assertRefuses(AugmentCrystalItem crystal, BaseItem holder) {
+        final ItemInstance target = socketedItem(holder, 1);
+        assertFalse(crystal.getSocketable().canApply(holder), crystal + " stays off " + holder.getClass().getSimpleName());
+        assertKey("core.block.imbuement.socket.wrong_item",
+                SocketableImbuementRecipe.refusal(List.of(itemFactory.create(crystal), target)));
+    }
+
+    private static TranslatableComponent assertKey(String key, Component component) {
+        final TranslatableComponent translatable = assertInstanceOf(TranslatableComponent.class, component);
+        assertEquals(key, translatable.key());
+        return translatable;
+    }
+
+    private ItemInstance socketedItem(BaseItem holder, int sockets, Socketable... held) {
+        return itemFactory.create(holder).withComponent(new SocketableContainerComponent(sockets, 4, List.of(held)));
+    }
+
+    private static SocketableContainerComponent container(ItemInstance item) {
+        return item.getComponent(SocketableContainerComponent.class).orElseThrow();
+    }
+
+    private BaseItem item(String key) {
+        return harness.getServices().itemRegistry().getItem(key);
+    }
+
+    private BaseItem armor(String className) {
+        return harness.getServices().itemRegistry().getItems().values().stream()
+                .filter(item -> item.getClass().getSimpleName().equals(className))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    private AugmentCrystalItem crystal(String id, int tier) {
+        final SkillAugment augment = augments.getAugment(id).orElseThrow();
+        return augments.getCrystals(augment).get(tier - 1);
+    }
+}

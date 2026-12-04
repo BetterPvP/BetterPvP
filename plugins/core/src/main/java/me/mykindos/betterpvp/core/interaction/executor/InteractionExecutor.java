@@ -132,19 +132,18 @@ public class InteractionExecutor {
                                 @NotNull Map<ActiveInteractionKey, ActiveInteraction> activeInteractions,
                                 @Nullable Consumer<InteractionContext> executionDataSetup) {
         UUID actorId = livingEntity.getUniqueId();
-        InteractionActor actor = createActor(livingEntity);
 
-        // Route the input
+        // Route the input first: the actor (a client lookup) is only needed once something will run
         InputRouter.RouteResult routeResult = router.route(actorId, chain, input);
 
         return switch (routeResult) {
             case InputRouter.RouteResult.NoMatch() -> false;
             case InputRouter.RouteResult.Consumed() -> true;
             case InputRouter.RouteResult.TargetFound(var node, var state, var execId, var isNew) ->
-                    executeTarget(livingEntity, actor, node, state, chain, itemInstance, itemStack,
+                    executeTarget(livingEntity, createActor(livingEntity), node, state, chain, itemInstance, itemStack,
                             input, execId, isNew, activeInteractions, executionDataSetup);
             case InputRouter.RouteResult.MultipleTargets(var nodes, var aid, var ch) ->
-                    executeMultipleTargets(livingEntity, actor, nodes, ch, itemInstance, itemStack,
+                    executeMultipleTargets(livingEntity, createActor(livingEntity), nodes, ch, itemInstance, itemStack,
                             input, activeInteractions, executionDataSetup);
         };
     }

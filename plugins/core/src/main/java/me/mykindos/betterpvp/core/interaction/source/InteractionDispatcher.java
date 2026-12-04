@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.interaction.source;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.interaction.chain.InteractionChain;
-import me.mykindos.betterpvp.core.interaction.chain.InteractionChainNode;
 import me.mykindos.betterpvp.core.interaction.component.InteractionContainerComponent;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
@@ -17,9 +16,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -162,18 +159,7 @@ public class InteractionDispatcher {
      * @return whether a root of the chain, or a node anywhere below one, starts on this input
      */
     public static boolean binds(@NotNull InteractionChain chain, @NotNull InteractionInput input) {
-        if (!chain.findRoots(input).isEmpty()) {
-            return true;
-        }
-        final Deque<InteractionChainNode> pending = new ArrayDeque<>(chain.getRoots());
-        while (!pending.isEmpty()) {
-            final InteractionChainNode node = pending.pop();
-            if (node.findChild(input).isPresent()) {
-                return true;
-            }
-            pending.addAll(node.getChildren());
-        }
-        return false;
+        return chain.binds(input);
     }
 
     /**

@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.interaction.source;
 
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.client.repository.StoredClients;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.interaction.AbstractInteraction;
@@ -22,7 +23,6 @@ import me.mykindos.betterpvp.core.interaction.timing.Timing;
 import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.utilities.search.SearchEngineBase;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
@@ -50,7 +50,6 @@ import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -73,7 +72,8 @@ class DamageInputTimingTest {
     private static final int EVENTS = 100_000;
 
     private final ActorChainRegistry registry = new ActorChainRegistry();
-    private final ClientManager clients = mock(ClientManager.class, RETURNS_DEEP_STUBS);
+    // Not a mock: a mock records each call, which costs more than the lookup it stands for
+    private final ClientManager clients = StoredClients.of(mock(Client.class));
     private ServerMock server;
     private PlayerMock attacker;
     private PlayerMock victim;
@@ -93,9 +93,6 @@ class DamageInputTimingTest {
         states = build(InteractionStateManager.class,
                 new Class<?>[]{ClientManager.class, EnergyService.class, EffectManager.class},
                 clients, mock(EnergyService.class), mock(EffectManager.class));
-        // A real search over a stored client, as ClientManager does for an online player
-        final Client client = mock(Client.class);
-        when(clients.search()).thenAnswer(call -> new SearchEngineBase<Client>(id -> Optional.of(client), id -> Optional.empty(), name -> Optional.empty()));
         final InteractionExecutor executor = build(InteractionExecutor.class,
                 new Class<?>[]{ClientManager.class, EnergyService.class, EffectManager.class, InputRouter.class,
                         ExecutionPipeline.class, ResultHandler.class},
@@ -127,10 +124,10 @@ class DamageInputTimingTest {
     void timeOneDamageEvent() {
         final List<Consumer<Player>> handlers = listenerHandlers();
         final Map<String, Long> results = new HashMap<>();
-        for (int round = 0; round < 3; round++) {
+        for (int round = 0; round < 4; round++) {
             results.put("listeners", time(WARMUP, EVENTS, () -> listeners(handlers)));
             results.put("interactions", time(WARMUP, EVENTS, this::interactions));
-            results.put("client lookup (test mock)", time(WARMUP, EVENTS, () -> {
+            results.put("client lookup", time(WARMUP, EVENTS, () -> {
                 sink += clients.search().online(attacker).hashCode();
                 sink += clients.search().online(victim).hashCode();
             }));

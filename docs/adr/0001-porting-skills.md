@@ -63,6 +63,13 @@ These are deliberate, and each was checked against the listener version.
 - Flash doesn't recharge while the player is dead (actor chains aren't ticked for a dead player), so a charge can come
   up to one recharge period later after a respawn. Flash's charges are kept through death, as before.
 
+## Cost
+
+A damage event costs about 2.5 µs on interactions for an Assassin, against about 0.9 µs for the 80 damage handlers
+on listeners (see the ADR's Performance section). Each role that moves takes its handlers off every damage event, so
+porting is not a performance risk. Re-run `DamageInputTimingTest` with `BPVP_TIMINGS=1` if a role adds many background
+roots on damage or ticks.
+
 ## Auditing gate methods
 
 Read each skill's `canUse`, `shouldCancel*` and `activate` before porting it. Anything that **does** something (moves

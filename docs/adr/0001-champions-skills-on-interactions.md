@@ -120,16 +120,34 @@ interactions would be a dependency cycle. Moving the level calculation to `Skill
 
 ## Performance
 
-Not measured. This is reasoning only.
+Measured on the Assassin pilot (CLANS-227) with `DamageInputTimingTest` in core, which is opt-in:
+`BPVP_TIMINGS=1 ./gradlew :core:test --tests '*DamageInputTimingTest'`. It times one damage event, after warming up,
+on MockBukkit with events going to no listener and a client lookup that costs what a real one does.
 
-- **Today,** every damage event goes to every skill's damage handlers (dozens across 108 classes). Each one returns
-  early unless the player has that skill.
-- **On interactions,** the damage event goes to the damager's passive chains only (at most 2). Each costs a chain
-  lookup, an actor object (one online-client lookup), a root lookup in a hash map, and a scan of that actor's
-  active states. With about 5 skills per player, that's a few small allocations per event instead of dozens of
-  handler calls. It should be cheaper, but CLANS-227 must capture timings on the pilot role before CLANS-228 starts.
-- `MultipleTargets` creates and removes a state per passive root per event. Watch allocation churn under heavy
-  combat.
+| Path | Per damage event |
+|---|---|
+| Skills on listeners: 80 damage handlers, each returning early unless the damager has the skill | ~0.9 µs |
+| Skills on interactions, before the CLANS-227 fixes | ~6.5 µs |
+| Skills on interactions, after them | ~2.5 µs |
+
+The interaction side is an Assassin with two damage passives and Blink's background chain. It receives the hit at
+four priorities (LOW to HIGHEST) as both the damager and the damagee, which is eight dispatches, three of which run a
+skill.
+
+- **What CLANS-227 fixed.** About 60% of the time went on finding out that nothing matched. Each dispatch walked
+  every actor chain's node tree to see whether it bound the input, and built an actor (a client lookup) before
+  routing. A chain now keeps the set of inputs it binds until a chain changes shape, and the actor is built only
+  once routing finds something to run.
+- **What is left** is core's bookkeeping per execution: a state and a context (hash maps) per hit, routing, and
+  recording completion. There is no single hotspot left. Reusing states instead of allocating them per hit is the
+  next lever, if it ever matters.
+- **What it means.** The interaction path costs about 1.6 µs more per hit than the listener path. A busy fight of
+  500 hits a second adds under a millisecond per second of server time. The listener figure is a lower
+  bound (direct calls; Paper's event executors add a little per handler) and stays while other roles are still on
+  listeners. Each role that moves takes its handlers off every damage event, so the gap shrinks as CLANS-228
+  progresses.
+- `MultipleTargets` still creates and removes a state per passive root per hit. It shows in the profile as a small
+  share of the remaining time, not as a problem.
 
 ## Consequences
 

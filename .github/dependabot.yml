@@ -1,7 +1,18 @@
 version: 2
+
+# Dependabot's update proxy only allows hosts declared here. Repositories that
+# are only declared in a subproject (like the Lunar Client repo in lunar/) are
+# not picked up from the Gradle files, so the lookup for those dependencies
+# fails and the whole update job is marked as failed.
+registries:
+  lunarclient:
+    type: maven-repository
+    url: https://repo.lunarclient.dev
+
 updates:
   - package-ecosystem: "gradle"
     directory: "/"
+    registries: "*"
     schedule:
       interval: "daily"  # Adjust this to daily, monthly, etc., as needed
     groups:

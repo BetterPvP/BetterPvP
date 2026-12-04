@@ -15,7 +15,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -159,28 +161,54 @@ public class SocketableContainerComponent implements ItemComponent, LoreComponen
         return new SocketableContainerComponent(sockets, maxSockets, List.copyOf(socketables), unknownRunes);
     }
 
+    /**
+     * Counts the copies of a socketable in this container. Only socketables that
+     * {@link Socketable#allowsDuplicates() allow duplicates} can have more than one.
+     *
+     * @param socketable The socketable to count
+     * @return How many sockets it fills
+     */
+    public int count(@NotNull Socketable socketable) {
+        return (int) socketables.stream().filter(socketable::equals).count();
+    }
+
     @Override
     public List<Component> getLines(ItemInstance item) {
         Preconditions.checkState(socketables.size() <= sockets, "Too many runes on item");
 
         final List<Component> loreLines = new ArrayList<>();
 
+        // Copies of the same socketable share one entry, counted, in the order they were first socketed
+        final Map<Socketable, Integer> groups = new LinkedHashMap<>();
         for (Socketable socketable : socketables) {
-            loreLines.add(Component.text("[", NamedTextColor.GRAY)
+            groups.merge(socketable, 1, Integer::sum);
+        }
+
+        // Unknown runes take their sockets without a line of their own
+        final int unused = Math.max(0, getAvailablesockets());
+        int remaining = groups.size();
+        for (Map.Entry<Socketable, Integer> group : groups.entrySet()) {
+            final Socketable socketable = group.getKey();
+            Component name = socketable.getSocketedName()
+                    .color(socketable.getSocketColor())
+                    .decorate(TextDecoration.UNDERLINED);
+            Component line = Component.text("[", NamedTextColor.GRAY)
                     .append(Component.text("✔", NamedTextColor.GREEN))
                     .append(Component.text("]", NamedTextColor.GRAY))
                     .appendSpace()
-                    .append(socketable.getDisplayName().color(NamedTextColor.GREEN).decorate(TextDecoration.UNDERLINED)));
-
+                    .append(name);
+            if (group.getValue() > 1) {
+                line = line.append(Component.text(" ×" + group.getValue(), NamedTextColor.WHITE));
+            }
+            loreLines.add(line);
             loreLines.addAll(socketable.getDescriptionLines());
 
-            if (socketables.indexOf(socketable) < sockets - 1) {
+            remaining--;
+            if (remaining > 0 || unused > 0) {
                 loreLines.add(Component.empty());
             }
         }
 
-        // Unknown runes take their sockets without a line of their own
-        int unused = Math.max(0, getAvailablesockets());
         for (int i = 0; i < unused; i++) {
             loreLines.add(Component.text("[", NamedTextColor.GRAY)
                     .append(Component.text("✘", NamedTextColor.RED))

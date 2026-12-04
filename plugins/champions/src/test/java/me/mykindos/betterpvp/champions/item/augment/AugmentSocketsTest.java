@@ -36,6 +36,7 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -62,6 +63,12 @@ class AugmentSocketsTest {
     @AfterAll
     void stop() {
         harness.close();
+    }
+
+    @Test
+    @DisplayName("the augment resolver is one instance in the Champions graph")
+    void resolverIsWired() {
+        assertSame(harness.getComponent().augmentResolver(), harness.getComponent().augmentResolver());
     }
 
     @Test

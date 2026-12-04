@@ -74,8 +74,8 @@ public class AugmentSkillOverrides implements SkillChainOverride {
      * @param augments  the augments that apply to a player's skill
      * @param overrides every override augment's behaviour
      */
-    AugmentSkillOverrides(BiFunction<@NotNull Player, @NotNull Skill, @NotNull AugmentContext> augments,
-                          Collection<SkillOverride> overrides) {
+    public AugmentSkillOverrides(BiFunction<@NotNull Player, @NotNull Skill, @NotNull AugmentContext> augments,
+                                 Collection<SkillOverride> overrides) {
         this.augments = augments;
         final Map<String, List<SkillOverride>> grouped = new LinkedHashMap<>();
         for (SkillOverride override : overrides) {
@@ -113,6 +113,33 @@ public class AugmentSkillOverrides implements SkillChainOverride {
         return candidates(player, skill).stream()
                 .filter(candidate -> !implementations(candidate, skill).isEmpty())
                 .findFirst();
+    }
+
+    /**
+     * @param player the player
+     * @param skill  one of their skills
+     * @return the override that rewrites the skill for the player right now, with the augment it is for, if any
+     */
+    public @NotNull Optional<Applied> getApplied(@NotNull Player player, @NotNull Skill skill) {
+        if (byAugment.isEmpty()) {
+            return Optional.empty();
+        }
+        for (AugmentContext.ActiveAugment candidate : candidates(player, skill)) {
+            final List<SkillOverride> implementations = implementations(candidate, skill);
+            if (!implementations.isEmpty()) {
+                return Optional.of(new Applied(implementations.getFirst(), candidate));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * An override that applies to a player's skill.
+     *
+     * @param override the behaviour
+     * @param augment  the augment and tier it comes from
+     */
+    public record Applied(@NotNull SkillOverride override, @NotNull AugmentContext.ActiveAugment augment) {
     }
 
     /**

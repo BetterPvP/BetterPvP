@@ -1,0 +1,155 @@
+package me.mykindos.betterpvp.champions.item.augment.override;
+
+import dagger.Module;
+import dagger.Provides;
+import dagger.multibindings.IntoSet;
+import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileOverride;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileSkillInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModification;
+import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
+import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
+import me.mykindos.betterpvp.champions.item.augment.SkillOverride.StatChange;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
+
+/**
+ * The generic behaviour overrides of the first wave (CLANS-220), each of which works on every skill it targets that
+ * runs on interactions, rather than rewriting one skill. The augment's own target and requirement (its tag, or
+ * Echo's "cooldown skill that is no toggle, channel or movement") already decide which skills it can apply to; here
+ * {@code targets} narrows that to the skills whose behaviour can be wrapped the way it needs, so an override that
+ * can't change a skill never claims it (and its lore says so).
+ * <p>
+ * <b>Projectile augments</b> go through the shared launch path (CLANS-218): each one is a {@link ProjectileOverride}
+ * with its own change to the use's {@link ProjectileModifiers}.
+ * <ul>
+ *     <li><b>Multishot</b> adds projectiles to whatever the skill fires (so a skill that fires one fires 3, and one
+ *     that already fires several fires 2 more), spread over its cone or the skill's own, whichever is wider. Each
+ *     does less damage, and the projectiles of one use share their hits: a target is hit by at most one of them.
+ *     Cooldown ×1.2.</li>
+ *     <li><b>Pierce</b> lets each projectile pass through more enemies, each pass at reduced damage. Skills whose
+ *     projectiles already pass through everything (Phantom Blade) gain nothing, so it doesn't target them.</li>
+ *     <li><b>Chain</b> makes each hit jump on to the nearest enemy not yet hit, at reduced damage per jump.</li>
+ * </ul>
+ * <b>Echo</b> casts the skill again a moment later at reduced strength ({@link EchoInteraction}); <b>Concentrated</b>
+ * shrinks the skill's area and raises its damage ({@link ConcentratedInteraction}). Their multipliers are stat
+ * changes, so they show in the skill's description and costs for the player they apply to.
+ */
+@Module
+public interface GenericOverrides {
+
+    @Provides
+    @IntoSet
+    static SkillOverride multishot(Set<SkillInteraction<?>> interactions) {
+        return projectile("multishot", interactions, interaction -> true, tier -> {
+            final int extra = (int) tier.getAugment().value("projectiles", tier.getTier()) - 1;
+            final double spread = tier.getAugment().value("spread", tier.getTier());
+            final double damage = tier.getAugment().value("damage", tier.getTier());
+            return modifiers -> modifiers.withCount(modifiers.count() + Math.max(0, extra))
+                    .withSpread(Math.max(modifiers.spread(), spread))
+                    .withDamageMultiplier(modifiers.damageMultiplier() * damage)
+                    .withSharedHits();
+        }).withStats(StatChange.multiplier(SkillStat.COOLDOWN, "cooldown-multiplier"));
+    }
+
+    @Provides
+    @IntoSet
+    static SkillOverride pierce(Set<SkillInteraction<?>> interactions) {
+        return projectile("pierce", interactions, interaction -> !interaction.piercesEveryTarget(), tier -> {
+            final int pierces = (int) tier.getAugment().value("pierces", tier.getTier());
+            final double damage = tier.getAugment().value("damage", tier.getTier());
+            return modifiers -> modifiers.withPierces(modifiers.pierces() + pierces, damage);
+        });
+    }
+
+    @Provides
+    @IntoSet
+    static SkillOverride chain(Set<SkillInteraction<?>> interactions) {
+        return projectile("chain", interactions, interaction -> true, tier -> {
+            final int jumps = (int) tier.getAugment().value("jumps", tier.getTier());
+            final double range = tier.getAugment().value("range", tier.getTier());
+            final double strength = tier.getAugment().value("strength", tier.getTier());
+            return modifiers -> modifiers.withChains(modifiers.chains() + jumps, range, strength);
+        });
+    }
+
+    @Provides
+    @IntoSet
+    static SkillOverride echo(Set<SkillInteraction<?>> interactions, Echoes echoes) {
+        final Map<Skill, SkillInteraction<?>> bySkill = bySkill(interactions);
+        return SkillOverride.wrapping("echo", bySkill::containsKey, (base, tier) -> echo(base, tier, echoes))
+                .withStats(StatChange.multiplier(SkillStat.COOLDOWN, "cooldown-multiplier")
+                        .and((player, skill, stat, tier) -> {
+                            if (stat != SkillStat.DAMAGE && stat != SkillStat.HEALING && stat != SkillStat.DURATION
+                                    || !echoes.isEchoing(player, skill)
+                                    || bySkill.get(skill) instanceof ProjectileSkillInteraction<?, ?>) {
+                                return SkillStatModification.NONE;
+                            }
+                            return SkillStatModification.multiplier(
+                                    tier.getAugment().value("strength", tier.getTier()));
+                        }));
+    }
+
+    @Provides
+    @IntoSet
+    static SkillOverride concentrated(Set<SkillInteraction<?>> interactions) {
+        final Map<Skill, SkillInteraction<?>> bySkill = bySkill(interactions);
+        return SkillOverride.wrapping("concentrated", bySkill::containsKey,
+                        (base, tier) -> new ConcentratedInteraction<>(base))
+                .withStats(StatChange.multiplier(SkillStat.RADIUS, "radius-multiplier")
+                        .and((player, skill, stat, tier) -> stat == SkillStat.DAMAGE || stat == SkillStat.HEALING
+                                ? SkillStatModification.multiplier(
+                                1 + tier.getAugment().value("strength-increase", tier.getTier()))
+                                : SkillStatModification.NONE));
+    }
+
+    private static <S extends Skill> @NotNull EchoInteraction<S> echo(@NotNull SkillInteraction<S> base,
+                                                                      @NotNull SkillAugmentTier tier,
+                                                                      @NotNull Echoes echoes) {
+        return new EchoInteraction<>(base, tier.getAugment().value("delay", tier.getTier()),
+                tier.getAugment().value("strength", tier.getTier()), echoes);
+    }
+
+    /**
+     * A projectile augment: wraps each targeted projectile skill so every use's modifiers go through {@code change}.
+     *
+     * @param accepts which projectile skills it can change
+     * @param change  the change to the modifiers, for a tier
+     */
+    static @NotNull SkillOverride projectile(@NotNull String augmentId,
+                                             @NotNull Collection<? extends SkillInteraction<?>> interactions,
+                                             @NotNull Predicate<ProjectileSkillInteraction<?, ?>> accepts,
+                                             @NotNull Function<SkillAugmentTier, UnaryOperator<ProjectileModifiers>> change) {
+        final Map<Skill, SkillInteraction<?>> bySkill = bySkill(interactions);
+        return SkillOverride.wrapping(augmentId,
+                skill -> bySkill.get(skill) instanceof ProjectileSkillInteraction<?, ?> projectile
+                        && accepts.test(projectile),
+                (base, tier) -> wrapProjectile(base, change.apply(tier)));
+    }
+
+    private static <S extends Skill> @Nullable ProjectileOverride<S> wrapProjectile(
+            @NotNull SkillInteraction<S> base, @NotNull UnaryOperator<ProjectileModifiers> change) {
+        if (!(base instanceof ProjectileSkillInteraction<S, ?> projectile)) {
+            return null;
+        }
+        return new ProjectileOverride<>(projectile, change);
+    }
+
+    private static @NotNull Map<Skill, SkillInteraction<?>> bySkill(
+            @NotNull Collection<? extends SkillInteraction<?>> interactions) {
+        final Map<Skill, SkillInteraction<?>> bySkill = new HashMap<>();
+        interactions.forEach(interaction -> bySkill.put(interaction.getSkill(), interaction));
+        return Map.copyOf(bySkill);
+    }
+}

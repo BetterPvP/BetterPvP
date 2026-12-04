@@ -5,6 +5,7 @@ import dagger.Provides;
 import dagger.multibindings.IntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrowSkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileOverride;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileSkillInteraction;
@@ -42,7 +43,11 @@ import java.util.function.UnaryOperator;
  *     projectiles already pass through everything (Phantom Blade) gain nothing, so it doesn't target them.</li>
  *     <li><b>Chain</b> makes each hit jump on to the nearest enemy not yet hit, at reduced damage per jump.</li>
  * </ul>
- * <b>Echo</b> casts the skill again a moment later at reduced strength ({@link EchoInteraction}); <b>Concentrated</b>
+ * Prepared-arrow skills (Silencing Arrow and the like) are on the same path: the augment changes the shot the player
+ * readies ({@link PreparedArrowSkillInteraction}).
+ * <p>
+ * <b>Echo</b> casts the skill again a moment later at reduced strength ({@link EchoInteraction}), except a prepared
+ * arrow, whose use only readies the next shot; <b>Concentrated</b>
  * shrinks the skill's area and raises its damage ({@link ConcentratedInteraction}). Their multipliers are stat
  * changes, so they show in the skill's description and costs for the player they apply to.
  */
@@ -88,7 +93,11 @@ public interface GenericOverrides {
     @IntoSet
     static SkillOverride echo(Set<SkillInteraction<?>> interactions, Echoes echoes) {
         final Map<Skill, SkillInteraction<?>> bySkill = bySkill(interactions);
-        return SkillOverride.wrapping("echo", bySkill::containsKey, (base, tier) -> echo(base, tier, echoes))
+        // A prepared arrow's use readies the next shot rather than firing, so recasting it would only ready it again
+        return SkillOverride.wrapping("echo",
+                        skill -> bySkill.containsKey(skill)
+                                && !(bySkill.get(skill) instanceof PreparedArrowSkillInteraction<?>),
+                        (base, tier) -> echo(base, tier, echoes))
                 .withStats(StatChange.multiplier(SkillStat.COOLDOWN, "cooldown-multiplier")
                         .and((player, skill, stat, tier) -> {
                             if (stat != SkillStat.DAMAGE && stat != SkillStat.HEALING && stat != SkillStat.DURATION

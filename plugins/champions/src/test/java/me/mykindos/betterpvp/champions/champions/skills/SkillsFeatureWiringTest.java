@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills;
 
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillChainProvider;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrows;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectiles;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.RootedSkillListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillActivationListener;
@@ -39,7 +40,8 @@ class SkillsFeatureWiringTest {
 
         final List<Listener> registered = new ArrayList<>(new SkillsFeature(skills, mock(RootedSkillListener.class),
                 mock(SkillChatListener.class), use, activation, loadout, mock(SkillStatListener.class),
-                mock(SkillChainProvider.class), mock(SkillProjectiles.class), new ActorChainRegistry(),
+                mock(SkillChainProvider.class), mock(SkillProjectiles.class), mock(PreparedArrows.class),
+                new ActorChainRegistry(),
                 Set.of()).listeners());
 
         for (Listener listener : List.of(use, activation, loadout)) {

@@ -127,6 +127,19 @@ public interface Socketable {
     }
 
     /**
+     * Why this socketable can't join {@code target}, an item it otherwise fits, that already holds {@code socketed}.
+     * Skill augments use it to refuse an item none of whose skills they could change. Defaults to
+     * {@link #getSocketRefusal(List)}, which doesn't need the item.
+     *
+     * @param target   the item it would join
+     * @param socketed the socketables the item already holds, in socket order
+     * @return a localised reason to show the player, or null if this socketable may join it
+     */
+    default @Nullable Component getSocketRefusal(@NotNull Item target, @NotNull List<Socketable> socketed) {
+        return getSocketRefusal(socketed);
+    }
+
+    /**
      * Lines shown to the player before they confirm socketing this, and in its imbuement recipes. Empty for no
      * warning, which means the pedestal sockets it on the first right-click.
      *

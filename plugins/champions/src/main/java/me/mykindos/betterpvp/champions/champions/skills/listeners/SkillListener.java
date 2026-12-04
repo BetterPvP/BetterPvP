@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PrepareSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerCanUseSkillEvent;
@@ -124,7 +125,7 @@ public class SkillListener implements Listener {
     }
 
     private void sendSkillUsed(Player player, IChampionsSkill skill, int level) {
-        if (skill instanceof PrepareSkill) {
+        if (skill instanceof PrepareSkill || skill instanceof PreparedArrowSkill) {
             UtilMessage.message(player, skill.getClassType().getDisplayName(), "champions.skill.prepared",
                     skill.getDisplayName().color(NamedTextColor.GREEN), Component.text(String.valueOf(level), NamedTextColor.GREEN));
 

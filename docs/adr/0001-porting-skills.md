@@ -58,6 +58,34 @@ the skill's `invalidatePlayer` if unequipping removed them before.
 
 `PhantomBladeInteraction` is the example.
 
+### Prepared arrows
+
+A bow skill that is readied on a click and carried by the next arrow (a `PrepareArrowSkill`) extends
+`PreparedArrowSkillInteraction<Skill>` (CLANS-218). The skill class extends `Skill` and implements
+`PreparedArrowSkill` instead of `PrepareArrowSkill`, which keeps the "arrow" lore tag, the "prepared" message, the
+cancellable cooldown and the cost rules (the click checks the cooldown, the shot starts it). The interaction writes
+`hit(caster, target, level)` (the old `onHit`) and `trail(location)` (the old `displayTrail`), and optionally
+`prepared` (the click's sound), `armed` (once per arrow, the old `processEntityShootBowEvent`) and `fired` (once per
+shot, the old `onFire`).
+
+The click is the use: it fires the use event, and its `fire` *readies* the next shot instead of launching, remembering
+how the use's `ProjectileModifiers` are changed. `PreparedArrows` keeps that per player, through death, until the shot,
+a quit or the skill leaving the build. The shot is a background interaction on `BOW_SHOOT`: it starts the cooldown and
+fires the volley with the bow's own arrow first, so without augments the shot is the bow's arrow as before. The hit is
+a background interaction on `DAMAGE_DEALT_NORMAL`, where the listener's handler ran. Because the background is the
+skill's own even under an override, Multishot, Pierce and Chain work on every prepared arrow without knowing it:
+
+- **Multishot** spawns the extra arrows beside the bow's, at its speed, draw strength and critical state, not
+  pickable. The arrows of a shot share their hits, so a target another arrow already hit takes no damage and no effect.
+- **Pierce** raises the arrow's pierce level, and the arrow carries the skill to `1 + pierces` targets, each pass at
+  the pierce damage. `ArrowListener` leaves a piercing arrow in flight after a hit.
+- **Chain** jumps on from each hit, dealing the jump's damage and the skill's effect.
+
+Echo doesn't claim a prepared arrow: its use only readies the next shot, so a recast would ready it again.
+
+A Ranger arrow that reacts to landing on a block adds a background interaction on `PROJECTILE_HIT` to its
+`getBackground()` and finds its arrow with `PreparedArrows.find`. `SilencingArrowInteraction` is the example.
+
 ## What the adapter keeps the same
 
 - **The use event.** An active skill fires a `SkillInteractionUseEvent`, which is a `PlayerUseInteractSkillEvent`, so
@@ -125,10 +153,9 @@ Knight moved entirely onto interactions in CLANS-228.
 ### Assassin
 
 The Assassin pilot moved Leap, Blink, Flash, Backstab, Shocking Strikes and Viper Strikes, and CLANS-218 moved Phantom
-Blade onto the shared projectile path. Still on listeners, for the next slice:
+Blade and the four bow skills (Marked for Death, Silencing Arrow, Smoke Arrow, Toxic Arrow) onto the shared projectile
+path. Still on listeners, for the next slice:
 
-- Bow (`PrepareArrowSkill`): Marked for Death, Silencing Arrow, Smoke Arrow, Toxic Arrow. These want the projectile
-  inputs from CLANS-296 and a "prepared" state in the actor scope.
 - Sword: Evade and Illusion (channels: use `Running`, `ChannelInterrupts`, `blockingItem`), Excessive Force, Sever,
   Slash, Concussion.
 - Passives: Combo Attack, Silencing Strikes, Recall, Smoke Bomb (Recall and Smoke Bomb toggle on drop).

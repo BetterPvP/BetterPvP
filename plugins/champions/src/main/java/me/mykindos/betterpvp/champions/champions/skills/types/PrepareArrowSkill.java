@@ -21,7 +21,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
-public abstract class PrepareArrowSkill extends PrepareSkill implements CooldownSkill {
+public abstract class PrepareArrowSkill extends PrepareSkill implements PreparedArrowSkill {
 
     protected final Set<Arrow> arrows = Collections.newSetFromMap(new WeakHashMap<>());
 

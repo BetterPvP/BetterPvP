@@ -6,7 +6,7 @@ import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.PrepareArrowSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.energy.EnergyService;
@@ -62,14 +62,14 @@ public class SkillCosts {
             }
         }
 
-        if (skill instanceof CooldownSkill cooldownSkill && !(skill instanceof PrepareArrowSkill)) {
+        if (skill instanceof CooldownSkill cooldownSkill && !(skill instanceof PreparedArrowSkill)) {
             if (cooldownSkill.isDelayedSkill()) {
                 return onCooldown(player, cooldownSkill) ? Outcome.REFUSED : Outcome.PAID_COOLDOWN_LATER;
             }
             return startCooldown(player, cooldownSkill, level) ? Outcome.PAID : Outcome.REFUSED;
         }
 
-        if (skill instanceof PrepareArrowSkill prepareArrowSkill && cooldowns.hasCooldown(player, skill.getName())) {
+        if (skill instanceof PreparedArrowSkill prepareArrowSkill && cooldowns.hasCooldown(player, skill.getName())) {
             if (prepareArrowSkill.showCooldownFinished()) {
                 UtilMessage.message(player, "core.prefix.cooldown", "champions.skill.cooldown",
                         skill.getDisplayName().color(NamedTextColor.GREEN),

@@ -43,6 +43,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -313,6 +314,21 @@ class SkillChainProviderTest {
         equip(bob, Role.ASSASSIN, Map.of(SkillType.AXE, flash));
 
         assertThrows(IllegalStateException.class, () -> provider.getChains(bob, axe));
+    }
+
+    @Test
+    @DisplayName("a prepared arrow's shot is a background root on the bow's shot, which only a bow sends")
+    void bowShotBackgroundRoot() {
+        final Skill silencing = skill("Silencing Arrow");
+        final Binding arrow = new Binding(silencing, InteractionInputs.LEFT_CLICK, InteractionInputs.BOW_SHOOT);
+        provider = new SkillChainProvider(buildManager, roleManager, tracker, Set.of(arrow), Set.of(),
+                item -> item.getType() == Material.BOW ? SkillType.BOW : null);
+        equip(bob, Role.ASSASSIN, Map.of(SkillType.BOW, silencing));
+
+        final List<InteractionChain> withBow = provider.getChains(bob, bow);
+        assertEquals(2, withBow.size(), "the bow chain and its background chain");
+        assertTrue(withBow.get(1).binds(InteractionInputs.BOW_SHOOT));
+        assertFalse(withBow.get(1).binds(InteractionInputs.LEFT_CLICK), "the click stays in the bow's own chain");
     }
 
     // MARK: Helpers

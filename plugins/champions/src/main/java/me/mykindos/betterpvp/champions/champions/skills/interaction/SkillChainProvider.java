@@ -20,6 +20,8 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.interaction.chain.InteractionChain;
 import me.mykindos.betterpvp.core.interaction.chain.InteractionChainNode;
+import me.mykindos.betterpvp.core.interaction.input.InteractionInput;
+import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.interaction.source.ActorChainCache;
 import me.mykindos.betterpvp.core.interaction.source.ActorChainProvider;
 import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
@@ -63,13 +65,20 @@ import java.util.function.Function;
  * <p>
  * <b>Background chains.</b> A weapon skill's {@link SkillInteractionBinding#createBackgroundNodes() background roots}
  * (ticks, damage) sit in a second chain for its slot that is offered whatever is held, so they run while the player
- * holds another weapon, as the skill's listeners did. A passive's go in its own chain, which is always offered.
+ * holds another weapon, as the skill's listeners did. A passive's go in its own chain, which is always offered. They
+ * start on inputs that reach every chain, so they never take an input from another chain; the one exception is a bow
+ * input ({@link InteractionInputs#BOW_SHOOT}, a prepared arrow's shot), which only a bow sends and only a bow skill
+ * binds.
  * <p>
  * A skill takes part only when a {@link SkillInteraction} is bound for it ({@code @Binds @IntoSet} in its role's
  * module): that is the switch between the listener and interaction paths.
  */
 @Singleton
 public class SkillChainProvider implements ActorChainProvider, Listener {
+
+    /** The inputs a background root may start on although they go to one chain: a bow sends them, not a click. */
+    private static final Set<InteractionInput> BOW_INPUTS = Set.of(InteractionInputs.BOW_DRAW,
+            InteractionInputs.BOW_SHOOT);
 
     /** The slots a build holds a skill in. */
     private static final List<SkillType> SLOTS = List.of(SkillType.SWORD, SkillType.AXE, SkillType.BOW,
@@ -291,9 +300,9 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
         final InteractionChain chain = new InteractionChain();
         roots.forEach(chain::addRoot);
         for (InteractionChainNode node : background) {
-            if (!node.getTriggerInput().allowsMultipleRoots()) {
+            if (!node.getTriggerInput().allowsMultipleRoots() && !BOW_INPUTS.contains(node.getTriggerInput())) {
                 throw new IllegalStateException("A background root must start on an input that allows several roots,"
-                        + " not " + node.getTriggerInput().getName());
+                        + " or on a bow input, not " + node.getTriggerInput().getName());
             }
             chain.addRoot(node);
         }

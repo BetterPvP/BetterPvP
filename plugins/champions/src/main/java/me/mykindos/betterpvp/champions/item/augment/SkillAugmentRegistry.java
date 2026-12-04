@@ -34,6 +34,7 @@ public class SkillAugmentRegistry implements Reloadable {
     private final ItemRegistry itemRegistry;
     private final AugmentItemTypes itemTypes;
     private final AugmentConfig config;
+    private final AugmentUsability usability;
 
     private final Map<String, SkillAugment> augments = new LinkedHashMap<>();
     private final Map<NamespacedKey, SkillAugmentTier> tiers = new LinkedHashMap<>();
@@ -41,22 +42,29 @@ public class SkillAugmentRegistry implements Reloadable {
     private final AugmentReroll reroll = new AugmentReroll(this::getAugments);
 
     @Inject
-    SkillAugmentRegistry(Champions champions, SocketableRegistry socketableRegistry, ItemRegistry itemRegistry) {
+    SkillAugmentRegistry(Champions champions, SocketableRegistry socketableRegistry, ItemRegistry itemRegistry,
+                         SkillAugmentUsability usability) {
         this(socketableRegistry, itemRegistry, new ItemRegistryAugmentItemTypes(itemRegistry),
                 new AugmentConfig() {
                     @Override
                     public <T> @NotNull T get(@NotNull String path, @NotNull T defaultValue, @NotNull Class<T> type) {
                         return champions.getConfig(CONFIG).getOrSaveObject(path, defaultValue, type);
                     }
-                });
+                }, usability);
     }
 
     SkillAugmentRegistry(SocketableRegistry socketableRegistry, ItemRegistry itemRegistry, AugmentItemTypes itemTypes,
             AugmentConfig config) {
+        this(socketableRegistry, itemRegistry, itemTypes, config, AugmentUsability.ANYWHERE);
+    }
+
+    SkillAugmentRegistry(SocketableRegistry socketableRegistry, ItemRegistry itemRegistry, AugmentItemTypes itemTypes,
+            AugmentConfig config, AugmentUsability usability) {
         this.socketableRegistry = socketableRegistry;
         this.itemRegistry = itemRegistry;
         this.itemTypes = itemTypes;
         this.config = config;
+        this.usability = usability;
     }
 
     /**
@@ -80,7 +88,7 @@ public class SkillAugmentRegistry implements Reloadable {
         augment.load(config);
         augments.put(augment.getId(), augment);
         for (int tier = 1; tier <= augment.getTiers(); tier++) {
-            final SkillAugmentTier socketable = new SkillAugmentTier(augment, tier, itemTypes);
+            final SkillAugmentTier socketable = new SkillAugmentTier(augment, tier, itemTypes, usability);
             final AugmentCrystalItem crystal = new AugmentCrystalItem(socketable);
             itemRegistry.registerItem(augment.crystalKey(tier), crystal);
             socketableRegistry.register(socketable, crystal);

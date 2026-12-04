@@ -1,8 +1,10 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
+import lombok.AccessLevel;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
+import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableGroup;
@@ -33,12 +35,26 @@ public final class SkillAugmentTier implements Socketable {
     private final int tier;
     private final @NotNull NamespacedKey key;
     private final @NotNull List<SocketableGroup> groups;
+    @Getter(AccessLevel.NONE)
+    private final @NotNull AugmentItemTypes itemTypes;
+    @Getter(AccessLevel.NONE)
+    private final @NotNull AugmentUsability usability;
 
     public SkillAugmentTier(@NotNull SkillAugment augment, int tier, @NotNull AugmentItemTypes itemTypes) {
+        this(augment, tier, itemTypes, AugmentUsability.ANYWHERE);
+    }
+
+    /**
+     * @param usability whether the augment could change a skill of an item it fits, for the pedestal's refusal
+     */
+    public SkillAugmentTier(@NotNull SkillAugment augment, int tier, @NotNull AugmentItemTypes itemTypes,
+                            @NotNull AugmentUsability usability) {
         this.augment = augment;
         this.tier = tier;
         this.key = augment.socketableKey(tier);
         this.groups = groups(augment, itemTypes);
+        this.itemTypes = itemTypes;
+        this.usability = usability;
     }
 
     public @NotNull ItemRarity getRarity() {
@@ -79,6 +95,33 @@ public final class SkillAugmentTier implements Socketable {
             }
         }
         return null;
+    }
+
+    /**
+     * An augment that couldn't change any skill the item is used with is refused before anything else: a weapon is
+     * used with every skill of its weapon type, an armour piece with every passive of its role
+     * ({@link AugmentUsability}). Then the one-override rule above applies.
+     */
+    @Override
+    public @Nullable Component getSocketRefusal(@NotNull Item target, @NotNull List<Socketable> socketed) {
+        if (!usableOn(target)) {
+            return Translations.component("champions.augment.socket.no_skill", getSocketedName());
+        }
+        return getSocketRefusal(socketed);
+    }
+
+    private boolean usableOn(@NotNull Item target) {
+        final SkillType weaponType = itemTypes.weaponType(target);
+        if (weaponType != null && augment.acceptsWeapon(weaponType)) {
+            return usability.usableOnWeapon(augment, weaponType);
+        }
+        if (itemTypes.isArmor(target)) {
+            final Role role = itemTypes.armorRole(target);
+            if (augment.acceptsArmor(role)) {
+                return usability.usableOnArmor(augment, role);
+            }
+        }
+        return true;
     }
 
     /**

@@ -10,7 +10,7 @@ import me.mykindos.betterpvp.champions.champions.skills.types.ChargeSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergyChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.PrepareArrowSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ToggledSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
@@ -114,7 +114,7 @@ class SkillTagTest {
     @DisplayName("mark every arrow skill as a projectile, and never change")
     void arrowSkillsAreProjectiles(Skill skill) {
         final Set<SkillTag> tags = skill.getSkillTags();
-        if (skill instanceof PrepareArrowSkill) {
+        if (skill instanceof PreparedArrowSkill) {
             assertTrue(tags.contains(SkillTag.PROJECTILE), skill.getName() + " prepares an arrow");
         }
         assertEquals(tags, Set.copyOf(skill.getSkillTags()), "Tags must not change between calls");
@@ -123,7 +123,7 @@ class SkillTagTest {
     private static List<String> usageLabels(Skill skill) {
         final List<String> labels = new ArrayList<>();
         if (skill instanceof ChargeSkill) labels.add("charge");
-        if (skill instanceof PrepareArrowSkill) labels.add("arrow");
+        if (skill instanceof PreparedArrowSkill) labels.add("arrow");
         if (skill instanceof EnergySkill || skill instanceof EnergyChannelSkill) labels.add("energy");
         if (skill instanceof ToggledSkill) labels.add("toggle");
         if (skill instanceof ChannelledSkill && !(skill instanceof ChargeSkill)) labels.add("channel");

@@ -20,7 +20,7 @@ import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergyChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.PrepareArrowSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ToggledSkill;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
@@ -141,7 +141,7 @@ public abstract class Skill implements IChampionsSkill {
         if (this instanceof ChargeSkill) {
             component = component.append(tagComponent("charge", NamedTextColor.AQUA));
         }
-        if (this instanceof PrepareArrowSkill) {
+        if (this instanceof PreparedArrowSkill) {
             component = component.append(tagComponent("arrow", NamedTextColor.DARK_BLUE));
         }
         if (this instanceof EnergyChannelSkill || this instanceof EnergySkill) {

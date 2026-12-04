@@ -6,6 +6,8 @@ import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableItem;
 import me.mykindos.betterpvp.core.recipe.RecipeBench;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.DisplayName;
@@ -17,6 +19,8 @@ import java.util.Optional;
 import static me.mykindos.betterpvp.core.recipe.RecipeBench.slots;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -72,6 +76,57 @@ class SocketableImbuementRecipeTest {
                 swordStack(1, new SocketableContainerComponent(4, 4, List.of(rune, rune, rune))))));
         assertFalse(recipe.matches(slots(runeStack(1),
                 swordStack(1, new SocketableContainerComponent(4, 4, List.of(rune, rune, rune, rune))))));
+    }
+
+    @Test
+    @DisplayName("a socketable that refuses what the item already holds doesn't match, and gives its own reason")
+    void aRefusingSocketableDoesntMatch() {
+        final Component reason = Component.text("conflict");
+        when(rune.allowsDuplicates()).thenReturn(true);
+        when(rune.getSocketRefusal(List.of(otherRune))).thenReturn(reason);
+        final ItemStack holdsOther = swordStack(1, new SocketableContainerComponent(2, 4, List.of(otherRune)));
+
+        assertFalse(recipe.matches(slots(runeStack(1), holdsOther)));
+        assertSame(reason, SocketableImbuementRecipe.refusal(rune, bench.instance(holdsOther)));
+        assertSame(reason, SocketableImbuementRecipe.refusal(List.of(bench.instance(holdsOther),
+                bench.instance(runeStack(1)))));
+
+        // Without that socketable already there, it goes in
+        assertTrue(recipe.matches(slots(runeStack(1), swordStack(1, new SocketableContainerComponent(2, 4)))));
+    }
+
+    @Test
+    @DisplayName("the reason a pair doesn't socket names a wrong item, a full item or a duplicate, and a valid pair has none")
+    void refusalsExplainWhy() {
+        when(rune.getDisplayName()).thenReturn(Component.text("Rune"));
+        when(rune.getSocketedName()).thenReturn(Component.text("Rune"));
+
+        assertNull(SocketableImbuementRecipe.refusal(rune,
+                bench.instance(swordStack(1, new SocketableContainerComponent(2, 2)))));
+        assertKey("core.block.imbuement.socket.no_free_socket", SocketableImbuementRecipe.refusal(rune,
+                bench.instance(swordStack(1, new SocketableContainerComponent(1, 1, List.of(otherRune))))));
+        assertKey("core.block.imbuement.socket.duplicate", SocketableImbuementRecipe.refusal(rune,
+                bench.instance(swordStack(1, new SocketableContainerComponent(2, 2, List.of(rune))))));
+
+        final ItemStack refused = swordStack(1, new SocketableContainerComponent(2, 2));
+        when(rune.canApply(bench.instance(refused))).thenReturn(false);
+        assertKey("core.block.imbuement.socket.wrong_item", SocketableImbuementRecipe.refusal(rune,
+                bench.instance(refused)));
+    }
+
+    @Test
+    @DisplayName("pedestal contents other than one socketable and one socketed item give no reason")
+    void otherPedestalContentsGiveNoReason() {
+        final ItemInstance full = bench.instance(swordStack(1,
+                new SocketableContainerComponent(1, 1, List.of(otherRune))));
+        final ItemInstance runeInstance = bench.instance(runeStack(1));
+
+        assertNull(SocketableImbuementRecipe.refusal(List.of(full)));
+        assertNull(SocketableImbuementRecipe.refusal(List.of(runeInstance, runeInstance)));
+        assertNull(SocketableImbuementRecipe.refusal(List.of(full, full)));
+        assertNull(SocketableImbuementRecipe.refusal(List.of(runeInstance, full, full)));
+        assertKey("core.block.imbuement.socket.no_free_socket",
+                SocketableImbuementRecipe.refusal(List.of(full, runeInstance)));
     }
 
     @Test
@@ -153,6 +208,10 @@ class SocketableImbuementRecipeTest {
         assertSame(runeItem, recipe.getIngredients().get(0).getBaseItem());
         assertSame(sword, recipe.getIngredients().get(1).getBaseItem());
         assertEquals(1, recipe.getIngredients().get(0).getAmount());
+    }
+
+    private static void assertKey(String key, Component component) {
+        assertEquals(key, assertInstanceOf(TranslatableComponent.class, component).key());
     }
 
     private ItemStack runeStack(int amount) {

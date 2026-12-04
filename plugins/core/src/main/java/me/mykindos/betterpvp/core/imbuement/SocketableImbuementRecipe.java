@@ -8,9 +8,12 @@ import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableItem;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.recipe.RecipeIngredient;
+import net.kyori.adventure.text.Component;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -84,10 +87,16 @@ public class SocketableImbuementRecipe extends ImbuementRecipe {
             itemFactory.fromItemStack(stack).ifPresent(itemInstances::add);
         }
 
-        return isValidRuneRecipe(itemInstances);
+        return matches(itemInstances);
     }
 
-    private boolean isValidRuneRecipe(@NotNull List<ItemInstance> items) {
+    /**
+     * Whether these items, as read from the pedestal, are this recipe: its socketable and one item that can take it.
+     *
+     * @param items the items on the pedestal
+     * @return true if socketing them is allowed
+     */
+    public boolean matches(@NotNull List<ItemInstance> items) {
         if (items.size() != 2) {
             return false;
         }
@@ -127,21 +136,88 @@ public class SocketableImbuementRecipe extends ImbuementRecipe {
             return null;
         }
 
-        if (!socketableItem.getSocketable().canApply(targetItemInstance)) {
-            return null;
-        }
-
-        Optional<SocketableContainerComponent> containerOpt = targetItemInstance.getComponent(SocketableContainerComponent.class);
-        if (containerOpt.isEmpty() || !containerOpt.get().hasAvailableSockets()) {
-            return null;
-        }
-
-        final Socketable socketable = socketableItem.getSocketable();
-        if (!socketable.allowsDuplicates() && containerOpt.get().hasRune(socketable)) {
+        if (check(socketableItem.getSocketable(), targetItemInstance) != Check.ACCEPTED) {
             return null;
         }
 
         return new SocketableData(socketableItem.getSocketable(), runeItemInstance, targetItemInstance);
+    }
+
+    /**
+     * Why {@code socketable} can't be socketed into {@code target} at the pedestal, as a message for the player.
+     *
+     * @return a localised reason, or null if the pair makes a valid socketing recipe
+     */
+    public static @Nullable Component refusal(@NotNull Socketable socketable, @NotNull ItemInstance target) {
+        return switch (check(socketable, target)) {
+            case ACCEPTED -> null;
+            case WRONG_ITEM -> Translations.component("core.block.imbuement.socket.wrong_item",
+                    socketable.getDisplayName());
+            case NO_FREE_SOCKET -> Translations.component("core.block.imbuement.socket.no_free_socket");
+            case DUPLICATE -> Translations.component("core.block.imbuement.socket.duplicate",
+                    socketable.getSocketedName());
+            case REFUSED -> socketable.getSocketRefusal(socketed(target));
+        };
+    }
+
+    /**
+     * Why the items on a pedestal don't socket, when they are one socketable and one item with sockets that it can't
+     * join. Other combinations, such as a single item or the ingredients of another recipe, give no reason.
+     *
+     * @param items the items on the pedestal
+     * @return a localised reason, or null if there is nothing to tell the player
+     */
+    public static @Nullable Component refusal(@NotNull List<ItemInstance> items) {
+        if (items.size() != 2) {
+            return null;
+        }
+        SocketableItem socketableItem = null;
+        ItemInstance target = null;
+        for (ItemInstance item : items) {
+            if (item == null) {
+                return null;
+            }
+            if (item.getBaseItem() instanceof SocketableItem socketable && socketableItem == null) {
+                socketableItem = socketable;
+            } else {
+                target = item;
+            }
+        }
+        if (socketableItem == null || target == null
+                || target.getComponent(SocketableContainerComponent.class).isEmpty()) {
+            return null;
+        }
+        return refusal(socketableItem.getSocketable(), target);
+    }
+
+    private static Check check(@NotNull Socketable socketable, @NotNull ItemInstance target) {
+        if (!socketable.canApply(target)) {
+            return Check.WRONG_ITEM;
+        }
+
+        Optional<SocketableContainerComponent> containerOpt = target.getComponent(SocketableContainerComponent.class);
+        if (containerOpt.isEmpty() || !containerOpt.get().hasAvailableSockets()) {
+            return Check.NO_FREE_SOCKET;
+        }
+
+        if (!socketable.allowsDuplicates() && containerOpt.get().hasRune(socketable)) {
+            return Check.DUPLICATE;
+        }
+
+        if (socketable.getSocketRefusal(containerOpt.get().getSocketables()) != null) {
+            return Check.REFUSED;
+        }
+        return Check.ACCEPTED;
+    }
+
+    private static List<Socketable> socketed(@NotNull ItemInstance target) {
+        return target.getComponent(SocketableContainerComponent.class)
+                .map(SocketableContainerComponent::getSocketables)
+                .orElse(List.of());
+    }
+
+    private enum Check {
+        ACCEPTED, WRONG_ITEM, NO_FREE_SOCKET, DUPLICATE, REFUSED
     }
 
     private ItemInstance applyRuneToItem(@NotNull ItemInstance targetItem) {

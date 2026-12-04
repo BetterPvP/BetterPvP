@@ -13,6 +13,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -97,6 +98,28 @@ public interface Socketable {
      */
     default boolean allowsDuplicates() {
         return false;
+    }
+
+    /**
+     * Why this socketable can't join an item that already holds {@code socketed}, beyond the checks every socketable
+     * gets (a matching group, a free socket and duplicates). Skill augments use it to refuse a second behaviour
+     * override on one item.
+     *
+     * @param socketed the socketables the item already holds, in socket order
+     * @return a localised reason to show the player, or null if this socketable may join them
+     */
+    default @Nullable Component getSocketRefusal(@NotNull List<Socketable> socketed) {
+        return null;
+    }
+
+    /**
+     * Lines shown to the player before they confirm socketing this, and in its imbuement recipes. Empty for no
+     * warning, which means the pedestal sockets it on the first right-click.
+     *
+     * @return localised warning lines, such as that the socketable is used up and can't be removed
+     */
+    default @NotNull List<Component> getSocketWarning() {
+        return Collections.emptyList();
     }
 
     /**

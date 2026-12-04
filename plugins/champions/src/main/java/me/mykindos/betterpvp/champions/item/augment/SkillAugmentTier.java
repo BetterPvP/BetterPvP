@@ -102,6 +102,14 @@ public final class SkillAugmentTier implements Socketable {
     }
 
     /**
+     * A crystal whose behaviour isn't in the game yet goes on no item, so the pedestal refuses it on its own.
+     */
+    @Override
+    public @Nullable Component getStandaloneRefusal() {
+        return unimplementedRefusal();
+    }
+
+    /**
      * A crystal whose behaviour isn't in the game yet is refused first, whatever the item
      * ({@link #unimplementedRefusal()}). Then an augment that couldn't change any skill the item is used with: a weapon
      * is used with every skill of its weapon type, an armour piece with every passive of its role

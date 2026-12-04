@@ -124,6 +124,23 @@ class ImbuementPedestalClickTest {
     }
 
     @Test
+    @DisplayName("a crystal that goes on no item is refused on an empty pedestal, and one that may go on some stays")
+    void standaloneRefusalOnAnEmptyPedestal() {
+        when(crystal.getStandaloneRefusal()).thenReturn(Component.text("not in the game yet"));
+        hold(new ItemStack(Material.AMETHYST_SHARD, 2));
+        assertTrue(rightClick());
+
+        assertFalse(data.hasItems());
+        assertEquals(2, held().getAmount());
+        assertNotNull(player.nextComponentMessage());
+
+        when(crystal.getStandaloneRefusal()).thenReturn(null);
+        assertTrue(rightClick());
+        assertEquals(List.of(crystalInstance), data.getItemManager().getItems());
+        assertEquals(1, held().getAmount());
+    }
+
+    @Test
     @DisplayName("a crystal the item takes stays on the pedestal with it, and only one is taken from a stack")
     void acceptedCrystalStays() {
         when(crystal.canApply(any())).thenReturn(true);

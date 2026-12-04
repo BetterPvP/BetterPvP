@@ -4,6 +4,7 @@ import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrows;
 import me.mykindos.betterpvp.champions.champions.skills.types.PrepareSkill;
 import me.mykindos.betterpvp.champions.combat.RoleBowService;
 import me.mykindos.betterpvp.core.Core;
@@ -53,6 +54,7 @@ class AssassinListenerTest {
     private final ChampionsSkillManager skills = mock(ChampionsSkillManager.class);
     private final RoleBowService bows = mock(RoleBowService.class);
     private final PrepareSkill bowSkill = mock(PrepareSkill.class);
+    private final PreparedArrows preparedArrows = mock(PreparedArrows.class);
     private ServerMock server;
     private MockedStatic<JavaPlugin> plugin;
     private PlayerMock assassin;
@@ -151,6 +153,18 @@ class AssassinListenerTest {
     }
 
     @Test
+    @DisplayName("with prepared-only bows, a bow skill prepared on interactions lets the shot through")
+    void preparedOnInteractions() {
+        when(bows.isOnlyWhilePrepared(Role.ASSASSIN)).thenReturn(true);
+        when(preparedArrows.isPrepared(assassin)).thenReturn(true);
+
+        final EntityShootBowEvent prepared = shot();
+        listener.onAssassinShootBow(prepared);
+
+        verify(prepared, never()).setCancelled(anyBoolean());
+    }
+
+    @Test
     @DisplayName("without prepared-only bows, an assassin shoots freely")
     void freeBows() {
         final EntityShootBowEvent shot = shot();
@@ -168,7 +182,7 @@ class AssassinListenerTest {
     private AssassinListener listener(ExtendedYamlConfiguration config) {
         final Champions champions = mock(Champions.class);
         when(champions.getConfig()).thenReturn(config);
-        return new AssassinListener(champions, roles, effects, features, skills, bows);
+        return new AssassinListener(champions, roles, effects, features, skills, bows, preparedArrows);
     }
 
     private static DamageEvent melee(PlayerMock damagee, PlayerMock damager) {

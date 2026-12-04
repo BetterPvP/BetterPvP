@@ -169,7 +169,7 @@ public class SocketableImbuementRecipe extends ImbuementRecipe {
             case NO_FREE_SOCKET -> Translations.component("core.block.imbuement.socket.no_free_socket");
             case DUPLICATE -> Translations.component("core.block.imbuement.socket.duplicate",
                     socketable.getSocketedName());
-            case REFUSED -> socketable.getSocketRefusal(socketed(target));
+            case REFUSED -> socketable.getSocketRefusal(target, socketed(target));
         };
     }
 
@@ -217,7 +217,7 @@ public class SocketableImbuementRecipe extends ImbuementRecipe {
             return Check.DUPLICATE;
         }
 
-        if (socketable.getSocketRefusal(containerOpt.get().getSocketables()) != null) {
+        if (socketable.getSocketRefusal(target, containerOpt.get().getSocketables()) != null) {
             return Check.REFUSED;
         }
         return Check.ACCEPTED;

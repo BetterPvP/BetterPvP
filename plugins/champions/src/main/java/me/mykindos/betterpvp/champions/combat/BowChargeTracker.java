@@ -8,6 +8,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityShootBowEvent;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -31,6 +32,17 @@ public class BowChargeTracker implements Listener {
         if (event.getProjectile() instanceof AbstractArrow arrow) {
             charges.put(arrow, event.getForce());
         }
+    }
+
+    /**
+     * Record the draw strength of an arrow fired beside a shot rather than by it, such as the extra arrows of a
+     * Multishot volley, so it deals what the shot's own arrow does.
+     *
+     * @param arrow the arrow
+     * @param force the shot's draw strength, 0 to 1
+     */
+    public void record(@NotNull AbstractArrow arrow, float force) {
+        charges.put(arrow, force);
     }
 
     /**

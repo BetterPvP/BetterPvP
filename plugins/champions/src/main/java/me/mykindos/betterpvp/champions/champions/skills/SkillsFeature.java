@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.champions.champions.skills;
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillChainProvider;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrows;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectiles;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.RootedSkillListener;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillActivationListener;
@@ -21,7 +22,7 @@ import java.util.Set;
 
 /**
  * Using skills: the skills themselves, activation, roots, skill stats and skill previews in chat, the chains that run
- * skills on core's interaction system, and the projectiles those skills have in flight.
+ * skills on core's interaction system, and the projectiles and prepared arrows those skills have.
  */
 public final class SkillsFeature implements Feature {
 
@@ -40,13 +41,14 @@ public final class SkillsFeature implements Feature {
             SkillStatListener skillStatListener,
             SkillChainProvider skillChains,
             SkillProjectiles skillProjectiles,
+            PreparedArrows preparedArrows,
             ActorChainRegistry actorChains,
             Set<SkillInteraction<?>> interactions) {
         this.skillChains = skillChains;
         this.skillProjectiles = skillProjectiles;
         this.actorChains = actorChains;
         listeners.addAll(List.of(rootedSkillListener, skillChatListener, skillListener, skillActivationListener,
-                skillLoadoutListener, skillStatListener, skillChains, skillProjectiles));
+                skillLoadoutListener, skillStatListener, skillChains, skillProjectiles, preparedArrows));
         skills.getSkills().stream()
                 .filter(Listener.class::isInstance)
                 .map(Listener.class::cast)

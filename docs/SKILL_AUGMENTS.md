@@ -52,6 +52,14 @@ A weapon's type comes from `SkillWeapons.getTypeFrom` (the standard, booster, po
 swords and axes, plus bows and crossbows). Weapons it doesn't recognise, such as legendaries, take no Augment
 Crystals at launch. `GLOBAL` skills and traits are never targeted.
 
+**Only where it can do something.** The Imbuement Pedestal also refuses a crystal that couldn't change any skill the
+item is used with (`champions.augment.socket.no_skill`). This is judged by the kind of item, not the holder's build,
+because the item outlives the build: a weapon counts every skill of its weapon type on every role, an armour piece
+every passive of its role. The augment must apply to one of them (target and requirement), and a behaviour override
+must also have an implementation that can change it (`SkillOverride.targets`). So Multishot goes on swords (Phantom
+Blade) and bows (the assassin's prepared arrows) but not on axes, and a skill-specific override whose behaviour isn't
+written yet goes nowhere. `AugmentUsability` decides it.
+
 **When augments apply:**
 
 - **Weapon crystals** apply only while that weapon is in your main hand. This is the same check that boosters use,

@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.roles.RoleEffect;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrows;
 import me.mykindos.betterpvp.champions.champions.skills.types.PrepareSkill;
 import me.mykindos.betterpvp.champions.combat.RoleBowService;
 import me.mykindos.betterpvp.core.combat.CombatFeaturesService;
@@ -47,16 +48,18 @@ public class AssassinListener implements Listener, ConfigAccessor {
     private final CombatFeaturesService combatFeaturesService;
     private final ChampionsSkillManager skillManager;
     private final RoleBowService roleBowService;
+    private final PreparedArrows preparedArrows;
 
     @Inject
     AssassinListener(Champions champions, RoleManager roleManager, EffectManager effectManager,
                             CombatFeaturesService combatFeaturesService, ChampionsSkillManager skillManager,
-                            RoleBowService roleBowService) {
+                            RoleBowService roleBowService, PreparedArrows preparedArrows) {
         this.roleManager = roleManager;
         this.effectManager = effectManager;
         this.combatFeaturesService = combatFeaturesService;
         this.skillManager = skillManager;
         this.roleBowService = roleBowService;
+        this.preparedArrows = preparedArrows;
         loadConfig(champions.getConfig());
 
         ArrayList<RoleEffect> sinPassives = RoleManager.rolePassiveDescs.getOrDefault(Role.ASSASSIN, new ArrayList<>());
@@ -97,7 +100,7 @@ public class AssassinListener implements Listener, ConfigAccessor {
     /**
      * With this on, an assassin's bow is purely a delivery tool for their bow skills - loosing it without
      * a prepared skill does nothing. Cancelling here at {@link EventPriority#LOWEST} keeps the preparation
-     * intact, since {@code PrepareArrowSkill} only spends it on an uncancelled shot.
+     * intact, since a prepared arrow is only spent on an uncancelled shot.
      */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onAssassinShootBow(EntityShootBowEvent event) {
@@ -115,6 +118,9 @@ public class AssassinListener implements Listener, ConfigAccessor {
     }
 
     private boolean hasPreparedBowSkill(Player player) {
+        if (preparedArrows.isPrepared(player)) {
+            return true; // a bow skill on interactions
+        }
         return skillManager.getObjects().values().stream()
                 .filter(skill -> skill.getType() == SkillType.BOW)
                 .filter(PrepareSkill.class::isInstance)

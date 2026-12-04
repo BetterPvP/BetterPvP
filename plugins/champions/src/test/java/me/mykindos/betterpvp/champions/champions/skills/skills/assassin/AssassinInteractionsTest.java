@@ -13,6 +13,14 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.ShockingStrikesInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.ViperStrikes;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.ViperStrikesInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.bow.MarkedForDeath;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.bow.MarkedForDeathInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.bow.SilencingArrow;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.bow.SilencingArrowInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.bow.SmokeArrow;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.bow.SmokeArrowInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.bow.ToxicArrow;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.bow.ToxicArrowInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.PhantomBlade;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.PhantomBladeInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
@@ -37,7 +45,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 class AssassinInteractionsTest {
 
     private static final List<Class<?>> PORTED = List.of(Leap.class, Blink.class, Flash.class, Backstab.class,
-            ShockingStrikes.class, ViperStrikes.class, PhantomBlade.class);
+            ShockingStrikes.class, ViperStrikes.class, PhantomBlade.class, SilencingArrow.class, MarkedForDeath.class,
+            SmokeArrow.class, ToxicArrow.class);
 
     @Test
     void everyPortedSkillIsBoundExactlyOnce() {
@@ -48,7 +57,8 @@ class AssassinInteractionsTest {
 
         assertEquals(Set.of(LeapInteraction.class, BlinkInteraction.class, FlashInteraction.class,
                 BackstabInteraction.class, ShockingStrikesInteraction.class, ViperStrikesInteraction.class,
-                PhantomBladeInteraction.class),
+                PhantomBladeInteraction.class, SilencingArrowInteraction.class, MarkedForDeathInteraction.class,
+                SmokeArrowInteraction.class, ToxicArrowInteraction.class),
                 Set.copyOf(bound));
         assertEquals(bound.size(), Set.copyOf(bound).size(), "bound twice");
     }

@@ -48,6 +48,8 @@ class AugmentPedestalSocketingTest {
         harness = ChampionsHarness.boot(WeaponsFeature.class, ArmorFeature.class, AugmentsFeature.class);
         augments = harness.getComponent().skillAugmentRegistry();
         itemFactory = harness.getServices().itemFactory();
+        // Which skills an item is used with decides which crystals it takes
+        harness.getComponent().skillManager().loadSkills();
     }
 
     @AfterAll
@@ -83,15 +85,15 @@ class AugmentPedestalSocketingTest {
     @Test
     @DisplayName("a second behaviour override is refused with a message naming both, even another copy of the same one")
     void aConflictingOverrideIsRefused() {
-        final BaseItem axe = item("core:standard_axe");
+        final BaseItem bow = bow();
         final AugmentCrystalItem multishot = crystal("multishot", 1);
-        final AugmentCrystalItem meteor = crystal("meteor", 1);
+        final AugmentCrystalItem chain = crystal("chain", 1);
         final AugmentCrystalItem swiftness = crystal("swiftness", 1);
-        final ItemInstance withOverride = socketedItem(axe, 4, multishot.getTier());
+        final ItemInstance withOverride = socketedItem(bow, 4, multishot.getTier());
 
-        for (AugmentCrystalItem second : List.of(meteor, multishot)) {
+        for (AugmentCrystalItem second : List.of(chain, multishot)) {
             final ItemInstance crystalInstance = itemFactory.create(second);
-            assertFalse(new SocketableImbuementRecipe(itemFactory, axe, second)
+            assertFalse(new SocketableImbuementRecipe(itemFactory, bow, second)
                     .matches(List.of(crystalInstance, withOverride)), second + " is refused");
 
             final Component refusal = SocketableImbuementRecipe.refusal(List.of(withOverride, crystalInstance));
@@ -101,11 +103,11 @@ class AugmentPedestalSocketingTest {
         }
 
         // Level and stat augments still go next to an override
-        assertTrue(new SocketableImbuementRecipe(itemFactory, axe, swiftness)
+        assertTrue(new SocketableImbuementRecipe(itemFactory, bow, swiftness)
                 .matches(List.of(itemFactory.create(swiftness), withOverride)));
         // And an override goes on an item that only holds stat augments
-        assertTrue(new SocketableImbuementRecipe(itemFactory, axe, meteor)
-                .matches(List.of(itemFactory.create(meteor), socketedItem(axe, 4, swiftness.getTier()))));
+        assertTrue(new SocketableImbuementRecipe(itemFactory, bow, chain)
+                .matches(List.of(itemFactory.create(chain), socketedItem(bow, 4, swiftness.getTier()))));
     }
 
     @Test
@@ -124,13 +126,48 @@ class AugmentPedestalSocketingTest {
         assertAccepts(crystal("passive-mastery", 1), knightArmor);
         assertRefuses(crystal("passive-mastery", 1), axe);
         // Skill-specific overrides: only items that can use the skill
-        assertAccepts(crystal("meteor", 1), axe);
-        assertRefuses(crystal("meteor", 1), sword);
+        assertAccepts(crystal("shadowstep", 1), axe);
+        assertRefuses(crystal("shadowstep", 1), sword);
         assertAccepts(crystal("ambush", 1), assassinArmor);
         assertRefuses(crystal("ambush", 1), knightArmor);
         // Crystals for any slot
         assertAccepts(crystal("swiftness", 1), sword);
         assertAccepts(crystal("swiftness", 1), knightArmor);
+    }
+
+    @Test
+    @DisplayName("a crystal is refused, with a message naming it, on an item none of whose skills it could change")
+    void crystalsThatCouldChangeNothingAreRefused() {
+        final BaseItem axe = item("core:standard_axe");
+        final BaseItem sword = item("core:standard_sword");
+        final BaseItem bow = bow();
+
+        // Multishot changes skills on the shared projectile path: Phantom Blade on swords, and the assassin's
+        // prepared arrows on bows, but no axe skill
+        final AugmentCrystalItem multishot = crystal("multishot", 3);
+        assertAccepts(multishot, sword);
+        assertAccepts(multishot, bow);
+        assertUnusable(multishot, axe);
+
+        // It fits an axe, as every active augment does; it would just do nothing there
+        assertTrue(multishot.getSocketable().canApply(axe));
+
+        // A skill-specific override whose skill has no behaviour override yet changes nothing anywhere
+        assertUnusable(crystal("meteor", 1), axe);
+
+        // Level and stat augments change every skill they apply to
+        assertAccepts(crystal("bow-mastery", 1), bow);
+        assertAccepts(crystal("swiftness", 1), axe);
+    }
+
+    private void assertUnusable(AugmentCrystalItem crystal, BaseItem holder) {
+        final ItemInstance target = socketedItem(holder, 1);
+        final ItemInstance crystalInstance = itemFactory.create(crystal);
+        assertFalse(new SocketableImbuementRecipe(itemFactory, holder, crystal)
+                .matches(List.of(crystalInstance, target)), crystal + " is refused");
+        final TranslatableComponent message = assertKey("champions.augment.socket.no_skill",
+                SocketableImbuementRecipe.refusal(List.of(crystalInstance, target)));
+        assertEquals(crystal.getTier().getSocketedName(), message.arguments().getFirst().asComponent());
     }
 
     @Test
@@ -217,6 +254,14 @@ class AugmentPedestalSocketingTest {
 
     private BaseItem item(String key) {
         return harness.getServices().itemRegistry().getItem(key);
+    }
+
+    private BaseItem bow() {
+        return harness.getServices().itemRegistry().getItems().entrySet().stream()
+                .filter(entry -> entry.getKey().getKey().equals("bow"))
+                .map(java.util.Map.Entry::getValue)
+                .findFirst()
+                .orElseThrow();
     }
 
     private BaseItem armor(String className) {

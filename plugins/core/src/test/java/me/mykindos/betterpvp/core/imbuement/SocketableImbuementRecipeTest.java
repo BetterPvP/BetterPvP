@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -83,7 +84,7 @@ class SocketableImbuementRecipeTest {
     void aRefusingSocketableDoesntMatch() {
         final Component reason = Component.text("conflict");
         when(rune.allowsDuplicates()).thenReturn(true);
-        when(rune.getSocketRefusal(List.of(otherRune))).thenReturn(reason);
+        when(rune.getSocketRefusal(any(), eq(List.of(otherRune)))).thenReturn(reason);
         final ItemStack holdsOther = swordStack(1, new SocketableContainerComponent(2, 4, List.of(otherRune)));
 
         assertFalse(recipe.matches(slots(runeStack(1), holdsOther)));

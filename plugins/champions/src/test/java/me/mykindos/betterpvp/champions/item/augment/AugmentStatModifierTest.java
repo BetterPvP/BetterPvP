@@ -38,6 +38,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -193,6 +194,74 @@ class AugmentStatModifierTest {
     }
 
     @Test
+    @DisplayName("at every level to 100, any mix of four reduction crystals keeps cooldown, energy, duration and radius above 0")
+    void floorsHoldAtHighLevelsWithStackedReductions() {
+        final ChampionsManager manager = mock(ChampionsManager.class);
+        when(manager.getSkillStats()).thenReturn(stats);
+        final SteepSkill skill = equip(new SteepSkill(manager));
+        // The strongest reductions at launch, plus a test crystal for the stats no launch augment reduces
+        final SkillAugment shrinking = SkillAugment.builder("shrinking", "Shrinking", AugmentKind.STAT,
+                        ItemRarity.COMMON, 1)
+                .value(AugmentValue.percent("duration-reduction", 0.5))
+                .value(AugmentValue.percent("radius-reduction", 0.5))
+                .build();
+        final List<Socketable> reductions = List.of(tier("swiftness", 4), tier("efficiency", 4),
+                new SkillAugmentTier(shrinking, 1, mock(AugmentItemTypes.class)));
+
+        for (List<Socketable> held : fourOf(reductions)) {
+            hold(Material.IRON_AXE, held.toArray(Socketable[]::new));
+            for (int level = 1; level <= 100; level++) {
+                final String what = held + " at level " + level;
+                assertTrue(stats.getCooldown(player, skill, level) >= 0.1, what);
+                assertTrue(stats.getEnergy(player, skill, level) > 0, what);
+                assertTrue(stats.apply(player, skill, SkillStat.DURATION, skill.duration(level)) > 0, what);
+                assertTrue(stats.apply(player, skill, SkillStat.RADIUS, skill.radius(level)) > 0, what);
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("a reduction past 100% holds cooldown and radius at their floors, and energy and duration at 0, never below")
+    void overReductionStopsAtTheFloor() {
+        final ChampionsManager manager = mock(ChampionsManager.class);
+        when(manager.getSkillStats()).thenReturn(stats);
+        final SteepSkill skill = equip(new SteepSkill(manager));
+        final SkillAugment everything = SkillAugment.builder("everything", "Everything", AugmentKind.STAT,
+                        ItemRarity.COMMON, 1)
+                .value(AugmentValue.percent("cooldown-reduction", 1.5))
+                .value(AugmentValue.percent("energy-reduction", 1.5))
+                .value(AugmentValue.percent("duration-reduction", 1.5))
+                .value(AugmentValue.percent("radius-reduction", 1.5))
+                .build();
+        final SkillAugmentTier crystal = new SkillAugmentTier(everything, 1, mock(AugmentItemTypes.class));
+        hold(Material.IRON_AXE, crystal, crystal, crystal, crystal);
+
+        for (int level : new int[]{1, 5, 9, 10, 11, 50, 1000}) {
+            assertEquals(0.1, stats.getCooldown(player, skill, level), DELTA, "level " + level);
+            assertEquals(0, stats.getEnergy(player, skill, level), DELTA, "level " + level);
+            assertEquals(0, stats.apply(player, skill, SkillStat.DURATION, skill.duration(level)), DELTA);
+            assertEquals(Math.min(0.5, skill.radius(level)),
+                    stats.apply(player, skill, SkillStat.RADIUS, skill.radius(level)), DELTA,
+                    "the radius floor, or the skill's own radius where that is smaller");
+        }
+    }
+
+    /** Every way to fill four sockets from {@code options}, repeats allowed, order ignored. */
+    private static List<List<Socketable>> fourOf(List<Socketable> options) {
+        final List<List<Socketable>> fills = new java.util.ArrayList<>();
+        for (int a = 0; a < options.size(); a++) {
+            for (int b = a; b < options.size(); b++) {
+                for (int c = b; c < options.size(); c++) {
+                    for (int d = c; d < options.size(); d++) {
+                        fills.add(List.of(options.get(a), options.get(b), options.get(c), options.get(d)));
+                    }
+                }
+            }
+        }
+        return fills;
+    }
+
+    @Test
     @DisplayName("the skill's description shows the holder their augmented numbers")
     void description() {
         final ChampionsManager manager = mock(ChampionsManager.class);
@@ -254,6 +323,56 @@ class AugmentStatModifierTest {
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
         return champions;
+    }
+
+    /**
+     * An axe skill whose own numbers fall with level: a cooldown of 10 less 1 per level and energy of 40 less 5 per
+     * level, which pass 0 at high levels before the skill's own level floors, and a duration of 4 less 0.5 per level and
+     * a radius of 3 less 0.25 per level, which stop at a quarter of a block or second.
+     */
+    private static final class SteepSkill extends Skill implements CooldownSkill, EnergySkill {
+
+        SteepSkill(ChampionsManager manager) {
+            super(champions(), manager);
+        }
+
+        double duration(int level) {
+            return Math.max(0.25, 4 - 0.5 * level);
+        }
+
+        double radius(int level) {
+            return Math.max(0.25, 3 - 0.25 * level);
+        }
+
+        @Override
+        public String getName() {
+            return "Steep Skill";
+        }
+
+        @Override
+        public Component[] getDescription(int level) {
+            return new Component[0];
+        }
+
+        @Override
+        public double getBaseCooldown(int level) {
+            return 10 - level;
+        }
+
+        @Override
+        public float getBaseEnergy(int level) {
+            return 40 - 5f * level;
+        }
+
+        @Override
+        public Role getClassType() {
+            return Role.MAGE;
+        }
+
+        @Override
+        public SkillType getType() {
+            return SkillType.AXE;
+        }
     }
 
     /** An axe skill with a cooldown of 10 and a damage of 10, both described as stats. */

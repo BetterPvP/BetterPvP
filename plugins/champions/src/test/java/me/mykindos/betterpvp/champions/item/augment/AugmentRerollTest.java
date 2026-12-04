@@ -10,11 +10,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
+import java.util.random.RandomGenerator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -118,6 +120,61 @@ class AugmentRerollTest {
                 assertWithinSampling(expected, observed, inputs + " -> " + rarity);
             }
         }
+    }
+
+    @Test
+    @DisplayName("for every combination of three crystals, the odds, the luckiest and unluckiest rolls and a random roll never go below the floor")
+    void floorHoldsForEveryInputCombination() {
+        final List<SkillAugmentTier> all = new ArrayList<>();
+        for (SkillAugment augment : catalogue.values()) {
+            for (int tier = 1; tier <= augment.getTiers(); tier++) {
+                all.add(tier(augment.getId(), tier));
+            }
+        }
+        final RandomGenerator alwaysStep = () -> 0L;
+        final RandomGenerator neverStep = () -> -1L;
+        final SplittableRandom random = new SplittableRandom(224);
+
+        for (AugmentReroll.Settings settings : List.of(AugmentReroll.Settings.DEFAULTS,
+                new AugmentReroll.Settings(0.25, 0.1, 0.5, 4, true),
+                new AugmentReroll.Settings(0.5, 0.2, 0.5, 1, false))) {
+            reroll.setSettings(settings);
+            int accepted = 0;
+            for (int a = 0; a < all.size(); a++) {
+                for (int b = a; b < all.size(); b++) {
+                    for (int c = b; c < all.size(); c++) {
+                        final List<SkillAugmentTier> inputs = List.of(all.get(a), all.get(b), all.get(c));
+                        if (!reroll.accepts(inputs)) {
+                            continue;
+                        }
+                        accepted++;
+                        final ItemRarity floor = reroll.floor(inputs);
+                        final String what = inputs + " with " + settings;
+
+                        assertTrue(floor.isAtLeast(lowest(inputs)) && lowest(inputs).isAtLeast(floor), what);
+                        assertTrue(reroll.roll(inputs, random).rarity().isAtLeast(floor), what);
+                        if (reroll.upgrade(inputs) != null) {
+                            continue;
+                        }
+                        final Map<ItemRarity, Double> odds = reroll.odds(inputs);
+                        assertTrue(odds.keySet().stream().allMatch(rarity -> rarity.isAtLeast(floor)), what);
+                        assertFalse(odds.containsKey(ItemRarity.MYTHICAL), what);
+                        assertEquals(1.0, odds.values().stream().mapToDouble(Double::doubleValue).sum(), 1e-9, what);
+                        assertTrue(reroll.rollRarity(inputs, neverStep).isAtLeast(floor), what);
+                        assertTrue(reroll.rollRarity(inputs, alwaysStep).isAtLeast(floor), what);
+                        final List<ItemRarity> ladder = reroll.ladder(inputs);
+                        assertEquals(ladder.getLast(), reroll.rollRarity(inputs, alwaysStep), what);
+                        assertTrue(ladder.size() <= settings.maxSteps() + 1, what);
+                    }
+                }
+            }
+            assertTrue(accepted > 1000, "most combinations reroll, " + accepted + " did");
+        }
+    }
+
+    private static ItemRarity lowest(List<SkillAugmentTier> inputs) {
+        return inputs.stream().map(SkillAugmentTier::getRarity)
+                .min(java.util.Comparator.comparingInt(Enum::ordinal)).orElseThrow();
     }
 
     @Test

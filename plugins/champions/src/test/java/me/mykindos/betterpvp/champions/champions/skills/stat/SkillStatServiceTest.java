@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -72,6 +73,26 @@ class SkillStatServiceTest {
         final SkillStatService service = service((p, s, stat) -> new SkillStatModification(2, 0.5, 0.5));
 
         assertEquals((4 + 2) * 1.5 * 0.5, service.apply(player, skill, SkillStat.DURATION, 4), DELTA);
+    }
+
+    @Test
+    @DisplayName("several modifiers combine as flats on the base, then summed increases, then multipliers, in any order")
+    void orderAcrossModifiers() {
+        final SkillStatModifier flat = (p, s, stat) -> SkillStatModification.flat(2);
+        final SkillStatModifier increases = (p, s, stat) -> new SkillStatModification(0, 0.25, 1);
+        final SkillStatModifier moreIncreases = (p, s, stat) -> new SkillStatModification(0, 0.5, 0.8);
+        final SkillStatModifier reduction = (p, s, stat) -> new SkillStatModification(-1, 0, 0.5);
+        // Flats first, increases added up and applied once, then each multiplier, whatever order the modifiers come in
+        final double expected = (10 + 2 - 1) * (1 + 0.25 + 0.5) * 0.8 * 0.5;
+
+        final List<SkillStatModifier> modifiers = List.of(flat, increases, moreIncreases, reduction);
+        for (int shift = 0; shift < modifiers.size(); shift++) {
+            final List<SkillStatModifier> rotated = new java.util.ArrayList<>(modifiers);
+            java.util.Collections.rotate(rotated, shift);
+            final SkillStatService service = new SkillStatService(new java.util.LinkedHashSet<>(rotated),
+                    SkillStatFloors::defaults);
+            assertEquals(expected, service.apply(player, skill, SkillStat.DAMAGE, 10), DELTA, "rotation " + shift);
+        }
     }
 
     @Test

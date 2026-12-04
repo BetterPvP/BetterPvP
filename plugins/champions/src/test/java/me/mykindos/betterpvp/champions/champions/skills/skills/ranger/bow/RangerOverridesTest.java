@@ -18,6 +18,8 @@ import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.entity.Item;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -164,6 +166,36 @@ class RangerOverridesTest {
         for (Location spot : spots) {
             assertEquals(2.0, spot.distance(center), 1e-9);
         }
+    }
+
+    @Test
+    @DisplayName("a bomblet is thrown on an arc from the blast to where it lands")
+    void bombletArc() {
+        final Location from = new Location(alice.getWorld(), 0, 64, 0);
+        final Location to = new Location(alice.getWorld(), 4, 62, 0);
+
+        assertEquals(0.0, ClusterBombInteraction.arc(from, to, 0, 1.5).distance(from), 1e-9);
+        assertEquals(0.0, ClusterBombInteraction.arc(from, to, 1, 1.5).distance(to), 1e-9);
+        final Location top = ClusterBombInteraction.arc(from, to, 0.5, 1.5);
+        assertEquals(2.0, top.getX(), 1e-9);
+        assertEquals(63 + 1.5, top.getY(), 1e-9);
+    }
+
+    @Test
+    @DisplayName("a bomblet lands on the ground, not inside a block or in the air")
+    void bombletLandsOnGround() {
+        final World world = alice.getWorld();
+        for (int y = 55; y <= 70; y++) {
+            world.getBlockAt(5, y, 5).setType(Material.AIR);
+        }
+        world.getBlockAt(5, 60, 5).setType(Material.STONE);
+
+        // In the air above the ground: drops onto it
+        assertEquals(61.1, ClusterBombInteraction.landing(new Location(world, 5.5, 63.2, 5.5)).getY(), 1e-9);
+        // Inside the ground: climbs onto it
+        assertEquals(61.1, ClusterBombInteraction.landing(new Location(world, 5.5, 60.4, 5.5)).getY(), 1e-9);
+        // Nothing to land on in reach: goes off where it is
+        assertEquals(69.0, ClusterBombInteraction.landing(new Location(world, 5.5, 69.0, 5.5)).getY(), 1e-9);
     }
 
     @Test

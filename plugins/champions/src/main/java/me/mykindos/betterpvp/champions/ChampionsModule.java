@@ -21,6 +21,8 @@ import me.mykindos.betterpvp.champions.item.augment.override.GenericOverrides;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinOverrides;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinInteractions;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightInteractions;
+import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.WarlockInteractions;
+import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.WarlockOverrides;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelModule;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModule;
 import me.mykindos.betterpvp.champions.combat.ChampionsCombatConfig;
@@ -43,8 +45,10 @@ import me.mykindos.betterpvp.core.framework.feature.Feature;
  * The features of the Champions plugin and its typed configs. Each feature is built only on servers it runs on.
  */
 @Module(includes = {SkillLevelModule.class, SkillStatModule.class, SkillInteractionModule.class,
-        SkillOverrideModule.class, AssassinInteractions.class, KnightInteractions.class, BruteInteractions.class, AugmentStatModule.class,
-        GenericOverrides.class, AssassinOverrides.class, KnightOverrides.class, BruteOverrides.class})
+        SkillOverrideModule.class, AssassinInteractions.class, KnightInteractions.class, BruteInteractions.class,
+        WarlockInteractions.class, AugmentStatModule.class,
+        GenericOverrides.class, AssassinOverrides.class, KnightOverrides.class, BruteOverrides.class,
+        WarlockOverrides.class})
 interface ChampionsModule {
 
     @Binds

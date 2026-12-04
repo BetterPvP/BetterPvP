@@ -3,6 +3,9 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.data;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.data.ChargeData;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileChain;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectile;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
@@ -31,17 +34,27 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
 import static me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory.MAGIC;
 import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.PROJECTILE;
 
-public final class BloodSphereProjectile extends Projectile {
+/**
+ * Blood Sphere's orb: it drifts forward, slowing down while it drains the enemies around it, then returns to its
+ * caster and heals them for part of what it drained. {@code SkillProjectiles} keeps it moving.
+ * <p>
+ * It carries the use's {@link ProjectileModifiers} (CLANS-218): its damage is multiplied by theirs, it already passes
+ * through everything (an area drain), the orbs of one Multishot use share their targets so an enemy is drained by one
+ * of them, and with Chain the first drain of each enemy jumps on to the enemies near it.
+ */
+public final class BloodSphereProjectile extends Projectile implements SkillProjectile {
 
     private static final String NAME = "Blood Sphere";
     private static final long APPLY_INTERVAL = 400L;
@@ -61,14 +74,31 @@ public final class BloodSphereProjectile extends Projectile {
     private final ChargeData charge;
     private double damageDealt;
     private final DamageEventProcessor damageEventProcessor;
+    private final ProjectileModifiers modifiers;
+    /** The targets the use has claimed, shared by all its orbs under Multishot. */
+    private final Set<UUID> claimed;
+    /** The targets this orb drains. */
+    private final Set<UUID> mine = new HashSet<>();
 
     public BloodSphereProjectile(@NotNull Player caster, double hitboxSize, Location location, long expireTime,
                                  float growthPerSecond, double maxDamage, double damagePerSecond, double applyRadius,
                                  double impactHealthMultiplier, double passiveSpeed, double applySpeed,
                                  double healthSeconds, double mobHealthModifier, Skill skill,
                                  DamageEventProcessor damageEventProcessor) {
+        this(caster, hitboxSize, location, expireTime, growthPerSecond, maxDamage, damagePerSecond, applyRadius,
+                impactHealthMultiplier, passiveSpeed, applySpeed, healthSeconds, mobHealthModifier, skill,
+                damageEventProcessor, ProjectileModifiers.SINGLE);
+    }
+
+    public BloodSphereProjectile(@NotNull Player caster, double hitboxSize, Location location, long expireTime,
+                                 float growthPerSecond, double maxDamage, double damagePerSecond, double applyRadius,
+                                 double impactHealthMultiplier, double passiveSpeed, double applySpeed,
+                                 double healthSeconds, double mobHealthModifier, Skill skill,
+                                 DamageEventProcessor damageEventProcessor, ProjectileModifiers modifiers) {
         super(caster, hitboxSize, location, expireTime);
-        this.damagePerApply = (APPLY_INTERVAL / 1000d) * damagePerSecond;
+        this.modifiers = modifiers;
+        this.claimed = modifiers.hitSet();
+        this.damagePerApply = (APPLY_INTERVAL / 1000d) * modifiers.damage(damagePerSecond);
         this.maxDamage = maxDamage;
         this.applyRadius = applyRadius;
         this.impactHealthMultiplier = impactHealthMultiplier;
@@ -155,21 +185,28 @@ public final class BloodSphereProjectile extends Projectile {
         redirect(direction.normalize().multiply(passiveSpeed));
 
         if (location.distanceSquared(centerBody) < 0.3) {
-            Particle.SCULK_SOUL.builder()
-                    .location(location)
-                    .count(10)
-                    .speed(0)
-                    .offset(1, 1, 1)
-                    .receivers(location.getNearbyPlayers(60))
-                    .spawn();
-
-            new SoundEffect(Sound.BLOCK_CONDUIT_ACTIVATE, 2f, 1f).play(location);
-
-            final double gained = this.damageDealt * this.impactHealthMultiplier;
-            UtilPlayer.slowHealth(JavaPlugin.getPlugin(Champions.class), caster, gained, (int) (healthSeconds * 20), true);
-            UtilMessage.message(caster, NAME, "champions.skill.gained-health", Component.text(UtilFormat.formatNumber(gained), NamedTextColor.YELLOW));
-            this.markForRemoval = true;
+            deliver();
         }
+    }
+
+    /**
+     * The orb reaches its caster: they gain their share of what it drained, and it is gone.
+     */
+    private void deliver() {
+        Particle.SCULK_SOUL.builder()
+                .location(location)
+                .count(10)
+                .speed(0)
+                .offset(1, 1, 1)
+                .receivers(location.getNearbyPlayers(60))
+                .spawn();
+
+        new SoundEffect(Sound.BLOCK_CONDUIT_ACTIVATE, 2f, 1f).play(location);
+
+        final double gained = this.damageDealt * this.impactHealthMultiplier;
+        UtilPlayer.slowHealth(JavaPlugin.getPlugin(Champions.class), caster, gained, (int) (healthSeconds * 20), true);
+        UtilMessage.message(caster, NAME, "champions.skill.gained-health", Component.text(UtilFormat.formatNumber(gained), NamedTextColor.YELLOW));
+        this.markForRemoval = true;
     }
 
     private void searchNearby(List<KeyValue<LivingEntity, EntityProperty>> toApply) {
@@ -187,6 +224,13 @@ public final class BloodSphereProjectile extends Projectile {
             }
 
             if (next.getValue() != EntityProperty.FRIENDLY) { // Damage
+                final boolean first = !mine.contains(entity.getUniqueId());
+                if (first && !claimed.add(entity.getUniqueId())) {
+                    iterator.remove();
+                    continue; // another orb of the same use drains this one
+                }
+                mine.add(entity.getUniqueId());
+
                 final double realDamage = Math.min(maxDamage - damageDealt, this.damagePerApply * this.charge.getCharge());
                 if (realDamage <= 0) {
                     continue;
@@ -210,6 +254,9 @@ public final class BloodSphereProjectile extends Projectile {
                 if (!event.isCancelled()) {
                     damageParticles.add(entity.getLocation().add(0, entity.getHeight() / 2d, 0));
                     damageDealt += realDamage;
+                    if (first && modifiers.chains() > 0) {
+                        ProjectileChain.jump(Objects.requireNonNull(caster), entity, realDamage, modifiers, claimed, this::chainDrain);
+                    }
                 }
             }
 
@@ -236,6 +283,74 @@ public final class BloodSphereProjectile extends Projectile {
                 damageIterator.remove();
             }
         }
+    }
+
+    /** A Chain jump: drain the enemy it reached once, counting toward what the orb gives back. */
+    private void chainDrain(@NotNull LivingEntity target, double damage) {
+        final double realDamage = Math.min(maxDamage - damageDealt, damage);
+        if (realDamage <= 0) {
+            return;
+        }
+        final DamageEvent event = new DamageEvent(target,
+                this.caster,
+                null,
+                new SkillDamageCause(skill).withCategory(MAGIC).withBukkitCause(PROJECTILE),
+                target instanceof Player ? realDamage : realDamage * this.mobHealthModifier,
+                NAME);
+        event.getDurabilityParameters().disableAttackerDurability();
+        damageEventProcessor.processDamageEvent(event);
+        if (!event.isCancelled()) {
+            damageParticles.add(target.getLocation().add(0, target.getHeight() / 2d, 0));
+            damageDealt += realDamage;
+        }
+    }
+
+    /**
+     * Turn the orb toward {@code direction}, keeping its speed (Crimson Tide's steering).
+     */
+    public void steer(@NotNull Vector direction) {
+        if (impacted || direction.lengthSquared() == 0) {
+            return;
+        }
+        final double speed = this.velocity.length();
+        redirect(direction.clone().normalize().multiply(speed > 0 ? speed : passiveSpeed));
+    }
+
+    /**
+     * Bring the orb back at once (Crimson Tide's recall): the caster gains their share now, instead of after the
+     * orb's flight back.
+     */
+    public void returnNow() {
+        if (markForRemoval || caster == null || !caster.isOnline()) {
+            return;
+        }
+        if (!impacted) {
+            impact();
+        }
+        location = caster.getLocation().add(0, caster.getHeight() / 2d, 0);
+        deliver();
+    }
+
+    /**
+     * @return the damage the orb has drained so far
+     */
+    public double getDamageDealt() {
+        return damageDealt;
+    }
+
+    @Override
+    public boolean isFinished() {
+        return isExpired() || isMarkForRemoval();
+    }
+
+    @Override
+    public void finish() {
+        markForRemoval = true;
+    }
+
+    @Override
+    public void discard() {
+        markForRemoval = true;
     }
 
     @Override

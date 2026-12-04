@@ -13,7 +13,7 @@ import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModifier;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
-import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggledSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChargedSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
@@ -254,7 +254,7 @@ public abstract class Skill implements IChampionsSkill {
             energyDecreasePerLevel = getConfig("energyDecreasePerLevel", 1.0, Number.class).doubleValue();
         }
 
-        if (this instanceof ActiveToggleSkill) {
+        if (this instanceof ActiveToggledSkill) {
             energyStartCost = getConfig("energyStartCost", 10.0, Number.class).doubleValue();
             energyStartCostDecreasePerLevel = getConfig("energyStartCostDecreasePerLevel", 0.0, Number.class).doubleValue();
         }

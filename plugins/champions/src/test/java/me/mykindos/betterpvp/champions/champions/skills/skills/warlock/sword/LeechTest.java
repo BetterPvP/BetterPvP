@@ -3,7 +3,14 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
+import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
+import me.mykindos.betterpvp.core.interaction.context.InputMeta;
+import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
+import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
@@ -30,6 +37,7 @@ import org.mockito.ArgumentCaptor;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
@@ -54,7 +62,10 @@ class LeechTest {
     private ServerMock server;
     private HealablePlayer warlock;
     private Location here;
-    private Leech leech;
+    private final CooldownManager cooldowns = mock(CooldownManager.class);
+    private final ActorStateStore state = InteractionRuns.state();
+    private Leech skill;
+    private LeechInteraction leech;
 
     @BeforeEach
     void setUp() {
@@ -73,6 +84,10 @@ class LeechTest {
                 (listener, event) -> ((FetchNearbyEntityEvent<?>) event).getEntities()
                         .forEach(entry -> entry.setValue(EntityProperty.ENEMY)),
                 MockBukkit.createMockPlugin());
+        final Champions champions = mock(Champions.class);
+        when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
+        skill = new Leech(champions, manager, state);
+        skill.loadConfig();
         leech = leech(1);
     }
 
@@ -84,10 +99,10 @@ class LeechTest {
     @Test
     @DisplayName("reaches 6 blocks at level 1 and half a block more each level, draining 2 from up to 2 more enemies")
     void defaultNumbers() {
-        assertEquals(6.0, leech.getRange(1));
-        assertEquals(6.5, leech.getRange(2));
-        assertEquals(2.0, leech.getLeechedHealth(2));
-        assertEquals(2, leech.getMaximumEnemies(2));
+        assertEquals(6.0, skill.getRange(1));
+        assertEquals(6.5, skill.getRange(2));
+        assertEquals(2.0, skill.getLeechedHealth(2));
+        assertEquals(2, skill.getMaximumEnemies(2));
     }
 
     @Test
@@ -97,8 +112,8 @@ class LeechTest {
         final Player beside = player(5);
         warlock.setHealth(10);
 
-        leech.activate(warlock, 1);
-        leech.onDamage(hit(target));
+        prepare();
+        hit(hit(target));
         leech.dealDamage();
 
         final List<DamageEvent> drained = drained(2);
@@ -119,8 +134,8 @@ class LeechTest {
         player(5);
         player(6);
 
-        leech.activate(warlock, 1);
-        leech.onDamage(hit(target));
+        prepare();
+        hit(hit(target));
         leech.dealDamage();
 
         drained(3);
@@ -132,13 +147,13 @@ class LeechTest {
         final Player target = player(2);
         player(20);
 
-        leech.onDamage(hit(target));
+        hit(hit(target));
         leech.dealDamage();
         verify(damage, never()).processDamageEvent(any());
 
-        leech.activate(warlock, 1);
-        leech.onDamage(hit(target));
-        leech.onDamage(hit(target));
+        prepare();
+        hit(hit(target));
+        hit(hit(target));
         leech.dealDamage();
         drained(1);
     }
@@ -146,11 +161,11 @@ class LeechTest {
     @Test
     @DisplayName("the hit starts the cooldown")
     void cooldown() {
-        leech.activate(warlock, 1);
-        leech.onDamage(hit(player(2)));
+        prepare();
+        hit(hit(player(2)));
 
-        verify(manager.getCooldowns(), atLeast(1))
-                .use(warlock, "Leech", leech.getCooldown(1), leech.showCooldownFinished());
+        verify(cooldowns, atLeast(1))
+                .use(warlock, "Leech", skill.getCooldown(1), skill.showCooldownFinished());
     }
 
     @Test
@@ -209,16 +224,26 @@ class LeechTest {
     @DisplayName("a warlock without the skill chains nobody")
     void withoutTheSkill() {
         leech = leech(0);
-        leech.activate(warlock, 1);
-        leech.onDamage(hit(player(2)));
+        final InteractionContext context = new InteractionContext();
+        assertFalse(InteractionRuns.start(leech, warlock, context).isSuccess());
+        context.set(InputMeta.DAMAGE_EVENT, hit(player(2)));
+        assertFalse(InteractionRuns.start(leech.getBackground().getFirst(), warlock, context).isSuccess());
         leech.dealDamage();
 
         verify(damage, never()).processDamageEvent(any());
     }
 
+    private void prepare() {
+        leech.start(warlock, 1, new InteractionContext());
+    }
+
+    private void hit(DamageEvent event) {
+        leech.hit(warlock, 1, event);
+    }
+
     private void chain(Player target) {
-        leech.activate(warlock, 1);
-        leech.onDamage(hit(target));
+        prepare();
+        hit(hit(target));
     }
 
     private void assertNothingDrained() {
@@ -245,17 +270,9 @@ class LeechTest {
         return player;
     }
 
-    private Leech leech(int level) {
-        final Champions champions = mock(Champions.class);
-        when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        final Leech skill = new Leech(champions, manager, damage) {
-            @Override
-            protected int getLevel(Player player) {
-                return level;
-            }
-        };
-        skill.loadConfig();
-        return skill;
+    private LeechInteraction leech(int level) {
+        return new LeechInteraction(skill, InteractionRuns.levels(level), mock(SkillCosts.class), damage, cooldowns,
+                mock(ClientManager.class, RETURNS_DEEP_STUBS), state);
     }
 
     /** MockBukkit can't heal a player, so this one heals the way a real one does. */

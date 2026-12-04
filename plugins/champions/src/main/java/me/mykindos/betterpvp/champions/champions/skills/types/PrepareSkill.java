@@ -14,7 +14,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-public abstract class PrepareSkill extends Skill implements InteractSkill, Listener {
+public abstract class PrepareSkill extends Skill implements InteractSkill, PreparedSkill, Listener {
 
     protected final Set<UUID> active = new HashSet<>();
 

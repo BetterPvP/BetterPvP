@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.champions.champions.skills.listeners;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
-import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggledSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
@@ -50,7 +50,7 @@ public class SkillCosts {
      * (or leave it for later, for a delayed skill). Informs the player when refused, as the skill asks.
      */
     public @NotNull Outcome pay(@NotNull Player player, @NotNull IChampionsSkill skill, int level) {
-        if (skill instanceof EnergySkill && !(skill instanceof ActiveToggleSkill)) {
+        if (skill instanceof EnergySkill && !(skill instanceof ActiveToggledSkill)) {
             final float cost = stats.getEnergy(player, skill, level);
             if (cost > 0) {
                 if (skill instanceof CooldownSkill cooldownSkill && onCooldown(player, cooldownSkill)) {

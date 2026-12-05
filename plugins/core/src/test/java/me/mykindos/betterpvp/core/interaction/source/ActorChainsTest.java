@@ -21,6 +21,7 @@ import me.mykindos.betterpvp.core.interaction.timing.InputCount;
 import me.mykindos.betterpvp.core.interaction.timing.Timing;
 import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionKey;
 import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
+import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import org.bukkit.Material;
@@ -52,6 +53,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -108,6 +112,9 @@ class ActorChainsTest {
         final ItemInstance instance = mock(ItemInstance.class);
         when(instance.getComponent(InteractionContainerComponent.class)).thenReturn(Optional.of(container));
         when(itemFactory.fromItemStack(wand)).thenReturn(Optional.of(instance));
+        final BaseItem wandItem = mock(BaseItem.class);
+        when(wandItem.getComponent(InteractionContainerComponent.class)).thenReturn(Optional.of(container));
+        when(itemFactory.getBaseItem(wand)).thenReturn(Optional.of(wandItem));
     }
 
     @AfterEach
@@ -199,6 +206,32 @@ class ActorChainsTest {
         assertFalse(dispatcher.dispatch(bob, InteractionInputs.TICK, wand, null));
 
         assertEquals(List.of("aura"), ran);
+    }
+
+    @Test
+    @DisplayName("a tick no chain binds never resolves the held item")
+    void unboundTickNeverResolvesTheItem() {
+        wandChain.addRoot(node(InteractionInputs.RIGHT_CLICK, new Record("item ability")));
+        give(alice, chain(InteractionInputs.RIGHT_CLICK, new Record("skill")));
+
+        assertFalse(dispatcher.dispatch(alice, InteractionInputs.TICK, wand, null));
+        assertFalse(dispatcher.dispatch(alice, InteractionInputs.TICK, new ItemStack(Material.STICK), null));
+        assertFalse(dispatcher.dispatch(bob, InteractionInputs.TICK, null, null));
+
+        verify(itemFactory, never()).fromItemStack(any());
+        assertEquals(List.of(), ran);
+    }
+
+    @Test
+    @DisplayName("a tick the held item's chain binds still runs it, with the item resolved")
+    void boundItemTickRuns() {
+        wandChain.addRoot(node(InteractionInputs.TICK, new Record("item tick")));
+
+        assertTrue(dispatcher.dispatch(alice, InteractionInputs.TICK, wand, null));
+        assertTrue(dispatcher.dispatch(bob, InteractionInputs.TICK, wand, null));
+
+        assertEquals(List.of("item tick", "item tick"), ran);
+        verify(itemFactory, times(2)).fromItemStack(wand);
     }
 
     @Test

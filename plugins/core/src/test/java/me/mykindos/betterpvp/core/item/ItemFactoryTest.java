@@ -129,6 +129,19 @@ class ItemFactoryTest {
     }
 
     @Test
+    @DisplayName("a stack's base item is the one it reads back as, without building the item")
+    void baseItemMatchesTheReadItem() {
+        final BaseItem flint = new VanillaItem("Sharp Flint", Material.FLINT, ItemRarity.UNCOMMON);
+        registry.registerFallbackItem(new NamespacedKey("core", "flint"), Material.FLINT, flint);
+
+        assertSame(sword, factory.getBaseItem(factory.create(sword).getItemStack()).orElseThrow());
+        assertSame(flint, factory.getBaseItem(new ItemStack(Material.FLINT)).orElseThrow());
+        assertSame(flint, factory.getBaseItem(tagged(Material.FLINT, "core:gone")).orElseThrow());
+        assertSame(flint, factory.getBaseItem(tagged(Material.FLINT, "Not A Key!")).orElseThrow());
+        assertTrue(factory.getBaseItem(new ItemStack(Material.AIR)).isEmpty());
+    }
+
+    @Test
     @DisplayName("an array of stacks reads back item by item, keeping its gaps")
     void arraysKeepTheirGaps() {
         final ItemStack[] stacks = {factory.create(sword).getItemStack(), null, new ItemStack(Material.AIR)};

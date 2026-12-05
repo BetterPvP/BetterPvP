@@ -42,7 +42,8 @@ import java.util.function.Consumer;
  * An actor chain is only offered an input that one of its nodes binds. An actor chain that is running something
  * therefore never swallows unrelated inputs (a left click during a right-click channel still reaches the item and
  * still lands its hit). {@link InteractionInputs#TICK} is offered to the item's chain on the same terms, because a
- * chain that is mid-way through would otherwise take every tick as a consumed input.
+ * chain that is mid-way through would otherwise take every tick as a consumed input. A tick that no chain binds
+ * costs a base item lookup and never resolves the held item.
  * <p>
  * With no provider registered this is exactly the old item-only routing.
  */
@@ -74,15 +75,23 @@ public class InteractionDispatcher {
      */
     public boolean dispatch(@NotNull LivingEntity entity, @NotNull InteractionInput input, @Nullable ItemStack item,
                             @Nullable Consumer<InteractionContext> executionDataSetup) {
-        final ItemInstance instance = resolve(item);
-        InteractionChain itemChain = instance == null ? null : instance.getComponent(InteractionContainerComponent.class)
-                .map(InteractionContainerComponent::getChain)
-                .orElse(null);
-        if (itemChain != null && input == InteractionInputs.TICK && !binds(itemChain, input)) {
-            itemChain = null;
+        final List<InteractionChain> actorChains = actorChains(entity, input, item);
+        final InteractionChain itemChain;
+        final ItemInstance instance;
+        if (input == InteractionInputs.TICK) {
+            // A tick goes to every player every tick, so the held item is only resolved once a chain binds it
+            itemChain = boundItemChain(item, input);
+            if (itemChain == null && actorChains.isEmpty()) {
+                return false;
+            }
+            instance = resolve(item);
+        } else {
+            instance = resolve(item);
+            itemChain = instance == null ? null : instance.getComponent(InteractionContainerComponent.class)
+                    .map(InteractionContainerComponent::getChain)
+                    .orElse(null);
         }
 
-        final List<InteractionChain> actorChains = actorChains(entity, input, item);
         if (actorChains.isEmpty()) {
             return itemChain != null && run(entity, input, itemChain, instance, item, executionDataSetup);
         }
@@ -146,13 +155,7 @@ public class InteractionDispatcher {
      * nobody asked for (a tick) can skip actors that have nothing bound to it
      */
     public boolean binds(@NotNull LivingEntity entity, @NotNull InteractionInput input, @Nullable ItemStack item) {
-        final ItemInstance instance = resolve(item);
-        if (instance != null && instance.getComponent(InteractionContainerComponent.class)
-                .map(container -> binds(container.getChain(), input))
-                .orElse(false)) {
-            return true;
-        }
-        return !actorChains(entity, input, item).isEmpty();
+        return boundItemChain(item, input) != null || !actorChains(entity, input, item).isEmpty();
     }
 
     /**
@@ -186,6 +189,21 @@ public class InteractionDispatcher {
             }
         }
         return bound;
+    }
+
+    /**
+     * The item's chain if it binds the input, found from its base item without resolving the item. An item's chain
+     * comes from its base item only (it is never stored on the stack), so this is the chain a resolved item would have.
+     */
+    private @Nullable InteractionChain boundItemChain(@Nullable ItemStack item, @NotNull InteractionInput input) {
+        if (item == null || item.getType().isAir()) {
+            return null;
+        }
+        return itemFactory.getBaseItem(item)
+                .flatMap(baseItem -> baseItem.getComponent(InteractionContainerComponent.class))
+                .map(InteractionContainerComponent::getChain)
+                .filter(chain -> binds(chain, input))
+                .orElse(null);
     }
 
     private @Nullable ItemInstance resolve(@Nullable ItemStack item) {

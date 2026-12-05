@@ -8,15 +8,14 @@ import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments;
 
@@ -187,13 +186,13 @@ class SkillAugmentTest {
     @Test
     @DisplayName("reads its values and reroll weight from config, saving the defaults it doesn't find")
     void load() {
-        final Map<String, Object> saved = new HashMap<>();
-        saved.put("swiftness.tiers.2.cooldown-reduction", 0.5);
+        final ExtendedYamlConfiguration saved = new ExtendedYamlConfiguration();
+        saved.set("swiftness.tiers.2.cooldown-reduction", 0.5);
         // A server's file may still have the drop weight augments used to have; it is ignored
-        saved.put("swiftness.drop-weight", 7);
-        saved.put("swiftness.enabled", false);
+        saved.set("swiftness.drop-weight", 7);
+        saved.set("swiftness.enabled", false);
 
-        final AugmentState state = AugmentState.read(SWIFTNESS, mapConfig(saved), true, path -> {
+        final AugmentState state = AugmentState.read(SWIFTNESS, saved, true, path -> {
             throw new AssertionError(path);
         });
 
@@ -212,9 +211,9 @@ class SkillAugmentTest {
     @Test
     @DisplayName("keeps a multiplier on the side of 1 its description is worded for, using the default otherwise")
     void multiplierKeepsItsDirection() {
-        final Map<String, Object> saved = new HashMap<>();
-        saved.put("bellow.tiers.1.radius-multiplier", 0.8);
-        saved.put("concentrated.tiers.1.radius-multiplier", 0.5);
+        final ExtendedYamlConfiguration saved = new ExtendedYamlConfiguration();
+        saved.set("bellow.tiers.1.radius-multiplier", 0.8);
+        saved.set("concentrated.tiers.1.radius-multiplier", 0.5);
         final SkillAugment bellow = SkillAugment.builder(AugmentId.of("bellow"), "Bellow", AugmentKind.SKILL_OVERRIDE,
                 ItemRarity.LEGENDARY, 1).value(AugmentValueKeys.RADIUS_MULTIPLIER, 1.5).rerollWeight(10).build();
         final SkillAugment concentrated = SkillAugment.builder(AugmentId.of("concentrated"), "Concentrated",
@@ -222,11 +221,11 @@ class SkillAugmentTest {
                 .value(AugmentValueKeys.RADIUS_MULTIPLIER, 0.65).rerollWeight(40).build();
 
         final List<String> rejected = new ArrayList<>();
-        assertEquals(1.5, AugmentState.read(bellow, mapConfig(saved), true, rejected::add)
+        assertEquals(1.5, AugmentState.read(bellow, saved, true, rejected::add)
                 .value(AugmentValueKeys.RADIUS_MULTIPLIER, 1));
         assertEquals(List.of("bellow.tiers.1.radius-multiplier"), rejected);
         rejected.clear();
-        assertEquals(0.5, AugmentState.read(concentrated, mapConfig(saved), true, rejected::add)
+        assertEquals(0.5, AugmentState.read(concentrated, saved, true, rejected::add)
                 .value(AugmentValueKeys.RADIUS_MULTIPLIER, 1));
         assertEquals(List.of(), rejected);
     }
@@ -245,16 +244,6 @@ class SkillAugmentTest {
         assertEquals("0.5s", AugmentValue.Format.SECONDS.text(0.5));
         assertEquals("3", AugmentValue.Format.NUMBER.text(3));
         assertEquals("135°", AugmentValue.Format.DEGREES.text(135));
-    }
-
-    static AugmentConfig mapConfig(Map<String, Object> saved) {
-        return new AugmentConfig() {
-            @Override
-            @SuppressWarnings("unchecked")
-            public <T> T get(String path, T defaultValue, Class<T> type) {
-                return (T) saved.computeIfAbsent(path, key -> defaultValue);
-            }
-        };
     }
 
     private static SkillAugment build(AugmentTarget target) {

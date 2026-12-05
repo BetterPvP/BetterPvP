@@ -1,7 +1,13 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
 import dagger.Module;
+import dagger.Provides;
+import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.augment.override.GenericOverrides;
+import me.mykindos.betterpvp.core.config.TypedConfig;
+
+import java.util.Set;
 
 /**
  * The augment framework: how overrides replace a skill's chain, the stat modifiers crystals add, and the augments and
@@ -10,4 +16,10 @@ import me.mykindos.betterpvp.champions.item.augment.override.GenericOverrides;
  */
 @Module(includes = {SkillOverrideModule.class, AugmentStatModule.class, GenericAugments.class, GenericOverrides.class})
 public interface AugmentsModule {
+
+    @Provides
+    @Singleton
+    static TypedConfig<AugmentsConfig> augmentsConfig(Champions plugin, Set<SkillAugment> catalogue) {
+        return TypedConfig.of(plugin, SkillAugmentRegistry.CONFIG, config -> AugmentsConfig.read(config, catalogue));
+    }
 }

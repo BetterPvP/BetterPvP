@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.champions.item.augment;
 
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
@@ -14,7 +15,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -126,9 +126,9 @@ class AugmentGatingTest {
     @DisplayName("a reload reads the config again but keeps an unimplemented augment unobtainable")
     void reloadKeepsThemGated() {
         // An empty catalogue: the test registers the two augments it checks itself
+        final AugmentsConfig config = AugmentsConfig.read(new ExtendedYamlConfiguration(), catalogue.values());
         final SkillAugmentRegistry registry = new SkillAugmentRegistry(List.of(), mock(SocketableRegistry.class),
-                mock(ItemRegistry.class), NO_ITEMS, SkillAugmentTest.mapConfig(new HashMap<>()),
-                AugmentUsability.ANYWHERE, implemented);
+                mock(ItemRegistry.class), NO_ITEMS, () -> config, AugmentUsability.ANYWHERE, implemented);
         final SkillAugment bomb = catalogue.get("cluster-bomb");
         registry.register(bomb);
         registry.register(catalogue.get("shadowstep"));

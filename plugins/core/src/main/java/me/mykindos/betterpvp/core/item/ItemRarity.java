@@ -1,7 +1,11 @@
 package me.mykindos.betterpvp.core.item;
 
+import me.mykindos.betterpvp.core.locale.Translations;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
+
+import java.util.Locale;
 
 /**
  * Represents the rarity of an item.
@@ -33,8 +37,18 @@ public enum ItemRarity {
         return importance;
     }
 
+    /**
+     * @return the English name, for logs and staff tools. Players see {@link #displayName()}.
+     */
     public String getName() {
         return name;
+    }
+
+    /**
+     * @return the translated name in this rarity's colour, such as {@code core.item.rarity.epic}
+     */
+    public Component displayName() {
+        return Translations.component("core.item.rarity." + name().toLowerCase(Locale.ROOT)).color(color);
     }
 
     public TextColor getColor() {

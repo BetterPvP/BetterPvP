@@ -314,7 +314,10 @@ class AugmentPedestalSocketingTest {
         assertEquals(4, confirmation.size());
         assertKey("champions.augment.reroll.consumed", confirmation.get(0));
         assertKey("champions.augment.reroll.unidentified", confirmation.get(1));
-        assertKey("champions.augment.reroll.floor", confirmation.get(2));
+        final Component floor = assertKey("champions.augment.reroll.floor", confirmation.get(2))
+                .arguments().getFirst().asComponent();
+        assertKey("core.item.rarity.uncommon", floor);
+        assertEquals(ItemRarity.UNCOMMON.getColor(), floor.color(), "the rarity's name is translated in its colour");
         assertKey("champions.augment.reroll.odds", confirmation.get(3));
 
         final Set<ItemRarity> seen = EnumSet.noneOf(ItemRarity.class);

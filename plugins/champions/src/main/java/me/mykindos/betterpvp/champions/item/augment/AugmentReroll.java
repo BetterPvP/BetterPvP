@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
 import com.google.common.base.Preconditions;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -53,13 +54,6 @@ public final class AugmentReroll {
 
     public void setSettings(@NotNull Settings settings) {
         this.settings = settings;
-    }
-
-    /**
-     * Reads the odds from {@code config}, saving the defaults of any that are missing.
-     */
-    public void load(@NotNull AugmentConfig config) {
-        this.settings = Settings.load(config);
     }
 
     /**
@@ -267,15 +261,18 @@ public final class AugmentReroll {
             Preconditions.checkArgument(maxSteps >= 0, "maxSteps can't be negative");
         }
 
-        static @NotNull Settings load(@NotNull AugmentConfig config) {
+        /**
+         * Reads the odds from {@code config}, saving the defaults of any that are missing.
+         */
+        static @NotNull Settings read(@NotNull ExtendedYamlConfiguration config) {
             return new Settings(
-                    config.get("reroll.base-step-chance", DEFAULTS.baseStepChance(), Number.class).doubleValue(),
-                    config.get("reroll.bonus-per-input-above-floor", DEFAULTS.bonusPerInputAboveFloor(),
-                            Number.class).doubleValue(),
-                    Math.min(0.99, config.get("reroll.max-step-chance", DEFAULTS.maxStepChance(), Number.class)
-                            .doubleValue()),
-                    Math.max(0, config.get("reroll.max-steps", DEFAULTS.maxSteps(), Number.class).intValue()),
-                    config.get("reroll.upgrade-identical", DEFAULTS.upgradeIdentical(), Boolean.class));
+                    config.getOrSaveObject("reroll.base-step-chance", DEFAULTS.baseStepChance(), Double.class),
+                    config.getOrSaveObject("reroll.bonus-per-input-above-floor", DEFAULTS.bonusPerInputAboveFloor(),
+                            Double.class),
+                    Math.min(0.99, config.getOrSaveObject("reroll.max-step-chance", DEFAULTS.maxStepChance(),
+                            Double.class)),
+                    Math.max(0, config.getOrSaveObject("reroll.max-steps", DEFAULTS.maxSteps(), Integer.class)),
+                    config.getOrSaveObject("reroll.upgrade-identical", DEFAULTS.upgradeIdentical(), Boolean.class));
         }
     }
 }

@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableItem;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
@@ -125,7 +126,7 @@ class SkillAugmentRegistryTest {
     }
 
     @Test
-    @DisplayName("a reload reads augments.yml again, and tiers registered before it read the new values")
+    @DisplayName("a plugin reload reads augments.yml again, and tiers registered before it read the new values")
     void reloadReadsTheConfigAgain() {
         final ExtendedYamlConfiguration file = harness.getPlugin().getConfig(SkillAugmentRegistry.CONFIG);
         final SkillAugment swiftness = registry.getAugment("swiftness").orElseThrow();
@@ -142,7 +143,7 @@ class SkillAugmentRegistryTest {
             file.set("swiftness.reroll-weight", 0);
             // Meteor's description says it increases the radius, so a multiplier below 1 is refused with a warning
             file.set("meteor.tiers.1.radius-multiplier", 0.8);
-            registry.reload();
+            reloadPlugin();
 
             assertEquals(0.5, second.value(AugmentValueKeys.COOLDOWN_REDUCTION));
             assertEquals(0.5, registry.getState(swiftness).value(AugmentValueKeys.COOLDOWN_REDUCTION, 2));
@@ -154,7 +155,7 @@ class SkillAugmentRegistryTest {
                     "the default stands in for the refused value");
         } finally {
             before.forEach(file::set);
-            registry.reload();
+            reloadPlugin();
         }
         assertEquals(swiftness.defaultValue(AugmentValueKeys.COOLDOWN_REDUCTION, 2),
                 second.value(AugmentValueKeys.COOLDOWN_REDUCTION));
@@ -256,5 +257,10 @@ class SkillAugmentRegistryTest {
         final SocketableItem item = (SocketableItem) harness.getServices().itemFactory().fromItemStack(stack)
                 .orElseThrow().getBaseItem();
         return item.getSocketable().getKey().toString();
+    }
+
+    /** What {@code /champions reload} does after reading the files again. */
+    private void reloadPlugin() {
+        harness.getPlugin().getReloadables().forEach(Reloadable::reload);
     }
 }

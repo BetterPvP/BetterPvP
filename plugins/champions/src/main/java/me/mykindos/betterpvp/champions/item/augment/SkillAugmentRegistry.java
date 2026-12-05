@@ -6,11 +6,10 @@ import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
-import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.NotNull;
 
@@ -34,7 +33,8 @@ import java.util.stream.Collectors;
  * <p>
  * <b>Live state.</b> Augments are definitions that never change. What each is on this server, its values from
  * {@code augments.yml}, its reroll weight and whether it is enabled and implemented, is an {@link AugmentState} held
- * here. A reload reads every augment's state again and swaps the whole table in at once. Each registered
+ * here, built from {@link AugmentsConfig}. {@link #reload()} builds it again from the config's current read and swaps
+ * the whole table in at once, which {@link AugmentsReload} does after each plugin reload. Each registered
  * {@link SkillAugmentTier} reads its augment's state from here, so {@link SkillAugmentTier#value(String)} always gives
  * the configured value.
  * <p>
@@ -49,8 +49,9 @@ import java.util.stream.Collectors;
  */
 @Singleton
 @CustomLog
-public class SkillAugmentRegistry implements Reloadable {
+public class SkillAugmentRegistry {
 
+    /** The config file augments read from, without {@code .yml}. */
     static final String CONFIG = "augments";
 
     /**
@@ -67,7 +68,7 @@ public class SkillAugmentRegistry implements Reloadable {
     private final SocketableRegistry socketableRegistry;
     private final ItemRegistry itemRegistry;
     private final AugmentItemTypes itemTypes;
-    private final AugmentConfig config;
+    private final Supplier<AugmentsConfig> config;
     private final AugmentUsability usability;
     private final Predicate<SkillAugment> implemented;
     /** Every augment the modules contribute, in {@link #ORDER}. */
@@ -83,23 +84,18 @@ public class SkillAugmentRegistry implements Reloadable {
     private final AugmentReroll reroll = new AugmentReroll(() -> states.values());
 
     @Inject
-    SkillAugmentRegistry(Champions champions, Set<SkillAugment> catalogue, SocketableRegistry socketableRegistry,
-                         ItemRegistry itemRegistry, SkillAugmentUsability usability,
-                         Provider<Set<SkillOverride>> overrides) {
-        this(catalogue, socketableRegistry, itemRegistry, new ItemRegistryAugmentItemTypes(itemRegistry),
-                new AugmentConfig() {
-                    @Override
-                    public <T> @NotNull T get(@NotNull String path, @NotNull T defaultValue, @NotNull Class<T> type) {
-                        return champions.getConfig(CONFIG).getOrSaveObject(path, defaultValue, type);
-                    }
-                }, usability, implementedBy(overrides::get));
+    SkillAugmentRegistry(Set<SkillAugment> catalogue, TypedConfig<AugmentsConfig> config,
+                         SocketableRegistry socketableRegistry, ItemRegistry itemRegistry,
+                         SkillAugmentUsability usability, Provider<Set<SkillOverride>> overrides) {
+        this(catalogue, socketableRegistry, itemRegistry, new ItemRegistryAugmentItemTypes(itemRegistry), config,
+                usability, implementedBy(overrides::get));
     }
 
     /**
      * A registry in which every augment is implemented and usable anywhere it targets.
      */
     SkillAugmentRegistry(Collection<SkillAugment> catalogue, SocketableRegistry socketableRegistry,
-            ItemRegistry itemRegistry, AugmentItemTypes itemTypes, AugmentConfig config) {
+            ItemRegistry itemRegistry, AugmentItemTypes itemTypes, Supplier<AugmentsConfig> config) {
         this(catalogue, socketableRegistry, itemRegistry, itemTypes, config, AugmentUsability.ANYWHERE);
     }
 
@@ -107,17 +103,19 @@ public class SkillAugmentRegistry implements Reloadable {
      * A registry in which every augment is implemented.
      */
     SkillAugmentRegistry(Collection<SkillAugment> catalogue, SocketableRegistry socketableRegistry,
-            ItemRegistry itemRegistry, AugmentItemTypes itemTypes, AugmentConfig config, AugmentUsability usability) {
+            ItemRegistry itemRegistry, AugmentItemTypes itemTypes, Supplier<AugmentsConfig> config,
+            AugmentUsability usability) {
         this(catalogue, socketableRegistry, itemRegistry, itemTypes, config, usability, augment -> true);
     }
 
     /**
      * @param catalogue   every augment to register, in any order
+     * @param config      the current read of {@code augments.yml}
      * @param implemented whether an augment's behaviour exists; see {@link #implementedBy}
      */
     SkillAugmentRegistry(Collection<SkillAugment> catalogue, SocketableRegistry socketableRegistry,
-            ItemRegistry itemRegistry, AugmentItemTypes itemTypes, AugmentConfig config, AugmentUsability usability,
-            Predicate<SkillAugment> implemented) {
+            ItemRegistry itemRegistry, AugmentItemTypes itemTypes, Supplier<AugmentsConfig> config,
+            AugmentUsability usability, Predicate<SkillAugment> implemented) {
         this.catalogue = catalogue.stream().sorted(ORDER).toList();
         this.socketableRegistry = socketableRegistry;
         this.itemRegistry = itemRegistry;
@@ -145,7 +143,7 @@ public class SkillAugmentRegistry implements Reloadable {
      * Registers every augment of the catalogue that isn't registered yet, in {@link #ORDER}.
      */
     public void registerLaunchAugments() {
-        reroll.load(config);
+        reroll.setSettings(config.get().getReroll());
         for (SkillAugment augment : catalogue) {
             if (!augments.containsKey(augment.getId())) {
                 register(augment);
@@ -154,7 +152,7 @@ public class SkillAugmentRegistry implements Reloadable {
     }
 
     /**
-     * Loads {@code augment}'s values from config and registers each of its tiers and their crystals with core.
+     * Takes {@code augment}'s values from config and registers each of its tiers and their crystals with core.
      */
     public void register(@NotNull SkillAugment augment) {
         Preconditions.checkArgument(!augments.containsKey(augment.getId()), "Augment %s is already registered",
@@ -275,21 +273,19 @@ public class SkillAugmentRegistry implements Reloadable {
     }
 
     /**
-     * Reads {@code augments.yml} again: every augment's values, reroll weight and enabled flag, and the reroll's odds.
+     * Takes every augment's values, reroll weight and enabled flag, and the reroll's odds, from the config's current
+     * read of {@code augments.yml}. Run it after the config has been read again.
      */
-    @Override
     public void reload() {
         final Map<String, AugmentState> reloaded = new LinkedHashMap<>();
         for (SkillAugment augment : augments.values()) {
             reloaded.put(augment.getId(), read(augment));
         }
         states = Collections.unmodifiableMap(reloaded);
-        reroll.load(config);
+        reroll.setSettings(config.get().getReroll());
     }
 
     private @NotNull AugmentState read(@NotNull SkillAugment augment) {
-        return AugmentState.read(augment, config, implemented.test(augment), path -> log.warn(
-                "Augment value {} goes the other way from its default, which its description can't say, "
-                        + "so the default is used", path).submit());
+        return config.get().state(augment).withImplemented(implemented.test(augment));
     }
 }

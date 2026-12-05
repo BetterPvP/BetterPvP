@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 import com.destroystokyo.paper.ParticleBuilder;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileChain;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
@@ -75,6 +76,9 @@ public class TriShotInteraction extends ProjectileSkillInteraction<TriShot, Trid
     private final SkillProjectiles projectiles;
     private final DamageEventProcessor damage;
     private final List<SkillInteraction<TriShot>> background;
+
+    /** Whether the trident being launched is one of its volley's own, rather than one given back. */
+    private boolean launchingOwn = true;
 
     @Inject
     TriShotInteraction(TriShot skill, SkillLevelService levels, SkillCosts costs, ActorStateStore state,
@@ -175,15 +179,37 @@ public class TriShotInteraction extends ProjectileSkillInteraction<TriShot, Trid
             UtilInventory.remove(player, Material.ARROW, 1);
         }
 
+        launchingOwn = volley.nextIsOwn();
         volley.shoot(now);
-        ProjectileVolley.fire(this, player, level, player.getLocation().getDirection(), charge(volley));
+        try {
+            ProjectileVolley.fire(this, player, level, player.getLocation().getDirection(), charge(volley));
+        } finally {
+            launchingOwn = true;
+        }
         player.getWorld().playSound(player.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_1, 2.0F, 2.0F);
 
-        if (volley.getShot() >= volley.getTotal()) {
+        if (volley.getShot() >= volley.size()) {
             state.remove(player.getUniqueId(), TriShot.VOLLEY);
-            costs.startCooldown(player, skill, level);
+            if (volley.isStartsCooldown()) {
+                costs.startCooldown(player, skill, level);
+            }
             skill.hideVolley(player);
+            volleyThrown(player, level);
         }
+    }
+
+    /**
+     * Runs once the volley's last trident is thrown, after its cooldown started: for an override (Quickdraw).
+     */
+    protected void volleyThrown(@NotNull Player player, int level) {
+    }
+
+    /**
+     * Runs after a trident hit a living target and dealt the skill's damage: for an override (Quickdraw, Volley).
+     *
+     * @param thrown the trident that hit
+     */
+    protected void tridentLanded(@NotNull Player player, int level, @NotNull Thrown thrown) {
     }
 
     @Override
@@ -196,7 +222,7 @@ public class TriShotInteraction extends ProjectileSkillInteraction<TriShot, Trid
         if (modifiers.pierces() > 0) {
             trident.setPierceLevel(Math.min(127, modifiers.pierces()));
         }
-        projectiles.track(player, skill, new Thrown(trident, modifiers));
+        projectiles.track(player, skill, new Thrown(trident, modifiers, launchingOwn));
         return trident;
     }
 
@@ -243,6 +269,7 @@ public class TriShotInteraction extends ProjectileSkillInteraction<TriShot, Trid
                     (next, jump) -> damage.processDamageEvent(new DamageEvent(next, player, null,
                             new SkillDamageCause(skill).withBukkitCause(PROJECTILE), jump, skill.getName())));
         }
+        tridentLanded(player, level, thrown);
     }
 
     private @Nullable Thrown find(@NotNull Player player, @NotNull Trident trident) {
@@ -262,12 +289,34 @@ public class TriShotInteraction extends ProjectileSkillInteraction<TriShot, Trid
         private final Trident trident;
         private final ProjectileModifiers modifiers;
         private final Set<UUID> hits;
+        /** Whether it is one of its volley's own tridents, not one given back. */
+        @Getter
+        private final boolean own;
         private int hitCount;
+        private boolean gaveBack;
 
-        Thrown(@NotNull Trident trident, @NotNull ProjectileModifiers modifiers) {
+        Thrown(@NotNull Trident trident, @NotNull ProjectileModifiers modifiers, boolean own) {
             this.trident = trident;
             this.modifiers = modifiers;
             this.hits = modifiers.hitSet();
+            this.own = own;
+        }
+
+        /** @return what it was thrown with */
+        @NotNull ProjectileModifiers getModifiers() {
+            return modifiers;
+        }
+
+        /**
+         * @return whether it may give back a trident: it is one of its volley's own and hasn't given one back yet.
+         * Asking marks it as having given one back.
+         */
+        boolean takeGiveBack() {
+            if (!own || gaveBack) {
+                return false;
+            }
+            gaveBack = true;
+            return true;
         }
 
         @Override

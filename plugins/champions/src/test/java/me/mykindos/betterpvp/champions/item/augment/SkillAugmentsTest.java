@@ -32,10 +32,10 @@ class SkillAugmentsTest {
     private final List<SkillAugment> augments = SkillAugments.launch();
 
     @Test
-    @DisplayName("has 39 augments with unique ids")
+    @DisplayName("has 45 augments with unique ids")
     void count() {
-        assertEquals(39, augments.size());
-        assertEquals(39, augments.stream().map(SkillAugment::getId).distinct().count());
+        assertEquals(45, augments.size());
+        assertEquals(45, augments.stream().map(SkillAugment::getId).distinct().count());
     }
 
     @Test
@@ -48,15 +48,16 @@ class SkillAugmentsTest {
             weights.merge(augment.getKind(), augment.getDropWeight(), Integer::sum);
         }
         assertEquals(Map.of(AugmentKind.LEVEL, 4, AugmentKind.STAT, 5, AugmentKind.GENERIC_OVERRIDE, 5,
-                AugmentKind.SKILL_OVERRIDE, 25), counts);
+                AugmentKind.SKILL_OVERRIDE, 31), counts);
         assertEquals(Map.of(AugmentKind.LEVEL, 205, AugmentKind.STAT, 410, AugmentKind.GENERIC_OVERRIDE, 145,
-                AugmentKind.SKILL_OVERRIDE, 262), weights);
+                AugmentKind.SKILL_OVERRIDE, 295), weights);
     }
 
     @Test
     @DisplayName("has a tier at Mythical only for the documented Mythicals, which are single-tier skill overrides")
     void onlyDocumentedMythicals() {
-        final Set<String> mythical = Set.of("rewind", "vanishing-act", "cleave", "aftershock");
+        final Set<String> mythical = Set.of("rewind", "vanishing-act", "cleave", "aftershock",
+                "twin-gale", "volley", "double-tether");
         for (SkillAugment augment : augments) {
             final boolean isMythical = augment.rarity(augment.getTiers()) == ItemRarity.MYTHICAL;
             assertEquals(mythical.contains(augment.getId()), isMythical, augment.getId());
@@ -80,8 +81,9 @@ class SkillAugmentsTest {
             }
         }
         assertEquals(6, perRole.size());
-        // Two each in the first wave, plus the Assassin (CLANS-299) and Knight and Brute (CLANS-300) second waves
-        final Map<Role, Integer> expected = Map.of(Role.ASSASSIN, 9, Role.KNIGHT, 4, Role.BRUTE, 6);
+        // Two each in the first wave, plus the Assassin (CLANS-299) and Knight and Brute (CLANS-300) and Ranger (CLANS-301) second waves
+        final Map<Role, Integer> expected = Map.of(Role.ASSASSIN, 9, Role.KNIGHT, 4, Role.BRUTE, 6,
+                Role.RANGER, 8);
         perRole.forEach((role, count) -> assertEquals(expected.getOrDefault(role, 2), count,
                 "Skill-specific overrides of " + role));
     }

@@ -38,7 +38,6 @@ import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENT_PROPERTIES;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.GAMER_PROPERTIES;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.GET_CLIENT_STATS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.IGNORES;
-import static me.mykindos.betterpvp.core.database.jooq.tables.ClientStats.CLIENT_STATS;
 
 @CustomLog
 final class ClientLoads {
@@ -280,7 +279,7 @@ final class ClientLoads {
                         final String statType = rec.getStattype();
                         final JSONObject statData = new JSONObject(rec.getData().toString());
                         final IStat stat = statBuilder.getStatForStatData(statType, statData);
-                        final long value = rec.get(CLIENT_STATS.STAT);
+                        final long value = rec.getStat();
                         try {
                             tempMap.put(realmManager.getObject(realm).orElseThrow(), stat, value, true);
                         } catch (Exception e) {

@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.core.framework.feature.TestPostgres;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.server.Season;
 import me.mykindos.betterpvp.core.server.Server;
+import org.json.JSONObject;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -193,6 +194,24 @@ class ClientSQLLayerTest {
     }
 
     @Test
+    @DisplayName("stat gains are keyed on their definition, which every player with that stat shares")
+    void statGainsShareTheirDefinition() {
+        final Client first = created("SharerOne");
+        final Client second = created("SharerTwo");
+        final IStat kills = mock(IStat.class);
+        when(kills.getStatType()).thenReturn("pin_shared_kills");
+        when(kills.getJsonData()).thenReturn(new JSONObject().put("clanName", "Red").put("clanId", 5));
+
+        layer.processStatUpdates(Set.of(withGains(first, Map.of(kills, 2L)), withGains(second, Map.of(kills, 6L))), REALM).join();
+
+        assertEquals(2L, storedStat(first, "pin_shared_kills"));
+        assertEquals(6L, storedStat(second, "pin_shared_kills"));
+        assertEquals(1, database.getDslContext().fetchCount(database.getDslContext()
+                .selectFrom("stat_definitions").where("stat_type = 'pin_shared_kills'")));
+        assertEquals(0, database.getDslContext().fetchCount(database.getDslContext().selectFrom("client_stats")));
+    }
+
+    @Test
     @DisplayName("with stats switched off, gains are not written")
     void disabledStatsAreNotWritten() {
         final Client client = created("Uncounted");
@@ -202,7 +221,7 @@ class ClientSQLLayerTest {
         layer(database, false).processStatUpdates(Set.of(withGains(client, Map.of(kills, 5L))), REALM).join();
 
         assertEquals(0, database.getDslContext().fetchCount(database.getDslContext()
-                .selectFrom("client_stats").where("client = ?", client.getId())));
+                .selectFrom("client_stat_totals").where("client = ?", client.getId())));
     }
 
     @Test
@@ -243,7 +262,7 @@ class ClientSQLLayerTest {
 
     private static long storedStat(Client client, String type) {
         return database.getDslContext().fetchValue(
-                "SELECT stat FROM client_stats WHERE client = ? AND stattype = ?", client.getId(), type) instanceof Number number
+                "SELECT stat FROM get_client_stats(?) WHERE stattype = ?", client.getId(), type) instanceof Number number
                 ? number.longValue() : -1;
     }
 }

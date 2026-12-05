@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.core.database.jooq.tables.ClientIps;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientNameHistory;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientProperties;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientRewards;
+import me.mykindos.betterpvp.core.database.jooq.tables.ClientStatTotals;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientStats;
 import me.mykindos.betterpvp.core.database.jooq.tables.Clients;
 import me.mykindos.betterpvp.core.database.jooq.tables.CombatStats;
@@ -74,6 +75,7 @@ import me.mykindos.betterpvp.core.database.jooq.tables.SiteInstances;
 import me.mykindos.betterpvp.core.database.jooq.tables.SiteRecords;
 import me.mykindos.betterpvp.core.database.jooq.tables.SiteResidency;
 import me.mykindos.betterpvp.core.database.jooq.tables.SmartBlockData;
+import me.mykindos.betterpvp.core.database.jooq.tables.StatDefinitions;
 import me.mykindos.betterpvp.core.database.jooq.tables.Uuiditems;
 import me.mykindos.betterpvp.core.database.jooq.tables.WorldLogs;
 import me.mykindos.betterpvp.core.database.jooq.tables.WorldLogsMetadata;
@@ -155,6 +157,11 @@ public class Public extends SchemaImpl {
      * The table <code>public.client_rewards</code>.
      */
     public final ClientRewards CLIENT_REWARDS = ClientRewards.CLIENT_REWARDS;
+
+    /**
+     * The table <code>public.client_stat_totals</code>.
+     */
+    public final ClientStatTotals CLIENT_STAT_TOTALS = ClientStatTotals.CLIENT_STAT_TOTALS;
 
     /**
      * The table <code>public.client_stats</code>.
@@ -1062,6 +1069,11 @@ public class Public extends SchemaImpl {
     public final SmartBlockData SMART_BLOCK_DATA = SmartBlockData.SMART_BLOCK_DATA;
 
     /**
+     * The table <code>public.stat_definitions</code>.
+     */
+    public final StatDefinitions STAT_DEFINITIONS = StatDefinitions.STAT_DEFINITIONS;
+
+    /**
      * The table <code>public.uuiditems</code>.
      */
     public final Uuiditems UUIDITEMS = Uuiditems.UUIDITEMS;
@@ -1110,6 +1122,7 @@ public class Public extends SchemaImpl {
             ClientNameHistory.CLIENT_NAME_HISTORY,
             ClientProperties.CLIENT_PROPERTIES,
             ClientRewards.CLIENT_REWARDS,
+            ClientStatTotals.CLIENT_STAT_TOTALS,
             ClientStats.CLIENT_STATS,
             Clients.CLIENTS,
             CombatStats.COMBAT_STATS,
@@ -1169,6 +1182,7 @@ public class Public extends SchemaImpl {
             SiteRecords.SITE_RECORDS,
             SiteResidency.SITE_RESIDENCY,
             SmartBlockData.SMART_BLOCK_DATA,
+            StatDefinitions.STAT_DEFINITIONS,
             Uuiditems.UUIDITEMS,
             WorldLogs.WORLD_LOGS,
             WorldLogsMetadata.WORLD_LOGS_METADATA,

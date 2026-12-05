@@ -7,17 +7,13 @@ import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillChainOverride;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillChainProvider;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionBinding;
-import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractions;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -37,13 +33,9 @@ import java.util.function.Function;
  * {@link SkillChainProvider} asks again whenever the held item, armour, build or role changes, which swaps the node
  * and cancels whatever ran in the old one (mid-channel or mid-toggle included).
  * <p>
- * <b>One override per skill.</b> When several apply (only possible across armour pieces, see
- * {@code docs/SKILL_AUGMENTS.md}), the winner is the first, in this order, whose augment
- * {@link SkillAugment#rewrites rewrites} the skill and whose implementation replaces the skill's own behaviour (a
- * {@link SkillOverride#replace} may decline): skill-specific before generic,
- * then higher rarity, then the order the augments were found (main hand, then helmet, chestplate, leggings, boots).
- * The others do nothing. {@link #getApplied} picks the same way from the skill's own behaviour, so the override's
- * numbers ({@link OverrideStatModifier}) go with the behaviour that actually runs.
+ * <b>One override per skill.</b> {@link OverrideChoice} picks the augment that rewrites the skill, and this builds
+ * that augment's behaviour; the override's numbers ({@link OverrideStatModifier}) come from the same choice, so they
+ * go with the behaviour that actually runs. Each override augment has one behaviour bound.
  * <p>
  * Each replacement is built once per skill, override and tier and then reused, so the chain of a player who keeps the
  * same augment is kept.
@@ -51,28 +43,28 @@ import java.util.function.Function;
 @Singleton
 public class AugmentSkillOverrides implements SkillChainOverride {
 
-    /** Skill-specific first, then higher rarity; a stable sort keeps the found order last. */
-    private static final Comparator<AugmentContext.ActiveAugment> PRECEDENCE = Comparator
-            .comparing((AugmentContext.ActiveAugment active) -> active.augment().getKind() != AugmentKind.SKILL_OVERRIDE)
-            .thenComparing(active -> -active.tier().getRarity().ordinal());
-
-    private final BiFunction<@NotNull Player, @NotNull Skill, @NotNull AugmentContext> augments;
-    private final Function<@NotNull Skill, @Nullable SkillInteractionBinding> own;
-    private final Map<AugmentId, List<SkillOverride>> byAugment;
-    private final Map<Replacement, Optional<SkillInteractionBinding>> replacements = new ConcurrentHashMap<>();
+    private final OverrideChoice choice;
+    private final Map<AugmentId, SkillOverride> byAugment;
+    private final Map<Replacement, SkillInteractionBinding> replacements = new ConcurrentHashMap<>();
 
     /** One replacement: an override's behaviour for one skill's own behaviour, at one tier. */
     private record Replacement(@NotNull SkillOverride override, @NotNull SkillInteractionBinding base, int tier) {
     }
 
     /**
-     * @param resolver     the augments that apply
-     * @param interactions each skill's own behaviour, the one {@link SkillChainProvider} offers to override
-     * @param overrides    every override augment's behaviour
+     * @param choice    which override augment rewrites a player's skill
+     * @param overrides every override augment's behaviour
      */
     @Inject
-    AugmentSkillOverrides(AugmentResolver resolver, SkillInteractions interactions, Set<SkillOverride> overrides) {
-        this(resolver::getAugments, interactions::get, overrides);
+    AugmentSkillOverrides(OverrideChoice choice, Set<SkillOverride> overrides) {
+        final Map<AugmentId, SkillOverride> byId = new HashMap<>();
+        for (SkillOverride override : overrides) {
+            final SkillOverride previous = byId.put(override.getAugmentId(), override);
+            Preconditions.checkState(previous == null, "Two behaviours are bound for augment %s",
+                    override.getAugmentId());
+        }
+        this.choice = choice;
+        this.byAugment = Map.copyOf(byId);
     }
 
     /**
@@ -83,21 +75,19 @@ public class AugmentSkillOverrides implements SkillChainOverride {
     public AugmentSkillOverrides(BiFunction<@NotNull Player, @NotNull Skill, @NotNull AugmentContext> augments,
                                  Function<@NotNull Skill, @Nullable SkillInteractionBinding> own,
                                  Collection<SkillOverride> overrides) {
-        this.augments = augments;
-        this.own = own;
-        final Map<AugmentId, List<SkillOverride>> grouped = new LinkedHashMap<>();
-        for (SkillOverride override : overrides) {
-            grouped.computeIfAbsent(override.getAugmentId(), id -> new ArrayList<>()).add(override);
-        }
-        grouped.replaceAll((id, list) -> List.copyOf(list));
-        this.byAugment = Map.copyOf(grouped);
+        this(new OverrideChoice(augments, own), Set.copyOf(overrides));
     }
 
     @Override
     public @Nullable SkillInteractionBinding override(@NotNull Player player, @NotNull Skill skill,
                                                       @NotNull SkillType slot, @NotNull SkillInteractionBinding base) {
-        final Chosen chosen = choose(player, skill, base);
-        return chosen == null ? null : chosen.replacement();
+        final OverrideChoice.Chosen chosen = choice.choose(player, skill).orElse(null);
+        if (chosen == null) {
+            return null;
+        }
+        // An augment with no behaviour bound is never enabled (the registry marks it not implemented)
+        final SkillOverride override = byAugment.get(chosen.augment().augment().getAugmentId());
+        return override == null ? null : replacement(override, base, chosen.augment().tier());
     }
 
     /**
@@ -106,7 +96,7 @@ public class AugmentSkillOverrides implements SkillChainOverride {
      * @return the override augment that rewrites the skill for the player right now, if any
      */
     public @NotNull Optional<AugmentContext.ActiveAugment> getWinner(@NotNull Player player, @NotNull Skill skill) {
-        return getApplied(player, skill).map(Applied::augment);
+        return choice.choose(player, skill).map(OverrideChoice.Chosen::augment);
     }
 
     /**
@@ -116,40 +106,9 @@ public class AugmentSkillOverrides implements SkillChainOverride {
      * the one {@link #override} puts in their chain in place of the skill's own behaviour
      */
     public @NotNull Optional<Applied> getApplied(@NotNull Player player, @NotNull Skill skill) {
-        if (byAugment.isEmpty()) {
-            return Optional.empty();
-        }
-        final SkillInteractionBinding base = own.apply(skill);
-        if (base == null) {
-            return Optional.empty(); // Nothing to override: the chain never asks for it
-        }
-        return Optional.ofNullable(choose(player, skill, base)).map(Chosen::applied);
-    }
-
-    /** The override that replaces a skill's behaviour, and what it replaces it with. */
-    private record Chosen(@NotNull Applied applied, @NotNull SkillInteractionBinding replacement) {
-    }
-
-    /**
-     * @return the first override, in precedence order, that replaces {@code base}; null if none does
-     */
-    private @Nullable Chosen choose(@NotNull Player player, @NotNull Skill skill,
-                                    @NotNull SkillInteractionBinding base) {
-        if (byAugment.isEmpty()) {
-            return null;
-        }
-        for (AugmentContext.ActiveAugment candidate : candidates(player, skill)) {
-            if (!candidate.augment().rewrites(skill, base)) {
-                continue;
-            }
-            for (SkillOverride override : byAugment.getOrDefault(candidate.augment().getAugmentId(), List.of())) {
-                final SkillInteractionBinding replacement = replacement(override, base, candidate.tier());
-                if (replacement != null) {
-                    return new Chosen(new Applied(override, candidate), replacement);
-                }
-            }
-        }
-        return null;
+        return choice.choose(player, skill).flatMap(chosen ->
+                Optional.ofNullable(byAugment.get(chosen.augment().augment().getAugmentId()))
+                        .map(override -> new Applied(override, chosen.augment())));
     }
 
     /**
@@ -161,28 +120,16 @@ public class AugmentSkillOverrides implements SkillChainOverride {
     public record Applied(@NotNull SkillOverride override, @NotNull AugmentContext.ActiveAugment augment) {
     }
 
-    /**
-     * @return the override augments that apply to the skill, most precedent first
-     */
-    private @NotNull List<AugmentContext.ActiveAugment> candidates(@NotNull Player player, @NotNull Skill skill) {
-        final List<AugmentContext.ActiveAugment> overrides = augments.apply(player, skill).overrides();
-        if (overrides.size() < 2) {
-            return overrides;
-        }
-        final List<AugmentContext.ActiveAugment> sorted = new ArrayList<>(overrides);
-        sorted.sort(PRECEDENCE);
-        return sorted;
-    }
-
-    private @Nullable SkillInteractionBinding replacement(@NotNull SkillOverride override,
-                                                          @NotNull SkillInteractionBinding base,
-                                                          @NotNull SkillAugmentTier tier) {
+    private @NotNull SkillInteractionBinding replacement(@NotNull SkillOverride override,
+                                                         @NotNull SkillInteractionBinding base,
+                                                         @NotNull SkillAugmentTier tier) {
         return replacements.computeIfAbsent(new Replacement(override, base, tier.getTier()), key -> {
             final SkillInteractionBinding built = override.replace(base, tier);
-            Preconditions.checkState(built == null || built.getSkill() == base.getSkill(),
-                    "%s replaced %s with the behaviour of %s", override, base.getSkill().getName(),
-                    built == null ? null : built.getSkill().getName());
-            return Optional.ofNullable(built);
-        }).orElse(null);
+            // Its augment said it rewrites this skill, and the stat lookup already applies its numbers to it
+            Preconditions.checkState(built != null && built.getSkill() == base.getSkill(),
+                    "%s replaced %s with %s", override, base.getSkill().getName(),
+                    built == null ? "nothing" : "the behaviour of " + built.getSkill().getName());
+            return built;
+        });
     }
 }

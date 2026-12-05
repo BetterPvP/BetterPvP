@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggledSkill
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
+import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.energy.EnergyService;
@@ -15,6 +16,9 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.function.Predicate;
 
 /**
  * What a skill use costs in Champions: its energy, then its cooldown, both read through the stat lookup and its
@@ -81,6 +85,20 @@ public class SkillCosts {
     }
 
     /**
+     * Spend the energy of one use of an energy skill, and nothing else: no cooldown is checked or started. A skill
+     * with charges pays this way once it has a charge to spend ({@code SkillCharges}).
+     *
+     * @return whether it was paid; a skill with no energy cost always is
+     */
+    public boolean payEnergy(@NotNull Player player, @NotNull IChampionsSkill skill, int level) {
+        if (!(skill instanceof EnergySkill) || skill instanceof ActiveToggledSkill) {
+            return true;
+        }
+        final float cost = stats.getEnergy(player, skill, level);
+        return cost <= 0 || energy.use(player, skill.getName(), cost, true);
+    }
+
+    /**
      * @return whether the player has the named cooldown, without telling them
      */
     public boolean hasCooldown(@NotNull Player player, @NotNull String name) {
@@ -107,8 +125,16 @@ public class SkillCosts {
      * @return false if it was already on cooldown
      */
     public boolean startCooldown(@NotNull Player player, @NotNull CooldownSkill skill, int level) {
+        return startCooldown(player, skill, level, skill::shouldDisplayActionBar);
+    }
+
+    /**
+     * {@link #startCooldown(Player, CooldownSkill, int)}, with the action bar shown while {@code actionBar} holds, or
+     * none at all for null (for a skill that draws its own, such as one with charges).
+     */
+    public boolean startCooldown(@NotNull Player player, @NotNull CooldownSkill skill, int level,
+                                 @Nullable Predicate<Gamer> actionBar) {
         return cooldowns.use(player, skill.getName(), stats.getCooldown(player, skill, level),
-                skill.showCooldownFinished(), true, skill.isCancellable(), skill::shouldDisplayActionBar,
-                skill.getPriority());
+                skill.showCooldownFinished(), true, skill.isCancellable(), actionBar, skill.getPriority());
     }
 }

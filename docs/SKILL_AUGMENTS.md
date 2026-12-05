@@ -154,6 +154,22 @@ The projectile augments are `ProjectileOverride`s: the skill's own behaviour, fi
 `ProjectileSkillInteraction.fire` with a change to the use's `ProjectileModifiers`. A projectile skill applies
 pierces, chains and shared hits in its projectile; Phantom Blade does chains and shared hits.
 
+## Charges and cooldown hooks (CLANS-298)
+
+Shared mechanics for the second wave of overrides, in `champions.skills.charges`:
+
+- **Extra charges.** `ChargeOverrides.extraCharges(augmentId, skillCharges, skill...)` gives a cooldown skill the augment's
+  `charges` uses (declare `.value(number("charges", 2))`). Each use pays a charge through `SkillCharges`; the skill's own
+  cooldown, started through `SkillCosts` with its floor, is the recharge of the next charge, and one comes back each
+  cooldown. The action bar shows one square per charge and the time to the next. Charges are refilled on death. Not for
+  delayed cooldowns or prepared arrows, whose cooldown starts later: a rewrite of those calls `SkillCharges.pay` itself.
+- **Charge cap.** `ChargeOverrides.raiseChargeCap(augmentId, skill...)` adds the augment's `charges` to a skill that keeps
+  charges of its own. Flash, Swordsmanship and Deflection read their maximum through the `CHARGES` stat for this.
+- **Cooldown hooks.** `SkillCooldowns` takes time off a cooldown (`reduce` by seconds, `reduceByFraction` of the full
+  cooldown), ends it (`reset`, which gives one charge back on a skill with charges) or `makeReady`s it (resets it and
+  fills its charges, `SkillCharges` or the skill's own through `RefillableCharges`). Each takes the skill, or a slot of
+  the player's build (`SkillType.AXE` for "your axe skill").
+
 ## Stacking
 
 All modifiers on a skill are applied in this order, then the floors:

@@ -25,7 +25,9 @@ public enum SkillStat {
     /** Projectiles the skill fires. */
     PROJECTILE_COUNT("projectile-count", 0, true),
     /** Targets the skill can hit or jump to. */
-    TARGET_COUNT("target-count", 0, true);
+    TARGET_COUNT("target-count", 0, true),
+    /** Uses the skill holds before it must recharge: 1 for a skill with a plain cooldown. */
+    CHARGES("charges", 1, true);
 
     private final String key;
     private final double defaultFloor;

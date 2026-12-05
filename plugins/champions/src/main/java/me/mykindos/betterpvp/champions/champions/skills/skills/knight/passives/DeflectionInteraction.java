@@ -5,6 +5,7 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageModifier;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -85,8 +86,9 @@ public class DeflectionInteraction extends SkillInteraction<Deflection> {
         Gamer gamer = clients.search().online(cur).getGamer();
         if (!UtilTime.elapsed(gamer.getLastDamaged(), (long) skill.getTimeOutOfCombat(level) * 1000)) return;
         if (!cooldowns.use(cur, skill.getName(), skill.getTimeBetweenCharges(level), false)) return;
-        if (current < skill.getMaxCharges(level)) {
-            final int charge = Math.min(skill.getMaxCharges(level), current + 1);
+        final int max = (int) skill.stat(cur, SkillStat.CHARGES, skill.getMaxCharges(level));
+        if (current < max) {
+            final int charge = Math.min(max, current + 1);
             UtilMessage.message(cur, skill.getClassType().getDisplayName(), "champions.skill.knight.deflection.charge", Component.text(String.valueOf(charge), NamedTextColor.YELLOW));
             state.set(cur.getUniqueId(), CHARGES, charge);
         }

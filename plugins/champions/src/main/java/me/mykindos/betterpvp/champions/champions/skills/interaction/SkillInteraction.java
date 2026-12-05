@@ -182,7 +182,7 @@ public abstract class SkillInteraction<S extends Skill> extends AbstractInteract
                     result[0] = handled;
                     return false;
                 }
-                return switch (costs.pay(player, skill, level)) {
+                return switch (SkillInteraction.this.payCosts(player, level, context)) {
                     case PAID -> true;
                     case PAID_COOLDOWN_LATER -> {
                         context.set(COOLDOWN_LATER, true);
@@ -217,6 +217,16 @@ public abstract class SkillInteraction<S extends Skill> extends AbstractInteract
     protected @Nullable InteractionResult beforeCosts(@NotNull Player player, int level,
                                                       @NotNull InteractionContext context) {
         return null;
+    }
+
+    /**
+     * Pays for a use once {@link #beforeCosts} lets it go on: the skill's energy and cooldown through
+     * {@link SkillCosts}. An override that changes what a use costs, such as charges ({@code ChargesInteraction}),
+     * pays its own way here.
+     */
+    protected @NotNull SkillCosts.Outcome payCosts(@NotNull Player player, int level,
+                                                   @NotNull InteractionContext context) {
+        return costs.pay(player, skill, level);
     }
 
     /**

@@ -120,20 +120,28 @@ public class AchievementManager extends Manager<NamespacedKey, IAchievement> imp
                             }, () -> log.warn("Achievement {} not found for completion, skipping total update for {}",
                                     completion.getKey(), client.getName()).submit());
                         });
-                        client.getStatContainer().getAchievementCompletions().fromOther(completions);
+                        client.getStatContainer().getAchievementCompletions().addLoaded(completions);
                     } catch (Exception e) {
                         log.error("Failed to process loaded achievement completions for {}", client.getName(), e).submit();
                     }
                 });
     }
-    public CompletableFuture<Void> saveCompletion(StatContainer container, IAchievement achievement, Period period) {
-        log.info("Start save completion for {} {}", container.getClient().getName(), achievement.getName()).submit();
-        return achievementCompletionRepository.saveCompletion(container, achievement, period)
-                .thenAccept(achievementCompletion -> {
-                    container.getAchievementCompletions().addCompletion(achievementCompletion);
-                    updateTotalCompletions(achievement, achievementCompletion.getPeriod());
-                    log.info("End save completion for {} {}", container.getClient().getName(), achievement.getName()).submit();
-                });
+    /**
+     * Completes {@code achievement} for the container in {@code period} and saves it, unless it is already completed.
+     * The completion is recorded before the save starts, so stat changes that arrive while it runs see it completed
+     * instead of saving it again.
+     *
+     * @return whether this call completed it. Only that caller should tell the player and give the rewards
+     */
+    public boolean saveCompletion(StatContainer container, IAchievement achievement, Period period) {
+        final AchievementCompletion completion = achievementCompletionRepository.newCompletion(container, achievement, period);
+        if (!container.getAchievementCompletions().addIfAbsent(completion)) {
+            return false;
+        }
+        log.info("Saving completion of {} for {}", achievement.getName(), container.getClient().getName()).submit();
+        achievementCompletionRepository.saveCompletion(container, completion)
+                .thenRun(() -> updateTotalCompletions(achievement, period));
+        return true;
     }
     public int getTotalCompletion(IAchievement achievement, Period period) {
         return switch (achievement.getAchievementFilterType()) {

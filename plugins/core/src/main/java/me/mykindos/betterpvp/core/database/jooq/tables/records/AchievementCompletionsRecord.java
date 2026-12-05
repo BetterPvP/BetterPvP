@@ -95,6 +95,36 @@ public class AchievementCompletionsRecord extends UpdatableRecordImpl<Achievemen
         return (LocalDateTime) get(4);
     }
 
+    /**
+     * Setter for <code>public.achievement_completions.season</code>.
+     */
+    public AchievementCompletionsRecord setSeason(Integer value) {
+        set(5, value);
+        return this;
+    }
+
+    /**
+     * Getter for <code>public.achievement_completions.season</code>.
+     */
+    public Integer getSeason() {
+        return (Integer) get(5);
+    }
+
+    /**
+     * Setter for <code>public.achievement_completions.realm</code>.
+     */
+    public AchievementCompletionsRecord setRealm(Integer value) {
+        set(6, value);
+        return this;
+    }
+
+    /**
+     * Getter for <code>public.achievement_completions.realm</code>.
+     */
+    public Integer getRealm() {
+        return (Integer) get(6);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -118,7 +148,7 @@ public class AchievementCompletionsRecord extends UpdatableRecordImpl<Achievemen
     /**
      * Create a detached, initialised AchievementCompletionsRecord
      */
-    public AchievementCompletionsRecord(Long id, Long client, String namespace, String keyname, LocalDateTime timestamp) {
+    public AchievementCompletionsRecord(Long id, Long client, String namespace, String keyname, LocalDateTime timestamp, Integer season, Integer realm) {
         super(AchievementCompletions.ACHIEVEMENT_COMPLETIONS);
 
         setId(id);
@@ -126,6 +156,8 @@ public class AchievementCompletionsRecord extends UpdatableRecordImpl<Achievemen
         setNamespace(namespace);
         setKeyname(keyname);
         setTimestamp(timestamp);
+        setSeason(season);
+        setRealm(realm);
         resetChangedOnNotNull();
     }
 }

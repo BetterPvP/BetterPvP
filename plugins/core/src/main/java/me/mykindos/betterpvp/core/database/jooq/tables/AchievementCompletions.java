@@ -12,8 +12,6 @@ import java.util.List;
 import me.mykindos.betterpvp.core.database.jooq.Indexes;
 import me.mykindos.betterpvp.core.database.jooq.Keys;
 import me.mykindos.betterpvp.core.database.jooq.Public;
-import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsRealm.AchievementCompletionsRealmPath;
-import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsSeason.AchievementCompletionsSeasonPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.Realms.RealmsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.Seasons.SeasonsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.AchievementCompletionsRecord;
@@ -87,6 +85,16 @@ public class AchievementCompletions extends TableImpl<AchievementCompletionsReco
      */
     public final TableField<AchievementCompletionsRecord, LocalDateTime> TIMESTAMP = createField(DSL.name("timestamp"), SQLDataType.LOCALDATETIME(6).nullable(false), this, "");
 
+    /**
+     * The column <code>public.achievement_completions.season</code>.
+     */
+    public final TableField<AchievementCompletionsRecord, Integer> SEASON = createField(DSL.name("season"), SQLDataType.INTEGER, this, "");
+
+    /**
+     * The column <code>public.achievement_completions.realm</code>.
+     */
+    public final TableField<AchievementCompletionsRecord, Integer> REALM = createField(DSL.name("realm"), SQLDataType.INTEGER, this, "");
+
     private AchievementCompletions(Name alias, Table<AchievementCompletionsRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }
@@ -158,7 +166,7 @@ public class AchievementCompletions extends TableImpl<AchievementCompletionsReco
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.IDX_ACHIEVEMENT_COMPLETIONS, Indexes.IDX_ACHIEVEMENT_COMPLETIONS_TOTAL);
+        return Arrays.asList(Indexes.IDX_ACHIEVEMENT_COMPLETIONS);
     }
 
     @Override
@@ -166,46 +174,33 @@ public class AchievementCompletions extends TableImpl<AchievementCompletionsReco
         return Keys.ACHIEVEMENT_COMPLETIONS_PKEY;
     }
 
-    private transient AchievementCompletionsRealmPath _achievementCompletionsRealm;
-
-    /**
-     * Get the implicit to-many join path to the
-     * <code>public.achievement_completions_realm</code> table
-     */
-    public AchievementCompletionsRealmPath achievementCompletionsRealm() {
-        if (_achievementCompletionsRealm == null)
-            _achievementCompletionsRealm = new AchievementCompletionsRealmPath(this, null, Keys.ACHIEVEMENT_COMPLETIONS_REALM__ACHIEVEMENT_COMPLETIONS_REALM_ID_FKEY.getInverseKey());
-
-        return _achievementCompletionsRealm;
+    @Override
+    public List<ForeignKey<AchievementCompletionsRecord, ?>> getReferences() {
+        return Arrays.asList(Keys.ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_REALM_FKEY, Keys.ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_SEASON_FKEY);
     }
 
-    private transient AchievementCompletionsSeasonPath _achievementCompletionsSeason;
+    private transient RealmsPath _realms;
 
     /**
-     * Get the implicit to-many join path to the
-     * <code>public.achievement_completions_season</code> table
-     */
-    public AchievementCompletionsSeasonPath achievementCompletionsSeason() {
-        if (_achievementCompletionsSeason == null)
-            _achievementCompletionsSeason = new AchievementCompletionsSeasonPath(this, null, Keys.ACHIEVEMENT_COMPLETIONS_SEASON__ACHIEVEMENT_COMPLETIONS_SEASON_ID_FKEY.getInverseKey());
-
-        return _achievementCompletionsSeason;
-    }
-
-    /**
-     * Get the implicit many-to-many join path to the <code>public.realms</code>
-     * table
+     * Get the implicit join path to the <code>public.realms</code> table.
      */
     public RealmsPath realms() {
-        return achievementCompletionsRealm().realms();
+        if (_realms == null)
+            _realms = new RealmsPath(this, Keys.ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_REALM_FKEY, null);
+
+        return _realms;
     }
 
+    private transient SeasonsPath _seasons;
+
     /**
-     * Get the implicit many-to-many join path to the
-     * <code>public.seasons</code> table
+     * Get the implicit join path to the <code>public.seasons</code> table.
      */
     public SeasonsPath seasons() {
-        return achievementCompletionsSeason().seasons();
+        if (_seasons == null)
+            _seasons = new SeasonsPath(this, Keys.ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_SEASON_FKEY, null);
+
+        return _seasons;
     }
 
     @Override

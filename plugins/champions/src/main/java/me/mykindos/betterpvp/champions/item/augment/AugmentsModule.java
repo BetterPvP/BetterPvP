@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.champions.item.augment;
 
 import dagger.Module;
 import dagger.Provides;
+import dagger.multibindings.ElementsIntoSet;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.item.augment.override.GenericOverrides;
@@ -14,8 +15,14 @@ import java.util.Set;
  * overrides that apply to any skill with a matching tag. Skill-specific augments and overrides live with their class's
  * module.
  */
-@Module(includes = {SkillOverrideModule.class, AugmentStatModule.class, GenericAugments.class, GenericOverrides.class})
+@Module(includes = {SkillOverrideModule.class, AugmentStatModule.class, GenericOverrides.class})
 public interface AugmentsModule {
+
+    @Provides
+    @ElementsIntoSet
+    static Set<SkillAugment> genericAugments() {
+        return Set.copyOf(GenericAugments.all());
+    }
 
     @Provides
     @Singleton

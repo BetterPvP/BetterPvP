@@ -1,8 +1,5 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute;
 
-import dagger.Module;
-import dagger.Provides;
-import dagger.multibindings.ElementsIntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.SeismicSlam;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.Skullsplitter;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.Takedown;
@@ -18,7 +15,6 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 
 import java.util.List;
-import java.util.Set;
 
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.*;
 import static me.mykindos.betterpvp.core.item.ItemRarity.EPIC;
@@ -29,21 +25,24 @@ import static me.mykindos.betterpvp.core.item.ItemRarity.MYTHICAL;
  * The Brute's skill-specific augments, each rewriting one of its skills through the override of the same id in
  * {@link BruteOverrides}. The values here are defaults; the live ones come from {@code augments.yml}.
  */
-@Module
-public interface BruteAugments {
+public final class BruteAugments {
 
     // Each augment's id, shared by its entry below and the overrides bound for it
-    AugmentId MAELSTROM = AugmentId.of("maelstrom");
-    AugmentId GRAPPLING_HOOK = AugmentId.of("grappling-hook");
-    AugmentId HEADHUNTER = AugmentId.of("headhunter");
-    AugmentId AFTERSHOCK = AugmentId.of("aftershock");
-    AugmentId RAMPAGE = AugmentId.of("rampage");
-    AugmentId BELLOW = AugmentId.of("bellow");
+    public static final AugmentId MAELSTROM = AugmentId.of("maelstrom");
+    public static final AugmentId GRAPPLING_HOOK = AugmentId.of("grappling-hook");
+    public static final AugmentId HEADHUNTER = AugmentId.of("headhunter");
+    public static final AugmentId AFTERSHOCK = AugmentId.of("aftershock");
+    public static final AugmentId RAMPAGE = AugmentId.of("rampage");
+    public static final AugmentId BELLOW = AugmentId.of("bellow");
 
-    @Provides
-    @ElementsIntoSet
-    static Set<SkillAugment> bruteAugments() {
-        return Set.copyOf(List.of(
+    private BruteAugments() {
+    }
+
+    /**
+     * @return every skill-specific Brute augment, built afresh; {@link BruteModule} binds them into the catalogue
+     */
+    public static List<SkillAugment> all() {
+        return List.of(
                 SkillAugment.builder(MAELSTROM, "Maelstrom", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.BRUTE, WhirlwindSword.class, SkillType.SWORD)
                         .value(CHANNEL, 3)
@@ -72,6 +71,6 @@ public interface BruteAugments {
                         .value(RADIUS_MULTIPLIER, 1.5)
                         .overrideStats(OverrideStats.multiplier(SkillStat.RADIUS, RADIUS_MULTIPLIER))
                         .rerollWeight(20).build()
-        ));
+        );
     }
 }

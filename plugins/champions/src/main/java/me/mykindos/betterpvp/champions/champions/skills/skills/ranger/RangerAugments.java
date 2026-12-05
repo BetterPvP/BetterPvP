@@ -1,8 +1,5 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger;
 
-import dagger.Module;
-import dagger.Provides;
-import dagger.multibindings.ElementsIntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.axe.Agility;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.axe.WindBurst;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow.ExplosiveArrow;
@@ -18,7 +15,6 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 
 import java.util.List;
-import java.util.Set;
 
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.*;
 import static me.mykindos.betterpvp.core.item.ItemRarity.EPIC;
@@ -29,23 +25,26 @@ import static me.mykindos.betterpvp.core.item.ItemRarity.MYTHICAL;
  * The Ranger's skill-specific augments, each rewriting one of its skills through the override of the same id in
  * {@link RangerOverrides}. The values here are defaults; the live ones come from {@code augments.yml}.
  */
-@Module
-public interface RangerAugments {
+public final class RangerAugments {
 
     // Each augment's id, shared by its entry below and the overrides bound for it
-    AugmentId CLUSTER_BOMB = AugmentId.of("cluster-bomb");
-    AugmentId WILDFIRE = AugmentId.of("wildfire");
-    AugmentId TWIN_GALE = AugmentId.of("twin-gale");
-    AugmentId FLEETFOOT = AugmentId.of("fleetfoot");
-    AugmentId TAILWIND = AugmentId.of("tailwind");
-    AugmentId QUICKDRAW = AugmentId.of("quickdraw");
-    AugmentId VOLLEY = AugmentId.of("volley");
-    AugmentId DOUBLE_TETHER = AugmentId.of("double-tether");
+    public static final AugmentId CLUSTER_BOMB = AugmentId.of("cluster-bomb");
+    public static final AugmentId WILDFIRE = AugmentId.of("wildfire");
+    public static final AugmentId TWIN_GALE = AugmentId.of("twin-gale");
+    public static final AugmentId FLEETFOOT = AugmentId.of("fleetfoot");
+    public static final AugmentId TAILWIND = AugmentId.of("tailwind");
+    public static final AugmentId QUICKDRAW = AugmentId.of("quickdraw");
+    public static final AugmentId VOLLEY = AugmentId.of("volley");
+    public static final AugmentId DOUBLE_TETHER = AugmentId.of("double-tether");
 
-    @Provides
-    @ElementsIntoSet
-    static Set<SkillAugment> rangerAugments() {
-        return Set.copyOf(List.of(
+    private RangerAugments() {
+    }
+
+    /**
+     * @return every skill-specific Ranger augment, built afresh; {@link RangerModule} binds them into the catalogue
+     */
+    public static List<SkillAugment> all() {
+        return List.of(
                 SkillAugment.builder(CLUSTER_BOMB, "Cluster Bomb", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.RANGER, ExplosiveArrow.class, SkillType.BOW)
                         .value(BOMBLETS, 4)
@@ -86,6 +85,6 @@ public interface RangerAugments {
                         // A prepared arrow, which extra charges leave alone: the rewrite pays its charges itself
                         .overrideStats(ChargeOverrides.EXTRA_CHARGES)
                         .rerollWeight(3).build()
-        ));
+        );
     }
 }

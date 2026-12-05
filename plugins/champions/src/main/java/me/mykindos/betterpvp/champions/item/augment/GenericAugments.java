@@ -1,8 +1,5 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
-import dagger.Module;
-import dagger.Provides;
-import dagger.multibindings.ElementsIntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileSkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
@@ -16,7 +13,6 @@ import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 
 import java.util.List;
-import java.util.Set;
 import java.util.function.Predicate;
 
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.*;
@@ -34,35 +30,38 @@ import static me.mykindos.betterpvp.core.item.ItemRarity.UNCOMMON;
  * Behaviour overrides have one tier: what used to be their top tier, at its rarity. Those cut down from several tiers
  * say how many they had, so crystals and sockets saved at an old tier still load.
  */
-@Module
-public interface GenericAugments {
+public final class GenericAugments {
 
     // Each augment's id, shared by its entry below and the overrides bound for it
-    AugmentId SWORD_MASTERY = AugmentId.of("sword-mastery");
-    AugmentId AXE_MASTERY = AugmentId.of("axe-mastery");
-    AugmentId BOW_MASTERY = AugmentId.of("bow-mastery");
-    AugmentId PASSIVE_MASTERY = AugmentId.of("passive-mastery");
-    AugmentId SWIFTNESS = AugmentId.of("swiftness");
-    AugmentId EFFICIENCY = AugmentId.of("efficiency");
-    AugmentId POTENCY = AugmentId.of("potency");
-    AugmentId PERSISTENCE = AugmentId.of("persistence");
-    AugmentId EXPANSE = AugmentId.of("expanse");
-    AugmentId MULTISHOT = AugmentId.of("multishot");
-    AugmentId PIERCE = AugmentId.of("pierce");
-    AugmentId CHAIN = AugmentId.of("chain");
-    AugmentId ECHO = AugmentId.of("echo");
-    AugmentId CONCENTRATED = AugmentId.of("concentrated");
+    public static final AugmentId SWORD_MASTERY = AugmentId.of("sword-mastery");
+    public static final AugmentId AXE_MASTERY = AugmentId.of("axe-mastery");
+    public static final AugmentId BOW_MASTERY = AugmentId.of("bow-mastery");
+    public static final AugmentId PASSIVE_MASTERY = AugmentId.of("passive-mastery");
+    public static final AugmentId SWIFTNESS = AugmentId.of("swiftness");
+    public static final AugmentId EFFICIENCY = AugmentId.of("efficiency");
+    public static final AugmentId POTENCY = AugmentId.of("potency");
+    public static final AugmentId PERSISTENCE = AugmentId.of("persistence");
+    public static final AugmentId EXPANSE = AugmentId.of("expanse");
+    public static final AugmentId MULTISHOT = AugmentId.of("multishot");
+    public static final AugmentId PIERCE = AugmentId.of("pierce");
+    public static final AugmentId CHAIN = AugmentId.of("chain");
+    public static final AugmentId ECHO = AugmentId.of("echo");
+    public static final AugmentId CONCENTRATED = AugmentId.of("concentrated");
 
     /** A skill Echo can recast: one with a cooldown that is not a toggle, a channel or a movement skill. */
-    Predicate<IChampionsSkill> ECHOABLE = skill -> skill instanceof CooldownSkill
+    private static final Predicate<IChampionsSkill> ECHOABLE = skill -> skill instanceof CooldownSkill
             && !(skill instanceof ToggledSkill)
             && !(skill instanceof ChannelledSkill)
             && !skill.hasSkillTag(SkillTag.MOVEMENT);
 
-    @Provides
-    @ElementsIntoSet
-    static Set<SkillAugment> genericAugments() {
-        return Set.copyOf(List.of(
+    private GenericAugments() {
+    }
+
+    /**
+     * @return every generic augment, built afresh; {@link AugmentsModule} binds them into the catalogue
+     */
+    public static List<SkillAugment> all() {
+        return List.of(
                 // Level augments
                 SkillAugment.builder(SWORD_MASTERY, "Sword Mastery", AugmentKind.LEVEL, UNCOMMON, 2)
                         .target(AugmentTarget.SWORD).value(LEVELS, 1, 2).rerollWeight(60).build(),
@@ -136,6 +135,6 @@ public interface GenericAugments {
                                         ? SkillStatModification.multiplier(1 + use.value(STRENGTH_INCREASE))
                                         : SkillStatModification.NONE))
                         .rerollWeight(40).build()
-        ));
+        );
     }
 }

@@ -299,8 +299,10 @@ using only the tiers that augment has, and rescales those weights to 100%:
 
 ## Launch catalogue
 
-The catalogue below is the launch design. Each class now contributes its augments from its own `<Class>Augments`
-module, and [augments.md](augments.md), generated from them, lists every augment as it is in code.
+The catalogue below is the launch design. In code each class's augments are plain data in its `<Class>Augments`
+class (their ids and `all()`), which the class's module binds once into the catalogue with `@ElementsIntoSet`; the
+generic ones are `GenericAugments`, bound by `AugmentsModule`. [augments.md](augments.md), generated from them, lists
+every augment as it is in code.
 
 26 augments. The Drop column guides the drop tables, which are set by hand: the game has no drop weight. Every
 value and the reroll weight live in `augments.yml` and can be tuned without code.

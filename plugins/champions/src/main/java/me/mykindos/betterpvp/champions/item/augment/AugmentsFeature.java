@@ -23,6 +23,7 @@ public final class AugmentsFeature implements Feature {
     public static final NamespacedKey REROLL_RECIPE = new NamespacedKey(SkillAugment.NAMESPACE, "augment_crystal_reroll");
 
     private final SkillAugmentRegistry registry;
+    private final AugmentsReload reload;
     private final UnidentifiedAugments unidentified;
     private final AugmentsCommand command;
     private final AugmentSocketsCommand socketsCommand;
@@ -30,9 +31,11 @@ public final class AugmentsFeature implements Feature {
     private final ItemFactory itemFactory;
 
     @Inject
-    AugmentsFeature(SkillAugmentRegistry registry, UnidentifiedAugments unidentified, AugmentsCommand command, AugmentSocketsCommand socketsCommand,
+    AugmentsFeature(SkillAugmentRegistry registry, AugmentsReload reload, UnidentifiedAugments unidentified,
+                    AugmentsCommand command, AugmentSocketsCommand socketsCommand,
                     ImbuementRecipeRegistry imbuementRecipes, ItemFactory itemFactory) {
         this.registry = registry;
+        this.reload = reload;
         this.unidentified = unidentified;
         this.command = command;
         this.socketsCommand = socketsCommand;
@@ -47,7 +50,7 @@ public final class AugmentsFeature implements Feature {
 
     @Override
     public Collection<Reloadable> reloadables() {
-        return List.of(registry);
+        return List.of(reload);
     }
 
     @Override

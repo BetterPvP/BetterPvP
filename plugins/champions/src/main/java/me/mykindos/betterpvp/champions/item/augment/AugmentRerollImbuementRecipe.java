@@ -94,10 +94,10 @@ public class AugmentRerollImbuementRecipe extends ImbuementRecipe {
             return lines;
         }
         lines.add(Translations.component("champions.augment.reroll.unidentified"));
-        lines.add(Translations.component("champions.augment.reroll.floor", rarityName(reroll.floor(inputs))));
+        lines.add(Translations.component("champions.augment.reroll.floor", reroll.floor(inputs).displayName()));
         final List<Component> odds = new ArrayList<>();
         for (Map.Entry<ItemRarity, Double> entry : reroll.odds(inputs).entrySet()) {
-            odds.add(rarityName(entry.getKey())
+            odds.add(entry.getKey().displayName()
                     .append(Component.text(" " + percent(entry.getValue()), NamedTextColor.GRAY)));
         }
         lines.add(Translations.component("champions.augment.reroll.odds",
@@ -160,10 +160,6 @@ public class AugmentRerollImbuementRecipe extends ImbuementRecipe {
 
     private @NotNull AugmentCrystalItem representative() {
         return registry.getCrystals().getFirst();
-    }
-
-    private static @NotNull Component rarityName(@NotNull ItemRarity rarity) {
-        return Component.text(rarity.getName(), rarity.getColor());
     }
 
     static @NotNull String percent(double chance) {

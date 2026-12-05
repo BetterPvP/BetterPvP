@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.champions.item.augment;
 
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.item.Item;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import org.jetbrains.annotations.NotNull;
@@ -270,28 +271,28 @@ class AugmentRerollTest {
         assertEquals(List.of(ItemRarity.COMMON, ItemRarity.UNCOMMON), reroll.ladder(commons));
 
         reroll.setSettings(AugmentReroll.Settings.DEFAULTS);
-        states.put("swiftness", AugmentState.read(catalogue.get("swiftness"), new AugmentConfig() {
-            @Override
-            @SuppressWarnings("unchecked")
-            public <T> @NotNull T get(@NotNull String path, @NotNull T defaultValue, @NotNull Class<T> type) {
-                return path.equals("swiftness.enabled") ? (T) Boolean.FALSE : defaultValue;
-            }
-        }, true, path -> {
+        final ExtendedYamlConfiguration disabled = new ExtendedYamlConfiguration();
+        disabled.set("swiftness.enabled", false);
+        states.put("swiftness", AugmentState.read(catalogue.get("swiftness"), disabled, true, path -> {
         }));
         assertTrue(reroll.candidates(ItemRarity.COMMON).stream()
                 .noneMatch(c -> c.augment().getId().equals("swiftness")));
     }
 
     @Test
-    @DisplayName("the odds are read from config, with the ticket's defaults")
+    @DisplayName("the odds are read from config under reroll, saving the ticket's defaults")
     void settingsLoadFromConfig() {
-        reroll.load(new AugmentConfig() {
-            @Override
-            public <T> @NotNull T get(@NotNull String path, @NotNull T defaultValue, @NotNull Class<T> type) {
-                return defaultValue;
-            }
-        });
-        assertEquals(AugmentReroll.Settings.DEFAULTS, reroll.getSettings());
+        final ExtendedYamlConfiguration file = new ExtendedYamlConfiguration();
+        assertEquals(AugmentReroll.Settings.DEFAULTS, AugmentReroll.Settings.read(file));
+        assertEquals(0.08, file.get("reroll.base-step-chance"));
+        assertEquals(0.04, file.get("reroll.bonus-per-input-above-floor"));
+        assertEquals(0.5, file.get("reroll.max-step-chance"));
+        assertEquals(4, file.get("reroll.max-steps"));
+        assertEquals(true, file.get("reroll.upgrade-identical"));
+
+        file.set("reroll.max-steps", 2);
+        file.set("reroll.base-step-chance", 0.1);
+        assertEquals(new AugmentReroll.Settings(0.1, 0.04, 0.5, 2, true), AugmentReroll.Settings.read(file));
         assertEquals("<0.1%", AugmentRerollImbuementRecipe.percent(0.0005));
         assertEquals("92.0%", AugmentRerollImbuementRecipe.percent(0.92));
     }

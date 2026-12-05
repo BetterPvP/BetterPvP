@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
 import com.google.common.base.Preconditions;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -50,19 +51,19 @@ public record AugmentState(@NotNull SkillAugment augment, @NotNull List<List<Dou
      * @param implemented whether the augment's behaviour exists in the game
      * @param rejected    told the config path of each value left at its default for that reason
      */
-    public static @NotNull AugmentState read(@NotNull SkillAugment augment, @NotNull AugmentConfig config,
+    public static @NotNull AugmentState read(@NotNull SkillAugment augment, @NotNull ExtendedYamlConfiguration config,
                                              boolean implemented, @NotNull Consumer<String> rejected) {
         final String id = augment.getId();
-        final boolean enabled = config.get(id + ".enabled", true, Boolean.class);
-        final int rerollWeight = config.get(id + ".reroll-weight", augment.getDefaultRerollWeight(), Number.class)
-                .intValue();
+        final boolean enabled = config.getOrSaveObject(id + ".enabled", true, Boolean.class);
+        final int rerollWeight = config.getOrSaveObject(id + ".reroll-weight", augment.getDefaultRerollWeight(),
+                Integer.class);
         final List<AugmentValue> declared = augment.getValues();
         final List<List<Double>> values = new ArrayList<>(augment.getTiers());
         for (int tier = 1; tier <= augment.getTiers(); tier++) {
             final List<Double> ofTier = new ArrayList<>(declared.size());
             for (AugmentValue value : declared) {
                 final String path = id + ".tiers." + augment.configTier(tier) + "." + value.name();
-                final double configured = config.get(path, value.defaultAt(tier), Number.class).doubleValue();
+                final double configured = config.getOrSaveObject(path, value.defaultAt(tier), Double.class);
                 if (value.accepts(configured)) {
                     ofTier.add(configured);
                 } else {

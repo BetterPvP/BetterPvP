@@ -356,7 +356,9 @@ class SkillOverrideTest {
         assertSame(replacements.get("test-other1"), first);
 
         // A Legendary override nobody implemented yet doesn't block the one that is
-        worn.push(List.of(tier("test-unimplemented", 1), tier("test-other", 1)));
+        final SkillAugmentTier notImplemented = new SkillAugmentTier(unimplemented, 1, mock(AugmentItemTypes.class),
+                AugmentUsability.ANYWHERE, () -> AugmentState.defaults(unimplemented).withImplemented(false));
+        worn.push(List.of(notImplemented, tier("test-other", 1)));
         final Interaction implemented = pick(overrides, backstab, base);
         assertSame(replacements.get("test-other1"), implemented);
         assertEquals("test-other", overrides.getWinner(alice, backstab).orElseThrow().augment().getId());
@@ -379,6 +381,28 @@ class SkillOverrideTest {
                 () -> overrides.override(alice, blink, SkillType.AXE, blinkInteraction));
     }
 
+    @Test
+    @DisplayName("a behaviour must replace every skill its augment says it rewrites, as its numbers already apply")
+    void behaviourMustReplaceWhatItsAugmentRewrites() {
+        final AugmentSkillOverrides overrides = new AugmentSkillOverrides(
+                (player, skill) -> AugmentContext.of(List.of(tier("shadowstep", 1))),
+                OwnBindings.of(() -> List.of(blinkInteraction)),
+                List.of(SkillOverride.of(AssassinAugments.SHADOWSTEP, (own, tier) -> null)));
+
+        assertTrue(overrides.getWinner(alice, blink).isPresent());
+        assertThrows(IllegalStateException.class,
+                () -> overrides.override(alice, blink, SkillType.AXE, blinkInteraction));
+    }
+
+    @Test
+    @DisplayName("only one behaviour can be bound for an augment")
+    void oneBehaviourPerAugment() {
+        assertThrows(IllegalStateException.class, () -> new AugmentSkillOverrides(
+                (player, skill) -> AugmentContext.of(List.of()),
+                OwnBindings.of(() -> List.of(blinkInteraction)),
+                List.of(SkillOverride.of(AssassinAugments.SHADOWSTEP, (own, tier) -> own),
+                        SkillOverride.of(AssassinAugments.SHADOWSTEP, (own, tier) -> own))));
+    }
 
     // MARK: Helpers
 

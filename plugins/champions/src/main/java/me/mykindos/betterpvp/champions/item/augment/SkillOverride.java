@@ -50,7 +50,8 @@ public interface SkillOverride {
      * @param base the skill's own behaviour, for a skill the augment {@link SkillAugment#rewrites rewrites}, which a
      *             generic override wraps
      * @param tier the augment tier socketed, for its values
-     * @return the replacement, which must be for {@code base}'s skill; null if this can't replace it after all
+     * @return the replacement, which must be for {@code base}'s skill; null only if the augment's
+     * {@link SkillAugment#rewrites} let through a skill this can't replace, which is a bug
      */
     @Nullable SkillInteractionBinding replace(@NotNull SkillInteractionBinding base, @NotNull SkillAugmentTier tier);
 

@@ -351,7 +351,7 @@ public class SkillScreens {
         final AugmentContext applying = augments.getAugments(viewer, skill);
         final Optional<AugmentContext.ActiveAugment> override = applying.isEmpty()
                 ? Optional.empty()
-                : overrides.getApplied(viewer, skill).map(AugmentSkillOverrides.Applied::augment);
+                : overrides.getWinner(viewer, skill);
 
         final List<Component> lines = new ArrayList<>();
         Component name = skill.getDisplayName().color(NamedTextColor.WHITE).decorate(TextDecoration.BOLD);

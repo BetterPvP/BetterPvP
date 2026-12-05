@@ -96,7 +96,7 @@ Only one behaviour override can apply to a skill at once. Conflicts are settled 
 
 An override augment that has no implementation yet doesn't count, so it never blocks one that does. Nor does one
 that doesn't rewrite the skill's own behaviour (`SkillAugment.rewrites`, such as Multishot on a skill that fires no
-projectile), or whose implementation declines to replace it (`SkillOverride.replace` returns null).
+projectile).
 
 ## Behaviour overrides in code (CLANS-219)
 
@@ -107,20 +107,22 @@ different node for the skill's slot, and the skill's own interaction is never of
 - **The augment** says which skills its override rewrites, as plain data on the catalogue entry:
   `.rewrites((skill, own) -> ...)`, given the skill's own behaviour, narrows its target and requirement to the skills
   its behaviour can change (a projectile for Multishot). A skill-specific override only ever rewrites its own skills.
-- **`SkillOverride`** is what an override augment does, bound with its augment: `@Binds @IntoSet SkillOverride`, or
+- **`SkillOverride`** is what an override augment does, one bound per augment: `@Binds @IntoSet SkillOverride`, or
   `@Provides @IntoSet` with `SkillOverride.ofSkill(...)` (skill-specific) or `SkillOverride.wrapping(...)` (generic).
-  It names its augment id and builds the replacement for a skill and tier, for every skill its augment rewrites
-  (`SkillAugmentBindingsTest` checks this for every skill and tier). The replacement is built once per skill, override and
+  It names its augment id and builds the replacement for a skill and tier. It must replace every skill its augment
+  rewrites: the chain fails loudly if it can't, since the choice is already made (`SkillAugmentBindingsTest` checks
+  it for every skill and tier). The replacement is built once per skill, override and
   tier, then reused, so a player who keeps the same crystal keeps their chain.
 - **Skill-specific** replacements extend `SkillInteraction` and rewrite the skill. **Generic** ones extend
   `WrappingSkillInteraction`, which by default does exactly what the wrapped skill does (its conditions, hooks and
   background included) and overrides only what it changes. Either way the use event, gates, costs, level, config and
   stat lookup are the skill's, so level and stat augments still apply.
-- **`AugmentSkillOverrides`** is the `SkillChainOverride` that `SkillChainProvider` asks when it builds a player's
-  chains. It reads `AugmentResolver` (held weapon for actives, worn armour for passives), picks the winner as in
-  [Override conflicts](#override-conflicts), and returns its replacement. `getWinner(player, skill)` and
-  `getApplied(player, skill)` pick the same way from the skill's own behaviour, so lore and the override's own numbers
-  (`OverrideStatModifier`) always belong to the override that runs.
+- **`OverrideChoice`** picks the winner as in [Override conflicts](#override-conflicts), from plain data only:
+  `AugmentResolver` (held weapon for actives, worn armour for passives), each augment's `rewrites` and whether it is
+  implemented, and the skill's own behaviour. `AugmentSkillOverrides`, the `SkillChainOverride` that
+  `SkillChainProvider` asks when it builds a player's chains, returns the winner's replacement;
+  `OverrideStatModifier` applies the winner's numbers, and `getWinner(player, skill)` names it in lore. All three
+  follow the one choice, so the numbers always belong to the override that runs.
 - **Switching over** is a chain rebuild: a held item, armour, socket, build or role change makes `SkillChainProvider`
   ask again, and a slot whose behaviour changed gets a new chain while the old one's running execution is cancelled
   (its `end` runs), mid-channel or mid-toggle included.

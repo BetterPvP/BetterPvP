@@ -236,6 +236,8 @@ public class FleshHookInteraction extends ProjectileSkillInteraction<FleshHook, 
 
         VelocityData velocityData = new VelocityData(direction, 1 + charge, false, 0, 0.2, 20, false);
         UtilVelocity.velocity(item, player, velocityData);
+        // The flight it is thrown on, so a wall it meets on its very first move is still found
+        throwable.setLastVelocity(item.getVelocity());
         return hook;
     }
 

@@ -10,13 +10,20 @@ import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.combat.throwables.ThrowableHandler;
+import me.mykindos.betterpvp.core.combat.throwables.ThrowableItem;
+import me.mykindos.betterpvp.core.combat.throwables.listeners.ThrowableItemListener;
+import me.mykindos.betterpvp.core.framework.feature.ConstructorGraph;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +35,7 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.UnaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -201,5 +209,42 @@ class FleshHookTest {
 
         assertTrue(towardHigh.getX() > 0 && towardLow.getX() > 0, "pulled toward the wall");
         assertTrue(towardHigh.getY() > towardLow.getY(), "pulled up to the point it struck, not its foot");
+    }
+
+    @Test
+    @DisplayName("A Grappling Hook flown into the side of a wall stops there and pulls the brute to that point")
+    void grapplingHookStopsAtASideFace() {
+        final World world = brute.getWorld();
+        brute.teleport(new Location(world, 0.5, 100, 0.5));
+        final GrapplingHookInteraction grapple = new GrapplingHookInteraction(fleshHook);
+        final FleshHookInteraction.Hook hook = grapple.throwHook(brute, 1, new Vector(1, 0, 0),
+                ProjectileModifiers.SINGLE, 0.5f);
+        final ThrowableItem throwable = hook.getThrowable();
+
+        // Last check it was flying east at x 5; the server has since moved it into the wall at x 6 and zeroed its
+        // speed into the wall, so it would drop down the wall and bounce off the floor
+        throwable.setLastLocation(new Location(world, 5.0, 101.5, 0.5));
+        throwable.setLastVelocity(new Vector(1.5, 0, 0));
+        throwable.getItem().teleport(new Location(world, 6.0 - ThrowableItemListener.ITEM_HALF_SIZE, 101.5, 0.5));
+        throwable.getItem().setVelocity(new Vector(0, -0.04, 0));
+        final Block wall = world.getBlockAt(6, 101, 0);
+        wall.setType(Material.STONE);
+        final Vector contact = new Vector(6.0, 101.5 + ThrowableItemListener.ITEM_HALF_SIZE, 0.5);
+        final ThrowableItemListener throwables = new ThrowableItemListener(
+                new ConstructorGraph(Map.of()).get(ThrowableHandler.class),
+                // The wall is only in the way of a line heading east
+                (start, direction, distance) -> direction.getX() > 0.5
+                        ? new RayTraceResult(contact, wall, BlockFace.WEST) : null);
+
+        assertTrue(throwables.checkBlockCollision(throwable), "the side face is a hit");
+        assertFalse(hook.inFlight(), "the grapple ends where it struck");
+        final Vector towardContact = brute.getVelocity();
+
+        brute.setVelocity(new Vector());
+        grapple.pull(brute, new Location(world, 6.0, 100.0, 0.5));
+        final Vector towardFoot = brute.getVelocity();
+
+        assertTrue(towardContact.getX() > 0, "pulled toward the wall");
+        assertTrue(towardContact.getY() > towardFoot.getY(), "pulled to the point it struck, not the wall's foot");
     }
 }

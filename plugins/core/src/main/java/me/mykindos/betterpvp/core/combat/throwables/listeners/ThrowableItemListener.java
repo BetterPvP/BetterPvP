@@ -33,7 +33,10 @@ import java.util.List;
 public class ThrowableItemListener implements Listener {
 
     /** Half the width of a dropped item's box, which is also the height of its centre above its feet. */
-    static final double ITEM_HALF_SIZE = 0.125;
+    public static final double ITEM_HALF_SIZE = 0.125;
+
+    /** The squared speed below which a throwable counts as not moving. */
+    private static final double MOVING = 1.0E-8;
 
     private final ThrowableHandler throwableHandler;
     private final BlockTrace blocks;
@@ -44,14 +47,17 @@ public class ThrowableItemListener implements Listener {
                 .rayTraceBlocks(start, direction, distance, FluidCollisionMode.NEVER, true));
     }
 
-    ThrowableItemListener(ThrowableHandler throwableHandler, BlockTrace blocks) {
+    /**
+     * With {@code blocks} in place of the world's block ray trace, which tests can't run.
+     */
+    public ThrowableItemListener(ThrowableHandler throwableHandler, BlockTrace blocks) {
         this.throwableHandler = throwableHandler;
         this.blocks = blocks;
     }
 
     /** Finds the first block with a collision box along a line, or null if none. */
     @FunctionalInterface
-    interface BlockTrace {
+    public interface BlockTrace {
         @Nullable RayTraceResult trace(@NotNull Location start, @NotNull Vector direction, double distance);
     }
 
@@ -84,6 +90,7 @@ public class ThrowableItemListener implements Listener {
                 }
                 checkEntityCollision(throwable);
                 throwable.setLastLocation(throwable.getItem().getLocation());
+                throwable.setLastVelocity(throwable.getItem().getVelocity());
                 throwable.getListener().onTick(throwable);
             }
         });
@@ -119,30 +126,36 @@ public class ThrowableItemListener implements Listener {
     }
 
     /**
-     * For a throwable that {@link ThrowableItem#isStopAtBlocks() stops at blocks}: whether the block it is flying
-     * into lies within this tick's flight. If so the item stops there, held where it struck with no gravity, and
-     * hits the ground at the point of contact.
+     * For a throwable that {@link ThrowableItem#isStopAtBlocks() stops at blocks}: whether it struck a block's face
+     * since the last check, or is about to this tick. If so the item stops there, held where it struck with no
+     * gravity, and hits the ground at the point of contact.
      * <p>
      * An item meeting a wall has its speed into the wall zeroed by the server and drops down the wall (or bounces off
-     * the floor), so waiting for it to rest on a block lands it somewhere it never struck. Looking one tick ahead
-     * along its velocity catches the face it is about to strike, side faces and ceilings included.
+     * the floor), so waiting for it to rest on a block lands it somewhere it never struck. Two traces find the face,
+     * side faces and ceilings included, whichever order this check and the server's move run in within a tick:
+     * <ul>
+     *     <li><b>behind</b>: along the velocity it had at the last check, from where it was then. Once the server has
+     *     moved it into a wall its velocity no longer points at the wall, so only the flight it was on finds it;</li>
+     *     <li><b>ahead</b>: along its velocity now, as far as it will fly this tick.</li>
+     * </ul>
      *
-     * @return whether it struck a block this tick
+     * @return whether it struck a block
      */
-    boolean checkBlockCollision(ThrowableItem throwable) {
+    public boolean checkBlockCollision(ThrowableItem throwable) {
         if (!throwable.isStopAtBlocks() || throwable.isStopped()) {
             return false;
         }
         final Item item = throwable.getItem();
         final Vector velocity = item.getVelocity();
-        final double speed = velocity.length();
-        if (speed < 1.0E-4) {
-            return false;
+        final Vector before = throwable.getLastVelocity();
+        RayTraceResult hit = null;
+        if (before != null && before.lengthSquared() > MOVING && throwable.getLastLocation() != null) {
+            hit = trace(throwable.getLastLocation().clone().add(0, ITEM_HALF_SIZE, 0), before);
         }
-
-        final Location centre = item.getLocation().add(0, ITEM_HALF_SIZE, 0);
-        final RayTraceResult hit = blocks.trace(centre, velocity.clone().multiply(1 / speed), speed + ITEM_HALF_SIZE);
-        if (hit == null || hit.getHitBlock() == null) {
+        if (hit == null && velocity.lengthSquared() > MOVING) {
+            hit = trace(item.getLocation().add(0, ITEM_HALF_SIZE, 0), velocity);
+        }
+        if (hit == null) {
             return false;
         }
 
@@ -158,6 +171,13 @@ public class ThrowableItemListener implements Listener {
         throwable.setLastLocation(rest);
         throwableHandler.processThrowableHitGround(throwable, new ThrowableHitGroundEvent(throwable, contact));
         return true;
+    }
+
+    /** @return the block face struck flying one tick at {@code velocity} from {@code centre}, or null */
+    private @Nullable RayTraceResult trace(Location centre, Vector velocity) {
+        final double speed = velocity.length();
+        final RayTraceResult hit = blocks.trace(centre, velocity.clone().multiply(1 / speed), speed + ITEM_HALF_SIZE);
+        return hit == null || hit.getHitBlock() == null ? null : hit;
     }
 
     private void checkEntityCollision(ThrowableItem throwable) {

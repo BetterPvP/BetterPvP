@@ -49,6 +49,8 @@ class ThrowableBlockCollisionTest {
     private ThrowableItemListener listener;
     /** What the block trace answers, and the lines it was asked about. */
     private RayTraceResult answer;
+    /** Whether the answer is only in the way of a line heading east. */
+    private boolean eastOnly;
     private final List<Object[]> traces = new ArrayList<>();
 
     @BeforeEach
@@ -59,7 +61,7 @@ class ThrowableBlockCollisionTest {
         effect = mock(ThrowableListener.class);
         listener = new ThrowableItemListener(new ConstructorGraph(Map.of()).get(ThrowableHandler.class), (start, direction, distance) -> {
             traces.add(new Object[]{start.clone(), direction.clone(), distance});
-            return answer;
+            return eastOnly && direction.getX() <= 0.5 ? null : answer;
         });
     }
 
@@ -100,6 +102,30 @@ class ThrowableBlockCollisionTest {
 
         assertFalse(listener.checkBlockCollision(throwable), "a stopped throwable strikes only once");
         verify(effect, times(1)).onThrowableHitGround(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("Already stopped against a wall by the server, it is found along the flight it was on")
+    void foundBehindOnceTheServerHasMovedIt() {
+        // Last check it was at x 1.5 flying east at 0.8; the server has since moved it into the wall at x 2, zeroed
+        // its speed into the wall and left it starting to drop, so its velocity no longer points at the wall
+        final ThrowableItem throwable = throwable(true, new Vector(0, -0.04, 0));
+        throwable.setLastVelocity(new Vector(0.8, 0, 0));
+        throwable.getItem().teleport(new Location(world, 2.0 - ThrowableItemListener.ITEM_HALF_SIZE, 64.2, 0.5));
+        final Block wall = world.getBlockAt(2, 64, 0);
+        wall.setType(Material.STONE);
+        final Vector contact = new Vector(2.0, 64.3, 0.5);
+        answer = new RayTraceResult(contact, wall, BlockFace.WEST);
+        eastOnly = true;
+
+        assertTrue(listener.checkBlockCollision(throwable));
+
+        final Object[] trace = traces.getFirst();
+        assertEquals(new Location(world, 1.5, 64.2 + ThrowableItemListener.ITEM_HALF_SIZE, 0.5), trace[0],
+                "traced from where it was at the last check");
+        assertEquals(new Vector(1, 0, 0), trace[1], "along the flight it was on");
+        verify(effect).onThrowableHitGround(throwable, thrower, contact.toLocation(world));
+        assertFalse(throwable.getItem().hasGravity(), "it does not drop down the wall");
     }
 
     @Test

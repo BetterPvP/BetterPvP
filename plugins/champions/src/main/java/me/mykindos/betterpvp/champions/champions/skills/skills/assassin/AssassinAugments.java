@@ -1,8 +1,5 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin;
 
-import dagger.Module;
-import dagger.Provides;
-import dagger.multibindings.ElementsIntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe.Blink;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe.Leap;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.Backstab;
@@ -20,7 +17,6 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 
 import java.util.List;
-import java.util.Set;
 
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.*;
 import static me.mykindos.betterpvp.core.item.ItemRarity.LEGENDARY;
@@ -30,24 +26,27 @@ import static me.mykindos.betterpvp.core.item.ItemRarity.MYTHICAL;
  * The Assassin's skill-specific augments, each rewriting one of its skills through the override of the same id in
  * {@link AssassinOverrides}. The values here are defaults; the live ones come from {@code augments.yml}.
  */
-@Module
-public interface AssassinAugments {
+public final class AssassinAugments {
 
     // Each augment's id, shared by its entry below and the overrides bound for it
-    AugmentId SHADOWSTEP = AugmentId.of("shadowstep");
-    AugmentId AMBUSH = AugmentId.of("ambush");
-    AugmentId TWIN_EDGE = AugmentId.of("twin-edge");
-    AugmentId FRENZY = AugmentId.of("frenzy");
-    AugmentId BOUNDING = AugmentId.of("bounding");
-    AugmentId SPRINGHEEL = AugmentId.of("springheel");
-    AugmentId SECOND_CHANCE = AugmentId.of("second-chance");
-    AugmentId REWIND = AugmentId.of("rewind");
-    AugmentId VANISHING_ACT = AugmentId.of("vanishing-act");
+    public static final AugmentId SHADOWSTEP = AugmentId.of("shadowstep");
+    public static final AugmentId AMBUSH = AugmentId.of("ambush");
+    public static final AugmentId TWIN_EDGE = AugmentId.of("twin-edge");
+    public static final AugmentId FRENZY = AugmentId.of("frenzy");
+    public static final AugmentId BOUNDING = AugmentId.of("bounding");
+    public static final AugmentId SPRINGHEEL = AugmentId.of("springheel");
+    public static final AugmentId SECOND_CHANCE = AugmentId.of("second-chance");
+    public static final AugmentId REWIND = AugmentId.of("rewind");
+    public static final AugmentId VANISHING_ACT = AugmentId.of("vanishing-act");
 
-    @Provides
-    @ElementsIntoSet
-    static Set<SkillAugment> assassinAugments() {
-        return Set.copyOf(List.of(
+    private AssassinAugments() {
+    }
+
+    /**
+     * @return every skill-specific Assassin augment, built afresh; {@link AssassinModule} binds them into the catalogue
+     */
+    public static List<SkillAugment> all() {
+        return List.of(
                 SkillAugment.builder(SHADOWSTEP, "Shadowstep", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Blink.class, SkillType.AXE)
                         .value(COOLDOWN_INCREASE, 2)
@@ -86,6 +85,6 @@ public interface AssassinAugments {
                 SkillAugment.builder(VANISHING_ACT, "Vanishing Act", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.ASSASSIN, SmokeBomb.class, SkillType.PASSIVE_A)
                         .rerollWeight(2).build()
-        ));
+        );
     }
 }

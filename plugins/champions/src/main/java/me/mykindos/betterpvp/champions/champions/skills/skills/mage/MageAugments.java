@@ -1,8 +1,5 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage;
 
-import dagger.Module;
-import dagger.Provides;
-import dagger.multibindings.ElementsIntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe.FireBlast;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe.IcePrison;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe.LightningOrb;
@@ -18,7 +15,6 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 
 import java.util.List;
-import java.util.Set;
 
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.*;
 import static me.mykindos.betterpvp.core.item.ItemRarity.EPIC;
@@ -29,20 +25,23 @@ import static me.mykindos.betterpvp.core.item.ItemRarity.MYTHICAL;
  * The Mage's skill-specific augments, each rewriting one of its skills through the override of the same id in
  * {@link MageOverrides}. The values here are defaults; the live ones come from {@code augments.yml}.
  */
-@Module
-public interface MageAugments {
+public final class MageAugments {
 
     // Each augment's id, shared by its entry below and the overrides bound for it
-    AugmentId METEOR = AugmentId.of("meteor");
-    AugmentId GLACIAL_WALL = AugmentId.of("glacial-wall");
-    AugmentId BALL_LIGHTNING = AugmentId.of("ball-lightning");
-    AugmentId PERMAFROST = AugmentId.of("permafrost");
-    AugmentId WHITEOUT = AugmentId.of("whiteout");
+    public static final AugmentId METEOR = AugmentId.of("meteor");
+    public static final AugmentId GLACIAL_WALL = AugmentId.of("glacial-wall");
+    public static final AugmentId BALL_LIGHTNING = AugmentId.of("ball-lightning");
+    public static final AugmentId PERMAFROST = AugmentId.of("permafrost");
+    public static final AugmentId WHITEOUT = AugmentId.of("whiteout");
 
-    @Provides
-    @ElementsIntoSet
-    static Set<SkillAugment> mageAugments() {
-        return Set.copyOf(List.of(
+    private MageAugments() {
+    }
+
+    /**
+     * @return every skill-specific Mage augment, built afresh; {@link MageModule} binds them into the catalogue
+     */
+    public static List<SkillAugment> all() {
+        return List.of(
                 SkillAugment.builder(METEOR, "Meteor", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.MAGE, FireBlast.class, SkillType.AXE)
                         .value(RANGE, 30)
@@ -76,6 +75,6 @@ public interface MageAugments {
                         .value(EXPOSURE, 2)
                         .value(STUN, 1)
                         .rerollWeight(8).build()
-        ));
+        );
     }
 }

@@ -1,8 +1,5 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight;
 
-import dagger.Module;
-import dagger.Provides;
-import dagger.multibindings.ElementsIntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe.BullsCharge;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe.MagneticAxe;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe.ShieldSmash;
@@ -21,7 +18,6 @@ import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 
 import java.util.List;
-import java.util.Set;
 
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.*;
 import static me.mykindos.betterpvp.core.item.ItemRarity.EPIC;
@@ -32,23 +28,26 @@ import static me.mykindos.betterpvp.core.item.ItemRarity.MYTHICAL;
  * The Knight's skill-specific augments, each rewriting one of its skills through the override of the same id in
  * {@link KnightOverrides}. The values here are defaults; the live ones come from {@code augments.yml}.
  */
-@Module
-public interface KnightAugments {
+public final class KnightAugments {
 
     // Each augment's id, shared by its entry below and the overrides bound for it
-    AugmentId JUGGERNAUT = AugmentId.of("juggernaut");
-    AugmentId BOOMERANG = AugmentId.of("boomerang");
-    AugmentId SHOCKWAVE = AugmentId.of("shockwave");
-    AugmentId OVERCHARGE = AugmentId.of("overcharge");
-    AugmentId COUNTERSTRIKE = AugmentId.of("counterstrike");
-    AugmentId PHALANX = AugmentId.of("phalanx");
-    AugmentId BASH = AugmentId.of("bash");
-    AugmentId IRON_WILL = AugmentId.of("iron-will");
+    public static final AugmentId JUGGERNAUT = AugmentId.of("juggernaut");
+    public static final AugmentId BOOMERANG = AugmentId.of("boomerang");
+    public static final AugmentId SHOCKWAVE = AugmentId.of("shockwave");
+    public static final AugmentId OVERCHARGE = AugmentId.of("overcharge");
+    public static final AugmentId COUNTERSTRIKE = AugmentId.of("counterstrike");
+    public static final AugmentId PHALANX = AugmentId.of("phalanx");
+    public static final AugmentId BASH = AugmentId.of("bash");
+    public static final AugmentId IRON_WILL = AugmentId.of("iron-will");
 
-    @Provides
-    @ElementsIntoSet
-    static Set<SkillAugment> knightAugments() {
-        return Set.copyOf(List.of(
+    private KnightAugments() {
+    }
+
+    /**
+     * @return every skill-specific Knight augment, built afresh; {@link KnightModule} binds them into the catalogue
+     */
+    public static List<SkillAugment> all() {
+        return List.of(
                 SkillAugment.builder(JUGGERNAUT, "Juggernaut", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.KNIGHT, BullsCharge.class, SkillType.AXE)
                         .value(CARRY, 2)
@@ -87,6 +86,6 @@ public interface KnightAugments {
                         .value(HEALTH_THRESHOLD, 0.30)
                         .value(HEAL_MULTIPLIER, 2)
                         .rerollWeight(8).build()
-        ));
+        );
     }
 }

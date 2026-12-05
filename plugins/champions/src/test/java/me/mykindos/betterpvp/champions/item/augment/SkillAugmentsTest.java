@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
+import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,10 +32,10 @@ class SkillAugmentsTest {
     private final List<SkillAugment> augments = SkillAugments.launch();
 
     @Test
-    @DisplayName("has 26 augments with unique ids")
+    @DisplayName("has 33 augments with unique ids")
     void count() {
-        assertEquals(26, augments.size());
-        assertEquals(26, augments.stream().map(SkillAugment::getId).distinct().count());
+        assertEquals(33, augments.size());
+        assertEquals(33, augments.stream().map(SkillAugment::getId).distinct().count());
     }
 
     @Test
@@ -47,22 +48,23 @@ class SkillAugmentsTest {
             weights.merge(augment.getKind(), augment.getDropWeight(), Integer::sum);
         }
         assertEquals(Map.of(AugmentKind.LEVEL, 4, AugmentKind.STAT, 5, AugmentKind.GENERIC_OVERRIDE, 5,
-                AugmentKind.SKILL_OVERRIDE, 12), counts);
+                AugmentKind.SKILL_OVERRIDE, 19), counts);
         assertEquals(Map.of(AugmentKind.LEVEL, 205, AugmentKind.STAT, 410, AugmentKind.GENERIC_OVERRIDE, 145,
-                AugmentKind.SKILL_OVERRIDE, 156), weights);
+                AugmentKind.SKILL_OVERRIDE, 210), weights);
     }
 
     @Test
-    @DisplayName("never has a tier at Mythical")
-    void neverMythical() {
+    @DisplayName("has a tier at Mythical only for the documented Mythicals")
+    void onlyDocumentedMythicals() {
+        final Set<String> mythical = Set.of("rewind", "vanishing-act");
         for (SkillAugment augment : augments) {
-            assertTrue(augment.rarity(augment.getTiers()).ordinal() <= ItemRarity.LEGENDARY.ordinal(),
-                    augment.getId());
+            final boolean isMythical = augment.rarity(augment.getTiers()) == ItemRarity.MYTHICAL;
+            assertEquals(mythical.contains(augment.getId()), isMythical, augment.getId());
         }
     }
 
     @Test
-    @DisplayName("has two skill-specific overrides per role, and every behaviour override has a single tier")
+    @DisplayName("has the documented skill-specific overrides per role, and every behaviour override has a single tier")
     void singleTierOverrides() {
         final Map<Object, Integer> perRole = new HashMap<>();
         for (SkillAugment augment : augments) {
@@ -74,7 +76,10 @@ class SkillAugmentsTest {
             }
         }
         assertEquals(6, perRole.size());
-        perRole.forEach((role, count) -> assertEquals(2, count, "Skill-specific overrides of " + role));
+        // Two each in the first wave, plus the Assassin's second wave (CLANS-299)
+        final Map<Role, Integer> expected = Map.of(Role.ASSASSIN, 9);
+        perRole.forEach((role, count) -> assertEquals(expected.getOrDefault(role, 2), count,
+                "Skill-specific overrides of " + role));
     }
 
     @Test

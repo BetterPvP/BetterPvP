@@ -69,7 +69,9 @@ public final class SkillAugment {
         Preconditions.checkArgument(builder.id.matches("[a-z0-9]+(-[a-z0-9]+)*"), "Augment id %s is not kebab case",
                 builder.id);
         Preconditions.checkArgument(builder.tiers >= 1, "Augment %s has no tiers", builder.id);
-        Preconditions.checkArgument(builder.baseRarity.ordinal() + builder.tiers - 1 <= ItemRarity.LEGENDARY.ordinal(),
+        // Tiers climb to Legendary at most; Mythical is reserved for single-tier augments based there
+        Preconditions.checkArgument(builder.baseRarity.ordinal() + builder.tiers - 1 <= ItemRarity.LEGENDARY.ordinal()
+                        || (builder.tiers == 1 && builder.baseRarity == ItemRarity.MYTHICAL),
                 "Augment %s would reach past Legendary at its top tier", builder.id);
         Preconditions.checkArgument(builder.formerTiers == 0 || builder.formerTiers > builder.tiers,
                 "Augment %s must have had more tiers than it has now", builder.id);

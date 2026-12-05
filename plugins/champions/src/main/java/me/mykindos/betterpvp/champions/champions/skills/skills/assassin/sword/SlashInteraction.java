@@ -34,6 +34,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Slash, on right click with a sword: dash forward, damaging every enemy in the way. Melee hits, and Slash's own,
@@ -58,7 +59,7 @@ public class SlashInteraction extends SkillInteraction<Slash> {
         this.teleportRules = teleportRules;
         this.damageEventProcessor = damageEventProcessor;
         this.cooldowns = cooldowns;
-        this.background = List.of(new Rehone());
+        this.background = List.of(new Rehone(this::countsForRehone));
     }
 
     @Override
@@ -128,16 +129,38 @@ public class SlashInteraction extends SkillInteraction<Slash> {
 
     /** A melee hit, or Slash's own, takes time off the cooldown. */
     void rehone(Player player, int level, DamageEvent event) {
-        if (!event.getCause().getCategories().contains(DamageCauseCategory.MELEE) && !event.hasReason(skill.getName())) return;
+        rehone(player, level, event, this::countsForRehone);
+    }
+
+    /** Takes Slash's per-hit reduction off its cooldown for a hit {@code counts} accepts. */
+    void rehone(Player player, int level, DamageEvent event, Predicate<DamageEvent> counts) {
+        if (!counts.test(event)) return;
         cooldowns.reduceCooldown(player, skill.getName(), skill.getCooldownDecrease(level));
+    }
+
+    /** @return whether a hit takes time off Slash's cooldown: a melee hit, or Slash's own */
+    boolean countsForRehone(DamageEvent event) {
+        return event.getCause().getCategories().contains(DamageCauseCategory.MELEE) || event.hasReason(skill.getName());
+    }
+
+    /**
+     * @param counts the hits that take time off the cooldown
+     * @return a background interaction that takes Slash's per-hit reduction off its cooldown for each such hit the
+     * assassin lands
+     */
+    SkillInteraction<Slash> rehoneOn(Predicate<DamageEvent> counts) {
+        return new Rehone(counts);
     }
 
     /** The assassin lands a hit. */
     private final class Rehone extends SkillInteraction<Slash> {
 
-        private Rehone() {
+        private final Predicate<DamageEvent> counts;
+
+        private Rehone(Predicate<DamageEvent> counts) {
             super(SlashInteraction.this.skill, EarlyDamageInputs.DAMAGE_DEALT_HIGH, SlashInteraction.this.levels,
                     SlashInteraction.this.costs);
+            this.counts = counts;
         }
 
         @Override
@@ -150,7 +173,7 @@ public class SlashInteraction extends SkillInteraction<Slash> {
                                                    @NotNull InteractionContext context) {
             final DamageEvent event = context.getOrNull(InputMeta.DAMAGE_EVENT);
             if (event != null) {
-                rehone(player, level, event);
+                rehone(player, level, event, counts);
             }
             return InteractionResult.Success.ADVANCE;
         }

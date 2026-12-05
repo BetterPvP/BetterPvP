@@ -112,6 +112,8 @@ different node for the skill's slot, and the skill's own interaction is never of
   numbers.
 - **`SkillOverride`** is what an override augment does, one bound per augment: `@Binds @IntoSet SkillOverride`, or
   `@Provides @IntoSet` with `SkillOverride.ofSkill(...)` (skill-specific) or `SkillOverride.wrapping(...)` (generic).
+  A replacement that needs services is built by its nested `@AssistedFactory`: the provider injects the factory and
+  passes it the behaviour it rewrites and the tier's values, so it never takes the replacement's services itself.
   It names its augment id and builds the replacement for a skill and tier. It must replace every skill its augment
   rewrites: the chain fails loudly if it can't, since the choice is already made (`SkillAugmentBindingsTest` checks
   it for every skill and tier). The replacement is built once per skill, override and
@@ -171,8 +173,9 @@ pierces, chains and shared hits in its projectile; Phantom Blade does chains and
 
 Shared mechanics for the second wave of overrides, in `champions.skills.charges`:
 
-- **Extra charges.** `ChargeOverrides.extraCharges(augmentId, skillCharges, skill...)` gives a cooldown skill the augment's
-  `charges` uses (declare `.value(CHARGES, 2)`). Each use pays a charge through `SkillCharges`; the skill's own
+- **Extra charges.** `ChargeOverrides.extraCharges(augmentId, chargesFactory)` gives a cooldown skill the augment's
+  `charges` uses (declare `.value(CHARGES, 2)`, `.rewrites(ChargeOverrides::takesExtraCharges)` and
+  `.overrideStats(EXTRA_CHARGES)`). Each use pays a charge through `SkillCharges`; the skill's own
   cooldown, started through `SkillCosts` with its floor, is the recharge of the next charge, and one comes back each
   cooldown. The action bar shows one square per charge and the time to the next. Charges are refilled on death. Not for
   delayed cooldowns or prepared arrows, whose cooldown starts later: a rewrite of those calls `SkillCharges.pay` itself.

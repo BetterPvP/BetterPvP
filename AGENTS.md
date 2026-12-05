@@ -66,6 +66,7 @@ Modules are grouped by kind. Each keeps its Gradle name wherever its folder is, 
 ## Code conventions
 
 - **Dependency injection is Dagger.** Core and every plugin build their services with it, and Guice is not on the classpath (`NoGuiceTest`). Classes are jakarta `@Singleton` and take dependencies through an `@Inject` constructor. Don't reach for static singletons or look services up.
+- **Assisted injection** is for a class that needs services and also values only known when it is built, such as a skill override built for an augment tier from the behaviour it rewrites. Mark its constructor `@AssistedInject` and those values `@Assisted` (`@Assisted("name")` when two share a type), give it a nested `@AssistedFactory interface Factory`, and inject the factory instead of the services. A class built only from such values keeps a plain constructor. Tests can pass a lambda as the factory.
 - **A plugin** has:
   - a `<Plugin>Component` that depends on `CoreServices`. It can only use the core services listed there. To offer one more, add it to `CoreServices`, in alphabetical order.
   - a `<Plugin>Module` that puts each feature into the feature map with `@Binds @IntoMap @ClassKey(SomeFeature.class)`.

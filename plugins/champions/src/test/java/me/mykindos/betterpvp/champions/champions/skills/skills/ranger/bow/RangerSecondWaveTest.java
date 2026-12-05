@@ -127,13 +127,16 @@ class RangerSecondWaveTest {
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(windDagger, agility, windBurst, triShot, ropedArrow)),
-                List.of(RangerOverrides.twinGale(charges),
-                        RangerOverrides.fleetfoot(agility, levels, costs, mock(EffectManager.class), state),
-                        RangerOverrides.tailwind(charges),
-                        RangerOverrides.quickdraw(triShot, levels, costs, state, projectiles, damage, cooldowns),
-                        RangerOverrides.volley(triShot, levels, costs, state, projectiles, damage),
-                        RangerOverrides.doubleTether(ropedArrow, levels, costs, arrows, mock(TaskScheduler.class),
-                                mock(EffectManager.class), charges)));
+                List.of(RangerOverrides.twinGale(own -> new ChargesInteraction<>(own, charges)),
+                        RangerOverrides.fleetfoot(agility, (own, speed) -> new FleetfootInteraction(own, levels, costs,
+                                mock(EffectManager.class), state, speed)),
+                        RangerOverrides.tailwind(own -> new ChargesInteraction<>(own, charges)),
+                        RangerOverrides.quickdraw(triShot, (own, perHit) -> new QuickdrawInteraction(own, levels, costs,
+                                state, projectiles, damage, cooldowns, perHit)),
+                        RangerOverrides.volley(triShot,
+                                own -> new VolleyInteraction(own, levels, costs, state, projectiles, damage)),
+                        RangerOverrides.doubleTether(ropedArrow, own -> new DoubleTetherInteraction(own, levels, costs,
+                                arrows, mock(TaskScheduler.class), mock(EffectManager.class), charges))));
         stats = new SkillStatService(Set.of(TestOverrideStats.of(overrides)), SkillStatFloors::defaults);
     }
 

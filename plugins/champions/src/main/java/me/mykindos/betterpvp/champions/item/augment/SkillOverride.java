@@ -63,16 +63,19 @@ public interface SkillOverride {
 
     /**
      * A generic override: {@code wrap} builds the behaviour around the skill's own. Only skills on the interaction
-     * system can be wrapped.
+     * system can be wrapped. The skill's own behaviour comes as a {@code SkillInteraction<Skill>}, so a wrapper's
+     * {@code Factory<Skill>} builds around any skill's.
      *
      * @param augmentId the augment's id
      * @param wrap      builds the wrapper around a skill's own behaviour for a tier
      */
+    @SuppressWarnings("unchecked")
     static @NotNull SkillOverride wrapping(@NotNull AugmentId augmentId,
-                                           @NotNull BiFunction<@NotNull SkillInteraction<?>, @NotNull SkillAugmentTier,
-                                                   @Nullable SkillInteractionBinding> wrap) {
+                                           @NotNull BiFunction<@NotNull SkillInteraction<Skill>,
+                                                   @NotNull SkillAugmentTier, @Nullable SkillInteractionBinding> wrap) {
+        // A wrapper only ever hands the base its own skill, so reading it as any skill's is safe
         return of(augmentId, (base, tier) -> base instanceof SkillInteraction<?> interaction
-                ? wrap.apply(interaction, tier) : null);
+                ? wrap.apply((SkillInteraction<Skill>) interaction, tier) : null);
     }
 
     /**

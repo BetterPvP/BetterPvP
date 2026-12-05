@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectiles;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
@@ -24,11 +27,18 @@ public class VolleyInteraction extends TriShotInteraction {
 
     private final ActorStateStore state;
 
-    public VolleyInteraction(@NotNull TriShotInteraction triShot, @NotNull SkillLevelService levels,
+    @AssistedInject
+    public VolleyInteraction(@Assisted @NotNull TriShotInteraction triShot, @NotNull SkillLevelService levels,
                              @NotNull SkillCosts costs, @NotNull ActorStateStore state,
                              @NotNull SkillProjectiles projectiles, @NotNull DamageEventProcessor damage) {
         super(triShot.getSkill(), levels, costs, state, projectiles, damage);
         this.state = state;
+    }
+
+    /** Builds it from what it rewrites. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull VolleyInteraction create(@NotNull TriShotInteraction triShot);
     }
 
     @Override

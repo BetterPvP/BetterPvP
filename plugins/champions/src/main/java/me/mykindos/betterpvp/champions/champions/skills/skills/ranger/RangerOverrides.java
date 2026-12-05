@@ -3,14 +3,8 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.ranger;
 import dagger.Module;
 import dagger.Provides;
 import dagger.multibindings.IntoSet;
-import me.mykindos.betterpvp.champions.Champions;
-import me.mykindos.betterpvp.champions.champions.ChampionsManager;
-import me.mykindos.betterpvp.champions.champions.skills.charges.SkillCharges;
-import me.mykindos.betterpvp.champions.champions.skills.charges.SkillCooldowns;
-import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrows;
-import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectiles;
-import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
-import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.charges.ChargesInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.axe.AgilityInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.axe.FleetfootInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow.ClusterBombInteraction;
@@ -24,10 +18,6 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow.Volley
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow.WildfireInteraction;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
 import me.mykindos.betterpvp.champions.item.augment.override.ChargeOverrides;
-import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
-import me.mykindos.betterpvp.core.effects.EffectManager;
-import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
-import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
 
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.BOMBLETS;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.COOLDOWN_SECONDS_PER_HIT;
@@ -57,65 +47,51 @@ public interface RangerOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride clusterBomb(ExplosiveArrowInteraction explosiveArrow, SkillLevelService levels, SkillCosts costs,
-                                     PreparedArrows arrows, Champions champions, DamageEventProcessor damage) {
+    static SkillOverride clusterBomb(ExplosiveArrowInteraction explosiveArrow,
+                                     ClusterBombInteraction.Factory clusterBomb) {
         return SkillOverride.ofSkill(CLUSTER_BOMB, explosiveArrow.getSkill(),
-                tier -> new ClusterBombInteraction(explosiveArrow, levels, costs, arrows, champions, damage,
-                        (int) tier.value(BOMBLETS),
-                        tier.value(DELAY),
-                        tier.value(DAMAGE),
-                        tier.value(RADIUS_MULTIPLIER)));
+                tier -> clusterBomb.create(explosiveArrow, (int) tier.value(BOMBLETS), tier.value(DELAY),
+                        tier.value(DAMAGE), tier.value(RADIUS_MULTIPLIER)));
     }
 
     @Provides
     @IntoSet
-    static SkillOverride wildfire(NapalmArrowInteraction napalmArrow, SkillLevelService levels, SkillCosts costs,
-                                  PreparedArrows arrows, Champions champions, ChampionsManager manager,
-                                  DamageEventProcessor damage) {
+    static SkillOverride wildfire(NapalmArrowInteraction napalmArrow, WildfireInteraction.Factory wildfire) {
         return SkillOverride.ofSkill(WILDFIRE, napalmArrow.getSkill(),
-                tier -> new WildfireInteraction(napalmArrow, levels, costs, arrows, champions, manager, damage,
-                        tier.value(GROWTH_PER_SECOND),
-                        tier.value(MAX_GROWTH)));
+                tier -> wildfire.create(napalmArrow, tier.value(GROWTH_PER_SECOND), tier.value(MAX_GROWTH)));
     }
     // Second wave (CLANS-301)
 
     @Provides
     @IntoSet
-    static SkillOverride twinGale(SkillCharges charges) {
+    static SkillOverride twinGale(ChargesInteraction.Factory<Skill> charges) {
         return ChargeOverrides.extraCharges(TWIN_GALE, charges);
     }
 
     @Provides
     @IntoSet
-    static SkillOverride fleetfoot(AgilityInteraction agility, SkillLevelService levels, SkillCosts costs,
-                                   EffectManager effects, ActorStateStore state) {
+    static SkillOverride fleetfoot(AgilityInteraction agility, FleetfootInteraction.Factory fleetfoot) {
         return SkillOverride.ofSkill(FLEETFOOT, agility.getSkill(),
-                tier -> new FleetfootInteraction(agility, levels, costs, effects, state,
-                        (int) tier.value(SPEED_LEVEL)));
+                tier -> fleetfoot.create(agility, (int) tier.value(SPEED_LEVEL)));
     }
 
     @Provides
     @IntoSet
-    static SkillOverride tailwind(SkillCharges charges) {
+    static SkillOverride tailwind(ChargesInteraction.Factory<Skill> charges) {
         return ChargeOverrides.extraCharges(TAILWIND, charges);
     }
 
     @Provides
     @IntoSet
-    static SkillOverride quickdraw(TriShotInteraction triShot, SkillLevelService levels, SkillCosts costs,
-                                   ActorStateStore state, SkillProjectiles projectiles, DamageEventProcessor damage,
-                                   SkillCooldowns cooldowns) {
+    static SkillOverride quickdraw(TriShotInteraction triShot, QuickdrawInteraction.Factory quickdraw) {
         return SkillOverride.ofSkill(QUICKDRAW, triShot.getSkill(),
-                tier -> new QuickdrawInteraction(triShot, levels, costs, state, projectiles, damage, cooldowns,
-                        tier.value(COOLDOWN_SECONDS_PER_HIT)));
+                tier -> quickdraw.create(triShot, tier.value(COOLDOWN_SECONDS_PER_HIT)));
     }
 
     @Provides
     @IntoSet
-    static SkillOverride volley(TriShotInteraction triShot, SkillLevelService levels, SkillCosts costs,
-                                ActorStateStore state, SkillProjectiles projectiles, DamageEventProcessor damage) {
-        return SkillOverride.ofSkill(VOLLEY, triShot.getSkill(),
-                tier -> new VolleyInteraction(triShot, levels, costs, state, projectiles, damage));
+    static SkillOverride volley(TriShotInteraction triShot, VolleyInteraction.Factory volley) {
+        return SkillOverride.ofSkill(VOLLEY, triShot.getSkill(), tier -> volley.create(triShot));
     }
 
     /**
@@ -124,10 +100,7 @@ public interface RangerOverrides {
      */
     @Provides
     @IntoSet
-    static SkillOverride doubleTether(RopedArrowInteraction ropedArrow, SkillLevelService levels, SkillCosts costs,
-                                      PreparedArrows arrows, TaskScheduler tasks, EffectManager effects,
-                                      SkillCharges charges) {
-        return SkillOverride.ofSkill(DOUBLE_TETHER, ropedArrow.getSkill(),
-                tier -> new DoubleTetherInteraction(ropedArrow, levels, costs, arrows, tasks, effects, charges));
+    static SkillOverride doubleTether(RopedArrowInteraction ropedArrow, DoubleTetherInteraction.Factory doubleTether) {
+        return SkillOverride.ofSkill(DOUBLE_TETHER, ropedArrow.getSkill(), tier -> doubleTether.create(ropedArrow));
     }
 }

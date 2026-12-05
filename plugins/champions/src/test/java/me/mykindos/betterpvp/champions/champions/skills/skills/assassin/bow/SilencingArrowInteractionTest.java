@@ -20,6 +20,7 @@ import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
+import me.mykindos.betterpvp.champions.item.augment.override.EchoInteraction;
 import me.mykindos.betterpvp.champions.item.augment.override.Echoes;
 import me.mykindos.betterpvp.champions.item.augment.override.GenericOverrides;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
@@ -126,7 +127,8 @@ class SilencingArrowInteractionTest {
                 List.of(GenericOverrides.multishot(),
                         GenericOverrides.pierce(),
                         GenericOverrides.chain(),
-                        GenericOverrides.echo(new Echoes((task, ticks) -> { }))));
+                        GenericOverrides.echo((own, delay, strength) -> new EchoInteraction<>(own, delay,
+                                strength, new Echoes((task, ticks) -> { })))));
         worn.put(alice.getUniqueId(),
                 List.of(new SkillAugmentTier(catalogue.get("multishot"), 1, mock(AugmentItemTypes.class))));
     }

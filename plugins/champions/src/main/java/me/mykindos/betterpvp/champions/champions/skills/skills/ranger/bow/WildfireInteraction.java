@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
@@ -52,13 +55,23 @@ public class WildfireInteraction extends NapalmArrowInteraction {
     private final double growthPerSecond;
     private final double maxGrowth;
 
-    public WildfireInteraction(@NotNull NapalmArrowInteraction napalmArrow, @NotNull SkillLevelService levels,
-                               @NotNull SkillCosts costs, @NotNull PreparedArrows arrows,
-                               @NotNull Champions champions, @NotNull ChampionsManager manager,
-                               @NotNull DamageEventProcessor damage, double growthPerSecond, double maxGrowth) {
+    @AssistedInject
+    public WildfireInteraction(@Assisted @NotNull NapalmArrowInteraction napalmArrow, @NotNull SkillLevelService levels,
+                               @NotNull SkillCosts costs, @NotNull PreparedArrows arrows, @NotNull Champions champions,
+                               @NotNull ChampionsManager manager, @NotNull DamageEventProcessor damage,
+                               @Assisted("growthPerSecond") double growthPerSecond,
+                               @Assisted("maxGrowth") double maxGrowth) {
         super(napalmArrow.getSkill(), levels, costs, arrows, champions, manager, damage);
         this.growthPerSecond = growthPerSecond;
         this.maxGrowth = maxGrowth;
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull WildfireInteraction create(@NotNull NapalmArrowInteraction napalmArrow,
+                                            @Assisted("growthPerSecond") double growthPerSecond,
+                                            @Assisted("maxGrowth") double maxGrowth);
     }
 
     @Override

@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.item.augment.override;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
@@ -33,11 +36,20 @@ public class EchoInteraction<S extends Skill> extends WrappingSkillInteraction<S
      * @param delay    seconds before the recast
      * @param strength what the recast's damage, healing and durations are multiplied by
      */
-    public EchoInteraction(@NotNull SkillInteraction<S> base, double delay, double strength, @NotNull Echoes echoes) {
+    @AssistedInject
+    public EchoInteraction(@Assisted @NotNull SkillInteraction<S> base, @Assisted("delay") double delay,
+                           @Assisted("strength") double strength, @NotNull Echoes echoes) {
         super(base);
         this.delay = delay;
         this.strength = strength;
         this.echoes = echoes;
+    }
+
+    /** Builds Echo around a skill's own behaviour, with an augment tier's values. */
+    @AssistedFactory
+    public interface Factory<S extends Skill> {
+        @NotNull EchoInteraction<S> create(@NotNull SkillInteraction<S> base, @Assisted("delay") double delay,
+                                           @Assisted("strength") double strength);
     }
 
     @Override

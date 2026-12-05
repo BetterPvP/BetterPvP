@@ -89,8 +89,11 @@ class RangerOverridesTest {
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(explosiveArrow, napalmArrow)),
-                List.of(RangerOverrides.clusterBomb(explosiveArrow, levels, costs, arrows, champions, damage),
-                        RangerOverrides.wildfire(napalmArrow, levels, costs, arrows, champions, manager, damage)));
+                List.of(RangerOverrides.clusterBomb(explosiveArrow, (own, bomblets, delay, share, radius) ->
+                                new ClusterBombInteraction(own, levels, costs, arrows, champions, damage, bomblets,
+                                        delay, share, radius)),
+                        RangerOverrides.wildfire(napalmArrow, (own, growth, max) -> new WildfireInteraction(own,
+                                levels, costs, arrows, champions, manager, damage, growth, max))));
     }
 
     @AfterEach

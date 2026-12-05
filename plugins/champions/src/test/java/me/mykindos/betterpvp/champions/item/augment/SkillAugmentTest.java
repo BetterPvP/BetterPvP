@@ -184,11 +184,34 @@ class SkillAugmentTest {
     }
 
     @Test
+    @DisplayName("keeps a multiplier on the side of 1 its description is worded for, using the default otherwise")
+    void multiplierKeepsItsDirection() {
+        final Map<String, Object> saved = new HashMap<>();
+        saved.put("bellow.tiers.1.radius-multiplier", 0.8);
+        saved.put("concentrated.tiers.1.radius-multiplier", 0.5);
+        final SkillAugment bellow = SkillAugment.builder("bellow", "Bellow", AugmentKind.SKILL_OVERRIDE,
+                ItemRarity.LEGENDARY, 1).value(AugmentValue.multiplier("radius-multiplier", 1.5)).weights(6, 10).build();
+        final SkillAugment concentrated = SkillAugment.builder("concentrated", "Concentrated",
+                        AugmentKind.GENERIC_OVERRIDE, ItemRarity.LEGENDARY, 1)
+                .value(AugmentValue.multiplier("radius-multiplier", 0.65)).weights(35, 40).build();
+
+        assertEquals(List.of("bellow.tiers.1.radius-multiplier"), bellow.load(mapConfig(saved)));
+        assertEquals(1.5, bellow.value("radius-multiplier", 1));
+        assertEquals(List.of(), concentrated.load(mapConfig(saved)));
+        assertEquals(0.5, concentrated.value("radius-multiplier", 1));
+    }
+
+    @Test
     @DisplayName("writes its values in lore without trailing zeros")
     void formats() {
         assertEquals("16%", AugmentValue.Format.PERCENT.text(0.16));
         assertEquals("7.5%", AugmentValue.Format.PERCENT.text(0.075));
-        assertEquals("×1.2", AugmentValue.Format.MULTIPLIER.text(1.2));
+        assertEquals("20%", AugmentValue.Format.MULTIPLIER.text(1.2));
+        assertEquals("35%", AugmentValue.Format.MULTIPLIER.text(0.65));
+        assertEquals("100%", AugmentValue.Format.MULTIPLIER.text(2));
+        assertEquals("+50%", AugmentValue.Format.MULTIPLIER.signedText(1.5));
+        assertEquals("-35%", AugmentValue.Format.MULTIPLIER.signedText(0.65));
+        assertEquals("16%", AugmentValue.Format.PERCENT.signedText(0.16));
         assertEquals("0.5s", AugmentValue.Format.SECONDS.text(0.5));
         assertEquals("3", AugmentValue.Format.NUMBER.text(3));
         assertEquals("135°", AugmentValue.Format.DEGREES.text(135));

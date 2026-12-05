@@ -77,9 +77,29 @@ class AugmentLoreTest {
     @DisplayName("a skill override names its skill and role, and has no tier list with one tier")
     void skillOverrideCrystal() {
         assertEquals(List.of(
-                "Blink teleports you behind the enemy you are looking at, facing them. No De-Blink. Cooldown +2s.",
+                "Blink teleports you behind the enemy you are looking at, facing them. No De-Blink. "
+                        + "Increases its cooldown by 2s.",
                 "",
                 "Affects Blink (Assassin)."), lore(tier("shadowstep", 1), Locale.ENGLISH));
+    }
+
+    @Test
+    @DisplayName("a multiplier reads as a percentage change, worded by which way it goes")
+    void multipliersReadAsPercentageChanges() {
+        assertEquals("Area skills have their radius reduced by 35%, but deal 45% more damage and effect strength.",
+                lore(tier("concentrated", 1), Locale.ENGLISH).getFirst());
+        assertEquals("Increases Threatening Shout's radius by 50%.",
+                lore(tier("bellow", 1), Locale.ENGLISH).getFirst());
+        assertEquals("Increases Fortitude's healing by 100% while you are below 30% health.",
+                lore(tier("iron-will", 1), Locale.ENGLISH).getFirst());
+
+        for (SkillAugment augment : augments.getAugments()) {
+            for (String language : LOCALES) {
+                final List<String> lines = lore(tier(augment.getId(), 1), Locale.forLanguageTag(language));
+                assertTrue(lines.stream().noneMatch(line -> line.contains("×")),
+                        augment.getId() + " " + language + ": " + lines);
+            }
+        }
     }
 
     @Test
@@ -160,6 +180,7 @@ class AugmentLoreTest {
         final List<String> tiers = lines.subList(lines.indexOf("By tier:") + 1, lines.size());
         assertEquals(3, tiers.size());
         assertTrue(tiers.stream().noneMatch(line -> line.contains("Spread")), tiers.toString());
+        assertTrue(lines.getFirst().endsWith(" Increases the skill's cooldown by 20%."), lines.getFirst());
     }
 
     @Test

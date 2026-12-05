@@ -128,7 +128,7 @@ public class SkillAugmentRegistry implements Reloadable {
     public void register(@NotNull SkillAugment augment) {
         Preconditions.checkArgument(!augments.containsKey(augment.getId()), "Augment %s is already registered",
                 augment.getId());
-        augment.load(config);
+        load(augment);
         augment.setImplemented(implemented.test(augment));
         if (!augment.isImplemented()) {
             log.warn("Augment {} has no behaviour bound, so it can't be obtained or socketed", augment.getId())
@@ -220,7 +220,14 @@ public class SkillAugmentRegistry implements Reloadable {
 
     @Override
     public void reload() {
-        augments.values().forEach(augment -> augment.load(config));
+        augments.values().forEach(this::load);
         reroll.load(config);
+    }
+
+    private void load(@NotNull SkillAugment augment) {
+        for (String path : augment.load(config)) {
+            log.warn("Augment value {} goes the other way from its default, which its description can't say, "
+                    + "so the default is used", path).submit();
+        }
     }
 }

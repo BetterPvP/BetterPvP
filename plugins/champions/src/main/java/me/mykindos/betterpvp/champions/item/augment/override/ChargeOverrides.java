@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModificati
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
 import me.mykindos.betterpvp.champions.item.augment.AugmentId;
+import me.mykindos.betterpvp.champions.item.augment.OverrideStats;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
 import org.jetbrains.annotations.NotNull;
 
@@ -17,18 +18,24 @@ import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.CHAR
 
 /**
  * Overrides that change how many uses a skill holds (CLANS-298), driven by the augment's {@code CHARGES} value. A
- * role binds one for its augment with {@code @Provides @IntoSet SkillOverride}, and the augment says which skills it
- * rewrites:
+ * role binds one for its augment with {@code @Provides @IntoSet SkillOverride}, and the augment declares which skills
+ * it rewrites and its stats with what is here:
  * <ul>
  *     <li>{@link #extraCharges}: a cooldown skill with one use per cooldown gets {@code charges} uses, one coming back
- *     each cooldown ({@link SkillCharges}). Its augment declares {@code .value(CHARGES, 2)} and
- *     {@code .rewrites(ChargeOverrides::takesExtraCharges)}.</li>
+ *     each cooldown ({@link SkillCharges}). Its augment declares {@code .value(CHARGES, 2)},
+ *     {@code .rewrites(ChargeOverrides::takesExtraCharges)} and {@code .overrideStats(EXTRA_CHARGES)}.</li>
  *     <li>{@link #raiseChargeCap}: a skill that already keeps charges of its own (Flash, Swordsmanship, Deflection)
- *     holds {@code charges} more. Its augment declares {@code .value(CHARGES, 1)}.</li>
+ *     holds {@code charges} more. Its augment declares {@code .value(CHARGES, 1)} and a flat {@code CHARGES}
+ *     stat.</li>
  * </ul>
  * Both change the skill's {@link SkillStat#CHARGES} stat for the player with the augment only.
  */
 public final class ChargeOverrides {
+
+    /** The augment's {@code charges} uses in all, as the skill's {@link SkillStat#CHARGES}: its own one and the rest. */
+    public static final OverrideStats EXTRA_CHARGES = (use, stat) -> stat == SkillStat.CHARGES
+            ? SkillStatModification.flat(use.value(CHARGES) - 1)
+            : SkillStatModification.NONE;
 
     private ChargeOverrides() {
     }
@@ -48,18 +55,14 @@ public final class ChargeOverrides {
      * @return the override giving each skill its augment rewrites the augment's {@code charges} uses in all
      */
     public static @NotNull SkillOverride extraCharges(@NotNull AugmentId augmentId, @NotNull SkillCharges charges) {
-        return SkillOverride.wrapping(augmentId, (base, tier) -> new ChargesInteraction<>(base, charges))
-                .withStats((player, skill, stat, tier) -> stat == SkillStat.CHARGES
-                        ? SkillStatModification.flat(tier.value(CHARGES) - 1)
-                        : SkillStatModification.NONE);
+        return SkillOverride.wrapping(augmentId, (base, tier) -> new ChargesInteraction<>(base, charges));
     }
 
     /**
      * @param augmentId the augment's id, whose skills each read their maximum through {@link SkillStat#CHARGES}
-     * @return the override adding the augment's {@code charges} to each skill's maximum, its behaviour unchanged
+     * @return the override leaving each skill's behaviour as it is: only its stat adds the augment's {@code charges}
      */
     public static @NotNull SkillOverride raiseChargeCap(@NotNull AugmentId augmentId) {
-        return SkillOverride.of(augmentId, (base, tier) -> base)
-                .withStats(SkillOverride.StatChange.flat(SkillStat.CHARGES, CHARGES));
+        return SkillOverride.of(augmentId, (base, tier) -> base);
     }
 }

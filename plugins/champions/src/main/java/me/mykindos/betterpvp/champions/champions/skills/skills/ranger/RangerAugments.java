@@ -62,7 +62,7 @@ public interface RangerAugments {
                 SkillAugment.builder(TWIN_GALE, "Twin Gale", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.RANGER, WindDagger.class, SkillType.SWORD)
                         .value(CHARGES, 2)
-                        .rewrites(ChargeOverrides::takesExtraCharges)
+                        .rewrites(ChargeOverrides::takesExtraCharges).overrideStats(ChargeOverrides.EXTRA_CHARGES)
                         .rerollWeight(3).build(),
                 SkillAugment.builder(FLEETFOOT, "Fleetfoot", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
                         .skill(Role.RANGER, Agility.class, SkillType.AXE)
@@ -71,7 +71,7 @@ public interface RangerAugments {
                 SkillAugment.builder(TAILWIND, "Tailwind", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.RANGER, WindBurst.class, SkillType.AXE)
                         .value(CHARGES, 2)
-                        .rewrites(ChargeOverrides::takesExtraCharges)
+                        .rewrites(ChargeOverrides::takesExtraCharges).overrideStats(ChargeOverrides.EXTRA_CHARGES)
                         .rerollWeight(8).build(),
                 SkillAugment.builder(QUICKDRAW, "Quickdraw", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.RANGER, TriShot.class, SkillType.BOW)
@@ -83,6 +83,8 @@ public interface RangerAugments {
                 SkillAugment.builder(DOUBLE_TETHER, "Double Tether", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.RANGER, RopedArrow.class, SkillType.BOW)
                         .value(CHARGES, 2)
+                        // A prepared arrow, which extra charges leave alone: the rewrite pays its charges itself
+                        .overrideStats(ChargeOverrides.EXTRA_CHARGES)
                         .rerollWeight(3).build()
         ));
     }

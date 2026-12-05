@@ -104,9 +104,12 @@ Skills are singletons shared by every player, so an override never switches anyt
 **chain** instead ([ADR 0001](adr/0001-champions-skills-on-interactions.md)): the player with the augment gets a
 different node for the skill's slot, and the skill's own interaction is never offered their inputs.
 
-- **The augment** says which skills its override rewrites, as plain data on the catalogue entry:
-  `.rewrites((skill, own) -> ...)`, given the skill's own behaviour, narrows its target and requirement to the skills
-  its behaviour can change (a projectile for Multishot). A skill-specific override only ever rewrites its own skills.
+- **The augment** says which skills its override rewrites and what it does to their numbers, as plain data on the
+  catalogue entry: `.rewrites((skill, own) -> ...)`, given the skill's own behaviour, narrows its target and
+  requirement to the skills its behaviour can change (a projectile for Multishot), and `.overrideStats(...)`
+  (`OverrideStats`) holds its own numbers, such as Multishot's ×1.2 cooldown. A skill-specific override only ever
+  rewrites its own skills. Neither needs the override's behaviour, which is built from interactions that read those
+  numbers.
 - **`SkillOverride`** is what an override augment does, one bound per augment: `@Binds @IntoSet SkillOverride`, or
   `@Provides @IntoSet` with `SkillOverride.ofSkill(...)` (skill-specific) or `SkillOverride.wrapping(...)` (generic).
   It names its augment id and builds the replacement for a skill and tier. It must replace every skill its augment

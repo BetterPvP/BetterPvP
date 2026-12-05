@@ -16,15 +16,11 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.mage.passives.Arc
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.passives.PermafrostInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword.BlizzardInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword.WhiteoutInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
-import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModification;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
-import me.mykindos.betterpvp.champions.item.augment.SkillOverride.StatChange;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DAMAGE;
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DAMAGE_INCREASE;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DELAY;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.EXPOSURE;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.HEIGHT;
@@ -32,7 +28,6 @@ import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.HOVE
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.LEVELS;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.PULSE;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RADIUS;
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RADIUS_MULTIPLIER;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RANGE;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.STUN;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.WIDTH;
@@ -57,12 +52,7 @@ public interface MageOverrides {
         return SkillOverride.ofSkill(METEOR, fireBlast.getSkill(),
                         tier -> new MeteorInteraction(fireBlast, levels, costs, champions,
                                 tier.value(RANGE),
-                                tier.value(DELAY)))
-                .withStats(StatChange.multiplier(SkillStat.RADIUS, RADIUS_MULTIPLIER)
-                        .and((player, skill, stat, tier) -> stat == SkillStat.DAMAGE
-                                ? SkillStatModification.multiplier(
-                                1 + tier.value(DAMAGE_INCREASE))
-                                : SkillStatModification.NONE));
+                                tier.value(DELAY)));
     }
 
     @Provides

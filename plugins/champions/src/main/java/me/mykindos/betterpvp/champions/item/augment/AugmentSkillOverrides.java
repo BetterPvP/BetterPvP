@@ -100,24 +100,10 @@ public class AugmentSkillOverrides implements SkillChainOverride {
     }
 
     /**
-     * @param player the player
-     * @param skill  one of their skills
-     * @return the override that rewrites the skill for the player right now, with the augment it is for, if any:
-     * the one {@link #override} puts in their chain in place of the skill's own behaviour
+     * @return the choice this follows, which the stat lookup shares
      */
-    public @NotNull Optional<Applied> getApplied(@NotNull Player player, @NotNull Skill skill) {
-        return choice.choose(player, skill).flatMap(chosen ->
-                Optional.ofNullable(byAugment.get(chosen.augment().augment().getAugmentId()))
-                        .map(override -> new Applied(override, chosen.augment())));
-    }
-
-    /**
-     * An override that applies to a player's skill.
-     *
-     * @param override the behaviour
-     * @param augment  the augment and tier it comes from
-     */
-    public record Applied(@NotNull SkillOverride override, @NotNull AugmentContext.ActiveAugment augment) {
+    @NotNull OverrideChoice choice() {
+        return choice;
     }
 
     private @NotNull SkillInteractionBinding replacement(@NotNull SkillOverride override,

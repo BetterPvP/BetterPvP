@@ -18,7 +18,6 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.Flesh
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.GrapplingHookInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.MaelstromInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.WhirlwindSwordInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
@@ -33,7 +32,6 @@ import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DAMA
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.ENEMIES;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.FALL_DAMAGE_MULTIPLIER;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.PULSE;
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RADIUS_MULTIPLIER;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.VELOCITY_INCREASE;
 import static me.mykindos.betterpvp.champions.champions.skills.skills.brute.BruteAugments.AFTERSHOCK;
 import static me.mykindos.betterpvp.champions.champions.skills.skills.brute.BruteAugments.BELLOW;
@@ -107,7 +105,6 @@ public interface BruteOverrides {
     @Provides
     @IntoSet
     static SkillOverride bellow(ThreateningShoutInteraction shout) {
-        return SkillOverride.ofSkill(BELLOW, shout.getSkill(), tier -> shout)
-                .withStats(SkillOverride.StatChange.multiplier(SkillStat.RADIUS, RADIUS_MULTIPLIER));
+        return SkillOverride.ofSkill(BELLOW, shout.getSkill(), tier -> shout);
     }
 }

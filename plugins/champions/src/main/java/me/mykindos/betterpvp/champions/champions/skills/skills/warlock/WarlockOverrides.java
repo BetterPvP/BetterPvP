@@ -18,8 +18,6 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword.Blo
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword.CrimsonTideInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword.HemorrhageInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword.LeechInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
-import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModification;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
@@ -81,12 +79,7 @@ public interface WarlockOverrides {
     @IntoSet
     static SkillOverride twinShade(CloneInteraction clone, SkillCharges charges) {
         return SkillOverride.ofSkill(TWIN_SHADE, clone.getSkill(),
-                        tier -> new TwinShadeInteraction(clone, charges,
-                                (int) tier.value(CHARGES)))
-                // Clone holds one use of its own: the crystal's charges are that and one more
-                .withStats((player, skill, stat, tier) -> stat == SkillStat.CHARGES
-                        ? SkillStatModification.flat(tier.value(CHARGES) - 1)
-                        : SkillStatModification.NONE);
+                tier -> new TwinShadeInteraction(clone, charges, (int) tier.value(CHARGES)));
     }
 
     @Provides

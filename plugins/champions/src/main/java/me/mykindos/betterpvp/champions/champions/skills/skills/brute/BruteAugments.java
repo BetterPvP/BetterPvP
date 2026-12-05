@@ -9,9 +9,11 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.Takedow
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.ThreateningShout;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.FleshHook;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.WhirlwindSword;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.item.augment.AugmentId;
 import me.mykindos.betterpvp.champions.item.augment.AugmentKind;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
+import me.mykindos.betterpvp.champions.item.augment.OverrideStats;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 
@@ -68,6 +70,7 @@ public interface BruteAugments {
                 SkillAugment.builder(BELLOW, "Bellow", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.BRUTE, ThreateningShout.class, SkillType.AXE)
                         .value(RADIUS_MULTIPLIER, 1.5)
+                        .overrideStats(OverrideStats.multiplier(SkillStat.RADIUS, RADIUS_MULTIPLIER))
                         .rerollWeight(20).build()
         ));
     }

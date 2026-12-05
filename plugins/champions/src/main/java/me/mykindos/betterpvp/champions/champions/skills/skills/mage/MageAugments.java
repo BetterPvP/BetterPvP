@@ -8,9 +8,12 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe.IcePriso
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe.LightningOrb;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.passives.ArcticArmour;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword.Blizzard;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModification;
 import me.mykindos.betterpvp.champions.item.augment.AugmentId;
 import me.mykindos.betterpvp.champions.item.augment.AugmentKind;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
+import me.mykindos.betterpvp.champions.item.augment.OverrideStats;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 
@@ -46,6 +49,10 @@ public interface MageAugments {
                         .value(DELAY, 1)
                         .value(RADIUS_MULTIPLIER, 1.5)
                         .value(DAMAGE_INCREASE, 0.25)
+                        .overrideStats(OverrideStats.multiplier(SkillStat.RADIUS, RADIUS_MULTIPLIER)
+                                .and((use, stat) -> stat == SkillStat.DAMAGE
+                                        ? SkillStatModification.multiplier(1 + use.value(DAMAGE_INCREASE))
+                                        : SkillStatModification.NONE))
                         .rerollWeight(10).build(),
                 SkillAugment.builder(GLACIAL_WALL, "Glacial Wall", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .formerTiers(2).skill(Role.MAGE, IcePrison.class, SkillType.AXE)

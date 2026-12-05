@@ -18,12 +18,10 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe.Blin
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe.ShadowstepInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.AmbushInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.Backstab;
-import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
 import me.mykindos.betterpvp.core.framework.TeleportRules;
 
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.ARC;
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.COOLDOWN_INCREASE;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.VELOCITY_INCREASE;
 import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.AMBUSH;
 import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.BOUNDING;
@@ -48,8 +46,7 @@ public interface AssassinOverrides {
     static SkillOverride shadowstep(Blink blink, SkillLevelService levels, SkillCosts costs,
                                     TeleportRules teleportRules) {
         return SkillOverride.ofSkill(SHADOWSTEP, blink,
-                        tier -> new ShadowstepInteraction(blink, levels, costs, teleportRules))
-                .withStats(SkillOverride.StatChange.flat(SkillStat.COOLDOWN, COOLDOWN_INCREASE));
+                tier -> new ShadowstepInteraction(blink, levels, costs, teleportRules));
     }
 
     @Provides

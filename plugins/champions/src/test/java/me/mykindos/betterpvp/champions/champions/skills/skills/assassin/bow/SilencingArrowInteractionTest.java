@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.bow;
 
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractions;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionBinding;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrow;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrows;
@@ -127,7 +126,7 @@ class SilencingArrowInteractionTest {
                 List.of(GenericOverrides.multishot(),
                         GenericOverrides.pierce(),
                         GenericOverrides.chain(),
-                        GenericOverrides.echo(SkillInteractions.of(interactions), new Echoes((task, ticks) -> { }))));
+                        GenericOverrides.echo(new Echoes((task, ticks) -> { }))));
         worn.put(alice.getUniqueId(),
                 List.of(new SkillAugmentTier(catalogue.get("multishot"), 1, mock(AugmentItemTypes.class))));
     }

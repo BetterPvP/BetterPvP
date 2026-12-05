@@ -22,6 +22,7 @@ import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
 import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.OverrideStatModifier;
 import me.mykindos.betterpvp.champions.item.augment.TestOverrideStats;
+import me.mykindos.betterpvp.champions.item.augment.OverrideStats;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.champions.item.augment.override.ChargeOverrides;
@@ -333,6 +334,7 @@ class SkillChargesTest {
                         cap ? SkillType.PASSIVE_B : SkillType.SWORD)
                 .value(CHARGES, charges)
                 .rewrites(cap ? (skill, own) -> true : ChargeOverrides::takesExtraCharges)
+                .overrideStats(cap ? OverrideStats.flat(SkillStat.CHARGES, CHARGES) : ChargeOverrides.EXTRA_CHARGES)
                 .rerollWeight(1).build();
         return new SkillAugmentTier(augment, 1, mock(AugmentItemTypes.class));
     }

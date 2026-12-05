@@ -58,7 +58,7 @@ class WorldLogDisplayTest {
         Locale.setDefault(Locale.ROOT);
         Core.setCurrentRealm(new Realm(5, new Server(5, "display"), new Season(5, "test", LocalDate.now())));
         final Database database = TestPostgres.create(null, "world_log_display");
-        repository = new WorldLogRepository(database, mock(Core.class));
+        repository = new WorldLogRepository(database);
         handler = new WorldLogHandler(repository);
     }
 

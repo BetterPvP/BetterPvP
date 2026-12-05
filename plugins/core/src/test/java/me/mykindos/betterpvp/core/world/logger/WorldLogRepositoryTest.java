@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -27,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@DisplayName("Block changes are logged per realm, read back newest first and purged after a week")
+@DisplayName("Block changes are logged per realm, and read back newest first")
 class WorldLogRepositoryTest {
 
     private Realm originalRealm;
@@ -39,8 +38,7 @@ class WorldLogRepositoryTest {
         originalRealm = Core.getCurrentRealm();
         Core.setCurrentRealm(new Realm(3, new Server(3, "logs"), new Season(3, "test", LocalDate.now())));
         database = TestPostgres.create(null, "world_logs");
-        // A core that isn't enabled runs the purge timer once, straight away.
-        repository = new WorldLogRepository(database, mock(Core.class));
+        repository = new WorldLogRepository(database);
     }
 
     @AfterEach
@@ -89,27 +87,10 @@ class WorldLogRepositoryTest {
     }
 
     @Test
-    @DisplayName("purging drops this realm's logs older than the cutoff and keeps the rest")
-    void purgingDropsOldLogs() {
-        repository.saveLogs(List.of(
-                log(2, 2, 2, WorldLogAction.BLOCK_PLACE, Instant.now().minus(Duration.ofDays(10)))
-                        .metadata("PlayerName", "old").build(),
-                log(2, 2, 2, WorldLogAction.BLOCK_BREAK, Instant.now().minus(Duration.ofDays(1)))
-                        .metadata("PlayerName", "new").build()));
-        repository.saveLogs(List.of());
-
-        repository.purgeLogs(7);
-
-        final WorldLogSession session = session(2, 2, 2);
-        repository.processSession(session, 1);
-        assertEquals(List.of("BLOCK_BREAK"), session.getData().stream().map(WorldLog::getAction).toList());
-    }
-
-    @Test
     @DisplayName("creating the realm's partitions again is harmless, and a block with no logs reads empty")
     void partitionsAreIdempotent() {
         repository.createPartitions();
-        new WorldLogRepository(database, mock(Core.class));
+        new WorldLogRepository(database);
 
         final WorldLogSession session = session(9, 9, 9);
         repository.processSession(session, 1);

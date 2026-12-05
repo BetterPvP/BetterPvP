@@ -4,19 +4,31 @@
 package me.mykindos.betterpvp.core.database.jooq;
 
 
+import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletions;
+import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsRealm;
+import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsSeason;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientProperties;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientStats;
 import me.mykindos.betterpvp.core.database.jooq.tables.Clients;
+import me.mykindos.betterpvp.core.database.jooq.tables.Content;
+import me.mykindos.betterpvp.core.database.jooq.tables.ContentSnapshots;
+import me.mykindos.betterpvp.core.database.jooq.tables.CutsceneViews;
 import me.mykindos.betterpvp.core.database.jooq.tables.GameTeams;
 import me.mykindos.betterpvp.core.database.jooq.tables.KillContributions;
 import me.mykindos.betterpvp.core.database.jooq.tables.Kills;
+import me.mykindos.betterpvp.core.database.jooq.tables.LedgerEntries;
 import me.mykindos.betterpvp.core.database.jooq.tables.Logs;
 import me.mykindos.betterpvp.core.database.jooq.tables.LogsContext;
 import me.mykindos.betterpvp.core.database.jooq.tables.OfflineMessages;
 import me.mykindos.betterpvp.core.database.jooq.tables.PlayerActivitySnapshots;
+import me.mykindos.betterpvp.core.database.jooq.tables.PlayerCooldowns;
 import me.mykindos.betterpvp.core.database.jooq.tables.Punishments;
+import me.mykindos.betterpvp.core.database.jooq.tables.QuestInstances;
+import me.mykindos.betterpvp.core.database.jooq.tables.ResourcePackRelease;
+import me.mykindos.betterpvp.core.database.jooq.tables.SiteInstances;
+import me.mykindos.betterpvp.core.database.jooq.tables.Uuiditems;
 import me.mykindos.betterpvp.core.database.jooq.tables.WorldLogs;
-import me.mykindos.betterpvp.core.database.jooq.tables.WorldLogsMetadata;
+import me.mykindos.betterpvp.core.database.jooq.tables.ZoneDiscoveries;
 
 import org.jooq.Index;
 import org.jooq.OrderField;
@@ -35,7 +47,14 @@ public class Indexes {
     // -------------------------------------------------------------------------
 
     public static final Index CLIENTS_NAME_INDEX = Internal.createIndex(DSL.name("clients_name_index"), Clients.CLIENTS, new OrderField[] { Clients.CLIENTS.NAME }, false);
+    public static final Index CONTENT_TYPE_STATUS_IDX = Internal.createIndex(DSL.name("content_type_status_idx"), Content.CONTENT, new OrderField[] { Content.CONTENT.TYPE, Content.CONTENT.STATUS }, false);
+    public static final Index CUTSCENE_VIEWS_CUTSCENE_IDX = Internal.createIndex(DSL.name("cutscene_views_cutscene_idx"), CutsceneViews.CUTSCENE_VIEWS, new OrderField[] { CutsceneViews.CUTSCENE_VIEWS.CUTSCENE }, false);
+    public static final Index IDX_ACHIEVEMENT_COMPLETIONS = Internal.createIndex(DSL.name("idx_achievement_completions"), AchievementCompletions.ACHIEVEMENT_COMPLETIONS, new OrderField[] { AchievementCompletions.ACHIEVEMENT_COMPLETIONS.CLIENT }, false);
+    public static final Index IDX_ACHIEVEMENT_COMPLETIONS_REALM = Internal.createIndex(DSL.name("idx_achievement_completions_realm"), AchievementCompletionsRealm.ACHIEVEMENT_COMPLETIONS_REALM, new OrderField[] { AchievementCompletionsRealm.ACHIEVEMENT_COMPLETIONS_REALM.ID }, false);
+    public static final Index IDX_ACHIEVEMENT_COMPLETIONS_SEASON = Internal.createIndex(DSL.name("idx_achievement_completions_season"), AchievementCompletionsSeason.ACHIEVEMENT_COMPLETIONS_SEASON, new OrderField[] { AchievementCompletionsSeason.ACHIEVEMENT_COMPLETIONS_SEASON.ID }, false);
+    public static final Index IDX_ACHIEVEMENT_COMPLETIONS_TOTAL = Internal.createIndex(DSL.name("idx_achievement_completions_total"), AchievementCompletions.ACHIEVEMENT_COMPLETIONS, new OrderField[] { AchievementCompletions.ACHIEVEMENT_COMPLETIONS.NAMESPACE, AchievementCompletions.ACHIEVEMENT_COMPLETIONS.KEYNAME }, false);
     public static final Index IDX_CLIENT_PROPERTIES_PROPERTY = Internal.createIndex(DSL.name("idx_client_properties_property"), ClientProperties.CLIENT_PROPERTIES, new OrderField[] { ClientProperties.CLIENT_PROPERTIES.PROPERTY }, false);
+    public static final Index IDX_CONTENT_SNAPSHOTS_CONTENT_VERSION = Internal.createIndex(DSL.name("idx_content_snapshots_content_version"), ContentSnapshots.CONTENT_SNAPSHOTS, new OrderField[] { ContentSnapshots.CONTENT_SNAPSHOTS.CONTENT_ID, ContentSnapshots.CONTENT_SNAPSHOTS.VERSION }, false);
     public static final Index IDX_KILL_CONTRIBUTIONS_CONTRIBUTOR = Internal.createIndex(DSL.name("idx_kill_contributions_contributor"), KillContributions.KILL_CONTRIBUTIONS, new OrderField[] { KillContributions.KILL_CONTRIBUTIONS.CONTRIBUTOR }, false);
     public static final Index IDX_KILLS_KILLER = Internal.createIndex(DSL.name("idx_kills_killer"), Kills.KILLS, new OrderField[] { Kills.KILLS.REALM, Kills.KILLS.KILLER }, false);
     public static final Index IDX_KILLS_KILLER_VICTIM = Internal.createIndex(DSL.name("idx_kills_killer_victim"), Kills.KILLS, new OrderField[] { Kills.KILLS.REALM, Kills.KILLS.KILLER, Kills.KILLS.VICTIM }, false);
@@ -43,17 +62,25 @@ public class Indexes {
     public static final Index IDX_LOGS_CONTEXT_CONTEXT_VALUE = Internal.createIndex(DSL.name("idx_logs_context_context_value"), LogsContext.LOGS_CONTEXT, new OrderField[] { LogsContext.LOGS_CONTEXT.CONTEXT, LogsContext.LOGS_CONTEXT.VALUE }, false);
     public static final Index IDX_LOGS_CONTEXT_LOG_ID = Internal.createIndex(DSL.name("idx_logs_context_log_id"), LogsContext.LOGS_CONTEXT, new OrderField[] { LogsContext.LOGS_CONTEXT.LOG_ID }, false);
     public static final Index IDX_LOGS_LEVEL = Internal.createIndex(DSL.name("idx_logs_level"), Logs.LOGS, new OrderField[] { Logs.LOGS.LEVEL }, false);
+    public static final Index IDX_LOGS_REALM_LOG_TIME = Internal.createIndex(DSL.name("idx_logs_realm_log_time"), Logs.LOGS, new OrderField[] { Logs.LOGS.REALM, Logs.LOGS.LOG_TIME }, false);
     public static final Index IDX_LOGS_SERVER_ACTION = Internal.createIndex(DSL.name("idx_logs_server_action"), Logs.LOGS, new OrderField[] { Logs.LOGS.REALM, Logs.LOGS.ACTION }, false);
     public static final Index IDX_OFFLINE_MESSAGES_CLIENT = Internal.createIndex(DSL.name("idx_offline_messages_client"), OfflineMessages.OFFLINE_MESSAGES, new OrderField[] { OfflineMessages.OFFLINE_MESSAGES.CLIENT }, false);
     public static final Index IDX_OFFLINE_MESSAGES_TIME = Internal.createIndex(DSL.name("idx_offline_messages_time"), OfflineMessages.OFFLINE_MESSAGES, new OrderField[] { OfflineMessages.OFFLINE_MESSAGES.TIME_SENT }, false);
     public static final Index IDX_PAS_CHUNK = Internal.createIndex(DSL.name("idx_pas_chunk"), PlayerActivitySnapshots.PLAYER_ACTIVITY_SNAPSHOTS, new OrderField[] { PlayerActivitySnapshots.PLAYER_ACTIVITY_SNAPSHOTS.WORLD, PlayerActivitySnapshots.PLAYER_ACTIVITY_SNAPSHOTS.CHUNK_X, PlayerActivitySnapshots.PLAYER_ACTIVITY_SNAPSHOTS.CHUNK_Z }, false);
     public static final Index IDX_PAS_WORLD_TIME = Internal.createIndex(DSL.name("idx_pas_world_time"), PlayerActivitySnapshots.PLAYER_ACTIVITY_SNAPSHOTS, new OrderField[] { PlayerActivitySnapshots.PLAYER_ACTIVITY_SNAPSHOTS.WORLD, PlayerActivitySnapshots.PLAYER_ACTIVITY_SNAPSHOTS.RECORDED_AT }, false);
+    public static final Index IDX_PLAYER_COOLDOWNS_EXPIRES_AT = Internal.createIndex(DSL.name("idx_player_cooldowns_expires_at"), PlayerCooldowns.PLAYER_COOLDOWNS, new OrderField[] { PlayerCooldowns.PLAYER_COOLDOWNS.EXPIRES_AT }, false);
     public static final Index IDX_PUNISHMENTS_CLIENT = Internal.createIndex(DSL.name("idx_punishments_client"), Punishments.PUNISHMENTS, new OrderField[] { Punishments.PUNISHMENTS.CLIENT }, false);
+    public static final Index IDX_SITE_INSTANCES_REALM_SERVER = Internal.createIndex(DSL.name("idx_site_instances_realm_server"), SiteInstances.SITE_INSTANCES, new OrderField[] { SiteInstances.SITE_INSTANCES.REALM, SiteInstances.SITE_INSTANCES.SERVER }, false);
+    public static final Index IDX_SITE_INSTANCES_SITE_OWNER = Internal.createIndex(DSL.name("idx_site_instances_site_owner"), SiteInstances.SITE_INSTANCES, new OrderField[] { SiteInstances.SITE_INSTANCES.SITE, SiteInstances.SITE_INSTANCES.OWNER }, false);
     public static final Index IDX_STAT_CLIENT = Internal.createIndex(DSL.name("idx_stat_client"), ClientStats.CLIENT_STATS, new OrderField[] { ClientStats.CLIENT_STATS.CLIENT }, false);
     public static final Index IDX_TEAMS = Internal.createIndex(DSL.name("idx_teams"), GameTeams.GAME_TEAMS, new OrderField[] { GameTeams.GAME_TEAMS.ID, GameTeams.GAME_TEAMS.CLIENT }, false);
+    public static final Index IDX_UUIDITEMS_REALM_NAMESPACE = Internal.createIndex(DSL.name("idx_uuiditems_realm_namespace"), Uuiditems.UUIDITEMS, new OrderField[] { Uuiditems.UUIDITEMS.REALM, Uuiditems.UUIDITEMS.NAMESPACE }, false);
+    public static final Index IDX_ZONE_DISCOVERIES_CLIENT = Internal.createIndex(DSL.name("idx_zone_discoveries_client"), ZoneDiscoveries.ZONE_DISCOVERIES, new OrderField[] { ZoneDiscoveries.ZONE_DISCOVERIES.CLIENT }, false);
+    public static final Index LEDGER_ENTRIES_FROM = Internal.createIndex(DSL.name("ledger_entries_from"), LedgerEntries.LEDGER_ENTRIES, new OrderField[] { LedgerEntries.LEDGER_ENTRIES.FROM_ACCOUNT }, false);
+    public static final Index LEDGER_ENTRIES_TO = Internal.createIndex(DSL.name("ledger_entries_to"), LedgerEntries.LEDGER_ENTRIES, new OrderField[] { LedgerEntries.LEDGER_ENTRIES.TO_ACCOUNT }, false);
+    public static final Index QUEST_INSTANCES_SCOPE_IDX = Internal.createIndex(DSL.name("quest_instances_scope_idx"), QuestInstances.QUEST_INSTANCES, new OrderField[] { QuestInstances.QUEST_INSTANCES.SCOPE_TYPE, QuestInstances.QUEST_INSTANCES.SCOPE_ID }, false);
+    public static final Index RESOURCE_PACK_RELEASE_CHANNEL = Internal.createIndex(DSL.name("resource_pack_release_channel"), ResourcePackRelease.RESOURCE_PACK_RELEASE, new OrderField[] { ResourcePackRelease.RESOURCE_PACK_RELEASE.CHANNEL, ResourcePackRelease.RESOURCE_PACK_RELEASE.ID.desc() }, false);
     public static final Index WORLD_LOGS_LOCATION_INDEX = Internal.createIndex(DSL.name("world_logs_location_index"), WorldLogs.WORLD_LOGS, new OrderField[] { WorldLogs.WORLD_LOGS.REALM, WorldLogs.WORLD_LOGS.WORLD, WorldLogs.WORLD_LOGS.BLOCK_X, WorldLogs.WORLD_LOGS.BLOCK_Y, WorldLogs.WORLD_LOGS.BLOCK_Z, WorldLogs.WORLD_LOGS.TIME }, false);
-    public static final Index WORLD_LOGS_METADATA_KEY_VALUE_INDEX = Internal.createIndex(DSL.name("world_logs_metadata_key_value_index"), WorldLogsMetadata.WORLD_LOGS_METADATA, new OrderField[] { WorldLogsMetadata.WORLD_LOGS_METADATA.REALM, WorldLogsMetadata.WORLD_LOGS_METADATA.META_KEY, WorldLogsMetadata.WORLD_LOGS_METADATA.META_VALUE }, false);
-    public static final Index WORLD_LOGS_METADATA_VALUE_INDEX = Internal.createIndex(DSL.name("world_logs_metadata_value_index"), WorldLogsMetadata.WORLD_LOGS_METADATA, new OrderField[] { WorldLogsMetadata.WORLD_LOGS_METADATA.REALM, WorldLogsMetadata.WORLD_LOGS_METADATA.META_VALUE }, false);
     public static final Index WORLD_LOGS_TIME_INDEX = Internal.createIndex(DSL.name("world_logs_time_index"), WorldLogs.WORLD_LOGS, new OrderField[] { WorldLogs.WORLD_LOGS.REALM, WorldLogs.WORLD_LOGS.TIME }, false);
     public static final Index WORLD_LOGS_WORLD_ACTION_INDEX = Internal.createIndex(DSL.name("world_logs_world_action_index"), WorldLogs.WORLD_LOGS, new OrderField[] { WorldLogs.WORLD_LOGS.REALM, WorldLogs.WORLD_LOGS.WORLD, WorldLogs.WORLD_LOGS.ACTION, WorldLogs.WORLD_LOGS.TIME }, false);
 }

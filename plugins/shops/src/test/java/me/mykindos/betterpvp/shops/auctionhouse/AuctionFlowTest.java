@@ -106,6 +106,7 @@ class AuctionFlowTest {
 
         assertTrue(auction.isCancelled());
         assertEquals(List.of(seller.getUniqueId()), itemsDeliveredTo);
+        assertTrue(storedListing().isEmpty(), "a cancelled listing handed back is off the books");
 
         auctions.buyAuction(buyer, auction);
         harness.tick();

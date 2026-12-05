@@ -19,13 +19,16 @@ import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
 import me.mykindos.betterpvp.clans.utilities.ClansNamespacedKeys;
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.clans.ClansStat;
 import me.mykindos.betterpvp.core.components.clans.IClan;
 import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
+import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
+import me.mykindos.betterpvp.core.components.clans.data.ClanTerritory;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.manager.Manager;
 import me.mykindos.betterpvp.core.stats.Leaderboard;
@@ -47,9 +50,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 @CustomLog
@@ -472,27 +477,53 @@ public class ClanManager extends Manager<Long, Clan> {
         insuranceStore.deleteInsuranceForClan(clan);
     }
 
-    /**
-     * Loads a list of Clan objects into the manager, initializing their properties
-     * and updating any related data such as territories, alliances, enemies, and members.
-     * Also triggers related updates such as leaderboard changes.
-     *
-     * @param objects a list of Clan objects to be loaded and initialized
-     */
-    public void loadFromList(List<Clan> objects) {
-        // Load the base clan objects first so they can be referenced in the loop below
-        objects.forEach(clan -> addObject(clan.getId(), clan));
+    /** Every clan of a realm as stored, with the rows that belong to it keyed by clan id. */
+    public record StoredRealm(ClanRepository.StoredClans clans, Map<Long, List<ClanTerritory>> territory,
+                              Map<Long, Map<Long, Boolean>> alliances, Map<Long, Map<Long, Integer>> enemies,
+                              Map<Long, List<ClanMember>> members, Map<Long, List<Insurance>> insurance) {
+    }
 
-        objects.forEach(clan -> {
-            clan.setTerritory(territories.getTerritory(clan));
-            clan.setAlliances(relations.getAlliances(this, clan));
-            clan.setEnemies(relations.getEnemies(this, clan));
-            clan.setMembers(members.getMembers(clan));
-            clan.setInsurance(insuranceStore.getInsurance(clan));
+    /** Reads this realm's clans off the main thread, in the same eight queries however many clans it has. */
+    public CompletableFuture<StoredRealm> readAll() {
+        final int realm = Core.getCurrentRealm().getId();
+        return repository.readAsync(() -> new StoredRealm(repository.readAll(realm),
+                territories.getTerritoryInRealm(realm), relations.getAlliancesInRealm(realm),
+                relations.getEnemiesInRealm(realm), members.getMembersInRealm(realm),
+                insuranceStore.getInsuranceInRealm(realm)));
+    }
+
+    /** Puts the clans {@link #readAll} read into this server. On the main thread, since it builds items. */
+    public void load(StoredRealm stored) {
+        final List<Clan> loaded = repository.build(stored.clans());
+        // Every clan is added before any is linked, so allies and enemies are found whatever the order
+        loaded.forEach(clan -> addObject(clan.getId(), clan));
+
+        loaded.forEach(clan -> {
+            final long id = clan.getId();
+            clan.setTerritory(stored.territory().getOrDefault(id, new ArrayList<>()));
+            clan.setAlliances(alliances(stored.alliances().getOrDefault(id, Map.of())));
+            clan.setEnemies(enemies(stored.enemies().getOrDefault(id, Map.of())));
+            clan.setMembers(stored.members().getOrDefault(id, new ArrayList<>()));
+            clan.setInsurance(stored.insurance().getOrDefault(id, Collections.synchronizedList(new ArrayList<>())));
         });
 
-        log.info("Loaded {} clans", objects.size()).submit();
+        log.info("Loaded {} clans", loaded.size()).submit();
         leaderboardManager.getObject("Clans").ifPresent(Leaderboard::forceUpdate);
+    }
+
+    private List<ClanAlliance> alliances(Map<Long, Boolean> stored) {
+        final List<ClanAlliance> alliances = new ArrayList<>();
+        stored.forEach((allyId, trusted) -> getClanById(allyId).ifPresentOrElse(
+                ally -> alliances.add(new ClanAlliance(ally, trusted)),
+                () -> log.warn("Could not find clan with id {}", allyId).submit()));
+        return alliances;
+    }
+
+    private List<ClanEnemy> enemies(Map<Long, Integer> stored) {
+        final List<ClanEnemy> enemies = new ArrayList<>();
+        stored.forEach((enemyId, dominance) -> getClanById(enemyId)
+                .ifPresent(enemy -> enemies.add(new ClanEnemy(enemy, dominance))));
+        return enemies;
     }
 
     /**

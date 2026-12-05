@@ -10,7 +10,9 @@ import me.mykindos.betterpvp.core.components.clans.data.ClanTerritory;
 import me.mykindos.betterpvp.core.database.Database;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static me.mykindos.betterpvp.clans.clans.repository.ClanRepository.REALM;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_TERRITORY;
@@ -71,6 +73,24 @@ public class ClanTerritoryStore {
             log.error("Failed to load clan territory for {}", clan.getId(), ex).submit();
         }
 
+        return territory;
+    }
+
+    /** The territory of every clan in {@code realm}, keyed by clan, read in one query. */
+    public Map<Long, List<ClanTerritory>> getTerritoryInRealm(int realm) {
+        final Map<Long, List<ClanTerritory>> territory = new HashMap<>();
+        try {
+            database.getDslContext()
+                    .select(CLAN_TERRITORY.CLAN, CLAN_TERRITORY.CHUNK)
+                    .from(CLAN_TERRITORY)
+                    .where(CLAN_TERRITORY.CLAN.in(ClanRepository.inRealm(realm)))
+                    .orderBy(CLAN_TERRITORY.ID)
+                    .fetch()
+                    .forEach(row -> territory.computeIfAbsent(row.value1(), clan -> new ArrayList<>())
+                            .add(new ClanTerritory(row.value2())));
+        } catch (Exception ex) {
+            log.error("Failed to load the clan territory of realm {}", realm, ex).submit();
+        }
         return territory;
     }
 

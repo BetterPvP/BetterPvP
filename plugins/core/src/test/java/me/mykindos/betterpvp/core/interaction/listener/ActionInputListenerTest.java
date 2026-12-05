@@ -23,6 +23,7 @@ import me.mykindos.betterpvp.core.interaction.state.InteractionStateManager;
 import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteraction;
 import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionKey;
 import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
+import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import net.kyori.adventure.text.Component;
@@ -305,6 +306,9 @@ class ActionInputListenerTest {
         when(instance.getComponent(InteractionContainerComponent.class)).thenReturn(Optional.of(container));
         when(instance.getItemStack()).thenReturn(stack);
         when(itemFactory.fromItemStack(stack)).thenReturn(Optional.of(instance));
+        final BaseItem baseItem = mock(BaseItem.class);
+        when(baseItem.getComponent(InteractionContainerComponent.class)).thenReturn(Optional.of(container));
+        when(itemFactory.getBaseItem(stack)).thenReturn(Optional.of(baseItem));
     }
 
     private void hold(ItemStack stack) {

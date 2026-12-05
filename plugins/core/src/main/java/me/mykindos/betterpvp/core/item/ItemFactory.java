@@ -177,31 +177,29 @@ public class ItemFactory {
      */
     @Contract(pure = true)
     public Optional<ItemInstance> fromItemStack(@NotNull ItemStack stack) {
+        // Create ItemInstance - it will automatically deserialize components from the ItemStack
+        return getBaseItem(stack).map(baseItem -> new ItemInstance(baseItem, stack, serializationRegistry));
+    }
+
+    /**
+     * The BaseItem a stack is of, the same one {@link #fromItemStack(ItemStack)} builds its instance from, without
+     * building the instance. It only reads the stack's custom item key, so it suits checks made too often to resolve
+     * the whole item each time.
+     *
+     * @param stack The ItemStack to read
+     * @return The stack's BaseItem, or its fallback item if it is not a registered custom item; empty for air
+     */
+    @Contract(pure = true)
+    public Optional<BaseItem> getBaseItem(@NotNull ItemStack stack) {
         if (stack.getType() == Material.AIR) {
             return Optional.empty(); // No item to read
         }
 
-        ItemMeta meta = stack.getItemMeta();
-        if (meta == null) {
-            return Optional.of(getFallbackInstance(stack));
-        }
-        String id = meta.getPersistentDataContainer().get(CoreNamespaceKeys.CUSTOM_ITEM_KEY, PersistentDataType.STRING);
-        if (id == null) {
-            return Optional.of(getFallbackInstance(stack));
-        }
-        NamespacedKey key = NamespacedKey.fromString(id);
-        if (key == null) {
-            return Optional.of(getFallbackInstance(stack));
-        }
-        BaseItem baseItem = itemRegistry.getItem(key);
-        if (baseItem == null) {
-            return Optional.of(getFallbackInstance(stack));
-        }
-        
-        // Create ItemInstance - it will automatically deserialize components from the ItemStack
-        ItemInstance instance = new ItemInstance(baseItem, stack, serializationRegistry);
-
-        return Optional.of(instance);
+        final String id = stack.getPersistentDataContainer().get(CoreNamespaceKeys.CUSTOM_ITEM_KEY,
+                PersistentDataType.STRING);
+        final NamespacedKey key = id == null ? null : NamespacedKey.fromString(id);
+        final BaseItem baseItem = key == null ? null : itemRegistry.getItem(key);
+        return Optional.of(baseItem == null ? getFallbackItem(stack) : baseItem);
     }
 
     /**
@@ -219,11 +217,6 @@ public class ItemFactory {
         return fromItemStack(stack)
                 .map(instance -> instance.getBaseItem().equals(item))
                 .orElse(false);
-    }
-
-    private ItemInstance getFallbackInstance(@NotNull ItemStack stack) {
-        final BaseItem fallbackItem = getFallbackItem(stack);
-        return new ItemInstance(fallbackItem, stack, serializationRegistry);
     }
 
     /**

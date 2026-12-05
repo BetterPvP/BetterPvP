@@ -321,6 +321,9 @@ Two per role, all single-tier. One of each pair was designed as the Legendary me
 | `boomerang` | Boomerang | Knight · Magnetic Axe (axe) | L | 1 (was 3) | The axe flies out to full range in a curve and comes back. It hits each enemy on the way out and again on the way back, at 90% damage. | 20 | 20 |
 | `meteor` | Meteor | Mage · Fire Blast (axe) | L | 1 | Calls a fireball down onto the block you are looking at (within 30 blocks). It lands after 1 s. Radius ×1.5, damage +25%. | 6 | 10 |
 | `glacial-wall` | Glacial Wall | Mage · Ice Prison (axe) | L | 1 (was 2) | Instead of a sphere, builds a 3-high ice wall facing you where the orb lands, 7 blocks wide. It lasts as long as the prison would. | 20 | 20 |
+| `ball-lightning` | Ball Lightning | Mage · Lightning Orb (axe) | M | 1 | Where the orb would burst it hangs in the air for 2 s, zapping enemies within 3 blocks every 0.5 s for 25% of its damage, then bursts as normal (CLANS-303). | 3 | 3 |
+| `permafrost` | Permafrost | Mage · Arctic Armour (passive) | E | 1 | The enemies you hit with Arctic Armour on get Slowness one level higher (CLANS-303). | 8 | 8 |
+| `whiteout` | Whiteout | Mage · Blizzard (sword) | L | 1 | An enemy your snowballs keep catching for 2 s, with no break over 0.5 s, is frozen (stunned) for 1 s; the count then starts again (CLANS-303). | 8 | 8 |
 | `cluster-bomb` | Cluster Bomb | Ranger · Explosive Arrow (bow) | L | 1 | The explosion throws out 4 bomblets that each explode 0.5 s later for 40% damage in half the radius. | 6 | 10 |
 | `wildfire` | Wildfire | Ranger · Napalm Arrow (bow) | L | 1 (was 3) | The napalm field grows by 1 block a second, up to +4 blocks of radius. | 20 | 20 |
 | `twin-gale` | Twin Gale | Ranger · Wind Dagger (sword) | M | 1 | Wind Dagger holds 2 charges, one coming back each cooldown (CLANS-301). | 3 | 3 |

@@ -63,6 +63,14 @@ public class LightningOrbInteraction extends ProjectileSkillInteraction<Lightnin
         this.throwables = throwables;
     }
 
+    /**
+     * For an override that throws the same orb and changes what happens when it would burst
+     * ({@link BallLightningInteraction}).
+     */
+    protected LightningOrbInteraction(@NotNull LightningOrbInteraction base) {
+        this(base.skill, base.levels, base.costs, base.effects, base.damageEventProcessor, base.throwables);
+    }
+
     @Override
     public @Nullable ThrowableItem launch(@NotNull Player player, int level, @NotNull Vector direction,
                                           @NotNull ProjectileModifiers modifiers) {
@@ -73,10 +81,24 @@ public class LightningOrbInteraction extends ProjectileSkillInteraction<Lightnin
         orb.setCanPlayerPickup(false);
         orb.setCanMobPickup(false);
         final ThrowableItem throwableItem = new ThrowableItem(new Orb(level, modifiers), orb, player, "Lightning Orb",
-                5000, false);
+                lifetime(), false);
         throwables.addThrowable(throwableItem);
         throwableItem.getLastLocation().getWorld().playSound(throwableItem.getLastLocation(), Sound.ENTITY_SILVERFISH_HURT, 2f, 1f);
         return throwableItem;
+    }
+
+    /** @return how long, in milliseconds, an orb may live before core's throwables take it away */
+    protected long lifetime() {
+        return 5000;
+    }
+
+    /**
+     * The orb touched an enemy or its delay ran out: it bursts and is gone. An override may hold it back first.
+     */
+    protected void detonate(@NotNull Player thrower, @NotNull ThrowableItem throwableItem, int level,
+                            @NotNull ProjectileModifiers modifiers, @NotNull Set<UUID> hits) {
+        burst(thrower, throwableItem, level, modifiers, hits);
+        throwableItem.getItem().remove();
     }
 
     /**
@@ -140,18 +162,20 @@ public class LightningOrbInteraction extends ProjectileSkillInteraction<Lightnin
         @Override
         public void onThrowableHit(ThrowableItem throwableItem, LivingEntity thrower, LivingEntity hit) {
             if (thrower instanceof Player player) {
-                burst(player, throwableItem, level, modifiers, hits);
+                detonate(player, throwableItem, level, modifiers, hits);
+            } else {
+                throwableItem.getItem().remove();
             }
-            throwableItem.getItem().remove();
         }
 
         @Override
         public void onTick(ThrowableItem throwableItem) {
             if ((throwableItem.getAge() / 50) > skill.getDelay(level) * 20) {
                 if (throwableItem.getThrower() instanceof Player player) {
-                    burst(player, throwableItem, level, modifiers, hits);
+                    detonate(player, throwableItem, level, modifiers, hits);
+                } else {
+                    throwableItem.getItem().remove();
                 }
-                throwableItem.getItem().remove();
                 return;
             }
             final Location last = throwableItem.getLastLocation();

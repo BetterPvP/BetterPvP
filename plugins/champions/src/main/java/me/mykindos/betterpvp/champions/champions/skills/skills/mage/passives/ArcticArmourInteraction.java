@@ -49,13 +49,27 @@ import java.util.Optional;
 public class ArcticArmourInteraction extends MageToggleInteraction<ArcticArmour> {
 
     private final WorldBlockHandler blockHandler;
+    private final ToggleDrops drops;
 
     @Inject
     ArcticArmourInteraction(ArcticArmour skill, SkillLevelService levels, SkillCosts costs, EnergyService energy,
                             EffectManager effects, ToggleDrops drops, WorldBlockHandler blockHandler) {
         super(skill, levels, costs, energy, effects, drops);
         this.blockHandler = blockHandler;
+        this.drops = drops;
         addBackground(new Chill());
+    }
+
+    /**
+     * For an override that keeps the armour and changes its slow ({@link PermafrostInteraction}).
+     */
+    protected ArcticArmourInteraction(@NotNull ArcticArmourInteraction base) {
+        this(base.skill, base.levels, base.costs, base.energy, base.effects, base.drops, base.blockHandler);
+    }
+
+    /** @return the level of Slowness the mage's hits give */
+    protected int slownessStrength() {
+        return skill.getSlownessStrength();
     }
 
     private int radius(Player player, int level) {
@@ -153,7 +167,7 @@ public class ArcticArmourInteraction extends MageToggleInteraction<ArcticArmour>
         if (event.isCancelled() || !event.isDamageeLiving()) return;
         if (!event.getCause().getCategories().contains(DamageCauseCategory.MELEE)) return;
         if (!skill.isActive(player)) return;
-        effects.addEffect(event.getLivingDamagee(), player, EffectTypes.SLOWNESS, skill.getSlownessStrength(), 1000);
+        effects.addEffect(event.getLivingDamagee(), player, EffectTypes.SLOWNESS, slownessStrength(), 1000);
     }
 
     /** The mage's melee hits while the armour is on. */

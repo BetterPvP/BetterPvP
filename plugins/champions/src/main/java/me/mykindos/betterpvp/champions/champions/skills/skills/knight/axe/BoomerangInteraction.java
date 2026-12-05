@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
@@ -27,11 +30,18 @@ public class BoomerangInteraction extends SkillInteraction<MagneticAxe> {
     @Getter
     private final double damageMultiplier;
 
-    public BoomerangInteraction(@NotNull MagneticAxeInteraction axe, @NotNull SkillLevelService levels,
-                                @NotNull SkillCosts costs, double damageMultiplier) {
+    @AssistedInject
+    public BoomerangInteraction(@Assisted @NotNull MagneticAxeInteraction axe, @NotNull SkillLevelService levels,
+                                @NotNull SkillCosts costs, @Assisted double damageMultiplier) {
         super(axe.getSkill(), InteractionInputs.RIGHT_CLICK, levels, costs);
         this.axe = axe;
         this.damageMultiplier = damageMultiplier;
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull BoomerangInteraction create(@NotNull MagneticAxeInteraction axe, double damageMultiplier);
     }
 
     @Override

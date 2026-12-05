@@ -84,9 +84,10 @@ class WarlockOverridesTest {
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(bloodshedBase, bloodSphereBase)),
-                List.of(WarlockOverrides.crimsonTide(bloodSphereBase, levels, costs, state,
-                                mock(ClientManager.class, RETURNS_DEEP_STUBS)),
-                        WarlockOverrides.bloodPact(bloodshedBase, levels, costs, mock(DamageEventProcessor.class))));
+                List.of(WarlockOverrides.crimsonTide(bloodSphereBase, own -> new CrimsonTideInteraction(own, levels,
+                                costs, state, mock(ClientManager.class, RETURNS_DEEP_STUBS))),
+                        WarlockOverrides.bloodPact(bloodshedBase, (own, share) -> new BloodPactInteraction(own, levels,
+                                costs, mock(DamageEventProcessor.class), share))));
     }
 
     @AfterEach

@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.axe;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
@@ -41,12 +44,20 @@ public class BloodPactInteraction extends SkillInteraction<Bloodshed> {
     @Getter
     private final double damageShare;
 
-    public BloodPactInteraction(@NotNull BloodshedInteraction bloodshed, @NotNull SkillLevelService levels,
-                                @NotNull SkillCosts costs, @NotNull DamageEventProcessor damage, double damageShare) {
+    @AssistedInject
+    public BloodPactInteraction(@Assisted @NotNull BloodshedInteraction bloodshed, @NotNull SkillLevelService levels,
+                                @NotNull SkillCosts costs, @NotNull DamageEventProcessor damage,
+                                @Assisted double damageShare) {
         super(bloodshed.getSkill(), InteractionInputs.RIGHT_CLICK, levels, costs);
         this.bloodshed = bloodshed;
         this.damage = damage;
         this.damageShare = damageShare;
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull BloodPactInteraction create(@NotNull BloodshedInteraction bloodshed, double damageShare);
     }
 
     @Override

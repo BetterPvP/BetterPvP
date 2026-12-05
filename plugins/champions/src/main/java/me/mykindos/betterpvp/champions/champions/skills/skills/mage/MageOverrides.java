@@ -3,9 +3,6 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.mage;
 import dagger.Module;
 import dagger.Provides;
 import dagger.multibindings.IntoSet;
-import me.mykindos.betterpvp.champions.Champions;
-import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
-import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe.BallLightningInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe.FireBlastInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe.GlacialWallInteraction;
@@ -17,8 +14,6 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.mage.passives.Per
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword.BlizzardInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword.WhiteoutInteraction;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
-import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
-import me.mykindos.betterpvp.core.effects.EffectManager;
 
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DAMAGE;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DELAY;
@@ -47,12 +42,9 @@ public interface MageOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride meteor(FireBlastInteraction fireBlast, SkillLevelService levels, SkillCosts costs,
-                                Champions champions) {
+    static SkillOverride meteor(FireBlastInteraction fireBlast, MeteorInteraction.Factory meteor) {
         return SkillOverride.ofSkill(METEOR, fireBlast.getSkill(),
-                        tier -> new MeteorInteraction(fireBlast, levels, costs, champions,
-                                tier.value(RANGE),
-                                tier.value(DELAY)));
+                tier -> meteor.create(fireBlast, tier.value(RANGE), tier.value(DELAY)));
     }
 
     @Provides
@@ -68,13 +60,10 @@ public interface MageOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride ballLightning(LightningOrbInteraction lightningOrb, Champions champions,
-                                       DamageEventProcessor damageEvents) {
+    static SkillOverride ballLightning(LightningOrbInteraction lightningOrb,
+                                       BallLightningInteraction.Factory ballLightning) {
         return SkillOverride.ofSkill(BALL_LIGHTNING, lightningOrb.getSkill(),
-                tier -> new BallLightningInteraction(lightningOrb, champions, damageEvents,
-                        tier.value(HOVER),
-                        tier.value(PULSE),
-                        tier.value(RADIUS),
+                tier -> ballLightning.create(lightningOrb, tier.value(HOVER), tier.value(PULSE), tier.value(RADIUS),
                         tier.value(DAMAGE)));
     }
 
@@ -88,10 +77,8 @@ public interface MageOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride whiteout(BlizzardInteraction blizzard, EffectManager effects) {
+    static SkillOverride whiteout(BlizzardInteraction blizzard, WhiteoutInteraction.Factory whiteout) {
         return SkillOverride.ofSkill(WHITEOUT, blizzard.getSkill(),
-                tier -> new WhiteoutInteraction(blizzard, effects,
-                        tier.value(EXPOSURE),
-                        tier.value(STUN)));
+                tier -> whiteout.create(blizzard, tier.value(EXPOSURE), tier.value(STUN)));
     }
 }

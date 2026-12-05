@@ -116,7 +116,8 @@ class KnightThirdWaveSwordOverridesTest {
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(riposteBase, stanceBase)),
-                List.of(KnightOverrides.counterstrike(riposteBase, cooldowns), KnightOverrides.phalanx(stanceBase)));
+                List.of(KnightOverrides.counterstrike(riposteBase, own -> new CounterstrikeInteraction(own, cooldowns)),
+                        KnightOverrides.phalanx(stanceBase)));
     }
 
     @AfterEach

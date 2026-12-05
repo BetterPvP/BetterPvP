@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.skills.charges.SkillCooldowns;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
@@ -26,15 +29,24 @@ public class AftershockInteraction extends SeismicSlamInteraction {
     @Getter
     private final double fallDamageMultiplier;
 
-    public AftershockInteraction(@NotNull SeismicSlam skill, @NotNull SkillLevelService levels,
+    @AssistedInject
+    public AftershockInteraction(@Assisted @NotNull SeismicSlam skill, @NotNull SkillLevelService levels,
                                  @NotNull SkillCosts costs, @NotNull EffectManager effects,
                                  @NotNull ActorStateStore state, @NotNull DamageEventProcessor damage,
-                                 @NotNull SkillCooldowns cooldowns, double cooldownPerHit,
-                                 double fallDamageMultiplier) {
+                                 @NotNull SkillCooldowns cooldowns, @Assisted("cooldownPerHit") double cooldownPerHit,
+                                 @Assisted("fallDamageMultiplier") double fallDamageMultiplier) {
         super(skill, levels, costs, effects, state, damage);
         this.cooldowns = cooldowns;
         this.cooldownPerHit = cooldownPerHit;
         this.fallDamageMultiplier = fallDamageMultiplier;
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull AftershockInteraction create(@NotNull SeismicSlam skill,
+                                              @Assisted("cooldownPerHit") double cooldownPerHit,
+                                              @Assisted("fallDamageMultiplier") double fallDamageMultiplier);
     }
 
     @Override

@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import me.mykindos.betterpvp.champions.champions.skills.charges.SkillCooldowns;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.WrappingSkillInteraction;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
@@ -23,9 +26,16 @@ public class CounterstrikeInteraction extends WrappingSkillInteraction<Riposte> 
 
     private final SkillCooldowns cooldowns;
 
-    public CounterstrikeInteraction(@NotNull RiposteInteraction riposte, @NotNull SkillCooldowns cooldowns) {
+    @AssistedInject
+    public CounterstrikeInteraction(@Assisted @NotNull RiposteInteraction riposte, @NotNull SkillCooldowns cooldowns) {
         super(riposte);
         this.cooldowns = cooldowns;
+    }
+
+    /** Builds it from what it rewrites. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull CounterstrikeInteraction create(@NotNull RiposteInteraction riposte);
     }
 
     @Override

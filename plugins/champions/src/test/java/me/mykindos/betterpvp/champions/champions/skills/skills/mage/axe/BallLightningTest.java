@@ -129,7 +129,9 @@ class BallLightningTest {
         final AugmentSkillOverrides overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(base)),
-                List.of(MageOverrides.ballLightning(base, mock(Champions.class), damageEvents)));
+                List.of(MageOverrides.ballLightning(base, (own, hover, pulse, radius, share) ->
+                        new BallLightningInteraction(own, mock(Champions.class), damageEvents, hover, pulse, radius,
+                                share))));
 
         final BallLightningInteraction bound = assertInstanceOf(BallLightningInteraction.class,
                 overrides.override(mage, lightningOrb, SkillType.AXE, base));

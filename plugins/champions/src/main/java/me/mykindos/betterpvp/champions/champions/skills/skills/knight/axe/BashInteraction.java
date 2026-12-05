@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.WrappingSkillInteraction;
@@ -45,13 +48,20 @@ public class BashInteraction extends WrappingSkillInteraction<ShieldSmash> {
     @Getter
     private final double stun;
 
-    public BashInteraction(@NotNull ShieldSmashInteraction shieldSmash, @NotNull Champions champions,
-                           @NotNull EffectManager effects, double stun) {
+    @AssistedInject
+    public BashInteraction(@Assisted @NotNull ShieldSmashInteraction shieldSmash, @NotNull Champions champions,
+                           @NotNull EffectManager effects, @Assisted double stun) {
         super(shieldSmash);
         this.shieldSmash = shieldSmash;
         this.champions = champions;
         this.effects = effects;
         this.stun = stun;
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull BashInteraction create(@NotNull ShieldSmashInteraction shieldSmash, double stun);
     }
 
     @Override

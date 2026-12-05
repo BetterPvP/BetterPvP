@@ -3,10 +3,6 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.knight;
 import dagger.Module;
 import dagger.Provides;
 import dagger.multibindings.IntoSet;
-import me.mykindos.betterpvp.champions.Champions;
-import me.mykindos.betterpvp.champions.champions.skills.charges.SkillCooldowns;
-import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
-import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe.BashInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe.BoomerangInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe.BullsChargeInteraction;
@@ -23,9 +19,6 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.Ripo
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.ShockwaveInteraction;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
 import me.mykindos.betterpvp.champions.item.augment.override.ChargeOverrides;
-import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
-import me.mykindos.betterpvp.core.effects.EffectManager;
-import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.CARRY;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DAMAGE;
@@ -56,31 +49,25 @@ public interface KnightOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride juggernaut(BullsChargeInteraction bullsCharge, SkillLevelService levels, SkillCosts costs,
-                                    EffectManager effects, ActorStateStore state, DamageEventProcessor damage) {
+    static SkillOverride juggernaut(BullsChargeInteraction bullsCharge, JuggernautInteraction.Factory juggernaut) {
         return SkillOverride.ofSkill(JUGGERNAUT, bullsCharge.getSkill(),
-                tier -> new JuggernautInteraction(bullsCharge, levels, costs, effects, state, damage,
-                        tier.value(CARRY),
-                        tier.value(STUN)));
+                tier -> juggernaut.create(bullsCharge, tier.value(CARRY), tier.value(STUN)));
     }
 
     @Provides
     @IntoSet
-    static SkillOverride boomerang(MagneticAxeInteraction magneticAxe, SkillLevelService levels, SkillCosts costs) {
+    static SkillOverride boomerang(MagneticAxeInteraction magneticAxe, BoomerangInteraction.Factory boomerang) {
         return SkillOverride.ofSkill(BOOMERANG, magneticAxe.getSkill(),
-                tier -> new BoomerangInteraction(magneticAxe, levels, costs,
-                        tier.value(DAMAGE)));
+                tier -> boomerang.create(magneticAxe, tier.value(DAMAGE)));
     }
 
     // Second wave (CLANS-300)
 
     @Provides
     @IntoSet
-    static SkillOverride shockwave(HiltSmashInteraction hiltSmash, DamageEventProcessor damage) {
+    static SkillOverride shockwave(HiltSmashInteraction hiltSmash, ShockwaveInteraction.Factory shockwave) {
         return SkillOverride.ofSkill(SHOCKWAVE, hiltSmash.getSkill(),
-                tier -> new ShockwaveInteraction(hiltSmash, damage,
-                        tier.value(RADIUS),
-                        tier.value(DAMAGE)));
+                tier -> shockwave.create(hiltSmash, tier.value(RADIUS), tier.value(DAMAGE)));
     }
 
     @Provides
@@ -93,9 +80,8 @@ public interface KnightOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride counterstrike(RiposteInteraction riposte, SkillCooldowns cooldowns) {
-        return SkillOverride.ofSkill(COUNTERSTRIKE, riposte.getSkill(),
-                tier -> new CounterstrikeInteraction(riposte, cooldowns));
+    static SkillOverride counterstrike(RiposteInteraction riposte, CounterstrikeInteraction.Factory counterstrike) {
+        return SkillOverride.ofSkill(COUNTERSTRIKE, riposte.getSkill(), tier -> counterstrike.create(riposte));
     }
 
     @Provides
@@ -109,10 +95,8 @@ public interface KnightOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride bash(ShieldSmashInteraction shieldSmash, Champions champions, EffectManager effects) {
-        return SkillOverride.ofSkill(BASH, shieldSmash.getSkill(),
-                tier -> new BashInteraction(shieldSmash, champions, effects,
-                        tier.value(STUN)));
+    static SkillOverride bash(ShieldSmashInteraction shieldSmash, BashInteraction.Factory bash) {
+        return SkillOverride.ofSkill(BASH, shieldSmash.getSkill(), tier -> bash.create(shieldSmash, tier.value(STUN)));
     }
 
     @Provides

@@ -269,7 +269,7 @@ A single-tier augment may instead be based at Mythical (Rewind, Vanishing Act); 
 
 **Single-tier overrides.** Behaviour overrides have one tier for now. The ones that used to have several kept only
 their old top tier: its values, at its rarity (the old base rarity plus one step per dropped tier). They are marked
-`formerTiers` in `SkillAugments`, which keeps old crystals and sockets working:
+`formerTiers` where they are defined, which keeps old crystals and sockets working:
 
 - A crystal or socket saved at a dropped tier (`champions:multishot_2`, `champions:multishot_3_crystal`) loads as
   the single tier, through key aliases in core's `SocketableRegistry` and `ItemRegistry`. It is saved under the new
@@ -286,6 +286,9 @@ using only the tiers that augment has, and rescales those weights to 100%:
 | Weight | 100 | 30 | 8 | 2 | 0.5 |
 
 ## Launch catalogue
+
+The catalogue below is the launch design. Each class now contributes its augments from its own `<Class>Augments`
+module, and [augments.md](augments.md), generated from them, lists every augment as it is in code.
 
 26 augments. Drop weight is relative across the whole Augment Crystal pool. Every value lives in
 `augments.yml` and can be tuned without code.

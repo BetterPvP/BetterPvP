@@ -17,7 +17,7 @@ import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
-import me.mykindos.betterpvp.champions.item.augment.SkillAugments;
+import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
 import me.mykindos.betterpvp.champions.item.augment.override.Echoes;
 import me.mykindos.betterpvp.champions.item.augment.override.GenericOverrides;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
@@ -115,7 +115,7 @@ class SilencingArrowInteractionTest {
         interaction = new SilencingArrowInteraction(skill, levels, costs, arrows, effects);
 
         final Map<String, SkillAugment> catalogue = new HashMap<>();
-        SkillAugments.launch().forEach(augment -> catalogue.put(augment.getId(), augment));
+        AugmentCatalogue.all().forEach(augment -> catalogue.put(augment.getId(), augment));
         final Set<SkillInteraction<?>> interactions = Set.of(interaction);
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(worn.getOrDefault(player.getUniqueId(), List.of())),
@@ -195,7 +195,7 @@ class SilencingArrowInteractionTest {
     @DisplayName("Echo doesn't claim a prepared arrow, whose use only readies the next shot")
     void echoSkipsPreparedArrows() {
         final Map<String, SkillAugment> catalogue = new HashMap<>();
-        SkillAugments.launch().forEach(augment -> catalogue.put(augment.getId(), augment));
+        AugmentCatalogue.all().forEach(augment -> catalogue.put(augment.getId(), augment));
         worn.put(alice.getUniqueId(),
                 List.of(new SkillAugmentTier(catalogue.get("echo"), 1, mock(AugmentItemTypes.class))));
         assertNull(override(alice));

@@ -121,7 +121,7 @@ class SkillOverrideTest {
         server = MockBukkit.mock();
         alice = server.addPlayer();
         bob = server.addPlayer();
-        SkillAugments.launch().forEach(augment -> catalogue.put(augment.getId(), augment));
+        AugmentCatalogue.all().forEach(augment -> catalogue.put(augment.getId(), augment));
         catalogue.put(AFTERIMAGE.getId(), AFTERIMAGE);
 
         blinkInteraction = AssassinAxeInteractions.blink(blink, levels, costs);

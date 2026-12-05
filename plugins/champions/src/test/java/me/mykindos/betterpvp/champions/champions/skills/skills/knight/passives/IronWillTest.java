@@ -10,7 +10,7 @@ import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
-import me.mykindos.betterpvp.champions.item.augment.SkillAugments;
+import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
@@ -76,7 +76,7 @@ class IronWillTest {
         knight = new HealablePlayer(server);
         server.addPlayer(knight);
         bob = server.addPlayer("Bob");
-        SkillAugments.launch().forEach(augment -> catalogue.put(augment.getId(), augment));
+        AugmentCatalogue.all().forEach(augment -> catalogue.put(augment.getId(), augment));
 
         // Heal on every call, so the test doesn't wait out the interval
         config.set("skills.knight.fortitude.healInterval", 0.0);

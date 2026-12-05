@@ -70,7 +70,7 @@ class AugmentStatModifierTest {
         server = MockBukkit.mock();
         player = server.addPlayer();
         other = server.addPlayer();
-        SkillAugments.launch().forEach(augment -> catalogue.put(augment.getId(), augment));
+        AugmentCatalogue.all().forEach(augment -> catalogue.put(augment.getId(), augment));
         resolver = new AugmentResolver(item -> WEAPONS.get(item.getType()),
                 item -> sockets.getOrDefault(item.getType(), List.of()),
                 (who, skill) -> build.contains(skill),

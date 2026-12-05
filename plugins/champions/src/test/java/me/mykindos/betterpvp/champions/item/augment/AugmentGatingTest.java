@@ -53,7 +53,7 @@ class AugmentGatingTest {
     @BeforeEach
     void setUp() {
         MockBukkit.mock();
-        SkillAugments.launch().forEach(augment -> catalogue.put(augment.getId(), augment));
+        AugmentCatalogue.all().forEach(augment -> catalogue.put(augment.getId(), augment));
         // Only Shadowstep and Multishot have a behaviour bound here
         implemented = SkillAugmentRegistry.implementedBy(() -> Set.of(
                 SkillOverride.of("shadowstep", skill -> true, (base, tier) -> null),

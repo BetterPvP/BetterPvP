@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DisplayName("The launch augment catalogue")
 class SkillAugmentsTest {
 
-    private final List<SkillAugment> augments = SkillAugments.launch();
+    private final List<SkillAugment> augments = AugmentCatalogue.all();
 
     @Test
     @DisplayName("has 56 augments with unique ids")

@@ -57,7 +57,7 @@ class AugmentApplicabilityTest {
     @BeforeEach
     void setUp() {
         player = MockBukkit.mock().addPlayer();
-        SkillAugments.launch().forEach(augment -> catalogue.put(augment.getId(), augment));
+        AugmentCatalogue.all().forEach(augment -> catalogue.put(augment.getId(), augment));
     }
 
     @AfterEach

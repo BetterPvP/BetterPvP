@@ -55,7 +55,7 @@ class AugmentRerollTest {
     @BeforeEach
     void setUp() {
         catalogue = new HashMap<>();
-        for (SkillAugment augment : SkillAugments.launch()) {
+        for (SkillAugment augment : AugmentCatalogue.all()) {
             catalogue.put(augment.getId(), augment);
         }
         reroll = new AugmentReroll(catalogue::values);

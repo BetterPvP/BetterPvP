@@ -73,7 +73,7 @@ public class SkillAugmentUsability implements AugmentUsability {
             return true;
         }
         for (SkillOverride override : overrides.get()) {
-            if (SkillAugment.normaliseId(override.getAugmentId()).equals(augment.getId()) && override.targets(skill)) {
+            if (override.getAugmentId().equals(augment.getAugmentId()) && override.targets(skill)) {
                 return true;
             }
         }

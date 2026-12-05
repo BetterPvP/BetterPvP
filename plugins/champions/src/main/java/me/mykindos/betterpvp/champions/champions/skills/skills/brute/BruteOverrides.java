@@ -26,6 +26,22 @@ import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
 
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.CHANNEL;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.COOLDOWN_ON_HIT;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.COOLDOWN_SHARE_PER_HIT;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DAMAGE;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.ENEMIES;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.FALL_DAMAGE_MULTIPLIER;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.PULSE;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RADIUS_MULTIPLIER;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.VELOCITY_INCREASE;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.AFTERSHOCK;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.BELLOW;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.GRAPPLING_HOOK;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.HEADHUNTER;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.MAELSTROM;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.RAMPAGE;
+
 /**
  * The Brute's skill-specific behaviour overrides (CLANS-228): Maelstrom rewrites Whirlwind Sword, Grappling Hook
  * rewrites Flesh Hook. Second wave (CLANS-300): Headhunter, Aftershock, Rampage and Bellow change the axe skills.
@@ -38,18 +54,18 @@ public interface BruteOverrides {
     @IntoSet
     static SkillOverride maelstrom(WhirlwindSwordInteraction whirlwind, SkillLevelService levels, SkillCosts costs,
                                    ChannelInterrupts interrupts, EffectManager effects, ClientManager clients) {
-        return SkillOverride.ofSkill("maelstrom", whirlwind.getSkill(),
+        return SkillOverride.ofSkill(MAELSTROM, whirlwind.getSkill(),
                 tier -> new MaelstromInteraction(whirlwind, levels, costs, interrupts, effects,
-                        tier.getAugment().value("channel", tier.getTier()),
-                        tier.getAugment().value("pulse", tier.getTier()),
-                        tier.getAugment().value("damage", tier.getTier()),
+                        tier.value(CHANNEL),
+                        tier.value(PULSE),
+                        tier.value(DAMAGE),
                         player -> clients.search().online(player).getGamer().isHoldingRightClick()));
     }
 
     @Provides
     @IntoSet
     static SkillOverride grapplingHook(FleshHookInteraction fleshHook) {
-        return SkillOverride.ofSkill("grappling-hook", fleshHook.getSkill(),
+        return SkillOverride.ofSkill(GRAPPLING_HOOK, fleshHook.getSkill(),
                 tier -> new GrapplingHookInteraction(fleshHook));
     }
 
@@ -58,9 +74,9 @@ public interface BruteOverrides {
     @Provides
     @IntoSet
     static SkillOverride headhunter(SkullsplitterInteraction skullsplitter, SkillCooldowns cooldowns) {
-        return SkillOverride.ofSkill("headhunter", skullsplitter.getSkill(),
+        return SkillOverride.ofSkill(HEADHUNTER, skullsplitter.getSkill(),
                 tier -> new HeadhunterInteraction(skullsplitter, cooldowns,
-                        (int) tier.getAugment().value("enemies", tier.getTier())));
+                        (int) tier.value(ENEMIES)));
     }
 
     @Provides
@@ -68,11 +84,11 @@ public interface BruteOverrides {
     static SkillOverride aftershock(SeismicSlamInteraction seismicSlam, SkillLevelService levels, SkillCosts costs,
                                     EffectManager effects, ActorStateStore state, DamageEventProcessor damage,
                                     SkillCooldowns cooldowns) {
-        return SkillOverride.ofSkill("aftershock", seismicSlam.getSkill(),
+        return SkillOverride.ofSkill(AFTERSHOCK, seismicSlam.getSkill(),
                 tier -> new AftershockInteraction(seismicSlam.getSkill(), levels, costs, effects, state, damage,
                         cooldowns,
-                        tier.getAugment().value("cooldown-per-hit", tier.getTier()),
-                        tier.getAugment().value("fall-damage-multiplier", tier.getTier())));
+                        tier.value(COOLDOWN_SHARE_PER_HIT),
+                        tier.value(FALL_DAMAGE_MULTIPLIER)));
     }
 
     @Provides
@@ -80,18 +96,18 @@ public interface BruteOverrides {
     static SkillOverride rampage(TakedownInteraction takedown, SkillLevelService levels, SkillCosts costs,
                                  TaskScheduler scheduler, EffectManager effects, ActorStateStore state,
                                  DamageEventProcessor damage, SkillCooldowns cooldowns) {
-        return SkillOverride.ofSkill("rampage", takedown.getSkill(),
+        return SkillOverride.ofSkill(RAMPAGE, takedown.getSkill(),
                 tier -> new RampageInteraction(takedown.getSkill(), levels, costs, scheduler, effects, state, damage,
                         cooldowns,
-                        tier.getAugment().value("velocity-increase", tier.getTier()),
-                        tier.getAugment().value("cooldown-on-hit", tier.getTier())));
+                        tier.value(VELOCITY_INCREASE),
+                        tier.value(COOLDOWN_ON_HIT)));
     }
 
     /** Bellow keeps Threatening Shout's behaviour and widens the radius it hits in. */
     @Provides
     @IntoSet
     static SkillOverride bellow(ThreateningShoutInteraction shout) {
-        return SkillOverride.ofSkill("bellow", shout.getSkill(), tier -> shout)
-                .withStats(SkillOverride.StatChange.multiplier(SkillStat.RADIUS, "radius-multiplier"));
+        return SkillOverride.ofSkill(BELLOW, shout.getSkill(), tier -> shout)
+                .withStats(SkillOverride.StatChange.multiplier(SkillStat.RADIUS, RADIUS_MULTIPLIER));
     }
 }

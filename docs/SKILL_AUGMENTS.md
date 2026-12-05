@@ -160,7 +160,7 @@ pierces, chains and shared hits in its projectile; Phantom Blade does chains and
 Shared mechanics for the second wave of overrides, in `champions.skills.charges`:
 
 - **Extra charges.** `ChargeOverrides.extraCharges(augmentId, skillCharges, skill...)` gives a cooldown skill the augment's
-  `charges` uses (declare `.value(number("charges", 2))`). Each use pays a charge through `SkillCharges`; the skill's own
+  `charges` uses (declare `.value(CHARGES, 2)`). Each use pays a charge through `SkillCharges`; the skill's own
   cooldown, started through `SkillCosts` with its floor, is the recharge of the next charge, and one comes back each
   cooldown. The action bar shows one square per charge and the time to the next. Charges are refilled on death. Not for
   delayed cooldowns or prepared arrows, whose cooldown starts later: a rewrite of those calls `SkillCharges.pay` itself.

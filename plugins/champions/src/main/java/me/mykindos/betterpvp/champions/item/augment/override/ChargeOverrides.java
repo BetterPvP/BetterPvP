@@ -7,25 +7,26 @@ import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModification;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
+import me.mykindos.betterpvp.champions.item.augment.AugmentId;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
 
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.CHARGES;
+
 /**
- * Overrides that change how many uses a skill holds (CLANS-298), driven by the augment's {@code charges} value. A role
- * binds one for its augment with {@code @Provides @IntoSet SkillOverride}:
+ * Overrides that change how many uses a skill holds (CLANS-298), driven by the augment's {@code CHARGES} value. A
+ * role binds one for its augment with {@code @Provides @IntoSet SkillOverride}:
  * <ul>
  *     <li>{@link #extraCharges}: a cooldown skill with one use per cooldown gets {@code charges} uses, one coming back
- *     each cooldown ({@link SkillCharges}). Its augment declares {@code .value(number("charges", 2))}.</li>
+ *     each cooldown ({@link SkillCharges}). Its augment declares {@code .value(CHARGES, 2)}.</li>
  *     <li>{@link #raiseChargeCap}: a skill that already keeps charges of its own (Flash, Swordsmanship, Deflection)
- *     holds {@code charges} more. Its augment declares {@code .value(number("charges", 1))}.</li>
+ *     holds {@code charges} more. Its augment declares {@code .value(CHARGES, 1)}.</li>
  * </ul>
  * Both change the skill's {@link SkillStat#CHARGES} stat for the player with the augment only.
  */
 public final class ChargeOverrides {
-
-    private static final String CHARGES = "charges";
 
     private ChargeOverrides() {
     }
@@ -37,7 +38,7 @@ public final class ChargeOverrides {
      *                  cooldown, no prepared arrow, whose cooldown starts on the shot)
      * @return the override giving each skill the augment's {@code charges} uses in all
      */
-    public static @NotNull SkillOverride extraCharges(@NotNull String augmentId, @NotNull SkillCharges charges,
+    public static @NotNull SkillOverride extraCharges(@NotNull AugmentId augmentId, @NotNull SkillCharges charges,
                                                       @NotNull Skill... skills) {
         final Set<Skill> targets = Set.of(skills);
         return SkillOverride.wrapping(augmentId,
@@ -45,7 +46,7 @@ public final class ChargeOverrides {
                                 && !cooldown.isDelayedSkill() && !(skill instanceof PreparedArrowSkill),
                         (base, tier) -> new ChargesInteraction<>(base, charges))
                 .withStats((player, skill, stat, tier) -> stat == SkillStat.CHARGES
-                        ? SkillStatModification.flat(tier.getAugment().value(CHARGES, tier.getTier()) - 1)
+                        ? SkillStatModification.flat(tier.value(CHARGES) - 1)
                         : SkillStatModification.NONE);
     }
 
@@ -55,7 +56,7 @@ public final class ChargeOverrides {
      *                  {@link SkillStat#CHARGES}
      * @return the override adding the augment's {@code charges} to each skill's maximum, its behaviour unchanged
      */
-    public static @NotNull SkillOverride raiseChargeCap(@NotNull String augmentId, @NotNull Skill... skills) {
+    public static @NotNull SkillOverride raiseChargeCap(@NotNull AugmentId augmentId, @NotNull Skill... skills) {
         final Set<Skill> targets = Set.of(skills);
         return SkillOverride.of(augmentId, targets::contains, (base, tier) -> base)
                 .withStats(SkillOverride.StatChange.flat(SkillStat.CHARGES, CHARGES));

@@ -11,7 +11,9 @@ import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatFloors;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.Sever;
 import me.mykindos.betterpvp.champions.item.augment.AugmentContext;
+import me.mykindos.betterpvp.champions.item.augment.AugmentId;
 import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentKind;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
@@ -50,7 +52,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValue.number;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.CHARGES;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.OVERCHARGE;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.TWIN_EDGE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -120,8 +124,8 @@ class SkillChargesTest {
         hooks = new SkillCooldowns(cooldowns, charges, () -> chains);
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(sockets.getOrDefault(player.getUniqueId(), List.of())),
-                List.of(ChargeOverrides.extraCharges("twin-edge", charges, sever),
-                        ChargeOverrides.raiseChargeCap("overcharge", deflection)));
+                List.of(ChargeOverrides.extraCharges(TWIN_EDGE, charges, sever),
+                        ChargeOverrides.raiseChargeCap(OVERCHARGE, deflection)));
         modifier[0] = new OverrideStatModifier(() -> overrides);
         base = new Base(sever, costs);
         server.getPluginManager().registerEvents(charges, MockBukkit.createMockPlugin());
@@ -137,7 +141,7 @@ class SkillChargesTest {
     @Test
     @DisplayName("with a 2-charge crystal Alice uses the skill twice in a row, and gets a charge back each cooldown")
     void twoChargesEndToEnd() {
-        sockets.put(alice.getUniqueId(), List.of(tier("twin-edge", "charges", 2)));
+        sockets.put(alice.getUniqueId(), List.of(tier(TWIN_EDGE, 2)));
         final SkillInteractionBinding alices = overrides.override(alice, sever, SkillType.SWORD, base);
         assertInstanceOf(ChargesInteraction.class, alices);
         final SkillInteraction<?> chargesInteraction = (SkillInteraction<?>) alices;
@@ -162,7 +166,7 @@ class SkillChargesTest {
     @Test
     @DisplayName("Bob, without the crystal, keeps one use per cooldown on the same skill")
     void onlyTheHolder() {
-        sockets.put(alice.getUniqueId(), List.of(tier("twin-edge", "charges", 2)));
+        sockets.put(alice.getUniqueId(), List.of(tier(TWIN_EDGE, 2)));
         assertNull(overrides.override(bob, sever, SkillType.SWORD, base));
         assertEquals(1, charges.getMaxCharges(bob, sever));
         assertEquals(2, charges.getMaxCharges(alice, sever));
@@ -174,7 +178,7 @@ class SkillChargesTest {
     @Test
     @DisplayName("charges come back in full on death")
     void deathRefills() {
-        sockets.put(alice.getUniqueId(), List.of(tier("twin-edge", "charges", 2)));
+        sockets.put(alice.getUniqueId(), List.of(tier(TWIN_EDGE, 2)));
         final SkillInteraction<?> chargesInteraction =
                 (SkillInteraction<?>) overrides.override(alice, sever, SkillType.SWORD, base);
         use(chargesInteraction, alice);
@@ -191,7 +195,7 @@ class SkillChargesTest {
     @Test
     @DisplayName("a cap crystal raises the charges of a skill that has its own, for the holder, and keeps its behaviour")
     void raiseCap() {
-        sockets.put(alice.getUniqueId(), List.of(tier("overcharge", "charges", 1)));
+        sockets.put(alice.getUniqueId(), List.of(tier(OVERCHARGE, 1)));
         final Base deflecting = new Base(deflection, mock(SkillCosts.class));
 
         assertSame(deflecting, overrides.override(alice, deflection, SkillType.PASSIVE_B, deflecting));
@@ -221,7 +225,7 @@ class SkillChargesTest {
         verify(cooldowns).removeCooldown(alice, "Sever", false);
         assertFalse(hooks.reset(alice, sever), "nothing to reset");
 
-        sockets.put(alice.getUniqueId(), List.of(tier("twin-edge", "charges", 2)));
+        sockets.put(alice.getUniqueId(), List.of(tier(TWIN_EDGE, 2)));
         final SkillInteraction<?> chargesInteraction =
                 (SkillInteraction<?>) overrides.override(alice, sever, SkillType.SWORD, base);
         use(chargesInteraction, alice);
@@ -235,7 +239,7 @@ class SkillChargesTest {
     @DisplayName("make ready, on the skill in a slot, refills charges to the most and resets the cooldown")
     void makeReadyBySlot() {
         when(chains.getSkillIn(alice, SkillType.SWORD)).thenReturn(sever);
-        sockets.put(alice.getUniqueId(), List.of(tier("twin-edge", "charges", 2)));
+        sockets.put(alice.getUniqueId(), List.of(tier(TWIN_EDGE, 2)));
         final SkillInteraction<?> chargesInteraction =
                 (SkillInteraction<?>) overrides.override(alice, sever, SkillType.SWORD, base);
         use(chargesInteraction, alice);
@@ -315,10 +319,11 @@ class SkillChargesTest {
         return player.getUniqueId() + name;
     }
 
-    private static SkillAugmentTier tier(String id, String value, double amount) {
-        final SkillAugment augment = SkillAugment.builder(id, id, AugmentKind.SKILL_OVERRIDE, ItemRarity.LEGENDARY, 1)
-                .skill(Role.ASSASSIN, "Sever", SkillType.SWORD)
-                .value(number(value, amount))
+    private static SkillAugmentTier tier(AugmentId id, double charges) {
+        final SkillAugment augment = SkillAugment.builder(id, id.value(), AugmentKind.SKILL_OVERRIDE,
+                        ItemRarity.LEGENDARY, 1)
+                .skill(Role.ASSASSIN, Sever.class, SkillType.SWORD)
+                .value(CHARGES, charges)
                 .weights(1, 1).build();
         return new SkillAugmentTier(augment, 1, mock(AugmentItemTypes.class));
     }

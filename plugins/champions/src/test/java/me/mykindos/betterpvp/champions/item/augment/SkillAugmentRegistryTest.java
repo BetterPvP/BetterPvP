@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableItem;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
@@ -130,10 +131,14 @@ class SkillAugmentRegistryTest {
                 continue;
             }
             final List<Skill> targets = skills.stream().filter(augment::appliesTo).toList();
-            assertEquals(1 + augment.getAlternativeSkillNames().size(), targets.size(),
+            assertEquals(1 + augment.getAlternativeSkills().size(), targets.size(),
                     augment.getId() + " targets " + targets);
             for (Skill target : targets) {
+                // The catalogue names the role and slot itself, and works the lore's skill name out of the class
                 assertEquals(augment.getSkillType(), target.getType(), augment.getId());
+                assertEquals(augment.getSkillRole(), target.getClassType(), augment.getId());
+                assertEquals(target.getDisplayName(), Translations.component(
+                        SkillAugment.skillNameKey(augment.getSkillRole(), target.getClass())), augment.getId());
             }
         }
     }

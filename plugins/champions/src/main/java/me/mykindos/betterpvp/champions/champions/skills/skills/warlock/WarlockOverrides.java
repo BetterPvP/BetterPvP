@@ -25,6 +25,17 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.ALLIES;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.CHARGES;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DAMAGE;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RANGE;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.BLOOD_PACT;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.CHAIN_OF_SOULS;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.CRIMSON_TIDE;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.HEMORRHAGE;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.MARTYR;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.TWIN_SHADE;
+
 /**
  * The Warlock's skill-specific behaviour overrides (CLANS-228): Crimson Tide rewrites Blood Sphere, Blood Pact rewrites
  * Bloodshed. The third wave (CLANS-304): Hemorrhage rewrites Leech, Martyr Blood Barrier, Twin Shade Clone and Chain of
@@ -37,7 +48,7 @@ public interface WarlockOverrides {
     @IntoSet
     static SkillOverride crimsonTide(BloodSphereInteraction bloodSphere, SkillLevelService levels, SkillCosts costs,
                                      ActorStateStore state, ClientManager clients) {
-        return SkillOverride.ofSkill("crimson-tide", bloodSphere.getSkill(),
+        return SkillOverride.ofSkill(CRIMSON_TIDE, bloodSphere.getSkill(),
                 tier -> new CrimsonTideInteraction(bloodSphere, levels, costs, state,
                         player -> clients.search().online(player).getGamer().isHoldingRightClick()));
     }
@@ -46,9 +57,9 @@ public interface WarlockOverrides {
     @IntoSet
     static SkillOverride bloodPact(BloodshedInteraction bloodshed, SkillLevelService levels, SkillCosts costs,
                                    DamageEventProcessor damage) {
-        return SkillOverride.ofSkill("blood-pact", bloodshed.getSkill(),
+        return SkillOverride.ofSkill(BLOOD_PACT, bloodshed.getSkill(),
                 tier -> new BloodPactInteraction(bloodshed, levels, costs, damage,
-                        tier.getAugment().value("damage", tier.getTier())));
+                        tier.value(DAMAGE)));
     }
 
     // Third wave (CLANS-304)
@@ -56,33 +67,33 @@ public interface WarlockOverrides {
     @Provides
     @IntoSet
     static SkillOverride hemorrhage(LeechInteraction leech) {
-        return SkillOverride.ofSkill("hemorrhage", leech.getSkill(),
-                tier -> new HemorrhageInteraction(leech, tier.getAugment().value("range", tier.getTier())));
+        return SkillOverride.ofSkill(HEMORRHAGE, leech.getSkill(),
+                tier -> new HemorrhageInteraction(leech, tier.value(RANGE)));
     }
 
     @Provides
     @IntoSet
     static SkillOverride martyr(BloodBarrierInteraction barrier) {
-        return SkillOverride.ofSkill("martyr", barrier.getSkill(), tier -> new MartyrInteraction(barrier));
+        return SkillOverride.ofSkill(MARTYR, barrier.getSkill(), tier -> new MartyrInteraction(barrier));
     }
 
     @Provides
     @IntoSet
     static SkillOverride twinShade(CloneInteraction clone, SkillCharges charges) {
-        return SkillOverride.ofSkill("twin-shade", clone.getSkill(),
+        return SkillOverride.ofSkill(TWIN_SHADE, clone.getSkill(),
                         tier -> new TwinShadeInteraction(clone, charges,
-                                (int) tier.getAugment().value("charges", tier.getTier())))
+                                (int) tier.value(CHARGES)))
                 // Clone holds one use of its own: the crystal's charges are that and one more
                 .withStats((player, skill, stat, tier) -> stat == SkillStat.CHARGES
-                        ? SkillStatModification.flat(tier.getAugment().value("charges", tier.getTier()) - 1)
+                        ? SkillStatModification.flat(tier.value(CHARGES) - 1)
                         : SkillStatModification.NONE);
     }
 
     @Provides
     @IntoSet
     static SkillOverride chainOfSouls(SoulBondsInteraction soulBonds) {
-        return SkillOverride.ofSkill("chain-of-souls", soulBonds.getSkill(),
+        return SkillOverride.ofSkill(CHAIN_OF_SOULS, soulBonds.getSkill(),
                 tier -> new ChainOfSoulsInteraction(soulBonds,
-                        (int) tier.getAugment().value("allies", tier.getTier())));
+                        (int) tier.value(ALLIES)));
     }
 }

@@ -14,50 +14,37 @@ import java.util.List;
  * One tunable number of a {@link SkillAugment}, with a default for each tier. A single default is used for every
  * tier. The live values are read from config by {@link SkillAugment#load(AugmentConfig)}.
  *
- * @param name     the config key of this value, in kebab case
- * @param format   how the value is shown in lore
+ * @param key      the value's name and format, shared with the override that reads it
  * @param defaults the default for each tier, or one default for all of them
  */
-public record AugmentValue(@NotNull String name, @NotNull Format format, @NotNull List<Double> defaults) {
+public record AugmentValue(@NotNull AugmentValueKey key, @NotNull List<Double> defaults) {
 
     public AugmentValue {
-        Preconditions.checkArgument(name.matches("[a-z0-9]+(-[a-z0-9]+)*"), "Value name %s is not kebab case", name);
-        Preconditions.checkArgument(!defaults.isEmpty(), "Value %s has no default", name);
+        Preconditions.checkArgument(!defaults.isEmpty(), "Value %s has no default", key.name());
         defaults = List.copyOf(defaults);
     }
 
-    /** A fraction shown as a percentage, so {@code 0.16} reads as 16%. */
-    public static AugmentValue percent(String name, double... perTier) {
-        return new AugmentValue(name, Format.PERCENT, box(perTier));
-    }
-
-    /** A plain count or amount. */
-    public static AugmentValue number(String name, double... perTier) {
-        return new AugmentValue(name, Format.NUMBER, box(perTier));
-    }
-
-    /** A time in seconds. */
-    public static AugmentValue seconds(String name, double... perTier) {
-        return new AugmentValue(name, Format.SECONDS, box(perTier));
-    }
-
-    /** A distance in blocks. */
-    public static AugmentValue blocks(String name, double... perTier) {
-        return new AugmentValue(name, Format.BLOCKS, box(perTier));
-    }
-
-    /** An angle in degrees. */
-    public static AugmentValue degrees(String name, double... perTier) {
-        return new AugmentValue(name, Format.DEGREES, box(perTier));
+    /**
+     * @param key     the value's name and format
+     * @param perTier the default for each tier, or one default for all of them
+     */
+    public static AugmentValue of(@NotNull AugmentValueKey key, double... perTier) {
+        return new AugmentValue(key, Arrays.stream(perTier).boxed().toList());
     }
 
     /**
-     * A factor something is multiplied by, written as the size of the change it makes: {@code 1.5} reads as 50% and
-     * {@code 0.65} as 35%. The description says which way the change goes ("increases … by", "reduced by"), so a
-     * multiplier keeps to the side of 1 its defaults are on: see {@link #accepts(double)}.
+     * @return the config key of this value, in kebab case
      */
-    public static AugmentValue multiplier(String name, double... perTier) {
-        return new AugmentValue(name, Format.MULTIPLIER, box(perTier));
+    public @NotNull String name() {
+        return key.name();
+    }
+
+    /**
+     * @return how the value is shown in lore. A multiplier's description says which way the change goes ("increases
+     * … by", "reduced by"), so a multiplier keeps to the side of 1 its defaults are on: see {@link #accepts(double)}.
+     */
+    public @NotNull Format format() {
+        return key.format();
     }
 
     /**
@@ -77,7 +64,7 @@ public record AugmentValue(@NotNull String name, @NotNull Format format, @NotNul
      * @return true if the lore stays right with {@code value}
      */
     public boolean accepts(double value) {
-        if (format != Format.MULTIPLIER) {
+        if (format() != Format.MULTIPLIER) {
             return true;
         }
         final double sign = Math.signum(defaults.getFirst() - 1);
@@ -88,11 +75,7 @@ public record AugmentValue(@NotNull String name, @NotNull Format format, @NotNul
      * @return {@code value} as shown in lore, in the colour of a lore value
      */
     public @NotNull Component render(double value) {
-        return Component.text(format.text(value), NamedTextColor.GREEN);
-    }
-
-    private static List<Double> box(double[] perTier) {
-        return Arrays.stream(perTier).boxed().toList();
+        return Component.text(format().text(value), NamedTextColor.GREEN);
     }
 
     /**

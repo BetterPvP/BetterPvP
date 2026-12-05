@@ -5,6 +5,8 @@ import lombok.Setter;
 import org.bukkit.Location;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.util.Vector;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +37,11 @@ public class ThrowableItem {
     private boolean removeInWater;
 
     private Location lastLocation;
+    /**
+     * Its velocity at the last check, with {@link #lastLocation}: the flight it was on, which a block it has since
+     * flown into cuts short. Null until first recorded.
+     */
+    private @Nullable Vector lastVelocity;
 
     @Setter
     private boolean canHitFriendlies;

@@ -4,6 +4,9 @@ import com.destroystokyo.paper.event.entity.EntityJumpEvent;
 import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.PacketEventsAPI;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.Consumable;
+import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import me.mykindos.betterpvp.core.block.SmartBlockFactory;
@@ -74,6 +77,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.atLeast;
@@ -137,6 +141,39 @@ class InteractionListenerTest {
         assertEquals(List.of(InteractionInputs.RIGHT_CLICK, InteractionInputs.SHIFT_LEFT_CLICK,
                 InteractionInputs.SHIFT_RIGHT_CLICK, InteractionInputs.LEFT_CLICK), inputs());
         assertTrue(right.isCancelled());
+    }
+
+    @Test
+    void aTakenRightClickLeavesASwordsBlockPoseUp() {
+        // A weapon sword's use is a block pose that never eats it. Denying that use on every click a channel keeps
+        // made the sword drop and rise again with each repeated click.
+        final ItemStack sword = new ItemStack(Material.IRON_SWORD);
+        sword.setData(DataComponentTypes.CONSUMABLE, Consumable.consumable()
+                .consumeSeconds(Float.MAX_VALUE)
+                .animation(ItemUseAnimation.BLOCK)
+                .build());
+        when(itemFactory.fromItemStack(argThat(stack -> stack != null && stack.getType() == Material.IRON_SWORD)))
+                .thenReturn(Optional.of(item));
+        hold(sword);
+        // An item whose use is anything else (eating, drinking, a wand with none) is still stopped
+        assertTrue(InteractionListener.keepsBlockPose(Action.RIGHT_CLICK_AIR, sword));
+        assertFalse(InteractionListener.keepsBlockPose(Action.LEFT_CLICK_AIR, sword));
+        assertFalse(InteractionListener.keepsBlockPose(Action.RIGHT_CLICK_AIR, wand));
+        assertFalse(InteractionListener.keepsBlockPose(Action.RIGHT_CLICK_AIR, new ItemStack(Material.BREAD)));
+
+        // Built with the sword itself: MockBukkit's inventory copy drops its data components
+        final PlayerInteractEvent air = new PlayerInteractEvent(player, Action.RIGHT_CLICK_AIR, sword, null,
+                BlockFace.UP, EquipmentSlot.HAND);
+        listener.onInteract(air);
+        final PlayerInteractEvent onBlock = new PlayerInteractEvent(player, Action.RIGHT_CLICK_BLOCK, sword,
+                block(Material.STONE), BlockFace.UP, EquipmentSlot.HAND);
+        listener.onInteract(onBlock);
+
+        assertEquals(List.of(InteractionInputs.RIGHT_CLICK, InteractionInputs.RIGHT_CLICK), inputs());
+        assertEquals(Event.Result.DEFAULT, air.useItemInHand(), "the sword stays raised");
+        assertEquals(Event.Result.DEFAULT, onBlock.useItemInHand(), "the sword stays raised");
+        assertEquals(Event.Result.DENY, onBlock.useInteractedBlock(), "the block still isn't used");
+
     }
 
     @Test

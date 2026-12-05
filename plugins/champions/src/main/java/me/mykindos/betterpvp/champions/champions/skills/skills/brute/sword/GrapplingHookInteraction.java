@@ -14,8 +14,9 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * Grappling Hook (CLANS-228), the skill-specific override of Flesh Hook: the hook pulls the brute to what it hits
- * instead of pulling the enemy to them. An enemy it catches still takes Flesh Hook's damage; a hook that lands on a
- * block pulls the brute there and deals nothing. The brute takes no fall damage until they next touch the ground.
+ * instead of pulling the enemy to them. An enemy it catches still takes Flesh Hook's damage; a hook that strikes a
+ * block, the side of a wall or a ceiling as much as the ground, pulls the brute to the point it struck and deals
+ * nothing. The brute takes no fall damage until they next touch the ground.
  * <p>
  * The charge, the throw, the cooldown and the projectile augments are Flesh Hook's own; only what a hook does when it
  * lands changes. Only the player with the crystal in their held sword gets this; everyone else's Flesh Hook is Flesh

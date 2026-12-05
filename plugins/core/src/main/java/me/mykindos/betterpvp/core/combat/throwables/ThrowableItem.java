@@ -21,6 +21,14 @@ public class ThrowableItem {
     private final long creationTime;
 
     private boolean collideGround;
+    /**
+     * Whether flying into a block, on any face, stops the item where it struck and counts as hitting the ground
+     * there. Without it an item only lands once it rests on top of a block, after it has slid down or bounced off
+     * any wall it met.
+     */
+    private boolean stopAtBlocks;
+    /** Whether it has stopped against a block ({@link #stopAtBlocks}). */
+    private boolean stopped;
     private boolean removeOnCollision;
     private boolean singleCollision;
     private double collisionRadius = 0.4;

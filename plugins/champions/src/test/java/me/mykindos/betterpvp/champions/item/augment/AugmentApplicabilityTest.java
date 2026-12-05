@@ -159,7 +159,7 @@ class AugmentApplicabilityTest {
         build.add(knightsFireBlast);
         assertFalse(augments(knightsFireBlast).has("meteor"));
 
-        sockets.put(Material.LEATHER_CHESTPLATE, List.of(tier("ambush", 2)));
+        sockets.put(Material.LEATHER_CHESTPLATE, List.of(tier("ambush", 1)));
         player.getInventory().setItem(EquipmentSlot.CHEST, new ItemStack(Material.LEATHER_CHESTPLATE));
         assertTrue(augments(backstab).has("ambush"));
         assertFalse(augments(smokeBomb).has("ambush"), "Ambush is Backstab's");

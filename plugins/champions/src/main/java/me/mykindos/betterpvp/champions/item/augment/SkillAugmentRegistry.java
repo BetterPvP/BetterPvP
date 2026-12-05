@@ -51,6 +51,8 @@ public class SkillAugmentRegistry implements Reloadable {
     private final Map<String, SkillAugment> augments = new LinkedHashMap<>();
     private final Map<NamespacedKey, SkillAugmentTier> tiers = new LinkedHashMap<>();
     private final Map<NamespacedKey, AugmentCrystalItem> crystals = new LinkedHashMap<>();
+    /** The keys of tiers augments no longer have, each to the tier it now loads as. */
+    private final Map<NamespacedKey, SkillAugmentTier> legacyTiers = new LinkedHashMap<>();
     private final AugmentReroll reroll = new AugmentReroll(this::getAugments);
 
     @Inject
@@ -141,7 +143,21 @@ public class SkillAugmentRegistry implements Reloadable {
             tiers.put(socketable.getKey(), socketable);
             crystals.put(socketable.getKey(), crystal);
         }
+        registerLegacyKeys(augment);
         log.info("Registered augment {} with {} tiers", augment.getId(), augment.getTiers()).submit();
+    }
+
+    /**
+     * Makes crystals and sockets saved at a tier {@code augment} no longer has load as its top tier.
+     */
+    private void registerLegacyKeys(@NotNull SkillAugment augment) {
+        final SkillAugmentTier top = tiers.get(augment.socketableKey(augment.legacyTier()));
+        for (NamespacedKey legacy : augment.legacySocketableKeys()) {
+            socketableRegistry.registerAlias(legacy, top);
+            itemRegistry.registerAlias(new NamespacedKey(legacy.getNamespace(), legacy.getKey() + "_crystal"),
+                    augment.crystalKey(augment.legacyTier()));
+            legacyTiers.put(legacy, top);
+        }
     }
 
     /**
@@ -167,10 +183,11 @@ public class SkillAugmentRegistry implements Reloadable {
 
     /**
      * @param key a socketable key, such as {@code champions:multishot_2}
-     * @return the augment tier socketed under that key
+     * @return the augment tier socketed under that key; a key of a tier the augment no longer has gives its top tier
      */
     public @NotNull Optional<SkillAugmentTier> getTier(@NotNull NamespacedKey key) {
-        return Optional.ofNullable(tiers.get(key));
+        final SkillAugmentTier tier = tiers.get(key);
+        return Optional.ofNullable(tier != null ? tier : legacyTiers.get(key));
     }
 
     /**

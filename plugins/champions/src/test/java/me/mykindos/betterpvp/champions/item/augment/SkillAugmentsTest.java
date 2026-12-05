@@ -9,6 +9,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -61,16 +62,48 @@ class SkillAugmentsTest {
     }
 
     @Test
-    @DisplayName("has one skill-specific augment per role that is a single-tier Legendary")
-    void legendaryPerRole() {
-        final Set<Object> roles = new HashSet<>();
+    @DisplayName("has two skill-specific overrides per role, and every behaviour override has a single tier")
+    void singleTierOverrides() {
+        final Map<Object, Integer> perRole = new HashMap<>();
         for (SkillAugment augment : augments) {
-            if (augment.getKind() == AugmentKind.SKILL_OVERRIDE && augment.getBaseRarity() == ItemRarity.LEGENDARY) {
+            if (augment.getKind().isOverride()) {
                 assertEquals(1, augment.getTiers(), augment.getId());
-                assertTrue(roles.add(augment.getSkillRole()), "Two legendaries for " + augment.getSkillRole());
+            }
+            if (augment.getKind() == AugmentKind.SKILL_OVERRIDE) {
+                perRole.merge(augment.getSkillRole(), 1, Integer::sum);
             }
         }
-        assertEquals(6, roles.size());
+        assertEquals(6, perRole.size());
+        perRole.forEach((role, count) -> assertEquals(2, count, "Skill-specific overrides of " + role));
+    }
+
+    @Test
+    @DisplayName("level and stat augments keep their tiers")
+    void levelAndStatTiers() {
+        final Map<String, Integer> expected = Map.of("sword-mastery", 2, "axe-mastery", 2, "bow-mastery", 2,
+                "passive-mastery", 1, "swiftness", 4, "efficiency", 4, "potency", 3, "persistence", 3, "expanse", 3);
+        for (SkillAugment augment : augments) {
+            if (!augment.getKind().isOverride()) {
+                assertEquals(expected.get(augment.getId()), augment.getTiers(), augment.getId());
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("an override cut down to one tier keeps its old top tier's values and rarity")
+    void cutDownOverridesKeepTheirTopTier() {
+        final Map<String, SkillAugment> byId = new HashMap<>();
+        augments.forEach(augment -> byId.put(augment.getId(), augment));
+        assertEquals(3, byId.get("multishot").getFormerTiers());
+        assertEquals(ItemRarity.LEGENDARY, byId.get("multishot").rarity(1));
+        assertEquals(0.70, byId.get("multishot").value("damage", 1), 1e-9);
+        assertEquals(ItemRarity.EPIC, byId.get("pierce").rarity(1));
+        assertEquals(2, byId.get("pierce").value("pierces", 1), 1e-9);
+        assertEquals(ItemRarity.EPIC, byId.get("blood-pact").rarity(1));
+        assertEquals(0.75, byId.get("blood-pact").value("damage", 1), 1e-9);
+        assertEquals(ItemRarity.LEGENDARY, byId.get("ambush").rarity(1));
+        assertEquals(180, byId.get("ambush").value("arc", 1), 1e-9);
+        assertEquals(1, byId.get("shadowstep").getFormerTiers());
     }
 
     @Test

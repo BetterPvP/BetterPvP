@@ -37,6 +37,11 @@ public final class SkillAugment {
     private final @NotNull AugmentKind kind;
     private final @NotNull ItemRarity baseRarity;
     private final int tiers;
+    /**
+     * How many tiers the augment had before it was cut down to {@link #tiers}, such as a behaviour override made
+     * single-tier. Crystals and sockets saved at one of the dropped tiers load as the top tier.
+     */
+    private final int formerTiers;
     private final @NotNull AugmentTarget target;
     private final @Nullable Role skillRole;
     private final @Nullable String skillName;
@@ -66,6 +71,8 @@ public final class SkillAugment {
         Preconditions.checkArgument(builder.tiers >= 1, "Augment %s has no tiers", builder.id);
         Preconditions.checkArgument(builder.baseRarity.ordinal() + builder.tiers - 1 <= ItemRarity.LEGENDARY.ordinal(),
                 "Augment %s would reach past Legendary at its top tier", builder.id);
+        Preconditions.checkArgument(builder.formerTiers == 0 || builder.formerTiers > builder.tiers,
+                "Augment %s must have had more tiers than it has now", builder.id);
         Preconditions.checkArgument((builder.target == AugmentTarget.SKILL) == (builder.skillName != null),
                 "Augment %s must name a skill exactly when it targets one", builder.id);
         for (AugmentValue value : builder.values) {
@@ -80,6 +87,7 @@ public final class SkillAugment {
         this.kind = builder.kind;
         this.baseRarity = builder.baseRarity;
         this.tiers = builder.tiers;
+        this.formerTiers = Math.max(builder.tiers, builder.formerTiers);
         this.target = builder.target;
         this.skillRole = builder.skillRole;
         this.skillName = builder.skillName;
@@ -134,6 +142,41 @@ public final class SkillAugment {
      */
     public @NotNull NamespacedKey crystalKey(int tier) {
         return new NamespacedKey(NAMESPACE, socketableKey(tier).getKey() + "_crystal");
+    }
+
+    /**
+     * @param tier a tier as saved on an item or typed in a command, which may be one the augment no longer has
+     * @return {@code tier} kept within the tiers the augment has now, so a dropped higher tier reads as the top one
+     */
+    public int clampTier(int tier) {
+        return Math.max(1, Math.min(tiers, tier));
+    }
+
+    /**
+     * @return the socketable keys of the tiers this augment no longer has, such as {@code champions:multishot_3} for
+     * a once three-tier Multishot, each to load as {@link #legacyTier}
+     */
+    public @NotNull List<NamespacedKey> legacySocketableKeys() {
+        final List<NamespacedKey> keys = new ArrayList<>(formerTiers - tiers);
+        for (int tier = tiers + 1; tier <= formerTiers; tier++) {
+            keys.add(new NamespacedKey(NAMESPACE, id.replace('-', '_') + "_" + tier));
+        }
+        return keys;
+    }
+
+    /**
+     * @return the tier a crystal or socket saved at a dropped tier loads as: the top tier
+     */
+    public int legacyTier() {
+        return tiers;
+    }
+
+    /**
+     * @return the tier whose path in {@code augments.yml} holds the values of {@code tier}. A cut-down augment's top
+     * tier keeps its old top tier's path, so values tuned there carry over.
+     */
+    int configTier(int tier) {
+        return tier == tiers ? formerTiers : tier;
     }
 
     /**
@@ -252,7 +295,7 @@ public final class SkillAugment {
         for (int tier = 1; tier <= tiers; tier++) {
             for (int i = 0; i < values.size(); i++) {
                 final AugmentValue value = values.get(i);
-                final String path = id + ".tiers." + tier + "." + value.name();
+                final String path = id + ".tiers." + configTier(tier) + "." + value.name();
                 tierValues[tier - 1][i] = config.get(path, value.defaultAt(tier), Number.class).doubleValue();
             }
         }
@@ -323,6 +366,7 @@ public final class SkillAugment {
         private final AugmentKind kind;
         private final ItemRarity baseRarity;
         private final int tiers;
+        private int formerTiers;
         private AugmentTarget target = AugmentTarget.ANY;
         private Role skillRole;
         private String skillName;
@@ -381,6 +425,16 @@ public final class SkillAugment {
 
         public Builder value(AugmentValue value) {
             this.values.add(value);
+            return this;
+        }
+
+        /**
+         * Marks the augment as cut down from {@code formerTiers} tiers to the tiers it has now. Crystals and sockets
+         * saved at a dropped tier then load as the top tier, and the top tier reads its values from the old top
+         * tier's path in config.
+         */
+        public Builder formerTiers(int formerTiers) {
+            this.formerTiers = formerTiers;
             return this;
         }
 

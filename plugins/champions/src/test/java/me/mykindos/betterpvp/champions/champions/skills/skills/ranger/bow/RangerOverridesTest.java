@@ -120,16 +120,13 @@ class RangerOverridesTest {
     }
 
     @Test
-    @DisplayName("Wildfire replaces Alice's Napalm Arrow, growing 1 block a second up to 2 / 3 / 4 blocks by tier")
+    @DisplayName("Wildfire replaces Alice's Napalm Arrow, growing 1 block a second up to 4 blocks")
     void wildfireOnlyForAlice() {
-        final double[] expected = {2, 3, 4};
-        for (int tier = 1; tier <= 3; tier++) {
-            held.put(alice.getUniqueId(), List.of(tier("wildfire", tier)));
-            final WildfireInteraction wildfire = assertInstanceOf(WildfireInteraction.class,
-                    overrides.override(alice, napalmArrow.getSkill(), SkillType.BOW, napalmArrow));
-            assertEquals(1.0, wildfire.getGrowthPerSecond(), 1e-9);
-            assertEquals(expected[tier - 1], wildfire.getMaxGrowth(), 1e-9);
-        }
+        held.put(alice.getUniqueId(), List.of(tier("wildfire", 1)));
+        final WildfireInteraction wildfire = assertInstanceOf(WildfireInteraction.class,
+                overrides.override(alice, napalmArrow.getSkill(), SkillType.BOW, napalmArrow));
+        assertEquals(1.0, wildfire.getGrowthPerSecond(), 1e-9);
+        assertEquals(4.0, wildfire.getMaxGrowth(), 1e-9);
         assertNull(overrides.override(bob, napalmArrow.getSkill(), SkillType.BOW, napalmArrow));
     }
 
@@ -143,14 +140,14 @@ class RangerOverridesTest {
     }
 
     @Test
-    @DisplayName("the same crystal keeps the same node; another tier or no crystal swaps it")
+    @DisplayName("the same crystal, or another copy of it, keeps the same node; no crystal swaps it back")
     void cleanSwitchOver() {
         held.put(alice.getUniqueId(), List.of(tier("wildfire", 1)));
         final SkillInteractionBinding first = overrides.override(alice, napalmArrow.getSkill(), SkillType.BOW, napalmArrow);
         assertSame(first, overrides.override(alice, napalmArrow.getSkill(), SkillType.BOW, napalmArrow));
 
-        held.put(alice.getUniqueId(), List.of(tier("wildfire", 2)));
-        assertNotSame(first, overrides.override(alice, napalmArrow.getSkill(), SkillType.BOW, napalmArrow));
+        held.put(alice.getUniqueId(), List.of(tier("wildfire", 1)));
+        assertSame(first, overrides.override(alice, napalmArrow.getSkill(), SkillType.BOW, napalmArrow));
 
         held.remove(alice.getUniqueId());
         assertNull(overrides.override(alice, napalmArrow.getSkill(), SkillType.BOW, napalmArrow));

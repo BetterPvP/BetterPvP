@@ -105,16 +105,13 @@ class WarlockOverridesTest {
     }
 
     @Test
-    @DisplayName("Blood Pact replaces Alice's Bloodshed at 50 / 75% by tier; Bob keeps Bloodshed")
+    @DisplayName("Blood Pact replaces Alice's Bloodshed, sharing 75% of the health as damage; Bob keeps Bloodshed")
     void bloodPactOnlyForAlice() {
-        final double[] expected = {0.50, 0.75};
-        for (int tier = 1; tier <= 2; tier++) {
-            held.put(alice.getUniqueId(), List.of(tier("blood-pact", tier)));
-            final BloodPactInteraction pact = assertInstanceOf(BloodPactInteraction.class,
-                    overrides.override(alice, bloodshed, SkillType.AXE, bloodshedBase));
-            assertSame(bloodshed, pact.getSkill());
-            assertEquals(expected[tier - 1], pact.getDamageShare(), 1e-9);
-        }
+        held.put(alice.getUniqueId(), List.of(tier("blood-pact", 1)));
+        final BloodPactInteraction pact = assertInstanceOf(BloodPactInteraction.class,
+                overrides.override(alice, bloodshed, SkillType.AXE, bloodshedBase));
+        assertSame(bloodshed, pact.getSkill());
+        assertEquals(0.75, pact.getDamageShare(), 1e-9);
         assertNull(overrides.override(bob, bloodshed, SkillType.AXE, bloodshedBase));
     }
 
@@ -128,14 +125,14 @@ class WarlockOverridesTest {
     }
 
     @Test
-    @DisplayName("the same crystal keeps the same node; another tier or no crystal swaps it")
+    @DisplayName("the same crystal, or another copy of it, keeps the same node; no crystal swaps it back")
     void cleanSwitchOver() {
         held.put(alice.getUniqueId(), List.of(tier("blood-pact", 1)));
         final SkillInteractionBinding first = overrides.override(alice, bloodshed, SkillType.AXE, bloodshedBase);
         assertSame(first, overrides.override(alice, bloodshed, SkillType.AXE, bloodshedBase));
 
-        held.put(alice.getUniqueId(), List.of(tier("blood-pact", 2)));
-        assertNotSame(first, overrides.override(alice, bloodshed, SkillType.AXE, bloodshedBase));
+        held.put(alice.getUniqueId(), List.of(tier("blood-pact", 1)));
+        assertSame(first, overrides.override(alice, bloodshed, SkillType.AXE, bloodshedBase));
 
         held.remove(alice.getUniqueId());
         assertNull(overrides.override(alice, bloodshed, SkillType.AXE, bloodshedBase),

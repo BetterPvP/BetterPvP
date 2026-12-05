@@ -97,9 +97,29 @@ class SkillAugmentRegistryTest {
                 assertFalse(augmentTier.canApply(crystal), "A crystal can't hold a crystal");
             }
         }
-        assertEquals(56, tiers);
-        assertEquals(56, registry.getCrystals().size());
-        assertEquals(56, registered.size());
+        assertEquals(41, tiers);
+        assertEquals(41, registry.getCrystals().size());
+        assertEquals(41, registered.size());
+    }
+
+    @Test
+    @DisplayName("a crystal or socket saved at a tier an override no longer has loads as its single tier")
+    void oldTiersLoadAsTheSingleTier() {
+        final SkillAugment multishot = registry.getAugment("multishot").orElseThrow();
+        final SkillAugmentTier single = registry.getTier(multishot.socketableKey(1)).orElseThrow();
+        final NamespacedKey third = new NamespacedKey(SkillAugment.NAMESPACE, "multishot_3");
+        final NamespacedKey second = new NamespacedKey(SkillAugment.NAMESPACE, "multishot_2");
+
+        assertEquals(List.of(second, third), multishot.legacySocketableKeys());
+        assertSame(single, registry.getTier(third).orElseThrow());
+        assertSame(single, registry.getTier(second).orElseThrow());
+        verify(harness.getServices().socketableRegistry()).registerAlias(third, single);
+        assertSame(harness.getServices().itemRegistry().getItem(multishot.crystalKey(1)),
+                harness.getServices().itemRegistry().getItem(new NamespacedKey(SkillAugment.NAMESPACE,
+                        "multishot_3_crystal")));
+        assertEquals(1, multishot.clampTier(3));
+        assertTrue(registry.getAugment("shadowstep").orElseThrow().legacySocketableKeys().isEmpty());
+        assertTrue(registry.getAugment("swiftness").orElseThrow().legacySocketableKeys().isEmpty());
     }
 
     @Test

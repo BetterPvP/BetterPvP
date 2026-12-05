@@ -73,7 +73,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * Silencing Arrow on the shared projectile path for prepared arrows (CLANS-218), with the real Multishot override:
- * Alice holds a bow with Multishot III, Bob holds a plain one, and both play the same Silencing Arrow singleton.
+ * Alice holds a bow with Multishot, Bob holds a plain one, and both play the same Silencing Arrow singleton.
  */
 @DisplayName("Silencing Arrow on the prepared-arrow path")
 class SilencingArrowInteractionTest {
@@ -123,7 +123,7 @@ class SilencingArrowInteractionTest {
                         GenericOverrides.chain(interactions),
                         GenericOverrides.echo(interactions, new Echoes((task, ticks) -> { }))));
         worn.put(alice.getUniqueId(),
-                List.of(new SkillAugmentTier(catalogue.get("multishot"), 3, mock(AugmentItemTypes.class))));
+                List.of(new SkillAugmentTier(catalogue.get("multishot"), 1, mock(AugmentItemTypes.class))));
     }
 
     @AfterEach
@@ -132,7 +132,7 @@ class SilencingArrowInteractionTest {
     }
 
     @Test
-    @DisplayName("Multishot III replaces Alice's Silencing Arrow, and leaves Bob's the skill's own")
+    @DisplayName("Multishot replaces Alice's Silencing Arrow, and leaves Bob's the skill's own")
     void onlyAliceIsOverridden() {
         assertInstanceOf(ProjectileOverride.class, override(alice));
         assertNull(override(bob), "Bob keeps Silencing Arrow's own behaviour");
@@ -160,7 +160,7 @@ class SilencingArrowInteractionTest {
     }
 
     @Test
-    @DisplayName("Multishot III fires 3 arrows at 70% damage that share their hits: a target is silenced once")
+    @DisplayName("Multishot fires 3 arrows at 70% damage that share their hits: a target is silenced once")
     void multishot() {
         prepare(alice);
         final Arrow shot = arrow(alice);

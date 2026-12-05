@@ -131,15 +131,12 @@ class KnightOverridesTest {
     }
 
     @Test
-    @DisplayName("Boomerang replaces Alice's Magnetic Axe at 60 / 75 / 90% by tier; Bob keeps Magnetic Axe")
+    @DisplayName("Boomerang replaces Alice's Magnetic Axe at 90% damage; Bob keeps Magnetic Axe")
     void boomerangOnlyForAlice() {
-        final double[] expected = {0.60, 0.75, 0.90};
-        for (int tier = 1; tier <= 3; tier++) {
-            held.put(alice.getUniqueId(), List.of(tier("boomerang", tier)));
-            final BoomerangInteraction boomerang = assertInstanceOf(BoomerangInteraction.class,
-                    overrides.override(alice, magneticAxeBase.getSkill(), SkillType.AXE, magneticAxeBase));
-            assertEquals(expected[tier - 1], boomerang.getDamageMultiplier(), 1e-9);
-        }
+        held.put(alice.getUniqueId(), List.of(tier("boomerang", 1)));
+        final BoomerangInteraction boomerang = assertInstanceOf(BoomerangInteraction.class,
+                overrides.override(alice, magneticAxeBase.getSkill(), SkillType.AXE, magneticAxeBase));
+        assertEquals(0.90, boomerang.getDamageMultiplier(), 1e-9);
         assertNull(overrides.override(bob, magneticAxeBase.getSkill(), SkillType.AXE, magneticAxeBase));
     }
 
@@ -153,15 +150,15 @@ class KnightOverridesTest {
     }
 
     @Test
-    @DisplayName("the same crystal keeps the same node; another tier or no crystal swaps it")
+    @DisplayName("the same crystal, or another copy of it, keeps the same node; no crystal swaps it back")
     void cleanSwitchOver() {
         held.put(alice.getUniqueId(), List.of(tier("boomerang", 1)));
         final SkillInteractionBinding first = overrides.override(alice, magneticAxeBase.getSkill(), SkillType.AXE,
                 magneticAxeBase);
         assertSame(first, overrides.override(alice, magneticAxeBase.getSkill(), SkillType.AXE, magneticAxeBase));
 
-        held.put(alice.getUniqueId(), List.of(tier("boomerang", 2)));
-        assertNotSame(first, overrides.override(alice, magneticAxeBase.getSkill(), SkillType.AXE, magneticAxeBase));
+        held.put(alice.getUniqueId(), List.of(tier("boomerang", 1)));
+        assertSame(first, overrides.override(alice, magneticAxeBase.getSkill(), SkillType.AXE, magneticAxeBase));
 
         held.remove(alice.getUniqueId());
         assertNull(overrides.override(alice, magneticAxeBase.getSkill(), SkillType.AXE, magneticAxeBase),

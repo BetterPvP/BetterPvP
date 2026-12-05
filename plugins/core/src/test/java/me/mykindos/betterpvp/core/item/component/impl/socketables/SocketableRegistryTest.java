@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -69,6 +70,25 @@ class SocketableRegistryTest {
 
         assertEquals(List.of(coreRune, pluginRune), loaded.getSocketables());
         assertTrue(loaded.getUnknownRunes().isEmpty());
+    }
+
+    @Test
+    @DisplayName("an item saved under an alias loads the socketable it points at, and saves its own key after")
+    void anAliasLoadsAsItsSocketable() {
+        final NamespacedKey old = new NamespacedKey("champions", "old_plugin_rune");
+        registry.register(pluginRune, pluginItem);
+        registry.registerAlias(old, pluginRune);
+        final FakeItemData data = new FakeItemData();
+        final RuneContainerSerializer serializer = new RuneContainerSerializer(registry);
+        final PersistentDataContainer saved = data.container();
+        serializer.serialize(new SocketableContainerComponent(2, 2, List.of(socketable(old), coreRune)), saved);
+
+        final SocketableContainerComponent loaded = serializer.deserialize(mock(ItemInstance.class), saved);
+
+        assertEquals(List.of(pluginRune, coreRune), loaded.getSocketables());
+        assertTrue(loaded.getUnknownRunes().isEmpty());
+        assertFalse(registry.getAllRunes().stream().anyMatch(rune -> rune.getKey().equals(old)));
+        assertThrows(IllegalArgumentException.class, () -> registry.registerAlias(PLUGIN_RUNE, pluginRune));
     }
 
     private static Socketable socketable(NamespacedKey key) {

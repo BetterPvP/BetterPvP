@@ -242,7 +242,7 @@ class AugmentPedestalSocketingTest {
         // Multishot changes skills on the shared projectile path: Phantom Blade and Flesh Hook on swords,
         // Skullsplitter and the mage's Fire Blast, Ice Prison and Lightning Orb on axes, and the assassin's prepared
         // arrows on bows
-        final AugmentCrystalItem multishot = crystal("multishot", 3);
+        final AugmentCrystalItem multishot = crystal("multishot", 1);
         assertAccepts(multishot, sword);
         assertAccepts(multishot, axe);
         assertAccepts(multishot, bow);
@@ -325,13 +325,13 @@ class AugmentPedestalSocketingTest {
     void threeIdenticalCrystalsUpgrade() {
         final AugmentRerollImbuementRecipe recipe = new AugmentRerollImbuementRecipe(itemFactory, augments,
                 new SplittableRandom(1));
-        final List<ItemInstance> placed = List.of(itemFactory.create(crystal("chain", 2)),
-                itemFactory.create(crystal("chain", 2)), itemFactory.create(crystal("chain", 2)));
+        final List<ItemInstance> placed = List.of(itemFactory.create(crystal("potency", 2)),
+                itemFactory.create(crystal("potency", 2)), itemFactory.create(crystal("potency", 2)));
 
         final List<Component> confirmation = recipe.getConfirmation(placed);
         assertEquals(2, confirmation.size());
         assertKey("champions.augment.reroll.upgrade", confirmation.get(1));
-        assertEquals(crystal("chain", 3), recipe.createResult(placed).getBaseItem());
+        assertEquals(crystal("potency", 3), recipe.createResult(placed).getBaseItem());
     }
 
     private void assertRefuses(AugmentCrystalItem crystal, BaseItem holder) {

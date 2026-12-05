@@ -99,7 +99,7 @@ class AugmentRerollTest {
                 List.of(tier("swiftness", 1), tier("efficiency", 1), tier("persistence", 1)),
                 List.of(tier("swiftness", 1), tier("pierce", 1), tier("chain", 1)),
                 List.of(tier("potency", 3), tier("echo", 1), tier("ambush", 1)),
-                List.of(tier("shadowstep", 1), tier("meteor", 1), tier("multishot", 3)),
+                List.of(tier("shadowstep", 1), tier("meteor", 1), tier("multishot", 1)),
                 List.of(tier("passive-mastery", 1), tier("shadowstep", 1), tier("maelstrom", 1)));
         reroll.setSettings(new AugmentReroll.Settings(0.25, 0.1, 0.5, 4, true));
 

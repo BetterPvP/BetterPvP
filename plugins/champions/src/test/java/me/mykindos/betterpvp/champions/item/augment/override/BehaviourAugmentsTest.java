@@ -198,12 +198,9 @@ class BehaviourAugmentsTest {
     }
 
     @Test
-    @DisplayName("Ambush widens Backstab's arc to 135° / 180° by tier")
+    @DisplayName("Ambush widens Backstab's arc to 180°")
     void ambush() {
         worn.put(alice.getUniqueId(), List.of(tier("ambush", 1)));
-        assertEquals(135, assertInstanceOf(AmbushInteraction.class,
-                overrides.override(alice, backstab, SkillType.PASSIVE_B, backstabBase)).getArc());
-        worn.put(alice.getUniqueId(), List.of(tier("ambush", 2)));
         assertEquals(180, assertInstanceOf(AmbushInteraction.class,
                 overrides.override(alice, backstab, SkillType.PASSIVE_B, backstabBase)).getArc());
     }
@@ -211,16 +208,14 @@ class BehaviourAugmentsTest {
     // MARK: Projectile augments
 
     @Test
-    @DisplayName("Multishot: 3 projectiles in a 15° fan for 50 / 60 / 70% damage, one hit per target, cooldown ×1.2")
+    @DisplayName("Multishot: 3 projectiles in a 15° fan for 70% damage, one hit per target, cooldown ×1.2")
     void multishot() {
-        for (int tier = 1; tier <= 3; tier++) {
-            worn.put(alice.getUniqueId(), List.of(tier("multishot", tier)));
-            final ProjectileModifiers modifiers = change(thrownBase).apply(ProjectileModifiers.SINGLE);
-            assertEquals(3, modifiers.count());
-            assertEquals(15, modifiers.spread());
-            assertEquals(0.4 + tier * 0.1, modifiers.damageMultiplier(), 1.0E-9);
-            assertNotNull(modifiers.sharedHits(), "the volley shares its hits");
-        }
+        worn.put(alice.getUniqueId(), List.of(tier("multishot", 1)));
+        final ProjectileModifiers modifiers = change(thrownBase).apply(ProjectileModifiers.SINGLE);
+        assertEquals(3, modifiers.count());
+        assertEquals(15, modifiers.spread());
+        assertEquals(0.7, modifiers.damageMultiplier(), 1.0E-9);
+        assertNotNull(modifiers.sharedHits(), "the volley shares its hits");
         assertEquals(SkillStatModification.multiplier(1.2), stats.getModification(alice, thrown, SkillStat.COOLDOWN));
 
         // Fired for real: three directions, every blade carrying the same set of hits
@@ -244,9 +239,9 @@ class BehaviourAugmentsTest {
     }
 
     @Test
-    @DisplayName("Pierce passes through 1 / 2 more enemies, each pass at 80% damage")
+    @DisplayName("Pierce passes through 2 more enemies, each pass at 80% damage")
     void pierce() {
-        worn.put(alice.getUniqueId(), List.of(tier("pierce", 2)));
+        worn.put(alice.getUniqueId(), List.of(tier("pierce", 1)));
         final ProjectileModifiers modifiers = change(thrownBase).apply(ProjectileModifiers.SINGLE);
         assertEquals(2, modifiers.pierces());
         assertEquals(10, modifiers.hitDamage(10, 0));
@@ -254,21 +249,19 @@ class BehaviourAugmentsTest {
     }
 
     @Test
-    @DisplayName("Chain jumps 1 / 2 / 3 times within 6 blocks at 70% per jump")
+    @DisplayName("Chain jumps 3 times within 6 blocks at 70% per jump")
     void chain() {
-        for (int tier = 1; tier <= 3; tier++) {
-            worn.put(alice.getUniqueId(), List.of(tier("chain", tier)));
-            final ProjectileModifiers modifiers = change(thrownBase).apply(ProjectileModifiers.SINGLE);
-            assertEquals(tier, modifiers.chains());
-            assertEquals(6, modifiers.chainRange());
-            assertEquals(0.7, modifiers.chainStrength());
-        }
+        worn.put(alice.getUniqueId(), List.of(tier("chain", 1)));
+        final ProjectileModifiers modifiers = change(thrownBase).apply(ProjectileModifiers.SINGLE);
+        assertEquals(3, modifiers.chains());
+        assertEquals(6, modifiers.chainRange());
+        assertEquals(0.7, modifiers.chainStrength());
     }
 
     // MARK: Echo
 
     @Test
-    @DisplayName("Echo casts again after the delay, free, with damage, healing and duration at 40%; cooldown ×1.25")
+    @DisplayName("Echo casts again after the delay, free, with damage, healing and duration at 60%; cooldown ×1.25")
     void echo() {
         worn.put(alice.getUniqueId(), List.of(tier("echo", 1)));
         final EchoInteraction<?> echo = assertInstanceOf(EchoInteraction.class,
@@ -281,8 +274,8 @@ class BehaviourAugmentsTest {
         assertTrue(stats.getModification(alice, slam, SkillStat.DAMAGE).isNone(), "the first cast is full strength");
 
         slamBase.onStart = () -> {
-            assertEquals(SkillStatModification.multiplier(0.4), stats.getModification(alice, slam, SkillStat.DAMAGE));
-            assertEquals(SkillStatModification.multiplier(0.4), stats.getModification(alice, slam, SkillStat.DURATION));
+            assertEquals(SkillStatModification.multiplier(0.6), stats.getModification(alice, slam, SkillStat.DAMAGE));
+            assertEquals(SkillStatModification.multiplier(0.6), stats.getModification(alice, slam, SkillStat.DURATION));
             assertTrue(stats.getModification(bob, slam, SkillStat.DAMAGE).isNone(), "Bob's Slam meanwhile is full");
         };
         scheduled.removeFirst().run();
@@ -294,7 +287,7 @@ class BehaviourAugmentsTest {
     @Test
     @DisplayName("Echo on a projectile skill fires again where it was first aimed, its projectiles at 60% damage")
     void echoProjectile() {
-        worn.put(alice.getUniqueId(), List.of(tier("echo", 2)));
+        worn.put(alice.getUniqueId(), List.of(tier("echo", 1)));
         final EchoInteraction<?> echo = assertInstanceOf(EchoInteraction.class,
                 overrides.override(alice, thrown, SkillType.SWORD, thrownBase));
         final List<ProjectileModifiers> carried = new ArrayList<>();
@@ -334,9 +327,9 @@ class BehaviourAugmentsTest {
     // MARK: Concentrated
 
     @Test
-    @DisplayName("Concentrated: radius ×0.65, damage and healing +25 / +35 / +45%, behaviour otherwise the skill's")
+    @DisplayName("Concentrated: radius ×0.65, damage and healing +45%, behaviour otherwise the skill's")
     void concentrated() {
-        worn.put(alice.getUniqueId(), List.of(tier("concentrated", 3)));
+        worn.put(alice.getUniqueId(), List.of(tier("concentrated", 1)));
         final ConcentratedInteraction<?> concentrated = assertInstanceOf(ConcentratedInteraction.class,
                 overrides.override(alice, slam, SkillType.AXE, slamBase));
         assertSame(slamBase, concentrated.getBase());

@@ -104,9 +104,12 @@ class AugmentGatingTest {
         final List<SkillAugmentTier> identical = List.of(tier("wildfire", 1), tier("wildfire", 1),
                 tier("wildfire", 1));
         assertNull(reroll.upgrade(identical), "three of an unimplemented augment don't upgrade it");
-        final List<SkillAugmentTier> implementedThree = List.of(tier("multishot", 1), tier("multishot", 1),
+        final List<SkillAugmentTier> singleTier = List.of(tier("multishot", 1), tier("multishot", 1),
                 tier("multishot", 1));
-        assertNotNull(reroll.upgrade(implementedThree));
+        assertNull(reroll.upgrade(singleTier), "a single-tier override has no tier to upgrade to");
+        final List<SkillAugmentTier> tiered = List.of(tier("swiftness", 1), tier("swiftness", 1),
+                tier("swiftness", 1));
+        assertNotNull(reroll.upgrade(tiered));
     }
 
     @Test

@@ -25,7 +25,7 @@ import static org.mockito.Mockito.when;
 class ClientStatsKeyMigrationTest {
 
     /** The last core migration before the one under test. */
-    private static final String BEFORE = "20261205.1";
+    private static final String BEFORE = "20261206.321.3";
     private static final String CLAN_KILLS = "{\"clanName\":\"Red\",\"clanId\":5,\"wrappedStat\":{\"statType\":\"KILLS\"}}";
     /** The same data as {@link #CLAN_KILLS}, with its keys written in another order. */
     private static final String CLAN_KILLS_REORDERED = "{\"wrappedStat\":{\"statType\":\"KILLS\"},\"clanId\":5,\"clanName\":\"Red\"}";

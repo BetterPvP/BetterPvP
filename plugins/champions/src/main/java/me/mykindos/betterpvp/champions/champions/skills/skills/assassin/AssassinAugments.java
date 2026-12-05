@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.Sl
 import me.mykindos.betterpvp.champions.item.augment.AugmentId;
 import me.mykindos.betterpvp.champions.item.augment.AugmentKind;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
+import me.mykindos.betterpvp.champions.item.augment.override.ChargeOverrides;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 
@@ -57,6 +58,7 @@ public interface AssassinAugments {
                 SkillAugment.builder(TWIN_EDGE, "Twin Edge", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Sever.class, SkillType.SWORD)
                         .value(CHARGES, 2)
+                        .rewrites(ChargeOverrides::takesExtraCharges)
                         .rerollWeight(10).build(),
                 SkillAugment.builder(FRENZY, "Frenzy", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Slash.class, SkillType.SWORD)
@@ -64,6 +66,7 @@ public interface AssassinAugments {
                 SkillAugment.builder(BOUNDING, "Bounding", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Leap.class, SkillType.AXE)
                         .value(CHARGES, 3)
+                        .rewrites(ChargeOverrides::takesExtraCharges)
                         .rerollWeight(10).build(),
                 SkillAugment.builder(SPRINGHEEL, "Springheel", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Leap.class, SkillType.AXE)
@@ -72,6 +75,7 @@ public interface AssassinAugments {
                 SkillAugment.builder(SECOND_CHANCE, "Second Chance", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Recall.class, SkillType.PASSIVE_A)
                         .value(CHARGES, 2)
+                        .rewrites(ChargeOverrides::takesExtraCharges)
                         .rerollWeight(10).build(),
                 SkillAugment.builder(REWIND, "Rewind", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.ASSASSIN, Recall.class, SkillType.PASSIVE_A)

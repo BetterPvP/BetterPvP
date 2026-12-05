@@ -3,8 +3,11 @@ package me.mykindos.betterpvp.champions.item.augment;
 import dagger.Module;
 import dagger.Provides;
 import dagger.multibindings.ElementsIntoSet;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileSkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ToggledSkill;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
@@ -89,17 +92,22 @@ public interface GenericAugments {
                         .value(SPREAD, 15)
                         .value(DAMAGE, 0.70)
                         .value(COOLDOWN_MULTIPLIER, 1.2)
+                        .rewrites((skill, own) -> own instanceof ProjectileSkillInteraction<?, ?> projectile
+                                && projectile.allowsExtraProjectiles())
                         .rerollWeight(35).build(),
                 SkillAugment.builder(PIERCE, "Pierce", AugmentKind.GENERIC_OVERRIDE, EPIC, 1)
                         .formerTiers(2).target(AugmentTarget.ACTIVE).requires(SkillTag.PROJECTILE)
                         .value(PIERCES, 2)
                         .value(DAMAGE, 0.80)
+                        .rewrites((skill, own) -> own instanceof ProjectileSkillInteraction<?, ?> projectile
+                                && !projectile.piercesEveryTarget())
                         .rerollWeight(40).build(),
                 SkillAugment.builder(CHAIN, "Chain", AugmentKind.GENERIC_OVERRIDE, LEGENDARY, 1)
                         .formerTiers(3).target(AugmentTarget.ACTIVE).requires(SkillTag.PROJECTILE)
                         .value(JUMPS, 3)
                         .value(RANGE, 6)
                         .value(STRENGTH, 0.70)
+                        .rewrites((skill, own) -> own instanceof ProjectileSkillInteraction<?, ?>)
                         .rerollWeight(35).build(),
                 SkillAugment.builder(ECHO, "Echo", AugmentKind.GENERIC_OVERRIDE, LEGENDARY, 1)
                         .formerTiers(2).target(AugmentTarget.ACTIVE)
@@ -107,11 +115,16 @@ public interface GenericAugments {
                         .value(DELAY, 1)
                         .value(STRENGTH, 0.60)
                         .value(COOLDOWN_MULTIPLIER, 1.25)
+                        // A prepared arrow's use readies the next shot rather than firing (Tri-Shot's its volley), so
+                        // recasting it would only ready it again
+                        .rewrites((skill, own) -> own instanceof SkillInteraction<?>
+                                && !(skill instanceof PreparedArrowSkill))
                         .rerollWeight(20).build(),
                 SkillAugment.builder(CONCENTRATED, "Concentrated", AugmentKind.GENERIC_OVERRIDE, LEGENDARY, 1)
                         .formerTiers(3).target(AugmentTarget.ACTIVE).requires(SkillTag.AREA)
                         .value(RADIUS_MULTIPLIER, 0.65)
                         .value(STRENGTH_INCREASE, 0.45)
+                        .rewrites((skill, own) -> own instanceof SkillInteraction<?>)
                         .rerollWeight(40).build()
         ));
     }

@@ -1,8 +1,10 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
 import com.google.common.base.Preconditions;
+import lombok.AccessLevel;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionBinding;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
@@ -20,6 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 /**
@@ -60,6 +63,9 @@ public final class SkillAugment {
     private final @NotNull List<String> requirementKeys;
     private final @NotNull List<AugmentValue> values;
     private final int defaultRerollWeight;
+    /** For a behaviour override, which of the skills it applies to it rewrites, given the skill's own behaviour. */
+    @Getter(AccessLevel.NONE)
+    private final @NotNull BiPredicate<Skill, SkillInteractionBinding> rewrites;
 
     private SkillAugment(Builder builder) {
         Preconditions.checkArgument(builder.tiers >= 1, "Augment %s has no tiers", builder.id);
@@ -79,6 +85,8 @@ public final class SkillAugment {
         }
         Preconditions.checkArgument(builder.values.stream().map(AugmentValue::name).distinct().count()
                 == builder.values.size(), "Augment %s has two values with the same name", builder.id);
+        Preconditions.checkArgument(builder.kind.isOverride() || builder.rewrites == null,
+                "Augment %s says what it rewrites, but is no behaviour override", builder.id);
 
         this.augmentId = builder.id;
         this.name = builder.name;
@@ -96,6 +104,12 @@ public final class SkillAugment {
         this.requirementKeys = List.copyOf(builder.requirementKeys);
         this.values = List.copyOf(builder.values);
         this.defaultRerollWeight = builder.rerollWeight;
+        final BiPredicate<Skill, SkillInteractionBinding> declared =
+                builder.rewrites == null ? (skill, own) -> true : builder.rewrites;
+        // A skill-specific override only ever rewrites the skills it is for
+        this.rewrites = target == AugmentTarget.SKILL
+                ? (skill, own) -> isTargetSkill(skill) && declared.test(skill, own)
+                : declared;
     }
 
     /**
@@ -241,6 +255,17 @@ public final class SkillAugment {
         return targeted && requirement.test(skill);
     }
 
+    /**
+     * Whether this behaviour override rewrites {@code skill}, one it {@link #appliesTo applies} to: a skill-specific
+     * override only its own skills, and only where the skill's own behaviour is one its override can change, such as
+     * a projectile for Multishot.
+     *
+     * @param own the skill's own behaviour
+     */
+    public boolean rewrites(@NotNull Skill skill, @NotNull SkillInteractionBinding own) {
+        return kind.isOverride() && rewrites.test(skill, own);
+    }
+
     private boolean isTargetSkill(@NotNull IChampionsSkill candidate) {
         if (skill != null && skill.isInstance(candidate)) {
             return true;
@@ -384,6 +409,7 @@ public final class SkillAugment {
         private final List<String> requirementKeys = new ArrayList<>();
         private final List<AugmentValue> values = new ArrayList<>();
         private int rerollWeight;
+        private BiPredicate<Skill, SkillInteractionBinding> rewrites;
 
         private Builder(AugmentId id, String name, AugmentKind kind, ItemRarity baseRarity, int tiers) {
             this.id = id;
@@ -470,6 +496,16 @@ public final class SkillAugment {
          */
         public Builder rerollWeight(int rerollWeight) {
             this.rerollWeight = rerollWeight;
+            return this;
+        }
+
+        /**
+         * For a behaviour override: narrows the skills it applies to down to those whose own behaviour its override
+         * can change, such as Multishot to skills that fire projectiles. By default it rewrites every skill it applies
+         * to.
+         */
+        public Builder rewrites(BiPredicate<Skill, SkillInteractionBinding> rewrites) {
+            this.rewrites = rewrites;
             return this;
         }
 

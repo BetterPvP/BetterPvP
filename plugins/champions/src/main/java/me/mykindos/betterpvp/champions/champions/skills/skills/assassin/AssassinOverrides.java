@@ -5,14 +5,11 @@ import dagger.Provides;
 import dagger.multibindings.IntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.charges.SkillCharges;
 import me.mykindos.betterpvp.champions.champions.skills.charges.SkillCooldowns;
-import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe.Leap;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe.LeapInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe.SpringheelInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.Recall;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.RecallInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.SmokeBombInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.FrenzyInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.Sever;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.SlashInteraction;
 import me.mykindos.betterpvp.champions.item.augment.override.ChargeOverrides;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
@@ -67,8 +64,8 @@ public interface AssassinOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride twinEdge(Sever sever, SkillCharges charges) {
-        return ChargeOverrides.extraCharges(TWIN_EDGE, charges, sever);
+    static SkillOverride twinEdge(SkillCharges charges) {
+        return ChargeOverrides.extraCharges(TWIN_EDGE, charges);
     }
 
     @Provides
@@ -79,8 +76,8 @@ public interface AssassinOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride bounding(Leap leap, SkillCharges charges) {
-        return ChargeOverrides.extraCharges(BOUNDING, charges, leap);
+    static SkillOverride bounding(SkillCharges charges) {
+        return ChargeOverrides.extraCharges(BOUNDING, charges);
     }
 
     @Provides
@@ -92,8 +89,8 @@ public interface AssassinOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride secondChance(Recall recall, SkillCharges charges) {
-        return ChargeOverrides.extraCharges(SECOND_CHANCE, charges, recall);
+    static SkillOverride secondChance(SkillCharges charges) {
+        return ChargeOverrides.extraCharges(SECOND_CHANCE, charges);
     }
 
     @Provides

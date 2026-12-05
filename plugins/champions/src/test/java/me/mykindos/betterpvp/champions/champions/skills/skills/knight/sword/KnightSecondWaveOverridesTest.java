@@ -105,7 +105,7 @@ class KnightSecondWaveOverridesTest {
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(hiltSmashBase)),
                 List.of(KnightOverrides.shockwave(hiltSmashBase, damage),
-                        KnightOverrides.overcharge(swordsmanship, deflection)));
+                        KnightOverrides.overcharge()));
         final OverrideStatModifier modifier = TestOverrideStats.of(overrides);
         stats = new SkillStatService(Set.of(modifier), SkillStatFloors::defaults);
     }

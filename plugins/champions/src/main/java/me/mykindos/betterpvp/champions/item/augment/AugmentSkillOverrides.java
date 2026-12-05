@@ -38,8 +38,9 @@ import java.util.function.Function;
  * and cancels whatever ran in the old one (mid-channel or mid-toggle included).
  * <p>
  * <b>One override per skill.</b> When several apply (only possible across armour pieces, see
- * {@code docs/SKILL_AUGMENTS.md}), the winner is the first, in this order, whose implementation for the skill
- * replaces the skill's own behaviour (a {@link SkillOverride#replace} may decline): skill-specific before generic,
+ * {@code docs/SKILL_AUGMENTS.md}), the winner is the first, in this order, whose augment
+ * {@link SkillAugment#rewrites rewrites} the skill and whose implementation replaces the skill's own behaviour (a
+ * {@link SkillOverride#replace} may decline): skill-specific before generic,
  * then higher rarity, then the order the augments were found (main hand, then helmet, chestplate, leggings, boots).
  * The others do nothing. {@link #getApplied} picks the same way from the skill's own behaviour, so the override's
  * numbers ({@link OverrideStatModifier}) go with the behaviour that actually runs.
@@ -138,7 +139,10 @@ public class AugmentSkillOverrides implements SkillChainOverride {
             return null;
         }
         for (AugmentContext.ActiveAugment candidate : candidates(player, skill)) {
-            for (SkillOverride override : implementations(candidate, skill)) {
+            if (!candidate.augment().rewrites(skill, base)) {
+                continue;
+            }
+            for (SkillOverride override : byAugment.getOrDefault(candidate.augment().getAugmentId(), List.of())) {
                 final SkillInteractionBinding replacement = replacement(override, base, candidate.tier());
                 if (replacement != null) {
                     return new Chosen(new Applied(override, candidate), replacement);
@@ -168,15 +172,6 @@ public class AugmentSkillOverrides implements SkillChainOverride {
         final List<AugmentContext.ActiveAugment> sorted = new ArrayList<>(overrides);
         sorted.sort(PRECEDENCE);
         return sorted;
-    }
-
-    private @NotNull List<SkillOverride> implementations(@NotNull AugmentContext.ActiveAugment candidate,
-                                                         @NotNull Skill skill) {
-        final List<SkillOverride> all = byAugment.getOrDefault(candidate.augment().getAugmentId(), List.of());
-        if (all.isEmpty()) {
-            return all;
-        }
-        return all.stream().filter(override -> override.targets(skill)).toList();
     }
 
     private @Nullable SkillInteractionBinding replacement(@NotNull SkillOverride override,

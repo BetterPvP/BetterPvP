@@ -91,7 +91,8 @@ class SkillOverrideTest {
     /** A generic override for this test: wraps every movement skill. */
     private static final SkillAugment AFTERIMAGE = SkillAugment.builder(AugmentId.of("afterimage"), "Afterimage",
                     AugmentKind.GENERIC_OVERRIDE, ItemRarity.RARE, 2)
-            .target(AugmentTarget.ACTIVE).requires(SkillTag.MOVEMENT).rerollWeight(1).build();
+            .target(AugmentTarget.ACTIVE).requires(SkillTag.MOVEMENT)
+            .rewrites((skill, own) -> own instanceof SkillInteraction<?>).rerollWeight(1).build();
 
     private final Map<String, SkillAugment> catalogue = new HashMap<>();
     private final Map<String, SkillAugmentTier> tiers = new HashMap<>();
@@ -137,8 +138,7 @@ class SkillOverrideTest {
         final AugmentSkillOverrides overrides = new AugmentSkillOverrides(resolver::getAugments,
                 OwnBindings.of(() -> List.of(blinkInteraction, leapInteraction)), List.of(
                 SkillOverride.ofSkill(AssassinAugments.SHADOWSTEP, blink, tier -> shadowstep),
-                SkillOverride.wrapping(AFTERIMAGE.getAugmentId(), skill -> skill.hasSkillTag(SkillTag.MOVEMENT),
-                        (base, tier) -> afterimage(base, tier.getTier()))));
+                SkillOverride.wrapping(AFTERIMAGE.getAugmentId(), (base, tier) -> afterimage(base, tier.getTier()))));
         chains = SkillChains.provider(buildManager, roleManager, tracker, Set.of(blinkInteraction, leapInteraction),
                 Set.of(overrides), Set.of(resolver), item -> WEAPONS.get(item.getType()));
 
@@ -312,7 +312,7 @@ class SkillOverrideTest {
     @Test
     @DisplayName("skill-specific beats generic, then higher rarity, then the order found; one without an implementation doesn't count")
     void precedence() {
-        final Skill backstab = mock(Skill.class);
+        final Skill backstab = mock(Backstab.class);
         when(backstab.getName()).thenReturn("Backstab");
         final SkillAugment genericPassive = SkillAugment.builder(AugmentId.of("test-generic"), "Test generic",
                 AugmentKind.GENERIC_OVERRIDE, ItemRarity.UNCOMMON, 3).target(AugmentTarget.PASSIVE).build();
@@ -331,7 +331,7 @@ class SkillOverrideTest {
         final Map<String, SkillInteraction<?>> replacements = new HashMap<>();
         final List<SkillOverride> implementations = new ArrayList<>();
         for (String id : List.of("ambush", "test-generic", "test-other")) {
-            implementations.add(SkillOverride.of(AugmentId.of(id), skill -> true, (own,
+            implementations.add(SkillOverride.of(AugmentId.of(id), (own,
                     tier) -> replacements.computeIfAbsent(
                     id + tier.getTier(), key -> new Shadowstep(backstab, levels, costs))));
         }
@@ -373,11 +373,12 @@ class SkillOverrideTest {
         final AugmentSkillOverrides overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(List.of(tier("shadowstep", 1))),
                 OwnBindings.of(() -> List.of(blinkInteraction)),
-                List.of(SkillOverride.of(AssassinAugments.SHADOWSTEP, skill -> true, (own, tier) -> leapInteraction)));
+                List.of(SkillOverride.of(AssassinAugments.SHADOWSTEP, (own, tier) -> leapInteraction)));
 
         assertThrows(IllegalStateException.class,
                 () -> overrides.override(alice, blink, SkillType.AXE, blinkInteraction));
     }
+
 
     // MARK: Helpers
 

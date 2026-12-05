@@ -26,7 +26,6 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * The launch catalogue against what the game binds, on Champions' real graph: every behaviour override augment has
@@ -136,17 +135,17 @@ class SkillAugmentBindingsTest {
         final List<String> idle = new ArrayList<>();
         for (SkillOverride override : overrides) {
             final SkillAugment augment = catalogue.get(override.getAugmentId());
-            if (augment != null && changedSkills(override, augment).isEmpty()) {
-                idle.add(override + " targets no skill " + augment.getId() + " applies to");
+            if (augment != null && changedSkills(augment).isEmpty()) {
+                idle.add(augment.getId() + " rewrites no skill on interactions that it applies to");
             }
         }
         assertEquals(List.of(), idle);
     }
 
     /**
-     * Builds each behaviour, and asks it for every stat, for each skill it changes at each of its augment's tiers. A
-     * value read by name that the augment doesn't have throws here rather than when a player uses the skill. Values
-     * a behaviour only reads while it runs aren't reached.
+     * Builds each behaviour, and asks it for every stat, for each skill it changes at each of its augment's tiers. A value read by name that the augment doesn't have throws here rather than when a player uses
+     * the skill, and so does a behaviour that can't replace a skill its augment says it rewrites. Values a behaviour
+     * only reads while it runs aren't reached.
      */
     @Test
     @DisplayName("builds every bound behaviour and its stat changes from values its augment has")
@@ -157,13 +156,16 @@ class SkillAugmentBindingsTest {
             if (augment == null) {
                 continue;
             }
-            for (Skill skill : changedSkills(override, augment)) {
+            for (Skill skill : changedSkills(augment)) {
                 for (int tier = 1; tier <= augment.getTiers(); tier++) {
                     final SkillAugmentTier augmentTier = new SkillAugmentTier(augment, tier,
                             mock(AugmentItemTypes.class));
                     final String where = augment.getId() + " " + SkillAugment.numeral(tier) + " on " + skill.getName();
+                    final SkillInteractionBinding own = ownBehaviour.get(skill);
                     try {
-                        override.replace(ownBehaviourOf(skill), augmentTier);
+                        if (override.replace(own, augmentTier) == null) {
+                            failures.add(where + " is rewritten by its augment, but its behaviour can't replace it");
+                        }
                     } catch (RuntimeException ex) {
                         failures.add(where + " can't be built: " + ex);
                     }
@@ -180,17 +182,11 @@ class SkillAugmentBindingsTest {
         assertEquals(List.of(), failures);
     }
 
-    /** The skills both the augment applies to and the behaviour can change. */
-    private List<Skill> changedSkills(SkillOverride override, SkillAugment augment) {
-        return skills.stream().filter(augment::appliesTo).filter(override::targets).toList();
-    }
-
-    /** The skill's own behaviour on the interaction system, or a stand-in for a skill that isn't on it yet. */
-    private SkillInteractionBinding ownBehaviourOf(Skill skill) {
-        return ownBehaviour.computeIfAbsent(skill, key -> {
-            final SkillInteractionBinding standIn = mock(SkillInteractionBinding.class);
-            when(standIn.getSkill()).thenReturn(key);
-            return standIn;
-        });
+    /** The skills on interactions that the augment applies to and says it rewrites. */
+    private List<Skill> changedSkills(SkillAugment augment) {
+        return skills.stream()
+                .filter(augment::appliesTo)
+                .filter(skill -> ownBehaviour.containsKey(skill) && augment.rewrites(skill, ownBehaviour.get(skill)))
+                .toList();
     }
 }

@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.axe.AgilityInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.axe.FleetfootInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.axe.WindBurstInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow.ClusterBombInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow.DoubleTetherInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow.ExplosiveArrowInteraction;
@@ -23,7 +22,6 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow.RopedA
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow.TriShotInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow.VolleyInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow.WildfireInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.sword.WindDaggerInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModification;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
@@ -86,8 +84,8 @@ public interface RangerOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride twinGale(WindDaggerInteraction windDagger, SkillCharges charges) {
-        return ChargeOverrides.extraCharges(TWIN_GALE, charges, windDagger.getSkill());
+    static SkillOverride twinGale(SkillCharges charges) {
+        return ChargeOverrides.extraCharges(TWIN_GALE, charges);
     }
 
     @Provides
@@ -101,8 +99,8 @@ public interface RangerOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride tailwind(WindBurstInteraction windBurst, SkillCharges charges) {
-        return ChargeOverrides.extraCharges(TAILWIND, charges, windBurst.getSkill());
+    static SkillOverride tailwind(SkillCharges charges) {
+        return ChargeOverrides.extraCharges(TAILWIND, charges);
     }
 
     @Provides

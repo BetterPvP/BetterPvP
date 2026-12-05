@@ -1,7 +1,7 @@
 -- CLANS-308: one-off cleanup of log tables on production.
 --
 -- Run as doadmin with psql, in a maintenance window, with the realm 6 servers stopped. Run it one section at a time
--- and read each result before going on; docs/db/README.md explains each step. Nothing here depends on the CLANS-308
+-- and read each result before going on. Nothing here depends on the CLANS-308
 -- code, and the code depends on none of it, so it can run before or after that rolls out.
 --
 --   psql "<doadmin connection string>" -v ON_ERROR_STOP=1

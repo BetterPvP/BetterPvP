@@ -13,8 +13,9 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Skill augments: the launch Augment Crystals, their 3-to-1 reroll at the Imbuement Pedestal, and the
- * {@code /augments} staff command that hands them out, and {@code /augmentsockets} to edit what an item holds.
+ * Skill augments: the launch Augment Crystals, their 3-to-1 reroll at the Imbuement Pedestal, the unidentified
+ * augment of each rarity that identifies into a crystal, the {@code /augments} staff command that hands them out, and
+ * {@code /augmentsockets} to edit what an item holds.
  */
 public final class AugmentsFeature implements Feature {
 
@@ -22,15 +23,17 @@ public final class AugmentsFeature implements Feature {
     public static final NamespacedKey REROLL_RECIPE = new NamespacedKey(SkillAugment.NAMESPACE, "augment_crystal_reroll");
 
     private final SkillAugmentRegistry registry;
+    private final UnidentifiedAugments unidentified;
     private final AugmentsCommand command;
     private final AugmentSocketsCommand socketsCommand;
     private final ImbuementRecipeRegistry imbuementRecipes;
     private final ItemFactory itemFactory;
 
     @Inject
-    AugmentsFeature(SkillAugmentRegistry registry, AugmentsCommand command, AugmentSocketsCommand socketsCommand,
+    AugmentsFeature(SkillAugmentRegistry registry, UnidentifiedAugments unidentified, AugmentsCommand command, AugmentSocketsCommand socketsCommand,
                     ImbuementRecipeRegistry imbuementRecipes, ItemFactory itemFactory) {
         this.registry = registry;
+        this.unidentified = unidentified;
         this.command = command;
         this.socketsCommand = socketsCommand;
         this.imbuementRecipes = imbuementRecipes;
@@ -50,6 +53,7 @@ public final class AugmentsFeature implements Feature {
     @Override
     public void enable() {
         registry.registerLaunchAugments();
+        unidentified.register();
         imbuementRecipes.registerRecipe(REROLL_RECIPE,
                 new AugmentRerollImbuementRecipe(itemFactory, registry, new Random()));
     }

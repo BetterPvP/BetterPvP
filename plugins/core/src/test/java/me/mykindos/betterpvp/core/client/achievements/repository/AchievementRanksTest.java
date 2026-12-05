@@ -19,6 +19,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -102,19 +103,19 @@ class AchievementRanksTest {
     }
 
     @Test
-    @DisplayName("A completion a server on the old code saves to the season or realm table gets its period copied over")
-    void oldSideTablesAreCopiedOntoTheCompletion() {
-        final long seasonal = complete(31, "copied", 0, null, null);
-        database.getDslContext().execute("INSERT INTO achievement_completions_season (id, season) VALUES (?, 2)", seasonal);
-        final long realmed = complete(32, "copied", 0, null, null);
-        database.getDslContext().execute("INSERT INTO achievement_completions_realm (id, realm) VALUES (?, 1)", realmed);
+    @DisplayName("A completion keeps its season or realm on itself, and the old side tables are gone")
+    void thePeriodIsOnTheCompletion() {
+        complete(31, "period", 0, 2, null);
+        complete(31, "period_realm", 0, null, 1);
 
-        final Record season = database.getDslContext().fetchOne(
-                "SELECT season, realm FROM achievement_completions WHERE id = ?", seasonal);
-        final Record realm = database.getDslContext().fetchOne(
-                "SELECT season, realm FROM achievement_completions WHERE id = ?", realmed);
-        assertEquals(2, ((Number) season.get("season")).intValue());
-        assertEquals(1, ((Number) realm.get("realm")).intValue());
+        final Map<String, String> periods = Tables.GET_ACHIEVEMENT_COMPLETIONS(database.getDslContext().configuration(), 31L)
+                .stream()
+                .collect(Collectors.toMap(r -> r.getKeyname(), r -> r.getSeason() + "/" + r.getRealm()));
+        assertEquals(Map.of("period", "2/null", "period_realm", "null/1"), periods);
+        final Record tables = database.getDslContext().fetchOne("SELECT to_regclass('achievement_completions_season') AS s, "
+                + "to_regclass('achievement_completions_realm') AS r");
+        assertNull(tables.get("s"));
+        assertNull(tables.get("r"));
     }
 
     @Test

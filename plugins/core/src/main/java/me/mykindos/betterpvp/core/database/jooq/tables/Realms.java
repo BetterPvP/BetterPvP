@@ -11,7 +11,6 @@ import java.util.List;
 import me.mykindos.betterpvp.core.database.jooq.Keys;
 import me.mykindos.betterpvp.core.database.jooq.Public;
 import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletions.AchievementCompletionsPath;
-import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsRealm.AchievementCompletionsRealmPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientStats.ClientStatsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.Seasons.SeasonsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.Servers.ServersPath;
@@ -192,19 +191,6 @@ public class Realms extends TableImpl<RealmsRecord> {
             _achievementCompletions = new AchievementCompletionsPath(this, null, Keys.ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_REALM_FKEY.getInverseKey());
 
         return _achievementCompletions;
-    }
-
-    private transient AchievementCompletionsRealmPath _achievementCompletionsRealm;
-
-    /**
-     * Get the implicit to-many join path to the
-     * <code>public.achievement_completions_realm</code> table
-     */
-    public AchievementCompletionsRealmPath achievementCompletionsRealm() {
-        if (_achievementCompletionsRealm == null)
-            _achievementCompletionsRealm = new AchievementCompletionsRealmPath(this, null, Keys.ACHIEVEMENT_COMPLETIONS_REALM__ACHIEVEMENT_COMPLETIONS_REALM_REALM_FKEY.getInverseKey());
-
-        return _achievementCompletionsRealm;
     }
 
     private transient ClientStatsPath _clientStats;

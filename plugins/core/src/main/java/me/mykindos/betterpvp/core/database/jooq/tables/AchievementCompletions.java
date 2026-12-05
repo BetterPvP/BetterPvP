@@ -12,8 +12,6 @@ import java.util.List;
 import me.mykindos.betterpvp.core.database.jooq.Indexes;
 import me.mykindos.betterpvp.core.database.jooq.Keys;
 import me.mykindos.betterpvp.core.database.jooq.Public;
-import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsRealm.AchievementCompletionsRealmPath;
-import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsSeason.AchievementCompletionsSeasonPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.Realms.RealmsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.Seasons.SeasonsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.AchievementCompletionsRecord;
@@ -203,32 +201,6 @@ public class AchievementCompletions extends TableImpl<AchievementCompletionsReco
             _seasons = new SeasonsPath(this, Keys.ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_SEASON_FKEY, null);
 
         return _seasons;
-    }
-
-    private transient AchievementCompletionsRealmPath _achievementCompletionsRealm;
-
-    /**
-     * Get the implicit to-many join path to the
-     * <code>public.achievement_completions_realm</code> table
-     */
-    public AchievementCompletionsRealmPath achievementCompletionsRealm() {
-        if (_achievementCompletionsRealm == null)
-            _achievementCompletionsRealm = new AchievementCompletionsRealmPath(this, null, Keys.ACHIEVEMENT_COMPLETIONS_REALM__ACHIEVEMENT_COMPLETIONS_REALM_ID_FKEY.getInverseKey());
-
-        return _achievementCompletionsRealm;
-    }
-
-    private transient AchievementCompletionsSeasonPath _achievementCompletionsSeason;
-
-    /**
-     * Get the implicit to-many join path to the
-     * <code>public.achievement_completions_season</code> table
-     */
-    public AchievementCompletionsSeasonPath achievementCompletionsSeason() {
-        if (_achievementCompletionsSeason == null)
-            _achievementCompletionsSeason = new AchievementCompletionsSeasonPath(this, null, Keys.ACHIEVEMENT_COMPLETIONS_SEASON__ACHIEVEMENT_COMPLETIONS_SEASON_ID_FKEY.getInverseKey());
-
-        return _achievementCompletionsSeason;
     }
 
     @Override

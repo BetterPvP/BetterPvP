@@ -33,6 +33,10 @@ dependencies {
     testImplementation(project(":core"))
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.dagger)
+    // For test components that build Champions' real graph and hand out its multibound sets. The generated
+    // component reaches types of the optional plugins through core's services.
+    testAnnotationProcessor(libs.dagger.compiler)
+    testCompileOnly(libs.packetevents)
     testImplementation("org.mockito:mockito-core:5.23.0")
     // Some skills are built with classes of the optional plugins Champions compiles against, so the real component
     // needs them to create every skill

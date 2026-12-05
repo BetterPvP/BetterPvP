@@ -27,13 +27,16 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -76,6 +79,33 @@ class RecipeResolverTest {
         resolver.lookup(new ExactResultParameter(axe)).join();
         resolver.coldLookup(new ExactResultParameter(axe)).join();
         verify(registry, times(5)).getRecipes();
+    }
+
+    @Test
+    @DisplayName("a recipe that throws or isn't listed is left out, and the others are still found")
+    @SuppressWarnings("unchecked")
+    void aBrokenOrUnlistedRecipeDoesntHideTheRest() {
+        final CraftingRecipe broken = mock(CraftingRecipe.class);
+        final AtomicBoolean blockListed = new AtomicBoolean(false);
+        final ShapelessCraftingRecipe hidden = spy(blockRecipe);
+        doAnswer(invocation -> blockListed.get()).when(hidden).isListed();
+        final RecipeRegistry<CraftingRecipe> registry = mock(RecipeRegistry.class);
+        when(registry.getRecipes()).thenReturn(Set.of(axeRecipe, broken, hidden));
+        final RecipeResolver<CraftingRecipe> resolver = new RecipeResolver<>(registry);
+        final LookupParameter any = recipe -> {
+            if (recipe == broken) {
+                throw new IllegalArgumentException("Invalid rune recipe items");
+            }
+            return true;
+        };
+
+        assertEquals(List.of(axeRecipe), resolver.lookup(any).join());
+        assertEquals(List.of(axeRecipe), resolver.coldLookup(any).join());
+
+        // Whether a recipe is listed is asked again on a cached lookup
+        blockListed.set(true);
+        assertEquals(Set.of(axeRecipe, hidden), new HashSet<>(resolver.lookup(any).join()));
+        verify(registry, times(2)).getRecipes();
     }
 
     @Test

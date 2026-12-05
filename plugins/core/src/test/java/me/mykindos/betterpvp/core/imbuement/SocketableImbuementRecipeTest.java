@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableContainerComponent;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableItem;
 import me.mykindos.betterpvp.core.recipe.RecipeBench;
+import me.mykindos.betterpvp.core.recipe.resolver.ExactResultParameter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.NamespacedKey;
@@ -201,6 +202,34 @@ class SocketableImbuementRecipeTest {
         when(rune.canApply(sword)).thenReturn(false);
         assertThrows(IllegalArgumentException.class,
                 () -> new SocketableImbuementRecipe(bench.factory(), sword, runeItem));
+    }
+
+    @Test
+    @DisplayName("a pair the socketable refuses still previews, is found by its result, and is hidden until it's accepted")
+    void aRefusedPairPreviewsButIsHidden() {
+        final ItemInstance preview = mock(ItemInstance.class);
+        final SocketableContainerComponent[] applied = {new SocketableContainerComponent(1, 1)};
+        when(bench.factory().createPreview(sword)).thenReturn(preview);
+        when(preview.getComponent(SocketableContainerComponent.class))
+                .thenAnswer(invocation -> Optional.of(applied[0]));
+        when(preview.withComponent(any())).thenAnswer(invocation -> {
+            applied[0] = invocation.getArgument(0);
+            return preview;
+        });
+        final Component[] refusal = {Component.text("changes none of its skills")};
+        when(rune.getSocketRefusal(eq(sword), eq(List.of()))).thenAnswer(invocation -> refusal[0]);
+
+        assertSame(preview, recipe.previewResult().getPrimaryResult());
+        assertEquals(List.of(rune), applied[0].getSocketables());
+        assertTrue(new ExactResultParameter(sword).test(recipe));
+        assertFalse(recipe.isListed());
+
+        // Skills loading or augments reloading can lift the refusal without registering the recipe again
+        refusal[0] = null;
+        assertTrue(recipe.isListed());
+
+        when(rune.getStandaloneRefusal()).thenReturn(Component.text("not in the game yet"));
+        assertFalse(recipe.isListed());
     }
 
     @Test

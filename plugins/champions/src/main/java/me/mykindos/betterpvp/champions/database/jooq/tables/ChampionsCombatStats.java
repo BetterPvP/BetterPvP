@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.List;
 
 import me.mykindos.betterpvp.champions.database.jooq.Indexes;
+import me.mykindos.betterpvp.champions.database.jooq.Keys;
 import me.mykindos.betterpvp.champions.database.jooq.Public;
 import me.mykindos.betterpvp.champions.database.jooq.tables.records.ChampionsCombatStatsRecord;
 
@@ -25,6 +26,7 @@ import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
 import org.jooq.TableOptions;
+import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
@@ -64,7 +66,7 @@ public class ChampionsCombatStats extends TableImpl<ChampionsCombatStatsRecord> 
     /**
      * The column <code>public.champions_combat_stats.class</code>.
      */
-    public final TableField<ChampionsCombatStatsRecord, String> CLASS = createField(DSL.name("class"), SQLDataType.VARCHAR(20).defaultValue(DSL.field(DSL.raw("''::character varying"), SQLDataType.VARCHAR)), this, "");
+    public final TableField<ChampionsCombatStatsRecord, String> CLASS = createField(DSL.name("class"), SQLDataType.VARCHAR(20).nullable(false).defaultValue(DSL.field(DSL.raw("''::character varying"), SQLDataType.VARCHAR)), this, "");
 
     /**
      * The column <code>public.champions_combat_stats.rating</code>.
@@ -125,6 +127,11 @@ public class ChampionsCombatStats extends TableImpl<ChampionsCombatStatsRecord> 
     @Override
     public List<Index> getIndexes() {
         return Arrays.asList(Indexes.IDX_CHAMPIONS_COMBAT_STATS_REALM_CLASS_HIGHEST_KILLSTREAK, Indexes.IDX_CHAMPIONS_COMBAT_STATS_REALM_CLASS_KILLSTREAK, Indexes.IDX_CHAMPIONS_COMBAT_STATS_REALM_CLASS_RATING, Indexes.IDX_CHAMPIONS_COMBAT_STATS_REALM_CLASS_VALID, Indexes.IDX_CHAMPIONS_COMBAT_STATS_REALM_CLIENT_VALID);
+    }
+
+    @Override
+    public UniqueKey<ChampionsCombatStatsRecord> getPrimaryKey() {
+        return Keys.CHAMPIONS_COMBAT_STATS_PK;
     }
 
     @Override

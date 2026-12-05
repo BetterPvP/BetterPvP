@@ -5,8 +5,6 @@ package me.mykindos.betterpvp.core.database.jooq;
 
 
 import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletions;
-import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsRealm;
-import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsSeason;
 import me.mykindos.betterpvp.core.database.jooq.tables.Armour;
 import me.mykindos.betterpvp.core.database.jooq.tables.ChatFilter;
 import me.mykindos.betterpvp.core.database.jooq.tables.ChunkBlockTagging;
@@ -83,16 +81,6 @@ public class Tables {
      * The table <code>public.achievement_completions</code>.
      */
     public static final AchievementCompletions ACHIEVEMENT_COMPLETIONS = AchievementCompletions.ACHIEVEMENT_COMPLETIONS;
-
-    /**
-     * The table <code>public.achievement_completions_realm</code>.
-     */
-    public static final AchievementCompletionsRealm ACHIEVEMENT_COMPLETIONS_REALM = AchievementCompletionsRealm.ACHIEVEMENT_COMPLETIONS_REALM;
-
-    /**
-     * The table <code>public.achievement_completions_season</code>.
-     */
-    public static final AchievementCompletionsSeason ACHIEVEMENT_COMPLETIONS_SEASON = AchievementCompletionsSeason.ACHIEVEMENT_COMPLETIONS_SEASON;
 
     /**
      * The table <code>public.armour</code>.

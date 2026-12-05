@@ -8,8 +8,6 @@ import java.util.Arrays;
 import java.util.List;
 
 import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletions;
-import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsRealm;
-import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsSeason;
 import me.mykindos.betterpvp.core.database.jooq.tables.Armour;
 import me.mykindos.betterpvp.core.database.jooq.tables.ChatFilter;
 import me.mykindos.betterpvp.core.database.jooq.tables.ChunkBlockTagging;
@@ -96,16 +94,6 @@ public class Public extends SchemaImpl {
      * The table <code>public.achievement_completions</code>.
      */
     public final AchievementCompletions ACHIEVEMENT_COMPLETIONS = AchievementCompletions.ACHIEVEMENT_COMPLETIONS;
-
-    /**
-     * The table <code>public.achievement_completions_realm</code>.
-     */
-    public final AchievementCompletionsRealm ACHIEVEMENT_COMPLETIONS_REALM = AchievementCompletionsRealm.ACHIEVEMENT_COMPLETIONS_REALM;
-
-    /**
-     * The table <code>public.achievement_completions_season</code>.
-     */
-    public final AchievementCompletionsSeason ACHIEVEMENT_COMPLETIONS_SEASON = AchievementCompletionsSeason.ACHIEVEMENT_COMPLETIONS_SEASON;
 
     /**
      * The table <code>public.armour</code>.
@@ -959,8 +947,6 @@ public class Public extends SchemaImpl {
     public final List<Table<?>> getTables() {
         return Arrays.asList(
             AchievementCompletions.ACHIEVEMENT_COMPLETIONS,
-            AchievementCompletionsRealm.ACHIEVEMENT_COMPLETIONS_REALM,
-            AchievementCompletionsSeason.ACHIEVEMENT_COMPLETIONS_SEASON,
             Armour.ARMOUR,
             ChatFilter.CHAT_FILTER,
             ChunkBlockTagging.CHUNK_BLOCK_TAGGING,

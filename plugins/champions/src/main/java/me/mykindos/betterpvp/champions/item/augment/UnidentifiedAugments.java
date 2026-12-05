@@ -25,8 +25,10 @@ import java.util.random.RandomGenerator;
  * The unidentified augments (CLANS-302): one {@link UnidentifiedAugmentItem} per {@link ItemRarity}, given by id as
  * {@code champions:unidentified_augment_<rarity>}, such as {@code champions:unidentified_augment_epic}.
  * <p>
- * Identifying one picks uniformly among every crystal (augment and tier) of its rarity that players can get, read
- * from the augment catalogue at that moment, so augments added later join the pool by themselves.
+ * Identifying one picks a crystal of its rarity the same way the 3-to-1 reroll does ({@link AugmentReroll#pick}):
+ * among every augment players can get that has a tier of that rarity and a positive reroll weight, by reroll weight.
+ * The pool is read from the augment catalogue at that moment, so augments added later join it by themselves. The
+ * reroll at the Imbuement Pedestal gives these items, so identifying one keeps the reroll's odds.
  */
 @Singleton
 public class UnidentifiedAugments {
@@ -86,25 +88,26 @@ public class UnidentifiedAugments {
     }
 
     /**
-     * @return every crystal identifying an augment of {@code rarity} can give: each tier of rarity {@code rarity} of
-     * every augment players can get
+     * @return every crystal identifying an augment of {@code rarity} can give: the reroll's candidates of that
+     * rarity ({@link AugmentReroll#candidates})
      */
     public @NotNull List<AugmentCrystalItem> pool(@NotNull ItemRarity rarity) {
-        return augments.getObtainableAugments().stream()
-                .flatMap(augment -> augments.getCrystals(augment).stream())
-                .filter(crystal -> crystal.getTier().getRarity() == rarity)
-                .toList();
+        return augments.getReroll().candidates(rarity).stream().map(this::crystal).toList();
     }
 
     /**
-     * @return a crystal picked uniformly from {@link #pool(ItemRarity)}, or empty when the pool is
+     * @return a crystal from {@link #pool(ItemRarity)} picked by reroll weight, or empty when the pool is
      */
     public @NotNull Optional<AugmentCrystalItem> roll(@NotNull ItemRarity rarity, @NotNull RandomGenerator random) {
-        final List<AugmentCrystalItem> pool = pool(rarity);
-        if (pool.isEmpty()) {
+        final AugmentReroll reroll = augments.getReroll();
+        if (reroll.candidates(rarity).isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(pool.get(random.nextInt(pool.size())));
+        return Optional.of(crystal(reroll.pick(rarity, random)));
+    }
+
+    private @NotNull AugmentCrystalItem crystal(@NotNull AugmentReroll.Outcome outcome) {
+        return augments.getCrystals(outcome.augment()).get(outcome.tier() - 1);
     }
 
     /**

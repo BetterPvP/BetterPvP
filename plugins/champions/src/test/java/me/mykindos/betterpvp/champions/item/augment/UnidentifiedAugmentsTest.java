@@ -31,9 +31,11 @@ import org.junit.jupiter.api.TestInstance;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockbukkit.mockbukkit.world.WorldMock;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -98,13 +100,14 @@ class UnidentifiedAugmentsTest {
     }
 
     @Test
-    @DisplayName("the roll only gives crystals of the item's rarity, and can give each of them")
+    @DisplayName("the roll only gives crystals of the item's rarity, from the same pool as the 3-to-1 reroll, and can give each of them")
     void rollMatchesRarity() {
         final Random random = new Random(302);
         int rarities = 0;
         for (ItemRarity rarity : ItemRarity.values()) {
             final List<AugmentCrystalItem> pool = unidentified.pool(rarity);
             final List<AugmentCrystalItem> expected = augments.getObtainableAugments().stream()
+                    .filter(augment -> augment.getRerollWeight() > 0)
                     .flatMap(augment -> augments.getCrystals(augment).stream())
                     .filter(crystal -> crystal.getTier().getRarity() == rarity)
                     .toList();
@@ -114,7 +117,7 @@ class UnidentifiedAugmentsTest {
             }
             rarities++;
             final Set<AugmentCrystalItem> seen = new HashSet<>();
-            for (int i = 0; i < pool.size() * 50; i++) {
+            for (int i = 0; i < pool.size() * 500; i++) {
                 final AugmentCrystalItem crystal = unidentified.roll(rarity, random).orElseThrow();
                 assertEquals(rarity, crystal.getTier().getRarity(), crystal + " rolled for " + rarity);
                 assertTrue(crystal.getTier().getAugment().isObtainable());
@@ -123,6 +126,26 @@ class UnidentifiedAugmentsTest {
             assertEquals(Set.copyOf(pool), seen, "not every " + rarity + " crystal can be rolled");
         }
         assertTrue(rarities >= 3, "the launch catalogue has crystals of several rarities");
+    }
+
+    @Test
+    @DisplayName("identifying picks by reroll weight, so a reroll's unidentified augment keeps the reroll's odds")
+    void rollUsesRerollWeight() {
+        final ItemRarity rarity = ItemRarity.LEGENDARY;
+        final List<AugmentCrystalItem> pool = unidentified.pool(rarity);
+        final long total = pool.stream().mapToLong(crystal -> crystal.getTier().getAugment().getRerollWeight()).sum();
+        final int rolls = 100_000;
+        final Random random = new Random(222);
+        final Map<AugmentCrystalItem, Integer> seen = new HashMap<>();
+        for (int i = 0; i < rolls; i++) {
+            seen.merge(unidentified.roll(rarity, random).orElseThrow(), 1, Integer::sum);
+        }
+        for (AugmentCrystalItem crystal : pool) {
+            final double expected = crystal.getTier().getAugment().getRerollWeight() / (double) total;
+            final double observed = seen.getOrDefault(crystal, 0) / (double) rolls;
+            final double tolerance = 5 * Math.sqrt(expected * (1 - expected) / rolls) + 1e-4;
+            assertEquals(expected, observed, tolerance, crystal.toString());
+        }
     }
 
     @Test

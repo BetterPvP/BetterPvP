@@ -215,6 +215,31 @@ class AugmentRerollTest {
     }
 
     @Test
+    @DisplayName("rolling the rarity first and picking the augment later, as the pedestal and identifying do, gives each crystal the odds of a whole reroll")
+    void splitRerollKeepsTheOdds() {
+        final List<SkillAugmentTier> inputs = List.of(tier("swiftness", 2), tier("pierce", 1), tier("meteor", 1));
+        reroll.setSettings(new AugmentReroll.Settings(0.25, 0.1, 0.5, 4, true));
+        final Map<ItemRarity, Double> odds = reroll.odds(inputs);
+
+        final SplittableRandom random = new SplittableRandom(302);
+        final Map<AugmentReroll.Outcome, Integer> seen = new HashMap<>();
+        for (int i = 0; i < ROLLS; i++) {
+            // The pedestal rolls the rarity and gives that unidentified augment; identifying it picks the augment
+            final ItemRarity rarity = reroll.rollRarity(inputs, random);
+            seen.merge(reroll.pick(rarity, random), 1, Integer::sum);
+        }
+        for (Map.Entry<ItemRarity, Double> entry : odds.entrySet()) {
+            final List<AugmentReroll.Outcome> candidates = reroll.candidates(entry.getKey());
+            final long total = candidates.stream().mapToLong(c -> c.augment().getRerollWeight()).sum();
+            for (AugmentReroll.Outcome candidate : candidates) {
+                final double expected = entry.getValue() * candidate.augment().getRerollWeight() / total;
+                final double observed = seen.getOrDefault(candidate, 0) / (double) ROLLS;
+                assertWithinSampling(expected, observed, candidate.toString());
+            }
+        }
+    }
+
+    @Test
     @DisplayName("three identical crystals upgrade to the next tier, and roll at random from their top tier")
     void identicalCrystalsUpgrade() {
         final List<SkillAugmentTier> swiftnessOne = List.of(tier("swiftness", 1), tier("swiftness", 1),

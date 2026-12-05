@@ -55,7 +55,7 @@ public final class AugmentsFeature implements Feature {
         registry.registerLaunchAugments();
         unidentified.register();
         imbuementRecipes.registerRecipe(REROLL_RECIPE,
-                new AugmentRerollImbuementRecipe(itemFactory, registry, new Random()));
+                new AugmentRerollImbuementRecipe(itemFactory, registry, unidentified, new Random()));
     }
 
 }

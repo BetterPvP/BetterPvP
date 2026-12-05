@@ -366,21 +366,25 @@ all, so any one build-defining Legendary skill-specific crystal is about 1 drop 
 
 ## Reroll (CLANS-222)
 
-Three Augment Crystals go in at the Imbuement Pedestal and one comes out
-(`AugmentRerollImbuementRecipe`, logic in `AugmentReroll`). Before it runs, the pedestal shows the rarity floor and
-the odds of each rarity, and the player right-clicks again to confirm.
+Three Augment Crystals go in at the Imbuement Pedestal and one item comes out
+(`AugmentRerollImbuementRecipe`, logic in `AugmentReroll`). Before it runs, the pedestal shows the rarity floor, the
+odds of each rarity and that the result is an unidentified augment, and the player right-clicks again to confirm.
 
-- **Upgrade.** Three copies of the same augment at the same tier make that augment one tier higher. At the
-  augment's top tier they reroll like any other three.
-- **Reroll.** Any other three crystals make a random augment. Any augment can come out, weapon or armour, including
-  the ones put in.
+- **Upgrade.** Three copies of the same augment at the same tier make that augment one tier higher, as a known
+  crystal. At the augment's top tier they reroll like any other three.
+- **Reroll.** Any other three crystals give the unidentified augment ("Augment: ???",
+  `champions:unidentified_augment_<rarity>`) of a rolled rarity. The pedestal does steps 1 and 2 below; the player
+  right-clicks the item to identify it, which does step 3 (`UnidentifiedAugments.roll`). Any augment can come out,
+  weapon or armour, including the ones put in.
   1. The *floor* is the lowest rarity of the three inputs. The result is never lower, and never Mythical.
   2. Starting at the floor, roll for each rarity step up and stop at the first failure. Each step succeeds with
      `base-step-chance` (8%) plus `bonus-per-input-above-floor` (4%) for every input above the floor, capped at
      `max-step-chance` (50%), so nothing guarantees an upgrade. Three Commons give about 92% Common, 7.4% Uncommon
      and 0.6% Rare.
-  3. Within the rolled rarity, pick an augment that has a tier of that rarity, by its **Reroll** weight above. It
-     gets that tier. A rarity no enabled augment reaches is skipped.
+  3. On identifying, pick an augment that has a tier of that rarity, by its **Reroll** weight above. It gets that
+     tier. A rarity no enabled augment reaches is skipped in step 2. Identifying an unidentified augment from a
+     drop uses the same pick, so both sources share one pool (obtainable augments with a positive reroll weight)
+     and one set of odds. The pool is read when the item is identified, so a config change in between applies.
 
 Settings live under `reroll` in `augments.yml`: `base-step-chance`, `bonus-per-input-above-floor`,
 `max-step-chance`, `max-steps` (how many steps a reroll can climb, 4) and `upgrade-identical`.

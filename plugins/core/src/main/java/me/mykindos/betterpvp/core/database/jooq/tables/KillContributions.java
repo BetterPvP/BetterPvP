@@ -153,7 +153,7 @@ public class KillContributions extends TableImpl<KillContributionsRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.IDX_KILL_CONTRIBUTIONS_CONTRIBUTOR, Indexes.IDX_KILL_CONTRIBUTIONS_CONTRIBUTOR_KILL);
+        return Arrays.asList(Indexes.IDX_KILL_CONTRIBUTIONS_CONTRIBUTOR_KILL);
     }
 
     @Override

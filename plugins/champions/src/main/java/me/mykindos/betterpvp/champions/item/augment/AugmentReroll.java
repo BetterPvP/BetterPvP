@@ -36,13 +36,14 @@ public final class AugmentReroll {
     /** How many crystals go in. */
     public static final int INPUTS = 3;
 
-    private final @NotNull Supplier<? extends Collection<SkillAugment>> pool;
+    private final @NotNull Supplier<? extends Collection<AugmentState>> pool;
     private @NotNull Settings settings = Settings.DEFAULTS;
 
     /**
-     * @param pool the augments a reroll can give, read on every roll so disabled augments and new weights count
+     * @param pool the live state of every augment a reroll can give, read on every roll so disabled augments and new
+     *             weights count
      */
-    public AugmentReroll(@NotNull Supplier<? extends Collection<SkillAugment>> pool) {
+    public AugmentReroll(@NotNull Supplier<? extends Collection<AugmentState>> pool) {
         this.pool = pool;
     }
 
@@ -107,10 +108,10 @@ public final class AugmentReroll {
                 return null;
             }
         }
-        if (first.getTier() >= first.getAugment().getTiers() || !first.getAugment().isObtainable()) {
+        if (first.getTier() >= first.getAugment().getTiers() || !obtainable(first.getAugment())) {
             return null;
         }
-        return new Outcome(first.getAugment(), first.getTier() + 1);
+        return new Outcome(first.getAugment(), first.getTier() + 1, 0);
     }
 
     /**
@@ -193,11 +194,11 @@ public final class AugmentReroll {
         Preconditions.checkArgument(!candidates.isEmpty(), "No augment has a %s tier", rarity);
         long total = 0;
         for (Outcome candidate : candidates) {
-            total += candidate.augment().getRerollWeight();
+            total += candidate.rerollWeight();
         }
         long roll = random.nextLong(total);
         for (Outcome candidate : candidates) {
-            roll -= candidate.augment().getRerollWeight();
+            roll -= candidate.rerollWeight();
             if (roll < 0) {
                 return candidate;
             }
@@ -212,22 +213,35 @@ public final class AugmentReroll {
      */
     public @NotNull List<Outcome> candidates(@NotNull ItemRarity rarity) {
         final List<Outcome> candidates = new ArrayList<>();
-        for (SkillAugment augment : pool.get()) {
-            if (!augment.isObtainable() || augment.getRerollWeight() <= 0) {
+        for (AugmentState state : pool.get()) {
+            if (!state.obtainable() || state.rerollWeight() <= 0) {
                 continue;
             }
+            final SkillAugment augment = state.augment();
             final int tier = rarity.ordinal() - augment.getBaseRarity().ordinal() + 1;
             if (tier >= 1 && tier <= augment.getTiers()) {
-                candidates.add(new Outcome(augment, tier));
+                candidates.add(new Outcome(augment, tier, state.rerollWeight()));
             }
         }
         return candidates;
     }
 
+    private boolean obtainable(@NotNull SkillAugment augment) {
+        for (AugmentState state : pool.get()) {
+            if (state.augment().getId().equals(augment.getId())) {
+                return state.obtainable();
+            }
+        }
+        return false;
+    }
+
     /**
      * The crystal a reroll gives.
+     *
+     * @param rerollWeight the augment's live reroll weight, which it was picked by; 0 for a guaranteed upgrade,
+     *                     which isn't picked
      */
-    public record Outcome(@NotNull SkillAugment augment, int tier) {
+    public record Outcome(@NotNull SkillAugment augment, int tier, int rerollWeight) {
 
         public @NotNull ItemRarity rarity() {
             return augment.rarity(tier);

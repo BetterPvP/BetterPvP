@@ -37,12 +37,12 @@ public interface MageOverrides {
                                 Champions champions) {
         return SkillOverride.ofSkill("meteor", fireBlast.getSkill(),
                         tier -> new MeteorInteraction(fireBlast, levels, costs, champions,
-                                tier.getAugment().value("range", tier.getTier()),
-                                tier.getAugment().value("delay", tier.getTier())))
+                                tier.value("range"),
+                                tier.value("delay")))
                 .withStats(StatChange.multiplier(SkillStat.RADIUS, "radius-multiplier")
                         .and((player, skill, stat, tier) -> stat == SkillStat.DAMAGE
                                 ? SkillStatModification.multiplier(
-                                1 + tier.getAugment().value("damage-increase", tier.getTier()))
+                                1 + tier.value("damage-increase"))
                                 : SkillStatModification.NONE));
     }
 
@@ -51,8 +51,8 @@ public interface MageOverrides {
     static SkillOverride glacialWall(IcePrisonInteraction icePrison) {
         return SkillOverride.ofSkill("glacial-wall", icePrison.getSkill(),
                 tier -> new GlacialWallInteraction(icePrison,
-                        (int) Math.round(tier.getAugment().value("width", tier.getTier())),
-                        (int) Math.round(tier.getAugment().value("height", tier.getTier()))));
+                        (int) Math.round(tier.value("width")),
+                        (int) Math.round(tier.value("height"))));
     }
 
     // Third wave (CLANS-303)
@@ -63,10 +63,10 @@ public interface MageOverrides {
                                        DamageEventProcessor damageEvents) {
         return SkillOverride.ofSkill("ball-lightning", lightningOrb.getSkill(),
                 tier -> new BallLightningInteraction(lightningOrb, champions, damageEvents,
-                        tier.getAugment().value("hover", tier.getTier()),
-                        tier.getAugment().value("pulse", tier.getTier()),
-                        tier.getAugment().value("radius", tier.getTier()),
-                        tier.getAugment().value("damage", tier.getTier())));
+                        tier.value("hover"),
+                        tier.value("pulse"),
+                        tier.value("radius"),
+                        tier.value("damage")));
     }
 
     @Provides
@@ -74,7 +74,7 @@ public interface MageOverrides {
     static SkillOverride permafrost(ArcticArmourInteraction arcticArmour) {
         return SkillOverride.ofSkill("permafrost", arcticArmour.getSkill(),
                 tier -> new PermafrostInteraction(arcticArmour,
-                        (int) Math.round(tier.getAugment().value("levels", tier.getTier()))));
+                        (int) Math.round(tier.value("levels"))));
     }
 
     @Provides
@@ -82,7 +82,7 @@ public interface MageOverrides {
     static SkillOverride whiteout(BlizzardInteraction blizzard, EffectManager effects) {
         return SkillOverride.ofSkill("whiteout", blizzard.getSkill(),
                 tier -> new WhiteoutInteraction(blizzard, effects,
-                        tier.getAugment().value("exposure", tier.getTier()),
-                        tier.getAugment().value("stun", tier.getTier())));
+                        tier.value("exposure"),
+                        tier.value("stun")));
     }
 }

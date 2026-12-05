@@ -47,7 +47,7 @@ public interface AssassinOverrides {
     static SkillOverride ambush(Backstab backstab, SkillLevelService levels, SkillCosts costs) {
         return SkillOverride.ofSkill("ambush", backstab,
                 tier -> new AmbushInteraction(backstab, levels, costs,
-                        tier.getAugment().value("arc", tier.getTier())));
+                        tier.value("arc")));
     }
 
     // MARK: Second wave (CLANS-299)
@@ -74,7 +74,7 @@ public interface AssassinOverrides {
     @IntoSet
     static SkillOverride springheel(LeapInteraction leap) {
         return SkillOverride.ofSkill("springheel", leap.getSkill(), tier -> new SpringheelInteraction(leap,
-                tier.getAugment().value("velocity-increase", tier.getTier())));
+                tier.value("velocity-increase")));
     }
 
     @Provides

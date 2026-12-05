@@ -175,7 +175,7 @@ class AugmentLoreTest {
                 .value(AugmentValue.degrees("spread", 15))
                 .value(AugmentValue.percent("damage", 0.50, 0.60, 0.70))
                 .value(AugmentValue.multiplier("cooldown-multiplier", 1.2))
-                .weights(30, 35).build();
+                .rerollWeight(35).build();
         final List<String> lines = lore(new SkillAugmentTier(tiered, 1, mock(AugmentItemTypes.class)), Locale.ENGLISH);
         final List<String> tiers = lines.subList(lines.indexOf("By tier:") + 1, lines.size());
         assertEquals(3, tiers.size());

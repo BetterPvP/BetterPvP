@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * One tunable number of a {@link SkillAugment}, with a default for each tier. A single default is used for every
- * tier. The live values are read from config by {@link SkillAugment#load(AugmentConfig)}.
+ * tier. The live values are read from config by {@link AugmentState#read}.
  *
  * @param name     the config key of this value, in kebab case
  * @param format   how the value is shown in lore

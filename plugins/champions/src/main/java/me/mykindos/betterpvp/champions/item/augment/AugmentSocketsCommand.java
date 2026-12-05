@@ -120,7 +120,7 @@ public class AugmentSocketsCommand extends Command {
         save(player, instance, container, socketables);
         UtilMessage.message(player, PREFIX, "champions.command.augmentsockets.added",
                 Component.text(count, NamedTextColor.GREEN), tier.getSocketedName().color(NamedTextColor.YELLOW));
-        if (!tier.getAugment().isImplemented()) {
+        if (!tier.isImplemented()) {
             UtilMessage.message(player, PREFIX, "champions.command.augments.unimplemented",
                     tier.getAugment().displayName().color(NamedTextColor.YELLOW));
         }

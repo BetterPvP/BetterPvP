@@ -48,10 +48,10 @@ public interface RangerOverrides {
                                      PreparedArrows arrows, Champions champions, DamageEventProcessor damage) {
         return SkillOverride.ofSkill("cluster-bomb", explosiveArrow.getSkill(),
                 tier -> new ClusterBombInteraction(explosiveArrow, levels, costs, arrows, champions, damage,
-                        (int) tier.getAugment().value("bomblets", tier.getTier()),
-                        tier.getAugment().value("delay", tier.getTier()),
-                        tier.getAugment().value("damage", tier.getTier()),
-                        tier.getAugment().value("radius-multiplier", tier.getTier())));
+                        (int) tier.value("bomblets"),
+                        tier.value("delay"),
+                        tier.value("damage"),
+                        tier.value("radius-multiplier")));
     }
 
     @Provides
@@ -61,8 +61,8 @@ public interface RangerOverrides {
                                   DamageEventProcessor damage) {
         return SkillOverride.ofSkill("wildfire", napalmArrow.getSkill(),
                 tier -> new WildfireInteraction(napalmArrow, levels, costs, arrows, champions, manager, damage,
-                        tier.getAugment().value("growth-per-second", tier.getTier()),
-                        tier.getAugment().value("max-growth", tier.getTier())));
+                        tier.value("growth-per-second"),
+                        tier.value("max-growth")));
     }
     // Second wave (CLANS-301)
 
@@ -78,7 +78,7 @@ public interface RangerOverrides {
                                    EffectManager effects, ActorStateStore state) {
         return SkillOverride.ofSkill("fleetfoot", agility.getSkill(),
                 tier -> new FleetfootInteraction(agility, levels, costs, effects, state,
-                        (int) tier.getAugment().value("speed-level", tier.getTier())));
+                        (int) tier.value("speed-level")));
     }
 
     @Provides
@@ -94,7 +94,7 @@ public interface RangerOverrides {
                                    SkillCooldowns cooldowns) {
         return SkillOverride.ofSkill("quickdraw", triShot.getSkill(),
                 tier -> new QuickdrawInteraction(triShot, levels, costs, state, projectiles, damage, cooldowns,
-                        tier.getAugment().value("cooldown-per-hit", tier.getTier())));
+                        tier.value("cooldown-per-hit")));
     }
 
     @Provides
@@ -117,7 +117,7 @@ public interface RangerOverrides {
         return SkillOverride.ofSkill("double-tether", ropedArrow.getSkill(),
                         tier -> new DoubleTetherInteraction(ropedArrow, levels, costs, arrows, tasks, effects, charges))
                 .withStats((player, skill, stat, tier) -> stat == SkillStat.CHARGES
-                        ? SkillStatModification.flat(tier.getAugment().value("charges", tier.getTier()) - 1)
+                        ? SkillStatModification.flat(tier.value("charges") - 1)
                         : SkillStatModification.NONE);
     }
 }

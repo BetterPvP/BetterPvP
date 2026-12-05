@@ -75,8 +75,8 @@ class SkillAugmentsTest {
                 continue;
             }
             for (int tier = 2; tier <= augment.getTiers(); tier++) {
-                final List<Double> below = augment.values(tier - 1);
-                final List<Double> at = augment.values(tier);
+                final List<Double> below = augment.defaultValues(tier - 1);
+                final List<Double> at = augment.defaultValues(tier);
                 boolean stronger = false;
                 for (int i = 0; i < at.size(); i++) {
                     final String value = augment.getValues().get(i).name();
@@ -96,13 +96,13 @@ class SkillAugmentsTest {
         augments.forEach(augment -> byId.put(augment.getId(), augment));
         assertEquals(3, byId.get("multishot").getFormerTiers());
         assertEquals(ItemRarity.LEGENDARY, byId.get("multishot").rarity(1));
-        assertEquals(0.70, byId.get("multishot").value("damage", 1), 1e-9);
+        assertEquals(0.70, byId.get("multishot").defaultValue("damage", 1), 1e-9);
         assertEquals(ItemRarity.EPIC, byId.get("pierce").rarity(1));
-        assertEquals(2, byId.get("pierce").value("pierces", 1), 1e-9);
+        assertEquals(2, byId.get("pierce").defaultValue("pierces", 1), 1e-9);
         assertEquals(ItemRarity.EPIC, byId.get("blood-pact").rarity(1));
-        assertEquals(0.75, byId.get("blood-pact").value("damage", 1), 1e-9);
+        assertEquals(0.75, byId.get("blood-pact").defaultValue("damage", 1), 1e-9);
         assertEquals(ItemRarity.LEGENDARY, byId.get("ambush").rarity(1));
-        assertEquals(180, byId.get("ambush").value("arc", 1), 1e-9);
+        assertEquals(180, byId.get("ambush").defaultValue("arc", 1), 1e-9);
         assertEquals(1, byId.get("shadowstep").getFormerTiers());
     }
 

@@ -45,7 +45,7 @@ public final class ChargeOverrides {
                                 && !cooldown.isDelayedSkill() && !(skill instanceof PreparedArrowSkill),
                         (base, tier) -> new ChargesInteraction<>(base, charges))
                 .withStats((player, skill, stat, tier) -> stat == SkillStat.CHARGES
-                        ? SkillStatModification.flat(tier.getAugment().value(CHARGES, tier.getTier()) - 1)
+                        ? SkillStatModification.flat(tier.value(CHARGES) - 1)
                         : SkillStatModification.NONE);
     }
 

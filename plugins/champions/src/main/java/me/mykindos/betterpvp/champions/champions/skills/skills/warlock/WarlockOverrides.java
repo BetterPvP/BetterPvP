@@ -48,7 +48,7 @@ public interface WarlockOverrides {
                                    DamageEventProcessor damage) {
         return SkillOverride.ofSkill("blood-pact", bloodshed.getSkill(),
                 tier -> new BloodPactInteraction(bloodshed, levels, costs, damage,
-                        tier.getAugment().value("damage", tier.getTier())));
+                        tier.value("damage")));
     }
 
     // Third wave (CLANS-304)
@@ -57,7 +57,7 @@ public interface WarlockOverrides {
     @IntoSet
     static SkillOverride hemorrhage(LeechInteraction leech) {
         return SkillOverride.ofSkill("hemorrhage", leech.getSkill(),
-                tier -> new HemorrhageInteraction(leech, tier.getAugment().value("range", tier.getTier())));
+                tier -> new HemorrhageInteraction(leech, tier.value("range")));
     }
 
     @Provides
@@ -71,10 +71,10 @@ public interface WarlockOverrides {
     static SkillOverride twinShade(CloneInteraction clone, SkillCharges charges) {
         return SkillOverride.ofSkill("twin-shade", clone.getSkill(),
                         tier -> new TwinShadeInteraction(clone, charges,
-                                (int) tier.getAugment().value("charges", tier.getTier())))
+                                (int) tier.value("charges")))
                 // Clone holds one use of its own: the crystal's charges are that and one more
                 .withStats((player, skill, stat, tier) -> stat == SkillStat.CHARGES
-                        ? SkillStatModification.flat(tier.getAugment().value("charges", tier.getTier()) - 1)
+                        ? SkillStatModification.flat(tier.value("charges") - 1)
                         : SkillStatModification.NONE);
     }
 
@@ -83,6 +83,6 @@ public interface WarlockOverrides {
     static SkillOverride chainOfSouls(SoulBondsInteraction soulBonds) {
         return SkillOverride.ofSkill("chain-of-souls", soulBonds.getSkill(),
                 tier -> new ChainOfSoulsInteraction(soulBonds,
-                        (int) tier.getAugment().value("allies", tier.getTier())));
+                        (int) tier.value("allies")));
     }
 }

@@ -38,6 +38,7 @@ import me.mykindos.betterpvp.core.framework.release.ReleaseWatchFeature;
 import me.mykindos.betterpvp.core.framework.server.ServerMessagesFeature;
 import me.mykindos.betterpvp.core.framework.startup.StartupSummaryFeature;
 import me.mykindos.betterpvp.core.framework.statusbar.StatusBarFeature;
+import me.mykindos.betterpvp.core.logging.retention.DataRetentionFeature;
 import me.mykindos.betterpvp.core.menu.MenusFeature;
 import me.mykindos.betterpvp.core.menu.quick.QuickMenusFeature;
 import me.mykindos.betterpvp.core.playerstate.PlayerStateModule;
@@ -123,6 +124,11 @@ interface CoreSystemFeatures {
     @IntoMap
     @ClassKey(DamageNumbersFeature.class)
     Feature damageNumbers(DamageNumbersFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(DataRetentionFeature.class)
+    Feature dataRetention(DataRetentionFeature feature);
 
     @Binds
     @IntoMap

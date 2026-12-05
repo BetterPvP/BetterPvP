@@ -15,11 +15,9 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 
 import static me.mykindos.betterpvp.core.database.jooq.Tables.GET_LOG_MESSAGES_BY_CONTEXT_AND_ACTION;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.GET_LOG_MESSAGES_BY_CONTEXT_AND_VALUE;
-import static me.mykindos.betterpvp.core.database.jooq.Tables.LOGS;
 
 @Singleton
 @CustomLog
@@ -32,10 +30,6 @@ public class LogRepository {
     LogRepository(Database database, Core core) {
         this.database = database;
         this.core = core;
-
-        UtilServer.runTaskTimer(core, () -> {
-            purgeLogs(7, 100000);
-        }, 1000, 20 * 60 * 30);
     }
 
     /** Runs {@code task} off the main thread, where reading logs belongs. */
@@ -89,52 +83,5 @@ public class LogRepository {
         }
 
         return logs;
-    }
-
-    public void purgeLogs(int days, int limit) {
-
-        long daysToMillis = days * (24L * 60L * 60L * 1000L);
-
-        database.getAsyncDslContext().executeAsyncVoid(ctx -> {
-            int maxRetries = 3;
-            int batchSize = limit;
-
-            for (int attempt = 0; attempt < maxRetries; attempt++) {
-                try {
-                    int deletedRows = ctx.deleteFrom(LOGS)
-                            .where(LOGS.REALM.eq(Core.getCurrentRealm().getId()))
-                            .and(LOGS.ACTION.eq(""))
-                            .and(LOGS.LOG_TIME.le(System.currentTimeMillis() - daysToMillis))
-                            .limit(batchSize)
-                            .execute();
-
-                    log.info("Successfully purged batch of {} logs", deletedRows).submit();
-
-                    // Add delay between batches to reduce lock contention
-                    Thread.sleep(5000); // 5 second delay
-                    break; // Success, exit retry loop
-
-                } catch (Exception e) {
-                    if (e.getMessage() != null && e.getMessage().contains("Lock wait timeout")) {
-                        log.warn("Lock timeout on attempt {}, retrying in {} seconds",
-                                attempt + 1, (attempt + 1) * 10).submit();
-
-                        try {
-                            Thread.sleep((attempt + 1) * 10000); // Exponential backoff
-                        } catch (InterruptedException ie) {
-                            Thread.currentThread().interrupt();
-                            return;
-                        }
-                    } else {
-                        log.error("Non-timeout error during log purge", e).submit();
-                        break;
-                    }
-                }
-            }
-        }).exceptionally(ex -> {
-            log.error("Failed to purge logs", ex).submit();
-            return null;
-        });
-
     }
 }

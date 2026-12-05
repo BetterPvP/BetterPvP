@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.core.database.ConnectionData;
 import org.flywaydb.core.Flyway;
 
 import javax.sql.DataSource;
+import java.util.Map;
 
 @Singleton
 @CustomLog
@@ -64,6 +65,8 @@ public class PostgresDatabaseConnection implements IDatabaseConnection {
                     .locations(location)
                     .baselineOnMigrate(true)
                     .validateOnMigrate(false)
+                    // Flyway otherwise holds its lock in an open transaction, which CREATE INDEX CONCURRENTLY waits on forever
+                    .configuration(Map.of("flyway.postgresql.transactional.lock", "false"))
                     .load();
 
             flyway.repair();

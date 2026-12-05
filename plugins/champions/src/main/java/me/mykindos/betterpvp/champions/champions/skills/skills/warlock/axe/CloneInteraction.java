@@ -53,6 +53,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -73,7 +74,8 @@ import java.util.WeakHashMap;
 @Singleton
 public class CloneInteraction extends SkillInteraction<Clone> implements Listener {
 
-    private final WeakHashMap<Player, CloneData> clones = new WeakHashMap<>();
+    /** Each warlock's clones out in the world: one, or up to two with Twin Shade (CLANS-304). */
+    private final WeakHashMap<Player, List<CloneData>> clones = new WeakHashMap<>();
     private final Champions champions;
     private final ChampionsManager championsManager;
 
@@ -101,12 +103,21 @@ public class CloneInteraction extends SkillInteraction<Clone> implements Listene
 
     @Override
     protected @NotNull InteractionResult start(@NotNull Player player, int level, @NotNull InteractionContext context) {
+        return spawn(player, level, 1);
+    }
+
+    /**
+     * Sends a clone out, unless the warlock already has {@code maxClones} out.
+     *
+     * @param maxClones how many of the warlock's clones may be out at once: 1, or 2 with Twin Shade
+     */
+    @NotNull InteractionResult spawn(@NotNull Player player, int level, int maxClones) {
         if (championsManager.getEffects().hasEffect(player, EffectTypes.PROTECTION)) {
             UtilMessage.message(player, "core.prefix.clone", "champions.skill.protection");
             return new InteractionResult.Fail(InteractionResult.FailReason.CONDITIONS);
         }
         // Check if player already has a clone - mainly to prevent op'd players from spamming clones
-        if (clones.containsKey(player)) {
+        if (cloneCount(player) >= maxClones) {
             return new InteractionResult.Fail(InteractionResult.FailReason.CONDITIONS);
         }
 
@@ -139,7 +150,7 @@ public class CloneInteraction extends SkillInteraction<Clone> implements Listene
         // The clone has always lived whole seconds: the duration is truncated before it becomes millis
         final long lifetime = (long) skill.stat(player, SkillStat.DURATION, skill.getDuration(level)) * 1000;
         MobPathfinder mobPathfinder = new MobPathfinder(champions, clone, initTarget);
-        clones.put(player, new CloneData(clone, mobPathfinder, System.currentTimeMillis() + lifetime));
+        track(player, clone, mobPathfinder, System.currentTimeMillis() + lifetime);
         Bukkit.getMobGoals().addGoal(clone, 0, mobPathfinder);
         return InteractionResult.Success.ADVANCE;
     }
@@ -148,32 +159,62 @@ public class CloneInteraction extends SkillInteraction<Clone> implements Listene
      * @return the player's clone, if they have one out
      */
     @Nullable Vindicator cloneOf(@NotNull Player player) {
-        final CloneData data = clones.get(player);
-        return data == null ? null : data.mob();
+        final List<CloneData> data = clones.get(player);
+        return data == null || data.isEmpty() ? null : data.getFirst().mob();
+    }
+
+    /**
+     * Keeps a clone of the warlock's as one of theirs that is out, until {@code expires}.
+     */
+    void track(@NotNull Player player, @NotNull Vindicator clone, @NotNull MobPathfinder pathFinder, long expires) {
+        clones.computeIfAbsent(player, owner -> new ArrayList<>()).add(new CloneData(clone, pathFinder, expires));
+    }
+
+    /**
+     * @return how many clones the player has out
+     */
+    int cloneCount(@NotNull Player player) {
+        final List<CloneData> data = clones.get(player);
+        return data == null ? 0 : data.size();
+    }
+
+    /**
+     * @return whether this clone is one of a warlock's that is still out
+     */
+    private boolean isClone(@NotNull Vindicator mob) {
+        final List<CloneData> data = clones.get(getCloneOwner(mob));
+        return data != null && data.stream().anyMatch(clone -> clone.mob() == mob);
     }
 
     @UpdateEvent(delay = 100)
     public void onUpdate() {
-        Iterator<Map.Entry<Player, CloneData>> it = clones.entrySet().iterator();
+        Iterator<Map.Entry<Player, List<CloneData>>> it = clones.entrySet().iterator();
         while (it.hasNext()) {
-            final Map.Entry<Player, CloneData> entry = it.next();
+            final Map.Entry<Player, List<CloneData>> entry = it.next();
             Player player = entry.getKey();
-            Vindicator clone = entry.getValue().mob();
 
             if (player == null || !player.isOnline()) {
                 it.remove();
-                removeClone(clone);
+                entry.getValue().forEach(data -> removeClone(data.mob()));
                 continue;
             }
 
-            if (clone == null) {
-                it.remove();
-                continue;
+            // Each clone keeps its own lifetime: the second of two goes when its own time is up
+            final boolean unequipped = levels.getEffectiveLevel(player, skill) <= 0;
+            final Iterator<CloneData> own = entry.getValue().iterator();
+            while (own.hasNext()) {
+                final CloneData data = own.next();
+                if (data.mob() == null) {
+                    own.remove();
+                    continue;
+                }
+                if (unequipped || System.currentTimeMillis() >= data.expires()) {
+                    own.remove();
+                    removeClone(data.mob());
+                }
             }
-
-            if (levels.getEffectiveLevel(player, skill) <= 0 || System.currentTimeMillis() >= entry.getValue().expires()) {
+            if (entry.getValue().isEmpty()) {
                 it.remove();
-                removeClone(clone);
             }
         }
     }
@@ -200,7 +241,7 @@ public class CloneInteraction extends SkillInteraction<Clone> implements Listene
                 return;
             }
 
-            clones.get(damager).pathFinder().setTarget(event.getLivingDamagee());
+            clones.get(damager).forEach(data -> data.pathFinder().setTarget(event.getLivingDamagee()));
             return;
         }
 
@@ -251,17 +292,22 @@ public class CloneInteraction extends SkillInteraction<Clone> implements Listene
 
     @EventHandler
     public void onDeathEvent(EntityDeathEvent event) {
-        if (event.getEntity() instanceof Vindicator clone && clones.containsKey(getCloneOwner(clone))) {
+        if (event.getEntity() instanceof Vindicator clone && isClone(clone)) {
             event.getDrops().clear();
             event.setDroppedExp(0);
-            clones.remove(getCloneOwner(clone));
+            final Player owner = getCloneOwner(clone);
+            final List<CloneData> own = clones.get(owner);
+            own.removeIf(data -> data.mob() == clone);
+            if (own.isEmpty()) {
+                clones.remove(owner);
+            }
             removeClone(clone);
             return;
         }
         if (event.getEntity() instanceof Player player && clones.containsKey(player)) {
             event.getDrops().clear();
             event.setDroppedExp(0);
-            removeClone(clones.remove(player).mob());
+            clones.remove(player).forEach(data -> removeClone(data.mob()));
         }
     }
 
@@ -302,7 +348,8 @@ public class CloneInteraction extends SkillInteraction<Clone> implements Listene
         clone.getEquipment().setItemInMainHand(playerInventory.getItemInMainHand());
     }
 
-    private void removeClone(Vindicator clone) {
+    /** Takes a clone out of the world. */
+    void removeClone(Vindicator clone) {
         clone.getWorld().spawnParticle(Particle.SQUID_INK, clone.getLocation(), 50, 0.5, 0.5, 0.5, 0.01);
         clone.getWorld().playSound(clone.getLocation(), Sound.ENTITY_GENERIC_EXTINGUISH_FIRE, 2.0F, 1.0F);
         clone.getEquipment().clear();

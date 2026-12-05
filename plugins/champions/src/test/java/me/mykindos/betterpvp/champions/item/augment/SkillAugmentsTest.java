@@ -32,10 +32,10 @@ class SkillAugmentsTest {
     private final List<SkillAugment> augments = SkillAugments.launch();
 
     @Test
-    @DisplayName("has 48 augments with unique ids")
+    @DisplayName("has 52 augments with unique ids")
     void count() {
-        assertEquals(48, augments.size());
-        assertEquals(48, augments.stream().map(SkillAugment::getId).distinct().count());
+        assertEquals(52, augments.size());
+        assertEquals(52, augments.stream().map(SkillAugment::getId).distinct().count());
     }
 
     @Test
@@ -48,9 +48,9 @@ class SkillAugmentsTest {
             weights.merge(augment.getKind(), augment.getDropWeight(), Integer::sum);
         }
         assertEquals(Map.of(AugmentKind.LEVEL, 4, AugmentKind.STAT, 5, AugmentKind.GENERIC_OVERRIDE, 5,
-                AugmentKind.SKILL_OVERRIDE, 34), counts);
+                AugmentKind.SKILL_OVERRIDE, 38), counts);
         assertEquals(Map.of(AugmentKind.LEVEL, 205, AugmentKind.STAT, 410, AugmentKind.GENERIC_OVERRIDE, 145,
-                AugmentKind.SKILL_OVERRIDE, 314), weights);
+                AugmentKind.SKILL_OVERRIDE, 336), weights);
     }
 
     @Test
@@ -58,7 +58,9 @@ class SkillAugmentsTest {
     void onlyDocumentedMythicals() {
         final Set<String> mythical = Set.of("rewind", "vanishing-act", "headhunter", "aftershock",
                 "twin-gale", "volley", "double-tether",
-                "ball-lightning");
+                "ball-lightning",
+                // Warlock third wave (CLANS-304)
+                "martyr", "twin-shade");
         for (SkillAugment augment : augments) {
             final boolean isMythical = augment.rarity(augment.getTiers()) == ItemRarity.MYTHICAL;
             assertEquals(mythical.contains(augment.getId()), isMythical, augment.getId());
@@ -83,10 +85,11 @@ class SkillAugmentsTest {
         }
         assertEquals(6, perRole.size());
         // Two each in the first wave, plus the Assassin (CLANS-299) and Knight and Brute (CLANS-300) and Ranger (CLANS-301) second waves,
-        // and the Mage third wave (CLANS-303)
+        // and the Mage (CLANS-303) and Warlock (CLANS-304) third waves
         final Map<Role, Integer> expected = Map.of(Role.ASSASSIN, 9, Role.KNIGHT, 4, Role.BRUTE, 6,
                 Role.RANGER, 8,
-                Role.MAGE, 5);
+                Role.MAGE, 5,
+                Role.WARLOCK, 6);
         perRole.forEach((role, count) -> assertEquals(expected.getOrDefault(role, 2), count,
                 "Skill-specific overrides of " + role));
     }

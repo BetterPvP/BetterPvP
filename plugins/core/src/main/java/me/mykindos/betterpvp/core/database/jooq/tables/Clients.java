@@ -26,7 +26,11 @@ import me.mykindos.betterpvp.core.database.jooq.tables.Ignores.IgnoresPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.KillContributions.KillContributionsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.Kills.KillsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.OfflineMessages.OfflineMessagesPath;
+import me.mykindos.betterpvp.core.database.jooq.tables.PlayerCooldowns.PlayerCooldownsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.Punishments.PunishmentsPath;
+import me.mykindos.betterpvp.core.database.jooq.tables.SiteResidency.SiteResidencyPath;
+import me.mykindos.betterpvp.core.database.jooq.tables.ZoneDiscoveries.ZoneDiscoveriesPath;
+import me.mykindos.betterpvp.core.database.jooq.tables.Zones.ZonesPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.ClientsRecord;
 
 import org.jooq.Condition;
@@ -357,6 +361,19 @@ public class Clients extends TableImpl<ClientsRecord> {
         return _offlineMessages;
     }
 
+    private transient PlayerCooldownsPath _playerCooldowns;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.player_cooldowns</code> table
+     */
+    public PlayerCooldownsPath playerCooldowns() {
+        if (_playerCooldowns == null)
+            _playerCooldowns = new PlayerCooldownsPath(this, null, Keys.PLAYER_COOLDOWNS__PLAYER_COOLDOWNS_CLIENT_FKEY.getInverseKey());
+
+        return _playerCooldowns;
+    }
+
     private transient PunishmentsPath _punishments;
 
     /**
@@ -368,6 +385,32 @@ public class Clients extends TableImpl<ClientsRecord> {
             _punishments = new PunishmentsPath(this, null, Keys.PUNISHMENTS__PUNISHMENTS_CLIENT_FKEY.getInverseKey());
 
         return _punishments;
+    }
+
+    private transient SiteResidencyPath _siteResidency;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.site_residency</code> table
+     */
+    public SiteResidencyPath siteResidency() {
+        if (_siteResidency == null)
+            _siteResidency = new SiteResidencyPath(this, null, Keys.SITE_RESIDENCY__SITE_RESIDENCY_CLIENT_FKEY.getInverseKey());
+
+        return _siteResidency;
+    }
+
+    private transient ZoneDiscoveriesPath _zoneDiscoveries;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.zone_discoveries</code> table
+     */
+    public ZoneDiscoveriesPath zoneDiscoveries() {
+        if (_zoneDiscoveries == null)
+            _zoneDiscoveries = new ZoneDiscoveriesPath(this, null, Keys.ZONE_DISCOVERIES__ZONE_DISCOVERIES_CLIENT_FKEY.getInverseKey());
+
+        return _zoneDiscoveries;
     }
 
     /**
@@ -384,6 +427,14 @@ public class Clients extends TableImpl<ClientsRecord> {
      */
     public KillsPath kills() {
         return killContributions().kills();
+    }
+
+    /**
+     * Get the implicit many-to-many join path to the <code>public.zones</code>
+     * table
+     */
+    public ZonesPath zones() {
+        return zoneDiscoveries().zones();
     }
 
     @Override

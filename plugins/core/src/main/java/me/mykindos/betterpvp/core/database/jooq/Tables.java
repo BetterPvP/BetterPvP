@@ -15,9 +15,18 @@ import me.mykindos.betterpvp.core.database.jooq.tables.ClientRewards;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientStats;
 import me.mykindos.betterpvp.core.database.jooq.tables.Clients;
 import me.mykindos.betterpvp.core.database.jooq.tables.CombatStats;
+import me.mykindos.betterpvp.core.database.jooq.tables.Content;
+import me.mykindos.betterpvp.core.database.jooq.tables.ContentLinks;
+import me.mykindos.betterpvp.core.database.jooq.tables.ContentSnapshots;
+import me.mykindos.betterpvp.core.database.jooq.tables.CutsceneViews;
 import me.mykindos.betterpvp.core.database.jooq.tables.FilteredWords;
+import me.mykindos.betterpvp.core.database.jooq.tables.GameCutscenes;
 import me.mykindos.betterpvp.core.database.jooq.tables.GameData;
+import me.mykindos.betterpvp.core.database.jooq.tables.GameItems;
+import me.mykindos.betterpvp.core.database.jooq.tables.GameNpcFactories;
+import me.mykindos.betterpvp.core.database.jooq.tables.GameProfessions;
 import me.mykindos.betterpvp.core.database.jooq.tables.GameTeams;
+import me.mykindos.betterpvp.core.database.jooq.tables.GameZones;
 import me.mykindos.betterpvp.core.database.jooq.tables.GamerProperties;
 import me.mykindos.betterpvp.core.database.jooq.tables.GetAchievementCompletions;
 import me.mykindos.betterpvp.core.database.jooq.tables.GetClientAchievementRanks;
@@ -37,19 +46,36 @@ import me.mykindos.betterpvp.core.database.jooq.tables.GetWorldLogsForBlock;
 import me.mykindos.betterpvp.core.database.jooq.tables.Ignores;
 import me.mykindos.betterpvp.core.database.jooq.tables.KillContributions;
 import me.mykindos.betterpvp.core.database.jooq.tables.Kills;
+import me.mykindos.betterpvp.core.database.jooq.tables.LedgerEntries;
 import me.mykindos.betterpvp.core.database.jooq.tables.Logs;
 import me.mykindos.betterpvp.core.database.jooq.tables.LogsContext;
 import me.mykindos.betterpvp.core.database.jooq.tables.OfflineMessages;
 import me.mykindos.betterpvp.core.database.jooq.tables.PlayerActivitySnapshots;
+import me.mykindos.betterpvp.core.database.jooq.tables.PlayerCooldowns;
+import me.mykindos.betterpvp.core.database.jooq.tables.PlayerStates;
 import me.mykindos.betterpvp.core.database.jooq.tables.PropertyMap;
 import me.mykindos.betterpvp.core.database.jooq.tables.Punishments;
+import me.mykindos.betterpvp.core.database.jooq.tables.PurityDistributions;
+import me.mykindos.betterpvp.core.database.jooq.tables.PurityReforgeBias;
+import me.mykindos.betterpvp.core.database.jooq.tables.PurityRuneSlotDistributions;
+import me.mykindos.betterpvp.core.database.jooq.tables.QuestFlags;
+import me.mykindos.betterpvp.core.database.jooq.tables.QuestInstances;
+import me.mykindos.betterpvp.core.database.jooq.tables.QuestNpcs;
+import me.mykindos.betterpvp.core.database.jooq.tables.QuestObjectiveProgress;
+import me.mykindos.betterpvp.core.database.jooq.tables.QuestPrimitives;
 import me.mykindos.betterpvp.core.database.jooq.tables.Realms;
+import me.mykindos.betterpvp.core.database.jooq.tables.ResourcePackRelease;
 import me.mykindos.betterpvp.core.database.jooq.tables.Seasons;
 import me.mykindos.betterpvp.core.database.jooq.tables.Servers;
+import me.mykindos.betterpvp.core.database.jooq.tables.SiteInstances;
+import me.mykindos.betterpvp.core.database.jooq.tables.SiteRecords;
+import me.mykindos.betterpvp.core.database.jooq.tables.SiteResidency;
 import me.mykindos.betterpvp.core.database.jooq.tables.SmartBlockData;
 import me.mykindos.betterpvp.core.database.jooq.tables.Uuiditems;
 import me.mykindos.betterpvp.core.database.jooq.tables.WorldLogs;
 import me.mykindos.betterpvp.core.database.jooq.tables.WorldLogsMetadata;
+import me.mykindos.betterpvp.core.database.jooq.tables.ZoneDiscoveries;
+import me.mykindos.betterpvp.core.database.jooq.tables.Zones;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.GetAchievementCompletionsRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.GetClientAchievementRanksRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.GetClientStatsRecord;
@@ -133,9 +159,34 @@ public class Tables {
     public static final CombatStats COMBAT_STATS = CombatStats.COMBAT_STATS;
 
     /**
+     * The table <code>public.content</code>.
+     */
+    public static final Content CONTENT = Content.CONTENT;
+
+    /**
+     * The table <code>public.content_links</code>.
+     */
+    public static final ContentLinks CONTENT_LINKS = ContentLinks.CONTENT_LINKS;
+
+    /**
+     * The table <code>public.content_snapshots</code>.
+     */
+    public static final ContentSnapshots CONTENT_SNAPSHOTS = ContentSnapshots.CONTENT_SNAPSHOTS;
+
+    /**
+     * The table <code>public.cutscene_views</code>.
+     */
+    public static final CutsceneViews CUTSCENE_VIEWS = CutsceneViews.CUTSCENE_VIEWS;
+
+    /**
      * The table <code>public.filtered_words</code>.
      */
     public static final FilteredWords FILTERED_WORDS = FilteredWords.FILTERED_WORDS;
+
+    /**
+     * The table <code>public.game_cutscenes</code>.
+     */
+    public static final GameCutscenes GAME_CUTSCENES = GameCutscenes.GAME_CUTSCENES;
 
     /**
      * The table <code>public.game_data</code>.
@@ -143,9 +194,29 @@ public class Tables {
     public static final GameData GAME_DATA = GameData.GAME_DATA;
 
     /**
+     * The table <code>public.game_items</code>.
+     */
+    public static final GameItems GAME_ITEMS = GameItems.GAME_ITEMS;
+
+    /**
+     * The table <code>public.game_npc_factories</code>.
+     */
+    public static final GameNpcFactories GAME_NPC_FACTORIES = GameNpcFactories.GAME_NPC_FACTORIES;
+
+    /**
+     * The table <code>public.game_professions</code>.
+     */
+    public static final GameProfessions GAME_PROFESSIONS = GameProfessions.GAME_PROFESSIONS;
+
+    /**
      * The table <code>public.game_teams</code>.
      */
     public static final GameTeams GAME_TEAMS = GameTeams.GAME_TEAMS;
+
+    /**
+     * The table <code>public.game_zones</code>.
+     */
+    public static final GameZones GAME_ZONES = GameZones.GAME_ZONES;
 
     /**
      * The table <code>public.gamer_properties</code>.
@@ -853,6 +924,11 @@ public class Tables {
     public static final Kills KILLS = Kills.KILLS;
 
     /**
+     * The table <code>public.ledger_entries</code>.
+     */
+    public static final LedgerEntries LEDGER_ENTRIES = LedgerEntries.LEDGER_ENTRIES;
+
+    /**
      * The table <code>public.logs</code>.
      */
     public static final Logs LOGS = Logs.LOGS;
@@ -873,6 +949,16 @@ public class Tables {
     public static final PlayerActivitySnapshots PLAYER_ACTIVITY_SNAPSHOTS = PlayerActivitySnapshots.PLAYER_ACTIVITY_SNAPSHOTS;
 
     /**
+     * The table <code>public.player_cooldowns</code>.
+     */
+    public static final PlayerCooldowns PLAYER_COOLDOWNS = PlayerCooldowns.PLAYER_COOLDOWNS;
+
+    /**
+     * The table <code>public.player_states</code>.
+     */
+    public static final PlayerStates PLAYER_STATES = PlayerStates.PLAYER_STATES;
+
+    /**
      * The table <code>public.property_map</code>.
      */
     public static final PropertyMap PROPERTY_MAP = PropertyMap.PROPERTY_MAP;
@@ -883,9 +969,54 @@ public class Tables {
     public static final Punishments PUNISHMENTS = Punishments.PUNISHMENTS;
 
     /**
+     * The table <code>public.purity_distributions</code>.
+     */
+    public static final PurityDistributions PURITY_DISTRIBUTIONS = PurityDistributions.PURITY_DISTRIBUTIONS;
+
+    /**
+     * The table <code>public.purity_reforge_bias</code>.
+     */
+    public static final PurityReforgeBias PURITY_REFORGE_BIAS = PurityReforgeBias.PURITY_REFORGE_BIAS;
+
+    /**
+     * The table <code>public.purity_rune_slot_distributions</code>.
+     */
+    public static final PurityRuneSlotDistributions PURITY_RUNE_SLOT_DISTRIBUTIONS = PurityRuneSlotDistributions.PURITY_RUNE_SLOT_DISTRIBUTIONS;
+
+    /**
+     * The table <code>public.quest_flags</code>.
+     */
+    public static final QuestFlags QUEST_FLAGS = QuestFlags.QUEST_FLAGS;
+
+    /**
+     * The table <code>public.quest_instances</code>.
+     */
+    public static final QuestInstances QUEST_INSTANCES = QuestInstances.QUEST_INSTANCES;
+
+    /**
+     * The table <code>public.quest_npcs</code>.
+     */
+    public static final QuestNpcs QUEST_NPCS = QuestNpcs.QUEST_NPCS;
+
+    /**
+     * The table <code>public.quest_objective_progress</code>.
+     */
+    public static final QuestObjectiveProgress QUEST_OBJECTIVE_PROGRESS = QuestObjectiveProgress.QUEST_OBJECTIVE_PROGRESS;
+
+    /**
+     * The table <code>public.quest_primitives</code>.
+     */
+    public static final QuestPrimitives QUEST_PRIMITIVES = QuestPrimitives.QUEST_PRIMITIVES;
+
+    /**
      * The table <code>public.realms</code>.
      */
     public static final Realms REALMS = Realms.REALMS;
+
+    /**
+     * The table <code>public.resource_pack_release</code>.
+     */
+    public static final ResourcePackRelease RESOURCE_PACK_RELEASE = ResourcePackRelease.RESOURCE_PACK_RELEASE;
 
     /**
      * The table <code>public.seasons</code>.
@@ -896,6 +1027,21 @@ public class Tables {
      * The table <code>public.servers</code>.
      */
     public static final Servers SERVERS = Servers.SERVERS;
+
+    /**
+     * The table <code>public.site_instances</code>.
+     */
+    public static final SiteInstances SITE_INSTANCES = SiteInstances.SITE_INSTANCES;
+
+    /**
+     * The table <code>public.site_records</code>.
+     */
+    public static final SiteRecords SITE_RECORDS = SiteRecords.SITE_RECORDS;
+
+    /**
+     * The table <code>public.site_residency</code>.
+     */
+    public static final SiteResidency SITE_RESIDENCY = SiteResidency.SITE_RESIDENCY;
 
     /**
      * The table <code>public.smart_block_data</code>.
@@ -916,4 +1062,14 @@ public class Tables {
      * The table <code>public.world_logs_metadata</code>.
      */
     public static final WorldLogsMetadata WORLD_LOGS_METADATA = WorldLogsMetadata.WORLD_LOGS_METADATA;
+
+    /**
+     * The table <code>public.zone_discoveries</code>.
+     */
+    public static final ZoneDiscoveries ZONE_DISCOVERIES = ZoneDiscoveries.ZONE_DISCOVERIES;
+
+    /**
+     * The table <code>public.zones</code>.
+     */
+    public static final Zones ZONES = Zones.ZONES;
 }

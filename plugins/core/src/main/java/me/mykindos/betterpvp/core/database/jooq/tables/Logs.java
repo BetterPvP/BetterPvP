@@ -157,7 +157,7 @@ public class Logs extends TableImpl<LogsRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.IDX_LOGS_LEVEL, Indexes.IDX_LOGS_SERVER_ACTION);
+        return Arrays.asList(Indexes.IDX_LOGS_LEVEL, Indexes.IDX_LOGS_REALM_LOG_TIME, Indexes.IDX_LOGS_SERVER_ACTION);
     }
 
     @Override

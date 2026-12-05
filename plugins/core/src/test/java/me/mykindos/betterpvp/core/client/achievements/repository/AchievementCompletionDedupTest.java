@@ -31,6 +31,9 @@ class AchievementCompletionDedupTest {
         database = TestPostgres.create(null, "achievement_dedup");
         database.getDslContext().execute("INSERT INTO seasons (id, start, name) VALUES (1, '2026-01-01', 'One') ON CONFLICT DO NOTHING");
         database.getDslContext().execute("INSERT INTO realms (id, server, season) VALUES (1, 0, 1) ON CONFLICT DO NOTHING");
+        // A completion's client must exist since CLANS-320
+        database.getDslContext().execute("INSERT INTO clients (id, uuid, name) VALUES (1, 'dedup-1', 'One'), (2, 'dedup-2', 'Two') "
+                + "ON CONFLICT DO NOTHING");
         // Back to the schema before the index, so duplicates can be written as they were
         database.getDslContext().execute("DROP INDEX uq_achievement_completions_completion");
     }

@@ -1,6 +1,5 @@
--- A completion's season or realm moves onto the completion itself, so one index can rank and count it. The side
--- tables stay until every server runs the new code: servers still on the old code write there, and the triggers copy
--- what they write onto the completion.
+-- A completion's season or realm moves onto the completion itself, so one index can rank and count it, and the 1:1
+-- side tables that held them are dropped once copied over.
 ALTER TABLE achievement_completions
     ADD COLUMN IF NOT EXISTS Season SMALLINT REFERENCES seasons (id),
     ADD COLUMN IF NOT EXISTS Realm  SMALLINT REFERENCES realms (id);
@@ -17,31 +16,8 @@ FROM achievement_completions_realm acr
 WHERE acr.Id = ac.Id
   AND ac.Realm IS NULL;
 
-CREATE OR REPLACE FUNCTION copy_achievement_completion_season() RETURNS trigger
-    LANGUAGE plpgsql
-AS $$
-BEGIN
-    UPDATE achievement_completions SET Season = NEW.Season WHERE Id = NEW.Id;
-    RETURN NULL;
-END;
-$$;
-
-CREATE OR REPLACE FUNCTION copy_achievement_completion_realm() RETURNS trigger
-    LANGUAGE plpgsql
-AS $$
-BEGIN
-    UPDATE achievement_completions SET Realm = NEW.Realm WHERE Id = NEW.Id;
-    RETURN NULL;
-END;
-$$;
-
-CREATE OR REPLACE TRIGGER achievement_completions_season_copy
-    AFTER INSERT ON achievement_completions_season
-    FOR EACH ROW EXECUTE FUNCTION copy_achievement_completion_season();
-
-CREATE OR REPLACE TRIGGER achievement_completions_realm_copy
-    AFTER INSERT ON achievement_completions_realm
-    FOR EACH ROW EXECUTE FUNCTION copy_achievement_completion_realm();
+DROP TABLE IF EXISTS achievement_completions_season;
+DROP TABLE IF EXISTS achievement_completions_realm;
 
 CREATE OR REPLACE FUNCTION get_achievement_completions(client_param BIGINT)
     RETURNS TABLE

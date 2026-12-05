@@ -20,6 +20,7 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.Maels
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.WhirlwindSwordInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
@@ -36,12 +37,13 @@ public interface BruteOverrides {
     @Provides
     @IntoSet
     static SkillOverride maelstrom(WhirlwindSwordInteraction whirlwind, SkillLevelService levels, SkillCosts costs,
-                                   ChannelInterrupts interrupts, EffectManager effects) {
+                                   ChannelInterrupts interrupts, EffectManager effects, ClientManager clients) {
         return SkillOverride.ofSkill("maelstrom", whirlwind.getSkill(),
                 tier -> new MaelstromInteraction(whirlwind, levels, costs, interrupts, effects,
                         tier.getAugment().value("channel", tier.getTier()),
                         tier.getAugment().value("pulse", tier.getTier()),
-                        tier.getAugment().value("damage", tier.getTier())));
+                        tier.getAugment().value("damage", tier.getTier()),
+                        player -> clients.search().online(player).getGamer().isHoldingRightClick()));
     }
 
     @Provides

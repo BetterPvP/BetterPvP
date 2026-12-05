@@ -173,7 +173,7 @@ public class Kills extends TableImpl<KillsRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.IDX_KILLS_KILLER, Indexes.IDX_KILLS_KILLER_VICTIM, Indexes.IDX_KILLS_VICTIM);
+        return Arrays.asList(Indexes.IDX_KILLS_KILLER, Indexes.IDX_KILLS_VICTIM);
     }
 
     @Override

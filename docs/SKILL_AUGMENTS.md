@@ -170,6 +170,22 @@ Shared mechanics for the second wave of overrides, in `champions.skills.charges`
   fills its charges, `SkillCharges` or the skill's own through `RefillableCharges`). Each takes the skill, or a slot of
   the player's build (`SkillType.AXE` for "your axe skill").
 
+## Assassin second wave (CLANS-299)
+
+Single-tier skill-specific overrides, bound in `AssassinOverrides` and built on the CLANS-298 hooks. Rewind and
+Vanishing Act are Mythical: the reroll never gives a Mythical, so they come only from drops and the Mythical
+unidentified augment.
+
+| Id | Name | Rewrites | Base | How | Drop | Reroll |
+|---|---|---|---|---|---|---|
+| `twin-edge` | Twin Edge | Assassin · Sever (sword) | L | `ChargeOverrides.extraCharges`: Sever holds 2 charges. | 10 | 10 |
+| `bloodthirst` | Bloodthirst | Assassin · Slash (sword) | L | `BloodthirstInteraction` is Slash whose per-hit cooldown cut also comes from any damage the assassin deals (arrows, other skills), not only melee hits and Slash's own. Damage over time (poison, wither, fire, bleed) doesn't count. | 10 | 10 |
+| `bounding` | Bounding | Assassin · Leap (axe) | L | `ChargeOverrides.extraCharges`: Leap holds 3 charges. A wall kick still spends none. | 10 | 10 |
+| `springheel` | Springheel | Assassin · Leap (axe) | L | `SpringheelInteraction` is Leap launching 50% faster. Wall kicks are Leap's own. | 10 | 10 |
+| `second-chance` | Second Chance | Assassin · Recall (passive A) | L | `ChargeOverrides.extraCharges`: Recall holds 2 charges, so it can be used twice before its cooldown. | 10 | 10 |
+| `rewind` | Rewind | Assassin · Recall (passive A) | M | `AxeReadyInteraction` is Recall followed by `SkillCooldowns.makeReady(player, SkillType.AXE)`: the axe skill's cooldown resets, or its charges refill. | 2 | 2 |
+| `vanishing-act` | Vanishing Act | Assassin · Smoke Bomb (passive A) | M | `AxeReadyInteraction` is Smoke Bomb followed by the same `makeReady`. | 2 | 2 |
+
 ## Stacking
 
 All modifiers on a skill are applied in this order, then the floors:
@@ -205,6 +221,8 @@ Configurable under `augments.floors` in `augments.yml`.
 
 `rarity(tier) = base rarity + (tier − 1)`, up to Legendary. The tiers in the catalogue below already respect that
 limit.
+
+A single-tier augment may instead be based at Mythical (Rewind, Vanishing Act); tiers never climb into it.
 
 **Single-tier overrides.** Behaviour overrides have one tier for now. The ones that used to have several kept only
 their old top tier: its values, at its rarity (the old base rarity plus one step per dropped tier). They are marked

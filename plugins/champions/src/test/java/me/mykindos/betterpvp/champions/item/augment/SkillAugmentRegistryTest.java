@@ -97,9 +97,9 @@ class SkillAugmentRegistryTest {
                 assertFalse(augmentTier.canApply(crystal), "A crystal can't hold a crystal");
             }
         }
-        assertEquals(41, tiers);
-        assertEquals(41, registry.getCrystals().size());
-        assertEquals(41, registered.size());
+        assertEquals(48, tiers);
+        assertEquals(48, registry.getCrystals().size());
+        assertEquals(48, registered.size());
     }
 
     @Test

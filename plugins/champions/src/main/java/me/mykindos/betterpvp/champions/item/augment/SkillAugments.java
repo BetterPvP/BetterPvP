@@ -20,6 +20,7 @@ import static me.mykindos.betterpvp.champions.item.augment.AugmentValue.seconds;
 import static me.mykindos.betterpvp.core.item.ItemRarity.COMMON;
 import static me.mykindos.betterpvp.core.item.ItemRarity.EPIC;
 import static me.mykindos.betterpvp.core.item.ItemRarity.LEGENDARY;
+import static me.mykindos.betterpvp.core.item.ItemRarity.MYTHICAL;
 import static me.mykindos.betterpvp.core.item.ItemRarity.RARE;
 import static me.mykindos.betterpvp.core.item.ItemRarity.UNCOMMON;
 
@@ -162,7 +163,34 @@ public final class SkillAugments {
                 SkillAugment.builder("blood-pact", "Blood Pact", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
                         .formerTiers(2).skill(Role.WARLOCK, "Bloodshed", SkillType.AXE)
                         .value(percent("damage", 0.75))
-                        .weights(20, 20).build()
+                        .weights(20, 20).build(),
+
+                // Second wave: Assassin (CLANS-299)
+                SkillAugment.builder("twin-edge", "Twin Edge", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.ASSASSIN, "Sever", SkillType.SWORD)
+                        .value(number("charges", 2))
+                        .weights(10, 10).build(),
+                SkillAugment.builder("bloodthirst", "Bloodthirst", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.ASSASSIN, "Slash", SkillType.SWORD)
+                        .weights(10, 10).build(),
+                SkillAugment.builder("bounding", "Bounding", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.ASSASSIN, "Leap", SkillType.AXE)
+                        .value(number("charges", 3))
+                        .weights(10, 10).build(),
+                SkillAugment.builder("springheel", "Springheel", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.ASSASSIN, "Leap", SkillType.AXE)
+                        .value(percent("velocity-increase", 0.50))
+                        .weights(10, 10).build(),
+                SkillAugment.builder("second-chance", "Second Chance", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.ASSASSIN, "Recall", SkillType.PASSIVE_A)
+                        .value(number("charges", 2))
+                        .weights(10, 10).build(),
+                SkillAugment.builder("rewind", "Rewind", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
+                        .skill(Role.ASSASSIN, "Recall", SkillType.PASSIVE_A)
+                        .weights(2, 2).build(),
+                SkillAugment.builder("vanishing-act", "Vanishing Act", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
+                        .skill(Role.ASSASSIN, "Smoke Bomb", SkillType.PASSIVE_A)
+                        .weights(2, 2).build()
         );
     }
 }

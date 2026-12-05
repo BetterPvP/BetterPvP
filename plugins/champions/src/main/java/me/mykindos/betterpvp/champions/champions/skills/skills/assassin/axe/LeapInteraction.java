@@ -69,8 +69,15 @@ public class LeapInteraction extends SkillInteraction<Leap> {
     }
 
     void doLeap(Player player, boolean wallkick) {
+        doLeap(player, wallkick, 1.0);
+    }
+
+    /**
+     * @param strength how much stronger than Leap's own the leap is (Springheel); a wall kick ignores it
+     */
+    void doLeap(Player player, boolean wallkick, double strength) {
         if (!wallkick) {
-            VelocityData velocityData = new VelocityData(player.getLocation().getDirection(), skill.getLeapStrength(), false, 0.0D, 0.2D, 1.0D, true);
+            VelocityData velocityData = new VelocityData(player.getLocation().getDirection(), skill.getLeapStrength() * strength, false, 0.0D, 0.2D, 1.0D, true);
             UtilVelocity.velocity(player, null, velocityData, VelocityType.CUSTOM);
         } else {
             Vector vec = player.getLocation().getDirection();

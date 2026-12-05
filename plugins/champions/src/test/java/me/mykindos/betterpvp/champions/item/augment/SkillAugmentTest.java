@@ -52,6 +52,15 @@ class SkillAugmentTest {
     }
 
     @Test
+    @DisplayName("is Mythical only as a single tier based there")
+    void singleTierMythical() {
+        assertEquals(ItemRarity.MYTHICAL, SkillAugment.builder("mythic", "Mythic", AugmentKind.STAT,
+                ItemRarity.MYTHICAL, 1).build().rarity(1));
+        assertThrows(IllegalArgumentException.class, () -> SkillAugment.builder("climbs", "Climbs",
+                AugmentKind.STAT, ItemRarity.LEGENDARY, 2).build());
+    }
+
+    @Test
     @DisplayName("is socketed under one key per tier, and its crystals under another")
     void keys() {
         final SkillAugment mastery = SkillAugment.builder("sword-mastery", "Sword Mastery", AugmentKind.LEVEL,

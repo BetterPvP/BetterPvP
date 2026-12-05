@@ -168,14 +168,14 @@ class AugmentLoreTest {
     @DisplayName("tier lines leave out values that are the same at every tier")
     void tierLinesShowOnlyChangingValues() {
         // Multishot as it was, with three tiers: damage changes with the tier, the spread and cooldown don't
-        final SkillAugment tiered = SkillAugment.builder("multishot", "Multishot", AugmentKind.GENERIC_OVERRIDE,
-                        ItemRarity.RARE, 3)
+        final SkillAugment tiered = SkillAugment.builder(AugmentId.of("multishot"), "Multishot",
+                AugmentKind.GENERIC_OVERRIDE, ItemRarity.RARE, 3)
                 .target(AugmentTarget.ACTIVE).requires(SkillTag.PROJECTILE)
-                .value(AugmentValue.number("projectiles", 3))
-                .value(AugmentValue.degrees("spread", 15))
-                .value(AugmentValue.percent("damage", 0.50, 0.60, 0.70))
-                .value(AugmentValue.multiplier("cooldown-multiplier", 1.2))
-                .weights(30, 35).build();
+                .value(AugmentValueKey.number("projectiles"), 3)
+                .value(AugmentValueKey.degrees("spread"), 15)
+                .value(AugmentValueKey.percent("damage"), 0.50, 0.60, 0.70)
+                .value(AugmentValueKey.multiplier("cooldown-multiplier"), 1.2)
+                .rerollWeight(35).build();
         final List<String> lines = lore(new SkillAugmentTier(tiered, 1, mock(AugmentItemTypes.class)), Locale.ENGLISH);
         final List<String> tiers = lines.subList(lines.indexOf("By tier:") + 1, lines.size());
         assertEquals(3, tiers.size());

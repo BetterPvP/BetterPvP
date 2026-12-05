@@ -33,6 +33,24 @@ import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
 
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.BOMBLETS;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.CHARGES;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.COOLDOWN_SECONDS_PER_HIT;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DAMAGE;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DELAY;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.GROWTH_PER_SECOND;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.MAX_GROWTH;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RADIUS_MULTIPLIER;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.SPEED_LEVEL;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments.CLUSTER_BOMB;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments.DOUBLE_TETHER;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments.FLEETFOOT;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments.QUICKDRAW;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments.TAILWIND;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments.TWIN_GALE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments.VOLLEY;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments.WILDFIRE;
+
 /**
  * The Ranger's skill-specific behaviour overrides (CLANS-228): Cluster Bomb rewrites Explosive Arrow, Wildfire
  * rewrites Napalm Arrow. The second wave (CLANS-301): Twin Gale and Tailwind give Wind Dagger and Wind Burst charges,
@@ -46,12 +64,12 @@ public interface RangerOverrides {
     @IntoSet
     static SkillOverride clusterBomb(ExplosiveArrowInteraction explosiveArrow, SkillLevelService levels, SkillCosts costs,
                                      PreparedArrows arrows, Champions champions, DamageEventProcessor damage) {
-        return SkillOverride.ofSkill("cluster-bomb", explosiveArrow.getSkill(),
+        return SkillOverride.ofSkill(CLUSTER_BOMB, explosiveArrow.getSkill(),
                 tier -> new ClusterBombInteraction(explosiveArrow, levels, costs, arrows, champions, damage,
-                        (int) tier.getAugment().value("bomblets", tier.getTier()),
-                        tier.getAugment().value("delay", tier.getTier()),
-                        tier.getAugment().value("damage", tier.getTier()),
-                        tier.getAugment().value("radius-multiplier", tier.getTier())));
+                        (int) tier.value(BOMBLETS),
+                        tier.value(DELAY),
+                        tier.value(DAMAGE),
+                        tier.value(RADIUS_MULTIPLIER)));
     }
 
     @Provides
@@ -59,32 +77,32 @@ public interface RangerOverrides {
     static SkillOverride wildfire(NapalmArrowInteraction napalmArrow, SkillLevelService levels, SkillCosts costs,
                                   PreparedArrows arrows, Champions champions, ChampionsManager manager,
                                   DamageEventProcessor damage) {
-        return SkillOverride.ofSkill("wildfire", napalmArrow.getSkill(),
+        return SkillOverride.ofSkill(WILDFIRE, napalmArrow.getSkill(),
                 tier -> new WildfireInteraction(napalmArrow, levels, costs, arrows, champions, manager, damage,
-                        tier.getAugment().value("growth-per-second", tier.getTier()),
-                        tier.getAugment().value("max-growth", tier.getTier())));
+                        tier.value(GROWTH_PER_SECOND),
+                        tier.value(MAX_GROWTH)));
     }
     // Second wave (CLANS-301)
 
     @Provides
     @IntoSet
     static SkillOverride twinGale(WindDaggerInteraction windDagger, SkillCharges charges) {
-        return ChargeOverrides.extraCharges("twin-gale", charges, windDagger.getSkill());
+        return ChargeOverrides.extraCharges(TWIN_GALE, charges, windDagger.getSkill());
     }
 
     @Provides
     @IntoSet
     static SkillOverride fleetfoot(AgilityInteraction agility, SkillLevelService levels, SkillCosts costs,
                                    EffectManager effects, ActorStateStore state) {
-        return SkillOverride.ofSkill("fleetfoot", agility.getSkill(),
+        return SkillOverride.ofSkill(FLEETFOOT, agility.getSkill(),
                 tier -> new FleetfootInteraction(agility, levels, costs, effects, state,
-                        (int) tier.getAugment().value("speed-level", tier.getTier())));
+                        (int) tier.value(SPEED_LEVEL)));
     }
 
     @Provides
     @IntoSet
     static SkillOverride tailwind(WindBurstInteraction windBurst, SkillCharges charges) {
-        return ChargeOverrides.extraCharges("tailwind", charges, windBurst.getSkill());
+        return ChargeOverrides.extraCharges(TAILWIND, charges, windBurst.getSkill());
     }
 
     @Provides
@@ -92,16 +110,16 @@ public interface RangerOverrides {
     static SkillOverride quickdraw(TriShotInteraction triShot, SkillLevelService levels, SkillCosts costs,
                                    ActorStateStore state, SkillProjectiles projectiles, DamageEventProcessor damage,
                                    SkillCooldowns cooldowns) {
-        return SkillOverride.ofSkill("quickdraw", triShot.getSkill(),
+        return SkillOverride.ofSkill(QUICKDRAW, triShot.getSkill(),
                 tier -> new QuickdrawInteraction(triShot, levels, costs, state, projectiles, damage, cooldowns,
-                        tier.getAugment().value("cooldown-per-hit", tier.getTier())));
+                        tier.value(COOLDOWN_SECONDS_PER_HIT)));
     }
 
     @Provides
     @IntoSet
     static SkillOverride volley(TriShotInteraction triShot, SkillLevelService levels, SkillCosts costs,
                                 ActorStateStore state, SkillProjectiles projectiles, DamageEventProcessor damage) {
-        return SkillOverride.ofSkill("volley", triShot.getSkill(),
+        return SkillOverride.ofSkill(VOLLEY, triShot.getSkill(),
                 tier -> new VolleyInteraction(triShot, levels, costs, state, projectiles, damage));
     }
 
@@ -114,10 +132,10 @@ public interface RangerOverrides {
     static SkillOverride doubleTether(RopedArrowInteraction ropedArrow, SkillLevelService levels, SkillCosts costs,
                                       PreparedArrows arrows, TaskScheduler tasks, EffectManager effects,
                                       SkillCharges charges) {
-        return SkillOverride.ofSkill("double-tether", ropedArrow.getSkill(),
+        return SkillOverride.ofSkill(DOUBLE_TETHER, ropedArrow.getSkill(),
                         tier -> new DoubleTetherInteraction(ropedArrow, levels, costs, arrows, tasks, effects, charges))
                 .withStats((player, skill, stat, tier) -> stat == SkillStat.CHARGES
-                        ? SkillStatModification.flat(tier.getAugment().value("charges", tier.getTier()) - 1)
+                        ? SkillStatModification.flat(tier.value(CHARGES) - 1)
                         : SkillStatModification.NONE);
     }
 }

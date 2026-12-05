@@ -3,6 +3,16 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.knight;
 import dagger.Module;
 import dagger.Provides;
 import dagger.multibindings.ElementsIntoSet;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe.BullsCharge;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe.MagneticAxe;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe.ShieldSmash;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.passives.Deflection;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.passives.Fortitude;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.passives.Swordsmanship;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.DefensiveStance;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.HiltSmash;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.Riposte;
+import me.mykindos.betterpvp.champions.item.augment.AugmentId;
 import me.mykindos.betterpvp.champions.item.augment.AugmentKind;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.core.components.champions.Role;
@@ -11,11 +21,7 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import java.util.List;
 import java.util.Set;
 
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValue.blocks;
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValue.multiplier;
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValue.number;
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValue.percent;
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValue.seconds;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.*;
 import static me.mykindos.betterpvp.core.item.ItemRarity.EPIC;
 import static me.mykindos.betterpvp.core.item.ItemRarity.LEGENDARY;
 import static me.mykindos.betterpvp.core.item.ItemRarity.MYTHICAL;
@@ -27,47 +33,57 @@ import static me.mykindos.betterpvp.core.item.ItemRarity.MYTHICAL;
 @Module
 public interface KnightAugments {
 
+    // Each augment's id, shared by its entry below and the overrides bound for it
+    AugmentId JUGGERNAUT = AugmentId.of("juggernaut");
+    AugmentId BOOMERANG = AugmentId.of("boomerang");
+    AugmentId SHOCKWAVE = AugmentId.of("shockwave");
+    AugmentId OVERCHARGE = AugmentId.of("overcharge");
+    AugmentId COUNTERSTRIKE = AugmentId.of("counterstrike");
+    AugmentId PHALANX = AugmentId.of("phalanx");
+    AugmentId BASH = AugmentId.of("bash");
+    AugmentId IRON_WILL = AugmentId.of("iron-will");
+
     @Provides
     @ElementsIntoSet
     static Set<SkillAugment> knightAugments() {
         return Set.copyOf(List.of(
-                SkillAugment.builder("juggernaut", "Juggernaut", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
-                        .skill(Role.KNIGHT, "Bulls Charge", SkillType.AXE)
-                        .value(seconds("carry", 2))
-                        .value(seconds("stun", 1))
-                        .weights(6, 10).build(),
-                SkillAugment.builder("boomerang", "Boomerang", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
-                        .formerTiers(3).skill(Role.KNIGHT, "Magnetic Axe", SkillType.AXE)
-                        .value(percent("damage", 0.90))
-                        .weights(20, 20).build(),
+                SkillAugment.builder(JUGGERNAUT, "Juggernaut", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.KNIGHT, BullsCharge.class, SkillType.AXE)
+                        .value(CARRY, 2)
+                        .value(STUN, 1)
+                        .rerollWeight(10).build(),
+                SkillAugment.builder(BOOMERANG, "Boomerang", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .formerTiers(3).skill(Role.KNIGHT, MagneticAxe.class, SkillType.AXE)
+                        .value(DAMAGE, 0.90)
+                        .rerollWeight(20).build(),
                 // Knight second wave (CLANS-300)
-                SkillAugment.builder("shockwave", "Shockwave", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
-                        .skill(Role.KNIGHT, "Hilt Smash", SkillType.SWORD)
-                        .value(blocks("radius", 3))
-                        .value(percent("damage", 0.50))
-                        .weights(10, 12).build(),
-                SkillAugment.builder("overcharge", "Overcharge", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
-                        .skill(Role.KNIGHT, "Swordsmanship", SkillType.PASSIVE_A).orSkill("Deflection")
-                        .value(number("charges", 1))
-                        .weights(10, 12).build(),
+                SkillAugment.builder(SHOCKWAVE, "Shockwave", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.KNIGHT, HiltSmash.class, SkillType.SWORD)
+                        .value(RADIUS, 3)
+                        .value(DAMAGE, 0.50)
+                        .rerollWeight(12).build(),
+                SkillAugment.builder(OVERCHARGE, "Overcharge", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.KNIGHT, Swordsmanship.class, SkillType.PASSIVE_A).orSkill(Deflection.class)
+                        .value(CHARGES, 1)
+                        .rerollWeight(12).build(),
                 // Knight third wave (CLANS-305)
-                SkillAugment.builder("counterstrike", "Counterstrike", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
-                        .skill(Role.KNIGHT, "Riposte", SkillType.SWORD)
-                        .weights(3, 3).build(),
-                SkillAugment.builder("phalanx", "Phalanx", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
-                        .skill(Role.KNIGHT, "Defensive Stance", SkillType.SWORD)
-                        .value(percent("damage-reduction", 0.30))
-                        .value(blocks("range", 4))
-                        .weights(3, 3).build(),
-                SkillAugment.builder("bash", "Bash", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
-                        .skill(Role.KNIGHT, "Shield Smash", SkillType.AXE)
-                        .value(seconds("stun", 1))
-                        .weights(8, 8).build(),
-                SkillAugment.builder("iron-will", "Iron Will", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
-                        .skill(Role.KNIGHT, "Fortitude", SkillType.PASSIVE_B)
-                        .value(percent("health-threshold", 0.30))
-                        .value(multiplier("heal-multiplier", 2))
-                        .weights(8, 8).build()
+                SkillAugment.builder(COUNTERSTRIKE, "Counterstrike", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
+                        .skill(Role.KNIGHT, Riposte.class, SkillType.SWORD)
+                        .rerollWeight(3).build(),
+                SkillAugment.builder(PHALANX, "Phalanx", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
+                        .skill(Role.KNIGHT, DefensiveStance.class, SkillType.SWORD)
+                        .value(DAMAGE_REDUCTION, 0.30)
+                        .value(RANGE, 4)
+                        .rerollWeight(3).build(),
+                SkillAugment.builder(BASH, "Bash", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.KNIGHT, ShieldSmash.class, SkillType.AXE)
+                        .value(STUN, 1)
+                        .rerollWeight(8).build(),
+                SkillAugment.builder(IRON_WILL, "Iron Will", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
+                        .skill(Role.KNIGHT, Fortitude.class, SkillType.PASSIVE_B)
+                        .value(HEALTH_THRESHOLD, 0.30)
+                        .value(HEAL_MULTIPLIER, 2)
+                        .rerollWeight(8).build()
         ));
     }
 }

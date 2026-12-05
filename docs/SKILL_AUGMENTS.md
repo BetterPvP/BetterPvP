@@ -160,7 +160,7 @@ pierces, chains and shared hits in its projectile; Phantom Blade does chains and
 Shared mechanics for the second wave of overrides, in `champions.skills.charges`:
 
 - **Extra charges.** `ChargeOverrides.extraCharges(augmentId, skillCharges, skill...)` gives a cooldown skill the augment's
-  `charges` uses (declare `.value(number("charges", 2))`). Each use pays a charge through `SkillCharges`; the skill's own
+  `charges` uses (declare `.value(CHARGES, 2)`). Each use pays a charge through `SkillCharges`; the skill's own
   cooldown, started through `SkillCosts` with its floor, is the recharge of the next charge, and one comes back each
   cooldown. The action bar shows one square per charge and the time to the next. Charges are refilled on death. Not for
   delayed cooldowns or prepared arrows, whose cooldown starts later: a rewrite of those calls `SkillCharges.pay` itself.
@@ -290,8 +290,8 @@ using only the tiers that augment has, and rescales those weights to 100%:
 The catalogue below is the launch design. Each class now contributes its augments from its own `<Class>Augments`
 module, and [augments.md](augments.md), generated from them, lists every augment as it is in code.
 
-26 augments. Drop weight is relative across the whole Augment Crystal pool. Every value lives in
-`augments.yml` and can be tuned without code.
+26 augments. The Drop column guides the drop tables, which are set by hand: the game has no drop weight. Every
+value and the reroll weight live in `augments.yml` and can be tuned without code.
 
 Abbreviations: C Common, U Uncommon, R Rare, E Epic, L Legendary.
 
@@ -399,7 +399,9 @@ makes the reroll the main, but still rare, way to chase a build-defining crystal
 
 - **Augment id.** Kebab case, as in the tables. It is saved on the item, so it must never be renamed.
 - **Config.** Champions `augments.yml`, one section per id with `enabled`, `base-rarity`, `tiers` (per-tier
-  values), `drop-weight` and `reroll-weight`, plus `floors` and `tier-weights`.
+  values) and `reroll-weight`, plus `floors` and `tier-weights`. A `drop-weight` left in a server's file is ignored.
+  `/reload` reads it again (`SkillAugmentRegistry`); the augments themselves never change, so the live values are
+  read through the socketed tier (`SkillAugmentTier.value`) or the registry (`AugmentState`).
 - **Translations.** `champions.augment.<id>.name` and `champions.augment.<id>.description` (CLANS-223), in all 12
   shipped locales. Crystal lore also uses `champions.augment.target.*`, `champions.augment.value.<value name>` (one per value name in the catalogue) and `champions.augment.lore.*`. An
   augment that needs something other than a tag names its lore line with `requires(predicate, key)`.

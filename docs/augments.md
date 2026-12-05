@@ -4,7 +4,7 @@
 
 Every Champions augment, in the order the registry lists them (`SkillAugmentRegistry.ORDER`). Values and weights are the defaults in code; the live ones come from `augments.yml`. [SKILL_AUGMENTS.md](SKILL_AUGMENTS.md) explains the design.
 
-Skill-specific augments are contributed by each class's `<Class>Augments` module, next to its `<Class>Overrides`, and the rest by `GenericAugments`.
+Skill-specific augments are contributed by each class's `<Class>Augments` module, next to its `<Class>Overrides`, and the rest by `GenericAugments`. Skills are named by their class, as the entries declare them.
 
 | Id | Name | Kind | Class: skill, or target | Rarity per tier | Reroll weight | Default values |
 |---|---|---|---|---|--:|---|
@@ -22,45 +22,45 @@ Skill-specific augments are contributed by each class's `<Class>Augments` module
 | `echo` | Echo | Generic override | Active, needs echoable | Legendary (was 2 tiers) | 20 | delay 1s; strength 60%; cooldown-multiplier +25% |
 | `multishot` | Multishot | Generic override | Active, needs Projectile | Legendary (was 3 tiers) | 35 | projectiles 3; spread 15°; damage 70%; cooldown-multiplier +20% |
 | `pierce` | Pierce | Generic override | Active, needs Projectile | Epic (was 2 tiers) | 40 | pierces 2; damage 80% |
-| `frenzy` | Frenzy | Skill override | Assassin: Slash (Sword) | Legendary | 10 | - |
-| `twin-edge` | Twin Edge | Skill override | Assassin: Sever (Sword) | Legendary | 10 | charges 2 |
-| `bounding` | Bounding | Skill override | Assassin: Leap (Axe) | Legendary | 10 | charges 3 |
-| `shadowstep` | Shadowstep | Skill override | Assassin: Blink (Axe) | Legendary | 10 | cooldown-increase 2s |
-| `springheel` | Springheel | Skill override | Assassin: Leap (Axe) | Legendary | 10 | velocity-increase 50% |
-| `rewind` | Rewind | Skill override | Assassin: Recall (Passive A) | Mythical | 2 | - |
-| `second-chance` | Second Chance | Skill override | Assassin: Recall (Passive A) | Legendary | 10 | charges 2 |
-| `vanishing-act` | Vanishing Act | Skill override | Assassin: Smoke Bomb (Passive A) | Mythical | 2 | - |
-| `ambush` | Ambush | Skill override | Assassin: Backstab (Passive B) | Legendary (was 2 tiers) | 20 | arc 180° |
-| `counterstrike` | Counterstrike | Skill override | Knight: Riposte (Sword) | Mythical | 3 | - |
-| `phalanx` | Phalanx | Skill override | Knight: Defensive Stance (Sword) | Mythical | 3 | damage-reduction 30%; range 4 |
-| `shockwave` | Shockwave | Skill override | Knight: Hilt Smash (Sword) | Legendary | 12 | radius 3; damage 50% |
-| `bash` | Bash | Skill override | Knight: Shield Smash (Axe) | Legendary | 8 | stun 1s |
-| `boomerang` | Boomerang | Skill override | Knight: Magnetic Axe (Axe) | Legendary (was 3 tiers) | 20 | damage 90% |
-| `juggernaut` | Juggernaut | Skill override | Knight: Bulls Charge (Axe) | Legendary | 10 | carry 2s; stun 1s |
-| `overcharge` | Overcharge | Skill override | Knight: Swordsmanship or Deflection (Passive A) | Legendary | 12 | charges 1 |
-| `iron-will` | Iron Will | Skill override | Knight: Fortitude (Passive B) | Epic | 8 | health-threshold 30%; heal-multiplier +100% |
-| `grappling-hook` | Grappling Hook | Skill override | Brute: Flesh Hook (Sword) | Epic | 20 | - |
-| `maelstrom` | Maelstrom | Skill override | Brute: Whirlwind Sword (Sword) | Legendary | 10 | channel 3s; pulse 0.5s; damage 40% |
-| `aftershock` | Aftershock | Skill override | Brute: Seismic Slam (Axe) | Mythical | 3 | cooldown-per-hit 25%; fall-damage-multiplier +100% |
-| `bellow` | Bellow | Skill override | Brute: Threatening Shout (Axe) | Legendary | 20 | radius-multiplier +50% |
-| `headhunter` | Headhunter | Skill override | Brute: Skullsplitter (Axe) | Mythical | 3 | enemies 2 |
-| `rampage` | Rampage | Skill override | Brute: Takedown (Axe) | Legendary | 10 | velocity-increase 35%; cooldown-on-hit 50% |
-| `twin-gale` | Twin Gale | Skill override | Ranger: Wind Dagger (Sword) | Mythical | 3 | charges 2 |
-| `fleetfoot` | Fleetfoot | Skill override | Ranger: Agility (Axe) | Epic | 8 | speed-level 4 |
-| `tailwind` | Tailwind | Skill override | Ranger: Wind Burst (Axe) | Legendary | 8 | charges 2 |
-| `cluster-bomb` | Cluster Bomb | Skill override | Ranger: Explosive Arrow (Bow) | Legendary | 10 | bomblets 4; delay 0.5s; damage 40%; radius-multiplier -50% |
-| `double-tether` | Double Tether | Skill override | Ranger: Roped Arrow (Bow) | Mythical | 3 | charges 2 |
-| `quickdraw` | Quickdraw | Skill override | Ranger: Tri-Shot (Bow) | Legendary | 8 | cooldown-per-hit 1s |
-| `volley` | Volley | Skill override | Ranger: Tri-Shot (Bow) | Mythical | 3 | - |
-| `wildfire` | Wildfire | Skill override | Ranger: Napalm Arrow (Bow) | Legendary (was 3 tiers) | 20 | growth-per-second 1; max-growth 4 |
-| `whiteout` | Whiteout | Skill override | Mage: Blizzard (Sword) | Legendary | 8 | exposure 2s; stun 1s |
-| `ball-lightning` | Ball Lightning | Skill override | Mage: Lightning Orb (Axe) | Mythical | 3 | hover 2s; pulse 0.5s; radius 3; damage 25% |
-| `glacial-wall` | Glacial Wall | Skill override | Mage: Ice Prison (Axe) | Legendary (was 2 tiers) | 20 | width 7; height 3 |
-| `meteor` | Meteor | Skill override | Mage: Fire Blast (Axe) | Legendary | 10 | range 30; delay 1s; radius-multiplier +50%; damage-increase 25% |
-| `permafrost` | Permafrost | Skill override | Mage: Arctic Armour (Passive A) | Epic | 8 | levels 1 |
-| `crimson-tide` | Crimson Tide | Skill override | Warlock: Blood Sphere (Sword) | Legendary | 10 | - |
-| `hemorrhage` | Hemorrhage | Skill override | Warlock: Leech (Sword) | Legendary | 8 | range 4 |
-| `blood-pact` | Blood Pact | Skill override | Warlock: Bloodshed (Axe) | Epic (was 2 tiers) | 20 | damage 75% |
-| `martyr` | Martyr | Skill override | Warlock: Blood Barrier (Axe) | Mythical | 3 | - |
-| `twin-shade` | Twin Shade | Skill override | Warlock: Clone (Axe) | Mythical | 3 | charges 2 |
-| `chain-of-souls` | Chain of Souls | Skill override | Warlock: Soul Bonds (Passive A) | Epic | 8 | allies 1 |
+| `frenzy` | Frenzy | Skill override | Assassin: `Slash` (Sword) | Legendary | 10 | - |
+| `twin-edge` | Twin Edge | Skill override | Assassin: `Sever` (Sword) | Legendary | 10 | charges 2 |
+| `bounding` | Bounding | Skill override | Assassin: `Leap` (Axe) | Legendary | 10 | charges 3 |
+| `shadowstep` | Shadowstep | Skill override | Assassin: `Blink` (Axe) | Legendary | 10 | cooldown-increase 2s |
+| `springheel` | Springheel | Skill override | Assassin: `Leap` (Axe) | Legendary | 10 | velocity-increase 50% |
+| `rewind` | Rewind | Skill override | Assassin: `Recall` (Passive A) | Mythical | 2 | - |
+| `second-chance` | Second Chance | Skill override | Assassin: `Recall` (Passive A) | Legendary | 10 | charges 2 |
+| `vanishing-act` | Vanishing Act | Skill override | Assassin: `SmokeBomb` (Passive A) | Mythical | 2 | - |
+| `ambush` | Ambush | Skill override | Assassin: `Backstab` (Passive B) | Legendary (was 2 tiers) | 20 | arc 180° |
+| `counterstrike` | Counterstrike | Skill override | Knight: `Riposte` (Sword) | Mythical | 3 | - |
+| `phalanx` | Phalanx | Skill override | Knight: `DefensiveStance` (Sword) | Mythical | 3 | damage-reduction 30%; range 4 |
+| `shockwave` | Shockwave | Skill override | Knight: `HiltSmash` (Sword) | Legendary | 12 | radius 3; damage 50% |
+| `bash` | Bash | Skill override | Knight: `ShieldSmash` (Axe) | Legendary | 8 | stun 1s |
+| `boomerang` | Boomerang | Skill override | Knight: `MagneticAxe` (Axe) | Legendary (was 3 tiers) | 20 | damage 90% |
+| `juggernaut` | Juggernaut | Skill override | Knight: `BullsCharge` (Axe) | Legendary | 10 | carry 2s; stun 1s |
+| `overcharge` | Overcharge | Skill override | Knight: `Swordsmanship` or `Deflection` (Passive A) | Legendary | 12 | charges 1 |
+| `iron-will` | Iron Will | Skill override | Knight: `Fortitude` (Passive B) | Epic | 8 | health-threshold 30%; heal-multiplier +100% |
+| `grappling-hook` | Grappling Hook | Skill override | Brute: `FleshHook` (Sword) | Epic | 20 | - |
+| `maelstrom` | Maelstrom | Skill override | Brute: `WhirlwindSword` (Sword) | Legendary | 10 | channel 3s; pulse 0.5s; damage 40% |
+| `aftershock` | Aftershock | Skill override | Brute: `SeismicSlam` (Axe) | Mythical | 3 | cooldown-per-hit 25%; fall-damage-multiplier +100% |
+| `bellow` | Bellow | Skill override | Brute: `ThreateningShout` (Axe) | Legendary | 20 | radius-multiplier +50% |
+| `headhunter` | Headhunter | Skill override | Brute: `Skullsplitter` (Axe) | Mythical | 3 | enemies 2 |
+| `rampage` | Rampage | Skill override | Brute: `Takedown` (Axe) | Legendary | 10 | velocity-increase 35%; cooldown-on-hit 50% |
+| `twin-gale` | Twin Gale | Skill override | Ranger: `WindDagger` (Sword) | Mythical | 3 | charges 2 |
+| `fleetfoot` | Fleetfoot | Skill override | Ranger: `Agility` (Axe) | Epic | 8 | speed-level 4 |
+| `tailwind` | Tailwind | Skill override | Ranger: `WindBurst` (Axe) | Legendary | 8 | charges 2 |
+| `cluster-bomb` | Cluster Bomb | Skill override | Ranger: `ExplosiveArrow` (Bow) | Legendary | 10 | bomblets 4; delay 0.5s; damage 40%; radius-multiplier -50% |
+| `double-tether` | Double Tether | Skill override | Ranger: `RopedArrow` (Bow) | Mythical | 3 | charges 2 |
+| `quickdraw` | Quickdraw | Skill override | Ranger: `TriShot` (Bow) | Legendary | 8 | cooldown-per-hit 1s |
+| `volley` | Volley | Skill override | Ranger: `TriShot` (Bow) | Mythical | 3 | - |
+| `wildfire` | Wildfire | Skill override | Ranger: `NapalmArrow` (Bow) | Legendary (was 3 tiers) | 20 | growth-per-second 1; max-growth 4 |
+| `whiteout` | Whiteout | Skill override | Mage: `Blizzard` (Sword) | Legendary | 8 | exposure 2s; stun 1s |
+| `ball-lightning` | Ball Lightning | Skill override | Mage: `LightningOrb` (Axe) | Mythical | 3 | hover 2s; pulse 0.5s; radius 3; damage 25% |
+| `glacial-wall` | Glacial Wall | Skill override | Mage: `IcePrison` (Axe) | Legendary (was 2 tiers) | 20 | width 7; height 3 |
+| `meteor` | Meteor | Skill override | Mage: `FireBlast` (Axe) | Legendary | 10 | range 30; delay 1s; radius-multiplier +50%; damage-increase 25% |
+| `permafrost` | Permafrost | Skill override | Mage: `ArcticArmour` (Passive A) | Epic | 8 | levels 1 |
+| `crimson-tide` | Crimson Tide | Skill override | Warlock: `BloodSphere` (Sword) | Legendary | 10 | - |
+| `hemorrhage` | Hemorrhage | Skill override | Warlock: `Leech` (Sword) | Legendary | 8 | range 4 |
+| `blood-pact` | Blood Pact | Skill override | Warlock: `Bloodshed` (Axe) | Epic (was 2 tiers) | 20 | damage 75% |
+| `martyr` | Martyr | Skill override | Warlock: `BloodBarrier` (Axe) | Mythical | 3 | - |
+| `twin-shade` | Twin Shade | Skill override | Warlock: `Clone` (Axe) | Mythical | 3 | charges 2 |
+| `chain-of-souls` | Chain of Souls | Skill override | Warlock: `SoulBonds` (Passive A) | Epic | 8 | allies 1 |

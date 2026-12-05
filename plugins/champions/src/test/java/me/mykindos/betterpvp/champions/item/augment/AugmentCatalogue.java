@@ -24,8 +24,7 @@ import java.util.Set;
 /**
  * Every augment Champions' modules contribute, for tests that need the catalogue without booting the plugin. It walks
  * the modules {@link ChampionsComponent} includes and calls each {@code @Provides} method that adds to the
- * {@code Set<SkillAugment>}, so a class's new augments module is found once its class module includes it. Each call
- * builds fresh augments, which a test may change.
+ * {@code Set<SkillAugment>}, so a class's new augments module is found once its class module includes it.
  * <p>
  * {@code SkillAugmentRegistryTest} checks that the real component registers exactly these.
  */
@@ -35,7 +34,7 @@ public final class AugmentCatalogue {
     }
 
     /**
-     * @return a fresh copy of every augment, in the order the registry registers them
+     * @return every augment, in the order the registry registers them
      */
     public static List<SkillAugment> all() {
         final List<SkillAugment> augments = new ArrayList<>();
@@ -47,7 +46,7 @@ public final class AugmentCatalogue {
     }
 
     /**
-     * @return a fresh copy of every augment, by id
+     * @return every augment, by id
      */
     public static Map<String, SkillAugment> byId() {
         final Map<String, SkillAugment> augments = new LinkedHashMap<>();

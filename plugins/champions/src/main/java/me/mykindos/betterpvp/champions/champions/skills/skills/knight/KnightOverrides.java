@@ -29,6 +29,23 @@ import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.CARRY;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DAMAGE;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DAMAGE_REDUCTION;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.HEALTH_THRESHOLD;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.HEAL_MULTIPLIER;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RADIUS;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RANGE;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.STUN;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightAugments.BASH;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightAugments.BOOMERANG;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightAugments.COUNTERSTRIKE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightAugments.IRON_WILL;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightAugments.JUGGERNAUT;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightAugments.OVERCHARGE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightAugments.PHALANX;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightAugments.SHOCKWAVE;
+
 /**
  * The Knight's skill-specific behaviour overrides (CLANS-220): Juggernaut rewrites Bulls Charge, Boomerang rewrites
  * Magnetic Axe. Second wave (CLANS-300): Shockwave adds a wave to Hilt Smash, Overcharge raises the charge cap of
@@ -43,18 +60,18 @@ public interface KnightOverrides {
     @IntoSet
     static SkillOverride juggernaut(BullsChargeInteraction bullsCharge, SkillLevelService levels, SkillCosts costs,
                                     EffectManager effects, ActorStateStore state, DamageEventProcessor damage) {
-        return SkillOverride.ofSkill("juggernaut", bullsCharge.getSkill(),
+        return SkillOverride.ofSkill(JUGGERNAUT, bullsCharge.getSkill(),
                 tier -> new JuggernautInteraction(bullsCharge, levels, costs, effects, state, damage,
-                        tier.getAugment().value("carry", tier.getTier()),
-                        tier.getAugment().value("stun", tier.getTier())));
+                        tier.value(CARRY),
+                        tier.value(STUN)));
     }
 
     @Provides
     @IntoSet
     static SkillOverride boomerang(MagneticAxeInteraction magneticAxe, SkillLevelService levels, SkillCosts costs) {
-        return SkillOverride.ofSkill("boomerang", magneticAxe.getSkill(),
+        return SkillOverride.ofSkill(BOOMERANG, magneticAxe.getSkill(),
                 tier -> new BoomerangInteraction(magneticAxe, levels, costs,
-                        tier.getAugment().value("damage", tier.getTier())));
+                        tier.value(DAMAGE)));
     }
 
     // Second wave (CLANS-300)
@@ -62,16 +79,16 @@ public interface KnightOverrides {
     @Provides
     @IntoSet
     static SkillOverride shockwave(HiltSmashInteraction hiltSmash, DamageEventProcessor damage) {
-        return SkillOverride.ofSkill("shockwave", hiltSmash.getSkill(),
+        return SkillOverride.ofSkill(SHOCKWAVE, hiltSmash.getSkill(),
                 tier -> new ShockwaveInteraction(hiltSmash, damage,
-                        tier.getAugment().value("radius", tier.getTier()),
-                        tier.getAugment().value("damage", tier.getTier())));
+                        tier.value(RADIUS),
+                        tier.value(DAMAGE)));
     }
 
     @Provides
     @IntoSet
     static SkillOverride overcharge(Swordsmanship swordsmanship, Deflection deflection) {
-        return ChargeOverrides.raiseChargeCap("overcharge", swordsmanship, deflection);
+        return ChargeOverrides.raiseChargeCap(OVERCHARGE, swordsmanship, deflection);
     }
 
     // Third wave (CLANS-305)
@@ -79,33 +96,33 @@ public interface KnightOverrides {
     @Provides
     @IntoSet
     static SkillOverride counterstrike(RiposteInteraction riposte, SkillCooldowns cooldowns) {
-        return SkillOverride.ofSkill("counterstrike", riposte.getSkill(),
+        return SkillOverride.ofSkill(COUNTERSTRIKE, riposte.getSkill(),
                 tier -> new CounterstrikeInteraction(riposte, cooldowns));
     }
 
     @Provides
     @IntoSet
     static SkillOverride phalanx(DefensiveStanceInteraction stance) {
-        return SkillOverride.ofSkill("phalanx", stance.getSkill(),
+        return SkillOverride.ofSkill(PHALANX, stance.getSkill(),
                 tier -> new PhalanxInteraction(stance,
-                        tier.getAugment().value("damage-reduction", tier.getTier()),
-                        tier.getAugment().value("range", tier.getTier())));
+                        tier.value(DAMAGE_REDUCTION),
+                        tier.value(RANGE)));
     }
 
     @Provides
     @IntoSet
     static SkillOverride bash(ShieldSmashInteraction shieldSmash, Champions champions, EffectManager effects) {
-        return SkillOverride.ofSkill("bash", shieldSmash.getSkill(),
+        return SkillOverride.ofSkill(BASH, shieldSmash.getSkill(),
                 tier -> new BashInteraction(shieldSmash, champions, effects,
-                        tier.getAugment().value("stun", tier.getTier())));
+                        tier.value(STUN)));
     }
 
     @Provides
     @IntoSet
     static SkillOverride ironWill(FortitudeInteraction fortitude) {
-        return SkillOverride.ofSkill("iron-will", fortitude.getSkill(),
+        return SkillOverride.ofSkill(IRON_WILL, fortitude.getSkill(),
                 tier -> new IronWillInteraction(fortitude,
-                        tier.getAugment().value("health-threshold", tier.getTier()),
-                        tier.getAugment().value("heal-multiplier", tier.getTier())));
+                        tier.value(HEALTH_THRESHOLD),
+                        tier.value(HEAL_MULTIPLIER)));
     }
 }

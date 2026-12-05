@@ -3,6 +3,13 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.brute;
 import dagger.Module;
 import dagger.Provides;
 import dagger.multibindings.ElementsIntoSet;
+import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.SeismicSlam;
+import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.Skullsplitter;
+import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.Takedown;
+import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.ThreateningShout;
+import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.FleshHook;
+import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.WhirlwindSword;
+import me.mykindos.betterpvp.champions.item.augment.AugmentId;
 import me.mykindos.betterpvp.champions.item.augment.AugmentKind;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.core.components.champions.Role;
@@ -11,10 +18,7 @@ import me.mykindos.betterpvp.core.components.champions.SkillType;
 import java.util.List;
 import java.util.Set;
 
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValue.multiplier;
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValue.number;
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValue.percent;
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValue.seconds;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.*;
 import static me.mykindos.betterpvp.core.item.ItemRarity.EPIC;
 import static me.mykindos.betterpvp.core.item.ItemRarity.LEGENDARY;
 import static me.mykindos.betterpvp.core.item.ItemRarity.MYTHICAL;
@@ -26,37 +30,45 @@ import static me.mykindos.betterpvp.core.item.ItemRarity.MYTHICAL;
 @Module
 public interface BruteAugments {
 
+    // Each augment's id, shared by its entry below and the overrides bound for it
+    AugmentId MAELSTROM = AugmentId.of("maelstrom");
+    AugmentId GRAPPLING_HOOK = AugmentId.of("grappling-hook");
+    AugmentId HEADHUNTER = AugmentId.of("headhunter");
+    AugmentId AFTERSHOCK = AugmentId.of("aftershock");
+    AugmentId RAMPAGE = AugmentId.of("rampage");
+    AugmentId BELLOW = AugmentId.of("bellow");
+
     @Provides
     @ElementsIntoSet
     static Set<SkillAugment> bruteAugments() {
         return Set.copyOf(List.of(
-                SkillAugment.builder("maelstrom", "Maelstrom", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
-                        .skill(Role.BRUTE, "Whirlwind Sword", SkillType.SWORD)
-                        .value(seconds("channel", 3))
-                        .value(seconds("pulse", 0.5))
-                        .value(percent("damage", 0.40))
-                        .weights(6, 10).build(),
-                SkillAugment.builder("grappling-hook", "Grappling Hook", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
-                        .skill(Role.BRUTE, "Flesh Hook", SkillType.SWORD)
-                        .weights(20, 20).build(),
-                SkillAugment.builder("headhunter", "Headhunter", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
-                        .skill(Role.BRUTE, "Skullsplitter", SkillType.AXE)
-                        .value(number("enemies", 2))
-                        .weights(3, 3).build(),
-                SkillAugment.builder("aftershock", "Aftershock", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
-                        .skill(Role.BRUTE, "Seismic Slam", SkillType.AXE)
-                        .value(percent("cooldown-per-hit", 0.25))
-                        .value(multiplier("fall-damage-multiplier", 2))
-                        .weights(3, 3).build(),
-                SkillAugment.builder("rampage", "Rampage", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
-                        .skill(Role.BRUTE, "Takedown", SkillType.AXE)
-                        .value(percent("velocity-increase", 0.35))
-                        .value(percent("cooldown-on-hit", 0.50))
-                        .weights(6, 10).build(),
-                SkillAugment.builder("bellow", "Bellow", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
-                        .skill(Role.BRUTE, "Threatening Shout", SkillType.AXE)
-                        .value(multiplier("radius-multiplier", 1.5))
-                        .weights(20, 20).build()
+                SkillAugment.builder(MAELSTROM, "Maelstrom", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.BRUTE, WhirlwindSword.class, SkillType.SWORD)
+                        .value(CHANNEL, 3)
+                        .value(PULSE, 0.5)
+                        .value(DAMAGE, 0.40)
+                        .rerollWeight(10).build(),
+                SkillAugment.builder(GRAPPLING_HOOK, "Grappling Hook", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
+                        .skill(Role.BRUTE, FleshHook.class, SkillType.SWORD)
+                        .rerollWeight(20).build(),
+                SkillAugment.builder(HEADHUNTER, "Headhunter", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
+                        .skill(Role.BRUTE, Skullsplitter.class, SkillType.AXE)
+                        .value(ENEMIES, 2)
+                        .rerollWeight(3).build(),
+                SkillAugment.builder(AFTERSHOCK, "Aftershock", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
+                        .skill(Role.BRUTE, SeismicSlam.class, SkillType.AXE)
+                        .value(COOLDOWN_SHARE_PER_HIT, 0.25)
+                        .value(FALL_DAMAGE_MULTIPLIER, 2)
+                        .rerollWeight(3).build(),
+                SkillAugment.builder(RAMPAGE, "Rampage", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.BRUTE, Takedown.class, SkillType.AXE)
+                        .value(VELOCITY_INCREASE, 0.35)
+                        .value(COOLDOWN_ON_HIT, 0.50)
+                        .rerollWeight(10).build(),
+                SkillAugment.builder(BELLOW, "Bellow", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.BRUTE, ThreateningShout.class, SkillType.AXE)
+                        .value(RADIUS_MULTIPLIER, 1.5)
+                        .rerollWeight(20).build()
         ));
     }
 }

@@ -25,6 +25,19 @@ import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
 import me.mykindos.betterpvp.core.framework.TeleportRules;
 
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.ARC;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.COOLDOWN_INCREASE;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.VELOCITY_INCREASE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.AMBUSH;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.BOUNDING;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.FRENZY;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.REWIND;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.SECOND_CHANCE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.SHADOWSTEP;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.SPRINGHEEL;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.TWIN_EDGE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.VANISHING_ACT;
+
 /**
  * The Assassin's skill-specific behaviour overrides. First wave (CLANS-220): Shadowstep rewrites Blink, Ambush rewrites
  * Backstab. Second wave (CLANS-299): Twin Edge (Sever), Frenzy (Slash), Bounding and Springheel (Leap),
@@ -37,17 +50,17 @@ public interface AssassinOverrides {
     @IntoSet
     static SkillOverride shadowstep(Blink blink, SkillLevelService levels, SkillCosts costs,
                                     TeleportRules teleportRules) {
-        return SkillOverride.ofSkill("shadowstep", blink,
+        return SkillOverride.ofSkill(SHADOWSTEP, blink,
                         tier -> new ShadowstepInteraction(blink, levels, costs, teleportRules))
-                .withStats(SkillOverride.StatChange.flat(SkillStat.COOLDOWN, "cooldown-increase"));
+                .withStats(SkillOverride.StatChange.flat(SkillStat.COOLDOWN, COOLDOWN_INCREASE));
     }
 
     @Provides
     @IntoSet
     static SkillOverride ambush(Backstab backstab, SkillLevelService levels, SkillCosts costs) {
-        return SkillOverride.ofSkill("ambush", backstab,
+        return SkillOverride.ofSkill(AMBUSH, backstab,
                 tier -> new AmbushInteraction(backstab, levels, costs,
-                        tier.getAugment().value("arc", tier.getTier())));
+                        tier.value(ARC)));
     }
 
     // MARK: Second wave (CLANS-299)
@@ -55,44 +68,44 @@ public interface AssassinOverrides {
     @Provides
     @IntoSet
     static SkillOverride twinEdge(Sever sever, SkillCharges charges) {
-        return ChargeOverrides.extraCharges("twin-edge", charges, sever);
+        return ChargeOverrides.extraCharges(TWIN_EDGE, charges, sever);
     }
 
     @Provides
     @IntoSet
     static SkillOverride frenzy(SlashInteraction slash) {
-        return SkillOverride.ofSkill("frenzy", slash.getSkill(), tier -> new FrenzyInteraction(slash));
+        return SkillOverride.ofSkill(FRENZY, slash.getSkill(), tier -> new FrenzyInteraction(slash));
     }
 
     @Provides
     @IntoSet
     static SkillOverride bounding(Leap leap, SkillCharges charges) {
-        return ChargeOverrides.extraCharges("bounding", charges, leap);
+        return ChargeOverrides.extraCharges(BOUNDING, charges, leap);
     }
 
     @Provides
     @IntoSet
     static SkillOverride springheel(LeapInteraction leap) {
-        return SkillOverride.ofSkill("springheel", leap.getSkill(), tier -> new SpringheelInteraction(leap,
-                tier.getAugment().value("velocity-increase", tier.getTier())));
+        return SkillOverride.ofSkill(SPRINGHEEL, leap.getSkill(), tier -> new SpringheelInteraction(leap,
+                tier.value(VELOCITY_INCREASE)));
     }
 
     @Provides
     @IntoSet
     static SkillOverride secondChance(Recall recall, SkillCharges charges) {
-        return ChargeOverrides.extraCharges("second-chance", charges, recall);
+        return ChargeOverrides.extraCharges(SECOND_CHANCE, charges, recall);
     }
 
     @Provides
     @IntoSet
     static SkillOverride rewind(RecallInteraction recall, SkillCooldowns cooldowns) {
-        return SkillOverride.ofSkill("rewind", recall.getSkill(), tier -> new AxeReadyInteraction<>(recall, cooldowns));
+        return SkillOverride.ofSkill(REWIND, recall.getSkill(), tier -> new AxeReadyInteraction<>(recall, cooldowns));
     }
 
     @Provides
     @IntoSet
     static SkillOverride vanishingAct(SmokeBombInteraction smokeBomb, SkillCooldowns cooldowns) {
-        return SkillOverride.ofSkill("vanishing-act", smokeBomb.getSkill(),
+        return SkillOverride.ofSkill(VANISHING_ACT, smokeBomb.getSkill(),
                 tier -> new AxeReadyInteraction<>(smokeBomb, cooldowns));
     }
 }

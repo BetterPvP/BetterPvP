@@ -147,7 +147,7 @@ public class AugmentResolver {
             return;
         }
         for (Socketable socketable : sockets.apply(item)) {
-            if (socketable instanceof SkillAugmentTier tier && tier.getAugment().isEnabled()
+            if (socketable instanceof SkillAugmentTier tier && tier.isEnabled()
                     && tier.getAugment().appliesTo(skill)) {
                 into.add(tier);
             }

@@ -144,12 +144,12 @@ class RangerSecondWaveTest {
     @Test
     @DisplayName("each crystal is a single-tier Ranger override at its rarity")
     void catalogue() {
-        assertCrystal("twin-gale", "Wind Dagger", ItemRarity.MYTHICAL);
-        assertCrystal("fleetfoot", "Agility", ItemRarity.EPIC);
-        assertCrystal("tailwind", "Wind Burst", ItemRarity.LEGENDARY);
-        assertCrystal("quickdraw", "Tri-Shot", ItemRarity.LEGENDARY);
-        assertCrystal("volley", "Tri-Shot", ItemRarity.MYTHICAL);
-        assertCrystal("double-tether", "Roped Arrow", ItemRarity.MYTHICAL);
+        assertCrystal("twin-gale", WindDagger.class, ItemRarity.MYTHICAL);
+        assertCrystal("fleetfoot", Agility.class, ItemRarity.EPIC);
+        assertCrystal("tailwind", WindBurst.class, ItemRarity.LEGENDARY);
+        assertCrystal("quickdraw", TriShot.class, ItemRarity.LEGENDARY);
+        assertCrystal("volley", TriShot.class, ItemRarity.MYTHICAL);
+        assertCrystal("double-tether", RopedArrow.class, ItemRarity.MYTHICAL);
     }
 
     // MARK: Twin Gale, Tailwind
@@ -317,12 +317,12 @@ class RangerSecondWaveTest {
         assertFalse(tether.allowsExtraProjectiles());
     }
 
-    private void assertCrystal(String id, String skill, ItemRarity rarity) {
+    private void assertCrystal(String id, Class<? extends Skill> skill, ItemRarity rarity) {
         final SkillAugment augment = catalogue.get(id);
         assertEquals(1, augment.getTiers(), id);
         assertEquals(rarity, augment.rarity(1), id);
         assertEquals(Role.RANGER, augment.getSkillRole(), id);
-        assertEquals(skill, augment.getSkillName(), id);
+        assertEquals(skill, augment.getSkill(), id);
     }
 
     private QuickdrawInteraction quickdraw() {

@@ -196,7 +196,7 @@ class AugmentPedestalSocketingTest {
         final AugmentCrystalItem bomb = crystal("cluster-bomb", 1);
         // Every override has its behaviour bound now (CLANS-228), so this one stands in for the next that doesn't
         final SkillAugment augment = bomb.getTier().getAugment();
-        augment.setImplemented(false);
+        augments.setImplemented(augment, false);
         try {
             final ItemInstance crystalInstance = itemFactory.create(bomb);
             final ItemInstance empty = socketedItem(bow, 4);
@@ -207,7 +207,7 @@ class AugmentPedestalSocketingTest {
                     SocketableImbuementRecipe.refusal(List.of(empty, crystalInstance)));
             assertEquals(bomb.getTier().getSocketedName(), message.arguments().get(0).asComponent());
         } finally {
-            augment.setImplemented(true);
+            augments.setImplemented(augment, true);
         }
     }
 

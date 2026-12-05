@@ -51,7 +51,8 @@ class AugmentsDocTest {
                 [SKILL_AUGMENTS.md](SKILL_AUGMENTS.md) explains the design.
 
                 Skill-specific augments are contributed by each class's `<Class>Augments` module, next to its \
-                `<Class>Overrides`, and the rest by `GenericAugments`.
+                `<Class>Overrides`, and the rest by `GenericAugments`. Skills are named by \
+                their class, as the entries declare them.
 
                 | Id | Name | Kind | Class: skill, or target | Rarity per tier | Reroll weight | Default values |
                 |---|---|---|---|---|--:|---|
@@ -70,9 +71,10 @@ class AugmentsDocTest {
 
     private static String target(SkillAugment augment) {
         if (augment.getTarget() == AugmentTarget.SKILL) {
+            // Skills are named by class, which is what the entry declares and what a search finds
             final List<String> skills = new ArrayList<>();
-            skills.add(augment.getSkillName());
-            skills.addAll(augment.getAlternativeSkillNames());
+            skills.add("`" + augment.getSkill().getSimpleName() + "`");
+            augment.getAlternativeSkills().forEach(skill -> skills.add("`" + skill.getSimpleName() + "`"));
             return words(augment.getSkillRole().name()) + ": " + String.join(" or ", skills)
                     + " (" + slot(augment) + ")";
         }
@@ -95,8 +97,8 @@ class AugmentsDocTest {
             return "-";
         }
         return augment.getValues().stream()
-                .map(value -> value.name() + " " + value.defaults().stream()
-                        .map(value.format()::signedText)
+                .map(value -> value.key().name() + " " + value.defaults().stream()
+                        .map(value.key().format()::signedText)
                         .collect(Collectors.joining(" / ")))
                 .collect(Collectors.joining("; "));
     }

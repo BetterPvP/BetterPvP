@@ -5,8 +5,10 @@ import me.mykindos.betterpvp.champions.ChampionsComponent;
 import me.mykindos.betterpvp.champions.ChampionsHarness;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableItem;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
@@ -97,9 +99,9 @@ class SkillAugmentRegistryTest {
                 assertFalse(augmentTier.canApply(crystal), "A crystal can't hold a crystal");
             }
         }
-        assertEquals(71, tiers);
-        assertEquals(71, registry.getCrystals().size());
-        assertEquals(71, registered.size());
+        assertEquals(AugmentCatalogue.all().stream().mapToInt(SkillAugment::getTiers).sum(), tiers);
+        assertEquals(tiers, registry.getCrystals().size());
+        assertEquals(tiers, registered.size());
     }
 
     @Test
@@ -123,6 +125,42 @@ class SkillAugmentRegistryTest {
     }
 
     @Test
+    @DisplayName("a reload reads augments.yml again, and tiers registered before it read the new values")
+    void reloadReadsTheConfigAgain() {
+        final ExtendedYamlConfiguration file = harness.getPlugin().getConfig(SkillAugmentRegistry.CONFIG);
+        final SkillAugment swiftness = registry.getAugment("swiftness").orElseThrow();
+        final SkillAugmentTier second = registry.getTier(swiftness.socketableKey(2)).orElseThrow();
+        final SkillAugment meteor = registry.getAugment("meteor").orElseThrow();
+        final SkillAugmentTier meteorTier = registry.getTier(meteor.socketableKey(1)).orElseThrow();
+        final Map<String, Object> before = new HashMap<>();
+        for (String path : List.of("swiftness.tiers.2.cooldown-reduction", "swiftness.reroll-weight",
+                "meteor.tiers.1.radius-multiplier")) {
+            before.put(path, file.get(path));
+        }
+        try {
+            file.set("swiftness.tiers.2.cooldown-reduction", 0.5);
+            file.set("swiftness.reroll-weight", 0);
+            // Meteor's description says it increases the radius, so a multiplier below 1 is refused with a warning
+            file.set("meteor.tiers.1.radius-multiplier", 0.8);
+            registry.reload();
+
+            assertEquals(0.5, second.value(AugmentValueKeys.COOLDOWN_REDUCTION));
+            assertEquals(0.5, registry.getState(swiftness).value(AugmentValueKeys.COOLDOWN_REDUCTION, 2));
+            assertEquals(0.12, swiftness.defaultValue(AugmentValueKeys.COOLDOWN_REDUCTION, 2),
+                    "the augment itself never changes");
+            assertTrue(registry.getReroll().candidates(swiftness.rarity(2)).stream()
+                    .noneMatch(candidate -> candidate.augment() == swiftness), "a reroll weight of 0 rolls nothing");
+            assertEquals(1.5, meteorTier.value(AugmentValueKeys.RADIUS_MULTIPLIER),
+                    "the default stands in for the refused value");
+        } finally {
+            before.forEach(file::set);
+            registry.reload();
+        }
+        assertEquals(swiftness.defaultValue(AugmentValueKeys.COOLDOWN_REDUCTION, 2),
+                second.value(AugmentValueKeys.COOLDOWN_REDUCTION));
+    }
+
+    @Test
     @DisplayName("aims every skill-specific augment at a real skill of the right slot")
     void skillSpecificTargetsExist() {
         for (SkillAugment augment : registry.getAugments()) {
@@ -130,10 +168,14 @@ class SkillAugmentRegistryTest {
                 continue;
             }
             final List<Skill> targets = skills.stream().filter(augment::appliesTo).toList();
-            assertEquals(1 + augment.getAlternativeSkillNames().size(), targets.size(),
+            assertEquals(1 + augment.getAlternativeSkills().size(), targets.size(),
                     augment.getId() + " targets " + targets);
             for (Skill target : targets) {
+                // The catalogue names the role and slot itself, and works the lore's skill name out of the class
                 assertEquals(augment.getSkillType(), target.getType(), augment.getId());
+                assertEquals(augment.getSkillRole(), target.getClassType(), augment.getId());
+                assertEquals(target.getDisplayName(), Translations.component(
+                        SkillAugment.skillNameKey(augment.getSkillRole(), target.getClass())), augment.getId());
             }
         }
     }
@@ -181,7 +223,7 @@ class SkillAugmentRegistryTest {
     @DisplayName("only the behaviour overrides with a bound implementation are obtainable, on the real bindings")
     void unimplementedOverridesAreGated() {
         final List<String> gated = registry.getAugments().stream()
-                .filter(augment -> !augment.isImplemented())
+                .filter(augment -> !registry.getState(augment).implemented())
                 .map(SkillAugment::getId)
                 .toList();
         // Every role is on interactions (CLANS-228), so every override is implemented
@@ -189,7 +231,7 @@ class SkillAugmentRegistryTest {
         for (String id : List.of("shadowstep", "ambush", "juggernaut", "boomerang", "maelstrom", "grappling-hook",
                 "crimson-tide", "blood-pact", "meteor", "glacial-wall", "cluster-bomb", "wildfire", "multishot",
                 "echo", "shockwave", "overcharge", "headhunter", "aftershock", "rampage", "bellow")) {
-            assertTrue(registry.getAugment(id).orElseThrow().isObtainable(), id);
+            assertTrue(registry.getState(registry.getAugment(id).orElseThrow()).obtainable(), id);
         }
         assertFalse(registry.getObtainableAugments().stream().anyMatch(augment -> gated.contains(augment.getId())));
     }

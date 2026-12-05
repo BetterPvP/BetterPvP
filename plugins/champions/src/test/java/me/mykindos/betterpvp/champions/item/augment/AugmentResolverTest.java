@@ -1,6 +1,10 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.Backstab;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.SmokeBomb;
+import me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe.FireBlast;
+import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow.NapalmArrow;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
@@ -23,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -49,11 +54,13 @@ class AugmentResolverTest {
     private final AtomicInteger reads = new AtomicInteger();
 
     private final Skill staticLazer = skill("Static Lazer", Role.MAGE, SkillType.SWORD);
-    private final Skill fireBlast = skill("Fire Blast", Role.MAGE, SkillType.AXE, SkillTag.PROJECTILE, SkillTag.AREA);
-    private final Skill napalm = skill("Napalm Arrow", Role.RANGER, SkillType.BOW, SkillTag.PROJECTILE);
+    private final Skill fireBlast = skill(FireBlast.class, "Fire Blast", Role.MAGE, SkillType.AXE,
+            SkillTag.PROJECTILE, SkillTag.AREA);
+    private final Skill napalm = skill(NapalmArrow.class, "Napalm Arrow", Role.RANGER, SkillType.BOW,
+            SkillTag.PROJECTILE);
     private final Skill sharpshooter = skill("Sharpshooter", Role.RANGER, SkillType.BOW);
-    private final Skill backstab = skill("Backstab", Role.ASSASSIN, SkillType.PASSIVE_B);
-    private final Skill smokeBomb = skill("Smoke Bomb", Role.ASSASSIN, SkillType.PASSIVE_A);
+    private final Skill backstab = skill(Backstab.class, "Backstab", Role.ASSASSIN, SkillType.PASSIVE_B);
+    private final Skill smokeBomb = skill(SmokeBomb.class, "Smoke Bomb", Role.ASSASSIN, SkillType.PASSIVE_A);
     private final Skill global = skill("Swim", null, SkillType.GLOBAL);
 
     private ServerMock server;
@@ -102,7 +109,7 @@ class AugmentResolverTest {
                 resolver.getAugments(player, fireBlast).augments());
 
         swapTo(new ItemStack(Material.DIAMOND_SWORD));
-        assertTrue(resolver.getAugments(player, staticLazer).has("potency"));
+        assertTrue(resolver.getAugments(player, staticLazer).has(GenericAugments.POTENCY));
         assertEquals(1, resolver.getAugments(player, staticLazer).augments().size());
 
         swapTo(new ItemStack(Material.STICK));
@@ -128,9 +135,9 @@ class AugmentResolverTest {
                 new AugmentContext.ActiveAugment(passiveMastery, 1),
                 new AugmentContext.ActiveAugment(ambush, 1)), backstabAugments.augments());
         assertEquals(1, backstabAugments.bonusLevels());
-        assertEquals(0.92 * 0.92, backstabAugments.reductionMultiplier("cooldown-reduction"), 1e-9);
+        assertEquals(0.92 * 0.92, backstabAugments.reductionMultiplier(AugmentValueKeys.COOLDOWN_REDUCTION), 1e-9);
         assertEquals(List.of(new AugmentContext.ActiveAugment(ambush, 1)), backstabAugments.overrides());
-        assertTrue(!resolver.getAugments(player, smokeBomb).has("ambush"), "Ambush only rewrites Backstab");
+        assertTrue(!resolver.getAugments(player, smokeBomb).has(AssassinAugments.AMBUSH), "Ambush only rewrites Backstab");
 
         player.getInventory().setItem(EquipmentSlot.FEET, null);
         changed();
@@ -195,7 +202,7 @@ class AugmentResolverTest {
 
         // A role change is announced before the new role is stored: the lookup here still sees the old state
         resolver.invalidate(player.getUniqueId());
-        assertTrue(resolver.getAugments(player, staticLazer).has("swiftness"));
+        assertTrue(resolver.getAugments(player, staticLazer).has(GenericAugments.SWIFTNESS));
         build.remove(staticLazer);
         assertTrue(resolver.getAugments(player, staticLazer).isEmpty(), "the stale result was not kept");
 
@@ -221,9 +228,9 @@ class AugmentResolverTest {
         final AugmentContext context = AugmentContext.of(List.of(tier("potency", 1), tier("potency", 2),
                 tier("efficiency", 4), tier("efficiency", 4)));
 
-        assertEquals(1 + 0.06 + 0.10, context.increaseMultiplier("damage-increase"), 1e-9);
-        assertEquals(0.75 * 0.75, context.reductionMultiplier("energy-reduction"), 1e-9);
-        assertEquals(1, context.reductionMultiplier("cooldown-reduction"), 1e-9);
+        assertEquals(1 + 0.06 + 0.10, context.increaseMultiplier(AugmentValueKeys.DAMAGE_INCREASE), 1e-9);
+        assertEquals(0.75 * 0.75, context.reductionMultiplier(AugmentValueKeys.ENERGY_REDUCTION), 1e-9);
+        assertEquals(1, context.reductionMultiplier(AugmentValueKeys.COOLDOWN_REDUCTION), 1e-9);
         assertEquals(2, context.copies(catalogue.get("potency")));
         assertEquals(0, context.bonusLevels());
     }
@@ -249,7 +256,13 @@ class AugmentResolverTest {
     }
 
     private static Skill skill(String name, Role role, SkillType type, SkillTag... tags) {
-        final Skill skill = mock(Skill.class);
+        return skill(Skill.class, name, role, type, tags);
+    }
+
+    /** A skill of {@code skillClass}, which a skill-specific augment for that class targets. */
+    private static Skill skill(Class<? extends Skill> skillClass, String name, Role role, SkillType type,
+                               SkillTag... tags) {
+        final Skill skill = mock(skillClass);
         when(skill.getName()).thenReturn(name);
         when(skill.getClassType()).thenReturn(role);
         when(skill.getType()).thenReturn(type);

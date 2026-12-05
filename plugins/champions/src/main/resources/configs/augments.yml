@@ -1,6 +1,7 @@
 # Skill augments (Augment Crystals). See docs/SKILL_AUGMENTS.md.
 # Each augment has its own section, keyed by its id:
-#   enabled, drop-weight, reroll-weight, and tiers.<tier>.<value> for every per-tier value.
+#   enabled, reroll-weight, and tiers.<tier>.<value> for every per-tier value.
+#   A drop-weight left here from an older version is ignored.
 # Missing values are filled in with their defaults when Champions loads.
 #
 # reroll: the 3-to-1 Augment Crystal reroll at the Imbuement Pedestal (CLANS-222).

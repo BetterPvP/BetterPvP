@@ -42,17 +42,17 @@ public record AugmentContext(@NotNull List<ActiveAugment> augments) {
         }
 
         /**
-         * @return whether this augment has a value named {@code valueName}
+         * @return whether this augment declares the value {@code key}
          */
-        public boolean hasValue(@NotNull String valueName) {
-            return augment().getValues().stream().anyMatch(value -> value.name().equals(valueName));
+        public boolean hasValue(@NotNull AugmentValueKey key) {
+            return augment().hasValue(key);
         }
 
         /**
-         * @return the value named {@code valueName} at this tier, for one copy
+         * @return the value {@code key} at this tier, for one copy
          */
-        public double value(@NotNull String valueName) {
-            return augment().value(valueName, tier.getTier());
+        public double value(@NotNull AugmentValueKey key) {
+            return tier.value(key);
         }
     }
 
@@ -102,23 +102,22 @@ public record AugmentContext(@NotNull List<ActiveAugment> augments) {
     }
 
     /**
-     * @param augmentId an augment id, such as {@code swiftness}
+     * @param augmentId an augment's id, such as {@link GenericAugments#SWIFTNESS}
      * @return whether any copy of that augment applies
      */
-    public boolean has(@NotNull String augmentId) {
-        final String id = SkillAugment.normaliseId(augmentId);
-        return augments.stream().anyMatch(active -> active.augment().getId().equals(id));
+    public boolean has(@NotNull AugmentId augmentId) {
+        return augments.stream().anyMatch(active -> active.augment().getAugmentId().equals(augmentId));
     }
 
     /**
-     * @return the value named {@code valueName} added up over every copy of every augment that has it, 0 if none does;
-     * for example the bonus levels of level augments, or the summed percentage of an increase
+     * @return the value {@code key} added up over every copy of every augment that has it, 0 if none does; for
+     * example the bonus levels of level augments, or the summed percentage of an increase
      */
-    public double sum(@NotNull String valueName) {
+    public double sum(@NotNull AugmentValueKey key) {
         double total = 0;
         for (ActiveAugment active : augments) {
-            if (active.hasValue(valueName)) {
-                total += active.value(valueName) * active.copies();
+            if (active.hasValue(key)) {
+                total += active.value(key) * active.copies();
             }
         }
         return total;
@@ -127,19 +126,19 @@ public record AugmentContext(@NotNull List<ActiveAugment> augments) {
     /**
      * @return {@code 1 + Σ value}: the multiplier of an increase such as {@code damage-increase}, 1 if none applies
      */
-    public double increaseMultiplier(@NotNull String valueName) {
-        return 1 + sum(valueName);
+    public double increaseMultiplier(@NotNull AugmentValueKey key) {
+        return 1 + sum(key);
     }
 
     /**
      * @return {@code Π (1 − value)} over every copy: the multiplier of a reduction such as {@code cooldown-reduction},
      * 1 if none applies
      */
-    public double reductionMultiplier(@NotNull String valueName) {
+    public double reductionMultiplier(@NotNull AugmentValueKey key) {
         double multiplier = 1;
         for (ActiveAugment active : augments) {
-            if (active.hasValue(valueName)) {
-                multiplier *= Math.pow(1 - active.value(valueName), active.copies());
+            if (active.hasValue(key)) {
+                multiplier *= Math.pow(1 - active.value(key), active.copies());
             }
         }
         return multiplier;
@@ -151,8 +150,8 @@ public record AugmentContext(@NotNull List<ActiveAugment> augments) {
     public int bonusLevels() {
         double total = 0;
         for (ActiveAugment active : ofKind(AugmentKind.LEVEL)) {
-            if (active.hasValue("levels")) {
-                total += active.value("levels") * active.copies();
+            if (active.hasValue(AugmentValueKeys.LEVELS)) {
+                total += active.value(AugmentValueKeys.LEVELS) * active.copies();
             }
         }
         return (int) Math.floor(total);

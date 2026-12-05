@@ -50,15 +50,18 @@ class AugmentRerollTest {
     };
 
     private Map<String, SkillAugment> catalogue;
+    private Map<String, AugmentState> states;
     private AugmentReroll reroll;
 
     @BeforeEach
     void setUp() {
         catalogue = new HashMap<>();
+        states = new HashMap<>();
         for (SkillAugment augment : AugmentCatalogue.all()) {
             catalogue.put(augment.getId(), augment);
+            states.put(augment.getId(), AugmentState.defaults(augment));
         }
-        reroll = new AugmentReroll(catalogue::values);
+        reroll = new AugmentReroll(states::values);
     }
 
     @Test
@@ -194,7 +197,7 @@ class AugmentRerollTest {
     void augmentsArePickedByRerollWeight() {
         final ItemRarity rarity = ItemRarity.LEGENDARY;
         final List<AugmentReroll.Outcome> candidates = reroll.candidates(rarity);
-        final long total = candidates.stream().mapToLong(c -> c.augment().getRerollWeight()).sum();
+        final long total = candidates.stream().mapToLong(AugmentReroll.Outcome::rerollWeight).sum();
 
         final SplittableRandom random = new SplittableRandom(19);
         final Map<String, Integer> seen = new HashMap<>();
@@ -204,7 +207,7 @@ class AugmentRerollTest {
             seen.merge(outcome.augment().getId(), 1, Integer::sum);
         }
         for (AugmentReroll.Outcome candidate : candidates) {
-            final double expected = candidate.augment().getRerollWeight() / (double) total;
+            final double expected = candidate.rerollWeight() / (double) total;
             final double observed = seen.getOrDefault(candidate.augment().getId(), 0) / (double) ROLLS;
             assertWithinSampling(expected, observed, candidate.augment().getId());
         }
@@ -230,9 +233,9 @@ class AugmentRerollTest {
         }
         for (Map.Entry<ItemRarity, Double> entry : odds.entrySet()) {
             final List<AugmentReroll.Outcome> candidates = reroll.candidates(entry.getKey());
-            final long total = candidates.stream().mapToLong(c -> c.augment().getRerollWeight()).sum();
+            final long total = candidates.stream().mapToLong(AugmentReroll.Outcome::rerollWeight).sum();
             for (AugmentReroll.Outcome candidate : candidates) {
-                final double expected = entry.getValue() * candidate.augment().getRerollWeight() / total;
+                final double expected = entry.getValue() * candidate.rerollWeight() / total;
                 final double observed = seen.getOrDefault(candidate, 0) / (double) ROLLS;
                 assertWithinSampling(expected, observed, candidate.toString());
             }
@@ -267,13 +270,14 @@ class AugmentRerollTest {
         assertEquals(List.of(ItemRarity.COMMON, ItemRarity.UNCOMMON), reroll.ladder(commons));
 
         reroll.setSettings(AugmentReroll.Settings.DEFAULTS);
-        catalogue.get("swiftness").load(new AugmentConfig() {
+        states.put("swiftness", AugmentState.read(catalogue.get("swiftness"), new AugmentConfig() {
             @Override
             @SuppressWarnings("unchecked")
             public <T> @NotNull T get(@NotNull String path, @NotNull T defaultValue, @NotNull Class<T> type) {
                 return path.equals("swiftness.enabled") ? (T) Boolean.FALSE : defaultValue;
             }
-        });
+        }, true, path -> {
+        }));
         assertTrue(reroll.candidates(ItemRarity.COMMON).stream()
                 .noneMatch(c -> c.augment().getId().equals("swiftness")));
     }

@@ -32,9 +32,15 @@ import java.util.stream.Collectors;
  * {@link SocketableRegistry}, together with that tier's {@link AugmentCrystalItem}, so items holding it load with it
  * and the Imbuement Pedestal can socket it.
  * <p>
+ * <b>Live state.</b> Augments are definitions that never change. What each is on this server, its values from
+ * {@code augments.yml}, its reroll weight and whether it is enabled and implemented, is an {@link AugmentState} held
+ * here. A reload reads every augment's state again and swaps the whole table in at once. Each registered
+ * {@link SkillAugmentTier} reads its augment's state from here, so {@link SkillAugmentTier#value(String)} always gives
+ * the configured value.
+ * <p>
  * <b>Implemented.</b> A behaviour override augment does something only once a {@link SkillOverride} is bound for it.
  * One with none bound is registered (items holding it still load) but marked not implemented, which makes it
- * unobtainable ({@link SkillAugment#isObtainable()}): rerolls never give it and the pedestal refuses it. Binding its
+ * unobtainable ({@link AugmentState#obtainable()}): rerolls never give it and the pedestal refuses it. Binding its
  * override un-gates it, with nothing else to change.
  * <p>
  * <b>Catalogue.</b> Each class contributes its own augments to a Dagger set from its {@code <Class>Augments} module,
@@ -68,11 +74,13 @@ public class SkillAugmentRegistry implements Reloadable {
     private final List<SkillAugment> catalogue;
 
     private final Map<String, SkillAugment> augments = new LinkedHashMap<>();
+    /** The live state of every registered augment, by id in registration order. Replaced whole, never changed. */
+    private volatile Map<String, AugmentState> states = Map.of();
     private final Map<NamespacedKey, SkillAugmentTier> tiers = new LinkedHashMap<>();
     private final Map<NamespacedKey, AugmentCrystalItem> crystals = new LinkedHashMap<>();
     /** The keys of tiers augments no longer have, each to the tier it now loads as. */
     private final Map<NamespacedKey, SkillAugmentTier> legacyTiers = new LinkedHashMap<>();
-    private final AugmentReroll reroll = new AugmentReroll(this::getAugments);
+    private final AugmentReroll reroll = new AugmentReroll(() -> states.values());
 
     @Inject
     SkillAugmentRegistry(Champions champions, Set<SkillAugment> catalogue, SocketableRegistry socketableRegistry,
@@ -126,11 +134,11 @@ public class SkillAugmentRegistry implements Reloadable {
      */
     static @NotNull Predicate<SkillAugment> implementedBy(
             @NotNull Supplier<? extends Set<SkillOverride>> overrides) {
-        final Supplier<Set<String>> ids = Suppliers.memoize(
+        final Supplier<Set<AugmentId>> ids = Suppliers.memoize(
                 () -> overrides.get().stream()
-                        .map(override -> SkillAugment.normaliseId(override.getAugmentId()))
+                        .map(SkillOverride::getAugmentId)
                         .collect(Collectors.toUnmodifiableSet()));
-        return augment -> !augment.getKind().isOverride() || ids.get().contains(augment.getId());
+        return augment -> !augment.getKind().isOverride() || ids.get().contains(augment.getAugmentId());
     }
 
     /**
@@ -151,15 +159,19 @@ public class SkillAugmentRegistry implements Reloadable {
     public void register(@NotNull SkillAugment augment) {
         Preconditions.checkArgument(!augments.containsKey(augment.getId()), "Augment %s is already registered",
                 augment.getId());
-        load(augment);
-        augment.setImplemented(implemented.test(augment));
-        if (!augment.isImplemented()) {
+        final AugmentState state = read(augment);
+        if (!state.implemented()) {
             log.warn("Augment {} has no behaviour bound, so it can't be obtained or socketed", augment.getId())
                     .submit();
         }
         augments.put(augment.getId(), augment);
+        final Map<String, AugmentState> withAugment = new LinkedHashMap<>(states);
+        withAugment.put(augment.getId(), state);
+        states = Collections.unmodifiableMap(withAugment);
+        final String id = augment.getId();
         for (int tier = 1; tier <= augment.getTiers(); tier++) {
-            final SkillAugmentTier socketable = new SkillAugmentTier(augment, tier, itemTypes, usability);
+            final SkillAugmentTier socketable = new SkillAugmentTier(augment, tier, itemTypes, usability,
+                    () -> states.get(id));
             final AugmentCrystalItem crystal = new AugmentCrystalItem(socketable);
             itemRegistry.registerItem(augment.crystalKey(tier), crystal);
             socketableRegistry.register(socketable, crystal);
@@ -194,7 +206,28 @@ public class SkillAugmentRegistry implements Reloadable {
      * @return every registered augment players can get: enabled, and with its behaviour in the game
      */
     public @NotNull List<SkillAugment> getObtainableAugments() {
-        return augments.values().stream().filter(SkillAugment::isObtainable).toList();
+        return states.values().stream().filter(AugmentState::obtainable).map(AugmentState::augment).toList();
+    }
+
+    /**
+     * @return the live state of {@code augment}: its configured values, reroll weight, and whether it is enabled and
+     * implemented
+     * @throws IllegalArgumentException if it isn't registered
+     */
+    public @NotNull AugmentState getState(@NotNull SkillAugment augment) {
+        final AugmentState state = states.get(augment.getId());
+        Preconditions.checkArgument(state != null, "Augment %s isn't registered", augment.getId());
+        return state;
+    }
+
+    /**
+     * Marks {@code augment} implemented or not until the next reload, standing in for binding or unbinding its
+     * {@link SkillOverride}.
+     */
+    void setImplemented(@NotNull SkillAugment augment, boolean implemented) {
+        final Map<String, AugmentState> changed = new LinkedHashMap<>(states);
+        changed.put(augment.getId(), getState(augment).withImplemented(implemented));
+        states = Collections.unmodifiableMap(changed);
     }
 
     /**
@@ -241,16 +274,22 @@ public class SkillAugmentRegistry implements Reloadable {
         return reroll;
     }
 
+    /**
+     * Reads {@code augments.yml} again: every augment's values, reroll weight and enabled flag, and the reroll's odds.
+     */
     @Override
     public void reload() {
-        augments.values().forEach(this::load);
+        final Map<String, AugmentState> reloaded = new LinkedHashMap<>();
+        for (SkillAugment augment : augments.values()) {
+            reloaded.put(augment.getId(), read(augment));
+        }
+        states = Collections.unmodifiableMap(reloaded);
         reroll.load(config);
     }
 
-    private void load(@NotNull SkillAugment augment) {
-        for (String path : augment.load(config)) {
-            log.warn("Augment value {} goes the other way from its default, which its description can't say, "
-                    + "so the default is used", path).submit();
-        }
+    private @NotNull AugmentState read(@NotNull SkillAugment augment) {
+        return AugmentState.read(augment, config, implemented.test(augment), path -> log.warn(
+                "Augment value {} goes the other way from its default, which its description can't say, "
+                        + "so the default is used", path).submit());
     }
 }

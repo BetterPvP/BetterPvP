@@ -365,17 +365,17 @@ makes the reroll the main, but still rare, way to chase a build-defining crystal
 - **Config.** Champions `augments.yml`, one section per id with `enabled`, `base-rarity`, `tiers` (per-tier
   values), `drop-weight` and `reroll-weight`, plus `floors` and `tier-weights`.
 - **Translations.** `champions.augment.<id>.name` and `champions.augment.<id>.description` (CLANS-223), in all 12
-  shipped locales. Crystal lore also uses `champions.augment.kind.*`, `champions.augment.target.*`,
-  `champions.augment.value.<value name>` (one per value name in the catalogue) and `champions.augment.lore.*`. An
+  shipped locales. Crystal lore also uses `champions.augment.target.*`, `champions.augment.value.<value name>` (one per value name in the catalogue) and `champions.augment.lore.*`. An
   augment that needs something other than a tag names its lore line with `requires(predicate, key)`.
 
 ## Where players see augments (CLANS-223)
 
 - **Crystal name.** `Augment: <name>`, with the tier as a Roman numeral only when the augment has more than one
   tier, such as `Augment: Shadowstep` or `Augment: Swiftness I`. A socket shows the name and tier without `Augment:`.
-- **Crystal lore.** Kind and tier, what the tier does, the skills it affects (the named skill and its role, or the
-  slot group plus required tags), then one line per tier with the values that change from tier to tier, this tier
-  highlighted. The kinds of item it fits are listed under that, as for runes.
+- **Crystal lore.** What the tier does, the skills it affects (the named skill and its role, or the slot group plus
+  required tags), then one line per tier with the values that change from tier to tier, this tier highlighted. The
+  kinds of item it fits are listed under that, as for runes. The augment's kind isn't shown. The description is
+  translated as several lines but wrapped per viewer as one paragraph (`ComponentWrapper.joinLines`).
 - **Weapon and armour lore.** Each socketed augment once, with ×N and the stacked totals, then the empty sockets.
 - **Build menu.** A skill in the viewer's active build shows its boosted level, values with the viewer's modifiers
   and the augments affecting it right now (held weapon for an active, worn armour for a passive). When a behaviour

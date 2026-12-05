@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.locale.TranslationService;
 import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.utilities.ComponentWrapper;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.translation.GlobalTranslator;
@@ -29,8 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 /**
- * Augment Crystal lore (CLANS-223): kind, tier, the skills an augment affects and its values at every tier, in every
- * shipped language.
+ * Augment Crystal lore (CLANS-223): what an augment does, the skills it affects and its values at every tier, in every
+ * shipped language, wrapped per viewer as it is at the packet boundary.
  */
 @DisplayName("Augment Crystal lore")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -58,10 +59,9 @@ class AugmentLoreTest {
     }
 
     @Test
-    @DisplayName("a stat crystal shows its kind, tier, target and the value at every tier")
+    @DisplayName("a stat crystal shows what it does, its target and the value at every tier")
     void statCrystal() {
         assertEquals(List.of(
-                "Stat augment, tier II of IV",
                 "Skill cooldowns are 12% shorter.",
                 "",
                 "Affects the weapon's skill, or both passives on armour.",
@@ -77,11 +77,61 @@ class AugmentLoreTest {
     @DisplayName("a skill override names its skill and role, and has no tier list with one tier")
     void skillOverrideCrystal() {
         assertEquals(List.of(
-                "Skill Override augment",
-                "Blink teleports you behind the enemy you are looking at, facing them. No De-Blink.",
-                "Cooldown +2s.",
+                "Blink teleports you behind the enemy you are looking at, facing them. No De-Blink. Cooldown +2s.",
                 "",
                 "Affects Blink (Assassin)."), lore(tier("shadowstep", 1), Locale.ENGLISH));
+    }
+
+    @Test
+    @DisplayName("the lore doesn't name the augment's kind, in any language")
+    void noKindLine() {
+        for (SkillAugment augment : augments.getAugments()) {
+            final List<String> lines = lore(tier(augment.getId(), 1), Locale.ENGLISH);
+            assertTrue(lines.stream().noneMatch(line -> line.endsWith(" augment") || line.contains(" augment, tier ")),
+                    augment.getId() + ": " + lines);
+        }
+    }
+
+    @Test
+    @DisplayName("a description translated as several lines wraps as one paragraph, at word boundaries")
+    void descriptionWrapsAsOneParagraph() {
+        assertEquals(List.of(
+                "Whirlwind Sword becomes a 3s",
+                "channel that pulls enemies in",
+                "every 0.5s, dealing 40%",
+                "damage. You are slowed while",
+                "channelling.",
+                "",
+                "Affects Whirlwind Sword (Brute)."), wrappedLore(tier("maelstrom", 1), Locale.ENGLISH));
+    }
+
+    @Test
+    @DisplayName("a Chinese or Japanese description is joined without a space between its translated lines")
+    void cjkDescriptionJoinsWithoutSpace() {
+        final String zh = String.join("", wrappedLore(tier("maelstrom", 1), Locale.CHINESE));
+        assertTrue(zh.contains("拉近，造成"), zh);
+        final String ja = String.join("", wrappedLore(tier("maelstrom", 1), Locale.JAPANESE));
+        assertTrue(ja.contains("引き寄せて40%"), ja);
+    }
+
+    @Test
+    @DisplayName("no wrapped lore line starts with punctuation or a space, in any language")
+    void noLineStartsWithPunctuation() {
+        for (SkillAugment augment : augments.getAugments()) {
+            for (int tier = 1; tier <= augment.getTiers(); tier++) {
+                final SkillAugmentTier socketable = tier(augment.getId(), tier);
+                for (String language : LOCALES) {
+                    for (String line : wrappedLore(socketable, Locale.forLanguageTag(language))) {
+                        if (line.isEmpty()) {
+                            continue;
+                        }
+                        final char first = line.charAt(0);
+                        assertFalse(Character.isWhitespace(first) || ".,;:!?)]}%»，。、：；！？）」』".indexOf(first) >= 0,
+                                augment.getId() + " " + language + ": '" + line + "'");
+                    }
+                }
+            }
+        }
     }
 
     @Test
@@ -156,6 +206,14 @@ class AugmentLoreTest {
 
     private List<String> lore(SkillAugmentTier tier, Locale locale) {
         return tier.getItemDescriptionLines().stream().map(line -> plain(line, locale)).toList();
+    }
+
+    /** The lore as a player sees it: rendered into {@code locale}, then word-wrapped where it was marked to be. */
+    private List<String> wrappedLore(SkillAugmentTier tier, Locale locale) {
+        return tier.getItemDescriptionLines().stream()
+                .flatMap(line -> ComponentWrapper.wrapIfMarked(Translations.render(line, locale)).stream())
+                .map(line -> PlainTextComponentSerializer.plainText().serialize(line).stripTrailing())
+                .toList();
     }
 
     private static String plain(Component component, Locale locale) {

@@ -21,15 +21,25 @@ import me.mykindos.betterpvp.core.interaction.input.EarlyDamageInputs;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.utilities.UtilVelocity;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
+import me.mykindos.betterpvp.core.utilities.UtilEntity;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Defensive Stance, a channel on right click with a sword: while the knight holds right click and has the energy,
@@ -39,9 +49,13 @@ import java.util.List;
  * blocked hits in a damage handler at {@code NORMAL}. Here the channel is a running execution that drains each tick,
  * {@link ChannelInterrupts} ends it as {@code ChannelSkill}'s listeners did, and the block is a background interaction
  * on damage taken at {@code NORMAL} that acts while the channel runs. The cooldown starts on the click, as before.
+ * <p>
+ * Phalanx (CLANS-305) guards the allies behind a channelling knight. Their hits are events about other entities, which
+ * no input of the knight's carries, so this hears them as a listener and reads the knights who guard from
+ * {@link #guard}, which only the override calls.
  */
 @Singleton
-public class DefensiveStanceInteraction extends SkillInteraction<DefensiveStance> {
+public class DefensiveStanceInteraction extends SkillInteraction<DefensiveStance> implements Listener {
 
     /** The channel lasts until the knight lets go or runs out of energy. */
     private static final long UNTIL_STOPPED = Long.MAX_VALUE;
@@ -51,6 +65,18 @@ public class DefensiveStanceInteraction extends SkillInteraction<DefensiveStance
     private final RunningSkills running;
     private final DamageEventProcessor damageEventProcessor;
     private final List<SkillInteraction<DefensiveStance>> background;
+
+    /** The knights whose stance guards the allies behind them (Phalanx), by knight. */
+    private final Map<UUID, Guard> guards = new ConcurrentHashMap<>();
+
+    /**
+     * What a knight's Phalanx gives the allies behind them.
+     *
+     * @param reduction the share of damage taken off
+     * @param range     how far behind the knight an ally can stand, in blocks
+     */
+    record Guard(double reduction, double range) {
+    }
 
     @Inject
     DefensiveStanceInteraction(DefensiveStance skill, SkillLevelService levels, SkillCosts costs,
@@ -135,6 +161,61 @@ public class DefensiveStanceInteraction extends SkillInteraction<DefensiveStance
             event.cancel(skill.getName());
         }
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR, 1.0F, 2.0F);
+    }
+
+    /** From now until {@link #unguard}, the allies behind the knight take {@code reduction} less damage. */
+    void guard(@NotNull Player knight, double reduction, double range) {
+        guards.put(knight.getUniqueId(), new Guard(reduction, range));
+    }
+
+    /** The knight no longer guards anyone. */
+    void unguard(@NotNull Player knight) {
+        guards.remove(knight.getUniqueId());
+    }
+
+    /** @return whether the knight is guarding */
+    boolean guarding(@NotNull Player knight) {
+        return guards.containsKey(knight.getUniqueId());
+    }
+
+    /**
+     * @return whether {@code ally} stands behind {@code knight}: within {@code range} blocks, in the half-space
+     * opposite the way the knight faces (looking up or down does not count)
+     */
+    static boolean behind(@NotNull Player knight, @NotNull LivingEntity ally, double range) {
+        if (!knight.getWorld().equals(ally.getWorld())) return false;
+        final Vector offset = ally.getLocation().toVector().subtract(knight.getLocation().toVector());
+        if (offset.lengthSquared() > range * range) return false;
+        final Vector facing = knight.getLocation().getDirection().setY(0);
+        if (facing.lengthSquared() < 1e-6) return false;
+        return offset.setY(0).dot(facing) < 0;
+    }
+
+    /** An ally behind a knight whose Phalanx is up takes less damage; the best guard counts, once. */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onAllyDamaged(DamageEvent event) {
+        if (guards.isEmpty() || event.isCancelled()) return;
+        final LivingEntity ally = event.getLivingDamagee();
+        if (ally == null) return;
+        double best = 0;
+        for (Map.Entry<UUID, Guard> entry : guards.entrySet()) {
+            final Player knight = Bukkit.getPlayer(entry.getKey());
+            if (knight == null || knight.isDead() || knight.equals(ally)) continue;
+            final Guard guard = entry.getValue();
+            if (guard.reduction() <= best || !UtilEntity.isEntityFriendly(knight, ally)) continue;
+            if (behind(knight, ally, guard.range())) {
+                best = guard.reduction();
+            }
+        }
+        if (best > 0) {
+            event.addModifier(new SkillDamageModifier.Multiplier(skill, 1.0 - best));
+        }
+    }
+
+    /** A knight who quits stops guarding. */
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        guards.remove(event.getPlayer().getUniqueId());
     }
 
     /** The channelling knight is hit. */

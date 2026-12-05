@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -62,6 +63,17 @@ public class ShieldSmashInteraction extends SkillInteraction<ShieldSmash> {
 
     @Override
     protected @NotNull InteractionResult start(@NotNull Player player, int level, @NotNull InteractionContext context) {
+        smash(player, level);
+        return InteractionResult.Success.ADVANCE;
+    }
+
+    /**
+     * The bash: knocks everything in front away and bounces the knight back off what was hit.
+     *
+     * @return the enemies knocked away (Bash watches them for a wall)
+     */
+    List<LivingEntity> smash(@NotNull Player player, int level) {
+        final List<LivingEntity> knocked = new ArrayList<>();
         final Location bashLocation = player.getLocation().add(0, 0.8, 0);
         bashLocation.add(player.getLocation().getDirection().setY(0).normalize().multiply(1.5));
 
@@ -101,6 +113,8 @@ public class ShieldSmashInteraction extends SkillInteraction<ShieldSmash> {
             // Cancel fall damage if they're friendly
             if (bashedEntry.getValue() == EntityProperty.FRIENDLY && ent instanceof Player friendly) {
                 effects.addEffect(friendly, EffectTypes.NO_FALL, 10_000);
+            } else if (bashedEntry.getValue() != EntityProperty.FRIENDLY) {
+                knocked.add(ent);
             }
 
             // Inform them
@@ -135,7 +149,7 @@ public class ShieldSmashInteraction extends SkillInteraction<ShieldSmash> {
         } else {
             UtilMessage.message(player, "core.prefix.skill", "champions.skill.missed", skill.getDisplayName().color(NamedTextColor.GREEN));
         }
-        return InteractionResult.Success.ADVANCE;
+        return knocked;
     }
 
     /** A shield whenever the axe is held and Shield Smash is ready, as its {@code RightClickEvent} listener showed. */

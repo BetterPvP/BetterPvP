@@ -218,6 +218,17 @@ Blood Barrier has no single barrier that breaks (it hands each player a shield o
 fixed set of links (it moves health from the healthiest to the most hurt in its radius). Martyr and Chain of Souls
 read the ticket's "break" and "link" that way.
 
+## Knight third wave (CLANS-305)
+
+Single-tier skill-specific overrides, bound in `KnightOverrides`.
+
+| Augment | Skill | Rarity | What it does |
+|---|---|---|---|
+| Counterstrike | Riposte | Mythical | `CounterstrikeInteraction`: when the channel ends marked `PARRIED`, `SkillCooldowns.makeReady(player, SkillType.AXE)`. A failed or interrupted riposte makes nothing ready. |
+| Phalanx | Defensive Stance | Mythical | While the stance channels, allies (`UtilEntity.isEntityFriendly`) within `range` (4) blocks behind the knight, in the half-space opposite their horizontal facing, take `damage-reduction` (30%) less damage. `DefensiveStanceInteraction` keeps the guards and hears the allies' hits as a listener; the best guard counts, once. |
+| Bash | Shield Smash | Legendary | Each enemy the smash knocks away is watched for 15 ticks; if in one tick they move less than 0.1 blocks the way they were knocked while a solid block is right ahead of them (feet or body), they get the game's stun for `stun` (1s). Position, not velocity, because the server does not see a player's velocity. |
+| Iron Will | Fortitude | Epic | Below `health-threshold` (30%) of max health, each Fortitude step heals ×`heal-multiplier` (2), so the damage heals back twice as fast; the total is still what the hit left to heal. |
+
 ## Stacking
 
 All modifiers on a skill are applied in this order, then the floors:

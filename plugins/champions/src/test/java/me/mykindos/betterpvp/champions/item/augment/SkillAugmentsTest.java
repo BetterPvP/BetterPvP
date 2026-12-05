@@ -56,7 +56,7 @@ class SkillAugmentsTest {
     @Test
     @DisplayName("has a tier at Mythical only for the documented Mythicals, which are single-tier skill overrides")
     void onlyDocumentedMythicals() {
-        final Set<String> mythical = Set.of("rewind", "vanishing-act", "cleave", "aftershock",
+        final Set<String> mythical = Set.of("rewind", "vanishing-act", "headhunter", "aftershock",
                 "twin-gale", "volley", "double-tether");
         for (SkillAugment augment : augments) {
             final boolean isMythical = augment.rarity(augment.getTiers()) == ItemRarity.MYTHICAL;

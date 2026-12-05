@@ -13,7 +13,7 @@ import java.util.HashSet;
 import java.util.UUID;
 
 /**
- * Cleave (CLANS-300), the skill-specific override of Skullsplitter: the axe cleaves through enemies, so it can hit
+ * Headhunter (CLANS-300), the skill-specific override of Skullsplitter: the axe cleaves through enemies, so it can hit
  * {@code enemies} of them in a row at full damage, and once one throw has hit that many, Skullsplitter's cooldown
  * resets.
  * <p>
@@ -23,14 +23,14 @@ import java.util.UUID;
  * <p>
  * Only the player with the crystal in their held axe gets this; everyone else's Skullsplitter is Skullsplitter.
  */
-public class CleaveInteraction extends WrappingSkillInteraction<Skullsplitter> {
+public class HeadhunterInteraction extends WrappingSkillInteraction<Skullsplitter> {
 
     private final SkullsplitterInteraction skullsplitter;
     private final SkillCooldowns cooldowns;
     @Getter
     private final int enemies;
 
-    public CleaveInteraction(@NotNull SkullsplitterInteraction skullsplitter, @NotNull SkillCooldowns cooldowns,
+    public HeadhunterInteraction(@NotNull SkullsplitterInteraction skullsplitter, @NotNull SkillCooldowns cooldowns,
                              int enemies) {
         super(skullsplitter);
         this.skullsplitter = skullsplitter;
@@ -41,14 +41,14 @@ public class CleaveInteraction extends WrappingSkillInteraction<Skullsplitter> {
     @Override
     protected @NotNull InteractionResult start(@NotNull Player player, int level, @NotNull InteractionContext context) {
         return skullsplitter.fire(player, level, context, skullsplitter.aim(player),
-                modifiers -> cleave(player, modifiers));
+                modifiers -> headhunt(player, modifiers));
     }
 
     /**
      * @return {@code modifiers} for a cleaving throw by {@code player}: pierces up to {@link #enemies}, and hits
      * counted towards the reset
      */
-    ProjectileModifiers cleave(@NotNull Player player, @NotNull ProjectileModifiers modifiers) {
+    ProjectileModifiers headhunt(@NotNull Player player, @NotNull ProjectileModifiers modifiers) {
         final CountedHits hits = new CountedHits(enemies, () -> cooldowns.reset(player, skill));
         if (modifiers.sharedHits() != null) {
             hits.addAll(modifiers.sharedHits());

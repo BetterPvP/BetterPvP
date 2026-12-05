@@ -8,7 +8,7 @@ import me.mykindos.betterpvp.champions.champions.skills.interaction.ChannelInter
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.AftershockInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.CleaveInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.HeadhunterInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.RampageInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.SeismicSlamInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.SkullsplitterInteraction;
@@ -28,7 +28,7 @@ import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
 
 /**
  * The Brute's skill-specific behaviour overrides (CLANS-228): Maelstrom rewrites Whirlwind Sword, Grappling Hook
- * rewrites Flesh Hook. Second wave (CLANS-300): Cleave, Aftershock, Rampage and Bellow change the axe skills.
+ * rewrites Flesh Hook. Second wave (CLANS-300): Headhunter, Aftershock, Rampage and Bellow change the axe skills.
  * Binding one here is what makes its crystal obtainable (see {@code SkillAugmentRegistry}).
  */
 @Module
@@ -57,9 +57,9 @@ public interface BruteOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride cleave(SkullsplitterInteraction skullsplitter, SkillCooldowns cooldowns) {
-        return SkillOverride.ofSkill("cleave", skullsplitter.getSkill(),
-                tier -> new CleaveInteraction(skullsplitter, cooldowns,
+    static SkillOverride headhunter(SkullsplitterInteraction skullsplitter, SkillCooldowns cooldowns) {
+        return SkillOverride.ofSkill("headhunter", skullsplitter.getSkill(),
+                tier -> new HeadhunterInteraction(skullsplitter, cooldowns,
                         (int) tier.getAugment().value("enemies", tier.getTier())));
     }
 

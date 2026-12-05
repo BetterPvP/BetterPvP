@@ -188,7 +188,7 @@ class SkillAugmentRegistryTest {
         assertEquals(List.of(), gated);
         for (String id : List.of("shadowstep", "ambush", "juggernaut", "boomerang", "maelstrom", "grappling-hook",
                 "crimson-tide", "blood-pact", "meteor", "glacial-wall", "cluster-bomb", "wildfire", "multishot",
-                "echo", "shockwave", "overcharge", "cleave", "aftershock", "rampage", "bellow")) {
+                "echo", "shockwave", "overcharge", "headhunter", "aftershock", "rampage", "bellow")) {
             assertTrue(registry.getAugment(id).orElseThrow().isObtainable(), id);
         }
         assertFalse(registry.getObtainableAugments().stream().anyMatch(augment -> gated.contains(augment.getId())));

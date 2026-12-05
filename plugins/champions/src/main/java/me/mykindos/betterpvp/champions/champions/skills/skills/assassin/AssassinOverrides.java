@@ -11,7 +11,7 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe.Spri
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.Recall;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.RecallInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.SmokeBombInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.BloodthirstInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.FrenzyInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.Sever;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.SlashInteraction;
 import me.mykindos.betterpvp.champions.item.augment.override.ChargeOverrides;
@@ -27,7 +27,7 @@ import me.mykindos.betterpvp.core.framework.TeleportRules;
 
 /**
  * The Assassin's skill-specific behaviour overrides. First wave (CLANS-220): Shadowstep rewrites Blink, Ambush rewrites
- * Backstab. Second wave (CLANS-299): Twin Edge (Sever), Bloodthirst (Slash), Bounding and Springheel (Leap),
+ * Backstab. Second wave (CLANS-299): Twin Edge (Sever), Frenzy (Slash), Bounding and Springheel (Leap),
  * Second Chance and Rewind (Recall), Vanishing Act (Smoke Bomb).
  */
 @Module
@@ -60,8 +60,8 @@ public interface AssassinOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride bloodthirst(SlashInteraction slash) {
-        return SkillOverride.ofSkill("bloodthirst", slash.getSkill(), tier -> new BloodthirstInteraction(slash));
+    static SkillOverride frenzy(SlashInteraction slash) {
+        return SkillOverride.ofSkill("frenzy", slash.getSkill(), tier -> new FrenzyInteraction(slash));
     }
 
     @Provides

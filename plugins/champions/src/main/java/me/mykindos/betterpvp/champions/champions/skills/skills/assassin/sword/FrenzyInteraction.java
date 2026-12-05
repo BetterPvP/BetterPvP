@@ -9,20 +9,20 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * Bloodthirst (CLANS-299), the skill-specific override of Slash: any damage the assassin deals takes Slash's per-hit
+ * Frenzy (CLANS-299), the skill-specific override of Slash: any damage the assassin deals takes Slash's per-hit
  * reduction off its cooldown, not only melee hits and Slash's own. Arrows, other skills and item abilities count.
  * Damage over time (poison, bleed, fire) doesn't, so one bleed can't keep Slash ready.
  * <p>
  * The dash is Slash's own. Only the player with the crystal in their held sword gets this; everyone else's Slash is
  * Slash.
  */
-public class BloodthirstInteraction extends WrappingSkillInteraction<Slash> {
+public class FrenzyInteraction extends WrappingSkillInteraction<Slash> {
 
     private final List<SkillInteraction<Slash>> background;
 
-    public BloodthirstInteraction(@NotNull SlashInteraction slash) {
+    public FrenzyInteraction(@NotNull SlashInteraction slash) {
         super(slash);
-        this.background = List.of(slash.rehoneOn(BloodthirstInteraction::counts));
+        this.background = List.of(slash.rehoneOn(FrenzyInteraction::counts));
     }
 
     @Override

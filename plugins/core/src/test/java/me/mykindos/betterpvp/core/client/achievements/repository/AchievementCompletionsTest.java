@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.achievements.IAchievement;
+import me.mykindos.betterpvp.core.client.achievements.category.AchievementCategoryManager;
 import me.mykindos.betterpvp.core.client.achievements.impl.general.damagedealt.DamageDealtAchievement;
 import me.mykindos.betterpvp.core.client.achievements.impl.general.playerkills.PlayerKillsAchievement;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -28,6 +29,7 @@ import me.mykindos.betterpvp.core.server.Server;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jooq.exception.DataAccessException;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -46,13 +48,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicLong;
 
+import static me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletions.ACHIEVEMENT_COMPLETIONS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -71,6 +83,7 @@ class AchievementCompletionsTest {
     private MockedStatic<JavaPlugin> plugins;
     private AchievementCompletionRepository repository;
     private AchievementManager manager;
+    private ConstructorGraph graph;
 
     @BeforeAll
     static void start() {
@@ -92,7 +105,7 @@ class AchievementCompletionsTest {
         plugins = Mockito.mockStatic(JavaPlugin.class, Mockito.CALLS_REAL_METHODS);
         plugins.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(core);
         final ClientManager clients = mock(ClientManager.class);
-        final ConstructorGraph graph = new ConstructorGraph(Map.of(Database.class, database, Core.class, core,
+        graph = new ConstructorGraph(Map.of(Database.class, database, Core.class, core,
                 ClientManager.class, clients));
         repository = graph.get(AchievementCompletionRepository.class);
         manager = graph.get(AchievementManager.class);
@@ -163,6 +176,67 @@ class AchievementCompletionsTest {
     }
 
     @Test
+    @DisplayName("Completing an achievement again while its save is still running saves it once (CLANS-321)")
+    void aCompletionIsSavedOnceWhileItsSaveRuns() throws Exception {
+        // The save waits for the release, as a slow database would, and every check in between finds the goal reached
+        final CompletableFuture<Void> release = new CompletableFuture<>();
+        final AchievementCompletionRepository held = spy(repository);
+        doAnswer(call -> release.thenCompose(v -> repository.saveCompletion(call.getArgument(0), call.getArgument(1))))
+                .when(held).saveCompletion(any(), any());
+        final AchievementManager heldManager = new AchievementManager(graph.get(AchievementCategoryManager.class), held,
+                graph.get(Core.class), graph.get(ClientManager.class));
+        final PlayerKillsAchievement achievement = new PlayerKillsAchievement("kills_once", 2);
+        achievement.loadConfig("", new ExtendedYamlConfiguration());
+        heldManager.addObject(achievement.getNamespacedKey(), achievement, mock(BPvPPlugin.class));
+        final Player player = player("Demolisher");
+        player.kills(5);
+
+        for (int i = 0; i < 20; i++) {
+            achievement.forceCheck(player.getContainer());
+        }
+        // Threads racing to complete it, as the main thread and the async periodic check do: one wins
+        final Player racer = player("Racer");
+        final ExecutorService threads = Executors.newFixedThreadPool(8);
+        final List<Future<Boolean>> claims = new ArrayList<>();
+        for (int i = 0; i < 32; i++) {
+            claims.add(threads.submit(() -> heldManager.saveCompletion(racer.getContainer(), achievement, REALM.getSeason())));
+        }
+        int won = 0;
+        for (Future<Boolean> claim : claims) {
+            won += claim.get() ? 1 : 0;
+        }
+        threads.shutdown();
+        release.complete(null);
+
+        assertEquals(1, won);
+        verify(held, times(2)).saveCompletion(any(), any());
+        assertEquals(1, rows(player.getClient().getId(), "kills_once"));
+        assertEquals(1, rows(racer.getClient().getId(), "kills_once"));
+    }
+
+    @Test
+    @DisplayName("The database refuses a second row for a completion, and saving it again keeps the first (CLANS-321)")
+    void theDatabaseKeepsOneRowPerCompletion() {
+        final PlayerKillsAchievement achievement = registered(new PlayerKillsAchievement("kills_unique", 1));
+        final Player player = player("Twice");
+        final AchievementCompletion first = repository.newCompletion(player.getContainer(), achievement, REALM.getSeason());
+        final AchievementCompletion again = new AchievementCompletion(first.getId() + 1, first.getClient(), first.getKey(),
+                first.getAchievementFilterType(), first.getPeriod(), first.getTimestamp().plusMinutes(1));
+
+        repository.save(first).join();
+        repository.save(again).join();
+
+        assertEquals(List.of(first.getId()), database.getDslContext().fetchValues(
+                "SELECT id FROM achievement_completions WHERE client = ? AND keyname = 'kills_unique'",
+                player.getClient().getId()).stream().map(id -> ((Number) id).longValue()).toList());
+        // Without ON CONFLICT the insert fails, so a server on the old code can't add one either
+        assertThrows(DataAccessException.class, () -> database.getDslContext().execute(
+                "INSERT INTO achievement_completions (id, client, namespace, keyname, timestamp, season) VALUES (?, ?, ?, ?, now(), ?)",
+                first.getId() + 2, player.getClient().getId(), first.getKey().getNamespace(), first.getKey().getKey(),
+                REALM.getSeason().getId()));
+    }
+
+    @Test
     @DisplayName("Crossing a notify threshold tells the online player their progress, and settings come from the config")
     void progressIsAnnounced() {
         final PlayerKillsAchievement achievement = registered(new PlayerKillsAchievement("kills_progress", 10));
@@ -185,6 +259,12 @@ class AchievementCompletionsTest {
         achievement.loadConfig("", new ExtendedYamlConfiguration());
         manager.addObject(achievement.getNamespacedKey(), achievement, mock(BPvPPlugin.class));
         return achievement;
+    }
+
+    private static int rows(long client, String keyname) {
+        return database.getDslContext().fetchCount(database.getDslContext()
+                .selectFrom(ACHIEVEMENT_COMPLETIONS)
+                .where(ACHIEVEMENT_COMPLETIONS.CLIENT.eq(client), ACHIEVEMENT_COMPLETIONS.KEYNAME.eq(keyname)));
     }
 
     private Player player(String name) {

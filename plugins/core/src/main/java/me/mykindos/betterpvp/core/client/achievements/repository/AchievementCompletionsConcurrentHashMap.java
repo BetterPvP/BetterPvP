@@ -26,22 +26,25 @@ public class AchievementCompletionsConcurrentHashMap implements Iterable<Achieve
     private final ConcurrentHashMap<Realm, ConcurrentHashMap<NamespacedKey, AchievementCompletion>> realmMap = new ConcurrentHashMap<>();
 
     public AchievementCompletionsConcurrentHashMap addCompletion(final AchievementCompletion achievementCompletion) {
-        switch (achievementCompletion.getAchievementFilterType()) {
-            case ALL ->
-                allMap.put(achievementCompletion.getKey(), achievementCompletion);
-
-            case SEASON ->
-                    seasonMap.computeIfAbsent((Season) achievementCompletion.getPeriod(),
-                            (k) -> new ConcurrentHashMap<>()
-            ).put(achievementCompletion.getKey(), achievementCompletion);
-
-            case REALM ->
-                    realmMap.computeIfAbsent((Realm) achievementCompletion.getPeriod(),
-                            (k) -> new ConcurrentHashMap<>()
-                    ).put(achievementCompletion.getKey(), achievementCompletion);
-
-        }
+        mapFor(achievementCompletion).put(achievementCompletion.getKey(), achievementCompletion);
         return this;
+    }
+
+    /**
+     * Adds {@code achievementCompletion} unless its achievement is already completed in its period.
+     *
+     * @return whether it was added. Of any number of threads adding the same completion at once, one gets true
+     */
+    public boolean addIfAbsent(final AchievementCompletion achievementCompletion) {
+        return mapFor(achievementCompletion).putIfAbsent(achievementCompletion.getKey(), achievementCompletion) == null;
+    }
+
+    private ConcurrentHashMap<NamespacedKey, AchievementCompletion> mapFor(final AchievementCompletion achievementCompletion) {
+        return switch (achievementCompletion.getAchievementFilterType()) {
+            case ALL -> allMap;
+            case SEASON -> seasonMap.computeIfAbsent((Season) achievementCompletion.getPeriod(), k -> new ConcurrentHashMap<>());
+            case REALM -> realmMap.computeIfAbsent((Realm) achievementCompletion.getPeriod(), k -> new ConcurrentHashMap<>());
+        };
     }
 
     public Optional<AchievementCompletion> getCompletion(@NotNull IAchievement achievement, @Nullable Period period) {
@@ -75,13 +78,14 @@ public class AchievementCompletionsConcurrentHashMap implements Iterable<Achieve
         return Optional.empty();
     }
 
-    public void fromOther(AchievementCompletionsConcurrentHashMap other) {
-        allMap.clear();
-        allMap.putAll(other.allMap);
-        seasonMap.clear();
-        seasonMap.putAll(other.seasonMap);
-        realmMap.clear();
-        realmMap.putAll(other.realmMap);
+    /**
+     * Adds the completions loaded from the database, over any of the same achievement and period. Completions made
+     * while they loaded stay: dropping them would let the next stat change complete the achievement again.
+     */
+    public void addLoaded(AchievementCompletionsConcurrentHashMap loaded) {
+        allMap.putAll(loaded.allMap);
+        loaded.seasonMap.forEach((season, map) -> seasonMap.computeIfAbsent(season, k -> new ConcurrentHashMap<>()).putAll(map));
+        loaded.realmMap.forEach((realm, map) -> realmMap.computeIfAbsent(realm, k -> new ConcurrentHashMap<>()).putAll(map));
     }
 
     /**

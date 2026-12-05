@@ -133,8 +133,7 @@ class AchievementLogicTest {
 
         // reset achievementManager mock
         reset(mockAchievementManager);
-        when(mockAchievementManager.saveCompletion(any(), any(), any()))
-                .thenReturn(java.util.concurrent.CompletableFuture.completedFuture(null));
+        when(mockAchievementManager.saveCompletion(any(), any(), any())).thenReturn(true);
     }
 
     // ─────────────────────────────────────────────────────────────────────────

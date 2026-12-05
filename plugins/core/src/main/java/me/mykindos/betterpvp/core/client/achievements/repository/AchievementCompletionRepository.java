@@ -54,6 +54,8 @@ public class AchievementCompletionRepository {
                     .set(ACHIEVEMENT_COMPLETIONS.TIMESTAMP, object.getTimestamp())
                     .set(ACHIEVEMENT_COMPLETIONS.SEASON, season)
                     .set(ACHIEVEMENT_COMPLETIONS.REALM, realm)
+                    // Another server holding the same player may have saved it first. Its row is the completion
+                    .onConflictDoNothing()
                     .execute();
         }).exceptionally(ex -> {
             log.error("Error saving achievement completion for client " + object.getClient().getName(), ex).submit();
@@ -187,9 +189,12 @@ public class AchievementCompletionRepository {
     }
 
 
+    /**
+     * A new completion of {@code achievement} by the container's client, now, in {@code period}. It is not saved.
+     */
     @NotNull
-    public CompletableFuture<AchievementCompletion> saveCompletion(@NotNull StatContainer container, @NotNull IAchievement achievement, Period period) {
-        final AchievementCompletion completion = new AchievementCompletion(ID_GENERATOR.nextId(),
+    public AchievementCompletion newCompletion(@NotNull StatContainer container, @NotNull IAchievement achievement, @Nullable Period period) {
+        return new AchievementCompletion(ID_GENERATOR.nextId(),
                 container.getClient(),
                 achievement.getNamespacedKey(),
                 achievement.getAchievementFilterType(),
@@ -197,10 +202,14 @@ public class AchievementCompletionRepository {
                 //in testing, db was not saving the timestamp with the same precision
                 LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
         );
+    }
+
+    /**
+     * Saves {@code completion}, then loads its rank onto it.
+     */
+    @NotNull
+    public CompletableFuture<Void> saveCompletion(@NotNull StatContainer container, @NotNull AchievementCompletion completion) {
         return save(completion)
-                .thenApply((obj) -> {
-                    loadCompletionRanks(container, new AchievementCompletionsConcurrentHashMap().addCompletion(completion));
-                    return completion;
-                });
+                .thenRun(() -> loadCompletionRanks(container, new AchievementCompletionsConcurrentHashMap().addCompletion(completion)));
     }
 }

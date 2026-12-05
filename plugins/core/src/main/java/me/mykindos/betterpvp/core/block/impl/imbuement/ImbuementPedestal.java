@@ -78,6 +78,12 @@ public class ImbuementPedestal extends SmartBlock implements FurnitureBlock, Dat
     }
 
     @Override
+    public boolean takesLeftClicks() {
+        // A left click takes the last item back
+        return true;
+    }
+
+    @Override
     public boolean handleClick(@NotNull SmartBlockInstance blockInstance, @NotNull Player player, @NotNull Action action) {
         final ImbuementPedestalData data = Objects.requireNonNull(blockInstance.getData());
 

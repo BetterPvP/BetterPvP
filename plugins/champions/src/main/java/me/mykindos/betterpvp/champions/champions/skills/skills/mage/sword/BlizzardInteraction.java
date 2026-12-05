@@ -64,6 +64,7 @@ public class BlizzardInteraction extends ProjectileSkillInteraction<Blizzard, Bl
     private final EnergyService energy;
     private final EffectManager effects;
     private final SkillProjectiles projectiles;
+    private final ChannelInterrupts interrupts;
     private final List<SkillInteraction<Blizzard>> background;
 
     @Inject
@@ -73,8 +74,17 @@ public class BlizzardInteraction extends ProjectileSkillInteraction<Blizzard, Bl
         this.energy = energy;
         this.effects = effects;
         this.projectiles = projectiles;
+        this.interrupts = interrupts;
         this.background = List.of(new Hit());
         interrupts.of(skill).forEach(this::addSustainCondition);
+    }
+
+    /**
+     * For an override that keeps the channel and changes what a snowball does to the enemy it catches
+     * ({@link WhiteoutInteraction}).
+     */
+    protected BlizzardInteraction(@NotNull BlizzardInteraction base) {
+        this(base.skill, base.levels, base.costs, base.interrupts, base.energy, base.effects, base.projectiles);
     }
 
     @Override
@@ -178,7 +188,8 @@ public class BlizzardInteraction extends ProjectileSkillInteraction<Blizzard, Bl
         }
     }
 
-    private void freeze(Player player, LivingEntity damagee, int level, Vector direction) {
+    /** A snowball caught {@code damagee}: push them along its path and slow them. */
+    protected void freeze(@NotNull Player player, @NotNull LivingEntity damagee, int level, @NotNull Vector direction) {
         final VelocityData data = new VelocityData(direction,
                 skill.getPushForwardStrength(level),
                 true,

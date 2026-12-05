@@ -145,6 +145,23 @@ public final class SkillAugments {
                         .value(blocks("width", 7))
                         .value(blocks("height", 3))
                         .weights(20, 20).build(),
+                // Mage third wave (CLANS-303)
+                SkillAugment.builder("ball-lightning", "Ball Lightning", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
+                        .skill(Role.MAGE, "Lightning Orb", SkillType.AXE)
+                        .value(seconds("hover", 2))
+                        .value(seconds("pulse", 0.5))
+                        .value(blocks("radius", 3))
+                        .value(percent("damage", 0.25))
+                        .weights(3, 3).build(),
+                SkillAugment.builder("permafrost", "Permafrost", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
+                        .skill(Role.MAGE, "Arctic Armour", SkillType.PASSIVE_A)
+                        .value(number("levels", 1))
+                        .weights(8, 8).build(),
+                SkillAugment.builder("whiteout", "Whiteout", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.MAGE, "Blizzard", SkillType.SWORD)
+                        .value(seconds("exposure", 2))
+                        .value(seconds("stun", 1))
+                        .weights(8, 8).build(),
                 SkillAugment.builder("cluster-bomb", "Cluster Bomb", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.RANGER, "Explosive Arrow", SkillType.BOW)
                         .value(number("bomblets", 4))

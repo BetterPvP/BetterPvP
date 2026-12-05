@@ -10,10 +10,12 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.stats.impl.IStat;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.database.Database;
+import me.mykindos.betterpvp.core.database.jooq.Routines;
 import me.mykindos.betterpvp.core.server.Realm;
 import org.jetbrains.annotations.Nullable;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jooq.Field;
 import org.jooq.JSONB;
 import org.jooq.Query;
 import org.jooq.impl.DSL;
@@ -30,8 +32,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENT_PROPERTIES;
+import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENT_STAT_TOTALS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.GAMER_PROPERTIES;
-import static me.mykindos.betterpvp.core.database.jooq.tables.ClientStats.CLIENT_STATS;
 
 /**
  * The property writes queued for each player and the flushes that write them, plus the flush of stat gains. A write
@@ -193,16 +195,21 @@ public final class ClientWrites {
                 .and(DSL.field(DSL.name("player_states", "version"), SQLDataType.BIGINT).ge(ceiling)));
     }
 
-    // Adds to the stored total, so every server can count for a player without overwriting another's count
+    /**
+     * Adds to the stored total, so every server can count for a player without overwriting another's count. Totals are
+     * keyed on a hash Postgres derives from the stat's type and data, so equal jsonb data reaches the same total whatever
+     * order its keys were written in, as it did when the data itself was the key.
+     */
     static Query addStat(DSLContext ctx, long client, int realm, IStat stat, long amount) {
-        return ctx.insertInto(CLIENT_STATS)
-                .set(CLIENT_STATS.CLIENT, client)
-                .set(CLIENT_STATS.REALM, realm)
-                .set(CLIENT_STATS.STATTYPE, stat.getStatType())
-                .set(CLIENT_STATS.STATDATA, JSONB.jsonb(stat.getJsonData() == null ? "{}" : stat.getJsonData().toString()))
-                .set(CLIENT_STATS.STAT, amount)
-                .onDuplicateKeyUpdate()
-                .set(CLIENT_STATS.STAT, CLIENT_STATS.STAT.plus(amount));
+        final Field<String> type = DSL.val(stat.getStatType());
+        final Field<JSONB> data = DSL.val(JSONB.jsonb(stat.getJsonData() == null ? "{}" : stat.getJsonData().toString()));
+        return ctx.insertInto(CLIENT_STAT_TOTALS, CLIENT_STAT_TOTALS.CLIENT, CLIENT_STAT_TOTALS.REALM,
+                        CLIENT_STAT_TOTALS.STAT_KEY, CLIENT_STAT_TOTALS.STAT_TYPE, CLIENT_STAT_TOTALS.STAT_DATA,
+                        CLIENT_STAT_TOTALS.STAT)
+                .values(DSL.val(client), DSL.val(realm), Routines.statKey(type, data), type, data, DSL.val(amount))
+                .onConflict(CLIENT_STAT_TOTALS.CLIENT, CLIENT_STAT_TOTALS.REALM, CLIENT_STAT_TOTALS.STAT_KEY)
+                .doUpdate()
+                .set(CLIENT_STAT_TOTALS.STAT, CLIENT_STAT_TOTALS.STAT.plus(amount));
     }
 
     private static void queue(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queue,

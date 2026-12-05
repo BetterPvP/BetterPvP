@@ -11,6 +11,7 @@ import java.util.List;
 import me.mykindos.betterpvp.core.database.jooq.Keys;
 import me.mykindos.betterpvp.core.database.jooq.Public;
 import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletions.AchievementCompletionsPath;
+import me.mykindos.betterpvp.core.database.jooq.tables.ClientStatTotals.ClientStatTotalsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientStats.ClientStatsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.Seasons.SeasonsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.Servers.ServersPath;
@@ -204,6 +205,19 @@ public class Realms extends TableImpl<RealmsRecord> {
             _clientStats = new ClientStatsPath(this, null, Keys.CLIENT_STATS__CLIENT_STATS_REALM_FKEY.getInverseKey());
 
         return _clientStats;
+    }
+
+    private transient ClientStatTotalsPath _clientStatTotals;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.client_stat_totals</code> table
+     */
+    public ClientStatTotalsPath clientStatTotals() {
+        if (_clientStatTotals == null)
+            _clientStatTotals = new ClientStatTotalsPath(this, null, Keys.CLIENT_STAT_TOTALS__FK_CLIENT_STAT_TOTALS_REALM.getInverseKey());
+
+        return _clientStatTotals;
     }
 
     @Override

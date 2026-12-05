@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.core.database.jooq.tables.ClientIps;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientNameHistory;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientProperties;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientRewards;
+import me.mykindos.betterpvp.core.database.jooq.tables.ClientStatTotals;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientStats;
 import me.mykindos.betterpvp.core.database.jooq.tables.Clients;
 import me.mykindos.betterpvp.core.database.jooq.tables.CombatStats;
@@ -142,6 +143,11 @@ public class Tables {
      * The table <code>public.client_rewards</code>.
      */
     public static final ClientRewards CLIENT_REWARDS = ClientRewards.CLIENT_REWARDS;
+
+    /**
+     * The table <code>public.client_stat_totals</code>.
+     */
+    public static final ClientStatTotals CLIENT_STAT_TOTALS = ClientStatTotals.CLIENT_STAT_TOTALS;
 
     /**
      * The table <code>public.client_stats</code>.

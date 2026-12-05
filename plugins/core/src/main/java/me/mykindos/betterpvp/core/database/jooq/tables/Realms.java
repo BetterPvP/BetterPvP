@@ -181,6 +181,19 @@ public class Realms extends TableImpl<RealmsRecord> {
         return _servers;
     }
 
+    private transient AchievementCompletionsPath _achievementCompletions;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.achievement_completions</code> table
+     */
+    public AchievementCompletionsPath achievementCompletions() {
+        if (_achievementCompletions == null)
+            _achievementCompletions = new AchievementCompletionsPath(this, null, Keys.ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_REALM_FKEY.getInverseKey());
+
+        return _achievementCompletions;
+    }
+
     private transient AchievementCompletionsRealmPath _achievementCompletionsRealm;
 
     /**
@@ -205,14 +218,6 @@ public class Realms extends TableImpl<RealmsRecord> {
             _clientStats = new ClientStatsPath(this, null, Keys.CLIENT_STATS__CLIENT_STATS_REALM_FKEY.getInverseKey());
 
         return _clientStats;
-    }
-
-    /**
-     * Get the implicit many-to-many join path to the
-     * <code>public.achievement_completions</code> table
-     */
-    public AchievementCompletionsPath achievementCompletions() {
-        return achievementCompletionsRealm().achievementCompletions();
     }
 
     @Override

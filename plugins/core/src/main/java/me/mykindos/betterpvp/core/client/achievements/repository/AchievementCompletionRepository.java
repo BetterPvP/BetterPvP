@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.client.stats.StatContainer;
 import me.mykindos.betterpvp.core.client.stats.StatFilterType;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.jooq.Tables;
-import me.mykindos.betterpvp.core.database.jooq.tables.records.AchievementCompletionsRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.GetAchievementCompletionsRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.GetClientAchievementRanksRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.GetTotalAchievementCompletionsRecord;
@@ -19,8 +18,6 @@ import me.mykindos.betterpvp.core.server.Season;
 import org.bukkit.NamespacedKey;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.jooq.DSLContext;
-import org.jooq.impl.DSL;
 
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -29,8 +26,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 import static me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletions.ACHIEVEMENT_COMPLETIONS;
-import static me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsRealm.ACHIEVEMENT_COMPLETIONS_REALM;
-import static me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsSeason.ACHIEVEMENT_COMPLETIONS_SEASON;
 import static me.mykindos.betterpvp.core.utilities.SnowflakeIdGenerator.ID_GENERATOR;
 
 @Singleton
@@ -47,35 +42,19 @@ public class AchievementCompletionRepository {
     }
 
     public CompletableFuture<Void> save(AchievementCompletion object) {
+        final Period period = object.getPeriod();
+        final Integer season = period instanceof Season s ? Integer.valueOf(s.getId()) : null;
+        final Integer realm = period instanceof Realm r ? Integer.valueOf(r.getId()) : null;
         return database.getAsyncDslContext().executeAsyncVoid(ctx -> {
-            ctx.transaction(config -> {
-                DSLContext ctxl = DSL.using(config);
-                AchievementCompletionsRecord record = ctxl.insertInto(ACHIEVEMENT_COMPLETIONS)
-                        .set(ACHIEVEMENT_COMPLETIONS.ID, object.getId())
-                        .set(ACHIEVEMENT_COMPLETIONS.CLIENT, object.getClient().getId())
-                        .set(ACHIEVEMENT_COMPLETIONS.NAMESPACE, object.getKey().getNamespace())
-                        .set(ACHIEVEMENT_COMPLETIONS.KEYNAME, object.getKey().getKey())
-                        .set(ACHIEVEMENT_COMPLETIONS.TIMESTAMP, object.getTimestamp())
-                        .returning(ACHIEVEMENT_COMPLETIONS.ID)
-                        .fetchOne();
-                final Period period = object.getPeriod();
-                if (period == null || record == null) return;
-                long id = record.getId();
-                if (period instanceof Season season) {
-                    ctxl.insertInto(ACHIEVEMENT_COMPLETIONS_SEASON)
-                            .set(ACHIEVEMENT_COMPLETIONS_SEASON.ID, id)
-                            .set(ACHIEVEMENT_COMPLETIONS_SEASON.SEASON, season.getId())
-                            .execute();
-                    return;
-                }
-                if (period instanceof Realm realm) {
-                    ctxl.insertInto(ACHIEVEMENT_COMPLETIONS_REALM)
-                            .set(ACHIEVEMENT_COMPLETIONS_REALM.ID, id)
-                            .set(ACHIEVEMENT_COMPLETIONS_REALM.REALM, realm.getId())
-                            .execute();
-                    return;
-                }
-            });
+            ctx.insertInto(ACHIEVEMENT_COMPLETIONS)
+                    .set(ACHIEVEMENT_COMPLETIONS.ID, object.getId())
+                    .set(ACHIEVEMENT_COMPLETIONS.CLIENT, object.getClient().getId())
+                    .set(ACHIEVEMENT_COMPLETIONS.NAMESPACE, object.getKey().getNamespace())
+                    .set(ACHIEVEMENT_COMPLETIONS.KEYNAME, object.getKey().getKey())
+                    .set(ACHIEVEMENT_COMPLETIONS.TIMESTAMP, object.getTimestamp())
+                    .set(ACHIEVEMENT_COMPLETIONS.SEASON, season)
+                    .set(ACHIEVEMENT_COMPLETIONS.REALM, realm)
+                    .execute();
         }).exceptionally(ex -> {
             log.error("Error saving achievement completion for client " + object.getClient().getName(), ex).submit();
             return null;

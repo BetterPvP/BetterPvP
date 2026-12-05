@@ -145,6 +145,19 @@ public class Seasons extends TableImpl<SeasonsRecord> {
         return Keys.SEASONS_PKEY;
     }
 
+    private transient AchievementCompletionsPath _achievementCompletions;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.achievement_completions</code> table
+     */
+    public AchievementCompletionsPath achievementCompletions() {
+        if (_achievementCompletions == null)
+            _achievementCompletions = new AchievementCompletionsPath(this, null, Keys.ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_SEASON_FKEY.getInverseKey());
+
+        return _achievementCompletions;
+    }
+
     private transient AchievementCompletionsSeasonPath _achievementCompletionsSeason;
 
     /**
@@ -169,14 +182,6 @@ public class Seasons extends TableImpl<SeasonsRecord> {
             _realms = new RealmsPath(this, null, Keys.REALMS__FK_REALM_SEASON.getInverseKey());
 
         return _realms;
-    }
-
-    /**
-     * Get the implicit many-to-many join path to the
-     * <code>public.achievement_completions</code> table
-     */
-    public AchievementCompletionsPath achievementCompletions() {
-        return achievementCompletionsSeason().achievementCompletions();
     }
 
     /**

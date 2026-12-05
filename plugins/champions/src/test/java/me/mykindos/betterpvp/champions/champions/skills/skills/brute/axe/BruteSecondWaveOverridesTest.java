@@ -63,7 +63,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * The Brute's second wave of overrides (CLANS-300): Cleave, Aftershock, Rampage and Bellow, each only for the player
+ * The Brute's second wave of overrides (CLANS-300): Headhunter, Aftershock, Rampage and Bellow, each only for the player
  * with the crystal, and each driving the cooldown hooks or stats it promises.
  */
 @DisplayName("Brute second-wave overrides")
@@ -127,7 +127,7 @@ class BruteSecondWaveOverridesTest {
 
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
-                List.of(BruteOverrides.cleave(skullsplitterBase, cooldowns),
+                List.of(BruteOverrides.headhunter(skullsplitterBase, cooldowns),
                         BruteOverrides.aftershock(seismicSlamBase, levels, costs, effects, state, damage, cooldowns),
                         BruteOverrides.rampage(takedownBase, levels, costs, mock(TaskScheduler.class), effects, state,
                                 damage, cooldowns),
@@ -141,29 +141,29 @@ class BruteSecondWaveOverridesTest {
         MockBukkit.unmock();
     }
 
-    // MARK: Cleave
+    // MARK: Headhunter
 
     @Test
-    @DisplayName("Cleave is a Mythical that rewrites Alice's Skullsplitter only; Bob keeps Skullsplitter")
-    void cleaveOnlyForAlice() {
-        assertEquals(ItemRarity.MYTHICAL, catalogue.get("cleave").rarity(1));
-        held.put(alice.getUniqueId(), List.of(tier("cleave")));
+    @DisplayName("Headhunter is a Mythical that rewrites Alice's Skullsplitter only; Bob keeps Skullsplitter")
+    void headhunterOnlyForAlice() {
+        assertEquals(ItemRarity.MYTHICAL, catalogue.get("headhunter").rarity(1));
+        held.put(alice.getUniqueId(), List.of(tier("headhunter")));
 
-        final CleaveInteraction cleave = assertInstanceOf(CleaveInteraction.class,
+        final HeadhunterInteraction headhunter = assertInstanceOf(HeadhunterInteraction.class,
                 overrides.override(alice, skullsplitter, SkillType.AXE, skullsplitterBase));
-        assertSame(skullsplitter, cleave.getSkill());
-        assertEquals(2, cleave.getEnemies());
+        assertSame(skullsplitter, headhunter.getSkill());
+        assertEquals(2, headhunter.getEnemies());
         assertNull(overrides.override(bob, skullsplitter, SkillType.AXE, skullsplitterBase));
     }
 
     @Test
     @DisplayName("a cleaving throw passes through the first enemy, and resets the cooldown once it has hit 2")
-    void cleaveResetsOnTheSecondHit() {
-        held.put(alice.getUniqueId(), List.of(tier("cleave")));
-        final CleaveInteraction cleave = (CleaveInteraction) overrides.override(alice, skullsplitter, SkillType.AXE,
+    void headhunterResetsOnTheSecondHit() {
+        held.put(alice.getUniqueId(), List.of(tier("headhunter")));
+        final HeadhunterInteraction headhunter = (HeadhunterInteraction) overrides.override(alice, skullsplitter, SkillType.AXE,
                 skullsplitterBase);
 
-        final ProjectileModifiers modifiers = cleave.cleave(alice, ProjectileModifiers.SINGLE);
+        final ProjectileModifiers modifiers = headhunter.headhunt(alice, ProjectileModifiers.SINGLE);
         assertEquals(1, modifiers.pierces());
         final Set<UUID> hits = modifiers.hitSet();
         assertSame(hits, modifiers.hitSet(), "the axes of one throw count their hits together");
@@ -176,12 +176,12 @@ class BruteSecondWaveOverridesTest {
     }
 
     @Test
-    @DisplayName("Cleave keeps more pierces than its own when the throw already had them")
-    void cleaveKeepsPierces() {
-        held.put(alice.getUniqueId(), List.of(tier("cleave")));
-        final CleaveInteraction cleave = (CleaveInteraction) overrides.override(alice, skullsplitter, SkillType.AXE,
+    @DisplayName("Headhunter keeps more pierces than its own when the throw already had them")
+    void headhunterKeepsPierces() {
+        held.put(alice.getUniqueId(), List.of(tier("headhunter")));
+        final HeadhunterInteraction headhunter = (HeadhunterInteraction) overrides.override(alice, skullsplitter, SkillType.AXE,
                 skullsplitterBase);
-        assertEquals(3, cleave.cleave(alice, ProjectileModifiers.SINGLE.withPierces(3)).pierces());
+        assertEquals(3, headhunter.headhunt(alice, ProjectileModifiers.SINGLE.withPierces(3)).pierces());
     }
 
     // MARK: Aftershock

@@ -194,7 +194,7 @@ public final class SkillAugments {
                         .skill(Role.ASSASSIN, "Sever", SkillType.SWORD)
                         .value(number("charges", 2))
                         .weights(10, 10).build(),
-                SkillAugment.builder("bloodthirst", "Bloodthirst", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                SkillAugment.builder("frenzy", "Frenzy", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, "Slash", SkillType.SWORD)
                         .weights(10, 10).build(),
                 SkillAugment.builder("bounding", "Bounding", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
@@ -226,7 +226,7 @@ public final class SkillAugments {
                         .skill(Role.KNIGHT, "Swordsmanship", SkillType.PASSIVE_A).orSkill("Deflection")
                         .value(number("charges", 1))
                         .weights(10, 12).build(),
-                SkillAugment.builder("cleave", "Cleave", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
+                SkillAugment.builder("headhunter", "Headhunter", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.BRUTE, "Skullsplitter", SkillType.AXE)
                         .value(number("enemies", 2))
                         .weights(3, 3).build(),

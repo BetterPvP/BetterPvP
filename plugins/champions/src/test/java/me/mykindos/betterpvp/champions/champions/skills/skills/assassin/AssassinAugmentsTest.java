@@ -18,7 +18,7 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.SmokeBomb;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.SmokeBombInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.AssassinSwordInteractions;
-import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.BloodthirstInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.FrenzyInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.Sever;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.Slash;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.SlashInteraction;
@@ -118,7 +118,7 @@ class AssassinAugmentsTest {
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(worn.getOrDefault(player.getUniqueId(), List.of())),
                 List.of(AssassinOverrides.twinEdge(sever, charges),
-                        AssassinOverrides.bloodthirst(slashBase),
+                        AssassinOverrides.frenzy(slashBase),
                         AssassinOverrides.bounding(leap, charges),
                         AssassinOverrides.springheel(leapBase),
                         AssassinOverrides.secondChance(recall, charges),
@@ -135,7 +135,7 @@ class AssassinAugmentsTest {
     // MARK: Only the holder
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = {"twin-edge", "bloodthirst", "bounding", "springheel", "second-chance", "rewind",
+    @ValueSource(strings = {"twin-edge", "frenzy", "bounding", "springheel", "second-chance", "rewind",
             "vanishing-act"})
     @DisplayName("each crystal changes Alice's skill, single-tier, and Bob's, on the same singleton, is untouched")
     void onlyTheHolder(String id) {
@@ -181,14 +181,14 @@ class AssassinAugmentsTest {
     // MARK: Skill rewrites
 
     @Test
-    @DisplayName("Bloodthirst: Slash with its own cooldown cut on any damage dealt (Legendary)")
-    void bloodthirst() {
-        worn.put(alice.getUniqueId(), List.of(tier("bloodthirst")));
-        final BloodthirstInteraction replaced = assertInstanceOf(BloodthirstInteraction.class,
+    @DisplayName("Frenzy: Slash with its own cooldown cut on any damage dealt (Legendary)")
+    void frenzy() {
+        worn.put(alice.getUniqueId(), List.of(tier("frenzy")));
+        final FrenzyInteraction replaced = assertInstanceOf(FrenzyInteraction.class,
                 overrides.override(alice, slash, SkillType.SWORD, slashBase));
         assertSame(slashBase, replaced.getBase());
         assertEquals(1, replaced.createBackgroundNodes().size(), "one cooldown cut, in place of Slash's");
-        assertEquals(ItemRarity.LEGENDARY, catalogue.get("bloodthirst").rarity(1));
+        assertEquals(ItemRarity.LEGENDARY, catalogue.get("frenzy").rarity(1));
     }
 
     @Test
@@ -253,7 +253,7 @@ class AssassinAugmentsTest {
     private SkillInteraction<?> baseFor(String id) {
         return switch (id) {
             case "twin-edge" -> severBase;
-            case "bloodthirst" -> slashBase;
+            case "frenzy" -> slashBase;
             case "bounding", "springheel" -> leapBase;
             case "second-chance", "rewind" -> recallBase;
             default -> smokeBombBase;

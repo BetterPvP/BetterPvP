@@ -180,7 +180,7 @@ unidentified augment.
 | Id | Name | Rewrites | Base | How | Drop | Reroll |
 |---|---|---|---|---|---|---|
 | `twin-edge` | Twin Edge | Assassin · Sever (sword) | L | `ChargeOverrides.extraCharges`: Sever holds 2 charges. | 10 | 10 |
-| `bloodthirst` | Bloodthirst | Assassin · Slash (sword) | L | `BloodthirstInteraction` is Slash whose per-hit cooldown cut also comes from any damage the assassin deals (arrows, other skills), not only melee hits and Slash's own. Damage over time (poison, wither, fire, bleed) doesn't count. | 10 | 10 |
+| `frenzy` | Frenzy | Assassin · Slash (sword) | L | `FrenzyInteraction` is Slash whose per-hit cooldown cut also comes from any damage the assassin deals (arrows, other skills), not only melee hits and Slash's own. Damage over time (poison, wither, fire, bleed) doesn't count. | 10 | 10 |
 | `bounding` | Bounding | Assassin · Leap (axe) | L | `ChargeOverrides.extraCharges`: Leap holds 3 charges. A wall kick still spends none. | 10 | 10 |
 | `springheel` | Springheel | Assassin · Leap (axe) | L | `SpringheelInteraction` is Leap launching 50% faster. Wall kicks are Leap's own. | 10 | 10 |
 | `second-chance` | Second Chance | Assassin · Recall (passive A) | L | `ChargeOverrides.extraCharges`: Recall holds 2 charges, so it can be used twice before its cooldown. | 10 | 10 |
@@ -195,7 +195,7 @@ Single-tier skill-specific overrides, bound in `KnightOverrides` and `BruteOverr
 |---|---|---|---|
 | Shockwave | Hilt Smash | Legendary | A landed smash sends a `radius` (3) block shockwave from the enemy hit: every other enemy in it takes `damage` (50%) of the smash's damage and is knocked away. |
 | Overcharge | Swordsmanship or Deflection | Legendary | One crystal for either Knight Passive A: `ChargeOverrides.raiseChargeCap`, +`charges` (1). The catalogue names the second skill with `orSkill(...)`. |
-| Cleave | Skullsplitter | Mythical | The axe pierces up to `enemies` (2) enemies; once one throw has hit that many, `SkillCooldowns.reset`. |
+| Headhunter | Skullsplitter | Mythical | The axe pierces up to `enemies` (2) enemies; once one throw has hit that many, `SkillCooldowns.reset`. |
 | Aftershock | Seismic Slam | Mythical | The fall bonus per 10 blocks (and its cap) ×`fall-damage-multiplier` (2); each enemy the landing hits takes `cooldown-per-hit` (25%) of the full cooldown off. |
 | Rampage | Takedown | Legendary | Lunge velocity +`velocity-increase` (35%); the lunge takes down every enemy it meets, each once, until landing; its first hit takes `cooldown-on-hit` (50%) of the full cooldown off. |
 | Bellow | Threatening Shout | Legendary | The skill's own behaviour with `RADIUS` ×`radius-multiplier` (1.5). |

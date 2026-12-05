@@ -32,11 +32,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Bloodthirst (CLANS-299): any damage the assassin deals takes Slash's per-hit reduction off its cooldown, not only
+ * Frenzy (CLANS-299): any damage the assassin deals takes Slash's per-hit reduction off its cooldown, not only
  * melee hits and Slash's own; damage over time doesn't.
  */
-@DisplayName("Bloodthirst")
-class BloodthirstInteractionTest {
+@DisplayName("Frenzy")
+class FrenzyInteractionTest {
 
     private final CooldownManager cooldowns = mock(CooldownManager.class);
     private ServerMock server;
@@ -66,36 +66,36 @@ class BloodthirstInteractionTest {
     }
 
     @Test
-    @DisplayName("an arrow takes time off Slash's cooldown with Bloodthirst, and not without it")
+    @DisplayName("an arrow takes time off Slash's cooldown with Frenzy, and not without it")
     void arrowsCount() {
         final DamageEvent arrow = hit(EntityDamageEvent.DamageCause.PROJECTILE, "Arrow");
 
         interaction.rehone(assassin, 1, arrow);
         verify(cooldowns, never()).reduceCooldown(any(), anyString(), anyDouble());
 
-        interaction.rehone(assassin, 1, arrow, BloodthirstInteraction::counts);
+        interaction.rehone(assassin, 1, arrow, FrenzyInteraction::counts);
         verify(cooldowns).reduceCooldown(assassin, "Slash", slash.getCooldownDecrease(1));
     }
 
     @Test
     @DisplayName("melee, arrows and skills count; poison, wither, fire and bleed don't")
     void whatCounts() {
-        assertTrue(BloodthirstInteraction.counts(hit(EntityDamageEvent.DamageCause.ENTITY_ATTACK, "Melee")));
-        assertTrue(BloodthirstInteraction.counts(hit(EntityDamageEvent.DamageCause.PROJECTILE, "Arrow")));
-        assertTrue(BloodthirstInteraction.counts(hit(EntityDamageEvent.DamageCause.CUSTOM, "Slash")));
-        assertFalse(BloodthirstInteraction.counts(hit(EntityDamageEvent.DamageCause.POISON, "Poison")));
-        assertFalse(BloodthirstInteraction.counts(hit(EntityDamageEvent.DamageCause.WITHER, "Wither")));
-        assertFalse(BloodthirstInteraction.counts(hit(EntityDamageEvent.DamageCause.FIRE_TICK, "Fire")));
-        assertFalse(BloodthirstInteraction.counts(hit(EntityDamageEvent.DamageCause.CUSTOM, "Bleed")));
+        assertTrue(FrenzyInteraction.counts(hit(EntityDamageEvent.DamageCause.ENTITY_ATTACK, "Melee")));
+        assertTrue(FrenzyInteraction.counts(hit(EntityDamageEvent.DamageCause.PROJECTILE, "Arrow")));
+        assertTrue(FrenzyInteraction.counts(hit(EntityDamageEvent.DamageCause.CUSTOM, "Slash")));
+        assertFalse(FrenzyInteraction.counts(hit(EntityDamageEvent.DamageCause.POISON, "Poison")));
+        assertFalse(FrenzyInteraction.counts(hit(EntityDamageEvent.DamageCause.WITHER, "Wither")));
+        assertFalse(FrenzyInteraction.counts(hit(EntityDamageEvent.DamageCause.FIRE_TICK, "Fire")));
+        assertFalse(FrenzyInteraction.counts(hit(EntityDamageEvent.DamageCause.CUSTOM, "Bleed")));
     }
 
     @Test
     @DisplayName("replaces Slash's background with its own, keeping Slash's dash")
     void replacesTheBackground() {
-        final BloodthirstInteraction bloodthirst = new BloodthirstInteraction(interaction);
-        assertEquals(1, bloodthirst.getBackground().size());
-        assertNotSame(interaction.getBackground().getFirst(), bloodthirst.getBackground().getFirst());
-        assertEquals(interaction, bloodthirst.getBase());
+        final FrenzyInteraction frenzy = new FrenzyInteraction(interaction);
+        assertEquals(1, frenzy.getBackground().size());
+        assertNotSame(interaction.getBackground().getFirst(), frenzy.getBackground().getFirst());
+        assertEquals(interaction, frenzy.getBase());
     }
 
     private DamageEvent hit(EntityDamageEvent.DamageCause cause, String reason) {

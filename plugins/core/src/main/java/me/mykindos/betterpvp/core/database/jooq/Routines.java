@@ -4,6 +4,7 @@
 package me.mykindos.betterpvp.core.database.jooq;
 
 
+import me.mykindos.betterpvp.core.database.jooq.routines.StatKey;
 import me.mykindos.betterpvp.core.database.jooq.tables.GetAchievementCompletions;
 import me.mykindos.betterpvp.core.database.jooq.tables.GetClientAchievementRanks;
 import me.mykindos.betterpvp.core.database.jooq.tables.GetClientStats;
@@ -37,6 +38,7 @@ import me.mykindos.betterpvp.core.database.jooq.tables.records.GetWorldLogsForBl
 
 import org.jooq.Configuration;
 import org.jooq.Field;
+import org.jooq.JSONB;
 import org.jooq.Result;
 
 
@@ -45,6 +47,50 @@ import org.jooq.Result;
  */
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class Routines {
+
+    /**
+     * Call <code>public.stat_key</code>
+     */
+    public static Long statKey(
+          Configuration configuration
+        , String statType
+        , JSONB statData
+    ) {
+        StatKey f = new StatKey();
+        f.setStatType(statType);
+        f.setStatData(statData);
+
+        f.execute(configuration);
+        return f.getReturnValue();
+    }
+
+    /**
+     * Get <code>public.stat_key</code> as a field.
+     */
+    public static Field<Long> statKey(
+          String statType
+        , JSONB statData
+    ) {
+        StatKey f = new StatKey();
+        f.setStatType(statType);
+        f.setStatData(statData);
+
+        return f.asField();
+    }
+
+    /**
+     * Get <code>public.stat_key</code> as a field.
+     */
+    public static Field<Long> statKey(
+          Field<String> statType
+        , Field<JSONB> statData
+    ) {
+        StatKey f = new StatKey();
+        f.setStatType(statType);
+        f.setStatData(statData);
+
+        return f.asField();
+    }
 
     /**
      * Call <code>public.get_achievement_completions</code>.

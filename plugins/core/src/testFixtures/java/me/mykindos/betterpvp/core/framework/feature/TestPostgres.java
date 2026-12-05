@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class TestPostgres {
 
+    private static final String CORE_MIGRATIONS = "classpath:core-migrations/postgres/";
     private static final AtomicInteger DATABASES = new AtomicInteger();
     private static EmbeddedPostgres postgres;
 
@@ -42,7 +43,7 @@ public final class TestPostgres {
         final IDatabaseConnection connection = new IDatabaseConnection() {
             @Override
             public void runDatabaseMigrations(ClassLoader classLoader, String location, String table) {
-                migrate(source, classLoader, location, table);
+                migrate(source, classLoader, location, table, null);
             }
 
             @Override
@@ -69,6 +70,18 @@ public final class TestPostgres {
      * way a server applies them at startup.
      */
     static DataSource migrated(@Nullable String location, @NotNull String table) {
+        final DataSource source = coreUpTo(null);
+        if (location != null) {
+            migrate(source, TestPostgres.class.getClassLoader(), location, table, null);
+        }
+        return source;
+    }
+
+    /**
+     * A new database with core's migrations applied up to and including {@code version}, or all of them when it is null,
+     * so a test can write rows the way older code did and then {@link #migrateCore} over them.
+     */
+    public static DataSource coreUpTo(@Nullable String version) {
         final String name = "harness_" + DATABASES.incrementAndGet();
         try (Connection connection = server().getPostgresDatabase().getConnection();
              Statement statement = connection.createStatement()) {
@@ -78,12 +91,13 @@ public final class TestPostgres {
         }
 
         final DataSource source = pooled(name);
-        final ClassLoader classLoader = TestPostgres.class.getClassLoader();
-        migrate(source, classLoader, "classpath:core-migrations/postgres/", "global");
-        if (location != null) {
-            migrate(source, classLoader, location, table);
-        }
+        migrate(source, TestPostgres.class.getClassLoader(), CORE_MIGRATIONS, "global", version);
         return source;
+    }
+
+    /** Applies the rest of core's migrations to a database from {@link #coreUpTo}. */
+    public static void migrateCore(@NotNull DataSource source) {
+        migrate(source, TestPostgres.class.getClassLoader(), CORE_MIGRATIONS, "global", null);
     }
 
     /**
@@ -108,8 +122,10 @@ public final class TestPostgres {
         }
     }
 
-    private static void migrate(DataSource source, ClassLoader classLoader, String location, String table) {
+    private static void migrate(DataSource source, ClassLoader classLoader, String location, String table,
+                                @Nullable String target) {
         Flyway.configure(classLoader)
+                .target(target == null ? "latest" : target)
                 .table(table + "_schema_history")
                 .dataSource(source)
                 .locations(location)

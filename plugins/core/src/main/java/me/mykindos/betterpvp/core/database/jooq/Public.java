@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.core.database.jooq.tables.ClientIps;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientNameHistory;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientProperties;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientRewards;
+import me.mykindos.betterpvp.core.database.jooq.tables.ClientStatTotals;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientStats;
 import me.mykindos.betterpvp.core.database.jooq.tables.Clients;
 import me.mykindos.betterpvp.core.database.jooq.tables.CombatStats;
@@ -155,6 +156,11 @@ public class Public extends SchemaImpl {
      * The table <code>public.client_rewards</code>.
      */
     public final ClientRewards CLIENT_REWARDS = ClientRewards.CLIENT_REWARDS;
+
+    /**
+     * The table <code>public.client_stat_totals</code>.
+     */
+    public final ClientStatTotals CLIENT_STAT_TOTALS = ClientStatTotals.CLIENT_STAT_TOTALS;
 
     /**
      * The table <code>public.client_stats</code>.
@@ -1110,6 +1116,7 @@ public class Public extends SchemaImpl {
             ClientNameHistory.CLIENT_NAME_HISTORY,
             ClientProperties.CLIENT_PROPERTIES,
             ClientRewards.CLIENT_REWARDS,
+            ClientStatTotals.CLIENT_STAT_TOTALS,
             ClientStats.CLIENT_STATS,
             Clients.CLIENTS,
             CombatStats.COMBAT_STATS,

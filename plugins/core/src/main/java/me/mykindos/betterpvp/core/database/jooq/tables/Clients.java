@@ -16,6 +16,7 @@ import me.mykindos.betterpvp.core.database.jooq.tables.ClientIps.ClientIpsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientNameHistory.ClientNameHistoryPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientProperties.ClientPropertiesPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientRewards.ClientRewardsPath;
+import me.mykindos.betterpvp.core.database.jooq.tables.ClientStatTotals.ClientStatTotalsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientStats.ClientStatsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.CombatStats.CombatStatsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.FilteredWords.FilteredWordsPath;
@@ -281,6 +282,19 @@ public class Clients extends TableImpl<ClientsRecord> {
             _filteredWords = new FilteredWordsPath(this, null, Keys.FILTERED_WORDS__FILTERED_WORDS_CREATED_BY_FKEY.getInverseKey());
 
         return _filteredWords;
+    }
+
+    private transient ClientStatTotalsPath _clientStatTotals;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.client_stat_totals</code> table
+     */
+    public ClientStatTotalsPath clientStatTotals() {
+        if (_clientStatTotals == null)
+            _clientStatTotals = new ClientStatTotalsPath(this, null, Keys.CLIENT_STAT_TOTALS__FK_CLIENT_STAT_TOTALS_CLIENT.getInverseKey());
+
+        return _clientStatTotals;
     }
 
     private transient GameTeamsPath _gameTeams;

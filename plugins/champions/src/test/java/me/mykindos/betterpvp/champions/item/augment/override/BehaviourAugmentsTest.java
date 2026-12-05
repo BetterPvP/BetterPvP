@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.champions.item.augment.override;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.CastScope;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractions;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionBinding;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileOverride;
@@ -21,6 +22,7 @@ import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
 import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.OverrideStatModifier;
+import me.mykindos.betterpvp.champions.item.augment.TestOverrideStats;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
@@ -122,12 +124,12 @@ class BehaviourAugmentsTest {
                 OwnBindings.of(() -> List.copyOf(interactions)),
                 List.of(AssassinOverrides.shadowstep(blink, levels, costs, mock(TeleportRules.class)),
                         AssassinOverrides.ambush(backstab, levels, costs),
-                        GenericOverrides.multishot(interactions),
-                        GenericOverrides.pierce(interactions),
-                        GenericOverrides.chain(interactions),
-                        GenericOverrides.echo(interactions, echoes),
-                        GenericOverrides.concentrated(interactions)));
-        stats = new OverrideStatModifier(() -> overrides);
+                        GenericOverrides.multishot(SkillInteractions.of(interactions)),
+                        GenericOverrides.pierce(SkillInteractions.of(interactions)),
+                        GenericOverrides.chain(SkillInteractions.of(interactions)),
+                        GenericOverrides.echo(SkillInteractions.of(interactions), echoes),
+                        GenericOverrides.concentrated(SkillInteractions.of(interactions))));
+        stats = TestOverrideStats.of(overrides);
     }
 
     @AfterEach
@@ -318,8 +320,9 @@ class BehaviourAugmentsTest {
         final AugmentSkillOverrides declining = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(worn.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(own)),
-                List.of(GenericOverrides.multishot(Set.of(thrownBase)), GenericOverrides.echo(Set.of(own), echoes)));
-        final OverrideStatModifier declinedStats = new OverrideStatModifier(() -> declining);
+                List.of(GenericOverrides.multishot(SkillInteractions.of(Set.of(thrownBase))),
+                        GenericOverrides.echo(SkillInteractions.of(Set.of(own)), echoes)));
+        final OverrideStatModifier declinedStats = TestOverrideStats.of(declining);
 
         // Multishot is found first, but Echo is what runs, so its numbers are the ones that apply
         worn.put(alice.getUniqueId(), List.of(tier("multishot", 1), tier("echo", 1)));

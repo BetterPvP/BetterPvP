@@ -29,6 +29,7 @@ import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
 import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.OverrideStatModifier;
+import me.mykindos.betterpvp.champions.item.augment.TestOverrideStats;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
@@ -133,7 +134,7 @@ class RangerSecondWaveTest {
                         RangerOverrides.volley(triShot, levels, costs, state, projectiles, damage),
                         RangerOverrides.doubleTether(ropedArrow, levels, costs, arrows, mock(TaskScheduler.class),
                                 mock(EffectManager.class), charges)));
-        stats = new SkillStatService(Set.of(new OverrideStatModifier(() -> overrides)), SkillStatFloors::defaults);
+        stats = new SkillStatService(Set.of(TestOverrideStats.of(overrides)), SkillStatFloors::defaults);
     }
 
     @AfterEach

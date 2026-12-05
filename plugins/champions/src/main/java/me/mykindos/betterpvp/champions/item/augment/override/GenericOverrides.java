@@ -5,6 +5,7 @@ import dagger.Provides;
 import dagger.multibindings.IntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractions;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrowSkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
@@ -19,10 +20,6 @@ import me.mykindos.betterpvp.champions.item.augment.SkillOverride.StatChange;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
@@ -76,7 +73,7 @@ public interface GenericOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride multishot(Set<SkillInteraction<?>> interactions) {
+    static SkillOverride multishot(SkillInteractions interactions) {
         return projectile(MULTISHOT, interactions, ProjectileSkillInteraction::allowsExtraProjectiles, tier -> {
             final int extra = (int) tier.value(PROJECTILES) - 1;
             final double spread = tier.value(SPREAD);
@@ -90,7 +87,7 @@ public interface GenericOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride pierce(Set<SkillInteraction<?>> interactions) {
+    static SkillOverride pierce(SkillInteractions interactions) {
         return projectile(PIERCE, interactions, interaction -> !interaction.piercesEveryTarget(), tier -> {
             final int pierces = (int) tier.value(PIERCES);
             final double damage = tier.value(DAMAGE);
@@ -100,7 +97,7 @@ public interface GenericOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride chain(Set<SkillInteraction<?>> interactions) {
+    static SkillOverride chain(SkillInteractions interactions) {
         return projectile(CHAIN, interactions, interaction -> true, tier -> {
             final int jumps = (int) tier.value(JUMPS);
             final double range = tier.value(RANGE);
@@ -111,18 +108,17 @@ public interface GenericOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride echo(Set<SkillInteraction<?>> interactions, Echoes echoes) {
-        final Map<Skill, SkillInteraction<?>> bySkill = bySkill(interactions);
+    static SkillOverride echo(SkillInteractions interactions, Echoes echoes) {
         // A prepared arrow's use readies the next shot rather than firing (Tri-Shot's its volley), so recasting it
         // would only ready it again
         return SkillOverride.wrapping(ECHO,
-                        skill -> bySkill.containsKey(skill) && !(skill instanceof PreparedArrowSkill),
+                        skill -> interactions.contains(skill) && !(skill instanceof PreparedArrowSkill),
                         (base, tier) -> echo(base, tier, echoes))
                 .withStats(StatChange.multiplier(SkillStat.COOLDOWN, COOLDOWN_MULTIPLIER)
                         .and((player, skill, stat, tier) -> {
                             if (stat != SkillStat.DAMAGE && stat != SkillStat.HEALING && stat != SkillStat.DURATION
                                     || !echoes.isEchoing(player, skill)
-                                    || bySkill.get(skill) instanceof ProjectileSkillInteraction<?, ?>) {
+                                    || interactions.get(skill) instanceof ProjectileSkillInteraction<?, ?>) {
                                 return SkillStatModification.NONE;
                             }
                             return SkillStatModification.multiplier(
@@ -132,9 +128,8 @@ public interface GenericOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride concentrated(Set<SkillInteraction<?>> interactions) {
-        final Map<Skill, SkillInteraction<?>> bySkill = bySkill(interactions);
-        return SkillOverride.wrapping(CONCENTRATED, bySkill::containsKey,
+    static SkillOverride concentrated(SkillInteractions interactions) {
+        return SkillOverride.wrapping(CONCENTRATED, interactions::contains,
                         (base, tier) -> new ConcentratedInteraction<>(base))
                 .withStats(StatChange.multiplier(SkillStat.RADIUS, RADIUS_MULTIPLIER)
                         .and((player, skill, stat, tier) -> stat == SkillStat.DAMAGE || stat == SkillStat.HEALING
@@ -157,12 +152,11 @@ public interface GenericOverrides {
      * @param change  the change to the modifiers, for a tier
      */
     static @NotNull SkillOverride projectile(@NotNull AugmentId augmentId,
-                                             @NotNull Collection<? extends SkillInteraction<?>> interactions,
+                                             @NotNull SkillInteractions interactions,
                                              @NotNull Predicate<ProjectileSkillInteraction<?, ?>> accepts,
                                              @NotNull Function<SkillAugmentTier, UnaryOperator<ProjectileModifiers>> change) {
-        final Map<Skill, SkillInteraction<?>> bySkill = bySkill(interactions);
         return SkillOverride.wrapping(augmentId,
-                skill -> bySkill.get(skill) instanceof ProjectileSkillInteraction<?, ?> projectile
+                skill -> interactions.get(skill) instanceof ProjectileSkillInteraction<?, ?> projectile
                         && accepts.test(projectile),
                 (base, tier) -> wrapProjectile(base, change.apply(tier)));
     }
@@ -173,12 +167,5 @@ public interface GenericOverrides {
             return null;
         }
         return new ProjectileOverride<>(projectile, change);
-    }
-
-    private static @NotNull Map<Skill, SkillInteraction<?>> bySkill(
-            @NotNull Collection<? extends SkillInteraction<?>> interactions) {
-        final Map<Skill, SkillInteraction<?>> bySkill = new HashMap<>();
-        interactions.forEach(interaction -> bySkill.put(interaction.getSkill(), interaction));
-        return Map.copyOf(bySkill);
     }
 }

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
 import me.mykindos.betterpvp.champions.Champions;
-import me.mykindos.betterpvp.champions.ChampionsComponent;
+import me.mykindos.betterpvp.champions.ChampionsBindingsComponent;
 import me.mykindos.betterpvp.champions.ChampionsHarness;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -44,13 +44,13 @@ import static org.mockito.Mockito.verify;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class SkillAugmentRegistryTest {
 
-    private PluginHarness<Champions, ChampionsComponent> harness;
+    private PluginHarness<Champions, ChampionsBindingsComponent> harness;
     private SkillAugmentRegistry registry;
     private List<Skill> skills;
 
     @BeforeAll
     void boot() {
-        harness = ChampionsHarness.boot(AugmentsFeature.class);
+        harness = ChampionsHarness.bootBindings(AugmentsFeature.class);
         registry = harness.getComponent().skillAugmentRegistry();
         final ChampionsSkillManager manager = harness.getComponent().skillManager();
         manager.loadSkills();

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
 import me.mykindos.betterpvp.champions.Champions;
-import me.mykindos.betterpvp.champions.ChampionsComponent;
+import me.mykindos.betterpvp.champions.ChampionsBindingsComponent;
 import me.mykindos.betterpvp.champions.ChampionsHarness;
 import me.mykindos.betterpvp.champions.item.ArmorFeature;
 import me.mykindos.betterpvp.champions.item.WeaponsFeature;
@@ -40,12 +40,12 @@ class AugmentLoreTest {
     private static final List<String> LOCALES =
             List.of("en", "es", "ar", "fr", "nl", "de", "pl", "ru", "zh", "ja", "ko", "ms");
 
-    private PluginHarness<Champions, ChampionsComponent> harness;
+    private PluginHarness<Champions, ChampionsBindingsComponent> harness;
     private SkillAugmentRegistry augments;
 
     @BeforeAll
     void boot() {
-        harness = ChampionsHarness.boot(WeaponsFeature.class, ArmorFeature.class, AugmentsFeature.class);
+        harness = ChampionsHarness.bootBindings(WeaponsFeature.class, ArmorFeature.class, AugmentsFeature.class);
         augments = harness.getComponent().skillAugmentRegistry();
         GlobalTranslator.translator().addSource(TranslationService.translator());
         TranslationService.translator().registerBundle(AugmentLoreTest.class.getClassLoader(), "translations.core");

@@ -38,14 +38,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
@@ -84,8 +81,9 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
 
     private final BuildManager buildManager;
     private final RoleManager roleManager;
-    private final Map<Skill, SkillInteractionBinding> bindings;
+    private final Function<@NotNull Skill, @Nullable SkillInteractionBinding> bindings;
     private final List<SkillChainOverride> overrides;
+    private final List<SkillChainListener> listeners;
     private final Function<@NotNull ItemStack, @Nullable SkillType> slotOf;
     private final ActorChainCache<ChainSlot> chains;
 
@@ -115,36 +113,36 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
     /** Players whose loadout changed and whose old chains are still to be retired. */
     private final Set<UUID> stale = ConcurrentHashMap.newKeySet();
 
-    /** Told whenever a player's loadout is invalidated or forgotten. */
-    private final List<Consumer<UUID>> invalidationListeners = new CopyOnWriteArrayList<>();
-
     @Inject
     SkillChainProvider(BuildManager buildManager, RoleManager roleManager, ActiveInteractionTracker tracker,
-                       Set<SkillInteraction<?>> bindings, Set<SkillChainOverride> overrides) {
-        this(buildManager, roleManager, tracker, bindings, overrides, SkillWeapons::getTypeFrom);
+                       SkillInteractions interactions, Set<SkillChainOverride> overrides,
+                       Set<SkillChainListener> listeners) {
+        this(buildManager, roleManager, tracker, interactions::get, overrides, listeners, SkillWeapons::getTypeFrom);
     }
 
     SkillChainProvider(BuildManager buildManager, RoleManager roleManager, ActiveInteractionTracker tracker,
                        Collection<? extends SkillInteractionBinding> bindings, Set<SkillChainOverride> overrides,
-                       Function<@NotNull ItemStack, @Nullable SkillType> slotOf) {
+                       Set<SkillChainListener> listeners, Function<@NotNull ItemStack, @Nullable SkillType> slotOf) {
+        this(buildManager, roleManager, tracker, SkillInteractions.bySkill(bindings)::get, overrides, listeners,
+                slotOf);
+    }
+
+    private SkillChainProvider(BuildManager buildManager, RoleManager roleManager, ActiveInteractionTracker tracker,
+                               Function<@NotNull Skill, @Nullable SkillInteractionBinding> bindings,
+                               Set<SkillChainOverride> overrides, Set<SkillChainListener> listeners,
+                               Function<@NotNull ItemStack, @Nullable SkillType> slotOf) {
         this.buildManager = buildManager;
         this.roleManager = roleManager;
+        this.bindings = bindings;
         this.overrides = List.copyOf(overrides);
+        this.listeners = List.copyOf(listeners);
         this.slotOf = slotOf;
         this.chains = new ActorChainCache<>(tracker);
-        final Map<Skill, SkillInteractionBinding> bySkill = new HashMap<>();
-        for (SkillInteractionBinding binding : bindings) {
-            final SkillInteractionBinding previous = bySkill.put(binding.getSkill(), binding);
-            if (previous != null) {
-                throw new IllegalStateException("Two interactions are bound for " + binding.getSkill().getName());
-            }
-        }
-        this.bindings = Map.copyOf(bySkill);
     }
 
     @Override
     public @NotNull List<InteractionChain> getChains(@NotNull LivingEntity actor, @Nullable ItemStack item) {
-        if (bindings.isEmpty() || !(actor instanceof Player player)) {
+        if (!(actor instanceof Player player)) {
             return List.of();
         }
 
@@ -174,7 +172,7 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
     public void invalidate(@NotNull Player player) {
         loadouts.remove(player.getUniqueId());
         stale.add(player.getUniqueId());
-        invalidationListeners.forEach(listener -> listener.accept(player.getUniqueId()));
+        listeners.forEach(listener -> listener.invalidate(player.getUniqueId()));
     }
 
     @Override
@@ -182,18 +180,7 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
         loadouts.remove(actorId);
         stale.remove(actorId);
         chains.forget(actorId);
-        invalidationListeners.forEach(listener -> listener.accept(actorId));
-    }
-
-    /**
-     * Tells {@code listener} the id of every player whose loadout is invalidated or forgotten, before their loadout
-     * is worked out again. A cache kept per player and skill, such as the resolved augments (CLANS-215), clears on
-     * the same triggers this way, without listening for them itself.
-     *
-     * @param listener called with the player's unique ID
-     */
-    public void addInvalidationListener(@NotNull Consumer<UUID> listener) {
-        invalidationListeners.add(listener);
+        listeners.forEach(listener -> listener.invalidate(actorId));
     }
 
     /**
@@ -323,7 +310,7 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
         if (skill == null) {
             return null;
         }
-        final SkillInteractionBinding own = bindings.get(skill);
+        final SkillInteractionBinding own = bindings.apply(skill);
         if (own == null || slot == SkillType.GLOBAL) {
             return own; // augments don't target global skills
         }
@@ -340,7 +327,7 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
      * @return the skill's own behaviour, before any override, or null if it isn't on interactions
      */
     public @Nullable SkillInteractionBinding getOwnBinding(@NotNull Skill skill) {
-        return bindings.get(skill);
+        return bindings.apply(skill);
     }
 
     /**

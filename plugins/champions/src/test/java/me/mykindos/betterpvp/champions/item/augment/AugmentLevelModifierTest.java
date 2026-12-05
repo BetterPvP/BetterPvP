@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.champions.item.augment;
 
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
+import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevels;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
@@ -60,12 +61,14 @@ class AugmentLevelModifierTest {
     void setUp() {
         player = MockBukkit.mock().addPlayer();
         AugmentCatalogue.all().forEach(augment -> catalogue.put(augment.getId(), augment));
-        // A new resolver per lookup, so nothing is cached between the steps of a test
-        modifier = new AugmentLevelModifier(() -> new AugmentResolver(item -> WEAPONS.get(item.getType()),
+        final AugmentResolver resolver = new AugmentResolver(item -> WEAPONS.get(item.getType()),
                 item -> sockets.getOrDefault(item.getType(), List.of()),
                 (who, skill) -> who == player && build.contains(skill),
-                () -> 0));
-        levels = new SkillLevelService(Set.of(modifier));
+                () -> 0);
+        // Invalidated in a tick that never ends, so nothing is cached between the steps of a test
+        resolver.invalidate(player.getUniqueId());
+        modifier = new AugmentLevelModifier(resolver);
+        levels = SkillLevels.of(modifier);
     }
 
     @AfterEach

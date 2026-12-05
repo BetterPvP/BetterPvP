@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
 import me.mykindos.betterpvp.champions.Champions;
-import me.mykindos.betterpvp.champions.ChampionsComponent;
+import me.mykindos.betterpvp.champions.ChampionsBindingsComponent;
 import me.mykindos.betterpvp.champions.ChampionsHarness;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.item.ArmorFeature;
@@ -57,12 +57,12 @@ class AugmentSocketsTest {
 
     private static final NamespacedKey RUNE_KEY = new NamespacedKey("core", "test_rune");
 
-    private PluginHarness<Champions, ChampionsComponent> harness;
+    private PluginHarness<Champions, ChampionsBindingsComponent> harness;
     private SkillAugmentRegistry augments;
 
     @BeforeAll
     void boot() {
-        harness = ChampionsHarness.boot(WeaponsFeature.class, ArmorFeature.class, AugmentsFeature.class);
+        harness = ChampionsHarness.bootBindings(WeaponsFeature.class, ArmorFeature.class, AugmentsFeature.class);
         augments = harness.getComponent().skillAugmentRegistry();
         GlobalTranslator.translator().addSource(TranslationService.translator());
         TranslationService.translator().registerBundle(AugmentSocketsTest.class.getClassLoader(),

@@ -61,7 +61,7 @@ public class SkillCharges implements Listener {
     private final Map<UUID, Map<Skill, Pool>> pools = new ConcurrentHashMap<>();
 
     @Inject
-    public SkillCharges(SkillCosts costs, CooldownManager cooldowns, SkillStatService stats, SkillLevelService levels,
+    SkillCharges(SkillCosts costs, CooldownManager cooldowns, SkillStatService stats, SkillLevelService levels,
                         ClientManager clients) {
         this.costs = costs;
         this.cooldowns = cooldowns;

@@ -59,7 +59,7 @@ public class NapalmArrowInteraction extends PreparedArrowSkillInteraction<Napalm
     protected final Random random = new Random();
 
     @Inject
-    public NapalmArrowInteraction(NapalmArrow skill, SkillLevelService levels, SkillCosts costs, PreparedArrows arrows,
+    NapalmArrowInteraction(NapalmArrow skill, SkillLevelService levels, SkillCosts costs, PreparedArrows arrows,
                                   Champions champions, ChampionsManager manager, DamageEventProcessor damage) {
         super(skill, levels, costs, arrows);
         this.champions = champions;

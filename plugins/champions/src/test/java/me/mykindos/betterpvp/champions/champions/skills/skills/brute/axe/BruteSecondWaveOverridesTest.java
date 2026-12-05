@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
 import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.OverrideStatModifier;
+import me.mykindos.betterpvp.champions.item.augment.TestOverrideStats;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
@@ -134,7 +135,7 @@ class BruteSecondWaveOverridesTest {
                         BruteOverrides.rampage(takedownBase, levels, costs, mock(TaskScheduler.class), effects, state,
                                 damage, cooldowns),
                         BruteOverrides.bellow(shoutBase)));
-        stats = new SkillStatService(Set.of(new OverrideStatModifier(() -> overrides)), SkillStatFloors::defaults);
+        stats = new SkillStatService(Set.of(TestOverrideStats.of(overrides)), SkillStatFloors::defaults);
     }
 
     @AfterEach

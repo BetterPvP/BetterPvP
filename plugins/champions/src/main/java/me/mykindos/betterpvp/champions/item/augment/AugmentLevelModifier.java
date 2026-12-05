@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
 import jakarta.inject.Inject;
-import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelModifier;
@@ -18,17 +17,16 @@ import org.bukkit.entity.Player;
 @Singleton
 public class AugmentLevelModifier implements SkillLevelModifier {
 
-    /** A provider, because the resolver's chain provider builds skill interactions that read skill levels. */
-    private final Provider<AugmentResolver> resolver;
+    private final AugmentResolver resolver;
 
     @Inject
-    AugmentLevelModifier(Provider<AugmentResolver> resolver) {
+    AugmentLevelModifier(AugmentResolver resolver) {
         this.resolver = resolver;
     }
 
     @Override
     public int getBonusLevels(Player player, Skill skill) {
-        return resolver.get().getAugments(player, skill).bonusLevels();
+        return resolver.getAugments(player, skill).bonusLevels();
     }
 
 }

@@ -24,7 +24,8 @@ public final class SkillChains {
                                               ActiveInteractionTracker tracker,
                                               Collection<? extends SkillInteractionBinding> bindings,
                                               Set<SkillChainOverride> overrides,
+                                              Set<SkillChainListener> listeners,
                                               Function<@NotNull ItemStack, @Nullable SkillType> slotOf) {
-        return new SkillChainProvider(buildManager, roleManager, tracker, bindings, overrides, slotOf);
+        return new SkillChainProvider(buildManager, roleManager, tracker, bindings, overrides, listeners, slotOf);
     }
 }

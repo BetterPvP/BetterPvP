@@ -4,6 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillWeapons;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillChainListener;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillChainProvider;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
@@ -38,12 +39,12 @@ import java.util.function.IntSupplier;
  * active build. Global skills and traits take no augments.
  * <p>
  * <b>Cache.</b> The result is kept per player and skill, and cleared whenever {@link SkillChainProvider} invalidates
- * the player's loadout: a build or role change, a skill (de)equip, and any change to the held item or armour, which
+ * the player's loadout, which tells this as a {@link SkillChainListener}: a build or role change, a skill (de)equip, and any change to the held item or armour, which
  * includes a socket change on an item the player has on. In the tick a player is invalidated, results are worked out
  * but not kept, because a role change is announced before the new role is stored.
  */
 @Singleton
-public class AugmentResolver {
+public class AugmentResolver implements SkillChainListener {
 
     private static final List<EquipmentSlot> ARMOR_SLOTS =
             List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
@@ -59,14 +60,13 @@ public class AugmentResolver {
     private volatile int settlingTick = Integer.MIN_VALUE;
 
     @Inject
-    AugmentResolver(SkillChainProvider skillChains, ComponentLookupService components) {
+    AugmentResolver(ComponentLookupService components) {
         this(SkillWeapons::getTypeFrom,
                 item -> components.getComponent(item, SocketableContainerComponent.class)
                         .map(SocketableContainerComponent::getSocketables)
                         .orElse(List.of()),
                 (player, skill) -> skill.getBuildLevel(player) > 0,
                 Bukkit::getCurrentTick);
-        skillChains.addInvalidationListener(this::invalidate);
     }
 
     /**
@@ -111,6 +111,7 @@ public class AugmentResolver {
      *
      * @param playerId the player's unique ID
      */
+    @Override
     public void invalidate(@NotNull UUID playerId) {
         cache.remove(playerId);
         final int tick = currentTick.getAsInt();

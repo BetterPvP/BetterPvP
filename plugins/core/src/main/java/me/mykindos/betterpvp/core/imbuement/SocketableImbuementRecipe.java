@@ -43,20 +43,31 @@ public class SocketableImbuementRecipe extends ImbuementRecipe {
         this.socketableItem = socketable;
     }
 
+    /**
+     * The item with the socketable in its one socket. It skips the pedestal's checks, so it can be shown even while
+     * the socketable refuses this item, which {@link #isListed()} reports.
+     */
     @Override
     public @NotNull ImbuementRecipeResult previewResult() {
-        ItemInstance item = itemFactory.createPreview(baseItem)
-                .withComponent(new SocketableContainerComponent(1, 1));
-        ItemInstance rune = itemFactory.createPreview(socketableItem);
-        return new ImbuementRecipeResult(applyRuneToItems(List.of(item, rune)));
+        return new ImbuementRecipeResult(applyRuneToItem(itemFactory.createPreview(baseItem)
+                .withComponent(new SocketableContainerComponent(1, 1))));
     }
 
     @Override
     public @NotNull ImbuementRecipeResult createResult() {
-        ItemInstance item = itemFactory.create(baseItem)
-                .withComponent(new SocketableContainerComponent(1, 1));
-        ItemInstance rune = itemFactory.create(socketableItem);
-        return new ImbuementRecipeResult(applyRuneToItems(List.of(item, rune)));
+        return new ImbuementRecipeResult(applyRuneToItem(itemFactory.create(baseItem)
+                .withComponent(new SocketableContainerComponent(1, 1))));
+    }
+
+    /**
+     * Hidden while the socketable refuses this item even with nothing else socketed, such as an augment that changes
+     * none of its skills or isn't in the game yet. Recipes stay registered for every pair the socketable fits,
+     * because a refusal can lift later: skills load after augments register, and augments reload.
+     */
+    @Override
+    public boolean isListed() {
+        final Socketable socketable = socketableItem.getSocketable();
+        return socketable.getStandaloneRefusal() == null && socketable.getSocketRefusal(baseItem, List.of()) == null;
     }
 
     /**

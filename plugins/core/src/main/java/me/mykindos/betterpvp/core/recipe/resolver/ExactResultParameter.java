@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import me.mykindos.betterpvp.core.anvil.AnvilRecipe;
 import me.mykindos.betterpvp.core.imbuement.ImbuementRecipe;
+import me.mykindos.betterpvp.core.imbuement.SocketableImbuementRecipe;
 import me.mykindos.betterpvp.core.imbuement.StandardImbuementRecipe;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.metal.casting.CastingMoldRecipe;
@@ -40,6 +41,9 @@ public class ExactResultParameter implements LookupParameter {
             return Objects.equals(anvilRecipe.getPrimaryBaseItem(), this.exactResult);
         } else if (recipe instanceof StandardImbuementRecipe standardImbuement) {
             return Objects.equals(standardImbuement.getPrimaryBaseItem(), this.exactResult);
+        } else if (recipe instanceof SocketableImbuementRecipe socketing) {
+            // Socketing gives back the item it socketed into, so building a preview isn't needed
+            return Objects.equals(socketing.getBaseItem(), this.exactResult);
         } else if (recipe instanceof ImbuementRecipe imbuementRecipe) {
             return Objects.equals(imbuementRecipe.previewResult().getPrimaryBaseItem(), this.exactResult);
         } else if (recipe instanceof SmeltingRecipe smeltingRecipe) {

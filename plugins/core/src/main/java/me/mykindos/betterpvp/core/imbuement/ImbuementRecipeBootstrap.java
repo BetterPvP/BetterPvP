@@ -70,6 +70,9 @@ public class ImbuementRecipeBootstrap {
     }
 
     private void registerRecipe(BaseItem holder, SocketableItem socketableItem) {
+        // Only the fixed fit is checked here. A socketable's refusal, such as an augment that changes none of the
+        // item's skills, can lift after registration (skills load after augments, and augments reload), so the
+        // recipe checks it each time instead: the pedestal when it matches, recipe lookups through isListed().
         if (!socketableItem.getSocketable().canApply(holder)) {
             return;
         }

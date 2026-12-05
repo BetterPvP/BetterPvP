@@ -273,8 +273,9 @@ public interface IAchievement {
     /**
      * Complete this {@link IAchievement} for the given {@link PropertyContainer}
      * @param container the {@link PropertyContainer}
+     * @return whether this call completed it, false when it was already completed
      */
-    void complete(final StatContainer container);
+    boolean complete(final StatContainer container);
 
     /**
      * Gives the rewards for this achievement on completion

@@ -159,8 +159,10 @@ class AchievementRanksTest {
 
     private static long complete(long client, String key, int minutes, Integer season, Integer realm) {
         final long id = IDS.getAndIncrement();
+        // The database keeps one row per completion since CLANS-321, so a repeated save is dropped, as the servers' are
         database.getDslContext().execute("INSERT INTO achievement_completions (id, client, namespace, keyname, timestamp, "
-                + "season, realm) VALUES (?, ?, 'test', ?, ?, ?, ?)", id, client, key, START.plusMinutes(minutes), season, realm);
+                + "season, realm) VALUES (?, ?, 'test', ?, ?, ?, ?) ON CONFLICT DO NOTHING", id, client, key,
+                START.plusMinutes(minutes), season, realm);
         return id;
     }
 }

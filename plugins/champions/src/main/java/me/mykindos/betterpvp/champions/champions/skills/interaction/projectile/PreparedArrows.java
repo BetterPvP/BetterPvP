@@ -48,7 +48,7 @@ public class PreparedArrows implements Listener {
     private final BowChargeTracker charges;
 
     @Inject
-    public PreparedArrows(SkillProjectiles projectiles, DamageEventProcessor damage, BowChargeTracker charges) {
+    PreparedArrows(SkillProjectiles projectiles, DamageEventProcessor damage, BowChargeTracker charges) {
         this.projectiles = projectiles;
         this.damage = damage;
         this.charges = charges;

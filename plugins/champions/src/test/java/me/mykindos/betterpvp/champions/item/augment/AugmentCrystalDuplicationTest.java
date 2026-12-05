@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
 import me.mykindos.betterpvp.champions.Champions;
-import me.mykindos.betterpvp.champions.ChampionsComponent;
+import me.mykindos.betterpvp.champions.ChampionsBindingsComponent;
 import me.mykindos.betterpvp.champions.ChampionsHarness;
 import me.mykindos.betterpvp.champions.item.ArmorFeature;
 import me.mykindos.betterpvp.champions.item.WeaponsFeature;
@@ -33,13 +33,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class AugmentCrystalDuplicationTest {
 
-    private PluginHarness<Champions, ChampionsComponent> harness;
+    private PluginHarness<Champions, ChampionsBindingsComponent> harness;
     private SkillAugmentRegistry augments;
     private ItemFactory itemFactory;
 
     @BeforeAll
     void boot() {
-        harness = ChampionsHarness.boot(WeaponsFeature.class, ArmorFeature.class, AugmentsFeature.class);
+        harness = ChampionsHarness.bootBindings(WeaponsFeature.class, ArmorFeature.class, AugmentsFeature.class);
         augments = harness.getComponent().skillAugmentRegistry();
         itemFactory = harness.getServices().itemFactory();
     }

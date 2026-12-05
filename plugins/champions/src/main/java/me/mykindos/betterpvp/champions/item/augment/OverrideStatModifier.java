@@ -20,7 +20,7 @@ public class OverrideStatModifier implements SkillStatModifier {
     private final Provider<AugmentSkillOverrides> overrides;
 
     @Inject
-    public OverrideStatModifier(Provider<AugmentSkillOverrides> overrides) {
+    OverrideStatModifier(Provider<AugmentSkillOverrides> overrides) {
         this.overrides = overrides;
     }
 

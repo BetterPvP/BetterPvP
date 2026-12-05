@@ -76,7 +76,8 @@ the crystals read as above, kept only when the augment is enabled, its predicate
 in the player's active build, with copies of the same tier merged. Its helpers follow [Stacking](#stacking):
 `bonusLevels()`, `increaseMultiplier(value)`, `reductionMultiplier(value)` and `overrides()`. Results are cached per
 player and skill, and cleared by `SkillChainProvider`'s invalidation (build, role, skill (de)equip, held item, armour
-and socket changes), so the level, stat and override code all see the same set.
+and socket changes), which the resolver hears as a `SkillChainListener`, so the level, stat and override code all see
+the same set.
 
 ## Override conflicts
 

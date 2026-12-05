@@ -75,7 +75,7 @@ class AugmentStatModifierTest {
                 item -> sockets.getOrDefault(item.getType(), List.of()),
                 (who, skill) -> build.contains(skill),
                 tick::get);
-        modifier = new AugmentStatModifier(() -> resolver);
+        modifier = new AugmentStatModifier(resolver);
         stats = new SkillStatService(Set.of(modifier), SkillStatFloors::defaults);
     }
 

@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInterac
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionUseEvent;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.TestSkillCosts;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatFloors;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
@@ -19,6 +20,7 @@ import me.mykindos.betterpvp.champions.item.augment.AugmentKind;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
 import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.OverrideStatModifier;
+import me.mykindos.betterpvp.champions.item.augment.TestOverrideStats;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.champions.item.augment.override.ChargeOverrides;
@@ -120,7 +122,7 @@ class SkillChargesTest {
         final OverrideStatModifier[] modifier = new OverrideStatModifier[1];
         stats = new SkillStatService(Set.of((player, skill, stat) -> modifier[0].getModification(player, skill, stat)),
                 SkillStatFloors::defaults);
-        final SkillCosts costs = new SkillCosts(cooldowns, mock(EnergyService.class), stats);
+        final SkillCosts costs = TestSkillCosts.of(cooldowns, mock(EnergyService.class), stats);
         charges = new SkillCharges(costs, cooldowns, stats, levels, mock(ClientManager.class, RETURNS_DEEP_STUBS));
         hooks = new SkillCooldowns(cooldowns, charges, () -> chains);
         overrides = new AugmentSkillOverrides(
@@ -128,7 +130,7 @@ class SkillChargesTest {
                 OwnBindings.of(() -> List.of(base)),
                 List.of(ChargeOverrides.extraCharges(TWIN_EDGE, charges, sever),
                         ChargeOverrides.raiseChargeCap(OVERCHARGE, deflection)));
-        modifier[0] = new OverrideStatModifier(() -> overrides);
+        modifier[0] = TestOverrideStats.of(overrides);
         base = new Base(sever, costs);
         server.getPluginManager().registerEvents(charges, MockBukkit.createMockPlugin());
     }

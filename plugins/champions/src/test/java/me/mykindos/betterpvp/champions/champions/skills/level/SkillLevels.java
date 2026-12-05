@@ -12,6 +12,13 @@ public final class SkillLevels {
     private SkillLevels() {
     }
 
+    /**
+     * @return a level service with only {@code modifiers}
+     */
+    public static SkillLevelService of(SkillLevelModifier... modifiers) {
+        return new SkillLevelService(Set.of(modifiers));
+    }
+
     public static SkillLevelService standard(EffectManager effects) {
         return new SkillLevelService(Set.of(new BoosterWeaponLevelModifier(), new SkillBoostEffectLevelModifier(effects)));
     }

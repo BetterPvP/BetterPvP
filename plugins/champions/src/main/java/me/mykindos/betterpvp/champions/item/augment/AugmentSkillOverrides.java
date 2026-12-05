@@ -2,13 +2,12 @@ package me.mykindos.betterpvp.champions.item.augment;
 
 import com.google.common.base.Preconditions;
 import jakarta.inject.Inject;
-import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillChainOverride;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillChainProvider;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionBinding;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractions;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -17,17 +16,14 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 /**
  * The behaviour override framework (CLANS-219): replaces a skill's behaviour in one player's chain with the
@@ -69,16 +65,13 @@ public class AugmentSkillOverrides implements SkillChainOverride {
     }
 
     /**
-     * @param resolver     the augments that apply; a provider, because the resolver clears its cache through
-     *                     {@link SkillChainProvider}, which reads this
-     * @param interactions each skill's own behaviour, the one {@link SkillChainProvider} offers to override; a
-     *                     provider, because interactions read their stats through this
+     * @param resolver     the augments that apply
+     * @param interactions each skill's own behaviour, the one {@link SkillChainProvider} offers to override
      * @param overrides    every override augment's behaviour
      */
     @Inject
-    AugmentSkillOverrides(Provider<AugmentResolver> resolver, Provider<Set<SkillInteraction<?>>> interactions,
-                          Set<SkillOverride> overrides) {
-        this((player, skill) -> resolver.get().getAugments(player, skill), ownBindings(interactions::get), overrides);
+    AugmentSkillOverrides(AugmentResolver resolver, SkillInteractions interactions, Set<SkillOverride> overrides) {
+        this(resolver::getAugments, interactions::get, overrides);
     }
 
     /**
@@ -97,25 +90,6 @@ public class AugmentSkillOverrides implements SkillChainOverride {
         }
         grouped.replaceAll((id, list) -> List.copyOf(list));
         this.byAugment = Map.copyOf(grouped);
-    }
-
-    /**
-     * @param bindings each skill's own behaviour, read once when first asked
-     * @return a lookup of a skill's own behaviour among {@code bindings}
-     */
-    public static @NotNull Function<@NotNull Skill, @Nullable SkillInteractionBinding> ownBindings(
-            @NotNull Supplier<? extends Collection<? extends SkillInteractionBinding>> bindings) {
-        final AtomicReference<Map<Skill, SkillInteractionBinding>> memo = new AtomicReference<>();
-        return skill -> {
-            Map<Skill, SkillInteractionBinding> bySkill = memo.get();
-            if (bySkill == null) {
-                final Map<Skill, SkillInteractionBinding> built = new HashMap<>();
-                bindings.get().forEach(binding -> built.putIfAbsent(binding.getSkill(), binding));
-                bySkill = Map.copyOf(built);
-                memo.set(bySkill);
-            }
-            return bySkill.get(skill);
-        };
     }
 
     @Override

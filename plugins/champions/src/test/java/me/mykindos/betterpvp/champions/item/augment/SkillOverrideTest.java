@@ -140,8 +140,7 @@ class SkillOverrideTest {
                 SkillOverride.wrapping(AFTERIMAGE.getAugmentId(), skill -> skill.hasSkillTag(SkillTag.MOVEMENT),
                         (base, tier) -> afterimage(base, tier.getTier()))));
         chains = SkillChains.provider(buildManager, roleManager, tracker, Set.of(blinkInteraction, leapInteraction),
-                Set.of(overrides), item -> WEAPONS.get(item.getType()));
-        chains.addInvalidationListener(resolver::invalidate);
+                Set.of(overrides), Set.of(resolver), item -> WEAPONS.get(item.getType()));
 
         when(roleManager.getRole(any())).thenReturn(Optional.of(Role.ASSASSIN));
         when(buildManager.getObject(any(String.class))).thenAnswer(call -> builds.keySet().stream()

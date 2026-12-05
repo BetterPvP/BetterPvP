@@ -71,12 +71,13 @@ class EffectiveSkillLevelTest {
         when(effects.getEffect(eq(player), any())).thenReturn(Optional.empty());
         AugmentCatalogue.all().forEach(augment -> catalogue.put(augment.getId(), augment));
 
-        // A new resolver per lookup, so nothing is cached between the steps of a test
-        final AugmentLevelModifier augments = new AugmentLevelModifier(() -> new AugmentResolver(
-                SkillWeapons::getTypeFrom,
+        final AugmentResolver resolver = new AugmentResolver(SkillWeapons::getTypeFrom,
                 item -> sockets.getOrDefault(id(item), List.of()),
                 (who, skill) -> who == player && build.contains(skill),
-                () -> 0));
+                () -> 0);
+        // Invalidated in a tick that never ends, so nothing is cached between the steps of a test
+        resolver.invalidate(player.getUniqueId());
+        final AugmentLevelModifier augments = new AugmentLevelModifier(resolver);
         levels = SkillLevels.standard(effects, augments);
     }
 

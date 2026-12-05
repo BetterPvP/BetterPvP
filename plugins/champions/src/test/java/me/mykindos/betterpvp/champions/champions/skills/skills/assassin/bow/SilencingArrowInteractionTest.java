@@ -1,12 +1,14 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.bow;
 
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractions;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionBinding;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrow;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrows;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileOverride;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectiles;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.TestProjectiles;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
@@ -112,7 +114,8 @@ class SilencingArrowInteractionTest {
         doAnswer(call -> tracked.add(call.getArgument(2))).when(projectiles).track(any(), any(), any());
         when(projectiles.of(any(), any())).thenAnswer(call -> List.copyOf(tracked));
 
-        arrows = new PreparedArrows(projectiles, mock(DamageEventProcessor.class), mock(BowChargeTracker.class));
+        arrows = TestProjectiles.preparedArrows(projectiles, mock(DamageEventProcessor.class),
+                mock(BowChargeTracker.class));
         interaction = new SilencingArrowInteraction(skill, levels, costs, arrows, effects);
 
         final Map<String, SkillAugment> catalogue = new HashMap<>();
@@ -121,9 +124,10 @@ class SilencingArrowInteractionTest {
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(worn.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.copyOf(interactions)),
-                List.of(GenericOverrides.multishot(interactions), GenericOverrides.pierce(interactions),
-                        GenericOverrides.chain(interactions),
-                        GenericOverrides.echo(interactions, new Echoes((task, ticks) -> { }))));
+                List.of(GenericOverrides.multishot(SkillInteractions.of(interactions)),
+                        GenericOverrides.pierce(SkillInteractions.of(interactions)),
+                        GenericOverrides.chain(SkillInteractions.of(interactions)),
+                        GenericOverrides.echo(SkillInteractions.of(interactions), new Echoes((task, ticks) -> { }))));
         worn.put(alice.getUniqueId(),
                 List.of(new SkillAugmentTier(catalogue.get("multishot"), 1, mock(AugmentItemTypes.class))));
     }

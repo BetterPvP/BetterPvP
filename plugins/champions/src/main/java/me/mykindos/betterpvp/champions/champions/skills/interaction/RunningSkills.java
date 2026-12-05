@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.champions.champions.skills.interaction;
 
 import jakarta.inject.Inject;
-import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.skills.data.ChargeData;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
@@ -13,10 +12,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 /**
  * Which skills a player has running on interactions right now, read from core's {@link ActiveInteractionTracker}. The
@@ -27,28 +23,12 @@ import java.util.Set;
 public class RunningSkills {
 
     private final ActiveInteractionTracker tracker;
-    private final Provider<Set<SkillInteraction<?>>> interactions;
-    private volatile Map<IChampionsSkill, SkillInteraction<?>> bound;
+    private final SkillInteractions interactions;
 
-    /**
-     * The bound interactions come through a provider: interactions read running skills, so taking the set directly
-     * would be a cycle.
-     */
     @Inject
-    RunningSkills(ActiveInteractionTracker tracker, Provider<Set<SkillInteraction<?>>> interactions) {
+    RunningSkills(ActiveInteractionTracker tracker, SkillInteractions interactions) {
         this.tracker = tracker;
         this.interactions = interactions;
-    }
-
-    private @NotNull Map<IChampionsSkill, SkillInteraction<?>> bound() {
-        Map<IChampionsSkill, SkillInteraction<?>> result = bound;
-        if (result == null) {
-            final Map<IChampionsSkill, SkillInteraction<?>> bySkill = new HashMap<>();
-            interactions.get().forEach(interaction -> bySkill.put(interaction.getSkill(), interaction));
-            result = Map.copyOf(bySkill);
-            bound = result;
-        }
-        return result;
     }
 
     /**
@@ -82,7 +62,7 @@ public class RunningSkills {
             final ActiveInteraction active = running.get();
             return ((SkillInteraction<?>) active.getInteraction()).blockingItem(player, active.getContext());
         }
-        final SkillInteraction<?> interaction = bound().get(skill);
+        final SkillInteraction<?> interaction = interactions.get(skill);
         return interaction == null ? null : interaction.idleBlockingItem(player);
     }
 

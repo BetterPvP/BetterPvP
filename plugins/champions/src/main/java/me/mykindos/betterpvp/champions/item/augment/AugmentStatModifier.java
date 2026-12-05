@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
 import jakarta.inject.Inject;
-import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
@@ -45,19 +44,16 @@ public class AugmentStatModifier implements SkillStatModifier {
         }
     }
 
-    private final Provider<AugmentResolver> resolver;
+    private final AugmentResolver resolver;
 
-    /**
-     * @param resolver read lazily, because the resolver hangs off the skill engine that this modifier feeds
-     */
     @Inject
-    public AugmentStatModifier(Provider<AugmentResolver> resolver) {
+    AugmentStatModifier(AugmentResolver resolver) {
         this.resolver = resolver;
     }
 
     @Override
     public SkillStatModification getModification(Player player, Skill skill, SkillStat stat) {
-        final AugmentContext augments = resolver.get().getAugments(player, skill);
+        final AugmentContext augments = resolver.getAugments(player, skill);
         if (augments.isEmpty()) {
             return SkillStatModification.NONE;
         }

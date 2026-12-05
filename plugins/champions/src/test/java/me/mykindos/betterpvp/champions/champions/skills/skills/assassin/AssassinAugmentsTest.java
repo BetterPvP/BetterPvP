@@ -29,6 +29,7 @@ import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
 import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.OverrideStatModifier;
+import me.mykindos.betterpvp.champions.item.augment.TestOverrideStats;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
@@ -126,7 +127,7 @@ class AssassinAugmentsTest {
                         AssassinOverrides.secondChance(recall, charges),
                         AssassinOverrides.rewind(recallBase, cooldowns),
                         AssassinOverrides.vanishingAct(smokeBombBase, cooldowns)));
-        stats = new OverrideStatModifier(() -> overrides);
+        stats = TestOverrideStats.of(overrides);
     }
 
     @AfterEach

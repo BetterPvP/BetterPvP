@@ -89,6 +89,8 @@ class SkillChainProviderTest {
     private PlayerMock alice;
     private PlayerMock bob;
     private SkillChainProvider provider;
+    /** The players the provider told its listener about. */
+    private final List<UUID> heard = new ArrayList<>();
 
     @BeforeEach
     void setUp() {
@@ -104,7 +106,7 @@ class SkillChainProviderTest {
                 Material.BOW, SkillType.BOW);
         provider = new SkillChainProvider(buildManager, roleManager, tracker,
                 Set.of(leapBinding, blinkBinding, lazerBinding, barbsBinding, smokeBinding),
-                Set.of((player, skill, slot, base) -> skill == leap ? override.get() : null),
+                Set.of((player, skill, slot, base) -> skill == leap ? override.get() : null), Set.of(heard::add),
                 item -> slots.get(item.getType()));
 
         when(roleManager.getRole(any())).thenAnswer(call -> Optional.ofNullable(roles.get(call.getArgument(0))));
@@ -146,7 +148,8 @@ class SkillChainProviderTest {
     @DisplayName("a skill without a bound interaction gets no chain, so its legacy handlers stay in charge")
     void onlyPortedSkills() {
         assertEquals(2, provider.getChains(alice, bow).size(), "only the passives: the bow skill isn't ported");
-        assertTrue(new SkillChainProvider(buildManager, roleManager, tracker, Set.of(), Set.of(), item -> null)
+        assertTrue(new SkillChainProvider(buildManager, roleManager, tracker, Set.of(), Set.of(), Set.of(),
+                item -> null)
                 .getChains(alice, sword).isEmpty(), "nothing is ported yet");
     }
 
@@ -261,11 +264,8 @@ class SkillChainProviderTest {
     }
 
     @Test
-    @DisplayName("invalidation listeners hear every trigger that invalidates a loadout, and a player who leaves")
+    @DisplayName("chain listeners hear every trigger that invalidates a loadout, and a player who leaves")
     void invalidationListeners() {
-        final List<UUID> heard = new ArrayList<>();
-        provider.addInvalidationListener(heard::add);
-
         final ApplyBuildEvent applyBuild = mock(ApplyBuildEvent.class);
         when(applyBuild.getPlayer()).thenReturn(alice);
         final RoleChangeEvent roleChange = mock(RoleChangeEvent.class);
@@ -283,7 +283,8 @@ class SkillChainProviderTest {
     @DisplayName("a skill can only be bound once")
     void oneBindingPerSkill() {
         assertThrows(IllegalStateException.class, () -> new SkillChainProvider(buildManager, roleManager, tracker,
-                Set.of(leapBinding, new Binding(leap, InteractionInputs.LEFT_CLICK)), Set.of(), item -> null));
+                Set.of(leapBinding, new Binding(leap, InteractionInputs.LEFT_CLICK)), Set.of(), Set.of(),
+                item -> null));
     }
 
     @Test
@@ -292,7 +293,7 @@ class SkillChainProviderTest {
         final Skill flash = skill("Flash");
         final Binding flashBinding = new Binding(flash, InteractionInputs.RIGHT_CLICK, InteractionInputs.TICK);
         provider = new SkillChainProvider(buildManager, roleManager, tracker, Set.of(flashBinding, smokeBinding),
-                Set.of(), item -> item.getType() == Material.IRON_AXE ? SkillType.AXE : null);
+                Set.of(), Set.of(), item -> item.getType() == Material.IRON_AXE ? SkillType.AXE : null);
         equip(bob, Role.ASSASSIN, Map.of(SkillType.AXE, flash, SkillType.PASSIVE_A, smoke));
 
         final List<InteractionChain> withAxe = provider.getChains(bob, axe);
@@ -309,7 +310,7 @@ class SkillChainProviderTest {
     void backgroundRootsNeedMultiRootInputs() {
         final Skill flash = skill("Flash");
         final Binding bad = new Binding(flash, InteractionInputs.RIGHT_CLICK, InteractionInputs.LEFT_CLICK);
-        provider = new SkillChainProvider(buildManager, roleManager, tracker, Set.of(bad), Set.of(),
+        provider = new SkillChainProvider(buildManager, roleManager, tracker, Set.of(bad), Set.of(), Set.of(),
                 item -> item.getType() == Material.IRON_AXE ? SkillType.AXE : null);
         equip(bob, Role.ASSASSIN, Map.of(SkillType.AXE, flash));
 
@@ -321,7 +322,7 @@ class SkillChainProviderTest {
     void bowShotBackgroundRoot() {
         final Skill silencing = skill("Silencing Arrow");
         final Binding arrow = new Binding(silencing, InteractionInputs.LEFT_CLICK, InteractionInputs.BOW_SHOOT);
-        provider = new SkillChainProvider(buildManager, roleManager, tracker, Set.of(arrow), Set.of(),
+        provider = new SkillChainProvider(buildManager, roleManager, tracker, Set.of(arrow), Set.of(), Set.of(),
                 item -> item.getType() == Material.BOW ? SkillType.BOW : null);
         equip(bob, Role.ASSASSIN, Map.of(SkillType.BOW, silencing));
 

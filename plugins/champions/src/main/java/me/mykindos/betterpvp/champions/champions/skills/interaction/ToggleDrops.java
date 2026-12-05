@@ -25,7 +25,7 @@ public class ToggleDrops {
     private final ItemFactory itemFactory;
 
     @Inject
-    public ToggleDrops(ItemFactory itemFactory) {
+    ToggleDrops(ItemFactory itemFactory) {
         this.itemFactory = itemFactory;
     }
 

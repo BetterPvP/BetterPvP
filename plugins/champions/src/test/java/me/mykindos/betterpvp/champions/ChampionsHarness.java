@@ -19,11 +19,12 @@ public final class ChampionsHarness {
     }
 
     /**
-     * Champions with no feature enabled, on a component built from the same modules that also hands out the bound
-     * sets, such as every {@link me.mykindos.betterpvp.champions.item.augment.SkillOverride}.
+     * Champions with only {@code features} enabled, on a component built from the same modules that also hands out
+     * the bound sets, such as every {@link me.mykindos.betterpvp.champions.item.augment.SkillOverride}, and the
+     * augment services tests reach into.
      */
-    public static PluginHarness<Champions, ChampionsBindingsComponent> bootBindings() {
-        return builder().boot((plugin, core) -> DaggerChampionsBindingsComponent.factory().create(plugin, core),
+    public static PluginHarness<Champions, ChampionsBindingsComponent> bootBindings(Class<?>... features) {
+        return builder(features).boot((plugin, core) -> DaggerChampionsBindingsComponent.factory().create(plugin, core),
                 ChampionsBindingsComponent::features);
     }
 

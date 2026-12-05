@@ -47,7 +47,7 @@ public class ExplosiveArrowInteraction extends PreparedArrowSkillInteraction<Exp
     protected final DamageEventProcessor damage;
 
     @Inject
-    public ExplosiveArrowInteraction(ExplosiveArrow skill, SkillLevelService levels, SkillCosts costs,
+    ExplosiveArrowInteraction(ExplosiveArrow skill, SkillLevelService levels, SkillCosts costs,
                                      PreparedArrows arrows, Champions champions, DamageEventProcessor damage) {
         super(skill, levels, costs, arrows);
         this.champions = champions;

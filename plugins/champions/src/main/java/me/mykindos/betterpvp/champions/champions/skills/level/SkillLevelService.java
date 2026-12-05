@@ -20,7 +20,7 @@ public class SkillLevelService {
     private final List<SkillLevelModifier> modifiers;
 
     @Inject
-    public SkillLevelService(Set<SkillLevelModifier> modifiers) {
+    SkillLevelService(Set<SkillLevelModifier> modifiers) {
         this.modifiers = List.copyOf(modifiers);
     }
 

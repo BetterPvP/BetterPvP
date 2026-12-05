@@ -43,7 +43,7 @@ public class SkillCosts {
     private final SkillStatService stats;
 
     @Inject
-    public SkillCosts(CooldownManager cooldowns, EnergyService energy, SkillStatService stats) {
+    SkillCosts(CooldownManager cooldowns, EnergyService energy, SkillStatService stats) {
         this.cooldowns = cooldowns;
         this.energy = energy;
         this.stats = stats;

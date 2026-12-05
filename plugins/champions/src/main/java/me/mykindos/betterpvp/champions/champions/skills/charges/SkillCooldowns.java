@@ -34,7 +34,7 @@ public class SkillCooldowns {
      * @param chains read lazily: a skill whose interaction calls these hooks is in the chains
      */
     @Inject
-    public SkillCooldowns(CooldownManager cooldowns, SkillCharges charges, Provider<SkillChainProvider> chains) {
+    SkillCooldowns(CooldownManager cooldowns, SkillCharges charges, Provider<SkillChainProvider> chains) {
         this.cooldowns = cooldowns;
         this.charges = charges;
         this.chains = chains;

@@ -49,7 +49,7 @@ public class ThrowableHandler {
     public void processThrowableHitGround(ThrowableItem throwableItem, ThrowableHitGroundEvent event) {
         ThrowableHitGroundEvent throwableHitGroundEvent = UtilServer.callEvent(event);
         if (!throwableHitGroundEvent.isCancelled()) {
-            throwableItem.getListener().onThrowableHitGround(throwableItem, throwableItem.getThrower(), throwableItem.getLastLocation());
+            throwableItem.getListener().onThrowableHitGround(throwableItem, throwableItem.getThrower(), throwableHitGroundEvent.getLocation());
         }
     }
 

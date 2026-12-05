@@ -14,6 +14,8 @@ import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
+import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 import org.junit.jupiter.api.AfterEach;
@@ -29,6 +31,7 @@ import java.util.List;
 import java.util.function.UnaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -170,5 +173,33 @@ class FleshHookTest {
             now += 50;
             assertInstanceOf(InteractionResult.Running.class, grapple.tick(brute, 1, context));
         }
+    }
+
+    @Test
+    @DisplayName("A hook stops where it strikes a block, side faces included, and Grappling Hook pulls to that point")
+    void hookStopsWhereItStrikes() {
+        final World world = brute.getWorld();
+        brute.teleport(new Location(world, 0.5, 100, 0.5));
+        final FleshHookInteraction.Hook hook = fleshHook.throwHook(brute, 1, new Vector(1, 0, 0),
+                ProjectileModifiers.SINGLE, 0.5f);
+        assertTrue(hook.getThrowable().isStopAtBlocks(), "a wall it flies into is where it lands");
+        assertTrue(hook.getThrowable().isCollideGround());
+
+        // The hook struck the side of a wall six blocks east, high up and at its foot
+        final GrapplingHookInteraction grapple = new GrapplingHookInteraction(fleshHook);
+        final FleshHookInteraction.Hook high = grapple.throwHook(brute, 1, new Vector(1, 0, 0),
+                ProjectileModifiers.SINGLE, 0.5f);
+        grapple.grounded(high, new Location(world, 6.0, 104.5, 0.5));
+        final Vector towardHigh = brute.getVelocity();
+        assertFalse(high.inFlight(), "the grapple ends where it struck");
+
+        brute.setVelocity(new Vector());
+        final FleshHookInteraction.Hook low = grapple.throwHook(brute, 1, new Vector(1, 0, 0),
+                ProjectileModifiers.SINGLE, 0.5f);
+        grapple.grounded(low, new Location(world, 6.0, 100.0, 0.5));
+        final Vector towardLow = brute.getVelocity();
+
+        assertTrue(towardHigh.getX() > 0 && towardLow.getX() > 0, "pulled toward the wall");
+        assertTrue(towardHigh.getY() > towardLow.getY(), "pulled up to the point it struck, not its foot");
     }
 }

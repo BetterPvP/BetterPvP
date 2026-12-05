@@ -11,7 +11,10 @@ import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.utilities.block.BlockKinds;
 import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.block.Footing;
+import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
+import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -20,17 +23,36 @@ import org.bukkit.event.entity.ItemMergeEvent;
 import org.bukkit.event.inventory.InventoryPickupItemEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.util.RayTraceResult;
+import org.bukkit.util.Vector;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 @Singleton
 public class ThrowableItemListener implements Listener {
 
+    /** Half the width of a dropped item's box, which is also the height of its centre above its feet. */
+    static final double ITEM_HALF_SIZE = 0.125;
+
     private final ThrowableHandler throwableHandler;
+    private final BlockTrace blocks;
 
     @Inject
     ThrowableItemListener(ThrowableHandler throwableHandler) {
+        this(throwableHandler, (start, direction, distance) -> start.getWorld()
+                .rayTraceBlocks(start, direction, distance, FluidCollisionMode.NEVER, true));
+    }
+
+    ThrowableItemListener(ThrowableHandler throwableHandler, BlockTrace blocks) {
         this.throwableHandler = throwableHandler;
+        this.blocks = blocks;
+    }
+
+    /** Finds the first block with a collision box along a line, or null if none. */
+    @FunctionalInterface
+    interface BlockTrace {
+        @Nullable RayTraceResult trace(@NotNull Location start, @NotNull Vector direction, double distance);
     }
 
     @UpdateEvent(delay = 125)
@@ -57,7 +79,9 @@ public class ThrowableItemListener implements Listener {
         throwableHandler.getThrowables().forEach(throwable -> {
             if (throwable.getItem() != null && throwable.getItem().isValid()) {
                 checkInWater(throwable);
-                checkGroundCollision(throwable);
+                if (!checkBlockCollision(throwable)) {
+                    checkGroundCollision(throwable);
+                }
                 checkEntityCollision(throwable);
                 throwable.setLastLocation(throwable.getItem().getLocation());
                 throwable.getListener().onTick(throwable);
@@ -91,7 +115,49 @@ public class ThrowableItemListener implements Listener {
             return;
         }
 
-        throwableHandler.processThrowableHitGround(throwable, new ThrowableHitGroundEvent(throwable, throwable.getItem().getLocation()));
+        throwableHandler.processThrowableHitGround(throwable, new ThrowableHitGroundEvent(throwable, throwable.getLastLocation()));
+    }
+
+    /**
+     * For a throwable that {@link ThrowableItem#isStopAtBlocks() stops at blocks}: whether the block it is flying
+     * into lies within this tick's flight. If so the item stops there, held where it struck with no gravity, and
+     * hits the ground at the point of contact.
+     * <p>
+     * An item meeting a wall has its speed into the wall zeroed by the server and drops down the wall (or bounces off
+     * the floor), so waiting for it to rest on a block lands it somewhere it never struck. Looking one tick ahead
+     * along its velocity catches the face it is about to strike, side faces and ceilings included.
+     *
+     * @return whether it struck a block this tick
+     */
+    boolean checkBlockCollision(ThrowableItem throwable) {
+        if (!throwable.isStopAtBlocks() || throwable.isStopped()) {
+            return false;
+        }
+        final Item item = throwable.getItem();
+        final Vector velocity = item.getVelocity();
+        final double speed = velocity.length();
+        if (speed < 1.0E-4) {
+            return false;
+        }
+
+        final Location centre = item.getLocation().add(0, ITEM_HALF_SIZE, 0);
+        final RayTraceResult hit = blocks.trace(centre, velocity.clone().multiply(1 / speed), speed + ITEM_HALF_SIZE);
+        if (hit == null || hit.getHitBlock() == null) {
+            return false;
+        }
+
+        final Location contact = hit.getHitPosition().toLocation(item.getWorld());
+        final BlockFace face = hit.getHitBlockFace();
+        final Vector out = face == null ? new Vector() : face.getDirection().multiply(ITEM_HALF_SIZE);
+        // Rest the item's box against the face it struck: its feet are half its size below its centre
+        final Location rest = contact.clone().add(out).subtract(0, ITEM_HALF_SIZE, 0);
+        throwable.setStopped(true);
+        item.setGravity(false);
+        item.setVelocity(new Vector());
+        item.teleport(rest);
+        throwable.setLastLocation(rest);
+        throwableHandler.processThrowableHitGround(throwable, new ThrowableHitGroundEvent(throwable, contact));
+        return true;
     }
 
     private void checkEntityCollision(ThrowableItem throwable) {

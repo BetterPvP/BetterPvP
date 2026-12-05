@@ -228,6 +228,7 @@ public class FleshHookInteraction extends ProjectileSkillInteraction<FleshHook, 
         final ThrowableItem throwable = new ThrowableItem(hook, item, player, skill.getName(), HOOK_LIFETIME,
                 modifiers.pierces() == 0);
         throwable.setCollideGround(true);
+        throwable.setStopAtBlocks(true); // a wall or ceiling it strikes is where it lands, not where it drops to
         throwable.setCanHitFriendlies(true);
         throwable.setCollisionRadius(0.6); // default is 0
         hook.throwable = throwable;
@@ -253,7 +254,8 @@ public class FleshHookInteraction extends ProjectileSkillInteraction<FleshHook, 
     }
 
     /**
-     * The hook landed on the ground without catching anyone: Flesh Hook lies there until it runs out, as it did.
+     * The hook struck a block without catching anyone: {@code location} is where it struck, on whichever face, and
+     * the hook is held there. Flesh Hook stays there until it runs out, as it did.
      */
     protected void grounded(@NotNull Hook hook, @NotNull Location location) {
     }

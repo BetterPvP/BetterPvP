@@ -12,6 +12,9 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientIn
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.Consumable;
+import io.papermc.paper.datacomponent.item.consumable.ItemUseAnimation;
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import lombok.CustomLog;
@@ -44,6 +47,7 @@ import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
@@ -208,8 +212,28 @@ public class InteractionListener implements Listener, PacketListener {
 
         final Consumer<InteractionContext> dataSetup = block == null ? null : c -> c.set(InputMeta.CLICKED_BLOCK, block);
         if (input != null && dispatcher.dispatch(player, input, itemStack, dataSetup)) {
-            event.setCancelled(true);
+            if (keepsBlockPose(event.getAction(), Objects.requireNonNullElse(event.getItem(), itemStack))) {
+                // Only the block is denied. Denying the item use too would make Paper stop the use and resync the
+                // inventory, so a sword held up through a channel drops and rises again on every repeated click.
+                event.setUseInteractedBlock(Event.Result.DENY);
+            } else {
+                event.setCancelled(true);
+            }
         }
+    }
+
+    /**
+     * @return whether a right click an interaction took should still raise the held item: its use is only the
+     * cosmetic block pose (a {@link DataComponentTypes#CONSUMABLE} with the {@link ItemUseAnimation#BLOCK}
+     * animation, as weapon swords have), which never consumes the item and which channels read as the click being
+     * held ({@code isHandRaised})
+     */
+    static boolean keepsBlockPose(@NotNull Action action, @NotNull ItemStack itemStack) {
+        if (!action.isRightClick() || itemStack.getType().isAir()) {
+            return false;
+        }
+        final Consumable consumable = itemStack.getData(DataComponentTypes.CONSUMABLE);
+        return consumable != null && consumable.animation() == ItemUseAnimation.BLOCK;
     }
 
     // MARK: Hold Handlers (delegated to HoldTracker)

@@ -37,7 +37,7 @@ public class BoosterRepository {
 
             Long expiry = ctx.select(PROGRESSION_BOOSTERS.EXPIRY)
                     .from(PROGRESSION_BOOSTERS)
-                    .where(PROGRESSION_BOOSTERS.CLIENT.eq(clientId.intValue()))
+                    .where(PROGRESSION_BOOSTERS.CLIENT.eq(clientId))
                     .fetchOne(PROGRESSION_BOOSTERS.EXPIRY);
 
             return Optional.ofNullable(expiry);
@@ -54,7 +54,7 @@ public class BoosterRepository {
             if (clientId == null) return;
 
             ctx.insertInto(PROGRESSION_BOOSTERS)
-                    .set(PROGRESSION_BOOSTERS.CLIENT, clientId.intValue())
+                    .set(PROGRESSION_BOOSTERS.CLIENT, clientId)
                     .set(PROGRESSION_BOOSTERS.EXPIRY, expiry)
                     .onConflict(PROGRESSION_BOOSTERS.CLIENT)
                     .doUpdate()

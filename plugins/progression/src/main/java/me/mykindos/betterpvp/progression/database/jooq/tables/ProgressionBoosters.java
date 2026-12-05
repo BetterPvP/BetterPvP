@@ -52,7 +52,7 @@ public class ProgressionBoosters extends TableImpl<ProgressionBoostersRecord> {
     /**
      * The column <code>public.progression_boosters.client</code>.
      */
-    public final TableField<ProgressionBoostersRecord, Integer> CLIENT = createField(DSL.name("client"), SQLDataType.INTEGER.nullable(false), this, "");
+    public final TableField<ProgressionBoostersRecord, Long> CLIENT = createField(DSL.name("client"), SQLDataType.BIGINT.nullable(false), this, "");
 
     /**
      * The column <code>public.progression_boosters.expiry</code>.

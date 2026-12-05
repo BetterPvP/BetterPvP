@@ -57,7 +57,6 @@ import me.mykindos.betterpvp.core.database.jooq.tables.SiteInstances;
 import me.mykindos.betterpvp.core.database.jooq.tables.SiteRecords;
 import me.mykindos.betterpvp.core.database.jooq.tables.SiteResidency;
 import me.mykindos.betterpvp.core.database.jooq.tables.SmartBlockData;
-import me.mykindos.betterpvp.core.database.jooq.tables.StatDefinitions;
 import me.mykindos.betterpvp.core.database.jooq.tables.Uuiditems;
 import me.mykindos.betterpvp.core.database.jooq.tables.WorldLogs;
 import me.mykindos.betterpvp.core.database.jooq.tables.WorldLogsMetadata;
@@ -116,7 +115,6 @@ import me.mykindos.betterpvp.core.database.jooq.tables.records.SiteInstancesReco
 import me.mykindos.betterpvp.core.database.jooq.tables.records.SiteRecordsRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.SiteResidencyRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.SmartBlockDataRecord;
-import me.mykindos.betterpvp.core.database.jooq.tables.records.StatDefinitionsRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.UuiditemsRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.WorldLogsMetadataRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.WorldLogsRecord;
@@ -151,7 +149,7 @@ public class Keys {
     public static final UniqueKey<ClientNameHistoryRecord> CLIENT_NAME_HISTORY_PKEY = Internal.createUniqueKey(ClientNameHistory.CLIENT_NAME_HISTORY, DSL.name("client_name_history_pkey"), new TableField[] { ClientNameHistory.CLIENT_NAME_HISTORY.CLIENT, ClientNameHistory.CLIENT_NAME_HISTORY.NAME }, true);
     public static final UniqueKey<ClientPropertiesRecord> CLIENT_PROPERTIES_PKEY = Internal.createUniqueKey(ClientProperties.CLIENT_PROPERTIES, DSL.name("client_properties_pkey"), new TableField[] { ClientProperties.CLIENT_PROPERTIES.CLIENT, ClientProperties.CLIENT_PROPERTIES.PROPERTY }, true);
     public static final UniqueKey<ClientRewardsRecord> CLIENT_REWARDS_PKEY = Internal.createUniqueKey(ClientRewards.CLIENT_REWARDS, DSL.name("client_rewards_pkey"), new TableField[] { ClientRewards.CLIENT_REWARDS.CLIENT, ClientRewards.CLIENT_REWARDS.SEASON }, true);
-    public static final UniqueKey<ClientStatTotalsRecord> PK_CLIENT_STAT_TOTALS = Internal.createUniqueKey(ClientStatTotals.CLIENT_STAT_TOTALS, DSL.name("pk_client_stat_totals"), new TableField[] { ClientStatTotals.CLIENT_STAT_TOTALS.CLIENT, ClientStatTotals.CLIENT_STAT_TOTALS.REALM, ClientStatTotals.CLIENT_STAT_TOTALS.STAT_ID }, true);
+    public static final UniqueKey<ClientStatTotalsRecord> PK_CLIENT_STAT_TOTALS = Internal.createUniqueKey(ClientStatTotals.CLIENT_STAT_TOTALS, DSL.name("pk_client_stat_totals"), new TableField[] { ClientStatTotals.CLIENT_STAT_TOTALS.CLIENT, ClientStatTotals.CLIENT_STAT_TOTALS.REALM, ClientStatTotals.CLIENT_STAT_TOTALS.STAT_KEY }, true);
     public static final UniqueKey<ClientStatsRecord> PK_CLIENT = Internal.createUniqueKey(ClientStats.CLIENT_STATS, DSL.name("pk_client"), new TableField[] { ClientStats.CLIENT_STATS.CLIENT, ClientStats.CLIENT_STATS.REALM, ClientStats.CLIENT_STATS.STATTYPE, ClientStats.CLIENT_STATS.STATDATA }, true);
     public static final UniqueKey<ClientsRecord> CLIENTS_PKEY = Internal.createUniqueKey(Clients.CLIENTS, DSL.name("clients_pkey"), new TableField[] { Clients.CLIENTS.ID }, true);
     public static final UniqueKey<ClientsRecord> CLIENTS_UUID_KEY = Internal.createUniqueKey(Clients.CLIENTS, DSL.name("clients_uuid_key"), new TableField[] { Clients.CLIENTS.UUID }, true);
@@ -201,7 +199,6 @@ public class Keys {
     public static final UniqueKey<SiteRecordsRecord> SITE_RECORDS_PKEY = Internal.createUniqueKey(SiteRecords.SITE_RECORDS, DSL.name("site_records_pkey"), new TableField[] { SiteRecords.SITE_RECORDS.SITE, SiteRecords.SITE_RECORDS.OWNER }, true);
     public static final UniqueKey<SiteResidencyRecord> SITE_RESIDENCY_PKEY = Internal.createUniqueKey(SiteResidency.SITE_RESIDENCY, DSL.name("site_residency_pkey"), new TableField[] { SiteResidency.SITE_RESIDENCY.CLIENT, SiteResidency.SITE_RESIDENCY.KIND }, true);
     public static final UniqueKey<SmartBlockDataRecord> SMART_BLOCK_DATA_PKEY = Internal.createUniqueKey(SmartBlockData.SMART_BLOCK_DATA, DSL.name("smart_block_data_pkey"), new TableField[] { SmartBlockData.SMART_BLOCK_DATA.REALM, SmartBlockData.SMART_BLOCK_DATA.WORLD, SmartBlockData.SMART_BLOCK_DATA.CHUNK_KEY, SmartBlockData.SMART_BLOCK_DATA.BLOCK_KEY }, true);
-    public static final UniqueKey<StatDefinitionsRecord> STAT_DEFINITIONS_PKEY = Internal.createUniqueKey(StatDefinitions.STAT_DEFINITIONS, DSL.name("stat_definitions_pkey"), new TableField[] { StatDefinitions.STAT_DEFINITIONS.ID }, true);
     public static final UniqueKey<UuiditemsRecord> UUIDITEMS_PKEY = Internal.createUniqueKey(Uuiditems.UUIDITEMS, DSL.name("uuiditems_pkey"), new TableField[] { Uuiditems.UUIDITEMS.UUID }, true);
     public static final UniqueKey<WorldLogsRecord> WORLD_LOGS_PKEY = Internal.createUniqueKey(WorldLogs.WORLD_LOGS, DSL.name("world_logs_pkey"), new TableField[] { WorldLogs.WORLD_LOGS.ID, WorldLogs.WORLD_LOGS.REALM }, true);
     public static final UniqueKey<WorldLogsMetadataRecord> WORLD_LOGS_METADATA_PKEY = Internal.createUniqueKey(WorldLogsMetadata.WORLD_LOGS_METADATA, DSL.name("world_logs_metadata_pkey"), new TableField[] { WorldLogsMetadata.WORLD_LOGS_METADATA.LOG_ID, WorldLogsMetadata.WORLD_LOGS_METADATA.REALM, WorldLogsMetadata.WORLD_LOGS_METADATA.META_KEY }, true);
@@ -223,7 +220,6 @@ public class Keys {
     public static final ForeignKey<ClientRewardsRecord, ClientsRecord> CLIENT_REWARDS__CLIENT_REWARDS_CLIENT_FKEY = Internal.createForeignKey(ClientRewards.CLIENT_REWARDS, DSL.name("client_rewards_client_fkey"), new TableField[] { ClientRewards.CLIENT_REWARDS.CLIENT }, Keys.CLIENTS_PKEY, new TableField[] { Clients.CLIENTS.ID }, true);
     public static final ForeignKey<ClientStatTotalsRecord, ClientsRecord> CLIENT_STAT_TOTALS__FK_CLIENT_STAT_TOTALS_CLIENT = Internal.createForeignKey(ClientStatTotals.CLIENT_STAT_TOTALS, DSL.name("fk_client_stat_totals_client"), new TableField[] { ClientStatTotals.CLIENT_STAT_TOTALS.CLIENT }, Keys.CLIENTS_PKEY, new TableField[] { Clients.CLIENTS.ID }, true);
     public static final ForeignKey<ClientStatTotalsRecord, RealmsRecord> CLIENT_STAT_TOTALS__FK_CLIENT_STAT_TOTALS_REALM = Internal.createForeignKey(ClientStatTotals.CLIENT_STAT_TOTALS, DSL.name("fk_client_stat_totals_realm"), new TableField[] { ClientStatTotals.CLIENT_STAT_TOTALS.REALM }, Keys.REALMS_PKEY, new TableField[] { Realms.REALMS.ID }, true);
-    public static final ForeignKey<ClientStatTotalsRecord, StatDefinitionsRecord> CLIENT_STAT_TOTALS__FK_CLIENT_STAT_TOTALS_STAT = Internal.createForeignKey(ClientStatTotals.CLIENT_STAT_TOTALS, DSL.name("fk_client_stat_totals_stat"), new TableField[] { ClientStatTotals.CLIENT_STAT_TOTALS.STAT_ID }, Keys.STAT_DEFINITIONS_PKEY, new TableField[] { StatDefinitions.STAT_DEFINITIONS.ID }, true);
     public static final ForeignKey<ClientStatsRecord, ClientsRecord> CLIENT_STATS__CLIENT_STATS_CLIENT_FKEY = Internal.createForeignKey(ClientStats.CLIENT_STATS, DSL.name("client_stats_client_fkey"), new TableField[] { ClientStats.CLIENT_STATS.CLIENT }, Keys.CLIENTS_PKEY, new TableField[] { Clients.CLIENTS.ID }, true);
     public static final ForeignKey<ClientStatsRecord, RealmsRecord> CLIENT_STATS__CLIENT_STATS_REALM_FKEY = Internal.createForeignKey(ClientStats.CLIENT_STATS, DSL.name("client_stats_realm_fkey"), new TableField[] { ClientStats.CLIENT_STATS.REALM }, Keys.REALMS_PKEY, new TableField[] { Realms.REALMS.ID }, true);
     public static final ForeignKey<CombatStatsRecord, ClientsRecord> COMBAT_STATS__COMBAT_STATS_CLIENT_FKEY = Internal.createForeignKey(CombatStats.COMBAT_STATS, DSL.name("combat_stats_client_fkey"), new TableField[] { CombatStats.COMBAT_STATS.CLIENT }, Keys.CLIENTS_PKEY, new TableField[] { Clients.CLIENTS.ID }, true);

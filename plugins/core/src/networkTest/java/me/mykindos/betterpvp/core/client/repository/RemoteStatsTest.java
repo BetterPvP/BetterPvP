@@ -30,16 +30,15 @@ class RemoteStatsTest {
         MockBukkit.mock();
         network = new Network();
         ctx = DSL.using(network.getDataSource(), SQLDialect.POSTGRES);
-        // The stats tables and key as core's stats migrations leave them, without the foreign keys to clients and realms
+        // The stats table and key as core's stats migrations leave them, without the foreign keys to clients and realms
         ctx.execute("""
                 CREATE FUNCTION stat_key(stat_type VARCHAR, stat_data JSONB) RETURNS BIGINT LANGUAGE sql IMMUTABLE STRICT AS $$
                     SELECT ('x' || encode(substr(sha256(convert_to(stat_type || ':' || stat_data::text, 'UTF8')), 1, 8), 'hex'))::bit(64)::bigint
                 $$""");
-        ctx.execute("CREATE TABLE stat_definitions (id BIGINT PRIMARY KEY, stat_type VARCHAR(127) NOT NULL, stat_data JSONB NOT NULL)");
         ctx.execute("""
                 CREATE TABLE client_stat_totals (
-                    client BIGINT NOT NULL, realm INTEGER NOT NULL, stat_id BIGINT NOT NULL REFERENCES stat_definitions(id),
-                    stat BIGINT NOT NULL, PRIMARY KEY (client, realm, stat_id))""");
+                    client BIGINT NOT NULL, realm INTEGER NOT NULL, stat_key BIGINT NOT NULL, stat_type VARCHAR(127) NOT NULL,
+                    stat_data JSONB NOT NULL, stat BIGINT NOT NULL, PRIMARY KEY (client, realm, stat_key))""");
     }
 
     @AfterAll
@@ -77,8 +76,8 @@ class RemoteStatsTest {
     }
 
     private static long total(long client, String type) {
-        return ctx.fetchValue("SELECT t.stat FROM client_stat_totals t JOIN stat_definitions d ON d.id = t.stat_id "
-                + "WHERE t.client = ? AND d.stat_type = ?", client, type) instanceof Number n
+        return ctx.fetchValue("SELECT stat FROM client_stat_totals WHERE client = ? AND stat_type = ?", client, type)
+                instanceof Number n
                 ? n.longValue() : -1;
     }
 

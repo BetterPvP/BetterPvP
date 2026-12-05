@@ -12,13 +12,13 @@ import me.mykindos.betterpvp.core.database.jooq.Keys;
 import me.mykindos.betterpvp.core.database.jooq.Public;
 import me.mykindos.betterpvp.core.database.jooq.tables.Clients.ClientsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.Realms.RealmsPath;
-import me.mykindos.betterpvp.core.database.jooq.tables.StatDefinitions.StatDefinitionsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.ClientStatTotalsRecord;
 
 import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.ForeignKey;
 import org.jooq.InverseForeignKey;
+import org.jooq.JSONB;
 import org.jooq.Name;
 import org.jooq.Path;
 import org.jooq.PlainSQL;
@@ -69,9 +69,19 @@ public class ClientStatTotals extends TableImpl<ClientStatTotalsRecord> {
     public final TableField<ClientStatTotalsRecord, Integer> REALM = createField(DSL.name("realm"), SQLDataType.INTEGER.nullable(false), this, "");
 
     /**
-     * The column <code>public.client_stat_totals.stat_id</code>.
+     * The column <code>public.client_stat_totals.stat_key</code>.
      */
-    public final TableField<ClientStatTotalsRecord, Long> STAT_ID = createField(DSL.name("stat_id"), SQLDataType.BIGINT.nullable(false), this, "");
+    public final TableField<ClientStatTotalsRecord, Long> STAT_KEY = createField(DSL.name("stat_key"), SQLDataType.BIGINT.nullable(false), this, "");
+
+    /**
+     * The column <code>public.client_stat_totals.stat_type</code>.
+     */
+    public final TableField<ClientStatTotalsRecord, String> STAT_TYPE = createField(DSL.name("stat_type"), SQLDataType.VARCHAR(127).nullable(false), this, "");
+
+    /**
+     * The column <code>public.client_stat_totals.stat_data</code>.
+     */
+    public final TableField<ClientStatTotalsRecord, JSONB> STAT_DATA = createField(DSL.name("stat_data"), SQLDataType.JSONB.nullable(false).defaultValue(DSL.field(DSL.raw("'{}'::jsonb"), SQLDataType.JSONB)), this, "");
 
     /**
      * The column <code>public.client_stat_totals.stat</code>.
@@ -152,7 +162,7 @@ public class ClientStatTotals extends TableImpl<ClientStatTotalsRecord> {
 
     @Override
     public List<ForeignKey<ClientStatTotalsRecord, ?>> getReferences() {
-        return Arrays.asList(Keys.CLIENT_STAT_TOTALS__FK_CLIENT_STAT_TOTALS_CLIENT, Keys.CLIENT_STAT_TOTALS__FK_CLIENT_STAT_TOTALS_REALM, Keys.CLIENT_STAT_TOTALS__FK_CLIENT_STAT_TOTALS_STAT);
+        return Arrays.asList(Keys.CLIENT_STAT_TOTALS__FK_CLIENT_STAT_TOTALS_CLIENT, Keys.CLIENT_STAT_TOTALS__FK_CLIENT_STAT_TOTALS_REALM);
     }
 
     private transient ClientsPath _clients;
@@ -177,19 +187,6 @@ public class ClientStatTotals extends TableImpl<ClientStatTotalsRecord> {
             _realms = new RealmsPath(this, Keys.CLIENT_STAT_TOTALS__FK_CLIENT_STAT_TOTALS_REALM, null);
 
         return _realms;
-    }
-
-    private transient StatDefinitionsPath _statDefinitions;
-
-    /**
-     * Get the implicit join path to the <code>public.stat_definitions</code>
-     * table.
-     */
-    public StatDefinitionsPath statDefinitions() {
-        if (_statDefinitions == null)
-            _statDefinitions = new StatDefinitionsPath(this, Keys.CLIENT_STAT_TOTALS__FK_CLIENT_STAT_TOTALS_STAT, null);
-
-        return _statDefinitions;
     }
 
     @Override

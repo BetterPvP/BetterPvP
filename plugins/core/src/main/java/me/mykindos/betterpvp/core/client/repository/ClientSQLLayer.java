@@ -21,7 +21,6 @@ import me.mykindos.betterpvp.core.database.mappers.PropertyMapper;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import org.jetbrains.annotations.Nullable;
-import org.jooq.CommonTableExpression;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
@@ -45,7 +44,6 @@ import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENT_REWARDS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENT_STAT_TOTALS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.GAMER_PROPERTIES;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.IGNORES;
-import static me.mykindos.betterpvp.core.database.jooq.Tables.STAT_DEFINITIONS;
 import static me.mykindos.betterpvp.core.utilities.SnowflakeIdGenerator.ID_GENERATOR;
 
 @CustomLog
@@ -261,24 +259,18 @@ public class ClientSQLLayer {
     }
 
     /**
-     * Adds to the stored total, so every server can count for a player without overwriting another's count. The stat's
-     * type and data are stored once in stat_definitions, and the total points at them by the key Postgres derives from
-     * them, so equal jsonb data reaches the same total whatever order its keys were written in.
+     * Adds to the stored total, so every server can count for a player without overwriting another's count. Totals are
+     * keyed on a hash Postgres derives from the stat's type and data, so equal jsonb data reaches the same total whatever
+     * order its keys were written in, as it did when the data itself was the key.
      */
     static Query addStat(DSLContext ctx, long client, int realm, IStat stat, long amount) {
         final Field<String> type = DSL.val(stat.getStatType());
         final Field<JSONB> data = DSL.val(JSONB.jsonb(stat.getJsonData() == null ? "{}" : stat.getJsonData().toString()));
-        final Field<Long> key = Routines.statKey(type, data);
-        final CommonTableExpression<?> definition = DSL.name("definition").as(
-                DSL.insertInto(STAT_DEFINITIONS, STAT_DEFINITIONS.ID, STAT_DEFINITIONS.STAT_TYPE, STAT_DEFINITIONS.STAT_DATA)
-                        .values(key, type, data)
-                        .onConflictDoNothing()
-                        .returning(STAT_DEFINITIONS.ID));
-        return ctx.with(definition)
-                .insertInto(CLIENT_STAT_TOTALS, CLIENT_STAT_TOTALS.CLIENT, CLIENT_STAT_TOTALS.REALM,
-                        CLIENT_STAT_TOTALS.STAT_ID, CLIENT_STAT_TOTALS.STAT)
-                .values(DSL.val(client), DSL.val(realm), key, DSL.val(amount))
-                .onConflict(CLIENT_STAT_TOTALS.CLIENT, CLIENT_STAT_TOTALS.REALM, CLIENT_STAT_TOTALS.STAT_ID)
+        return ctx.insertInto(CLIENT_STAT_TOTALS, CLIENT_STAT_TOTALS.CLIENT, CLIENT_STAT_TOTALS.REALM,
+                        CLIENT_STAT_TOTALS.STAT_KEY, CLIENT_STAT_TOTALS.STAT_TYPE, CLIENT_STAT_TOTALS.STAT_DATA,
+                        CLIENT_STAT_TOTALS.STAT)
+                .values(DSL.val(client), DSL.val(realm), Routines.statKey(type, data), type, data, DSL.val(amount))
+                .onConflict(CLIENT_STAT_TOTALS.CLIENT, CLIENT_STAT_TOTALS.REALM, CLIENT_STAT_TOTALS.STAT_KEY)
                 .doUpdate()
                 .set(CLIENT_STAT_TOTALS.STAT, CLIENT_STAT_TOTALS.STAT.plus(amount));
     }

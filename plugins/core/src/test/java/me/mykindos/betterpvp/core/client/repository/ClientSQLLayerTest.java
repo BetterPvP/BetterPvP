@@ -194,20 +194,21 @@ class ClientSQLLayerTest {
     }
 
     @Test
-    @DisplayName("stat gains are keyed on their definition, which every player with that stat shares")
-    void statGainsShareTheirDefinition() {
-        final Client first = created("SharerOne");
-        final Client second = created("SharerTwo");
+    @DisplayName("stat gains upsert on the hash of their type and data, one total per player and stat")
+    void statGainsUpsertOnTheNarrowKey() {
+        final Client first = created("KeyedOne");
+        final Client second = created("KeyedTwo");
         final IStat kills = mock(IStat.class);
-        when(kills.getStatType()).thenReturn("pin_shared_kills");
+        when(kills.getStatType()).thenReturn("pin_keyed_kills");
         when(kills.getJsonData()).thenReturn(new JSONObject().put("clanName", "Red").put("clanId", 5));
 
         layer.processStatUpdates(Set.of(withGains(first, Map.of(kills, 2L)), withGains(second, Map.of(kills, 6L))), REALM).join();
+        layer.processStatUpdates(Set.of(withGains(first, Map.of(kills, 1L))), REALM).join();
 
-        assertEquals(2L, storedStat(first, "pin_shared_kills"));
-        assertEquals(6L, storedStat(second, "pin_shared_kills"));
-        assertEquals(1, database.getDslContext().fetchCount(database.getDslContext()
-                .selectFrom("stat_definitions").where("stat_type = 'pin_shared_kills'")));
+        assertEquals(3L, storedStat(first, "pin_keyed_kills"));
+        assertEquals(6L, storedStat(second, "pin_keyed_kills"));
+        assertEquals(2, database.getDslContext().fetchCount(database.getDslContext().selectFrom("client_stat_totals")
+                .where("stat_type = 'pin_keyed_kills' AND stat_key = stat_key(stat_type, stat_data)")));
         assertEquals(0, database.getDslContext().fetchCount(database.getDslContext().selectFrom("client_stats")));
     }
 

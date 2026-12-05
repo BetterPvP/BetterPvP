@@ -6,6 +6,7 @@ package me.mykindos.betterpvp.core.database.jooq.tables.records;
 
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientStatTotals;
 
+import org.jooq.JSONB;
 import org.jooq.Record3;
 import org.jooq.impl.UpdatableRecordImpl;
 
@@ -49,25 +50,55 @@ public class ClientStatTotalsRecord extends UpdatableRecordImpl<ClientStatTotals
     }
 
     /**
-     * Setter for <code>public.client_stat_totals.stat_id</code>.
+     * Setter for <code>public.client_stat_totals.stat_key</code>.
      */
-    public ClientStatTotalsRecord setStatId(Long value) {
+    public ClientStatTotalsRecord setStatKey(Long value) {
         set(2, value);
         return this;
     }
 
     /**
-     * Getter for <code>public.client_stat_totals.stat_id</code>.
+     * Getter for <code>public.client_stat_totals.stat_key</code>.
      */
-    public Long getStatId() {
+    public Long getStatKey() {
         return (Long) get(2);
+    }
+
+    /**
+     * Setter for <code>public.client_stat_totals.stat_type</code>.
+     */
+    public ClientStatTotalsRecord setStatType(String value) {
+        set(3, value);
+        return this;
+    }
+
+    /**
+     * Getter for <code>public.client_stat_totals.stat_type</code>.
+     */
+    public String getStatType() {
+        return (String) get(3);
+    }
+
+    /**
+     * Setter for <code>public.client_stat_totals.stat_data</code>.
+     */
+    public ClientStatTotalsRecord setStatData(JSONB value) {
+        set(4, value);
+        return this;
+    }
+
+    /**
+     * Getter for <code>public.client_stat_totals.stat_data</code>.
+     */
+    public JSONB getStatData() {
+        return (JSONB) get(4);
     }
 
     /**
      * Setter for <code>public.client_stat_totals.stat</code>.
      */
     public ClientStatTotalsRecord setStat(Long value) {
-        set(3, value);
+        set(5, value);
         return this;
     }
 
@@ -75,7 +106,7 @@ public class ClientStatTotalsRecord extends UpdatableRecordImpl<ClientStatTotals
      * Getter for <code>public.client_stat_totals.stat</code>.
      */
     public Long getStat() {
-        return (Long) get(3);
+        return (Long) get(5);
     }
 
     // -------------------------------------------------------------------------
@@ -101,12 +132,14 @@ public class ClientStatTotalsRecord extends UpdatableRecordImpl<ClientStatTotals
     /**
      * Create a detached, initialised ClientStatTotalsRecord
      */
-    public ClientStatTotalsRecord(Long client, Integer realm, Long statId, Long stat) {
+    public ClientStatTotalsRecord(Long client, Integer realm, Long statKey, String statType, JSONB statData, Long stat) {
         super(ClientStatTotals.CLIENT_STAT_TOTALS);
 
         setClient(client);
         setRealm(realm);
-        setStatId(statId);
+        setStatKey(statKey);
+        setStatType(statType);
+        setStatData(statData);
         setStat(stat);
         resetChangedOnNotNull();
     }

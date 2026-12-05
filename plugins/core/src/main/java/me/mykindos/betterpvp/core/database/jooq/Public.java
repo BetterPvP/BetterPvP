@@ -75,7 +75,6 @@ import me.mykindos.betterpvp.core.database.jooq.tables.SiteInstances;
 import me.mykindos.betterpvp.core.database.jooq.tables.SiteRecords;
 import me.mykindos.betterpvp.core.database.jooq.tables.SiteResidency;
 import me.mykindos.betterpvp.core.database.jooq.tables.SmartBlockData;
-import me.mykindos.betterpvp.core.database.jooq.tables.StatDefinitions;
 import me.mykindos.betterpvp.core.database.jooq.tables.Uuiditems;
 import me.mykindos.betterpvp.core.database.jooq.tables.WorldLogs;
 import me.mykindos.betterpvp.core.database.jooq.tables.WorldLogsMetadata;
@@ -1069,11 +1068,6 @@ public class Public extends SchemaImpl {
     public final SmartBlockData SMART_BLOCK_DATA = SmartBlockData.SMART_BLOCK_DATA;
 
     /**
-     * The table <code>public.stat_definitions</code>.
-     */
-    public final StatDefinitions STAT_DEFINITIONS = StatDefinitions.STAT_DEFINITIONS;
-
-    /**
      * The table <code>public.uuiditems</code>.
      */
     public final Uuiditems UUIDITEMS = Uuiditems.UUIDITEMS;
@@ -1182,7 +1176,6 @@ public class Public extends SchemaImpl {
             SiteRecords.SITE_RECORDS,
             SiteResidency.SITE_RESIDENCY,
             SmartBlockData.SMART_BLOCK_DATA,
-            StatDefinitions.STAT_DEFINITIONS,
             Uuiditems.UUIDITEMS,
             WorldLogs.WORLD_LOGS,
             WorldLogsMetadata.WORLD_LOGS_METADATA,

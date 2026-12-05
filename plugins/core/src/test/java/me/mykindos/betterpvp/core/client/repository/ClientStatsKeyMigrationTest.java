@@ -64,9 +64,11 @@ class ClientStatsKeyMigrationTest {
     }
 
     @Test
-    @DisplayName("each stat type and data is stored once, however many players have it")
-    void definitionsAreShared() {
-        assertEquals(3, ctx.fetchCount(DSL.table("stat_definitions")));
+    @DisplayName("every old row becomes one total keyed on its type and data, and the old table is left empty")
+    void rowsMoveToTheNarrowKey() {
+        assertEquals(8, ctx.fetchCount(DSL.table("client_stat_totals")));
+        assertEquals(0, ctx.fetchCount(DSL.table("client_stat_totals"),
+                DSL.condition("stat_key <> stat_key(stat_type, stat_data)")));
         assertEquals(0, ctx.fetchCount(DSL.table("client_stats")));
     }
 
@@ -90,7 +92,7 @@ class ClientStatsKeyMigrationTest {
         ClientSQLLayer.addStat(ctx, 103, 1, kills, 5).execute();
 
         assertEquals(12L, total(103, 1, "CLANS_WRAPPER"));
-        assertEquals(1, ctx.fetchCount(DSL.table("client_stat_totals"), DSL.condition("client = 103 AND realm = 1 AND stat_id = "
+        assertEquals(1, ctx.fetchCount(DSL.table("client_stat_totals"), DSL.condition("client = 103 AND realm = 1 AND stat_key = "
                 + "stat_key('CLANS_WRAPPER', ?::jsonb)", CLAN_KILLS)));
     }
 

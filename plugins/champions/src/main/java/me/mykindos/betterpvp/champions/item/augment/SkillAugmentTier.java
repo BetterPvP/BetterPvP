@@ -207,21 +207,12 @@ public final class SkillAugmentTier implements Socketable {
     }
 
     /**
-     * The lore of this tier's Augment Crystal: its kind and tier, what it does, which skills it affects and what it
-     * does at every tier. The kinds of item it fits are listed under it by the socketable item's own lore.
+     * The lore of this tier's Augment Crystal: what it does, which skills it affects and what it does at every tier.
+     * The kinds of item it fits are listed under it by the socketable item's own lore.
      */
     @Override
     public @NotNull List<Component> getItemDescriptionLines() {
-        final List<Component> lines = new ArrayList<>();
-        final Component kind = augment.kindName().color(getRarity().getColor());
-        lines.add(augment.getTiers() > 1
-                ? Translations.component("champions.augment.lore.header", kind,
-                        Component.text(SkillAugment.numeral(tier), NamedTextColor.WHITE),
-                        Component.text(SkillAugment.numeral(augment.getTiers()), NamedTextColor.WHITE))
-                        .color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false)
-                : Translations.component("champions.augment.lore.header.single", kind)
-                        .color(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
-        lines.addAll(getDescriptionLines());
+        final List<Component> lines = new ArrayList<>(getDescriptionLines());
 
         lines.add(Component.empty());
         lines.add(wrapped(Translations.component("champions.augment.lore.affects",
@@ -343,13 +334,14 @@ public final class SkillAugmentTier implements Socketable {
     }
 
     /**
-     * The description lines for {@code values}, marked to be word-wrapped per viewer, since a description can run
-     * longer than a lore line in any language.
+     * The description for {@code values} as one paragraph, marked to be word-wrapped per viewer. A description is
+     * translated as several lines, which are joined here so the wrap runs across the whole text rather than breaking
+     * early at the end of each translated line.
      */
     private @NotNull List<Component> describe(List<Double> values) {
-        return Arrays.stream(Translations.componentLines(augment.descriptionKey(), renderedValues(values)))
-                .map(line -> ComponentWrapper.markForWrap(line, WRAP_WIDTH))
-                .toList();
+        final Component paragraph = ComponentWrapper.joinLines(
+                Arrays.asList(Translations.componentLines(augment.descriptionKey(), renderedValues(values))));
+        return List.of(ComponentWrapper.markForWrap(paragraph, WRAP_WIDTH));
     }
 
     private @NotNull ComponentLike[] renderedValues(List<Double> values) {

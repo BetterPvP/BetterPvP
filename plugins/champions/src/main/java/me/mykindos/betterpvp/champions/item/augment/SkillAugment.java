@@ -329,13 +329,6 @@ public final class SkillAugment {
     }
 
     /**
-     * @return the translatable name of this augment's kind, such as Level or Behaviour Override
-     */
-    public @NotNull Component kindName() {
-        return Translations.component("champions.augment.kind." + kind.name().toLowerCase(Locale.ROOT).replace('_', '-'));
-    }
-
-    /**
      * @return the translatable name of the skills this augment targets: the named skill and its role, or a group of
      * skills such as the equipped sword skill
      */

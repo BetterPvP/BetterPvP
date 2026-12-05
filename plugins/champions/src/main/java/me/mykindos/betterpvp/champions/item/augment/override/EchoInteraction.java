@@ -15,7 +15,8 @@ import org.jetbrains.annotations.NotNull;
  * Echo (CLANS-220), a generic override for cooldown skills: a moment after each use, the skill casts again on its own,
  * at reduced strength and for free (no energy, no cooldown, no gates). A projectile skill fires again in the direction
  * it was first fired, its projectiles' damage scaled by the strength. Any other skill casts again where the caster is,
- * with the damage, healing and duration it reads during the recast scaled by the strength ({@link Echoes}).
+ * with the damage, healing and duration it reads scaled by the strength ({@link Echoes}), for as long as the
+ * recast runs: a skill that hits on later ticks runs that work inside the recast's {@code CastScope}.
  * <p>
  * The recast is skipped if the caster is gone, dead, or no longer has the skill by then.
  *

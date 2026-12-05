@@ -134,7 +134,8 @@ class SkillOverrideTest {
                 item -> sockets.getOrDefault(item.getType(), List.of()),
                 (player, skill) -> builds.getOrDefault(player, Map.of()).containsValue(skill),
                 tick::get);
-        final AugmentSkillOverrides overrides = new AugmentSkillOverrides(resolver::getAugments, List.of(
+        final AugmentSkillOverrides overrides = new AugmentSkillOverrides(resolver::getAugments,
+                OwnBindings.of(() -> List.of(blinkInteraction, leapInteraction)), List.of(
                 SkillOverride.ofSkill(AssassinAugments.SHADOWSTEP, blink, tier -> shadowstep),
                 SkillOverride.wrapping(AFTERIMAGE.getAugmentId(), skill -> skill.hasSkillTag(SkillTag.MOVEMENT),
                         (base, tier) -> afterimage(base, tier.getTier()))));
@@ -336,7 +337,8 @@ class SkillOverrideTest {
                     id + tier.getTier(), key -> new Shadowstep(backstab, levels, costs))));
         }
         final AugmentSkillOverrides overrides = new AugmentSkillOverrides(
-                (player, skill) -> AugmentContext.of(worn.peek()), implementations);
+                (player, skill) -> AugmentContext.of(worn.peek()), OwnBindings.of(() -> List.of(base)),
+                implementations);
 
         // Helmet: generic tier 1 (Uncommon); boots: Ambush I (Epic). Skill-specific wins though found later
         worn.push(List.of(tier("test-generic", 1), tier("ambush", 1)));
@@ -371,6 +373,7 @@ class SkillOverrideTest {
     void replacementMustBeForTheSameSkill() {
         final AugmentSkillOverrides overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(List.of(tier("shadowstep", 1))),
+                OwnBindings.of(() -> List.of(blinkInteraction)),
                 List.of(SkillOverride.of(AssassinAugments.SHADOWSTEP, skill -> true, (own, tier) -> leapInteraction)));
 
         assertThrows(IllegalStateException.class,

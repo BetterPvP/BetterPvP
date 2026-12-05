@@ -7,6 +7,7 @@ import me.libraryaddict.disguise.disguisetypes.Disguise;
 import me.libraryaddict.disguise.disguisetypes.PlayerDisguise;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.CastScope;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
@@ -83,8 +84,9 @@ public class CloneInteraction extends SkillInteraction<Clone> implements Listene
      * A clone out in the world.
      *
      * @param expires when it is removed, in epoch millis
+     * @param scope   the marks of the cast that made it, which its hits read their numbers inside (an echo's)
      */
-    private record CloneData(Vindicator mob, MobPathfinder pathFinder, long expires) {
+    private record CloneData(Vindicator mob, MobPathfinder pathFinder, long expires, CastScope.Captured scope) {
     }
 
     @Inject
@@ -167,7 +169,7 @@ public class CloneInteraction extends SkillInteraction<Clone> implements Listene
      * Keeps a clone of the warlock's as one of theirs that is out, until {@code expires}.
      */
     void track(@NotNull Player player, @NotNull Vindicator clone, @NotNull MobPathfinder pathFinder, long expires) {
-        clones.computeIfAbsent(player, owner -> new ArrayList<>()).add(new CloneData(clone, pathFinder, expires));
+        clones.computeIfAbsent(player, owner -> new ArrayList<>()).add(new CloneData(clone, pathFinder, expires, CastScope.capture()));
     }
 
     /**
@@ -258,7 +260,8 @@ public class CloneInteraction extends SkillInteraction<Clone> implements Listene
                 statContainer.incrementStat(ClientStat.HEAL_CLONE, actualHeal);
                 statContainer.incrementStat(ClientStat.CLONE_ATTACK, 1);
 
-                sendEffects(cloneOwner, event.getLivingDamagee());
+                final LivingEntity target = event.getLivingDamagee();
+                scopeOf(cloneOwner, clone).run(() -> sendEffects(cloneOwner, target));
                 return;
             }
         }
@@ -309,6 +312,15 @@ public class CloneInteraction extends SkillInteraction<Clone> implements Listene
             event.setDroppedExp(0);
             clones.remove(player).forEach(data -> removeClone(data.mob()));
         }
+    }
+
+    /**
+     * @return the marks of the cast that made the clone
+     */
+    private @NotNull CastScope.Captured scopeOf(@Nullable Player owner, @NotNull Vindicator mob) {
+        final List<CloneData> data = clones.get(owner);
+        return data == null ? CastScope.Captured.NONE : data.stream().filter(clone -> clone.mob() == mob)
+                .findFirst().map(CloneData::scope).orElse(CastScope.Captured.NONE);
     }
 
     private void sendEffects(Player owner, LivingEntity target) {

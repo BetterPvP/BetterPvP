@@ -4,25 +4,22 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.CastScope;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
 /**
- * Echo's state (CLANS-220): schedules the recasts, and knows which player is recasting which skill right now, so the
- * echo's reduced strength applies to the numbers the skill reads while it recasts, and to nothing else.
+ * Echo's state (CLANS-220): schedules the recasts, and marks each recast as an echo ({@link CastScope}), so the echo's
+ * reduced strength applies to the numbers the recast reads, including those its later work reads (Fissure's rising
+ * path), and to nothing else.
  */
 @Singleton
 public class Echoes {
 
     private final BiConsumer<Runnable, Long> later;
-    private final Map<UUID, Skill> echoing = new ConcurrentHashMap<>();
 
     @Inject
     Echoes(Champions champions) {
@@ -47,18 +44,14 @@ public class Echoes {
      * Run {@code recast} now, marked as the player's echo of {@code skill}.
      */
     void recast(@NotNull Player player, @NotNull Skill skill, @NotNull Runnable recast) {
-        echoing.put(player.getUniqueId(), skill);
-        try {
-            recast.run();
-        } finally {
-            echoing.remove(player.getUniqueId(), skill);
-        }
+        CastScope.run(player, skill, Echoes.class, recast);
     }
 
     /**
-     * @return whether the player is recasting {@code skill} as an echo right now
+     * @return whether the player's cast of {@code skill} running right now is an echo: its recast, or the later work
+     * of that recast
      */
     public boolean isEchoing(@NotNull Player player, @NotNull Skill skill) {
-        return Objects.equals(echoing.get(player.getUniqueId()), skill);
+        return CastScope.isMarked(player, skill, Echoes.class);
     }
 }

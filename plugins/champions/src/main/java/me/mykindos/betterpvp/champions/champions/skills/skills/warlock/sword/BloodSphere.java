@@ -38,6 +38,8 @@ public class BloodSphere extends Skill implements CooldownSkill {
     private double impactHealthMultiplierIncreasePerLevel;
     private double healthSeconds;
     private double mobHealthModifier;
+    private double crimsonTideSteerSpeed;
+    private double crimsonTideTurnRate;
 
     @Inject
     BloodSphere(Champions champions, ChampionsManager championsManager) {
@@ -114,6 +116,20 @@ public class BloodSphere extends Skill implements CooldownSkill {
         return applyTravelSpeed;
     }
 
+    /**
+     * @return the most a Crimson Tide orb travels at while it is steered, in blocks per second
+     */
+    double getCrimsonTideSteerSpeed() {
+        return crimsonTideSteerSpeed;
+    }
+
+    /**
+     * @return the most a Crimson Tide orb turns by in a tick while it is steered, in degrees
+     */
+    double getCrimsonTideTurnRate() {
+        return crimsonTideTurnRate;
+    }
+
     double getHealthSeconds() {
         return healthSeconds;
     }
@@ -132,6 +148,8 @@ public class BloodSphere extends Skill implements CooldownSkill {
         this.applyRadiusIncreasePerLevel = getConfig("applyRadiusIncreasePerLevel", 0.0, Double.class);
         this.passiveTravelSpeed = getConfig("passiveTravelSpeed", 16.0, Double.class);
         this.applyTravelSpeed = getConfig("applyTravelSpeed", 6.0, Double.class);
+        this.crimsonTideSteerSpeed = getConfig("crimsonTideSteerSpeed", 8.0, Double.class);
+        this.crimsonTideTurnRate = getConfig("crimsonTideTurnRate", 12.0, Double.class);
         this.damagePerSecond = getConfig("damagePerSecond", 5.0, Double.class);
         this.damageIncreasePerLevel = getConfig("damageIncreasePerLevel", 1.0, Double.class);
         this.regenPerSecond = getConfig("regenPerSecond", 8.0, Double.class);

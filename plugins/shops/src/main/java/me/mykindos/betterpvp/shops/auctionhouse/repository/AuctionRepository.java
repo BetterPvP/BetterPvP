@@ -70,13 +70,13 @@ public class AuctionRepository implements IRepository<Auction> {
                     .leftJoin(CLIENTS.as("buyer_clients"))
                     .on(AUCTION_TRANSACTION_HISTORY.BUYER.eq(CLIENTS.as("buyer_clients").ID))
                     .where(AUCTIONS.REALM.eq(Core.getCurrentRealm().getId()))
+                    // A delivered sale stays on the books until its seller is paid. The rest is history, left unread.
+                    .and(DSL.not(DSL.condition(AUCTIONS.DELIVERED).and(DSL.condition(PROCEEDS_PAID))))
                     .fetch();
 
             for (var result : results) {
                 boolean delivered = result.get(AUCTIONS.DELIVERED);
                 final boolean proceedsPaid = result.get(PROCEEDS_PAID);
-                // A delivered sale stays on the books until its seller is paid
-                if (delivered && proceedsPaid) continue;
 
                 Long auctionID = result.get(AUCTIONS.ID);
                 UUID seller = UUID.fromString(result.get(CLIENTS.UUID));

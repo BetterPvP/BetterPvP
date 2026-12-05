@@ -81,7 +81,7 @@ public class ClientIps extends TableImpl<ClientIpsRecord> {
     /**
      * The column <code>public.client_ips.last_seen</code>.
      */
-    public final TableField<ClientIpsRecord, Long> LAST_SEEN = createField(DSL.name("last_seen"), SQLDataType.BIGINT.nullable(false), this, "");
+    public final TableField<ClientIpsRecord, Long> LAST_SEEN = createField(DSL.name("last_seen"), SQLDataType.BIGINT.nullable(false).defaultValue(DSL.field(DSL.raw("EXTRACT(epoch FROM now())"), SQLDataType.BIGINT)), this, "");
 
     private ClientIps(Name alias, Table<ClientIpsRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);

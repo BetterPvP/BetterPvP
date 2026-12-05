@@ -23,4 +23,5 @@ public class Indexes {
     // -------------------------------------------------------------------------
 
     public static final Index AUCTIONS_SERVER_SEASON_GAMER_INDEX = Internal.createIndex(DSL.name("auctions_server_season_gamer_index"), Auctions.AUCTIONS, new OrderField[] { Auctions.AUCTIONS.REALM, Auctions.AUCTIONS.CLIENT }, false);
+    public static final Index IDX_AUCTIONS_ON_THE_BOOKS = Internal.createIndex(DSL.name("idx_auctions_on_the_books"), Auctions.AUCTIONS, new OrderField[] { Auctions.AUCTIONS.REALM }, false);
 }

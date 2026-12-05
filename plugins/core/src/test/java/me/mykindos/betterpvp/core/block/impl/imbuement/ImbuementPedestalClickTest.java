@@ -91,6 +91,12 @@ class ImbuementPedestalClickTest {
     }
 
     @Test
+    @DisplayName("the pedestal takes left clicks, so the start of a survival dig on it reaches it as one")
+    void takesLeftClicks() {
+        assertTrue(pedestal.takesLeftClicks());
+    }
+
+    @Test
     @DisplayName("a refused crystal placed after its item goes back to the hand, the rest of the stack with it")
     void refusedCrystalAfterItemGoesBack() {
         hold(new ItemStack(Material.IRON_AXE));

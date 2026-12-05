@@ -54,6 +54,15 @@ public abstract class SmartBlock {
     }
 
     /**
+     * Whether a left click is part of this block's use, such as a pedestal handing back an item. Only then does the
+     * start of a survival dig reach {@link #handleClick} as a left click: every other block is just dug, so swinging at
+     * it raises no interaction.
+     */
+    public boolean takesLeftClicks() {
+        return false;
+    }
+
+    /**
      * @return the name of the block
      */
     public String getName() {

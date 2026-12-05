@@ -45,7 +45,8 @@ import java.util.UUID;
  * sees them, so a survival left click never raises a {@code LEFT_CLICK_BLOCK} interact: it only starts a dig, which
  * raises {@link BlockDamageEvent}. Creative clicks do raise the interact, but the framework destroys the block after it
  * even when the interact is cancelled. So a left click is passed on from either event, at most once a tick, and a left
- * click the block takes as its own (a pedestal handing back an item) stops the dig or the creative destroy.
+ * click the block takes as its own (a pedestal handing back an item) stops the dig or the creative destroy. A dig is
+ * only a left click on a block that {@linkplain SmartBlock#takesLeftClicks() takes them}: anything else is simply dug.
  */
 @Singleton
 public class PackSmartBlockInteractionService implements SmartBlockInteractionService, Listener {
@@ -93,11 +94,13 @@ public class PackSmartBlockInteractionService implements SmartBlockInteractionSe
 
     /**
      * The start of a survival dig, which is the only sign of a survival left click (see the class comment). A left
-     * click the block takes stops the dig, so the block doesn't start breaking under it.
+     * click the block takes stops the dig, so the block doesn't start breaking under it. Blocks that have no use for a
+     * left click don't hear about the dig, so swinging at someone else's furniture neither plays its click nor raises a
+     * denied interaction on every swing.
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDamage(BlockDamageEvent event) {
-        factory.from(event.getBlock()).ifPresent(block -> {
+        factory.from(event.getBlock()).filter(block -> block.getType().takesLeftClicks()).ifPresent(block -> {
             if (leftClick(event.getPlayer(), block)) {
                 event.setCancelled(true);
             }

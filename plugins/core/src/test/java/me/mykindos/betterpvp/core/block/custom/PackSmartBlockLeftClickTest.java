@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.block.custom;
 
 import me.mykindos.betterpvp.core.block.SmartBlock;
 import me.mykindos.betterpvp.core.block.SmartBlockInstance;
+import me.mykindos.betterpvp.core.block.SmartBlockInteractEvent;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -57,6 +58,7 @@ class PackSmartBlockLeftClickTest {
         handle.setType(Material.BARRIER);
         final SmartBlockInstance instance = new SmartBlockInstance(type, handle, null);
         when(factory.from(any(Block.class))).thenReturn(Optional.of(instance));
+        when(type.takesLeftClicks()).thenReturn(true);
         service = new PackSmartBlockInteractionService(factory, mock(NoteBlockStates.class), mock(ItemFactory.class));
     }
 
@@ -83,6 +85,19 @@ class PackSmartBlockLeftClickTest {
         final BlockDamageEvent dig = damage();
         service.onDamage(dig);
         assertFalse(dig.isCancelled());
+    }
+
+    @Test
+    @DisplayName("a dig on a block with no use for a left click is just a dig: no click and no interaction")
+    void digOnABlockThatTakesNoLeftClicks() {
+        when(type.takesLeftClicks()).thenReturn(false);
+
+        final BlockDamageEvent dig = damage();
+        service.onDamage(dig);
+
+        assertFalse(dig.isCancelled());
+        server.getPluginManager().assertEventNotFired(SmartBlockInteractEvent.class);
+        verify(type, never()).handleClick(any(), any(), any());
     }
 
     @Test

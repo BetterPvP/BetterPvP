@@ -44,7 +44,7 @@ class CoreConfigModuleTest {
             assertNotNull(config.get(), provider.getName());
         }
 
-        assertEquals(20, providers.size());
+        assertEquals(21, providers.size());
         assertEquals(providers.size(), reloadables.size());
         assertFalse(file.getKeys(false).isEmpty());
         verify(core, atLeast(providers.size())).saveConfig();

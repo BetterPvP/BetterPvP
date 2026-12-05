@@ -18,6 +18,7 @@ import me.mykindos.betterpvp.core.framework.metrics.MetricsConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdaterConfig;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerConfig;
 import me.mykindos.betterpvp.core.item.overload.OverloadConfig;
+import me.mykindos.betterpvp.core.logging.retention.RetentionConfig;
 import me.mykindos.betterpvp.core.repair.RepairConfig;
 import me.mykindos.betterpvp.core.repair.SalvageConfig;
 import me.mykindos.betterpvp.core.resourcepack.ResourcePackConfig;
@@ -114,6 +115,12 @@ interface CoreConfigModule {
     @Singleton
     static TypedConfig<ResourcePackConfig> resourcePackConfig(Core core) {
         return TypedConfig.of(core, "config", ResourcePackConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<RetentionConfig> retentionConfig(Core core) {
+        return TypedConfig.of(core, "config", RetentionConfig::read);
     }
 
     @Provides

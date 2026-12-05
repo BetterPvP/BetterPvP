@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.jooq.tables.GetWorldLogsForBlock;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.WorldLogsMetadataRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.WorldLogsRecord;
-import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
 import org.jooq.DSLContext;
@@ -39,14 +38,10 @@ public class WorldLogRepository {
     private static final Gson GSON = new Gson();
 
     @Inject
-    WorldLogRepository(Database database, Core core) {
+    WorldLogRepository(Database database) {
         this.database = database;
 
         createPartitions();
-
-        UtilServer.runTaskTimer(core, () -> {
-            purgeLogs(7);
-        }, 100L, 20 * 60 * 60L);
     }
 
     public void createPartitions() {
@@ -248,24 +243,6 @@ public class WorldLogRepository {
                 block.getWorld().getName(),
                 block.getX(), block.getY(), block.getZ(),
                 10, 0);
-    }
-
-    public void purgeLogs(int days) {
-        Instant cutoff = Instant.now().minusSeconds(days * 24L * 60L * 60L);
-
-        database.getAsyncDslContext().executeAsyncVoid(ctx -> {
-            int deletedRows = ctx.deleteFrom(WORLD_LOGS)
-                    .where(WORLD_LOGS.REALM.eq(Core.getCurrentRealm().getId()))
-                    .and(WORLD_LOGS.TIME.le(cutoff.toEpochMilli()))
-                    .limit(100000)
-                    .execute();
-
-            log.info("Finished purging world_logs, deleted {} rows", deletedRows).submit();
-        }).exceptionally(ex -> {
-            log.error("Failed to purge world logs", ex).submit();
-            return null;
-        });
-
     }
 
 }

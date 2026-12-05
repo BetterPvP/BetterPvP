@@ -97,9 +97,9 @@ class SkillAugmentRegistryTest {
                 assertFalse(augmentTier.canApply(crystal), "A crystal can't hold a crystal");
             }
         }
-        assertEquals(48, tiers);
-        assertEquals(48, registry.getCrystals().size());
-        assertEquals(48, registered.size());
+        assertEquals(54, tiers);
+        assertEquals(54, registry.getCrystals().size());
+        assertEquals(54, registered.size());
     }
 
     @Test
@@ -130,8 +130,11 @@ class SkillAugmentRegistryTest {
                 continue;
             }
             final List<Skill> targets = skills.stream().filter(augment::appliesTo).toList();
-            assertEquals(1, targets.size(), augment.getId() + " targets " + targets);
-            assertEquals(augment.getSkillType(), targets.getFirst().getType(), augment.getId());
+            assertEquals(1 + augment.getAlternativeSkillNames().size(), targets.size(),
+                    augment.getId() + " targets " + targets);
+            for (Skill target : targets) {
+                assertEquals(augment.getSkillType(), target.getType(), augment.getId());
+            }
         }
     }
 
@@ -185,7 +188,7 @@ class SkillAugmentRegistryTest {
         assertEquals(List.of(), gated);
         for (String id : List.of("shadowstep", "ambush", "juggernaut", "boomerang", "maelstrom", "grappling-hook",
                 "crimson-tide", "blood-pact", "meteor", "glacial-wall", "cluster-bomb", "wildfire", "multishot",
-                "echo")) {
+                "echo", "shockwave", "overcharge", "cleave", "aftershock", "rampage", "bellow")) {
             assertTrue(registry.getAugment(id).orElseThrow().isObtainable(), id);
         }
         assertFalse(registry.getObtainableAugments().stream().anyMatch(augment -> gated.contains(augment.getId())));

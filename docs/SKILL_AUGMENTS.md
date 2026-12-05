@@ -15,8 +15,9 @@ These were decided on CLANS-207 and are repeated here so this doc stands on its 
 - Socketing is permanent. The crystal is used up, and nothing can be removed.
 - Bonus levels can take a skill past its `maxLevel`, with no cap. Floors keep the numbers sane (see
   [Floors](#floors)).
-- Each augment has a **base rarity**. Each tier above I moves it up one rarity step. No tier ever reaches Mythical,
-  which stays reserved, so an augment has at most `LEGENDARY - base + 1` tiers.
+- Each augment has a **base rarity**. Each tier above I moves it up one rarity step. No tier ever climbs to Mythical,
+  so an augment has at most `LEGENDARY - base + 1` tiers. Only a single-tier skill-specific override may be Mythical
+  from the start (CLANS-300); rerolls never give one, so Mythical crystals only drop.
 - Only level and stat augments have tiers. Every behaviour override, generic or skill-specific, has a single tier.
 - A behaviour override changes the skill only for the player who has it. Everyone else keeps the normal skill. At
   most one override applies to a skill for a player.
@@ -185,6 +186,22 @@ unidentified augment.
 | `second-chance` | Second Chance | Assassin · Recall (passive A) | L | `ChargeOverrides.extraCharges`: Recall holds 2 charges, so it can be used twice before its cooldown. | 10 | 10 |
 | `rewind` | Rewind | Assassin · Recall (passive A) | M | `AxeReadyInteraction` is Recall followed by `SkillCooldowns.makeReady(player, SkillType.AXE)`: the axe skill's cooldown resets, or its charges refill. | 2 | 2 |
 | `vanishing-act` | Vanishing Act | Assassin · Smoke Bomb (passive A) | M | `AxeReadyInteraction` is Smoke Bomb followed by the same `makeReady`. | 2 | 2 |
+
+## Knight and Brute second wave (CLANS-300)
+
+Single-tier skill-specific overrides, bound in `KnightOverrides` and `BruteOverrides`.
+
+| Augment | Skill | Rarity | What it does |
+|---|---|---|---|
+| Shockwave | Hilt Smash | Legendary | A landed smash sends a `radius` (3) block shockwave from the enemy hit: every other enemy in it takes `damage` (50%) of the smash's damage and is knocked away. |
+| Overcharge | Swordsmanship or Deflection | Legendary | One crystal for either Knight Passive A: `ChargeOverrides.raiseChargeCap`, +`charges` (1). The catalogue names the second skill with `orSkill(...)`. |
+| Cleave | Skullsplitter | Mythical | The axe pierces up to `enemies` (2) enemies; once one throw has hit that many, `SkillCooldowns.reset`. |
+| Aftershock | Seismic Slam | Mythical | The fall bonus per 10 blocks (and its cap) ×`fall-damage-multiplier` (2); each enemy the landing hits takes `cooldown-per-hit` (25%) of the full cooldown off. |
+| Rampage | Takedown | Legendary | Lunge velocity +`velocity-increase` (35%); the lunge takes down every enemy it meets, each once, until landing; its first hit takes `cooldown-on-hit` (50%) of the full cooldown off. |
+| Bellow | Threatening Shout | Legendary | The skill's own behaviour with `RADIUS` ×`radius-multiplier` (1.5). |
+
+Seismic Slam and Takedown expose small hooks (`slammed`, `fallBonusMultiplier`; `velocityStrength`, `canHit`,
+`collide`) that Aftershock and Rampage override, so the leap, dive and lunge stay the skills' own code.
 
 ## Stacking
 

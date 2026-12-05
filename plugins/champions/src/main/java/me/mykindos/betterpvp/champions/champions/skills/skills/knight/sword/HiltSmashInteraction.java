@@ -110,7 +110,10 @@ public class HiltSmashInteraction extends SkillInteraction<HiltSmash> implements
         }
     }
 
-    void smash(Player player, int level, @Nullable LivingEntity ent) {
+    /**
+     * @return the enemy smashed, or null on a miss
+     */
+    @Nullable LivingEntity smash(Player player, int level, @Nullable LivingEntity ent) {
         boolean withinRange = ent != null && UtilMath.offset(player, ent) <= skill.getHitDistance();
         boolean isFriendly = false;
 
@@ -121,6 +124,7 @@ public class HiltSmashInteraction extends SkillInteraction<HiltSmash> implements
         if (ent == null || !withinRange || isFriendly) {
             UtilMessage.message(player, skill.getClassType().getDisplayName(), "champions.skill.knight.hilt-smash.failed", skill.getDisplayName().color(NamedTextColor.GREEN), Component.text(String.valueOf(level), NamedTextColor.GREEN));
             player.getWorld().playSound(player.getLocation(), Sound.ENTITY_IRON_GOLEM_ATTACK, 1.0F, 0.0F);
+            return null;
         } else {
             UtilMessage.message(ent, skill.getClassType().getDisplayName(), "champions.skill.hit-by", Component.text(player.getName(), NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN).append(Component.text(" " + level, NamedTextColor.GREEN)));
             effects.addEffect(ent, player, EffectTypes.SLOWNESS, skill.getSlowStrength(), (long) (skill.getDuration(level) * 1000));
@@ -128,6 +132,7 @@ public class HiltSmashInteraction extends SkillInteraction<HiltSmash> implements
             damageEventProcessor.processDamageEvent(new DamageEvent(ent, player, null, new SkillDamageCause(skill),
                     skill.getDamage(level), skill.getName()));
             player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR, 1.0F, 1.2F);
+            return ent;
         }
     }
 }

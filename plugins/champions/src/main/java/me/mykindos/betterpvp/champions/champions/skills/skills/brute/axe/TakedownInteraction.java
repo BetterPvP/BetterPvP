@@ -98,7 +98,7 @@ public class TakedownInteraction extends SkillInteraction<Takedown> {
 
     @Override
     protected @NotNull InteractionResult start(@NotNull Player player, int level, @NotNull InteractionContext context) {
-        VelocityData velocityData = new VelocityData(player.getLocation().getDirection(), skill.getVelocityStrength(),
+        VelocityData velocityData = new VelocityData(player.getLocation().getDirection(), velocityStrength(),
                 false, 0.0D, 0.4D, 0.6D, false);
         UtilVelocity.velocity(player, null, velocityData, VelocityType.CUSTOM);
         taskScheduler.addTask(new BPVPTask(player.getUniqueId(), uuid -> !Footing.isGrounded(uuid), uuid -> {
@@ -133,15 +133,17 @@ public class TakedownInteraction extends SkillInteraction<Takedown> {
         final Optional<LivingEntity> hit = UtilEntity.interpolateCollision(midpoint,
                         midpoint.clone().add(velocity),
                         (float) 0.9,
-                        ent -> UtilEntity.IS_ENEMY.test(player, ent))
+                        ent -> UtilEntity.IS_ENEMY.test(player, ent) && ent instanceof LivingEntity living
+                                && canHit(player, living))
                 .map(RayTraceResult::getHitEntity).map(LivingEntity.class::cast);
 
         if (hit.isPresent()) {
             if (hit.get().getType() == EntityType.ARMOR_STAND || hit.get().hasMetadata("AlmPet")) {
                 return;
             }
-            state.remove(player.getUniqueId(), LUNGING);
-            doTakedown(player, level, hit.get());
+            if (collide(player, level, hit.get())) {
+                state.remove(player.getUniqueId(), LUNGING);
+            }
             return;
         }
 
@@ -149,6 +151,30 @@ public class TakedownInteraction extends SkillInteraction<Takedown> {
                 || player.getGameMode() == GameMode.SPECTATOR) {
             state.remove(player.getUniqueId(), LUNGING);
         }
+    }
+
+    /**
+     * @return how hard the lunge throws the brute: the skill's velocity by default
+     */
+    protected double velocityStrength() {
+        return skill.getVelocityStrength();
+    }
+
+    /**
+     * @return whether the lunge can still run into {@code target}: always, by default, as the first hit ends it
+     */
+    protected boolean canHit(@NotNull Player player, @NotNull LivingEntity target) {
+        return true;
+    }
+
+    /**
+     * The lunge runs into {@code target}.
+     *
+     * @return whether the lunge ends: by default it does, on its first hit
+     */
+    protected boolean collide(@NotNull Player player, int level, @NotNull LivingEntity target) {
+        doTakedown(player, level, target);
+        return true;
     }
 
     /** The lunge runs into {@code target}. */

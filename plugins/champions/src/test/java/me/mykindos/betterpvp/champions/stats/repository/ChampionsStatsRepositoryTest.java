@@ -116,7 +116,6 @@ class ChampionsStatsRepositoryTest {
         assertEquals(7, knight.getHighestKillStreak());
     }
 
-    @Disabled("CLANS-251 get_champions_data counts assists from every realm, while kills and deaths are this realm's")
     @Test
     void anotherSeasonsAssistsDoNotCount() {
         stats(100, 1, "KNIGHT", 1_500, 0, 0);

@@ -5,11 +5,17 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.CastScope;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileSkillInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModification;
+import me.mykindos.betterpvp.champions.item.augment.OverrideStats;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.BiConsumer;
+
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.STRENGTH;
 
 /**
  * Echo's state (CLANS-220): schedules the recasts, and marks each recast as an echo ({@link CastScope}), so the echo's
@@ -18,6 +24,17 @@ import java.util.function.BiConsumer;
  */
 @Singleton
 public class Echoes {
+
+    /**
+     * Echo's reduced strength on the damage, healing and duration its recast reads. A projectile skill's echo carries
+     * its strength on the projectile instead, so its reads keep their full value.
+     */
+    public static final OverrideStats RECAST_STRENGTH = (use, stat) ->
+            (stat == SkillStat.DAMAGE || stat == SkillStat.HEALING || stat == SkillStat.DURATION)
+                    && !(use.own() instanceof ProjectileSkillInteraction<?, ?>)
+                    && isEchoing(use.player(), use.skill())
+                    ? SkillStatModification.multiplier(use.value(STRENGTH))
+                    : SkillStatModification.NONE;
 
     private final BiConsumer<Runnable, Long> later;
 
@@ -51,7 +68,7 @@ public class Echoes {
      * @return whether the player's cast of {@code skill} running right now is an echo: its recast, or the later work
      * of that recast
      */
-    public boolean isEchoing(@NotNull Player player, @NotNull Skill skill) {
+    public static boolean isEchoing(@NotNull Player player, @NotNull Skill skill) {
         return CastScope.isMarked(player, skill, Echoes.class);
     }
 }

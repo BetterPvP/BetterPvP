@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.champions.item.augment.AugmentContext;
 import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
 import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
+import me.mykindos.betterpvp.champions.item.augment.OverrideStats;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
@@ -122,10 +123,12 @@ class MageOverridesTest {
     @DisplayName("Meteor's explosion is 1.5x as wide and deals 25% more damage, and leaves other stats alone")
     void meteorStats() {
         final SkillAugmentTier tier = tier("meteor", 1);
+        final OverrideStats meteorStats = tier.getAugment().getOverrideStats();
+        final OverrideStats.Use use = new OverrideStats.Use(alice, fireBlast, fireBlastBase, tier);
 
-        assertEquals(1.5, meteor.stat(alice, fireBlast, SkillStat.RADIUS, tier).multiplier(), DELTA);
-        assertEquals(1.25, meteor.stat(alice, fireBlast, SkillStat.DAMAGE, tier).multiplier(), DELTA);
-        assertEquals(SkillStatModification.NONE, meteor.stat(alice, fireBlast, SkillStat.COOLDOWN, tier));
+        assertEquals(1.5, meteorStats.change(use, SkillStat.RADIUS).multiplier(), DELTA);
+        assertEquals(1.25, meteorStats.change(use, SkillStat.DAMAGE).multiplier(), DELTA);
+        assertEquals(SkillStatModification.NONE, meteorStats.change(use, SkillStat.COOLDOWN));
     }
 
     @Test

@@ -11,6 +11,6 @@ public final class TestOverrideStats {
     }
 
     public static @NotNull OverrideStatModifier of(@NotNull AugmentSkillOverrides overrides) {
-        return new OverrideStatModifier(() -> overrides);
+        return new OverrideStatModifier(overrides.choice());
     }
 }

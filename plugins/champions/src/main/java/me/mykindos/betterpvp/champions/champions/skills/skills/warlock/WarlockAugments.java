@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword.Lee
 import me.mykindos.betterpvp.champions.item.augment.AugmentId;
 import me.mykindos.betterpvp.champions.item.augment.AugmentKind;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
+import me.mykindos.betterpvp.champions.item.augment.override.ChargeOverrides;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 
@@ -60,6 +61,8 @@ public interface WarlockAugments {
                 SkillAugment.builder(TWIN_SHADE, "Twin Shade", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.WARLOCK, Clone.class, SkillType.AXE)
                         .value(CHARGES, 2)
+                        // Clone holds one use of its own: the crystal's charges are that and one more
+                        .overrideStats(ChargeOverrides.EXTRA_CHARGES)
                         .rerollWeight(3).build(),
                 SkillAugment.builder(CHAIN_OF_SOULS, "Chain of Souls", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
                         .skill(Role.WARLOCK, SoulBonds.class, SkillType.PASSIVE_A)

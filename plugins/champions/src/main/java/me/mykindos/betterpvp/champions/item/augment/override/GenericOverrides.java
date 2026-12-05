@@ -5,34 +5,27 @@ import dagger.Provides;
 import dagger.multibindings.IntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractions;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrowSkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileOverride;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileSkillInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
-import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModification;
 import me.mykindos.betterpvp.champions.item.augment.AugmentId;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
-import me.mykindos.betterpvp.champions.item.augment.SkillOverride.StatChange;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.COOLDOWN_MULTIPLIER;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DAMAGE;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DELAY;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.JUMPS;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.PIERCES;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.PROJECTILES;
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RADIUS_MULTIPLIER;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RANGE;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.SPREAD;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.STRENGTH;
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.STRENGTH_INCREASE;
 import static me.mykindos.betterpvp.champions.item.augment.GenericAugments.CHAIN;
 import static me.mykindos.betterpvp.champions.item.augment.GenericAugments.CONCENTRATED;
 import static me.mykindos.betterpvp.champions.item.augment.GenericAugments.ECHO;
@@ -63,8 +56,9 @@ import static me.mykindos.betterpvp.champions.item.augment.GenericAugments.PIERC
  * <p>
  * <b>Echo</b> casts the skill again a moment later at reduced strength ({@link EchoInteraction}), except a prepared
  * arrow, whose use only readies the next shot; <b>Concentrated</b>
- * shrinks the skill's area and raises its damage ({@link ConcentratedInteraction}). Their multipliers are stat
- * changes, so they show in the skill's description and costs for the player they apply to.
+ * shrinks the skill's area and raises its damage ({@link ConcentratedInteraction}). Their multipliers are the
+ * augments' {@link me.mykindos.betterpvp.champions.item.augment.OverrideStats}, so they show in the skill's
+ * description and costs for the player they apply to.
  */
 @Module
 public interface GenericOverrides {
@@ -80,7 +74,7 @@ public interface GenericOverrides {
                     .withSpread(Math.max(modifiers.spread(), spread))
                     .withDamageMultiplier(modifiers.damageMultiplier() * damage)
                     .withSharedHits();
-        }).withStats(StatChange.multiplier(SkillStat.COOLDOWN, COOLDOWN_MULTIPLIER));
+        });
     }
 
     @Provides
@@ -106,29 +100,14 @@ public interface GenericOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride echo(SkillInteractions interactions, Echoes echoes) {
-        return SkillOverride.wrapping(ECHO, (base, tier) -> echo(base, tier, echoes))
-                .withStats(StatChange.multiplier(SkillStat.COOLDOWN, COOLDOWN_MULTIPLIER)
-                        .and((player, skill, stat, tier) -> {
-                            if (stat != SkillStat.DAMAGE && stat != SkillStat.HEALING && stat != SkillStat.DURATION
-                                    || !echoes.isEchoing(player, skill)
-                                    || interactions.get(skill) instanceof ProjectileSkillInteraction<?, ?>) {
-                                return SkillStatModification.NONE;
-                            }
-                            return SkillStatModification.multiplier(
-                                    tier.value(STRENGTH));
-                        }));
+    static SkillOverride echo(Echoes echoes) {
+        return SkillOverride.wrapping(ECHO, (base, tier) -> echo(base, tier, echoes));
     }
 
     @Provides
     @IntoSet
     static SkillOverride concentrated() {
-        return SkillOverride.wrapping(CONCENTRATED, (base, tier) -> new ConcentratedInteraction<>(base))
-                .withStats(StatChange.multiplier(SkillStat.RADIUS, RADIUS_MULTIPLIER)
-                        .and((player, skill, stat, tier) -> stat == SkillStat.DAMAGE || stat == SkillStat.HEALING
-                                ? SkillStatModification.multiplier(
-                                1 + tier.value(STRENGTH_INCREASE))
-                                : SkillStatModification.NONE));
+        return SkillOverride.wrapping(CONCENTRATED, (base, tier) -> new ConcentratedInteraction<>(base));
     }
 
     private static <S extends Skill> @NotNull EchoInteraction<S> echo(@NotNull SkillInteraction<S> base,

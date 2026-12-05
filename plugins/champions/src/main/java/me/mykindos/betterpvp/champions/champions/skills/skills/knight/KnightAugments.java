@@ -12,9 +12,11 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.knight.passives.S
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.DefensiveStance;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.HiltSmash;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.Riposte;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.item.augment.AugmentId;
 import me.mykindos.betterpvp.champions.item.augment.AugmentKind;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
+import me.mykindos.betterpvp.champions.item.augment.OverrideStats;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 
@@ -65,6 +67,7 @@ public interface KnightAugments {
                 SkillAugment.builder(OVERCHARGE, "Overcharge", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.KNIGHT, Swordsmanship.class, SkillType.PASSIVE_A).orSkill(Deflection.class)
                         .value(CHARGES, 1)
+                        .overrideStats(OverrideStats.flat(SkillStat.CHARGES, CHARGES))
                         .rerollWeight(12).build(),
                 // Knight third wave (CLANS-305)
                 SkillAugment.builder(COUNTERSTRIKE, "Counterstrike", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)

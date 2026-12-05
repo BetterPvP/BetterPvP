@@ -22,8 +22,6 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow.RopedA
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow.TriShotInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow.VolleyInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow.WildfireInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
-import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModification;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
 import me.mykindos.betterpvp.champions.item.augment.override.ChargeOverrides;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
@@ -32,7 +30,6 @@ import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
 
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.BOMBLETS;
-import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.CHARGES;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.COOLDOWN_SECONDS_PER_HIT;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DAMAGE;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DELAY;
@@ -131,9 +128,6 @@ public interface RangerOverrides {
                                       PreparedArrows arrows, TaskScheduler tasks, EffectManager effects,
                                       SkillCharges charges) {
         return SkillOverride.ofSkill(DOUBLE_TETHER, ropedArrow.getSkill(),
-                        tier -> new DoubleTetherInteraction(ropedArrow, levels, costs, arrows, tasks, effects, charges))
-                .withStats((player, skill, stat, tier) -> stat == SkillStat.CHARGES
-                        ? SkillStatModification.flat(tier.value(CHARGES) - 1)
-                        : SkillStatModification.NONE);
+                tier -> new DoubleTetherInteraction(ropedArrow, levels, costs, arrows, tasks, effects, charges));
     }
 }

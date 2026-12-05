@@ -10,9 +10,11 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.SmokeBomb;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.Sever;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.Slash;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.item.augment.AugmentId;
 import me.mykindos.betterpvp.champions.item.augment.AugmentKind;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
+import me.mykindos.betterpvp.champions.item.augment.OverrideStats;
 import me.mykindos.betterpvp.champions.item.augment.override.ChargeOverrides;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
@@ -49,6 +51,7 @@ public interface AssassinAugments {
                 SkillAugment.builder(SHADOWSTEP, "Shadowstep", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Blink.class, SkillType.AXE)
                         .value(COOLDOWN_INCREASE, 2)
+                        .overrideStats(OverrideStats.flat(SkillStat.COOLDOWN, COOLDOWN_INCREASE))
                         .rerollWeight(10).build(),
                 SkillAugment.builder(AMBUSH, "Ambush", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .formerTiers(2).skill(Role.ASSASSIN, Backstab.class, SkillType.PASSIVE_B)
@@ -58,7 +61,7 @@ public interface AssassinAugments {
                 SkillAugment.builder(TWIN_EDGE, "Twin Edge", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Sever.class, SkillType.SWORD)
                         .value(CHARGES, 2)
-                        .rewrites(ChargeOverrides::takesExtraCharges)
+                        .rewrites(ChargeOverrides::takesExtraCharges).overrideStats(ChargeOverrides.EXTRA_CHARGES)
                         .rerollWeight(10).build(),
                 SkillAugment.builder(FRENZY, "Frenzy", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Slash.class, SkillType.SWORD)
@@ -66,7 +69,7 @@ public interface AssassinAugments {
                 SkillAugment.builder(BOUNDING, "Bounding", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Leap.class, SkillType.AXE)
                         .value(CHARGES, 3)
-                        .rewrites(ChargeOverrides::takesExtraCharges)
+                        .rewrites(ChargeOverrides::takesExtraCharges).overrideStats(ChargeOverrides.EXTRA_CHARGES)
                         .rerollWeight(10).build(),
                 SkillAugment.builder(SPRINGHEEL, "Springheel", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Leap.class, SkillType.AXE)
@@ -75,7 +78,7 @@ public interface AssassinAugments {
                 SkillAugment.builder(SECOND_CHANCE, "Second Chance", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Recall.class, SkillType.PASSIVE_A)
                         .value(CHARGES, 2)
-                        .rewrites(ChargeOverrides::takesExtraCharges)
+                        .rewrites(ChargeOverrides::takesExtraCharges).overrideStats(ChargeOverrides.EXTRA_CHARGES)
                         .rerollWeight(10).build(),
                 SkillAugment.builder(REWIND, "Rewind", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.ASSASSIN, Recall.class, SkillType.PASSIVE_A)

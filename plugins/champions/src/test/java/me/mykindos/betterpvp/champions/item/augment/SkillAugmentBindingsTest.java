@@ -143,7 +143,8 @@ class SkillAugmentBindingsTest {
     }
 
     /**
-     * Builds each behaviour, and asks it for every stat, for each skill it changes at each of its augment's tiers. A value read by name that the augment doesn't have throws here rather than when a player uses
+     * Builds each behaviour, and asks its augment's numbers for every stat, for each skill it changes at each of its
+     * augment's tiers. A value read by name that the augment doesn't have throws here rather than when a player uses
      * the skill, and so does a behaviour that can't replace a skill its augment says it rewrites. Values a behaviour
      * only reads while it runs aren't reached.
      */
@@ -169,9 +170,10 @@ class SkillAugmentBindingsTest {
                     } catch (RuntimeException ex) {
                         failures.add(where + " can't be built: " + ex);
                     }
+                    final OverrideStats.Use use = new OverrideStats.Use(player, skill, own, augmentTier);
                     for (SkillStat stat : SkillStat.values()) {
                         try {
-                            override.stat(player, skill, stat, augmentTier);
+                            augment.getOverrideStats().change(use, stat);
                         } catch (RuntimeException ex) {
                             failures.add(where + " can't change " + stat + ": " + ex);
                         }

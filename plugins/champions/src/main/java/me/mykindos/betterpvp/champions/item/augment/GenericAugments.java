@@ -5,10 +5,13 @@ import dagger.Provides;
 import dagger.multibindings.ElementsIntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileSkillInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModification;
 import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.ToggledSkill;
+import me.mykindos.betterpvp.champions.item.augment.override.Echoes;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 
@@ -94,6 +97,7 @@ public interface GenericAugments {
                         .value(COOLDOWN_MULTIPLIER, 1.2)
                         .rewrites((skill, own) -> own instanceof ProjectileSkillInteraction<?, ?> projectile
                                 && projectile.allowsExtraProjectiles())
+                        .overrideStats(OverrideStats.multiplier(SkillStat.COOLDOWN, COOLDOWN_MULTIPLIER))
                         .rerollWeight(35).build(),
                 SkillAugment.builder(PIERCE, "Pierce", AugmentKind.GENERIC_OVERRIDE, EPIC, 1)
                         .formerTiers(2).target(AugmentTarget.ACTIVE).requires(SkillTag.PROJECTILE)
@@ -119,12 +123,18 @@ public interface GenericAugments {
                         // recasting it would only ready it again
                         .rewrites((skill, own) -> own instanceof SkillInteraction<?>
                                 && !(skill instanceof PreparedArrowSkill))
+                        .overrideStats(OverrideStats.multiplier(SkillStat.COOLDOWN, COOLDOWN_MULTIPLIER)
+                                .and(Echoes.RECAST_STRENGTH))
                         .rerollWeight(20).build(),
                 SkillAugment.builder(CONCENTRATED, "Concentrated", AugmentKind.GENERIC_OVERRIDE, LEGENDARY, 1)
                         .formerTiers(3).target(AugmentTarget.ACTIVE).requires(SkillTag.AREA)
                         .value(RADIUS_MULTIPLIER, 0.65)
                         .value(STRENGTH_INCREASE, 0.45)
                         .rewrites((skill, own) -> own instanceof SkillInteraction<?>)
+                        .overrideStats(OverrideStats.multiplier(SkillStat.RADIUS, RADIUS_MULTIPLIER)
+                                .and((use, stat) -> stat == SkillStat.DAMAGE || stat == SkillStat.HEALING
+                                        ? SkillStatModification.multiplier(1 + use.value(STRENGTH_INCREASE))
+                                        : SkillStatModification.NONE))
                         .rerollWeight(40).build()
         ));
     }

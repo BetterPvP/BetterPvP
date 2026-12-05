@@ -66,6 +66,8 @@ public final class SkillAugment {
     /** For a behaviour override, which of the skills it applies to it rewrites, given the skill's own behaviour. */
     @Getter(AccessLevel.NONE)
     private final @NotNull BiPredicate<Skill, SkillInteractionBinding> rewrites;
+    /** For a behaviour override, its own numbers on a skill it rewrites. */
+    private final @NotNull OverrideStats overrideStats;
 
     private SkillAugment(Builder builder) {
         Preconditions.checkArgument(builder.tiers >= 1, "Augment %s has no tiers", builder.id);
@@ -85,7 +87,8 @@ public final class SkillAugment {
         }
         Preconditions.checkArgument(builder.values.stream().map(AugmentValue::name).distinct().count()
                 == builder.values.size(), "Augment %s has two values with the same name", builder.id);
-        Preconditions.checkArgument(builder.kind.isOverride() || builder.rewrites == null,
+        Preconditions.checkArgument(builder.kind.isOverride()
+                        || (builder.rewrites == null && builder.overrideStats == OverrideStats.NONE),
                 "Augment %s says what it rewrites, but is no behaviour override", builder.id);
 
         this.augmentId = builder.id;
@@ -110,6 +113,7 @@ public final class SkillAugment {
         this.rewrites = target == AugmentTarget.SKILL
                 ? (skill, own) -> isTargetSkill(skill) && declared.test(skill, own)
                 : declared;
+        this.overrideStats = builder.overrideStats;
     }
 
     /**
@@ -410,6 +414,7 @@ public final class SkillAugment {
         private final List<AugmentValue> values = new ArrayList<>();
         private int rerollWeight;
         private BiPredicate<Skill, SkillInteractionBinding> rewrites;
+        private OverrideStats overrideStats = OverrideStats.NONE;
 
         private Builder(AugmentId id, String name, AugmentKind kind, ItemRarity baseRarity, int tiers) {
             this.id = id;
@@ -506,6 +511,12 @@ public final class SkillAugment {
          */
         public Builder rewrites(BiPredicate<Skill, SkillInteractionBinding> rewrites) {
             this.rewrites = rewrites;
+            return this;
+        }
+
+        /** For a behaviour override: its own numbers on a skill it rewrites. */
+        public Builder overrideStats(OverrideStats overrideStats) {
+            this.overrideStats = overrideStats;
             return this;
         }
 

@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.champions.item.augment.override;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.CastScope;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractions;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionBinding;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileOverride;
@@ -127,7 +126,7 @@ class BehaviourAugmentsTest {
                         GenericOverrides.multishot(),
                         GenericOverrides.pierce(),
                         GenericOverrides.chain(),
-                        GenericOverrides.echo(SkillInteractions.of(interactions), echoes),
+                        GenericOverrides.echo(echoes),
                         GenericOverrides.concentrated()));
         stats = TestOverrideStats.of(overrides);
     }
@@ -320,7 +319,7 @@ class BehaviourAugmentsTest {
         final AugmentSkillOverrides rewriting = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(worn.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(own)),
-                List.of(GenericOverrides.multishot(), GenericOverrides.echo(SkillInteractions.of(Set.of(own)), echoes)));
+                List.of(GenericOverrides.multishot(), GenericOverrides.echo(echoes)));
         final OverrideStatModifier rewritingStats = TestOverrideStats.of(rewriting);
 
         // Multishot is found first, but Echo is what runs, so its numbers are the ones that apply

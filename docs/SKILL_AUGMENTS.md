@@ -323,6 +323,12 @@ Two per role, all single-tier. One of each pair was designed as the Legendary me
 | `glacial-wall` | Glacial Wall | Mage · Ice Prison (axe) | L | 1 (was 2) | Instead of a sphere, builds a 3-high ice wall facing you where the orb lands, 7 blocks wide. It lasts as long as the prison would. | 20 | 20 |
 | `cluster-bomb` | Cluster Bomb | Ranger · Explosive Arrow (bow) | L | 1 | The explosion throws out 4 bomblets that each explode 0.5 s later for 40% damage in half the radius. | 6 | 10 |
 | `wildfire` | Wildfire | Ranger · Napalm Arrow (bow) | L | 1 (was 3) | The napalm field grows by 1 block a second, up to +4 blocks of radius. | 20 | 20 |
+| `twin-gale` | Twin Gale | Ranger · Wind Dagger (sword) | M | 1 | Wind Dagger holds 2 charges, one coming back each cooldown (CLANS-301). | 3 | 3 |
+| `fleetfoot` | Fleetfoot | Ranger · Agility (axe) | E | 1 | Agility gives Speed IV instead of Speed III (CLANS-301). | 8 | 8 |
+| `tailwind` | Tailwind | Ranger · Wind Burst (axe) | L | 1 | Wind Burst holds 2 charges, one coming back each cooldown (CLANS-301). | 8 | 8 |
+| `quickdraw` | Quickdraw | Ranger · Tri-Shot (bow) | L | 1 | Each trident hit takes 1 s off Tri-Shot's cooldown. Hits before the cooldown starts count once it does (CLANS-301). | 8 | 8 |
+| `volley` | Volley | Ranger · Tri-Shot (bow) | M | 1 | Each of the volley's own tridents gives back one more trident on its first hit; given-back tridents give nothing back and start no cooldown (CLANS-301). | 3 | 3 |
+| `double-tether` | Double Tether | Ranger · Roped Arrow (bow) | M | 1 | Roped Arrow fires at once on left click, fully drawn, with no bow draw, and holds 2 charges. Still one arrow: no Multishot (CLANS-301). | 3 | 3 |
 | `crimson-tide` | Crimson Tide | Warlock · Blood Sphere (sword) | L | 1 | You steer the orb with your crosshair while you hold right click. Recalling it is instant. | 6 | 10 |
 | `blood-pact` | Blood Pact | Warlock · Bloodshed (axe) | E | 1 (was 2) | The health you sacrifice is also dealt as damage, shared between enemies in the radius, at 75%. | 20 | 20 |
 

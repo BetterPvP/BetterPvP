@@ -50,7 +50,7 @@ public class TriShot extends Skill implements PreparedArrowSkill {
         if (volley == null || !isHolding(player)) {
             return null;
         }
-        final int total = volley.getTotal();
+        final int total = volley.size();
         final int left = Math.max(0, total - volley.getShot());
         return Component.empty().color(NamedTextColor.WHITE).decorate(TextDecoration.BOLD)
                 .append(getDisplayName())
@@ -132,19 +132,51 @@ public class TriShot extends Skill implements PreparedArrowSkill {
 
     /**
      * A readied volley: how many tridents it throws, how many it has thrown, when the last one went, and what each
-     * one carries.
+     * one carries. Its own tridents are the first {@code total}; Volley (CLANS-301) can give back {@code extra} ones
+     * after them, and a volley of only given-back tridents starts no cooldown when it is thrown.
      */
     @Getter
     static final class Volley {
         private final int total;
         private final ProjectileModifiers modifiers;
+        private final boolean startsCooldown;
+        private int extra;
         private int shot;
         @Setter
         private long lastShot;
 
         Volley(int total, @NotNull ProjectileModifiers modifiers) {
+            this(total, modifiers, true);
+        }
+
+        private Volley(int total, @NotNull ProjectileModifiers modifiers, boolean startsCooldown) {
             this.total = total;
             this.modifiers = modifiers;
+            this.startsCooldown = startsCooldown;
+        }
+
+        /**
+         * @return a volley of one given-back trident, readied after the volley it came from was thrown
+         */
+        static @NotNull Volley givenBack(@NotNull ProjectileModifiers modifiers) {
+            final Volley volley = new Volley(0, modifiers, false);
+            volley.extra = 1;
+            return volley;
+        }
+
+        /** @return every trident it throws: its own and those given back */
+        int size() {
+            return total + extra;
+        }
+
+        /** @return whether the next trident thrown is one of the volley's own */
+        boolean nextIsOwn() {
+            return shot < total;
+        }
+
+        /** One more trident to throw, after the others. */
+        void giveBack() {
+            extra++;
         }
 
         void shoot(long now) {

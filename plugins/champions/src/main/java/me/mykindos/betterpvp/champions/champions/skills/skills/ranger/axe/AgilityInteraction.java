@@ -97,10 +97,17 @@ public class AgilityInteraction extends SkillInteraction<Agility> implements Lis
             return InteractionResult.Success.ADVANCE;
         }
         final double duration = skill.stat(player, SkillStat.DURATION, skill.getDuration(level));
-        effects.addEffect(player, EffectTypes.SPEED, skill.getName(), skill.getSpeedStrength(), (long) (duration * 1000));
+        effects.addEffect(player, EffectTypes.SPEED, skill.getName(), speedStrength(level), (long) (duration * 1000));
         player.getWorld().playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.5F, 0.5F);
         state.set(player.getUniqueId(), ACTIVE, new Active((long) (System.currentTimeMillis() + duration * 1000L)));
         return InteractionResult.Success.ADVANCE;
+    }
+
+    /**
+     * @return the level of Speed it gives: the skill's, unless an override (Fleetfoot) changes it
+     */
+    protected int speedStrength(int level) {
+        return skill.getSpeedStrength();
     }
 
     /** Its particles while it lasts, and its end. */

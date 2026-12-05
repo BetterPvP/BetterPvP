@@ -157,6 +157,30 @@ public final class SkillAugments {
                         .value(blocks("growth-per-second", 1))
                         .value(blocks("max-growth", 4))
                         .weights(20, 20).build(),
+                // Ranger, second wave (CLANS-301)
+                SkillAugment.builder("twin-gale", "Twin Gale", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
+                        .skill(Role.RANGER, "Wind Dagger", SkillType.SWORD)
+                        .value(number("charges", 2))
+                        .weights(3, 3).build(),
+                SkillAugment.builder("fleetfoot", "Fleetfoot", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
+                        .skill(Role.RANGER, "Agility", SkillType.AXE)
+                        .value(number("speed-level", 4))
+                        .weights(8, 8).build(),
+                SkillAugment.builder("tailwind", "Tailwind", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.RANGER, "Wind Burst", SkillType.AXE)
+                        .value(number("charges", 2))
+                        .weights(8, 8).build(),
+                SkillAugment.builder("quickdraw", "Quickdraw", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.RANGER, "Tri-Shot", SkillType.BOW)
+                        .value(seconds("cooldown-per-hit", 1))
+                        .weights(8, 8).build(),
+                SkillAugment.builder("volley", "Volley", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
+                        .skill(Role.RANGER, "Tri-Shot", SkillType.BOW)
+                        .weights(3, 3).build(),
+                SkillAugment.builder("double-tether", "Double Tether", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
+                        .skill(Role.RANGER, "Roped Arrow", SkillType.BOW)
+                        .value(number("charges", 2))
+                        .weights(3, 3).build(),
                 SkillAugment.builder("crimson-tide", "Crimson Tide", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.WARLOCK, "Blood Sphere", SkillType.SWORD)
                         .weights(6, 10).build(),

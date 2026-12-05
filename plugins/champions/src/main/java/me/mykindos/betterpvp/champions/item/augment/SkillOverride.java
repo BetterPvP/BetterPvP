@@ -42,7 +42,7 @@ import java.util.function.Predicate;
 public interface SkillOverride {
 
     /**
-     * @return the id of the augment this is the behaviour of, such as {@link SkillAugments#SHADOWSTEP}
+     * @return the id of the augment this is the behaviour of, such as {@link GenericAugments#MULTISHOT}
      */
     @NotNull AugmentId getAugmentId();
 

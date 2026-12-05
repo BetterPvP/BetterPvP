@@ -14,7 +14,7 @@ import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
-import me.mykindos.betterpvp.champions.item.augment.SkillAugments;
+import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
@@ -104,7 +104,7 @@ class WhiteoutTest {
     @Test
     @DisplayName("the crystal holder's Blizzard becomes Whiteout, at 2 s in the snow and a 1 s freeze; others keep Blizzard")
     void bindingOnlyForTheHolder() {
-        final SkillAugment augment = SkillAugments.launch().stream()
+        final SkillAugment augment = AugmentCatalogue.all().stream()
                 .filter(candidate -> candidate.getId().equals("whiteout")).findFirst().orElseThrow();
         final Map<UUID, List<SkillAugmentTier>> held = Map.of(mage.getUniqueId(),
                 List.of(new SkillAugmentTier(augment, 1, mock(AugmentItemTypes.class))));

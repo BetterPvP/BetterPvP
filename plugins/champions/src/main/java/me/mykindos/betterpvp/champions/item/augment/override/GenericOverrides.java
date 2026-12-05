@@ -38,11 +38,11 @@ import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RANG
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.SPREAD;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.STRENGTH;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.STRENGTH_INCREASE;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.CHAIN;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.CONCENTRATED;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.ECHO;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.MULTISHOT;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.PIERCE;
+import static me.mykindos.betterpvp.champions.item.augment.GenericAugments.CHAIN;
+import static me.mykindos.betterpvp.champions.item.augment.GenericAugments.CONCENTRATED;
+import static me.mykindos.betterpvp.champions.item.augment.GenericAugments.ECHO;
+import static me.mykindos.betterpvp.champions.item.augment.GenericAugments.MULTISHOT;
+import static me.mykindos.betterpvp.champions.item.augment.GenericAugments.PIERCE;
 
 /**
  * The generic behaviour overrides of the first wave (CLANS-220), each of which works on every skill it targets that

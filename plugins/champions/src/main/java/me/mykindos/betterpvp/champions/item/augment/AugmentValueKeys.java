@@ -12,8 +12,8 @@ import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKey.reduc
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKey.seconds;
 
 /**
- * The value keys of the launch augments, each declared once: {@link SkillAugments} gives an augment its defaults
- * under them and its override reads them back. Several augments share a key where the value means the same thing,
+ * The value keys of the augments, each declared once: an augment's entry (in its class's {@code <Class>Augments}
+ * module or {@link GenericAugments}) gives it defaults under them and its override reads them back. Several augments share a key where the value means the same thing,
  * such as {@link #DAMAGE} or {@link #CHARGES}; each augment still has its own defaults and its own config path.
  * <p>
  * The names are the value names in {@code augments.yml} and in {@code champions.augment.value.<name>}, so they must

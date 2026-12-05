@@ -36,11 +36,11 @@ import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RADI
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RANGE;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.STUN;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.WIDTH;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.BALL_LIGHTNING;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.GLACIAL_WALL;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.METEOR;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.PERMAFROST;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.WHITEOUT;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.mage.MageAugments.BALL_LIGHTNING;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.mage.MageAugments.GLACIAL_WALL;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.mage.MageAugments.METEOR;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.mage.MageAugments.PERMAFROST;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.mage.MageAugments.WHITEOUT;
 
 /**
  * The Mage's skill-specific behaviour overrides (CLANS-220): Meteor rewrites Fire Blast, Glacial Wall rewrites Ice

@@ -42,14 +42,14 @@ import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.GROW
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.MAX_GROWTH;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RADIUS_MULTIPLIER;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.SPEED_LEVEL;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.CLUSTER_BOMB;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.DOUBLE_TETHER;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.FLEETFOOT;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.QUICKDRAW;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.TAILWIND;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.TWIN_GALE;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.VOLLEY;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.WILDFIRE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments.CLUSTER_BOMB;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments.DOUBLE_TETHER;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments.FLEETFOOT;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments.QUICKDRAW;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments.TAILWIND;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments.TWIN_GALE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments.VOLLEY;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments.WILDFIRE;
 
 /**
  * The Ranger's skill-specific behaviour overrides (CLANS-228): Cluster Bomb rewrites Explosive Arrow, Wildfire

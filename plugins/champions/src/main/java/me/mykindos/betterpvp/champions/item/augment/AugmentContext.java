@@ -102,7 +102,7 @@ public record AugmentContext(@NotNull List<ActiveAugment> augments) {
     }
 
     /**
-     * @param augmentId an augment's id, such as {@link SkillAugments#SWIFTNESS}
+     * @param augmentId an augment's id, such as {@link GenericAugments#SWIFTNESS}
      * @return whether any copy of that augment applies
      */
     public boolean has(@NotNull AugmentId augmentId) {

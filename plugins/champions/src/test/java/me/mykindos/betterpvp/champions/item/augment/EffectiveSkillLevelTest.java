@@ -69,7 +69,7 @@ class EffectiveSkillLevelTest {
         plugin = Mockito.mockStatic(JavaPlugin.class);
         plugin.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(mock(Core.class, Answers.RETURNS_DEEP_STUBS));
         when(effects.getEffect(eq(player), any())).thenReturn(Optional.empty());
-        SkillAugments.launch().forEach(augment -> catalogue.put(augment.getId(), augment));
+        AugmentCatalogue.all().forEach(augment -> catalogue.put(augment.getId(), augment));
 
         // A new resolver per lookup, so nothing is cached between the steps of a test
         final AugmentLevelModifier augments = new AugmentLevelModifier(() -> new AugmentResolver(

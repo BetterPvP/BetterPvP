@@ -49,7 +49,7 @@ class SkillAugmentBindingsTest {
     @BeforeAll
     void boot() {
         harness = ChampionsHarness.bootBindings();
-        SkillAugments.launch().forEach(augment -> catalogue.put(augment.getAugmentId(), augment));
+        AugmentCatalogue.all().forEach(augment -> catalogue.put(augment.getAugmentId(), augment));
         overrides = harness.getComponent().skillOverrides();
         final ChampionsSkillManager manager = harness.getComponent().skillManager();
         manager.loadSkills();
@@ -63,6 +63,14 @@ class SkillAugmentBindingsTest {
     @AfterAll
     void stop() {
         harness.close();
+    }
+
+    @Test
+    @DisplayName("checks the catalogue the graph binds, which AugmentCatalogue collects")
+    void catalogueIsTheBoundOne() {
+        assertEquals(catalogue.keySet(), harness.getComponent().skillAugments().stream()
+                .map(SkillAugment::getAugmentId).collect(Collectors.toSet()));
+        assertEquals(catalogue.size(), harness.getComponent().skillAugments().size());
     }
 
     @Test

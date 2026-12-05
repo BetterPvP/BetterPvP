@@ -62,9 +62,9 @@ class SkillAugmentRegistryTest {
     }
 
     @Test
-    @DisplayName("registers every launch augment when the feature enables")
+    @DisplayName("registers every augment the modules contribute, in its order, when the feature enables")
     void launchAugmentsRegistered() {
-        assertEquals(SkillAugments.launch().stream().map(SkillAugment::getId).toList(),
+        assertEquals(AugmentCatalogue.all().stream().map(SkillAugment::getId).toList(),
                 registry.getAugments().stream().map(SkillAugment::getId).toList());
     }
 
@@ -99,7 +99,7 @@ class SkillAugmentRegistryTest {
                 assertFalse(augmentTier.canApply(crystal), "A crystal can't hold a crystal");
             }
         }
-        assertEquals(SkillAugments.launch().stream().mapToInt(SkillAugment::getTiers).sum(), tiers);
+        assertEquals(AugmentCatalogue.all().stream().mapToInt(SkillAugment::getTiers).sum(), tiers);
         assertEquals(tiers, registry.getCrystals().size());
         assertEquals(tiers, registered.size());
     }

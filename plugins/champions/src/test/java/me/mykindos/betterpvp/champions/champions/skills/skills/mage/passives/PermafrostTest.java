@@ -10,7 +10,7 @@ import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
-import me.mykindos.betterpvp.champions.item.augment.SkillAugments;
+import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.cause.DamageCauseCategory;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
@@ -84,7 +84,7 @@ class PermafrostTest {
     @Test
     @DisplayName("the crystal holder's Arctic Armour becomes Permafrost, one level more; others keep Arctic Armour")
     void bindingOnlyForTheHolder() {
-        final SkillAugment augment = SkillAugments.launch().stream()
+        final SkillAugment augment = AugmentCatalogue.all().stream()
                 .filter(candidate -> candidate.getId().equals("permafrost")).findFirst().orElseThrow();
         final Map<UUID, List<SkillAugmentTier>> held = Map.of(mage.getUniqueId(),
                 List.of(new SkillAugmentTier(augment, 1, mock(AugmentItemTypes.class))));

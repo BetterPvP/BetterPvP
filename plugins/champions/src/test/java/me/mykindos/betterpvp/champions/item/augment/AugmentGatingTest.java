@@ -20,6 +20,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments;
+import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -59,11 +61,11 @@ class AugmentGatingTest {
     @BeforeEach
     void setUp() {
         MockBukkit.mock();
-        SkillAugments.launch().forEach(augment -> catalogue.put(augment.getId(), augment));
+        AugmentCatalogue.all().forEach(augment -> catalogue.put(augment.getId(), augment));
         // Only Shadowstep and Multishot have a behaviour bound here
         implemented = SkillAugmentRegistry.implementedBy(() -> Set.of(
-                SkillOverride.of(SkillAugments.SHADOWSTEP, skill -> true, (base, tier) -> null),
-                SkillOverride.of(SkillAugments.MULTISHOT, skill -> true, (base, tier) -> null)));
+                SkillOverride.of(AssassinAugments.SHADOWSTEP, skill -> true, (base, tier) -> null),
+                SkillOverride.of(GenericAugments.MULTISHOT, skill -> true, (base, tier) -> null)));
         catalogue.values().forEach(augment -> states.put(augment.getId(),
                 AugmentState.defaults(augment).withImplemented(implemented.test(augment))));
     }
@@ -84,7 +86,7 @@ class AugmentGatingTest {
         assertFalse(implemented.test(catalogue.get("pierce")));
 
         final Predicate<SkillAugment> bound = SkillAugmentRegistry.implementedBy(() -> Set.of(
-                SkillOverride.of(SkillAugments.CLUSTER_BOMB, skill -> true, (base, tier) -> null)));
+                SkillOverride.of(RangerAugments.CLUSTER_BOMB, skill -> true, (base, tier) -> null)));
         assertTrue(bound.test(catalogue.get("cluster-bomb")), "binding an override un-gates its augment");
     }
 
@@ -123,7 +125,8 @@ class AugmentGatingTest {
     @Test
     @DisplayName("a reload reads the config again but keeps an unimplemented augment unobtainable")
     void reloadKeepsThemGated() {
-        final SkillAugmentRegistry registry = new SkillAugmentRegistry(mock(SocketableRegistry.class),
+        // An empty catalogue: the test registers the two augments it checks itself
+        final SkillAugmentRegistry registry = new SkillAugmentRegistry(List.of(), mock(SocketableRegistry.class),
                 mock(ItemRegistry.class), NO_ITEMS, SkillAugmentTest.mapConfig(new HashMap<>()),
                 AugmentUsability.ANYWHERE, implemented);
         final SkillAugment bomb = catalogue.get("cluster-bomb");

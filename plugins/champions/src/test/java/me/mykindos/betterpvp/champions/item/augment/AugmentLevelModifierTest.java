@@ -59,7 +59,7 @@ class AugmentLevelModifierTest {
     @BeforeEach
     void setUp() {
         player = MockBukkit.mock().addPlayer();
-        SkillAugments.launch().forEach(augment -> catalogue.put(augment.getId(), augment));
+        AugmentCatalogue.all().forEach(augment -> catalogue.put(augment.getId(), augment));
         // A new resolver per lookup, so nothing is cached between the steps of a test
         modifier = new AugmentLevelModifier(() -> new AugmentResolver(item -> WEAPONS.get(item.getType()),
                 item -> sockets.getOrDefault(item.getType(), List.of()),

@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -70,7 +71,7 @@ class AugmentResolverTest {
     void setUp() {
         server = MockBukkit.mock();
         player = server.addPlayer();
-        SkillAugments.launch().forEach(augment -> catalogue.put(augment.getId(), augment));
+        AugmentCatalogue.all().forEach(augment -> catalogue.put(augment.getId(), augment));
         resolver = new AugmentResolver(item -> WEAPONS.get(item.getType()),
                 item -> {
                     reads.incrementAndGet();
@@ -108,7 +109,7 @@ class AugmentResolverTest {
                 resolver.getAugments(player, fireBlast).augments());
 
         swapTo(new ItemStack(Material.DIAMOND_SWORD));
-        assertTrue(resolver.getAugments(player, staticLazer).has(SkillAugments.POTENCY));
+        assertTrue(resolver.getAugments(player, staticLazer).has(GenericAugments.POTENCY));
         assertEquals(1, resolver.getAugments(player, staticLazer).augments().size());
 
         swapTo(new ItemStack(Material.STICK));
@@ -136,7 +137,7 @@ class AugmentResolverTest {
         assertEquals(1, backstabAugments.bonusLevels());
         assertEquals(0.92 * 0.92, backstabAugments.reductionMultiplier(AugmentValueKeys.COOLDOWN_REDUCTION), 1e-9);
         assertEquals(List.of(new AugmentContext.ActiveAugment(ambush, 1)), backstabAugments.overrides());
-        assertTrue(!resolver.getAugments(player, smokeBomb).has(SkillAugments.AMBUSH), "Ambush only rewrites Backstab");
+        assertTrue(!resolver.getAugments(player, smokeBomb).has(AssassinAugments.AMBUSH), "Ambush only rewrites Backstab");
 
         player.getInventory().setItem(EquipmentSlot.FEET, null);
         changed();
@@ -201,7 +202,7 @@ class AugmentResolverTest {
 
         // A role change is announced before the new role is stored: the lookup here still sees the old state
         resolver.invalidate(player.getUniqueId());
-        assertTrue(resolver.getAugments(player, staticLazer).has(SkillAugments.SWIFTNESS));
+        assertTrue(resolver.getAugments(player, staticLazer).has(GenericAugments.SWIFTNESS));
         build.remove(staticLazer);
         assertTrue(resolver.getAugments(player, staticLazer).isEmpty(), "the stale result was not kept");
 

@@ -28,15 +28,15 @@ import me.mykindos.betterpvp.core.framework.TeleportRules;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.ARC;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.COOLDOWN_INCREASE;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.VELOCITY_INCREASE;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.AMBUSH;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.BOUNDING;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.FRENZY;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.REWIND;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.SECOND_CHANCE;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.SHADOWSTEP;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.SPRINGHEEL;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.TWIN_EDGE;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.VANISHING_ACT;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.AMBUSH;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.BOUNDING;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.FRENZY;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.REWIND;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.SECOND_CHANCE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.SHADOWSTEP;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.SPRINGHEEL;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.TWIN_EDGE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.VANISHING_ACT;
 
 /**
  * The Assassin's skill-specific behaviour overrides. First wave (CLANS-220): Shadowstep rewrites Blink, Ambush rewrites

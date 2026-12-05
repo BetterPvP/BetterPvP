@@ -53,8 +53,8 @@ import java.util.Set;
 import java.util.UUID;
 
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.CHARGES;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.OVERCHARGE;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.TWIN_EDGE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightAugments.OVERCHARGE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments.TWIN_EDGE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;

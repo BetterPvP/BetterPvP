@@ -35,7 +35,7 @@ class SkillAugmentsTest {
             List.of("en", "es", "ar", "fr", "nl", "de", "pl", "ru", "zh", "ja", "ko", "ms");
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{(\\d+)}");
 
-    private final List<SkillAugment> augments = SkillAugments.launch();
+    private final List<SkillAugment> augments = AugmentCatalogue.all();
 
     @Test
     @DisplayName("gives every augment its own id")

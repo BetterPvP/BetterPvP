@@ -37,14 +37,14 @@ import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.HEAL
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RADIUS;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RANGE;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.STUN;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.BASH;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.BOOMERANG;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.COUNTERSTRIKE;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.IRON_WILL;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.JUGGERNAUT;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.OVERCHARGE;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.PHALANX;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.SHOCKWAVE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightAugments.BASH;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightAugments.BOOMERANG;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightAugments.COUNTERSTRIKE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightAugments.IRON_WILL;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightAugments.JUGGERNAUT;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightAugments.OVERCHARGE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightAugments.PHALANX;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightAugments.SHOCKWAVE;
 
 /**
  * The Knight's skill-specific behaviour overrides (CLANS-220): Juggernaut rewrites Bulls Charge, Boomerang rewrites

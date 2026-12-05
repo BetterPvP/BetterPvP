@@ -57,7 +57,7 @@ class AugmentRerollTest {
     void setUp() {
         catalogue = new HashMap<>();
         states = new HashMap<>();
-        for (SkillAugment augment : SkillAugments.launch()) {
+        for (SkillAugment augment : AugmentCatalogue.all()) {
             catalogue.put(augment.getId(), augment);
             states.put(augment.getId(), AugmentState.defaults(augment));
         }

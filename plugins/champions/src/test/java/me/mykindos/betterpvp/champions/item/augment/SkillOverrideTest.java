@@ -55,6 +55,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -122,7 +123,7 @@ class SkillOverrideTest {
         server = MockBukkit.mock();
         alice = server.addPlayer();
         bob = server.addPlayer();
-        SkillAugments.launch().forEach(augment -> catalogue.put(augment.getId(), augment));
+        AugmentCatalogue.all().forEach(augment -> catalogue.put(augment.getId(), augment));
         catalogue.put(AFTERIMAGE.getId(), AFTERIMAGE);
 
         blinkInteraction = AssassinAxeInteractions.blink(blink, levels, costs);
@@ -134,7 +135,7 @@ class SkillOverrideTest {
                 (player, skill) -> builds.getOrDefault(player, Map.of()).containsValue(skill),
                 tick::get);
         final AugmentSkillOverrides overrides = new AugmentSkillOverrides(resolver::getAugments, List.of(
-                SkillOverride.ofSkill(SkillAugments.SHADOWSTEP, blink, tier -> shadowstep),
+                SkillOverride.ofSkill(AssassinAugments.SHADOWSTEP, blink, tier -> shadowstep),
                 SkillOverride.wrapping(AFTERIMAGE.getAugmentId(), skill -> skill.hasSkillTag(SkillTag.MOVEMENT),
                         (base, tier) -> afterimage(base, tier.getTier()))));
         chains = SkillChains.provider(buildManager, roleManager, tracker, Set.of(blinkInteraction, leapInteraction),
@@ -370,7 +371,7 @@ class SkillOverrideTest {
     void replacementMustBeForTheSameSkill() {
         final AugmentSkillOverrides overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(List.of(tier("shadowstep", 1))),
-                List.of(SkillOverride.of(SkillAugments.SHADOWSTEP, skill -> true, (own, tier) -> leapInteraction)));
+                List.of(SkillOverride.of(AssassinAugments.SHADOWSTEP, skill -> true, (own, tier) -> leapInteraction)));
 
         assertThrows(IllegalStateException.class,
                 () -> overrides.override(alice, blink, SkillType.AXE, blinkInteraction));

@@ -27,6 +27,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinAugments;
+import me.mykindos.betterpvp.champions.champions.skills.skills.mage.MageAugments;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -66,7 +68,7 @@ class AugmentApplicabilityTest {
     @BeforeEach
     void setUp() {
         player = MockBukkit.mock().addPlayer();
-        SkillAugments.launch().forEach(augment -> catalogue.put(augment.getId(), augment));
+        AugmentCatalogue.all().forEach(augment -> catalogue.put(augment.getId(), augment));
     }
 
     @AfterEach
@@ -159,20 +161,20 @@ class AugmentApplicabilityTest {
     void skillSpecificOnlyOnItsSkill() {
         sockets.put(Material.IRON_AXE, List.of(tier("shadowstep", 1), tier("meteor", 1)));
         player.getInventory().setItemInMainHand(new ItemStack(Material.IRON_AXE));
-        assertTrue(augments(blink).has(SkillAugments.SHADOWSTEP));
-        assertFalse(augments(blink).has(SkillAugments.METEOR), "Meteor is Fire Blast's");
-        assertTrue(augments(fireBlast).has(SkillAugments.METEOR));
-        assertFalse(augments(fireBlast).has(SkillAugments.SHADOWSTEP), "Shadowstep is Blink's");
+        assertTrue(augments(blink).has(AssassinAugments.SHADOWSTEP));
+        assertFalse(augments(blink).has(MageAugments.METEOR), "Meteor is Fire Blast's");
+        assertTrue(augments(fireBlast).has(MageAugments.METEOR));
+        assertFalse(augments(fireBlast).has(AssassinAugments.SHADOWSTEP), "Shadowstep is Blink's");
 
         // Another skill class, even one of the same name, role, slot and weapon, is not the target
         final Skill namesake = skill(Skill.class, "Fire Blast", Role.MAGE, SkillType.AXE, SkillTag.PROJECTILE);
         build.add(namesake);
-        assertFalse(augments(namesake).has(SkillAugments.METEOR));
+        assertFalse(augments(namesake).has(MageAugments.METEOR));
 
         sockets.put(Material.LEATHER_CHESTPLATE, List.of(tier("ambush", 1)));
         player.getInventory().setItem(EquipmentSlot.CHEST, new ItemStack(Material.LEATHER_CHESTPLATE));
-        assertTrue(augments(backstab).has(SkillAugments.AMBUSH));
-        assertFalse(augments(smokeBomb).has(SkillAugments.AMBUSH), "Ambush is Backstab's");
+        assertTrue(augments(backstab).has(AssassinAugments.AMBUSH));
+        assertFalse(augments(smokeBomb).has(AssassinAugments.AMBUSH), "Ambush is Backstab's");
     }
 
     /** A new resolver each time, so nothing is cached between lookups. */

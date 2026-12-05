@@ -54,6 +54,8 @@ val jooqTestRuntime: Configuration = configurations.detachedConfiguration(
 
 tasks.test {
     classpath += jooqTestRuntime
+    // AugmentsDocTest checks this overview of the catalogue, and -PupdateFeatureDocs rewrites it
+    inputs.files(rootProject.file("docs/augments.md")).withPropertyName("augmentsDoc")
 }
 
 // The server is only compiled against, as in Clans. Some skills load its game classes, but its service files would

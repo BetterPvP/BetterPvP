@@ -29,12 +29,12 @@ import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.ALLI
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.CHARGES;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DAMAGE;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RANGE;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.BLOOD_PACT;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.CHAIN_OF_SOULS;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.CRIMSON_TIDE;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.HEMORRHAGE;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.MARTYR;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.TWIN_SHADE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.warlock.WarlockAugments.BLOOD_PACT;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.warlock.WarlockAugments.CHAIN_OF_SOULS;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.warlock.WarlockAugments.CRIMSON_TIDE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.warlock.WarlockAugments.HEMORRHAGE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.warlock.WarlockAugments.MARTYR;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.warlock.WarlockAugments.TWIN_SHADE;
 
 /**
  * The Warlock's skill-specific behaviour overrides (CLANS-228): Crimson Tide rewrites Blood Sphere, Blood Pact rewrites

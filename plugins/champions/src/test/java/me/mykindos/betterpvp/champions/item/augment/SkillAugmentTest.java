@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerAugments;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -94,8 +95,8 @@ class SkillAugmentTest {
     @Test
     @DisplayName("reads a value only through a key it declares, name and format alike")
     void valuesByKey() {
-        final SkillAugment quickdraw = SkillAugments.launch().stream()
-                .filter(augment -> augment.getAugmentId().equals(SkillAugments.QUICKDRAW))
+        final SkillAugment quickdraw = AugmentCatalogue.all().stream()
+                .filter(augment -> augment.getAugmentId().equals(RangerAugments.QUICKDRAW))
                 .findFirst().orElseThrow();
         final SkillAugmentTier tier = new SkillAugmentTier(quickdraw, 1, mock(AugmentItemTypes.class));
 

@@ -35,12 +35,12 @@ import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.FALL
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.PULSE;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RADIUS_MULTIPLIER;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.VELOCITY_INCREASE;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.AFTERSHOCK;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.BELLOW;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.GRAPPLING_HOOK;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.HEADHUNTER;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.MAELSTROM;
-import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.RAMPAGE;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.brute.BruteAugments.AFTERSHOCK;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.brute.BruteAugments.BELLOW;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.brute.BruteAugments.GRAPPLING_HOOK;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.brute.BruteAugments.HEADHUNTER;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.brute.BruteAugments.MAELSTROM;
+import static me.mykindos.betterpvp.champions.champions.skills.skills.brute.BruteAugments.RAMPAGE;
 
 /**
  * The Brute's skill-specific behaviour overrides (CLANS-228): Maelstrom rewrites Whirlwind Sword, Grappling Hook

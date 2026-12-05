@@ -13,7 +13,7 @@ import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
-import me.mykindos.betterpvp.champions.item.augment.SkillAugments;
+import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
@@ -121,7 +121,7 @@ class BallLightningTest {
     @Test
     @DisplayName("the crystal holder's Lightning Orb becomes Ball Lightning: 2 s, every 0.5 s, 3 blocks, 25%")
     void bindingOnlyForTheHolder() {
-        final SkillAugment augment = SkillAugments.launch().stream()
+        final SkillAugment augment = AugmentCatalogue.all().stream()
                 .filter(candidate -> candidate.getId().equals("ball-lightning")).findFirst().orElseThrow();
         final Map<UUID, List<SkillAugmentTier>> held = Map.of(mage.getUniqueId(),
                 List.of(new SkillAugmentTier(augment, 1, mock(AugmentItemTypes.class))));

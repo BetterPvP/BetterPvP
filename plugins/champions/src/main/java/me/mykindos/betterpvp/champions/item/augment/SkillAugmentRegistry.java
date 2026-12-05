@@ -7,6 +7,7 @@ import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.champions.Champions;
+import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
@@ -16,6 +17,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +42,10 @@ import java.util.stream.Collectors;
  * One with none bound is registered (items holding it still load) but marked not implemented, which makes it
  * unobtainable ({@link AugmentState#obtainable()}): rerolls never give it and the pedestal refuses it. Binding its
  * override un-gates it, with nothing else to change.
+ * <p>
+ * <b>Catalogue.</b> Each class contributes its own augments to a Dagger set from its {@code <Class>Augments} module,
+ * and {@link GenericAugments} the ones for any class. A set has no order, so the registry sorts it by {@link #ORDER},
+ * which is the order {@link #getAugments()} lists them in: for {@code /augments} and for the reroll's walk over them.
  */
 @Singleton
 @CustomLog
@@ -47,12 +53,25 @@ public class SkillAugmentRegistry implements Reloadable {
 
     static final String CONFIG = "augments";
 
+    /**
+     * The order augments are registered and listed in: by kind (level, stat, generic override, skill override), then
+     * by class in {@link Role} order with generic augments first, then by target and skill slot, then by id. It
+     * depends only on what each augment is, so adding one never moves the others' places among their peers.
+     */
+    public static final Comparator<SkillAugment> ORDER = Comparator.comparing(SkillAugment::getKind)
+            .thenComparing(SkillAugment::getSkillRole, Comparator.nullsFirst(Comparator.naturalOrder()))
+            .thenComparing(SkillAugment::getTarget)
+            .thenComparing(SkillAugment::getSkillType, Comparator.nullsFirst(Comparator.naturalOrder()))
+            .thenComparing(SkillAugment::getId);
+
     private final SocketableRegistry socketableRegistry;
     private final ItemRegistry itemRegistry;
     private final AugmentItemTypes itemTypes;
     private final AugmentConfig config;
     private final AugmentUsability usability;
     private final Predicate<SkillAugment> implemented;
+    /** Every augment the modules contribute, in {@link #ORDER}. */
+    private final List<SkillAugment> catalogue;
 
     private final Map<String, SkillAugment> augments = new LinkedHashMap<>();
     /** The live state of every registered augment, by id in registration order. Replaced whole, never changed. */
@@ -64,9 +83,10 @@ public class SkillAugmentRegistry implements Reloadable {
     private final AugmentReroll reroll = new AugmentReroll(() -> states.values());
 
     @Inject
-    SkillAugmentRegistry(Champions champions, SocketableRegistry socketableRegistry, ItemRegistry itemRegistry,
-                         SkillAugmentUsability usability, Provider<Set<SkillOverride>> overrides) {
-        this(socketableRegistry, itemRegistry, new ItemRegistryAugmentItemTypes(itemRegistry),
+    SkillAugmentRegistry(Champions champions, Set<SkillAugment> catalogue, SocketableRegistry socketableRegistry,
+                         ItemRegistry itemRegistry, SkillAugmentUsability usability,
+                         Provider<Set<SkillOverride>> overrides) {
+        this(catalogue, socketableRegistry, itemRegistry, new ItemRegistryAugmentItemTypes(itemRegistry),
                 new AugmentConfig() {
                     @Override
                     public <T> @NotNull T get(@NotNull String path, @NotNull T defaultValue, @NotNull Class<T> type) {
@@ -78,24 +98,27 @@ public class SkillAugmentRegistry implements Reloadable {
     /**
      * A registry in which every augment is implemented and usable anywhere it targets.
      */
-    SkillAugmentRegistry(SocketableRegistry socketableRegistry, ItemRegistry itemRegistry, AugmentItemTypes itemTypes,
-            AugmentConfig config) {
-        this(socketableRegistry, itemRegistry, itemTypes, config, AugmentUsability.ANYWHERE);
+    SkillAugmentRegistry(Collection<SkillAugment> catalogue, SocketableRegistry socketableRegistry,
+            ItemRegistry itemRegistry, AugmentItemTypes itemTypes, AugmentConfig config) {
+        this(catalogue, socketableRegistry, itemRegistry, itemTypes, config, AugmentUsability.ANYWHERE);
     }
 
     /**
      * A registry in which every augment is implemented.
      */
-    SkillAugmentRegistry(SocketableRegistry socketableRegistry, ItemRegistry itemRegistry, AugmentItemTypes itemTypes,
-            AugmentConfig config, AugmentUsability usability) {
-        this(socketableRegistry, itemRegistry, itemTypes, config, usability, augment -> true);
+    SkillAugmentRegistry(Collection<SkillAugment> catalogue, SocketableRegistry socketableRegistry,
+            ItemRegistry itemRegistry, AugmentItemTypes itemTypes, AugmentConfig config, AugmentUsability usability) {
+        this(catalogue, socketableRegistry, itemRegistry, itemTypes, config, usability, augment -> true);
     }
 
     /**
+     * @param catalogue   every augment to register, in any order
      * @param implemented whether an augment's behaviour exists; see {@link #implementedBy}
      */
-    SkillAugmentRegistry(SocketableRegistry socketableRegistry, ItemRegistry itemRegistry, AugmentItemTypes itemTypes,
-            AugmentConfig config, AugmentUsability usability, Predicate<SkillAugment> implemented) {
+    SkillAugmentRegistry(Collection<SkillAugment> catalogue, SocketableRegistry socketableRegistry,
+            ItemRegistry itemRegistry, AugmentItemTypes itemTypes, AugmentConfig config, AugmentUsability usability,
+            Predicate<SkillAugment> implemented) {
+        this.catalogue = catalogue.stream().sorted(ORDER).toList();
         this.socketableRegistry = socketableRegistry;
         this.itemRegistry = itemRegistry;
         this.itemTypes = itemTypes;
@@ -119,11 +142,11 @@ public class SkillAugmentRegistry implements Reloadable {
     }
 
     /**
-     * Registers every launch augment that isn't registered yet.
+     * Registers every augment of the catalogue that isn't registered yet, in {@link #ORDER}.
      */
     public void registerLaunchAugments() {
         reroll.load(config);
-        for (SkillAugment augment : SkillAugments.launch()) {
+        for (SkillAugment augment : catalogue) {
             if (!augments.containsKey(augment.getId())) {
                 register(augment);
             }

@@ -206,7 +206,7 @@ class ClanRepositoryTest {
         relations.saveClanEnemy(wolves, new ClanEnemy(crows, 20));
 
         final ClanManager manager = harness.getComponent().clanManager();
-        manager.loadFromList(repository.getAll());
+        manager.load(manager.readAll().join());
 
         final Clan loaded = manager.getClanByName("wolves").orElseThrow();
         assertEquals(wolves.getId(), loaded.getId());

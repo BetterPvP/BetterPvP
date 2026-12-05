@@ -3,16 +3,13 @@ package me.mykindos.betterpvp.clans.clans.repository;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.clans.clans.Clan;
-import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.components.clans.IClan;
 import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.database.Database;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLANS_DOMINANCE_SCALE;
@@ -58,31 +55,38 @@ public class ClanRelationStore {
                 });
     }
 
-    public List<ClanAlliance> getAlliances(ClanManager clanManager, Clan clan) {
-        List<ClanAlliance> alliances = new ArrayList<>();
-
+    /** The alliances of every clan in {@code realm}: each clan's allies, mapped to whether they are trusted. */
+    public Map<Long, Map<Long, Boolean>> getAlliancesInRealm(int realm) {
+        final Map<Long, Map<Long, Boolean>> alliances = new HashMap<>();
         try {
-            var records = database.getDslContext()
+            database.getDslContext()
                     .selectFrom(CLAN_ALLIANCES)
-                    .where(CLAN_ALLIANCES.CLAN.eq(clan.getId()))
-                    .fetch();
-
-            for (var alliancesRecord : records) {
-                long allyId = alliancesRecord.get(CLAN_ALLIANCES.ALLY_CLAN);
-                var otherClan = clanManager.getClanById(allyId);
-
-                if (otherClan.isPresent()) {
-                    boolean trusted = alliancesRecord.get(CLAN_ALLIANCES.TRUSTED) != 0;
-                    alliances.add(new ClanAlliance(otherClan.get(), trusted));
-                } else {
-                    log.warn("Could not find clan with id {}", allyId).submit();
-                }
-            }
+                    .where(CLAN_ALLIANCES.CLAN.in(ClanRepository.inRealm(realm)))
+                    .orderBy(CLAN_ALLIANCES.ID)
+                    .fetch()
+                    .forEach(row -> alliances.computeIfAbsent(row.getClan(), clan -> new LinkedHashMap<>())
+                            .put(row.getAllyClan(), row.getTrusted() != 0));
         } catch (Exception ex) {
-            log.error("Failed to load clan alliances for {}", clan.getId(), ex).submit();
+            log.error("Failed to load the clan alliances of realm {}", realm, ex).submit();
         }
-
         return alliances;
+    }
+
+    /** The enmities of every clan in {@code realm}: each clan's enemies, mapped to its dominance over them. */
+    public Map<Long, Map<Long, Integer>> getEnemiesInRealm(int realm) {
+        final Map<Long, Map<Long, Integer>> enemies = new HashMap<>();
+        try {
+            database.getDslContext()
+                    .selectFrom(CLAN_ENEMIES)
+                    .where(CLAN_ENEMIES.CLAN.in(ClanRepository.inRealm(realm)))
+                    .orderBy(CLAN_ENEMIES.ID)
+                    .fetch()
+                    .forEach(row -> enemies.computeIfAbsent(row.getClan(), clan -> new LinkedHashMap<>())
+                            .put(row.getEnemyClan(), row.getDominance()));
+        } catch (Exception ex) {
+            log.error("Failed to load the clan enemies of realm {}", realm, ex).submit();
+        }
+        return enemies;
     }
 
     /** The clans {@code clanId} is allied with, mapped to whether the alliance is trusted. */
@@ -154,31 +158,6 @@ public class ClanRelationStore {
                     log.error("Failed to update clan enemy dominance for {} and {}", clan.getName(), enemy.getClan().getName(), ex).submit();
                     return null;
                 });
-    }
-
-    public List<ClanEnemy> getEnemies(ClanManager clanManager, Clan clan) {
-        List<ClanEnemy> enemies = new ArrayList<>();
-
-        try {
-            var records = database.getDslContext()
-                    .selectFrom(CLAN_ENEMIES)
-                    .where(CLAN_ENEMIES.CLAN.eq(clan.getId()))
-                    .fetch();
-
-            for (var enemiesRecord : records) {
-                long enemyId = enemiesRecord.get(CLAN_ENEMIES.ENEMY_CLAN);
-                var otherClan = clanManager.getClanById(enemyId);
-
-                if (otherClan.isPresent()) {
-                    int dominance = enemiesRecord.get(CLAN_ENEMIES.DOMINANCE);
-                    enemies.add(new ClanEnemy(otherClan.get(), dominance));
-                }
-            }
-        } catch (Exception ex) {
-            log.error("Failed to load clan enemies for {}", clan.getId(), ex).submit();
-        }
-
-        return enemies;
     }
 
     public Map<Integer, Double> getDominanceScale() {

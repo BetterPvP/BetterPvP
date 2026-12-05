@@ -21,20 +21,26 @@ import org.bukkit.block.banner.Pattern;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BannerMeta;
 import org.jetbrains.annotations.Nullable;
+import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.Query;
+import org.jooq.Record1;
 import org.jooq.Record2;
 import org.jooq.Result;
+import org.jooq.Select;
 import org.jooq.Table;
 import org.jooq.exception.DataAccessException;
 import org.jooq.impl.DSL;
 
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLANS;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_METADATA;
@@ -63,23 +69,52 @@ public class ClanRepository implements IRepository<Clan> {
 
     @Override
     public List<Clan> getAll() {
-        List<Clan> clanList = new ArrayList<>();
+        return build(readAll(Core.getCurrentRealm().getId()));
+    }
 
-        try {
-            var records = database.getDslContext()
-                    .selectFrom(CLANS)
-                    .where(CLANS.REALM.eq(Core.getCurrentRealm().getId()))
-                    .fetch();
+    /** A realm's clan rows, with their metadata and properties keyed by clan id. */
+    public record StoredClans(List<ClansRecord> clans, Map<Long, ClanMetadataRecord> metadata,
+                              Map<Long, Result<Record2<String, String>>> properties) {
+    }
 
-            for (var clanRecord : records) {
-                clanList.add(load(clanRecord));
+    /** Reads a realm's clans, metadata and properties in three queries, however many clans it has. */
+    public StoredClans readAll(int realm) {
+        final DSLContext ctx = database.getDslContext();
+        final List<ClansRecord> clans = orEmpty(() -> ctx.selectFrom(CLANS).where(CLANS.REALM.eq(realm)).fetch(),
+                List.of(), "clans");
+        final Map<Long, ClanMetadataRecord> metadata = orEmpty(() -> ctx.selectFrom(CLAN_METADATA)
+                .where(CLAN_METADATA.CLAN.in(inRealm(realm)))
+                .fetchMap(CLAN_METADATA.CLAN), Map.of(), "clan metadata");
+        final Map<Long, Result<Record2<String, String>>> properties = orEmpty(() -> {
+            final Map<Long, Result<Record2<String, String>>> grouped = new HashMap<>();
+            ctx.select(CLAN_PROPERTIES.CLAN, CLAN_PROPERTIES.PROPERTY, CLAN_PROPERTIES.VALUE)
+                    .from(CLAN_PROPERTIES)
+                    .where(CLAN_PROPERTIES.CLAN.in(inRealm(realm)))
+                    .fetch()
+                    .intoGroups(CLAN_PROPERTIES.CLAN)
+                    .forEach((clan, rows) -> grouped.put(clan, rows.into(CLAN_PROPERTIES.PROPERTY, CLAN_PROPERTIES.VALUE)));
+            return grouped;
+        }, Map.of(), "clan properties");
+        return new StoredClans(clans, metadata, properties);
+    }
+
+    /** The ids of a realm's clans, for reading their other rows in one query. */
+    public static Select<Record1<Long>> inRealm(int realm) {
+        return DSL.select(CLANS.ID).from(CLANS).where(CLANS.REALM.eq(realm));
+    }
+
+    /** Builds the clans {@link #readAll} read. On the main thread, since vaults, mailboxes and banners hold items. */
+    public List<Clan> build(StoredClans stored) {
+        final List<Clan> clans = new ArrayList<>();
+        for (ClansRecord clanRecord : stored.clans()) {
+            final long id = clanRecord.getId();
+            try {
+                clans.add(load(clanRecord, stored.metadata().get(id), stored.properties().getOrDefault(id, noProperties())));
+            } catch (Exception ex) {
+                log.error("Failed to load clan {}", id, ex).submit();
             }
-        } catch (Exception ex) {
-            log.error("Failed to load clans", ex).submit();
         }
-
-
-        return clanList;
+        return clans;
     }
 
     /** Reads one clan's own row, metadata and properties. Members, relations and territory are read separately. */
@@ -89,10 +124,36 @@ public class ClanRepository implements IRepository<Clan> {
                     .selectFrom(CLANS)
                     .where(CLANS.ID.eq(clanId))
                     .fetchOne())
-                    .map(this::load);
+                    .map(clanRecord -> load(clanRecord,
+                            orEmpty(() -> getMetadata(clanId), null, "clan metadata for " + clanId),
+                            orEmpty(() -> database.getDslContext()
+                                            .select(CLAN_PROPERTIES.PROPERTY, CLAN_PROPERTIES.VALUE)
+                                            .from(CLAN_PROPERTIES)
+                                            .where(CLAN_PROPERTIES.CLAN.eq(clanId))
+                                            .fetch(),
+                                    noProperties(), "clan properties for " + clanId)));
         } catch (Exception ex) {
             log.error("Failed to load clan {}", clanId, ex).submit();
             return Optional.empty();
+        }
+    }
+
+    private Result<Record2<String, String>> noProperties() {
+        return database.getDslContext().newResult(CLAN_PROPERTIES.PROPERTY, CLAN_PROPERTIES.VALUE);
+    }
+
+    /** Runs a read on the database's threads, off the main thread. */
+    public <T> CompletableFuture<T> readAsync(Supplier<T> read) {
+        return database.getAsyncDslContext().executeAsync(ignored -> read.get());
+    }
+
+    /** A read that logs its failure and answers {@code empty}, so the clans still load without that part. */
+    private static <T> T orEmpty(Supplier<T> read, T empty, String what) {
+        try {
+            return read.get();
+        } catch (DataAccessException ex) {
+            log.error("Failed to load {}", what, ex).submit();
+            return empty;
         }
     }
 
@@ -123,7 +184,8 @@ public class ClanRepository implements IRepository<Clan> {
         return sequence == null ? 0 : sequence;
     }
 
-    private Clan load(ClansRecord clanRecord) {
+    private Clan load(ClansRecord clanRecord, @Nullable ClanMetadataRecord metadata,
+                      Result<Record2<String, String>> properties) {
         String coreLocString = clanRecord.get(CLANS.HOME);
         Location coreLoc = coreLocString == null || coreLocString.isEmpty() ? null : UtilWorld.stringToLocation(coreLocString);
 
@@ -131,36 +193,29 @@ public class ClanRepository implements IRepository<Clan> {
         clan.setName(clanRecord.get(CLANS.NAME));
         clan.getCore().setPosition(coreLoc);
 
-        loadMetadata(clan);
-        loadProperties(clan);
+        if (metadata != null) {
+            readMetadata(clan, metadata);
+        }
+        propertyMapper.parseProperties(properties, clan);
+        clan.getProperties().registerListener(clan);
         return clan;
     }
 
-    private void loadMetadata(Clan clan) {
-        try {
-            ClanMetadataRecord result = database.getDslContext().selectFrom(CLAN_METADATA)
-                    .where(CLAN_METADATA.CLAN.eq(clan.getId()))
-                    .fetchOne();
+    private static void readMetadata(Clan clan, ClanMetadataRecord metadata) {
+        String banner = metadata.getBanner();
+        String vault = metadata.getVault();
+        String mailbox = metadata.getMailbox();
 
-            if (result == null) return;
+        if (vault != null) {
+            clan.getCore().getVault().read(vault);
+        }
 
-            String banner = result.getBanner();
-            String vault = result.getVault();
-            String mailbox = result.getMailbox();
+        if (mailbox != null) {
+            clan.getCore().getMailbox().read(mailbox);
+        }
 
-            if (vault != null) {
-                clan.getCore().getVault().read(vault);
-            }
-
-            if (mailbox != null) {
-                clan.getCore().getMailbox().read(mailbox);
-            }
-
-            if (banner != null && !banner.isEmpty()) {
-                readBanner(clan, banner);
-            }
-        } catch (DataAccessException ex) {
-            log.error("Failed to load clan metadata for {}", clan.getId(), ex).submit();
+        if (banner != null && !banner.isEmpty()) {
+            readBanner(clan, banner);
         }
     }
 
@@ -212,24 +267,6 @@ public class ClanRepository implements IRepository<Clan> {
     /** Puts stored properties into the clan without writing them back. */
     public void readProperties(Clan clan, Result<Record2<String, String>> properties) {
         propertyMapper.parseProperties(properties, clan);
-    }
-
-    private void loadProperties(Clan clan) {
-
-        try {
-            Result<Record2<String, String>> result = database.getDslContext()
-                    .select(CLAN_PROPERTIES.PROPERTY, CLAN_PROPERTIES.VALUE)
-                    .from(CLAN_PROPERTIES)
-                    .where(CLAN_PROPERTIES.CLAN.eq(clan.getId()))
-                    .fetch();
-
-            propertyMapper.parseProperties(result, clan);
-
-        } catch (DataAccessException ex) {
-            log.error("Failed to load clan properties for {}", clan.getId(), ex).submit();
-        }
-
-        clan.getProperties().registerListener(clan);
     }
 
     public void saveProperty(Clan clan, String property, Object value) {

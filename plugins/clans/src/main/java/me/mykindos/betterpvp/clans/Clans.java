@@ -91,7 +91,9 @@ public class Clans extends BPvPPlugin {
             clanManager = component.clanManager();
             // Counted from before the read, so a change made while the clans load shows as missed
             component.clanChangeFeed().startFrom(clanManager.getRepository().getChangeSequence());
-            clanManager.loadFromList(clanManager.getRepository().getAll());
+            // The queries run off the main thread. Enabling waits for them, because Agones marks the server ready once
+            // every plugin has enabled, and no player should be placed here before the clans exist.
+            clanManager.load(clanManager.readAll().join());
             // A pillage keeps running across a restart of this server
             component.clanChangeFeed().adoptPillages(component.clanPillageStore().getActivePillages());
             component.clanBank().sync(clanManager.getObjects().values());

@@ -25,8 +25,10 @@ import java.util.function.Predicate;
 
 /**
  * Crimson Tide (CLANS-220), the skill-specific override of Blood Sphere: while the warlock keeps holding the right
- * click that sent the orb, it follows their crosshair, turning toward the point they look at just past it, without losing
- * speed. Once they let go it flies on its own as Blood Sphere's does. The next right click while it is out
+ * click that sent the orb, it follows their crosshair, turning smoothly toward the point they look at just past it and
+ * travelling at its slower steered speed, so it is easy to aim (both are Blood Sphere config values,
+ * {@code crimsonTideSteerSpeed} and {@code crimsonTideTurnRate}). Once they let go it flies on its own as Blood Sphere's
+ * does. The next right click while it is out
  * brings it back at once: the health it drained is given straight away instead of after its flight home.
  * <p>
  * The orb, its drain, the projectile modifiers and the costs are Blood Sphere's (the launch is
@@ -62,7 +64,6 @@ public class CrimsonTideInteraction extends ProjectileSkillInteraction<BloodSphe
     private final Predicate<Player> holdingRightClick;
     private final List<SkillInteraction<BloodSphere>> background;
     private final LongSupplier clock;
-
     public CrimsonTideInteraction(@NotNull BloodSphereInteraction sphere, @NotNull SkillLevelService levels,
                                   @NotNull SkillCosts costs, @NotNull ActorStateStore state,
                                   @NotNull Predicate<Player> holdingRightClick) {
@@ -161,7 +162,8 @@ public class CrimsonTideInteraction extends ProjectileSkillInteraction<BloodSphe
     }
 
     /**
-     * One tick of steering: while the launch click is held, each orb still out turns toward where the warlock looks;
+     * One tick of steering: while the launch click is held, each orb still out turns toward where the warlock looks, at
+     * its steered speed;
      * once it is let go, steering ends for good.
      */
     void steer(@NotNull Player player) {
@@ -174,6 +176,8 @@ public class CrimsonTideInteraction extends ProjectileSkillInteraction<BloodSphe
             return;
         }
 
+        final double speed = skill.getCrimsonTideSteerSpeed();
+        final double turnRate = Math.toRadians(skill.getCrimsonTideTurnRate());
         final Location eye = player.getEyeLocation();
         final Vector look = eye.getDirection();
         for (BloodSphereProjectile orb : spheres) {
@@ -187,7 +191,7 @@ public class CrimsonTideInteraction extends ProjectileSkillInteraction<BloodSphe
             // Aim a little past the orb along the crosshair, so it keeps moving forward while it closes in on the line
             final double distance = at.distance(eye) + LEAD;
             final Vector aimed = eye.toVector().add(look.clone().multiply(distance));
-            orb.steer(aimed.subtract(at.toVector()));
+            orb.steer(aimed.subtract(at.toVector()), speed, turnRate);
         }
     }
 

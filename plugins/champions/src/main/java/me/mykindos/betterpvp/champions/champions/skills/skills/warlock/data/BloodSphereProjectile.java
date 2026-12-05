@@ -79,6 +79,10 @@ public final class BloodSphereProjectile extends Projectile implements SkillProj
     private final Set<UUID> claimed;
     /** The targets this orb drains. */
     private final Set<UUID> mine = new HashSet<>();
+    /** The most the orb travels at while it is steered (Crimson Tide), in blocks per second. */
+    private double steerSpeed = Double.POSITIVE_INFINITY;
+    /** Whether the orb was steered since its last tick; it travels at Blood Sphere's speeds once it no longer is. */
+    private boolean steered;
 
     public BloodSphereProjectile(@NotNull Player caster, double hitboxSize, Location location, long expireTime,
                                  float growthPerSecond, double maxDamage, double damagePerSecond, double applyRadius,
@@ -136,7 +140,9 @@ public final class BloodSphereProjectile extends Projectile implements SkillProj
         toApply.removeIf(kv -> !canApply(kv.getKey()));
 
         final Vector currentDirection = this.velocity.clone().normalize();
-        this.redirect(currentDirection.multiply(toApply.isEmpty() ? this.passiveSpeed : this.applySpeed));
+        final double speed = toApply.isEmpty() ? this.passiveSpeed : this.applySpeed;
+        this.redirect(currentDirection.multiply(steered ? Math.min(speed, steerSpeed) : speed));
+        steered = false;
 
         // Sound effects while damaging/healing
         charge.tick();
@@ -306,14 +312,39 @@ public final class BloodSphereProjectile extends Projectile implements SkillProj
     }
 
     /**
-     * Turn the orb toward {@code direction}, keeping its speed (Crimson Tide's steering).
+     * Turn the orb toward {@code direction} (Crimson Tide's steering), by at most {@code maxTurn} radians, so it
+     * swings round smoothly instead of snapping. Until it is no longer steered it travels at no more than
+     * {@code speed} blocks per second; Blood Sphere's slower drain speed still applies.
+     *
+     * @param direction where the orb should head
+     * @param speed     the most it travels at while steered, in blocks per second
+     * @param maxTurn   the most it turns by in one call, in radians
      */
-    public void steer(@NotNull Vector direction) {
+    public void steer(@NotNull Vector direction, double speed, double maxTurn) {
         if (impacted || direction.lengthSquared() == 0) {
             return;
         }
-        final double speed = this.velocity.length();
-        redirect(direction.clone().normalize().multiply(speed > 0 ? speed : passiveSpeed));
+        final Vector target = direction.clone().normalize();
+        final Vector heading = this.velocity.lengthSquared() > 0 ? this.velocity.clone().normalize() : target.clone();
+        this.steerSpeed = speed;
+        this.steered = true;
+        final double current = this.velocity.length();
+        redirect(turn(heading, target, maxTurn).multiply(Math.min(current > 0 ? current : passiveSpeed, speed)));
+    }
+
+    /**
+     * @return {@code heading} turned toward {@code target} by at most {@code maxTurn} radians, both unit vectors
+     */
+    static @NotNull Vector turn(@NotNull Vector heading, @NotNull Vector target, double maxTurn) {
+        final double angle = heading.angle(target);
+        if (!(angle > maxTurn)) {
+            return target.clone();
+        }
+        Vector axis = heading.getCrossProduct(target);
+        if (axis.lengthSquared() < 1.0E-9) { // straight behind: turn sideways
+            axis = heading.getCrossProduct(Math.abs(heading.getY()) < 0.99 ? new Vector(0, 1, 0) : new Vector(1, 0, 0));
+        }
+        return heading.clone().rotateAroundNonUnitAxis(axis, maxTurn).normalize();
     }
 
     /**

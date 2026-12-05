@@ -4,9 +4,6 @@
 package me.mykindos.betterpvp.core.database.jooq;
 
 
-import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletions;
-import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsRealm;
-import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsSeason;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientProperties;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientStats;
 import me.mykindos.betterpvp.core.database.jooq.tables.Clients;
@@ -49,13 +46,10 @@ public class Indexes {
     public static final Index CLIENTS_NAME_INDEX = Internal.createIndex(DSL.name("clients_name_index"), Clients.CLIENTS, new OrderField[] { Clients.CLIENTS.NAME }, false);
     public static final Index CONTENT_TYPE_STATUS_IDX = Internal.createIndex(DSL.name("content_type_status_idx"), Content.CONTENT, new OrderField[] { Content.CONTENT.TYPE, Content.CONTENT.STATUS }, false);
     public static final Index CUTSCENE_VIEWS_CUTSCENE_IDX = Internal.createIndex(DSL.name("cutscene_views_cutscene_idx"), CutsceneViews.CUTSCENE_VIEWS, new OrderField[] { CutsceneViews.CUTSCENE_VIEWS.CUTSCENE }, false);
-    public static final Index IDX_ACHIEVEMENT_COMPLETIONS = Internal.createIndex(DSL.name("idx_achievement_completions"), AchievementCompletions.ACHIEVEMENT_COMPLETIONS, new OrderField[] { AchievementCompletions.ACHIEVEMENT_COMPLETIONS.CLIENT }, false);
-    public static final Index IDX_ACHIEVEMENT_COMPLETIONS_REALM = Internal.createIndex(DSL.name("idx_achievement_completions_realm"), AchievementCompletionsRealm.ACHIEVEMENT_COMPLETIONS_REALM, new OrderField[] { AchievementCompletionsRealm.ACHIEVEMENT_COMPLETIONS_REALM.ID }, false);
-    public static final Index IDX_ACHIEVEMENT_COMPLETIONS_SEASON = Internal.createIndex(DSL.name("idx_achievement_completions_season"), AchievementCompletionsSeason.ACHIEVEMENT_COMPLETIONS_SEASON, new OrderField[] { AchievementCompletionsSeason.ACHIEVEMENT_COMPLETIONS_SEASON.ID }, false);
-    public static final Index IDX_ACHIEVEMENT_COMPLETIONS_TOTAL = Internal.createIndex(DSL.name("idx_achievement_completions_total"), AchievementCompletions.ACHIEVEMENT_COMPLETIONS, new OrderField[] { AchievementCompletions.ACHIEVEMENT_COMPLETIONS.NAMESPACE, AchievementCompletions.ACHIEVEMENT_COMPLETIONS.KEYNAME }, false);
     public static final Index IDX_CLIENT_PROPERTIES_PROPERTY = Internal.createIndex(DSL.name("idx_client_properties_property"), ClientProperties.CLIENT_PROPERTIES, new OrderField[] { ClientProperties.CLIENT_PROPERTIES.PROPERTY }, false);
     public static final Index IDX_CONTENT_SNAPSHOTS_CONTENT_VERSION = Internal.createIndex(DSL.name("idx_content_snapshots_content_version"), ContentSnapshots.CONTENT_SNAPSHOTS, new OrderField[] { ContentSnapshots.CONTENT_SNAPSHOTS.CONTENT_ID, ContentSnapshots.CONTENT_SNAPSHOTS.VERSION }, false);
     public static final Index IDX_KILL_CONTRIBUTIONS_CONTRIBUTOR = Internal.createIndex(DSL.name("idx_kill_contributions_contributor"), KillContributions.KILL_CONTRIBUTIONS, new OrderField[] { KillContributions.KILL_CONTRIBUTIONS.CONTRIBUTOR }, false);
+    public static final Index IDX_KILL_CONTRIBUTIONS_CONTRIBUTOR_KILL = Internal.createIndex(DSL.name("idx_kill_contributions_contributor_kill"), KillContributions.KILL_CONTRIBUTIONS, new OrderField[] { KillContributions.KILL_CONTRIBUTIONS.CONTRIBUTOR, KillContributions.KILL_CONTRIBUTIONS.KILL_ID }, false);
     public static final Index IDX_KILLS_KILLER = Internal.createIndex(DSL.name("idx_kills_killer"), Kills.KILLS, new OrderField[] { Kills.KILLS.REALM, Kills.KILLS.KILLER }, false);
     public static final Index IDX_KILLS_KILLER_VICTIM = Internal.createIndex(DSL.name("idx_kills_killer_victim"), Kills.KILLS, new OrderField[] { Kills.KILLS.REALM, Kills.KILLS.KILLER, Kills.KILLS.VICTIM }, false);
     public static final Index IDX_KILLS_VICTIM = Internal.createIndex(DSL.name("idx_kills_victim"), Kills.KILLS, new OrderField[] { Kills.KILLS.REALM, Kills.KILLS.VICTIM }, false);

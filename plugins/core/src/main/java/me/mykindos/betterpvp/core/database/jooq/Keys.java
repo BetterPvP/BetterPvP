@@ -5,8 +5,6 @@ package me.mykindos.betterpvp.core.database.jooq;
 
 
 import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletions;
-import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsRealm;
-import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsSeason;
 import me.mykindos.betterpvp.core.database.jooq.tables.Armour;
 import me.mykindos.betterpvp.core.database.jooq.tables.ChatFilter;
 import me.mykindos.betterpvp.core.database.jooq.tables.ChunkBlockTagging;
@@ -63,9 +61,7 @@ import me.mykindos.betterpvp.core.database.jooq.tables.WorldLogs;
 import me.mykindos.betterpvp.core.database.jooq.tables.WorldLogsMetadata;
 import me.mykindos.betterpvp.core.database.jooq.tables.ZoneDiscoveries;
 import me.mykindos.betterpvp.core.database.jooq.tables.Zones;
-import me.mykindos.betterpvp.core.database.jooq.tables.records.AchievementCompletionsRealmRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.AchievementCompletionsRecord;
-import me.mykindos.betterpvp.core.database.jooq.tables.records.AchievementCompletionsSeasonRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.ArmourRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.ChatFilterRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.ChunkBlockTaggingRecord;
@@ -142,10 +138,6 @@ public class Keys {
     // -------------------------------------------------------------------------
 
     public static final UniqueKey<AchievementCompletionsRecord> ACHIEVEMENT_COMPLETIONS_PKEY = Internal.createUniqueKey(AchievementCompletions.ACHIEVEMENT_COMPLETIONS, DSL.name("achievement_completions_pkey"), new TableField[] { AchievementCompletions.ACHIEVEMENT_COMPLETIONS.ID }, true);
-    public static final UniqueKey<AchievementCompletionsRealmRecord> ACHIEVEMENT_COMPLETIONS_REALM_PKEY = Internal.createUniqueKey(AchievementCompletionsRealm.ACHIEVEMENT_COMPLETIONS_REALM, DSL.name("achievement_completions_realm_pkey"), new TableField[] { AchievementCompletionsRealm.ACHIEVEMENT_COMPLETIONS_REALM.ID }, true);
-    public static final UniqueKey<AchievementCompletionsRealmRecord> UC_REALM = Internal.createUniqueKey(AchievementCompletionsRealm.ACHIEVEMENT_COMPLETIONS_REALM, DSL.name("uc_realm"), new TableField[] { AchievementCompletionsRealm.ACHIEVEMENT_COMPLETIONS_REALM.ID, AchievementCompletionsRealm.ACHIEVEMENT_COMPLETIONS_REALM.REALM }, true);
-    public static final UniqueKey<AchievementCompletionsSeasonRecord> ACHIEVEMENT_COMPLETIONS_SEASON_PKEY = Internal.createUniqueKey(AchievementCompletionsSeason.ACHIEVEMENT_COMPLETIONS_SEASON, DSL.name("achievement_completions_season_pkey"), new TableField[] { AchievementCompletionsSeason.ACHIEVEMENT_COMPLETIONS_SEASON.ID }, true);
-    public static final UniqueKey<AchievementCompletionsSeasonRecord> UC_SEASON = Internal.createUniqueKey(AchievementCompletionsSeason.ACHIEVEMENT_COMPLETIONS_SEASON, DSL.name("uc_season"), new TableField[] { AchievementCompletionsSeason.ACHIEVEMENT_COMPLETIONS_SEASON.ID, AchievementCompletionsSeason.ACHIEVEMENT_COMPLETIONS_SEASON.SEASON }, true);
     public static final UniqueKey<ArmourRecord> ARMOUR_PK = Internal.createUniqueKey(Armour.ARMOUR, DSL.name("armour_pk"), new TableField[] { Armour.ARMOUR.ITEM }, true);
     public static final UniqueKey<ChatFilterRecord> CHAT_FILTER_PKEY = Internal.createUniqueKey(ChatFilter.CHAT_FILTER, DSL.name("chat_filter_pkey"), new TableField[] { ChatFilter.CHAT_FILTER.ID }, true);
     public static final UniqueKey<ChatFilterRecord> CHAT_FILTER_WORD_KEY = Internal.createUniqueKey(ChatFilter.CHAT_FILTER, DSL.name("chat_filter_word_key"), new TableField[] { ChatFilter.CHAT_FILTER.WORD }, true);
@@ -216,10 +208,8 @@ public class Keys {
     // FOREIGN KEY definitions
     // -------------------------------------------------------------------------
 
-    public static final ForeignKey<AchievementCompletionsRealmRecord, AchievementCompletionsRecord> ACHIEVEMENT_COMPLETIONS_REALM__ACHIEVEMENT_COMPLETIONS_REALM_ID_FKEY = Internal.createForeignKey(AchievementCompletionsRealm.ACHIEVEMENT_COMPLETIONS_REALM, DSL.name("achievement_completions_realm_id_fkey"), new TableField[] { AchievementCompletionsRealm.ACHIEVEMENT_COMPLETIONS_REALM.ID }, Keys.ACHIEVEMENT_COMPLETIONS_PKEY, new TableField[] { AchievementCompletions.ACHIEVEMENT_COMPLETIONS.ID }, true);
-    public static final ForeignKey<AchievementCompletionsRealmRecord, RealmsRecord> ACHIEVEMENT_COMPLETIONS_REALM__ACHIEVEMENT_COMPLETIONS_REALM_REALM_FKEY = Internal.createForeignKey(AchievementCompletionsRealm.ACHIEVEMENT_COMPLETIONS_REALM, DSL.name("achievement_completions_realm_realm_fkey"), new TableField[] { AchievementCompletionsRealm.ACHIEVEMENT_COMPLETIONS_REALM.REALM }, Keys.REALMS_PKEY, new TableField[] { Realms.REALMS.ID }, true);
-    public static final ForeignKey<AchievementCompletionsSeasonRecord, AchievementCompletionsRecord> ACHIEVEMENT_COMPLETIONS_SEASON__ACHIEVEMENT_COMPLETIONS_SEASON_ID_FKEY = Internal.createForeignKey(AchievementCompletionsSeason.ACHIEVEMENT_COMPLETIONS_SEASON, DSL.name("achievement_completions_season_id_fkey"), new TableField[] { AchievementCompletionsSeason.ACHIEVEMENT_COMPLETIONS_SEASON.ID }, Keys.ACHIEVEMENT_COMPLETIONS_PKEY, new TableField[] { AchievementCompletions.ACHIEVEMENT_COMPLETIONS.ID }, true);
-    public static final ForeignKey<AchievementCompletionsSeasonRecord, SeasonsRecord> ACHIEVEMENT_COMPLETIONS_SEASON__ACHIEVEMENT_COMPLETIONS_SEASON_SEASON_FKEY = Internal.createForeignKey(AchievementCompletionsSeason.ACHIEVEMENT_COMPLETIONS_SEASON, DSL.name("achievement_completions_season_season_fkey"), new TableField[] { AchievementCompletionsSeason.ACHIEVEMENT_COMPLETIONS_SEASON.SEASON }, Keys.SEASONS_PKEY, new TableField[] { Seasons.SEASONS.ID }, true);
+    public static final ForeignKey<AchievementCompletionsRecord, RealmsRecord> ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_REALM_FKEY = Internal.createForeignKey(AchievementCompletions.ACHIEVEMENT_COMPLETIONS, DSL.name("achievement_completions_realm_fkey"), new TableField[] { AchievementCompletions.ACHIEVEMENT_COMPLETIONS.REALM }, Keys.REALMS_PKEY, new TableField[] { Realms.REALMS.ID }, true);
+    public static final ForeignKey<AchievementCompletionsRecord, SeasonsRecord> ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_SEASON_FKEY = Internal.createForeignKey(AchievementCompletions.ACHIEVEMENT_COMPLETIONS, DSL.name("achievement_completions_season_fkey"), new TableField[] { AchievementCompletions.ACHIEVEMENT_COMPLETIONS.SEASON }, Keys.SEASONS_PKEY, new TableField[] { Seasons.SEASONS.ID }, true);
     public static final ForeignKey<ChatFilterRecord, ClientsRecord> CHAT_FILTER__CHAT_FILTER_CREATED_BY_FKEY = Internal.createForeignKey(ChatFilter.CHAT_FILTER, DSL.name("chat_filter_created_by_fkey"), new TableField[] { ChatFilter.CHAT_FILTER.CREATED_BY }, Keys.CLIENTS_PKEY, new TableField[] { Clients.CLIENTS.ID }, true);
     public static final ForeignKey<ClientIpsRecord, ClientsRecord> CLIENT_IPS__CLIENT_IPS_CLIENT_FKEY = Internal.createForeignKey(ClientIps.CLIENT_IPS, DSL.name("client_ips_client_fkey"), new TableField[] { ClientIps.CLIENT_IPS.CLIENT }, Keys.CLIENTS_PKEY, new TableField[] { Clients.CLIENTS.ID }, true);
     public static final ForeignKey<ClientNameHistoryRecord, ClientsRecord> CLIENT_NAME_HISTORY__CLIENT_NAME_HISTORY_CLIENT_FKEY = Internal.createForeignKey(ClientNameHistory.CLIENT_NAME_HISTORY, DSL.name("client_name_history_client_fkey"), new TableField[] { ClientNameHistory.CLIENT_NAME_HISTORY.CLIENT }, Keys.CLIENTS_PKEY, new TableField[] { Clients.CLIENTS.ID }, true);

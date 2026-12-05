@@ -11,7 +11,6 @@ import java.util.List;
 import me.mykindos.betterpvp.core.database.jooq.Keys;
 import me.mykindos.betterpvp.core.database.jooq.Public;
 import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletions.AchievementCompletionsPath;
-import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletionsRealm.AchievementCompletionsRealmPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientStatTotals.ClientStatTotalsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientStats.ClientStatsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.Seasons.SeasonsPath;
@@ -182,17 +181,17 @@ public class Realms extends TableImpl<RealmsRecord> {
         return _servers;
     }
 
-    private transient AchievementCompletionsRealmPath _achievementCompletionsRealm;
+    private transient AchievementCompletionsPath _achievementCompletions;
 
     /**
      * Get the implicit to-many join path to the
-     * <code>public.achievement_completions_realm</code> table
+     * <code>public.achievement_completions</code> table
      */
-    public AchievementCompletionsRealmPath achievementCompletionsRealm() {
-        if (_achievementCompletionsRealm == null)
-            _achievementCompletionsRealm = new AchievementCompletionsRealmPath(this, null, Keys.ACHIEVEMENT_COMPLETIONS_REALM__ACHIEVEMENT_COMPLETIONS_REALM_REALM_FKEY.getInverseKey());
+    public AchievementCompletionsPath achievementCompletions() {
+        if (_achievementCompletions == null)
+            _achievementCompletions = new AchievementCompletionsPath(this, null, Keys.ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_REALM_FKEY.getInverseKey());
 
-        return _achievementCompletionsRealm;
+        return _achievementCompletions;
     }
 
     private transient ClientStatsPath _clientStats;
@@ -219,14 +218,6 @@ public class Realms extends TableImpl<RealmsRecord> {
             _clientStatTotals = new ClientStatTotalsPath(this, null, Keys.CLIENT_STAT_TOTALS__FK_CLIENT_STAT_TOTALS_REALM.getInverseKey());
 
         return _clientStatTotals;
-    }
-
-    /**
-     * Get the implicit many-to-many join path to the
-     * <code>public.achievement_completions</code> table
-     */
-    public AchievementCompletionsPath achievementCompletions() {
-        return achievementCompletionsRealm().achievementCompletions();
     }
 
     @Override

@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.core.database.jooq.tables.ClientProperties;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientStats;
 import me.mykindos.betterpvp.core.database.jooq.tables.Clients;
 import me.mykindos.betterpvp.core.database.jooq.tables.Content;
+import me.mykindos.betterpvp.core.database.jooq.tables.ContentSnapshots;
 import me.mykindos.betterpvp.core.database.jooq.tables.CutsceneViews;
 import me.mykindos.betterpvp.core.database.jooq.tables.GameTeams;
 import me.mykindos.betterpvp.core.database.jooq.tables.KillContributions;
@@ -22,6 +23,7 @@ import me.mykindos.betterpvp.core.database.jooq.tables.Punishments;
 import me.mykindos.betterpvp.core.database.jooq.tables.QuestInstances;
 import me.mykindos.betterpvp.core.database.jooq.tables.ResourcePackRelease;
 import me.mykindos.betterpvp.core.database.jooq.tables.SiteInstances;
+import me.mykindos.betterpvp.core.database.jooq.tables.Uuiditems;
 import me.mykindos.betterpvp.core.database.jooq.tables.WorldLogs;
 import me.mykindos.betterpvp.core.database.jooq.tables.ZoneDiscoveries;
 
@@ -45,6 +47,7 @@ public class Indexes {
     public static final Index CONTENT_TYPE_STATUS_IDX = Internal.createIndex(DSL.name("content_type_status_idx"), Content.CONTENT, new OrderField[] { Content.CONTENT.TYPE, Content.CONTENT.STATUS }, false);
     public static final Index CUTSCENE_VIEWS_CUTSCENE_IDX = Internal.createIndex(DSL.name("cutscene_views_cutscene_idx"), CutsceneViews.CUTSCENE_VIEWS, new OrderField[] { CutsceneViews.CUTSCENE_VIEWS.CUTSCENE }, false);
     public static final Index IDX_CLIENT_PROPERTIES_PROPERTY = Internal.createIndex(DSL.name("idx_client_properties_property"), ClientProperties.CLIENT_PROPERTIES, new OrderField[] { ClientProperties.CLIENT_PROPERTIES.PROPERTY }, false);
+    public static final Index IDX_CONTENT_SNAPSHOTS_CONTENT_VERSION = Internal.createIndex(DSL.name("idx_content_snapshots_content_version"), ContentSnapshots.CONTENT_SNAPSHOTS, new OrderField[] { ContentSnapshots.CONTENT_SNAPSHOTS.CONTENT_ID, ContentSnapshots.CONTENT_SNAPSHOTS.VERSION }, false);
     public static final Index IDX_KILL_CONTRIBUTIONS_CONTRIBUTOR = Internal.createIndex(DSL.name("idx_kill_contributions_contributor"), KillContributions.KILL_CONTRIBUTIONS, new OrderField[] { KillContributions.KILL_CONTRIBUTIONS.CONTRIBUTOR }, false);
     public static final Index IDX_KILL_CONTRIBUTIONS_CONTRIBUTOR_KILL = Internal.createIndex(DSL.name("idx_kill_contributions_contributor_kill"), KillContributions.KILL_CONTRIBUTIONS, new OrderField[] { KillContributions.KILL_CONTRIBUTIONS.CONTRIBUTOR, KillContributions.KILL_CONTRIBUTIONS.KILL_ID }, false);
     public static final Index IDX_KILLS_KILLER = Internal.createIndex(DSL.name("idx_kills_killer"), Kills.KILLS, new OrderField[] { Kills.KILLS.REALM, Kills.KILLS.KILLER }, false);
@@ -65,6 +68,7 @@ public class Indexes {
     public static final Index IDX_SITE_INSTANCES_SITE_OWNER = Internal.createIndex(DSL.name("idx_site_instances_site_owner"), SiteInstances.SITE_INSTANCES, new OrderField[] { SiteInstances.SITE_INSTANCES.SITE, SiteInstances.SITE_INSTANCES.OWNER }, false);
     public static final Index IDX_STAT_CLIENT = Internal.createIndex(DSL.name("idx_stat_client"), ClientStats.CLIENT_STATS, new OrderField[] { ClientStats.CLIENT_STATS.CLIENT }, false);
     public static final Index IDX_TEAMS = Internal.createIndex(DSL.name("idx_teams"), GameTeams.GAME_TEAMS, new OrderField[] { GameTeams.GAME_TEAMS.ID, GameTeams.GAME_TEAMS.CLIENT }, false);
+    public static final Index IDX_UUIDITEMS_REALM_NAMESPACE = Internal.createIndex(DSL.name("idx_uuiditems_realm_namespace"), Uuiditems.UUIDITEMS, new OrderField[] { Uuiditems.UUIDITEMS.REALM, Uuiditems.UUIDITEMS.NAMESPACE }, false);
     public static final Index IDX_ZONE_DISCOVERIES_CLIENT = Internal.createIndex(DSL.name("idx_zone_discoveries_client"), ZoneDiscoveries.ZONE_DISCOVERIES, new OrderField[] { ZoneDiscoveries.ZONE_DISCOVERIES.CLIENT }, false);
     public static final Index LEDGER_ENTRIES_FROM = Internal.createIndex(DSL.name("ledger_entries_from"), LedgerEntries.LEDGER_ENTRIES, new OrderField[] { LedgerEntries.LEDGER_ENTRIES.FROM_ACCOUNT }, false);
     public static final Index LEDGER_ENTRIES_TO = Internal.createIndex(DSL.name("ledger_entries_to"), LedgerEntries.LEDGER_ENTRIES, new OrderField[] { LedgerEntries.LEDGER_ENTRIES.TO_ACCOUNT }, false);

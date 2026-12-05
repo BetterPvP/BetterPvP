@@ -14,14 +14,26 @@ public final class ChampionsHarness {
      * needs through the component.
      */
     public static PluginHarness<Champions, ChampionsComponent> boot(Class<?>... features) {
+        return builder(features).boot((plugin, core) -> DaggerChampionsComponent.factory().create(plugin, core),
+                ChampionsComponent::features);
+    }
+
+    /**
+     * Champions with no feature enabled, on a component built from the same modules that also hands out the bound
+     * sets, such as every {@link me.mykindos.betterpvp.champions.item.augment.SkillOverride}.
+     */
+    public static PluginHarness<Champions, ChampionsBindingsComponent> bootBindings() {
+        return builder().boot((plugin, core) -> DaggerChampionsBindingsComponent.factory().create(plugin, core),
+                ChampionsBindingsComponent::features);
+    }
+
+    private static PluginHarness.Builder<Champions> builder(Class<?>... features) {
         // Several skills build item views as they are created
         MockBukkitGaps.fillDefaultAttributeModifiers();
         return PluginHarness.of(Champions.class)
                 .migrations("classpath:champions-migrations/postgres/", "champions")
                 .translations("translations.champions")
-                .only(features.length == 0 ? new Class<?>[]{NoFeature.class} : features)
-                .boot((plugin, core) -> DaggerChampionsComponent.factory().create(plugin, core),
-                        ChampionsComponent::features);
+                .only(features.length == 0 ? new Class<?>[]{NoFeature.class} : features);
     }
 
     /** Matches no feature, so {@link PluginHarness.Builder#only} enables none. */

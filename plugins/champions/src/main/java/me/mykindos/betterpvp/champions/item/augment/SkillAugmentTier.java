@@ -27,10 +27,15 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.StringJoiner;
+import java.util.function.Supplier;
 
 /**
  * One tier of a {@link SkillAugment}, as it sits in a socket. Each (augment, tier) is its own socketable, so items
  * store it by key like any rune, such as {@code champions:multishot_2}.
+ * <p>
+ * A tier reads its augment's live {@link AugmentState} each time it is asked, so its values, lore and whether it can
+ * be socketed follow a reload. One made by {@link SkillAugmentRegistry} reads the registry's state; one made on its
+ * own reads the augment's defaults.
  */
 @Getter
 public final class SkillAugmentTier implements Socketable {
@@ -46,34 +51,90 @@ public final class SkillAugmentTier implements Socketable {
     private final @NotNull AugmentItemTypes itemTypes;
     @Getter(AccessLevel.NONE)
     private final @NotNull AugmentUsability usability;
+    @Getter(AccessLevel.NONE)
+    private final @NotNull Supplier<AugmentState> state;
 
+    /**
+     * A tier on its own, with its augment's default values, enabled and implemented.
+     */
     public SkillAugmentTier(@NotNull SkillAugment augment, int tier, @NotNull AugmentItemTypes itemTypes) {
         this(augment, tier, itemTypes, AugmentUsability.ANYWHERE);
     }
 
     /**
+     * A tier on its own, with its augment's default values, enabled and implemented.
+     *
      * @param usability whether the augment could change a skill of an item it fits, for the pedestal's refusal
      */
     public SkillAugmentTier(@NotNull SkillAugment augment, int tier, @NotNull AugmentItemTypes itemTypes,
                             @NotNull AugmentUsability usability) {
+        this(augment, tier, itemTypes, usability, constant(AugmentState.defaults(augment)));
+    }
+
+    /**
+     * @param state the live state of {@code augment}, read every time it is needed
+     */
+    SkillAugmentTier(@NotNull SkillAugment augment, int tier, @NotNull AugmentItemTypes itemTypes,
+                     @NotNull AugmentUsability usability, @NotNull Supplier<AugmentState> state) {
         this.augment = augment;
         this.tier = tier;
         this.key = augment.socketableKey(tier);
         this.groups = groups(augment, itemTypes);
         this.itemTypes = itemTypes;
         this.usability = usability;
+        this.state = state;
+    }
+
+    private static Supplier<AugmentState> constant(AugmentState state) {
+        return () -> state;
+    }
+
+    /**
+     * @return the live state of this tier's augment: its configured values, reroll weight, and whether it is enabled
+     * and implemented
+     */
+    public @NotNull AugmentState getState() {
+        return state.get();
+    }
+
+    /**
+     * @return the live value {@code key} at this tier, as configured in {@code augments.yml}
+     * @throws IllegalArgumentException if the augment doesn't declare {@code key}
+     */
+    public double value(@NotNull AugmentValueKey key) {
+        return getState().value(key, tier);
+    }
+
+    /**
+     * @return every live value at this tier, in the order they are declared
+     */
+    public @NotNull List<Double> values() {
+        return getState().values(tier);
+    }
+
+    /**
+     * @return whether the server has this augment switched on; a disabled augment socketed on an item does nothing
+     */
+    public boolean isEnabled() {
+        return getState().enabled();
+    }
+
+    /**
+     * @return whether what this augment does exists in the game; see {@link AugmentState#implemented()}
+     */
+    public boolean isImplemented() {
+        return getState().implemented();
+    }
+
+    /**
+     * @return whether players can get this augment; see {@link AugmentState#obtainable()}
+     */
+    public boolean isObtainable() {
+        return getState().obtainable();
     }
 
     public @NotNull ItemRarity getRarity() {
         return augment.rarity(tier);
-    }
-
-    /**
-     * @return the augment's value {@code key} at this tier
-     * @throws IllegalArgumentException if the augment doesn't declare {@code key}
-     */
-    public double value(@NotNull AugmentValueKey key) {
-        return augment.value(key, tier);
     }
 
     @Override
@@ -163,7 +224,7 @@ public final class SkillAugmentTier implements Socketable {
      * @return why this crystal can't be socketed, or null when its augment is implemented
      */
     @Nullable Component unimplementedRefusal() {
-        if (augment.isImplemented()) {
+        if (isImplemented()) {
             return null;
         }
         return Translations.component("champions.augment.socket.unimplemented", getSocketedName());
@@ -201,7 +262,7 @@ public final class SkillAugmentTier implements Socketable {
     public @NotNull String getDescription() {
         final StringJoiner joiner = new StringJoiner(", ", getName() + ": ", "");
         joiner.setEmptyValue(getName());
-        final List<Double> values = augment.values(tier);
+        final List<Double> values = values();
         for (int i = 0; i < values.size(); i++) {
             final AugmentValue value = augment.getValues().get(i);
             joiner.add(value.name() + " " + value.format().signedText(values.get(i)));
@@ -211,7 +272,7 @@ public final class SkillAugmentTier implements Socketable {
 
     @Override
     public @NotNull List<Component> getDescriptionLines() {
-        return describe(augment.values(tier));
+        return describe(values());
     }
 
     /**
@@ -255,13 +316,14 @@ public final class SkillAugmentTier implements Socketable {
         if (augment.getTiers() <= 1) {
             return List.of();
         }
+        final AugmentState live = getState();
         final List<AugmentValue> declared = augment.getValues();
         final List<Integer> changing = new ArrayList<>();
         for (int i = 0; i < declared.size(); i++) {
             final int index = i;
-            final double first = augment.values(1).get(index);
+            final double first = live.values(1).get(index);
             for (int other = 2; other <= augment.getTiers(); other++) {
-                if (augment.values(other).get(index) != first) {
+                if (live.values(other).get(index) != first) {
                     changing.add(index);
                     break;
                 }
@@ -274,7 +336,7 @@ public final class SkillAugmentTier implements Socketable {
         final List<Component> lines = new ArrayList<>(augment.getTiers());
         for (int other = 1; other <= augment.getTiers(); other++) {
             final boolean current = other == tier;
-            final List<Double> values = augment.values(other);
+            final List<Double> values = live.values(other);
             final List<Component> parts = new ArrayList<>(changing.size());
             for (int index : changing) {
                 final AugmentValue value = declared.get(index);
@@ -296,7 +358,7 @@ public final class SkillAugmentTier implements Socketable {
      * build menu), which can't wrap them per viewer.
      */
     public @NotNull List<Component> getEffectLines() {
-        return Arrays.asList(Translations.componentLines(augment.descriptionKey(), renderedValues(augment.values(tier))));
+        return Arrays.asList(Translations.componentLines(augment.descriptionKey(), renderedValues(values())));
     }
 
     private static @NotNull Component wrapped(@NotNull Component line) {
@@ -322,7 +384,7 @@ public final class SkillAugmentTier implements Socketable {
      * @return every value, in the order they are declared
      */
     public @NotNull List<Double> stackedValues(int count) {
-        final List<Double> single = augment.values(tier);
+        final List<Double> single = values();
         if (count <= 1 || augment.getKind().isOverride()) {
             return single;
         }

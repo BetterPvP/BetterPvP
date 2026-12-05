@@ -324,7 +324,7 @@ class SkillChargesTest {
                         ItemRarity.LEGENDARY, 1)
                 .skill(Role.ASSASSIN, Sever.class, SkillType.SWORD)
                 .value(CHARGES, charges)
-                .weights(1, 1).build();
+                .rerollWeight(1).build();
         return new SkillAugmentTier(augment, 1, mock(AugmentItemTypes.class));
     }
 

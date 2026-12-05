@@ -132,40 +132,47 @@ public final class SkillAugments {
             && !(skill instanceof ChannelledSkill)
             && !skill.hasSkillTag(SkillTag.MOVEMENT);
 
+    /** Built once and shared: an augment is a definition that never changes. */
+    private static final List<SkillAugment> LAUNCH = declare();
+
     private SkillAugments() {
     }
 
     /**
-     * @return a fresh copy of every launch augment
+     * @return every launch augment, the same instances on every call
      */
     public static List<SkillAugment> launch() {
+        return LAUNCH;
+    }
+
+    private static List<SkillAugment> declare() {
         return List.of(
                 // Level augments
                 SkillAugment.builder(SWORD_MASTERY, "Sword Mastery", AugmentKind.LEVEL, UNCOMMON, 2)
-                        .target(AugmentTarget.SWORD).value(LEVELS, 1, 2).weights(60, 60).build(),
+                        .target(AugmentTarget.SWORD).value(LEVELS, 1, 2).rerollWeight(60).build(),
                 SkillAugment.builder(AXE_MASTERY, "Axe Mastery", AugmentKind.LEVEL, UNCOMMON, 2)
-                        .target(AugmentTarget.AXE).value(LEVELS, 1, 2).weights(60, 60).build(),
+                        .target(AugmentTarget.AXE).value(LEVELS, 1, 2).rerollWeight(60).build(),
                 SkillAugment.builder(BOW_MASTERY, "Bow Mastery", AugmentKind.LEVEL, UNCOMMON, 2)
-                        .target(AugmentTarget.BOW).value(LEVELS, 1, 2).weights(60, 60).build(),
+                        .target(AugmentTarget.BOW).value(LEVELS, 1, 2).rerollWeight(60).build(),
                 SkillAugment.builder(PASSIVE_MASTERY, "Passive Mastery", AugmentKind.LEVEL, EPIC, 1)
-                        .target(AugmentTarget.PASSIVE).value(LEVELS, 1).weights(25, 30).build(),
+                        .target(AugmentTarget.PASSIVE).value(LEVELS, 1).rerollWeight(30).build(),
 
                 // Stat augments
                 SkillAugment.builder(SWIFTNESS, "Swiftness", AugmentKind.STAT, COMMON, 4)
                         .target(AugmentTarget.ANY).value(COOLDOWN_REDUCTION, 0.08, 0.12, 0.16, 0.20)
-                        .weights(90, 80).build(),
+                        .rerollWeight(80).build(),
                 SkillAugment.builder(EFFICIENCY, "Efficiency", AugmentKind.STAT, COMMON, 4)
                         .target(AugmentTarget.ANY).value(ENERGY_REDUCTION, 0.10, 0.15, 0.20, 0.25)
-                        .weights(90, 80).build(),
+                        .rerollWeight(80).build(),
                 SkillAugment.builder(POTENCY, "Potency", AugmentKind.STAT, UNCOMMON, 3)
                         .target(AugmentTarget.ANY).value(DAMAGE_INCREASE, 0.06, 0.10, 0.15)
-                        .weights(80, 75).build(),
+                        .rerollWeight(75).build(),
                 SkillAugment.builder(PERSISTENCE, "Persistence", AugmentKind.STAT, COMMON, 3)
                         .target(AugmentTarget.ANY).value(DURATION_INCREASE, 0.10, 0.20, 0.30)
-                        .weights(80, 75).build(),
+                        .rerollWeight(75).build(),
                 SkillAugment.builder(EXPANSE, "Expanse", AugmentKind.STAT, COMMON, 3)
                         .target(AugmentTarget.ANY).requires(SkillTag.AREA)
-                        .value(RADIUS_INCREASE, 0.10, 0.15, 0.20).weights(70, 65).build(),
+                        .value(RADIUS_INCREASE, 0.10, 0.15, 0.20).rerollWeight(65).build(),
 
                 // Generic behaviour overrides
                 SkillAugment.builder(MULTISHOT, "Multishot", AugmentKind.GENERIC_OVERRIDE, LEGENDARY, 1)
@@ -174,70 +181,70 @@ public final class SkillAugments {
                         .value(SPREAD, 15)
                         .value(DAMAGE, 0.70)
                         .value(COOLDOWN_MULTIPLIER, 1.2)
-                        .weights(30, 35).build(),
+                        .rerollWeight(35).build(),
                 SkillAugment.builder(PIERCE, "Pierce", AugmentKind.GENERIC_OVERRIDE, EPIC, 1)
                         .formerTiers(2).target(AugmentTarget.ACTIVE).requires(SkillTag.PROJECTILE)
                         .value(PIERCES, 2)
                         .value(DAMAGE, 0.80)
-                        .weights(35, 40).build(),
+                        .rerollWeight(40).build(),
                 SkillAugment.builder(CHAIN, "Chain", AugmentKind.GENERIC_OVERRIDE, LEGENDARY, 1)
                         .formerTiers(3).target(AugmentTarget.ACTIVE).requires(SkillTag.PROJECTILE)
                         .value(JUMPS, 3)
                         .value(RANGE, 6)
                         .value(STRENGTH, 0.70)
-                        .weights(30, 35).build(),
+                        .rerollWeight(35).build(),
                 SkillAugment.builder(ECHO, "Echo", AugmentKind.GENERIC_OVERRIDE, LEGENDARY, 1)
                         .formerTiers(2).target(AugmentTarget.ACTIVE)
                         .requires(ECHOABLE, "champions.augment.requirement.echoable")
                         .value(DELAY, 1)
                         .value(STRENGTH, 0.60)
                         .value(COOLDOWN_MULTIPLIER, 1.25)
-                        .weights(15, 20).build(),
+                        .rerollWeight(20).build(),
                 SkillAugment.builder(CONCENTRATED, "Concentrated", AugmentKind.GENERIC_OVERRIDE, LEGENDARY, 1)
                         .formerTiers(3).target(AugmentTarget.ACTIVE).requires(SkillTag.AREA)
                         .value(RADIUS_MULTIPLIER, 0.65)
                         .value(STRENGTH_INCREASE, 0.45)
-                        .weights(35, 40).build(),
+                        .rerollWeight(40).build(),
 
                 // Skill-specific overrides
                 SkillAugment.builder(SHADOWSTEP, "Shadowstep", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Blink.class, SkillType.AXE)
                         .value(COOLDOWN_INCREASE, 2)
-                        .weights(6, 10).build(),
+                        .rerollWeight(10).build(),
                 SkillAugment.builder(AMBUSH, "Ambush", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .formerTiers(2).skill(Role.ASSASSIN, Backstab.class, SkillType.PASSIVE_B)
                         .value(ARC, 180)
-                        .weights(20, 20).build(),
+                        .rerollWeight(20).build(),
                 SkillAugment.builder(MAELSTROM, "Maelstrom", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.BRUTE, WhirlwindSword.class, SkillType.SWORD)
                         .value(CHANNEL, 3)
                         .value(PULSE, 0.5)
                         .value(DAMAGE, 0.40)
-                        .weights(6, 10).build(),
+                        .rerollWeight(10).build(),
                 SkillAugment.builder(GRAPPLING_HOOK, "Grappling Hook", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
                         .skill(Role.BRUTE, FleshHook.class, SkillType.SWORD)
-                        .weights(20, 20).build(),
+                        .rerollWeight(20).build(),
                 SkillAugment.builder(JUGGERNAUT, "Juggernaut", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.KNIGHT, BullsCharge.class, SkillType.AXE)
                         .value(CARRY, 2)
                         .value(STUN, 1)
-                        .weights(6, 10).build(),
+                        .rerollWeight(10).build(),
                 SkillAugment.builder(BOOMERANG, "Boomerang", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .formerTiers(3).skill(Role.KNIGHT, MagneticAxe.class, SkillType.AXE)
                         .value(DAMAGE, 0.90)
-                        .weights(20, 20).build(),
+                        .rerollWeight(20).build(),
                 SkillAugment.builder(METEOR, "Meteor", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.MAGE, FireBlast.class, SkillType.AXE)
                         .value(RANGE, 30)
                         .value(DELAY, 1)
                         .value(RADIUS_MULTIPLIER, 1.5)
                         .value(DAMAGE_INCREASE, 0.25)
-                        .weights(6, 10).build(),
+                        .rerollWeight(10).build(),
                 SkillAugment.builder(GLACIAL_WALL, "Glacial Wall", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .formerTiers(2).skill(Role.MAGE, IcePrison.class, SkillType.AXE)
                         .value(WIDTH, 7)
                         .value(HEIGHT, 3)
-                        .weights(20, 20).build(),
+                        .rerollWeight(20).build(),
                 // Mage third wave (CLANS-303)
                 SkillAugment.builder(BALL_LIGHTNING, "Ball Lightning", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.MAGE, LightningOrb.class, SkillType.AXE)
@@ -245,150 +252,150 @@ public final class SkillAugments {
                         .value(PULSE, 0.5)
                         .value(RADIUS, 3)
                         .value(DAMAGE, 0.25)
-                        .weights(3, 3).build(),
+                        .rerollWeight(3).build(),
                 SkillAugment.builder(PERMAFROST, "Permafrost", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
                         .skill(Role.MAGE, ArcticArmour.class, SkillType.PASSIVE_A)
                         .value(LEVELS, 1)
-                        .weights(8, 8).build(),
+                        .rerollWeight(8).build(),
                 SkillAugment.builder(WHITEOUT, "Whiteout", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.MAGE, Blizzard.class, SkillType.SWORD)
                         .value(EXPOSURE, 2)
                         .value(STUN, 1)
-                        .weights(8, 8).build(),
+                        .rerollWeight(8).build(),
                 SkillAugment.builder(CLUSTER_BOMB, "Cluster Bomb", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.RANGER, ExplosiveArrow.class, SkillType.BOW)
                         .value(BOMBLETS, 4)
                         .value(DELAY, 0.5)
                         .value(DAMAGE, 0.40)
                         .value(RADIUS_MULTIPLIER, 0.5)
-                        .weights(6, 10).build(),
+                        .rerollWeight(10).build(),
                 SkillAugment.builder(WILDFIRE, "Wildfire", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .formerTiers(3).skill(Role.RANGER, NapalmArrow.class, SkillType.BOW)
                         .value(GROWTH_PER_SECOND, 1)
                         .value(MAX_GROWTH, 4)
-                        .weights(20, 20).build(),
+                        .rerollWeight(20).build(),
                 // Ranger, second wave (CLANS-301)
                 SkillAugment.builder(TWIN_GALE, "Twin Gale", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.RANGER, WindDagger.class, SkillType.SWORD)
                         .value(CHARGES, 2)
-                        .weights(3, 3).build(),
+                        .rerollWeight(3).build(),
                 SkillAugment.builder(FLEETFOOT, "Fleetfoot", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
                         .skill(Role.RANGER, Agility.class, SkillType.AXE)
                         .value(SPEED_LEVEL, 4)
-                        .weights(8, 8).build(),
+                        .rerollWeight(8).build(),
                 SkillAugment.builder(TAILWIND, "Tailwind", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.RANGER, WindBurst.class, SkillType.AXE)
                         .value(CHARGES, 2)
-                        .weights(8, 8).build(),
+                        .rerollWeight(8).build(),
                 SkillAugment.builder(QUICKDRAW, "Quickdraw", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.RANGER, TriShot.class, SkillType.BOW)
                         .value(COOLDOWN_SECONDS_PER_HIT, 1)
-                        .weights(8, 8).build(),
+                        .rerollWeight(8).build(),
                 SkillAugment.builder(VOLLEY, "Volley", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.RANGER, TriShot.class, SkillType.BOW)
-                        .weights(3, 3).build(),
+                        .rerollWeight(3).build(),
                 SkillAugment.builder(DOUBLE_TETHER, "Double Tether", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.RANGER, RopedArrow.class, SkillType.BOW)
                         .value(CHARGES, 2)
-                        .weights(3, 3).build(),
+                        .rerollWeight(3).build(),
                 SkillAugment.builder(CRIMSON_TIDE, "Crimson Tide", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.WARLOCK, BloodSphere.class, SkillType.SWORD)
-                        .weights(6, 10).build(),
+                        .rerollWeight(10).build(),
                 SkillAugment.builder(BLOOD_PACT, "Blood Pact", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
                         .formerTiers(2).skill(Role.WARLOCK, Bloodshed.class, SkillType.AXE)
                         .value(DAMAGE, 0.75)
-                        .weights(20, 20).build(),
+                        .rerollWeight(20).build(),
 
                 // Second wave: Assassin (CLANS-299)
                 SkillAugment.builder(TWIN_EDGE, "Twin Edge", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Sever.class, SkillType.SWORD)
                         .value(CHARGES, 2)
-                        .weights(10, 10).build(),
+                        .rerollWeight(10).build(),
                 SkillAugment.builder(FRENZY, "Frenzy", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Slash.class, SkillType.SWORD)
-                        .weights(10, 10).build(),
+                        .rerollWeight(10).build(),
                 SkillAugment.builder(BOUNDING, "Bounding", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Leap.class, SkillType.AXE)
                         .value(CHARGES, 3)
-                        .weights(10, 10).build(),
+                        .rerollWeight(10).build(),
                 SkillAugment.builder(SPRINGHEEL, "Springheel", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Leap.class, SkillType.AXE)
                         .value(VELOCITY_INCREASE, 0.50)
-                        .weights(10, 10).build(),
+                        .rerollWeight(10).build(),
                 SkillAugment.builder(SECOND_CHANCE, "Second Chance", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.ASSASSIN, Recall.class, SkillType.PASSIVE_A)
                         .value(CHARGES, 2)
-                        .weights(10, 10).build(),
+                        .rerollWeight(10).build(),
                 SkillAugment.builder(REWIND, "Rewind", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.ASSASSIN, Recall.class, SkillType.PASSIVE_A)
-                        .weights(2, 2).build(),
+                        .rerollWeight(2).build(),
                 SkillAugment.builder(VANISHING_ACT, "Vanishing Act", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.ASSASSIN, SmokeBomb.class, SkillType.PASSIVE_A)
-                        .weights(2, 2).build(),
+                        .rerollWeight(2).build(),
 
                 // Knight and Brute second wave (CLANS-300)
                 SkillAugment.builder(SHOCKWAVE, "Shockwave", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.KNIGHT, HiltSmash.class, SkillType.SWORD)
                         .value(RADIUS, 3)
                         .value(DAMAGE, 0.50)
-                        .weights(10, 12).build(),
+                        .rerollWeight(12).build(),
                 SkillAugment.builder(OVERCHARGE, "Overcharge", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.KNIGHT, Swordsmanship.class, SkillType.PASSIVE_A).orSkill(Deflection.class)
                         .value(CHARGES, 1)
-                        .weights(10, 12).build(),
+                        .rerollWeight(12).build(),
                 SkillAugment.builder(HEADHUNTER, "Headhunter", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.BRUTE, Skullsplitter.class, SkillType.AXE)
                         .value(ENEMIES, 2)
-                        .weights(3, 3).build(),
+                        .rerollWeight(3).build(),
                 SkillAugment.builder(AFTERSHOCK, "Aftershock", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.BRUTE, SeismicSlam.class, SkillType.AXE)
                         .value(COOLDOWN_SHARE_PER_HIT, 0.25)
                         .value(FALL_DAMAGE_MULTIPLIER, 2)
-                        .weights(3, 3).build(),
+                        .rerollWeight(3).build(),
                 SkillAugment.builder(RAMPAGE, "Rampage", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.BRUTE, Takedown.class, SkillType.AXE)
                         .value(VELOCITY_INCREASE, 0.35)
                         .value(COOLDOWN_ON_HIT, 0.50)
-                        .weights(6, 10).build(),
+                        .rerollWeight(10).build(),
                 SkillAugment.builder(BELLOW, "Bellow", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.BRUTE, ThreateningShout.class, SkillType.AXE)
                         .value(RADIUS_MULTIPLIER, 1.5)
-                        .weights(20, 20).build(),
+                        .rerollWeight(20).build(),
 
                 // Warlock third wave (CLANS-304)
                 SkillAugment.builder(HEMORRHAGE, "Hemorrhage", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.WARLOCK, Leech.class, SkillType.SWORD)
                         .value(RANGE, 4)
-                        .weights(8, 8).build(),
+                        .rerollWeight(8).build(),
                 SkillAugment.builder(MARTYR, "Martyr", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.WARLOCK, BloodBarrier.class, SkillType.AXE)
-                        .weights(3, 3).build(),
+                        .rerollWeight(3).build(),
                 SkillAugment.builder(TWIN_SHADE, "Twin Shade", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.WARLOCK, Clone.class, SkillType.AXE)
                         .value(CHARGES, 2)
-                        .weights(3, 3).build(),
+                        .rerollWeight(3).build(),
                 SkillAugment.builder(CHAIN_OF_SOULS, "Chain of Souls", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
                         .skill(Role.WARLOCK, SoulBonds.class, SkillType.PASSIVE_A)
                         .value(ALLIES, 1)
-                        .weights(8, 8).build(),
+                        .rerollWeight(8).build(),
                 // Knight third wave (CLANS-305)
                 SkillAugment.builder(COUNTERSTRIKE, "Counterstrike", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.KNIGHT, Riposte.class, SkillType.SWORD)
-                        .weights(3, 3).build(),
+                        .rerollWeight(3).build(),
                 SkillAugment.builder(PHALANX, "Phalanx", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.KNIGHT, DefensiveStance.class, SkillType.SWORD)
                         .value(DAMAGE_REDUCTION, 0.30)
                         .value(RANGE, 4)
-                        .weights(3, 3).build(),
+                        .rerollWeight(3).build(),
                 SkillAugment.builder(BASH, "Bash", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.KNIGHT, ShieldSmash.class, SkillType.AXE)
                         .value(STUN, 1)
-                        .weights(8, 8).build(),
+                        .rerollWeight(8).build(),
                 SkillAugment.builder(IRON_WILL, "Iron Will", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
                         .skill(Role.KNIGHT, Fortitude.class, SkillType.PASSIVE_B)
                         .value(HEALTH_THRESHOLD, 0.30)
                         .value(HEAL_MULTIPLIER, 2)
-                        .weights(8, 8).build()
+                        .rerollWeight(8).build()
         );
     }
 }

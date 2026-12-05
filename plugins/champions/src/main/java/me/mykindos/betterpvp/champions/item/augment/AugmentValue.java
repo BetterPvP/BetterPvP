@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * One tunable number of a {@link SkillAugment}, with a default for each tier. A single default is used for every
- * tier. The live values are read from config by {@link SkillAugment#load(AugmentConfig)}.
+ * tier. The live values are read from config by {@link AugmentState#read}.
  *
  * @param key      the value's name and format, shared with the override that reads it
  * @param defaults the default for each tier, or one default for all of them

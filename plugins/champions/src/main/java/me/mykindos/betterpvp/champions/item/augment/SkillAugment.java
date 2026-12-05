@@ -26,8 +26,10 @@ import java.util.function.Predicate;
  * One augment of the catalogue, such as Swiftness or Multishot, with all its tiers. Each tier is socketed as its own
  * {@link SkillAugmentTier} and comes as its own {@link AugmentCrystalItem}.
  * <p>
- * The id, kind, base rarity, tier count and target are fixed in code because socketed items store a key made from
- * the id and tier. The per-tier values and the drop and reroll weights come from {@code augments.yml}.
+ * An augment is a definition and never changes. The id, kind, base rarity, tier count and target are fixed in code
+ * because socketed items store a key made from the id and tier. The values and reroll weight declared here are
+ * defaults: the live ones come from {@code augments.yml} and are held, with whether the augment is enabled and
+ * implemented, in its {@link AugmentState}, which {@link SkillAugmentRegistry} owns.
  */
 @Getter
 public final class SkillAugment {
@@ -57,18 +59,7 @@ public final class SkillAugment {
     /** The translation keys of the requirements that are not tags, for lore, such as Echo's. */
     private final @NotNull List<String> requirementKeys;
     private final @NotNull List<AugmentValue> values;
-    private final int defaultDropWeight;
     private final int defaultRerollWeight;
-
-    private boolean enabled = true;
-    /**
-     * Whether what the augment does exists in the game. A behaviour override is only implemented once a
-     * {@link SkillOverride} is bound for it (see {@link SkillAugmentRegistry}); until then it is unobtainable.
-     */
-    private boolean implemented = true;
-    private int dropWeight;
-    private int rerollWeight;
-    private final double[][] tierValues;
 
     private SkillAugment(Builder builder) {
         Preconditions.checkArgument(builder.tiers >= 1, "Augment %s has no tiers", builder.id);
@@ -104,16 +95,7 @@ public final class SkillAugment {
         this.requiredTags = builder.requiredTags.isEmpty() ? Set.of() : Set.copyOf(EnumSet.copyOf(builder.requiredTags));
         this.requirementKeys = List.copyOf(builder.requirementKeys);
         this.values = List.copyOf(builder.values);
-        this.defaultDropWeight = builder.dropWeight;
         this.defaultRerollWeight = builder.rerollWeight;
-        this.dropWeight = builder.dropWeight;
-        this.rerollWeight = builder.rerollWeight;
-        this.tierValues = new double[tiers][values.size()];
-        for (int tier = 1; tier <= tiers; tier++) {
-            for (int i = 0; i < values.size(); i++) {
-                tierValues[tier - 1][i] = values.get(i).defaultAt(tier);
-            }
-        }
     }
 
     /**
@@ -279,14 +261,31 @@ public final class SkillAugment {
     }
 
     /**
-     * @return the value {@code key} at {@code tier}
+     * @return the default of the value {@code key} at {@code tier}. The live value, as configured, is read from the
+     * socketed {@link SkillAugmentTier#value(AugmentValueKey)}.
      * @throws IllegalArgumentException if this augment doesn't declare {@code key}
      */
-    public double value(@NotNull AugmentValueKey key, int tier) {
+    public double defaultValue(@NotNull AugmentValueKey key, int tier) {
         checkTier(tier);
+        return values.get(valueIndex(key)).defaultAt(tier);
+    }
+
+    /**
+     * @return the default of every value at {@code tier}, in the order they are declared
+     */
+    public @NotNull List<Double> defaultValues(int tier) {
+        checkTier(tier);
+        return values.stream().map(value -> value.defaultAt(tier)).toList();
+    }
+
+    /**
+     * @return where the value {@code key} is among the declared values
+     * @throws IllegalArgumentException if the augment has no such value
+     */
+    int valueIndex(@NotNull AugmentValueKey key) {
         final int index = indexOf(key);
         Preconditions.checkArgument(index >= 0, "Augment %s has no value %s", getId(), key.name());
-        return tierValues[tier - 1][index];
+        return index;
     }
 
     private int indexOf(@NotNull AugmentValueKey key) {
@@ -296,63 +295,6 @@ public final class SkillAugment {
             }
         }
         return -1;
-    }
-
-    /**
-     * @return every value at {@code tier}, in the order they are declared
-     */
-    public @NotNull List<Double> values(int tier) {
-        checkTier(tier);
-        final List<Double> result = new ArrayList<>(values.size());
-        for (double value : tierValues[tier - 1]) {
-            result.add(value);
-        }
-        return result;
-    }
-
-    /**
-     * @param implemented whether what the augment does exists in the game, set by {@link SkillAugmentRegistry} from
-     *                    the bound {@link SkillOverride}s
-     */
-    void setImplemented(boolean implemented) {
-        this.implemented = implemented;
-    }
-
-    /**
-     * @return whether players can get this augment: it is enabled and does something. A crystal of an augment that
-     * isn't obtainable never comes out of a reroll and is refused at the Imbuement Pedestal; staff can still give it.
-     */
-    public boolean isObtainable() {
-        return enabled && implemented;
-    }
-
-    /**
-     * Reads the tunable parts of this augment from {@code config}, saving the defaults of any that are missing. A
-     * configured value its description can't express (see {@link AugmentValue#accepts(double)}) is left at its
-     * default.
-     *
-     * @return the config paths of the values that were left at their default for that reason
-     */
-    public @NotNull List<String> load(@NotNull AugmentConfig config) {
-        final List<String> rejected = new ArrayList<>();
-        final String id = getId();
-        enabled = config.get(id + ".enabled", true, Boolean.class);
-        dropWeight = config.get(id + ".drop-weight", defaultDropWeight, Number.class).intValue();
-        rerollWeight = config.get(id + ".reroll-weight", defaultRerollWeight, Number.class).intValue();
-        for (int tier = 1; tier <= tiers; tier++) {
-            for (int i = 0; i < values.size(); i++) {
-                final AugmentValue value = values.get(i);
-                final String path = id + ".tiers." + configTier(tier) + "." + value.name();
-                final double configured = config.get(path, value.defaultAt(tier), Number.class).doubleValue();
-                if (value.accepts(configured)) {
-                    tierValues[tier - 1][i] = configured;
-                } else {
-                    tierValues[tier - 1][i] = value.defaultAt(tier);
-                    rejected.add(path);
-                }
-            }
-        }
-        return rejected;
     }
 
     /**
@@ -441,7 +383,6 @@ public final class SkillAugment {
         private final Set<SkillTag> requiredTags = EnumSet.noneOf(SkillTag.class);
         private final List<String> requirementKeys = new ArrayList<>();
         private final List<AugmentValue> values = new ArrayList<>();
-        private int dropWeight;
         private int rerollWeight;
 
         private Builder(AugmentId id, String name, AugmentKind kind, ItemRarity baseRarity, int tiers) {
@@ -523,10 +464,12 @@ public final class SkillAugment {
             return this;
         }
 
-        /** The default drop and reroll weights, relative across the whole Augment Crystal pool. */
-        public Builder weights(int drop, int reroll) {
-            this.dropWeight = drop;
-            this.rerollWeight = reroll;
+        /**
+         * The default reroll weight: how likely the 3-to-1 reroll and identifying an unidentified augment are to give
+         * this augment, relative to the others of the same rarity.
+         */
+        public Builder rerollWeight(int rerollWeight) {
+            this.rerollWeight = rerollWeight;
             return this;
         }
 

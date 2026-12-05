@@ -90,7 +90,7 @@ class SkillOverrideTest {
     /** A generic override for this test: wraps every movement skill. */
     private static final SkillAugment AFTERIMAGE = SkillAugment.builder(AugmentId.of("afterimage"), "Afterimage",
                     AugmentKind.GENERIC_OVERRIDE, ItemRarity.RARE, 2)
-            .target(AugmentTarget.ACTIVE).requires(SkillTag.MOVEMENT).weights(1, 1).build();
+            .target(AugmentTarget.ACTIVE).requires(SkillTag.MOVEMENT).rerollWeight(1).build();
 
     private final Map<String, SkillAugment> catalogue = new HashMap<>();
     private final Map<String, SkillAugmentTier> tiers = new HashMap<>();

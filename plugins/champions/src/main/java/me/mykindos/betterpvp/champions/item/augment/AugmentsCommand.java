@@ -103,8 +103,9 @@ public class AugmentsCommand extends Command {
      */
     private void warnUnimplemented(Player player, List<AugmentCrystalItem> crystals) {
         final List<Component> unimplemented = crystals.stream()
-                .map(crystal -> crystal.getTier().getAugment())
-                .filter(augment -> !augment.isImplemented())
+                .map(AugmentCrystalItem::getTier)
+                .filter(tier -> !tier.isImplemented())
+                .map(SkillAugmentTier::getAugment)
                 .distinct()
                 .map(augment -> augment.displayName().color(NamedTextColor.YELLOW))
                 .toList();

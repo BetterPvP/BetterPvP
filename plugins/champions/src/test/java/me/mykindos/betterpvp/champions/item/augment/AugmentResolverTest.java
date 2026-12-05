@@ -115,9 +115,9 @@ class AugmentResolverTest {
         build.addAll(List.of(backstab, smokeBomb));
         final SkillAugmentTier swiftness1 = tier("swiftness", 1);
         final SkillAugmentTier passiveMastery = tier("passive-mastery", 1);
-        final SkillAugmentTier ambush2 = tier("ambush", 2);
+        final SkillAugmentTier ambush = tier("ambush", 1);
         sockets.put(Material.LEATHER_HELMET, List.of(swiftness1));
-        sockets.put(Material.LEATHER_BOOTS, List.of(swiftness1, passiveMastery, ambush2));
+        sockets.put(Material.LEATHER_BOOTS, List.of(swiftness1, passiveMastery, ambush));
         sockets.put(Material.IRON_SWORD, List.of(tier("efficiency", 1)));
         player.getInventory().setItemInMainHand(new ItemStack(Material.IRON_SWORD));
         player.getInventory().setItem(EquipmentSlot.HEAD, new ItemStack(Material.LEATHER_HELMET));
@@ -126,10 +126,10 @@ class AugmentResolverTest {
         final AugmentContext backstabAugments = resolver.getAugments(player, backstab);
         assertEquals(List.of(new AugmentContext.ActiveAugment(swiftness1, 2),
                 new AugmentContext.ActiveAugment(passiveMastery, 1),
-                new AugmentContext.ActiveAugment(ambush2, 1)), backstabAugments.augments());
+                new AugmentContext.ActiveAugment(ambush, 1)), backstabAugments.augments());
         assertEquals(1, backstabAugments.bonusLevels());
         assertEquals(0.92 * 0.92, backstabAugments.reductionMultiplier("cooldown-reduction"), 1e-9);
-        assertEquals(List.of(new AugmentContext.ActiveAugment(ambush2, 1)), backstabAugments.overrides());
+        assertEquals(List.of(new AugmentContext.ActiveAugment(ambush, 1)), backstabAugments.overrides());
         assertTrue(!resolver.getAugments(player, smokeBomb).has("ambush"), "Ambush only rewrites Backstab");
 
         player.getInventory().setItem(EquipmentSlot.FEET, null);
@@ -147,13 +147,13 @@ class AugmentResolverTest {
     void buildChange() {
         build.add(napalm);
         final SkillAugmentTier multishot1 = tier("multishot", 1);
-        final SkillAugmentTier wildfire3 = tier("wildfire", 3);
+        final SkillAugmentTier wildfire = tier("wildfire", 1);
         final SkillAugmentTier bowMastery2 = tier("bow-mastery", 2);
-        sockets.put(Material.BOW, List.of(multishot1, wildfire3, bowMastery2));
+        sockets.put(Material.BOW, List.of(multishot1, wildfire, bowMastery2));
         player.getInventory().setItemInMainHand(new ItemStack(Material.BOW));
 
         assertEquals(List.of(new AugmentContext.ActiveAugment(multishot1, 1),
-                new AugmentContext.ActiveAugment(wildfire3, 1),
+                new AugmentContext.ActiveAugment(wildfire, 1),
                 new AugmentContext.ActiveAugment(bowMastery2, 1)), resolver.getAugments(player, napalm).augments());
         assertEquals(2, resolver.getAugments(player, napalm).bonusLevels());
 

@@ -127,17 +127,14 @@ class MageOverridesTest {
     }
 
     @Test
-    @DisplayName("Glacial Wall replaces Alice's Ice Prison: 5 wide at tier 1, 7 at tier 2, 3 high; Bob keeps Ice Prison")
+    @DisplayName("Glacial Wall replaces Alice's Ice Prison with a wall 7 wide and 3 high; Bob keeps Ice Prison")
     void glacialWallOnlyForAlice() {
-        final int[] widths = {5, 7};
-        for (int tier = 1; tier <= 2; tier++) {
-            held.put(alice.getUniqueId(), List.of(tier("glacial-wall", tier)));
-            final GlacialWallInteraction wall = assertInstanceOf(GlacialWallInteraction.class,
-                    overrides.override(alice, icePrison, SkillType.AXE, icePrisonBase));
-            assertSame(icePrison, wall.getSkill());
-            assertEquals(widths[tier - 1], wall.getWidth());
-            assertEquals(3, wall.getHeight());
-        }
+        held.put(alice.getUniqueId(), List.of(tier("glacial-wall", 1)));
+        final GlacialWallInteraction wall = assertInstanceOf(GlacialWallInteraction.class,
+                overrides.override(alice, icePrison, SkillType.AXE, icePrisonBase));
+        assertSame(icePrison, wall.getSkill());
+        assertEquals(7, wall.getWidth());
+        assertEquals(3, wall.getHeight());
         assertNull(overrides.override(bob, icePrison, SkillType.AXE, icePrisonBase));
     }
 

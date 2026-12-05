@@ -17,6 +17,7 @@ These were decided on CLANS-207 and are repeated here so this doc stands on its 
   [Floors](#floors)).
 - Each augment has a **base rarity**. Each tier above I moves it up one rarity step. No tier ever reaches Mythical,
   which stays reserved, so an augment has at most `LEGENDARY - base + 1` tiers.
+- Only level and stat augments have tiers. Every behaviour override, generic or skill-specific, has a single tier.
 - A behaviour override changes the skill only for the player who has it. Everyone else keeps the normal skill. At
   most one override applies to a skill for a player.
 - Skill level comes from `SkillLevelService`, which adds up the registered `SkillLevelModifier`s (CLANS-209).
@@ -189,6 +190,17 @@ Configurable under `augments.floors` in `augments.yml`.
 `rarity(tier) = base rarity + (tier − 1)`, up to Legendary. The tiers in the catalogue below already respect that
 limit.
 
+**Single-tier overrides.** Behaviour overrides have one tier for now. The ones that used to have several kept only
+their old top tier: its values, at its rarity (the old base rarity plus one step per dropped tier). They are marked
+`formerTiers` in `SkillAugments`, which keeps old crystals and sockets working:
+
+- A crystal or socket saved at a dropped tier (`champions:multishot_2`, `champions:multishot_3_crystal`) loads as
+  the single tier, through key aliases in core's `SocketableRegistry` and `ItemRegistry`. It is saved under the new
+  key from then on.
+- The single tier reads its values from the old top tier's path in `augments.yml` (`multishot.tiers.3.*`), so
+  values tuned there carry over.
+- `/augmentsockets` still takes an old tier number for these and treats it as the single tier.
+
 **Tier roll on drop.** A drop first picks an augment by drop weight. It then rolls a tier from the weights below,
 using only the tiers that augment has, and rescales those weights to 100%:
 
@@ -229,11 +241,11 @@ candidates are listed so the effects can be judged against real skills.
 
 | Id | Name | Base | Tiers | Needs | Behaviour per tier | Drop | Reroll |
 |---|---|---|---|---|---|---|---|
-| `multishot` | Multishot | R | 3 (R–L) | `PROJECTILE` | Fires 3 projectiles in a 15° fan, each doing 50 / 60 / 70% damage. A target is hit by at most one of them. Cooldown ×1.2. On "next arrow" bow skills, all 3 arrows carry the effect. The extra arrows use no ammo. | 30 | 35 |
-| `pierce` | Pierce | R | 2 (R, E) | `PROJECTILE` | The projectile passes through 1 / 2 enemies before it stops or bursts. Each pass does 80% damage. | 35 | 40 |
-| `chain` | Chain | R | 3 (R–L) | `PROJECTILE` | On hit, the effect jumps to the nearest enemy within 6 blocks that it hasn't hit yet, 1 / 2 / 3 times, at 70% strength per jump. | 30 | 35 |
-| `echo` | Echo | E | 2 (E, L) | Cooldown skill, not toggle, channel or movement | 1 s after casting, the skill casts again from where it was first cast and in the same direction, at 40 / 60% strength. No energy cost. Cooldown ×1.25. | 15 | 20 |
-| `concentrated` | Concentrated | R | 3 (R–L) | `AREA` | Radius ×0.65. Damage and effect strength +25 / +35 / +45%. | 35 | 40 |
+| `multishot` | Multishot | L | 1 (was 3) | `PROJECTILE` | Fires 3 projectiles in a 15° fan, each doing 70% damage. A target is hit by at most one of them. Cooldown ×1.2. On "next arrow" bow skills, all 3 arrows carry the effect. The extra arrows use no ammo. | 30 | 35 |
+| `pierce` | Pierce | E | 1 (was 2) | `PROJECTILE` | The projectile passes through 2 enemies before it stops or bursts. Each pass does 80% damage. | 35 | 40 |
+| `chain` | Chain | L | 1 (was 3) | `PROJECTILE` | On hit, the effect jumps to the nearest enemy within 6 blocks that it hasn't hit yet, 3 times, at 70% strength per jump. | 30 | 35 |
+| `echo` | Echo | L | 1 (was 2) | Cooldown skill, not toggle, channel or movement | 1 s after casting, the skill casts again from where it was first cast and in the same direction, at 60% strength. No energy cost. Cooldown ×1.25. | 15 | 20 |
+| `concentrated` | Concentrated | L | 1 (was 3) | `AREA` | Radius ×0.65. Damage and effect strength +45%. | 35 | 40 |
 
 Launch tag candidates (weapon skills only):
 
@@ -246,25 +258,25 @@ Launch tag candidates (weapon skills only):
 
 ### Skill-specific overrides
 
-Two per role. One of each pair is a single-tier Legendary meant to define a build.
+Two per role, all single-tier. One of each pair was designed as the Legendary meant to define a build.
 
 | Id | Name | Rewrites | Base | Tiers | Behaviour per tier | Drop | Reroll |
 |---|---|---|---|---|---|---|---|
 | `shadowstep` | Shadowstep | Assassin · Blink (axe) | L | 1 | Blink teleports you behind the enemy you are looking at within Blink's range, facing them. With no enemy in sight it is a normal Blink. No De-Blink. Cooldown +2 s. | 6 | 10 |
-| `ambush` | Ambush | Assassin · Backstab (passive B) | E | 2 (E, L) | Backstab also counts hits from the side: the arc grows to 135° / 180° behind the target. | 20 | 20 |
+| `ambush` | Ambush | Assassin · Backstab (passive B) | L | 1 (was 2) | Backstab also counts hits from the side: the arc grows to 180° behind the target. | 20 | 20 |
 | `maelstrom` | Maelstrom | Brute · Whirlwind Sword (sword) | L | 1 | Whirlwind Sword becomes a 3 s channel. Every 0.5 s it pulls enemies in and does 40% of the normal damage. You are slowed while channelling. | 6 | 10 |
 | `grappling-hook` | Grappling Hook | Brute · Flesh Hook (sword) | E | 1 | The hook pulls *you* to the enemy or block it hits, instead of pulling the enemy to you. It does no damage when it hits a block. | 20 | 20 |
 | `juggernaut` | Juggernaut | Knight · Bulls Charge (axe) | L | 1 | The first enemy you hit is carried with you for up to 2 s. If you hit a wall while carrying them, they take the hit damage again and are stunned for 1 s. | 6 | 10 |
-| `boomerang` | Boomerang | Knight · Magnetic Axe (axe) | R | 3 (R–L) | The axe flies out to full range in a curve and comes back. It hits each enemy on the way out and again on the way back, at 60 / 75 / 90% damage. | 20 | 20 |
+| `boomerang` | Boomerang | Knight · Magnetic Axe (axe) | L | 1 (was 3) | The axe flies out to full range in a curve and comes back. It hits each enemy on the way out and again on the way back, at 90% damage. | 20 | 20 |
 | `meteor` | Meteor | Mage · Fire Blast (axe) | L | 1 | Calls a fireball down onto the block you are looking at (within 30 blocks). It lands after 1 s. Radius ×1.5, damage +25%. | 6 | 10 |
-| `glacial-wall` | Glacial Wall | Mage · Ice Prison (axe) | E | 2 (E, L) | Instead of a sphere, builds a 3-high ice wall facing you where the orb lands, 5 / 7 blocks wide. It lasts as long as the prison would. | 20 | 20 |
+| `glacial-wall` | Glacial Wall | Mage · Ice Prison (axe) | L | 1 (was 2) | Instead of a sphere, builds a 3-high ice wall facing you where the orb lands, 7 blocks wide. It lasts as long as the prison would. | 20 | 20 |
 | `cluster-bomb` | Cluster Bomb | Ranger · Explosive Arrow (bow) | L | 1 | The explosion throws out 4 bomblets that each explode 0.5 s later for 40% damage in half the radius. | 6 | 10 |
-| `wildfire` | Wildfire | Ranger · Napalm Arrow (bow) | R | 3 (R–L) | The napalm field grows by 1 block a second, up to +2 / +3 / +4 blocks of radius. | 20 | 20 |
+| `wildfire` | Wildfire | Ranger · Napalm Arrow (bow) | L | 1 (was 3) | The napalm field grows by 1 block a second, up to +4 blocks of radius. | 20 | 20 |
 | `crimson-tide` | Crimson Tide | Warlock · Blood Sphere (sword) | L | 1 | You steer the orb with your crosshair while you hold right click. Recalling it is instant. | 6 | 10 |
-| `blood-pact` | Blood Pact | Warlock · Bloodshed (axe) | R | 2 (R, E) | The health you sacrifice is also dealt as damage, shared between enemies in the radius, at 50 / 75%. | 20 | 20 |
+| `blood-pact` | Blood Pact | Warlock · Bloodshed (axe) | E | 1 (was 2) | The health you sacrifice is also dealt as damage, shared between enemies in the radius, at 75%. | 20 | 20 |
 
-Drop weight totals: level 205, stat 410, generic 145, skill-specific 156 (36 of it Legendary). That makes 916 in
-all, so any one Legendary skill-specific crystal is about 1 drop in 150.
+Drop weight totals: level 205, stat 410, generic 145, skill-specific 156 (116 of it Legendary). That makes 916 in
+all, so any one build-defining Legendary skill-specific crystal is about 1 drop in 150.
 
 ## Reroll (CLANS-222)
 

@@ -179,7 +179,7 @@ class AugmentSocketsTest {
         assertEquals(1 - multiplier, swiftness.stackedValues(4).getFirst(), 1e-9);
         assertEquals(8.0, tier("axe-mastery", 2).stackedValues(4).getFirst());
         // Behaviour overrides don't stack, so they keep one copy's values
-        assertEquals(tier("multishot", 2).stackedValues(1), tier("multishot", 2).stackedValues(3));
+        assertEquals(tier("multishot", 1).stackedValues(1), tier("multishot", 1).stackedValues(3));
     }
 
     private void assertLore(List<String> expected, String id, int tier, int copies) {

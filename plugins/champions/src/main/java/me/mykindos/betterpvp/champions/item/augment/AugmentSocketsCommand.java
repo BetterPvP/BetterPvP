@@ -134,10 +134,11 @@ public class AugmentSocketsCommand extends Command {
         Integer tier = null;
         if (args.length >= 3) {
             tier = positive(args[2]);
-            if (tier == null || tier > augment.getTiers()) {
+            if (tier == null || tier > augment.getFormerTiers()) {
                 invalidTier(player, augment, args[2]);
                 return;
             }
+            tier = augment.clampTier(tier);
         }
 
         final List<Socketable> socketables = new ArrayList<>(container.getSocketables());
@@ -188,11 +189,11 @@ public class AugmentSocketsCommand extends Command {
         int tier = 1;
         if (args.length >= 3) {
             final Integer parsed = positive(args[2]);
-            if (parsed == null || parsed > augment.getTiers()) {
+            if (parsed == null || parsed > augment.getFormerTiers()) {
                 invalidTier(player, augment, args[2]);
                 return null;
             }
-            tier = parsed;
+            tier = augment.clampTier(parsed);
         }
         final Optional<SkillAugmentTier> found = registry.getTier(augment.socketableKey(tier));
         if (found.isEmpty()) {

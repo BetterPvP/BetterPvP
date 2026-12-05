@@ -26,6 +26,9 @@ import static me.mykindos.betterpvp.core.item.ItemRarity.UNCOMMON;
 /**
  * The augments that ship at launch, as designed in {@code docs/SKILL_AUGMENTS.md}. The values here are defaults; the
  * live ones come from {@code augments.yml}.
+ * <p>
+ * Behaviour overrides have one tier: what used to be their top tier, at its rarity. Those cut down from several tiers
+ * say how many they had, so crystals and sockets saved at an old tier still load.
  */
 public final class SkillAugments {
 
@@ -71,34 +74,35 @@ public final class SkillAugments {
                         .value(percent("radius-increase", 0.10, 0.15, 0.20)).weights(70, 65).build(),
 
                 // Generic behaviour overrides
-                SkillAugment.builder("multishot", "Multishot", AugmentKind.GENERIC_OVERRIDE, RARE, 3)
-                        .target(AugmentTarget.ACTIVE).requires(SkillTag.PROJECTILE)
+                SkillAugment.builder("multishot", "Multishot", AugmentKind.GENERIC_OVERRIDE, LEGENDARY, 1)
+                        .formerTiers(3).target(AugmentTarget.ACTIVE).requires(SkillTag.PROJECTILE)
                         .value(number("projectiles", 3))
                         .value(degrees("spread", 15))
-                        .value(percent("damage", 0.50, 0.60, 0.70))
+                        .value(percent("damage", 0.70))
                         .value(multiplier("cooldown-multiplier", 1.2))
                         .weights(30, 35).build(),
-                SkillAugment.builder("pierce", "Pierce", AugmentKind.GENERIC_OVERRIDE, RARE, 2)
-                        .target(AugmentTarget.ACTIVE).requires(SkillTag.PROJECTILE)
-                        .value(number("pierces", 1, 2))
+                SkillAugment.builder("pierce", "Pierce", AugmentKind.GENERIC_OVERRIDE, EPIC, 1)
+                        .formerTiers(2).target(AugmentTarget.ACTIVE).requires(SkillTag.PROJECTILE)
+                        .value(number("pierces", 2))
                         .value(percent("damage", 0.80))
                         .weights(35, 40).build(),
-                SkillAugment.builder("chain", "Chain", AugmentKind.GENERIC_OVERRIDE, RARE, 3)
-                        .target(AugmentTarget.ACTIVE).requires(SkillTag.PROJECTILE)
-                        .value(number("jumps", 1, 2, 3))
+                SkillAugment.builder("chain", "Chain", AugmentKind.GENERIC_OVERRIDE, LEGENDARY, 1)
+                        .formerTiers(3).target(AugmentTarget.ACTIVE).requires(SkillTag.PROJECTILE)
+                        .value(number("jumps", 3))
                         .value(blocks("range", 6))
                         .value(percent("strength", 0.70))
                         .weights(30, 35).build(),
-                SkillAugment.builder("echo", "Echo", AugmentKind.GENERIC_OVERRIDE, EPIC, 2)
-                        .target(AugmentTarget.ACTIVE).requires(ECHOABLE, "champions.augment.requirement.echoable")
+                SkillAugment.builder("echo", "Echo", AugmentKind.GENERIC_OVERRIDE, LEGENDARY, 1)
+                        .formerTiers(2).target(AugmentTarget.ACTIVE)
+                        .requires(ECHOABLE, "champions.augment.requirement.echoable")
                         .value(seconds("delay", 1))
-                        .value(percent("strength", 0.40, 0.60))
+                        .value(percent("strength", 0.60))
                         .value(multiplier("cooldown-multiplier", 1.25))
                         .weights(15, 20).build(),
-                SkillAugment.builder("concentrated", "Concentrated", AugmentKind.GENERIC_OVERRIDE, RARE, 3)
-                        .target(AugmentTarget.ACTIVE).requires(SkillTag.AREA)
+                SkillAugment.builder("concentrated", "Concentrated", AugmentKind.GENERIC_OVERRIDE, LEGENDARY, 1)
+                        .formerTiers(3).target(AugmentTarget.ACTIVE).requires(SkillTag.AREA)
                         .value(multiplier("radius-multiplier", 0.65))
-                        .value(percent("strength-increase", 0.25, 0.35, 0.45))
+                        .value(percent("strength-increase", 0.45))
                         .weights(35, 40).build(),
 
                 // Skill-specific overrides
@@ -106,9 +110,9 @@ public final class SkillAugments {
                         .skill(Role.ASSASSIN, "Blink", SkillType.AXE)
                         .value(seconds("cooldown-increase", 2))
                         .weights(6, 10).build(),
-                SkillAugment.builder("ambush", "Ambush", AugmentKind.SKILL_OVERRIDE, EPIC, 2)
-                        .skill(Role.ASSASSIN, "Backstab", SkillType.PASSIVE_B)
-                        .value(degrees("arc", 135, 180))
+                SkillAugment.builder("ambush", "Ambush", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .formerTiers(2).skill(Role.ASSASSIN, "Backstab", SkillType.PASSIVE_B)
+                        .value(degrees("arc", 180))
                         .weights(20, 20).build(),
                 SkillAugment.builder("maelstrom", "Maelstrom", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.BRUTE, "Whirlwind Sword", SkillType.SWORD)
@@ -124,9 +128,9 @@ public final class SkillAugments {
                         .value(seconds("carry", 2))
                         .value(seconds("stun", 1))
                         .weights(6, 10).build(),
-                SkillAugment.builder("boomerang", "Boomerang", AugmentKind.SKILL_OVERRIDE, RARE, 3)
-                        .skill(Role.KNIGHT, "Magnetic Axe", SkillType.AXE)
-                        .value(percent("damage", 0.60, 0.75, 0.90))
+                SkillAugment.builder("boomerang", "Boomerang", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .formerTiers(3).skill(Role.KNIGHT, "Magnetic Axe", SkillType.AXE)
+                        .value(percent("damage", 0.90))
                         .weights(20, 20).build(),
                 SkillAugment.builder("meteor", "Meteor", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.MAGE, "Fire Blast", SkillType.AXE)
@@ -135,9 +139,9 @@ public final class SkillAugments {
                         .value(multiplier("radius-multiplier", 1.5))
                         .value(percent("damage-increase", 0.25))
                         .weights(6, 10).build(),
-                SkillAugment.builder("glacial-wall", "Glacial Wall", AugmentKind.SKILL_OVERRIDE, EPIC, 2)
-                        .skill(Role.MAGE, "Ice Prison", SkillType.AXE)
-                        .value(blocks("width", 5, 7))
+                SkillAugment.builder("glacial-wall", "Glacial Wall", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .formerTiers(2).skill(Role.MAGE, "Ice Prison", SkillType.AXE)
+                        .value(blocks("width", 7))
                         .value(blocks("height", 3))
                         .weights(20, 20).build(),
                 SkillAugment.builder("cluster-bomb", "Cluster Bomb", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
@@ -147,17 +151,17 @@ public final class SkillAugments {
                         .value(percent("damage", 0.40))
                         .value(multiplier("radius-multiplier", 0.5))
                         .weights(6, 10).build(),
-                SkillAugment.builder("wildfire", "Wildfire", AugmentKind.SKILL_OVERRIDE, RARE, 3)
-                        .skill(Role.RANGER, "Napalm Arrow", SkillType.BOW)
+                SkillAugment.builder("wildfire", "Wildfire", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .formerTiers(3).skill(Role.RANGER, "Napalm Arrow", SkillType.BOW)
                         .value(blocks("growth-per-second", 1))
-                        .value(blocks("max-growth", 2, 3, 4))
+                        .value(blocks("max-growth", 4))
                         .weights(20, 20).build(),
                 SkillAugment.builder("crimson-tide", "Crimson Tide", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.WARLOCK, "Blood Sphere", SkillType.SWORD)
                         .weights(6, 10).build(),
-                SkillAugment.builder("blood-pact", "Blood Pact", AugmentKind.SKILL_OVERRIDE, RARE, 2)
-                        .skill(Role.WARLOCK, "Bloodshed", SkillType.AXE)
-                        .value(percent("damage", 0.50, 0.75))
+                SkillAugment.builder("blood-pact", "Blood Pact", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
+                        .formerTiers(2).skill(Role.WARLOCK, "Bloodshed", SkillType.AXE)
+                        .value(percent("damage", 0.75))
                         .weights(20, 20).build()
         );
     }

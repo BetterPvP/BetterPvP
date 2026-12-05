@@ -28,6 +28,8 @@ public class SocketableRegistry {
 
     private final Map<NamespacedKey, Socketable> runes = new ConcurrentHashMap<>();
     private final Map<NamespacedKey, SocketableItem> items = new ConcurrentHashMap<>();
+    /** Old keys of socketables that were renamed or merged, so items holding them still load. */
+    private final Map<NamespacedKey, Socketable> aliases = new ConcurrentHashMap<>();
     private final List<Consumer<SocketableItem>> onRegisterCallbacks = new CopyOnWriteArrayList<>();
 
     @Inject
@@ -79,7 +81,22 @@ public class SocketableRegistry {
      * @return Optional containing the rune if found
      */
     public Optional<Socketable> getRune(@NotNull NamespacedKey key) {
-        return Optional.ofNullable(runes.get(key));
+        final Socketable rune = runes.get(key);
+        return Optional.ofNullable(rune != null ? rune : aliases.get(key));
+    }
+
+    /**
+     * Makes {@code alias}, a key items once saved a socketable under, load as {@code socketable}. The alias isn't
+     * listed with the registered runes, and an item that loads through it saves {@code socketable}'s own key.
+     *
+     * @param alias      the old key
+     * @param socketable the socketable it now loads as
+     */
+    public void registerAlias(@NotNull NamespacedKey alias, @NotNull Socketable socketable) {
+        Preconditions.checkArgument(!alias.equals(socketable.getKey()), "Socketable key %s can't be an alias of itself",
+                alias);
+        aliases.put(alias, socketable);
+        log.info("Registered rune alias: " + alias + " -> " + socketable.getKey()).submit();
     }
 
     /**

@@ -74,6 +74,22 @@ class ItemRegistryTest {
     }
 
     @Test
+    @DisplayName("an alias loads as the item it points at, without being listed or becoming its key")
+    void anAliasLoadsAsItsItem() {
+        final BaseItem sword = item(Material.IRON_SWORD);
+        final NamespacedKey old = new NamespacedKey("core", "old_steel_sword");
+        registry.registerItem(SWORD, sword);
+
+        registry.registerAlias(old, SWORD);
+
+        assertSame(sword, registry.getItem(old));
+        assertSame(sword, registry.getItem("core:old_steel_sword"));
+        assertEquals(SWORD, registry.getKey(sword));
+        assertFalse(registry.getItems().containsKey(old));
+        assertThrows(IllegalArgumentException.class, () -> registry.registerAlias(SWORD, SWORD));
+    }
+
+    @Test
     @DisplayName("a second item under the same key replaces the first")
     void theSameKeyReplaces() {
         final BaseItem first = item(Material.IRON_SWORD);

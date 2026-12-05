@@ -118,6 +118,23 @@ class AugmentLoreTest {
         final SkillAugmentTier multishot = tier("multishot", 1);
         assertFalse(lore(multishot, Locale.ENGLISH).contains("By tier:"));
         assertEquals("Multishot", multishot.getName());
+        assertEquals("Augment: Multishot", plain(multishot.getDisplayName(), Locale.ENGLISH));
+    }
+
+    @Test
+    @DisplayName("a crystal is named Augment: <name>, with a tier numeral only when the augment has tiers")
+    void crystalNames() {
+        assertEquals("Augment: Swiftness II", plain(tier("swiftness", 2).getDisplayName(), Locale.ENGLISH));
+        assertEquals("Augment: Shadowstep", plain(tier("shadowstep", 1).getDisplayName(), Locale.ENGLISH));
+
+        for (SkillAugment augment : augments.getAugments()) {
+            final String name = plain(augment.displayName(), Locale.ENGLISH);
+            for (int tier = 1; tier <= augment.getTiers(); tier++) {
+                final String expected = "Augment: " + name
+                        + (augment.getTiers() > 1 ? " " + SkillAugment.numeral(tier) : "");
+                assertEquals(expected, plain(tier(augment.getId(), tier).getDisplayName(), Locale.ENGLISH));
+            }
+        }
     }
 
     @Test

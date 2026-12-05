@@ -48,6 +48,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.LongSupplier;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.PROJECTILE;
@@ -69,6 +71,11 @@ import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.PROJECTILE;
  * volley with it on release. Multishot, Pierce and Chain ({@code ProjectileOverride} calls {@code fire}) therefore
  * reach every hook: the hooks of one use share their hits, a piercing hook passes through and pulls each target, and
  * a chain jumps on from the first catch.
+ * <p>
+ * <b>Holding.</b> Paper's hold detector can report right click as let go for a tick or two of a real hold, most often
+ * on the first ticks after the click. Read raw, that threw the hook the moment it was clicked. The charge therefore only
+ * ends once the detector has said nothing is held for longer than {@link #HOLD_GAP_MS}, counted from the click, the same
+ * tolerance as Maelstrom's and Crimson Tide's.
  */
 @Singleton
 public class FleshHookInteraction extends ProjectileSkillInteraction<FleshHook, FleshHookInteraction.Hook> {
@@ -82,22 +89,44 @@ public class FleshHookInteraction extends ProjectileSkillInteraction<FleshHook, 
     /** How long a hook can fly before it is removed. */
     static final long HOOK_LIFETIME = 10_000L;
 
+    /** When the brute was last seen holding right click, in milliseconds. */
+    static final ChainKey<Long> LAST_HELD = ChainKey.ofLong("flesh_hook.last_held");
+
+    /**
+     * How long the hold detector may say right click is let go before the hook is thrown, in milliseconds. A held
+     * right click repeats every 4 ticks (200 ms), so this covers it with room to spare.
+     */
+    static final long HOLD_GAP_MS = 300;
+
     protected final ClientManager clients;
     protected final ThrowableHandler throwables;
     protected final DamageEventProcessor damageEventProcessor;
     protected final EffectManager effects;
     protected final ChannelInterrupts interrupts;
+    private final Predicate<Player> holdingRightClick;
+    private final LongSupplier clock;
 
     @Inject
     FleshHookInteraction(FleshHook skill, SkillLevelService levels, SkillCosts costs, ClientManager clients,
                          ThrowableHandler throwables, DamageEventProcessor damageEventProcessor,
                          EffectManager effects, ChannelInterrupts interrupts) {
+        this(skill, levels, costs, clients, throwables, damageEventProcessor, effects, interrupts,
+                player -> clients.search().online(player).getGamer().isHoldingRightClick(),
+                System::currentTimeMillis);
+    }
+
+    FleshHookInteraction(FleshHook skill, SkillLevelService levels, SkillCosts costs, ClientManager clients,
+                         ThrowableHandler throwables, DamageEventProcessor damageEventProcessor,
+                         EffectManager effects, ChannelInterrupts interrupts,
+                         @NotNull Predicate<Player> holdingRightClick, @NotNull LongSupplier clock) {
         super(skill, InteractionInputs.RIGHT_CLICK, levels, costs);
         this.clients = clients;
         this.throwables = throwables;
         this.damageEventProcessor = damageEventProcessor;
         this.effects = effects;
         this.interrupts = interrupts;
+        this.holdingRightClick = holdingRightClick;
+        this.clock = clock;
     }
 
     /**
@@ -105,7 +134,7 @@ public class FleshHookInteraction extends ProjectileSkillInteraction<FleshHook, 
      */
     protected FleshHookInteraction(@NotNull FleshHookInteraction base) {
         this(base.getSkill(), base.getLevels(), base.getCosts(), base.clients, base.throwables,
-                base.damageEventProcessor, base.effects, base.interrupts);
+                base.damageEventProcessor, base.effects, base.interrupts, base.holdingRightClick, base.clock);
     }
 
     /**
@@ -115,6 +144,7 @@ public class FleshHookInteraction extends ProjectileSkillInteraction<FleshHook, 
     public @NotNull InteractionResult fire(@NotNull Player player, int level, @NotNull InteractionContext context,
                                            @NotNull Vector aim, @NotNull UnaryOperator<ProjectileModifiers> change) {
         context.set(CHANGE, change);
+        context.set(LAST_HELD, clock.getAsLong());
         context.set(CHARGE, new ChargeData((float) skill.stat(player, SkillStat.CHARGE_RATE,
                 skill.getChargePerSecond(level))));
         return new InteractionResult.Running(Long.MAX_VALUE);
@@ -133,7 +163,7 @@ public class FleshHookInteraction extends ProjectileSkillInteraction<FleshHook, 
             return InteractionResult.Success.ADVANCE; // interrupted: no throw, as the listener skill cancelled it
         }
 
-        if (!skill.isHolding(player) || !clients.search().online(player).getGamer().isHoldingRightClick()) {
+        if (!skill.isHolding(player) || !held(player, context)) {
             context.remove(CHARGE);
             final List<Hook> thrown = release(player, level, charge.getCharge(),
                     context.getOrDefault(CHANGE, UnaryOperator.identity()));
@@ -144,6 +174,19 @@ public class FleshHookInteraction extends ProjectileSkillInteraction<FleshHook, 
         charge.tick();
         charge.tickSound(player);
         return new InteractionResult.Running(Long.MAX_VALUE);
+    }
+
+    /**
+     * @return whether the brute still holds right click: the detector says so, or it said so (or they clicked) less
+     * than {@link #HOLD_GAP_MS} ago
+     */
+    boolean held(@NotNull Player player, @NotNull InteractionContext context) {
+        final long now = clock.getAsLong();
+        if (holdingRightClick.test(player)) {
+            context.set(LAST_HELD, now);
+            return true;
+        }
+        return now - context.getOrDefault(LAST_HELD, now) <= HOLD_GAP_MS;
     }
 
     @Override

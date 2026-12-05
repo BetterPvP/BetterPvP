@@ -86,14 +86,35 @@ public class ClanMemberStore {
                 .fetch();
 
         for (var memberRecord : records) {
-            String uuid = memberRecord.get(CLIENTS.UUID);
-            ClanMember.MemberRank rank = ClanMember.MemberRank.valueOf(memberRecord.get(CLAN_MEMBERS.RANK));
-            String name = memberRecord.get(CLIENTS.NAME);
-
             members.computeIfAbsent(memberRecord.get(CLAN_MEMBERS.CLAN), id -> new ArrayList<>())
-                    .add(new ClanMember(UUID.fromString(uuid), rank, name));
+                    .add(member(memberRecord));
         }
         return members;
+    }
+
+    /** The members of every clan in {@code realm}, keyed by clan, read in one query. */
+    public Map<Long, List<ClanMember>> getMembersInRealm(int realm) {
+        final Map<Long, List<ClanMember>> members = new HashMap<>();
+        try {
+            database.getDslContext()
+                    .select(CLAN_MEMBERS.CLAN, CLAN_MEMBERS.RANK, CLIENTS.NAME, CLIENTS.UUID)
+                    .from(CLAN_MEMBERS)
+                    .innerJoin(CLIENTS)
+                    .on(CLIENTS.UUID.eq(CLAN_MEMBERS.MEMBER))
+                    .where(CLAN_MEMBERS.CLAN.in(ClanRepository.inRealm(realm)))
+                    .orderBy(CLAN_MEMBERS.ID)
+                    .fetch()
+                    .forEach(row -> members.computeIfAbsent(row.get(CLAN_MEMBERS.CLAN), clan -> new ArrayList<>())
+                            .add(member(row)));
+        } catch (Exception ex) {
+            log.error("Failed to load the clan members of realm {}", realm, ex).submit();
+        }
+        return members;
+    }
+
+    private static ClanMember member(org.jooq.Record row) {
+        return new ClanMember(UUID.fromString(row.get(CLIENTS.UUID)),
+                ClanMember.MemberRank.valueOf(row.get(CLAN_MEMBERS.RANK)), row.get(CLIENTS.NAME));
     }
 
     public void updateClanMemberRank(Clan clan, ClanMember member) {

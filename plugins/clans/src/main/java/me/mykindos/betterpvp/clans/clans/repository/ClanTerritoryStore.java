@@ -76,6 +76,24 @@ public class ClanTerritoryStore {
         return territory;
     }
 
+    /** The territory of every clan in {@code realm}, keyed by clan, read in one query. */
+    public Map<Long, List<ClanTerritory>> getTerritoryInRealm(int realm) {
+        final Map<Long, List<ClanTerritory>> territory = new HashMap<>();
+        try {
+            database.getDslContext()
+                    .select(CLAN_TERRITORY.CLAN, CLAN_TERRITORY.CHUNK)
+                    .from(CLAN_TERRITORY)
+                    .where(CLAN_TERRITORY.CLAN.in(ClanRepository.inRealm(realm)))
+                    .orderBy(CLAN_TERRITORY.ID)
+                    .fetch()
+                    .forEach(row -> territory.computeIfAbsent(row.value1(), clan -> new ArrayList<>())
+                            .add(new ClanTerritory(row.value2())));
+        } catch (Exception ex) {
+            log.error("Failed to load the clan territory of realm {}", realm, ex).submit();
+        }
+        return territory;
+    }
+
     public List<String> getTerritoryChunks(long clanId) {
         return getTerritoryChunks(List.of(clanId)).getOrDefault(clanId, List.of());
     }

@@ -23,21 +23,25 @@ import java.util.random.RandomGenerator;
 
 /**
  * The 3-to-1 Augment Crystal reroll at the Imbuement Pedestal: any three Augment Crystals, one of each placed,
- * become one crystal decided by {@link AugmentReroll}. Like the Mirror of Kalandra recipe, the real result is made
- * from the placed items when the recipe runs; {@link #previewResult()} only stands in for the recipe browser.
+ * become one item decided by {@link AugmentReroll}. Three identical crystals give their next tier; any other three
+ * give the unidentified augment ("Augment: ???") of a rolled rarity, which the player identifies on right click.
+ * Like the Mirror of Kalandra recipe, the real result is made from the placed items when the recipe runs;
+ * {@link #previewResult()} only stands in for the recipe browser.
  * <p>
  * Before it runs, the pedestal shows the rarity floor and the odds of each rarity, and asks for a second click.
  */
 public class AugmentRerollImbuementRecipe extends ImbuementRecipe {
 
     private final @NotNull SkillAugmentRegistry registry;
+    private final @NotNull UnidentifiedAugments unidentified;
     private final @NotNull AugmentReroll reroll;
     private final @NotNull RandomGenerator random;
 
     public AugmentRerollImbuementRecipe(@NotNull ItemFactory itemFactory, @NotNull SkillAugmentRegistry registry,
-                                        @NotNull RandomGenerator random) {
+                                        @NotNull UnidentifiedAugments unidentified, @NotNull RandomGenerator random) {
         super(itemFactory);
         this.registry = registry;
+        this.unidentified = unidentified;
         this.reroll = registry.getReroll();
         this.random = random;
     }
@@ -54,7 +58,8 @@ public class AugmentRerollImbuementRecipe extends ImbuementRecipe {
     }
 
     /**
-     * Rolls the crystal the placed crystals make.
+     * Makes the item the placed crystals give: the next tier for three identical crystals, otherwise the
+     * unidentified augment of a rolled rarity. Which augment it is gets picked when it is identified.
      */
     @Override
     public @NotNull ItemInstance createResult(@NotNull List<ItemInstance> placedItems) {
@@ -62,11 +67,16 @@ public class AugmentRerollImbuementRecipe extends ImbuementRecipe {
         if (inputs == null || !reroll.accepts(inputs)) {
             throw new IllegalArgumentException("Not three Augment Crystals that reroll");
         }
-        return itemFactory.create(crystal(reroll.roll(inputs, random)));
+        final AugmentReroll.Outcome upgrade = reroll.upgrade(inputs);
+        if (upgrade != null) {
+            return itemFactory.create(crystal(upgrade));
+        }
+        return itemFactory.create(unidentified.getItem(reroll.rollRarity(inputs, random)));
     }
 
     /**
-     * Says the crystals are used up, then either the guaranteed upgrade or the rarity floor and the odds.
+     * Says the crystals are used up, then either the guaranteed upgrade, or that an unidentified augment comes out
+     * with the rarity floor and the odds of each rarity.
      */
     @Override
     public @NotNull List<Component> getConfirmation(@NotNull List<ItemInstance> placedItems) {
@@ -83,6 +93,7 @@ public class AugmentRerollImbuementRecipe extends ImbuementRecipe {
                     result.getSocketedName().color(result.getRarity().getColor())));
             return lines;
         }
+        lines.add(Translations.component("champions.augment.reroll.unidentified"));
         lines.add(Translations.component("champions.augment.reroll.floor", rarityName(reroll.floor(inputs))));
         final List<Component> odds = new ArrayList<>();
         for (Map.Entry<ItemRarity, Double> entry : reroll.odds(inputs).entrySet()) {

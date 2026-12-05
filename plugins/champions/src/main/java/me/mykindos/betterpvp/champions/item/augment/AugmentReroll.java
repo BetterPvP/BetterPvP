@@ -26,6 +26,10 @@ import java.util.random.RandomGenerator;
  * </ul>
  * The result is never below the floor and never Mythical. All odds come from {@code augments.yml}, under
  * {@code reroll}.
+ * <p>
+ * At the Imbuement Pedestal a reroll is split in two: the pedestal rolls only the rarity ({@link #rollRarity}) and
+ * gives the unidentified augment of that rarity, and identifying it picks the augment ({@link #pick}, through
+ * {@link UnidentifiedAugments#roll}). {@link #roll} does both at once, with the same odds.
  */
 public final class AugmentReroll {
 
@@ -153,7 +157,8 @@ public final class AugmentReroll {
     }
 
     /**
-     * Rolls the crystal {@code inputs} make.
+     * Rolls the crystal {@code inputs} make: the upgrade, or a rolled rarity and then an augment picked within it.
+     * The pedestal does the second half later, when the unidentified augment it gives is identified.
      *
      * @throws IllegalArgumentException if they make no reroll
      */
@@ -201,13 +206,12 @@ public final class AugmentReroll {
     }
 
     /**
-     * @return every obtainable augment (enabled and implemented) with a positive reroll weight and a tier of {@code rarity}, at that tier
+     * @return every obtainable augment (enabled and implemented) with a positive reroll weight and a tier of
+     * {@code rarity}, at that tier. Mythical has candidates too, for identifying a Mythical unidentified augment;
+     * the reroll itself never reaches it, since {@link #ladder} stops at Legendary.
      */
     public @NotNull List<Outcome> candidates(@NotNull ItemRarity rarity) {
         final List<Outcome> candidates = new ArrayList<>();
-        if (rarity.ordinal() > ItemRarity.LEGENDARY.ordinal()) {
-            return candidates;
-        }
         for (SkillAugment augment : pool.get()) {
             if (!augment.isObtainable() || augment.getRerollWeight() <= 0) {
                 continue;

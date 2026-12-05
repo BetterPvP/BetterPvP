@@ -31,8 +31,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.SplittableRandom;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -55,12 +57,14 @@ class AugmentPedestalSocketingTest {
 
     private PluginHarness<Champions, ChampionsComponent> harness;
     private SkillAugmentRegistry augments;
+    private UnidentifiedAugments unidentified;
     private ItemFactory itemFactory;
 
     @BeforeAll
     void boot() {
         harness = ChampionsHarness.boot(WeaponsFeature.class, ArmorFeature.class, AugmentsFeature.class);
         augments = harness.getComponent().skillAugmentRegistry();
+        unidentified = harness.getComponent().unidentifiedAugments();
         itemFactory = harness.getServices().itemFactory();
         // Which skills an item is used with decides which crystals it takes
         harness.getComponent().skillManager().loadSkills();
@@ -292,10 +296,10 @@ class AugmentPedestalSocketingTest {
     }
 
     @Test
-    @DisplayName("three Augment Crystals reroll at the pedestal into one no lower than the lowest, after showing the odds")
+    @DisplayName("three Augment Crystals reroll at the pedestal into an unidentified augment no lower than the lowest, after showing the odds")
     void threeCrystalsReroll() {
         final AugmentRerollImbuementRecipe recipe = new AugmentRerollImbuementRecipe(itemFactory, augments,
-                new SplittableRandom(222));
+                unidentified, new SplittableRandom(222));
         final List<ItemInstance> placed = List.of(itemFactory.create(crystal("swiftness", 2)),
                 itemFactory.create(crystal("pierce", 1)), itemFactory.create(crystal("meteor", 1)));
 
@@ -307,24 +311,31 @@ class AugmentPedestalSocketingTest {
                 "only crystals reroll");
 
         final List<Component> confirmation = recipe.getConfirmation(placed);
-        assertEquals(3, confirmation.size());
+        assertEquals(4, confirmation.size());
         assertKey("champions.augment.reroll.consumed", confirmation.get(0));
-        assertKey("champions.augment.reroll.floor", confirmation.get(1));
-        assertKey("champions.augment.reroll.odds", confirmation.get(2));
+        assertKey("champions.augment.reroll.unidentified", confirmation.get(1));
+        assertKey("champions.augment.reroll.floor", confirmation.get(2));
+        assertKey("champions.augment.reroll.odds", confirmation.get(3));
 
+        final Set<ItemRarity> seen = EnumSet.noneOf(ItemRarity.class);
         for (int i = 0; i < 200; i++) {
-            final AugmentCrystalItem result = assertInstanceOf(AugmentCrystalItem.class,
-                    recipe.createResult(placed).getBaseItem());
-            assertTrue(result.getTier().getRarity().isAtLeast(ItemRarity.UNCOMMON),
-                    result + " is below the Uncommon floor");
+            final UnidentifiedAugmentItem result = assertInstanceOf(UnidentifiedAugmentItem.class,
+                    recipe.createResult(placed).getBaseItem(), "a reroll gives an unidentified augment");
+            assertTrue(result.getRarity().isAtLeast(ItemRarity.UNCOMMON), result + " is below the Uncommon floor");
+            assertTrue(augments.getReroll().odds(placed.stream()
+                    .map(item -> ((AugmentCrystalItem) item.getBaseItem()).getTier()).toList())
+                    .containsKey(result.getRarity()), result + " is a rarity the odds don't show");
+            assertFalse(unidentified.pool(result.getRarity()).isEmpty(), result + " can't be identified");
+            seen.add(result.getRarity());
         }
+        assertTrue(seen.contains(ItemRarity.UNCOMMON));
     }
 
     @Test
-    @DisplayName("three identical crystals show the upgrade they make, and make it")
+    @DisplayName("three identical crystals show the upgrade they make, and make it as a known crystal")
     void threeIdenticalCrystalsUpgrade() {
         final AugmentRerollImbuementRecipe recipe = new AugmentRerollImbuementRecipe(itemFactory, augments,
-                new SplittableRandom(1));
+                unidentified, new SplittableRandom(1));
         final List<ItemInstance> placed = List.of(itemFactory.create(crystal("potency", 2)),
                 itemFactory.create(crystal("potency", 2)), itemFactory.create(crystal("potency", 2)));
 

@@ -25,6 +25,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Fortitude: after a hit, the knight heals back the damage taken, up to a cap, a little every interval. The hit is
@@ -61,7 +62,7 @@ public class FortitudeInteraction extends SkillInteraction<Fortitude> {
         this.state = state;
         this.effects = effects;
         this.clients = clients;
-        this.background = List.of(new Heal());
+        this.background = List.of(healer(target -> 1.0));
     }
 
     @Override
@@ -84,13 +85,24 @@ public class FortitudeInteraction extends SkillInteraction<Fortitude> {
     }
 
     void heal(Player player, int level) {
+        heal(player, level, 1.0);
+    }
+
+    /**
+     * One healing step, if the interval has passed.
+     *
+     * @param multiplier how many times the normal step this one heals (Iron Will doubles it at low health); what is
+     *                   left to heal back goes down by what the step heals
+     */
+    void heal(Player player, int level, double multiplier) {
         final Healing healing = state.get(player.getUniqueId(), HEALING).orElse(null);
         if (healing == null) {
             return;
         }
 
         if (UtilTime.elapsed(healing.last, (long) (skill.getHealInterval(level) * 1000))) {
-            healing.health -= skill.getHealRate(level);
+            final double step = skill.getHealRate(level) * multiplier;
+            healing.health -= step;
             healing.last = System.currentTimeMillis();
 
             boolean hasAntiHeal = effects.hasEffect(player, EffectTypes.ANTI_HEAL);
@@ -100,25 +112,36 @@ public class FortitudeInteraction extends SkillInteraction<Fortitude> {
 
             if (!hasAntiHeal) {
                 player.getWorld().spawnParticle(Particle.HEART, player.getLocation().add(0, 2, 0), 1, 0.2, 0.2, 0.2, 0);
-                double actualHeal = UtilEntity.health(player, skill.getHealRate(level));
+                double actualHeal = UtilEntity.health(player, step);
                 clients.search().online(player).getStatContainer().incrementStat(ClientStat.HEAL_FORTITUDE, actualHeal);
             }
         }
     }
 
+    /**
+     * @param multiplier how many times the normal step each step heals, for the player healing
+     * @return the background interaction that heals a step each interval until the hit is healed back
+     */
+    SkillInteraction<Fortitude> healer(ToDoubleFunction<Player> multiplier) {
+        return new Heal(multiplier);
+    }
+
     /** Heals a step each interval until the hit is healed back. */
     private final class Heal extends SkillInteraction<Fortitude> {
 
-        private Heal() {
+        private final ToDoubleFunction<Player> multiplier;
+
+        private Heal(ToDoubleFunction<Player> multiplier) {
             super(FortitudeInteraction.this.skill, InteractionInputs.TICK, FortitudeInteraction.this.levels,
                     FortitudeInteraction.this.costs);
+            this.multiplier = multiplier;
         }
 
         @Override
         protected @NotNull InteractionResult start(@NotNull Player player, int level,
                                                    @NotNull InteractionContext context) {
             if (Bukkit.getCurrentTick() % 5 == 0) { // the listener's loop ran every 250 ms
-                heal(player, level);
+                heal(player, level, multiplier.applyAsDouble(player));
             }
             return InteractionResult.Success.ADVANCE;
         }

@@ -277,6 +277,24 @@ public final class SkillAugments {
                 SkillAugment.builder("chain-of-souls", "Chain of Souls", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
                         .skill(Role.WARLOCK, "Soul Bonds", SkillType.PASSIVE_A)
                         .value(number("allies", 1))
+                        .weights(8, 8).build(),
+                // Knight third wave (CLANS-305)
+                SkillAugment.builder("counterstrike", "Counterstrike", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
+                        .skill(Role.KNIGHT, "Riposte", SkillType.SWORD)
+                        .weights(3, 3).build(),
+                SkillAugment.builder("phalanx", "Phalanx", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
+                        .skill(Role.KNIGHT, "Defensive Stance", SkillType.SWORD)
+                        .value(percent("damage-reduction", 0.30))
+                        .value(blocks("range", 4))
+                        .weights(3, 3).build(),
+                SkillAugment.builder("bash", "Bash", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.KNIGHT, "Shield Smash", SkillType.AXE)
+                        .value(seconds("stun", 1))
+                        .weights(8, 8).build(),
+                SkillAugment.builder("iron-will", "Iron Will", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
+                        .skill(Role.KNIGHT, "Fortitude", SkillType.PASSIVE_B)
+                        .value(percent("health-threshold", 0.30))
+                        .value(multiplier("heal-multiplier", 2))
                         .weights(8, 8).build()
         );
     }

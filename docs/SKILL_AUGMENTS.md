@@ -287,8 +287,8 @@ using only the tiers that augment has, and rescales those weights to 100%:
 
 ## Launch catalogue
 
-26 augments. Drop weight is relative across the whole Augment Crystal pool. Every value lives in
-`augments.yml` and can be tuned without code.
+26 augments. The Drop column guides the drop tables, which are set by hand: the game has no drop weight. Every
+value and the reroll weight live in `augments.yml` and can be tuned without code.
 
 Abbreviations: C Common, U Uncommon, R Rare, E Epic, L Legendary.
 
@@ -396,7 +396,9 @@ makes the reroll the main, but still rare, way to chase a build-defining crystal
 
 - **Augment id.** Kebab case, as in the tables. It is saved on the item, so it must never be renamed.
 - **Config.** Champions `augments.yml`, one section per id with `enabled`, `base-rarity`, `tiers` (per-tier
-  values), `drop-weight` and `reroll-weight`, plus `floors` and `tier-weights`.
+  values) and `reroll-weight`, plus `floors` and `tier-weights`. A `drop-weight` left in a server's file is ignored.
+  `/reload` reads it again (`SkillAugmentRegistry`); the augments themselves never change, so the live values are
+  read through the socketed tier (`SkillAugmentTier.value`) or the registry (`AugmentState`).
 - **Translations.** `champions.augment.<id>.name` and `champions.augment.<id>.description` (CLANS-223), in all 12
   shipped locales. Crystal lore also uses `champions.augment.target.*`, `champions.augment.value.<value name>` (one per value name in the catalogue) and `champions.augment.lore.*`. An
   augment that needs something other than a tag names its lore line with `requires(predicate, key)`.

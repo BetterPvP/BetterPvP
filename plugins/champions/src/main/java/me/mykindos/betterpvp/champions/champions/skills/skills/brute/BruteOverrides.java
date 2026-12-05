@@ -40,9 +40,9 @@ public interface BruteOverrides {
                                    ChannelInterrupts interrupts, EffectManager effects, ClientManager clients) {
         return SkillOverride.ofSkill("maelstrom", whirlwind.getSkill(),
                 tier -> new MaelstromInteraction(whirlwind, levels, costs, interrupts, effects,
-                        tier.getAugment().value("channel", tier.getTier()),
-                        tier.getAugment().value("pulse", tier.getTier()),
-                        tier.getAugment().value("damage", tier.getTier()),
+                        tier.value("channel"),
+                        tier.value("pulse"),
+                        tier.value("damage"),
                         player -> clients.search().online(player).getGamer().isHoldingRightClick()));
     }
 
@@ -60,7 +60,7 @@ public interface BruteOverrides {
     static SkillOverride headhunter(SkullsplitterInteraction skullsplitter, SkillCooldowns cooldowns) {
         return SkillOverride.ofSkill("headhunter", skullsplitter.getSkill(),
                 tier -> new HeadhunterInteraction(skullsplitter, cooldowns,
-                        (int) tier.getAugment().value("enemies", tier.getTier())));
+                        (int) tier.value("enemies")));
     }
 
     @Provides
@@ -71,8 +71,8 @@ public interface BruteOverrides {
         return SkillOverride.ofSkill("aftershock", seismicSlam.getSkill(),
                 tier -> new AftershockInteraction(seismicSlam.getSkill(), levels, costs, effects, state, damage,
                         cooldowns,
-                        tier.getAugment().value("cooldown-per-hit", tier.getTier()),
-                        tier.getAugment().value("fall-damage-multiplier", tier.getTier())));
+                        tier.value("cooldown-per-hit"),
+                        tier.value("fall-damage-multiplier")));
     }
 
     @Provides
@@ -83,8 +83,8 @@ public interface BruteOverrides {
         return SkillOverride.ofSkill("rampage", takedown.getSkill(),
                 tier -> new RampageInteraction(takedown.getSkill(), levels, costs, scheduler, effects, state, damage,
                         cooldowns,
-                        tier.getAugment().value("velocity-increase", tier.getTier()),
-                        tier.getAugment().value("cooldown-on-hit", tier.getTier())));
+                        tier.value("velocity-increase"),
+                        tier.value("cooldown-on-hit")));
     }
 
     /** Bellow keeps Threatening Shout's behaviour and widens the radius it hits in. */

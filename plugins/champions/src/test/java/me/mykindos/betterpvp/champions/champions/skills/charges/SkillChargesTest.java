@@ -319,7 +319,7 @@ class SkillChargesTest {
         final SkillAugment augment = SkillAugment.builder(id, id, AugmentKind.SKILL_OVERRIDE, ItemRarity.LEGENDARY, 1)
                 .skill(Role.ASSASSIN, "Sever", SkillType.SWORD)
                 .value(number(value, amount))
-                .weights(1, 1).build();
+                .rerollWeight(1).build();
         return new SkillAugmentTier(augment, 1, mock(AugmentItemTypes.class));
     }
 

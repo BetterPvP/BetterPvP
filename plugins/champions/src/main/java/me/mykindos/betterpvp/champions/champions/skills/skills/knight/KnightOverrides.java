@@ -45,8 +45,8 @@ public interface KnightOverrides {
                                     EffectManager effects, ActorStateStore state, DamageEventProcessor damage) {
         return SkillOverride.ofSkill("juggernaut", bullsCharge.getSkill(),
                 tier -> new JuggernautInteraction(bullsCharge, levels, costs, effects, state, damage,
-                        tier.getAugment().value("carry", tier.getTier()),
-                        tier.getAugment().value("stun", tier.getTier())));
+                        tier.value("carry"),
+                        tier.value("stun")));
     }
 
     @Provides
@@ -54,7 +54,7 @@ public interface KnightOverrides {
     static SkillOverride boomerang(MagneticAxeInteraction magneticAxe, SkillLevelService levels, SkillCosts costs) {
         return SkillOverride.ofSkill("boomerang", magneticAxe.getSkill(),
                 tier -> new BoomerangInteraction(magneticAxe, levels, costs,
-                        tier.getAugment().value("damage", tier.getTier())));
+                        tier.value("damage")));
     }
 
     // Second wave (CLANS-300)
@@ -64,8 +64,8 @@ public interface KnightOverrides {
     static SkillOverride shockwave(HiltSmashInteraction hiltSmash, DamageEventProcessor damage) {
         return SkillOverride.ofSkill("shockwave", hiltSmash.getSkill(),
                 tier -> new ShockwaveInteraction(hiltSmash, damage,
-                        tier.getAugment().value("radius", tier.getTier()),
-                        tier.getAugment().value("damage", tier.getTier())));
+                        tier.value("radius"),
+                        tier.value("damage")));
     }
 
     @Provides
@@ -88,8 +88,8 @@ public interface KnightOverrides {
     static SkillOverride phalanx(DefensiveStanceInteraction stance) {
         return SkillOverride.ofSkill("phalanx", stance.getSkill(),
                 tier -> new PhalanxInteraction(stance,
-                        tier.getAugment().value("damage-reduction", tier.getTier()),
-                        tier.getAugment().value("range", tier.getTier())));
+                        tier.value("damage-reduction"),
+                        tier.value("range")));
     }
 
     @Provides
@@ -97,7 +97,7 @@ public interface KnightOverrides {
     static SkillOverride bash(ShieldSmashInteraction shieldSmash, Champions champions, EffectManager effects) {
         return SkillOverride.ofSkill("bash", shieldSmash.getSkill(),
                 tier -> new BashInteraction(shieldSmash, champions, effects,
-                        tier.getAugment().value("stun", tier.getTier())));
+                        tier.value("stun")));
     }
 
     @Provides
@@ -105,7 +105,7 @@ public interface KnightOverrides {
     static SkillOverride ironWill(FortitudeInteraction fortitude) {
         return SkillOverride.ofSkill("iron-will", fortitude.getSkill(),
                 tier -> new IronWillInteraction(fortitude,
-                        tier.getAugment().value("health-threshold", tier.getTier()),
-                        tier.getAugment().value("heal-multiplier", tier.getTier())));
+                        tier.value("health-threshold"),
+                        tier.value("heal-multiplier")));
     }
 }

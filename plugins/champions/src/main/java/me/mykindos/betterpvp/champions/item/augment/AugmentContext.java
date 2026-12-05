@@ -52,7 +52,7 @@ public record AugmentContext(@NotNull List<ActiveAugment> augments) {
          * @return the value named {@code valueName} at this tier, for one copy
          */
         public double value(@NotNull String valueName) {
-            return augment().value(valueName, tier.getTier());
+            return tier.value(valueName);
         }
     }
 

@@ -126,7 +126,7 @@ public interface SkillOverride {
          */
         static @NotNull StatChange multiplier(@NotNull SkillStat stat, @NotNull String valueName) {
             return (player, skill, read, tier) -> read == stat
-                    ? SkillStatModification.multiplier(tier.getAugment().value(valueName, tier.getTier()))
+                    ? SkillStatModification.multiplier(tier.value(valueName))
                     : SkillStatModification.NONE;
         }
 
@@ -135,7 +135,7 @@ public interface SkillOverride {
          */
         static @NotNull StatChange flat(@NotNull SkillStat stat, @NotNull String valueName) {
             return (player, skill, read, tier) -> read == stat
-                    ? SkillStatModification.flat(tier.getAugment().value(valueName, tier.getTier()))
+                    ? SkillStatModification.flat(tier.value(valueName))
                     : SkillStatModification.NONE;
         }
 

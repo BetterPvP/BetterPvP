@@ -60,9 +60,9 @@ public interface GenericOverrides {
     @IntoSet
     static SkillOverride multishot(Set<SkillInteraction<?>> interactions) {
         return projectile("multishot", interactions, ProjectileSkillInteraction::allowsExtraProjectiles, tier -> {
-            final int extra = (int) tier.getAugment().value("projectiles", tier.getTier()) - 1;
-            final double spread = tier.getAugment().value("spread", tier.getTier());
-            final double damage = tier.getAugment().value("damage", tier.getTier());
+            final int extra = (int) tier.value("projectiles") - 1;
+            final double spread = tier.value("spread");
+            final double damage = tier.value("damage");
             return modifiers -> modifiers.withCount(modifiers.count() + Math.max(0, extra))
                     .withSpread(Math.max(modifiers.spread(), spread))
                     .withDamageMultiplier(modifiers.damageMultiplier() * damage)
@@ -74,8 +74,8 @@ public interface GenericOverrides {
     @IntoSet
     static SkillOverride pierce(Set<SkillInteraction<?>> interactions) {
         return projectile("pierce", interactions, interaction -> !interaction.piercesEveryTarget(), tier -> {
-            final int pierces = (int) tier.getAugment().value("pierces", tier.getTier());
-            final double damage = tier.getAugment().value("damage", tier.getTier());
+            final int pierces = (int) tier.value("pierces");
+            final double damage = tier.value("damage");
             return modifiers -> modifiers.withPierces(modifiers.pierces() + pierces, damage);
         });
     }
@@ -84,9 +84,9 @@ public interface GenericOverrides {
     @IntoSet
     static SkillOverride chain(Set<SkillInteraction<?>> interactions) {
         return projectile("chain", interactions, interaction -> true, tier -> {
-            final int jumps = (int) tier.getAugment().value("jumps", tier.getTier());
-            final double range = tier.getAugment().value("range", tier.getTier());
-            final double strength = tier.getAugment().value("strength", tier.getTier());
+            final int jumps = (int) tier.value("jumps");
+            final double range = tier.value("range");
+            final double strength = tier.value("strength");
             return modifiers -> modifiers.withChains(modifiers.chains() + jumps, range, strength);
         });
     }
@@ -108,7 +108,7 @@ public interface GenericOverrides {
                                 return SkillStatModification.NONE;
                             }
                             return SkillStatModification.multiplier(
-                                    tier.getAugment().value("strength", tier.getTier()));
+                                    tier.value("strength"));
                         }));
     }
 
@@ -121,15 +121,15 @@ public interface GenericOverrides {
                 .withStats(StatChange.multiplier(SkillStat.RADIUS, "radius-multiplier")
                         .and((player, skill, stat, tier) -> stat == SkillStat.DAMAGE || stat == SkillStat.HEALING
                                 ? SkillStatModification.multiplier(
-                                1 + tier.getAugment().value("strength-increase", tier.getTier()))
+                                1 + tier.value("strength-increase"))
                                 : SkillStatModification.NONE));
     }
 
     private static <S extends Skill> @NotNull EchoInteraction<S> echo(@NotNull SkillInteraction<S> base,
                                                                       @NotNull SkillAugmentTier tier,
                                                                       @NotNull Echoes echoes) {
-        return new EchoInteraction<>(base, tier.getAugment().value("delay", tier.getTier()),
-                tier.getAugment().value("strength", tier.getTier()), echoes);
+        return new EchoInteraction<>(base, tier.value("delay"),
+                tier.value("strength"), echoes);
     }
 
     /**

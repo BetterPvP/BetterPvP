@@ -107,7 +107,7 @@ class UnidentifiedAugmentsTest {
         for (ItemRarity rarity : ItemRarity.values()) {
             final List<AugmentCrystalItem> pool = unidentified.pool(rarity);
             final List<AugmentCrystalItem> expected = augments.getObtainableAugments().stream()
-                    .filter(augment -> augment.getRerollWeight() > 0)
+                    .filter(augment -> augments.getState(augment).rerollWeight() > 0)
                     .flatMap(augment -> augments.getCrystals(augment).stream())
                     .filter(crystal -> crystal.getTier().getRarity() == rarity)
                     .toList();
@@ -120,7 +120,7 @@ class UnidentifiedAugmentsTest {
             for (int i = 0; i < pool.size() * 500; i++) {
                 final AugmentCrystalItem crystal = unidentified.roll(rarity, random).orElseThrow();
                 assertEquals(rarity, crystal.getTier().getRarity(), crystal + " rolled for " + rarity);
-                assertTrue(crystal.getTier().getAugment().isObtainable());
+                assertTrue(crystal.getTier().isObtainable());
                 seen.add(crystal);
             }
             assertEquals(Set.copyOf(pool), seen, "not every " + rarity + " crystal can be rolled");
@@ -133,7 +133,7 @@ class UnidentifiedAugmentsTest {
     void rollUsesRerollWeight() {
         final ItemRarity rarity = ItemRarity.LEGENDARY;
         final List<AugmentCrystalItem> pool = unidentified.pool(rarity);
-        final long total = pool.stream().mapToLong(crystal -> crystal.getTier().getAugment().getRerollWeight()).sum();
+        final long total = pool.stream().mapToLong(crystal -> crystal.getTier().getState().rerollWeight()).sum();
         final int rolls = 100_000;
         final Random random = new Random(222);
         final Map<AugmentCrystalItem, Integer> seen = new HashMap<>();
@@ -141,7 +141,7 @@ class UnidentifiedAugmentsTest {
             seen.merge(unidentified.roll(rarity, random).orElseThrow(), 1, Integer::sum);
         }
         for (AugmentCrystalItem crystal : pool) {
-            final double expected = crystal.getTier().getAugment().getRerollWeight() / (double) total;
+            final double expected = crystal.getTier().getState().rerollWeight() / (double) total;
             final double observed = seen.getOrDefault(crystal, 0) / (double) rolls;
             final double tolerance = 5 * Math.sqrt(expected * (1 - expected) / rolls) + 1e-4;
             assertEquals(expected, observed, tolerance, crystal.toString());
@@ -208,7 +208,7 @@ class UnidentifiedAugmentsTest {
                 .toList();
         assertFalse(ofRarity.isEmpty());
         // The pool is read when the item is used, so taking these augments out of the game empties it
-        ofRarity.forEach(augment -> augment.setImplemented(false));
+        ofRarity.forEach(augment -> augments.setImplemented(augment, false));
         try {
             assertTrue(unidentified.pool(rarity).isEmpty());
             hold(rarity, 1);
@@ -229,7 +229,7 @@ class UnidentifiedAugmentsTest {
                 }
             }
         } finally {
-            ofRarity.forEach(augment -> augment.setImplemented(true));
+            ofRarity.forEach(augment -> augments.setImplemented(augment, true));
         }
     }
 

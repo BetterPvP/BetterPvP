@@ -39,18 +39,14 @@ class SkillAugmentsTest {
     }
 
     @Test
-    @DisplayName("has the documented number of each kind and the documented drop weights")
-    void kindsAndWeights() {
+    @DisplayName("has the documented number of each kind")
+    void kinds() {
         final Map<AugmentKind, Integer> counts = new EnumMap<>(AugmentKind.class);
-        final Map<AugmentKind, Integer> weights = new EnumMap<>(AugmentKind.class);
         for (SkillAugment augment : augments) {
             counts.merge(augment.getKind(), 1, Integer::sum);
-            weights.merge(augment.getKind(), augment.getDropWeight(), Integer::sum);
         }
         assertEquals(Map.of(AugmentKind.LEVEL, 4, AugmentKind.STAT, 5, AugmentKind.GENERIC_OVERRIDE, 5,
                 AugmentKind.SKILL_OVERRIDE, 42), counts);
-        assertEquals(Map.of(AugmentKind.LEVEL, 205, AugmentKind.STAT, 410, AugmentKind.GENERIC_OVERRIDE, 145,
-                AugmentKind.SKILL_OVERRIDE, 358), weights);
     }
 
     @Test
@@ -115,13 +111,13 @@ class SkillAugmentsTest {
         augments.forEach(augment -> byId.put(augment.getId(), augment));
         assertEquals(3, byId.get("multishot").getFormerTiers());
         assertEquals(ItemRarity.LEGENDARY, byId.get("multishot").rarity(1));
-        assertEquals(0.70, byId.get("multishot").value("damage", 1), 1e-9);
+        assertEquals(0.70, byId.get("multishot").defaultValue("damage", 1), 1e-9);
         assertEquals(ItemRarity.EPIC, byId.get("pierce").rarity(1));
-        assertEquals(2, byId.get("pierce").value("pierces", 1), 1e-9);
+        assertEquals(2, byId.get("pierce").defaultValue("pierces", 1), 1e-9);
         assertEquals(ItemRarity.EPIC, byId.get("blood-pact").rarity(1));
-        assertEquals(0.75, byId.get("blood-pact").value("damage", 1), 1e-9);
+        assertEquals(0.75, byId.get("blood-pact").defaultValue("damage", 1), 1e-9);
         assertEquals(ItemRarity.LEGENDARY, byId.get("ambush").rarity(1));
-        assertEquals(180, byId.get("ambush").value("arc", 1), 1e-9);
+        assertEquals(180, byId.get("ambush").defaultValue("arc", 1), 1e-9);
         assertEquals(1, byId.get("shadowstep").getFormerTiers());
     }
 

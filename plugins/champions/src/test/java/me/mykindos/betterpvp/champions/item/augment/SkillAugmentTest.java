@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.core.item.ItemRarity;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
@@ -28,7 +29,7 @@ class SkillAugmentTest {
                     ItemRarity.COMMON, 4)
             .target(AugmentTarget.ANY)
             .value(AugmentValue.percent("cooldown-reduction", 0.08, 0.12, 0.16, 0.20))
-            .weights(90, 80)
+            .rerollWeight(80)
             .build();
 
     @Test
@@ -84,7 +85,7 @@ class SkillAugmentTest {
                 ItemRarity.COMMON, 3).value(AugmentValue.percent("x", 0.1, 0.2)).build());
         final SkillAugment flat = SkillAugment.builder("flat", "Flat", AugmentKind.STAT, ItemRarity.COMMON, 3)
                 .value(AugmentValue.number("x", 4)).build();
-        assertEquals(4, flat.value("x", 3));
+        assertEquals(4, flat.defaultValue("x", 3));
     }
 
     @Test
@@ -161,26 +162,27 @@ class SkillAugmentTest {
     }
 
     @Test
-    @DisplayName("reads its values and weights from config, saving the defaults it doesn't find")
+    @DisplayName("reads its values and reroll weight from config, saving the defaults it doesn't find")
     void load() {
         final Map<String, Object> saved = new HashMap<>();
         saved.put("swiftness.tiers.2.cooldown-reduction", 0.5);
+        // A server's file may still have the drop weight augments used to have; it is ignored
         saved.put("swiftness.drop-weight", 7);
         saved.put("swiftness.enabled", false);
-        final SkillAugment augment = SkillAugment.builder("swiftness", "Swiftness", AugmentKind.STAT,
-                        ItemRarity.COMMON, 4).value(AugmentValue.percent("cooldown-reduction", 0.08, 0.12, 0.16, 0.20))
-                .weights(90, 80).build();
 
-        augment.load(mapConfig(saved));
+        final AugmentState state = AugmentState.read(SWIFTNESS, mapConfig(saved), true, path -> {
+            throw new AssertionError(path);
+        });
 
-        assertEquals(0.5, augment.value("cooldown-reduction", 2));
-        assertEquals(0.16, augment.value("cooldown-reduction", 3));
-        assertEquals(List.of(0.5), augment.values(2));
-        assertEquals(7, augment.getDropWeight());
-        assertEquals(80, augment.getRerollWeight());
-        assertFalse(augment.isEnabled());
+        assertEquals(0.5, state.value("cooldown-reduction", 2));
+        assertEquals(0.16, state.value("cooldown-reduction", 3));
+        assertEquals(List.of(0.5), state.values(2));
+        assertEquals(80, state.rerollWeight());
+        assertFalse(state.enabled());
+        assertFalse(state.obtainable());
         assertEquals(0.16, saved.get("swiftness.tiers.3.cooldown-reduction"));
         assertEquals(80, saved.get("swiftness.reroll-weight"));
+        assertEquals(0.12, SWIFTNESS.defaultValue("cooldown-reduction", 2), "the augment itself keeps its default");
     }
 
     @Test
@@ -190,15 +192,19 @@ class SkillAugmentTest {
         saved.put("bellow.tiers.1.radius-multiplier", 0.8);
         saved.put("concentrated.tiers.1.radius-multiplier", 0.5);
         final SkillAugment bellow = SkillAugment.builder("bellow", "Bellow", AugmentKind.SKILL_OVERRIDE,
-                ItemRarity.LEGENDARY, 1).value(AugmentValue.multiplier("radius-multiplier", 1.5)).weights(6, 10).build();
+                ItemRarity.LEGENDARY, 1).value(AugmentValue.multiplier("radius-multiplier", 1.5)).rerollWeight(10).build();
         final SkillAugment concentrated = SkillAugment.builder("concentrated", "Concentrated",
                         AugmentKind.GENERIC_OVERRIDE, ItemRarity.LEGENDARY, 1)
-                .value(AugmentValue.multiplier("radius-multiplier", 0.65)).weights(35, 40).build();
+                .value(AugmentValue.multiplier("radius-multiplier", 0.65)).rerollWeight(40).build();
 
-        assertEquals(List.of("bellow.tiers.1.radius-multiplier"), bellow.load(mapConfig(saved)));
-        assertEquals(1.5, bellow.value("radius-multiplier", 1));
-        assertEquals(List.of(), concentrated.load(mapConfig(saved)));
-        assertEquals(0.5, concentrated.value("radius-multiplier", 1));
+        final List<String> rejected = new ArrayList<>();
+        assertEquals(1.5, AugmentState.read(bellow, mapConfig(saved), true, rejected::add)
+                .value("radius-multiplier", 1));
+        assertEquals(List.of("bellow.tiers.1.radius-multiplier"), rejected);
+        rejected.clear();
+        assertEquals(0.5, AugmentState.read(concentrated, mapConfig(saved), true, rejected::add)
+                .value("radius-multiplier", 1));
+        assertEquals(List.of(), rejected);
     }
 
     @Test

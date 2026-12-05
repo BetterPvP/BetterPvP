@@ -3,10 +3,6 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.brute;
 import dagger.Module;
 import dagger.Provides;
 import dagger.multibindings.IntoSet;
-import me.mykindos.betterpvp.champions.champions.skills.charges.SkillCooldowns;
-import me.mykindos.betterpvp.champions.champions.skills.interaction.ChannelInterrupts;
-import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
-import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.AftershockInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.HeadhunterInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.RampageInteraction;
@@ -19,11 +15,6 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.Grapp
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.MaelstromInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.WhirlwindSwordInteraction;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
-import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
-import me.mykindos.betterpvp.core.effects.EffectManager;
-import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
-import me.mykindos.betterpvp.core.scheduler.TaskScheduler;
 
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.CHANNEL;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.COOLDOWN_ON_HIT;
@@ -50,14 +41,9 @@ public interface BruteOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride maelstrom(WhirlwindSwordInteraction whirlwind, SkillLevelService levels, SkillCosts costs,
-                                   ChannelInterrupts interrupts, EffectManager effects, ClientManager clients) {
+    static SkillOverride maelstrom(WhirlwindSwordInteraction whirlwind, MaelstromInteraction.Factory maelstrom) {
         return SkillOverride.ofSkill(MAELSTROM, whirlwind.getSkill(),
-                tier -> new MaelstromInteraction(whirlwind, levels, costs, interrupts, effects,
-                        tier.value(CHANNEL),
-                        tier.value(PULSE),
-                        tier.value(DAMAGE),
-                        player -> clients.search().online(player).getGamer().isHoldingRightClick()));
+                tier -> maelstrom.create(whirlwind, tier.value(CHANNEL), tier.value(PULSE), tier.value(DAMAGE)));
     }
 
     @Provides
@@ -71,33 +57,24 @@ public interface BruteOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride headhunter(SkullsplitterInteraction skullsplitter, SkillCooldowns cooldowns) {
+    static SkillOverride headhunter(SkullsplitterInteraction skullsplitter, HeadhunterInteraction.Factory headhunter) {
         return SkillOverride.ofSkill(HEADHUNTER, skullsplitter.getSkill(),
-                tier -> new HeadhunterInteraction(skullsplitter, cooldowns,
-                        (int) tier.value(ENEMIES)));
+                tier -> headhunter.create(skullsplitter, (int) tier.value(ENEMIES)));
     }
 
     @Provides
     @IntoSet
-    static SkillOverride aftershock(SeismicSlamInteraction seismicSlam, SkillLevelService levels, SkillCosts costs,
-                                    EffectManager effects, ActorStateStore state, DamageEventProcessor damage,
-                                    SkillCooldowns cooldowns) {
+    static SkillOverride aftershock(SeismicSlamInteraction seismicSlam, AftershockInteraction.Factory aftershock) {
         return SkillOverride.ofSkill(AFTERSHOCK, seismicSlam.getSkill(),
-                tier -> new AftershockInteraction(seismicSlam.getSkill(), levels, costs, effects, state, damage,
-                        cooldowns,
-                        tier.value(COOLDOWN_SHARE_PER_HIT),
+                tier -> aftershock.create(seismicSlam.getSkill(), tier.value(COOLDOWN_SHARE_PER_HIT),
                         tier.value(FALL_DAMAGE_MULTIPLIER)));
     }
 
     @Provides
     @IntoSet
-    static SkillOverride rampage(TakedownInteraction takedown, SkillLevelService levels, SkillCosts costs,
-                                 TaskScheduler scheduler, EffectManager effects, ActorStateStore state,
-                                 DamageEventProcessor damage, SkillCooldowns cooldowns) {
+    static SkillOverride rampage(TakedownInteraction takedown, RampageInteraction.Factory rampage) {
         return SkillOverride.ofSkill(RAMPAGE, takedown.getSkill(),
-                tier -> new RampageInteraction(takedown.getSkill(), levels, costs, scheduler, effects, state, damage,
-                        cooldowns,
-                        tier.value(VELOCITY_INCREASE),
+                tier -> rampage.create(takedown.getSkill(), tier.value(VELOCITY_INCREASE),
                         tier.value(COOLDOWN_ON_HIT)));
     }
 

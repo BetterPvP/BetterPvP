@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
@@ -45,13 +48,22 @@ public class MeteorInteraction extends SkillInteraction<FireBlast> {
     @Getter
     private final double delay;
 
-    public MeteorInteraction(@NotNull FireBlastInteraction fireBlast, @NotNull SkillLevelService levels,
-                             @NotNull SkillCosts costs, @NotNull Champions champions, double range, double delay) {
+    @AssistedInject
+    public MeteorInteraction(@Assisted @NotNull FireBlastInteraction fireBlast, @NotNull SkillLevelService levels,
+                             @NotNull SkillCosts costs, @NotNull Champions champions, @Assisted("range") double range,
+                             @Assisted("delay") double delay) {
         super(fireBlast.getSkill(), InteractionInputs.RIGHT_CLICK, levels, costs);
         this.fireBlast = fireBlast;
         this.champions = champions;
         this.range = range;
         this.delay = delay;
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull MeteorInteraction create(@NotNull FireBlastInteraction fireBlast, @Assisted("range") double range,
+                                          @Assisted("delay") double delay);
     }
 
     @Override

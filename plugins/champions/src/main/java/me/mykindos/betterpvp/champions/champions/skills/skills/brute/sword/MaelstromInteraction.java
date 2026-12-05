@@ -1,11 +1,15 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.ChannelInterrupts;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
@@ -60,12 +64,24 @@ public class MaelstromInteraction extends SkillInteraction<WhirlwindSword> {
     @Getter
     private final double damageShare;
 
-    public MaelstromInteraction(@NotNull WhirlwindSwordInteraction whirlwind, @NotNull SkillLevelService levels,
-                                @NotNull SkillCosts costs, @NotNull ChannelInterrupts interrupts,
-                                @NotNull EffectManager effects, double channelSeconds, double pulseSeconds,
-                                double damageShare, @NotNull Predicate<Player> holdingRightClick) {
+    @AssistedInject
+    public MaelstromInteraction(@Assisted @NotNull WhirlwindSwordInteraction whirlwind,
+                                @NotNull SkillLevelService levels, @NotNull SkillCosts costs,
+                                @NotNull ChannelInterrupts interrupts, @NotNull EffectManager effects,
+                                @NotNull ClientManager clients, @Assisted("channelSeconds") double channelSeconds,
+                                @Assisted("pulseSeconds") double pulseSeconds,
+                                @Assisted("damageShare") double damageShare) {
         this(whirlwind, levels, costs, interrupts, effects, channelSeconds, pulseSeconds, damageShare,
-                holdingRightClick, System::currentTimeMillis);
+                player -> clients.search().online(player).getGamer().isHoldingRightClick(), System::currentTimeMillis);
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull MaelstromInteraction create(@NotNull WhirlwindSwordInteraction whirlwind,
+                                             @Assisted("channelSeconds") double channelSeconds,
+                                             @Assisted("pulseSeconds") double pulseSeconds,
+                                             @Assisted("damageShare") double damageShare);
     }
 
     MaelstromInteraction(@NotNull WhirlwindSwordInteraction whirlwind, @NotNull SkillLevelService levels,

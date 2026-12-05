@@ -1,6 +1,10 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import lombok.Getter;
+import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
@@ -56,9 +60,28 @@ public class BallLightningInteraction extends LightningOrbInteraction {
     private final Set<ThrowableItem> hanging = Collections.synchronizedSet(
             Collections.newSetFromMap(new IdentityHashMap<>()));
 
-    public BallLightningInteraction(@NotNull LightningOrbInteraction lightningOrb, @NotNull Plugin plugin,
-                                    @NotNull DamageEventProcessor damageEvents, double duration, double interval,
-                                    double radius, double damageFraction) {
+    @AssistedInject
+    public BallLightningInteraction(@Assisted @NotNull LightningOrbInteraction lightningOrb,
+                                    @NotNull Champions champions, @NotNull DamageEventProcessor damageEvents,
+                                    @Assisted("duration") double duration, @Assisted("interval") double interval,
+                                    @Assisted("radius") double radius,
+                                    @Assisted("damageFraction") double damageFraction) {
+        this(lightningOrb, (Plugin) champions, damageEvents, duration, interval, radius, damageFraction);
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull BallLightningInteraction create(@NotNull LightningOrbInteraction lightningOrb,
+                                                 @Assisted("duration") double duration,
+                                                 @Assisted("interval") double interval,
+                                                 @Assisted("radius") double radius,
+                                                 @Assisted("damageFraction") double damageFraction);
+    }
+
+    BallLightningInteraction(@NotNull LightningOrbInteraction lightningOrb, @NotNull Plugin plugin,
+                             @NotNull DamageEventProcessor damageEvents, double duration, double interval,
+                             double radius, double damageFraction) {
         super(lightningOrb);
         this.plugin = plugin;
         this.damageEvents = damageEvents;

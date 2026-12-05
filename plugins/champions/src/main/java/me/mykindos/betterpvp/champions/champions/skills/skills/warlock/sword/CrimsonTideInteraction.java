@@ -1,11 +1,15 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileSkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.data.BloodSphereProjectile;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
@@ -64,10 +68,18 @@ public class CrimsonTideInteraction extends ProjectileSkillInteraction<BloodSphe
     private final Predicate<Player> holdingRightClick;
     private final List<SkillInteraction<BloodSphere>> background;
     private final LongSupplier clock;
-    public CrimsonTideInteraction(@NotNull BloodSphereInteraction sphere, @NotNull SkillLevelService levels,
+    @AssistedInject
+    public CrimsonTideInteraction(@Assisted @NotNull BloodSphereInteraction sphere, @NotNull SkillLevelService levels,
                                   @NotNull SkillCosts costs, @NotNull ActorStateStore state,
-                                  @NotNull Predicate<Player> holdingRightClick) {
-        this(sphere, levels, costs, state, holdingRightClick, System::currentTimeMillis);
+                                  @NotNull ClientManager clients) {
+        this(sphere, levels, costs, state,
+                player -> clients.search().online(player).getGamer().isHoldingRightClick(), System::currentTimeMillis);
+    }
+
+    /** Builds it from what it rewrites. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull CrimsonTideInteraction create(@NotNull BloodSphereInteraction sphere);
     }
 
     CrimsonTideInteraction(@NotNull BloodSphereInteraction sphere, @NotNull SkillLevelService levels,

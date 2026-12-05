@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.effects.EffectTypes;
@@ -41,9 +44,17 @@ public class WhiteoutInteraction extends BlizzardInteraction {
     /** Per enemy caught, per mage: when their stay in the snow began and when the last snowball caught them. */
     private final Map<Pair, Stay> stays = new ConcurrentHashMap<>();
 
-    public WhiteoutInteraction(@NotNull BlizzardInteraction blizzard, @NotNull EffectManager effects,
-                               double exposure, double freeze) {
+    @AssistedInject
+    public WhiteoutInteraction(@Assisted @NotNull BlizzardInteraction blizzard, @NotNull EffectManager effects,
+                               @Assisted("exposure") double exposure, @Assisted("freeze") double freeze) {
         this(blizzard, effects, exposure, freeze, System::currentTimeMillis);
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull WhiteoutInteraction create(@NotNull BlizzardInteraction blizzard,
+                                            @Assisted("exposure") double exposure, @Assisted("freeze") double freeze);
     }
 
     WhiteoutInteraction(@NotNull BlizzardInteraction blizzard, @NotNull EffectManager effects, double exposure,

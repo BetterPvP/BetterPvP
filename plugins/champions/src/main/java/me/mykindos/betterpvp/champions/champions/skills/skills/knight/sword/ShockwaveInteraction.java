@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.WrappingSkillInteraction;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
@@ -40,13 +43,21 @@ public class ShockwaveInteraction extends WrappingSkillInteraction<HiltSmash> {
     @Getter
     private final double damageShare;
 
-    public ShockwaveInteraction(@NotNull HiltSmashInteraction hiltSmash, @NotNull DamageEventProcessor damage,
-                                double radius, double damageShare) {
+    @AssistedInject
+    public ShockwaveInteraction(@Assisted @NotNull HiltSmashInteraction hiltSmash, @NotNull DamageEventProcessor damage,
+                                @Assisted("radius") double radius, @Assisted("damageShare") double damageShare) {
         super(hiltSmash);
         this.hiltSmash = hiltSmash;
         this.damage = damage;
         this.radius = radius;
         this.damageShare = damageShare;
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull ShockwaveInteraction create(@NotNull HiltSmashInteraction hiltSmash, @Assisted("radius") double radius,
+                                             @Assisted("damageShare") double damageShare);
     }
 
     @Override

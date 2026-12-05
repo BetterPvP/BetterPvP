@@ -92,7 +92,8 @@ class BashTest {
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(shieldSmashBase)),
-                List.of(KnightOverrides.bash(shieldSmashBase, champions, effects)));
+                List.of(KnightOverrides.bash(shieldSmashBase,
+                (own, stun) -> new BashInteraction(own, champions, effects, stun))));
     }
 
     @AfterEach

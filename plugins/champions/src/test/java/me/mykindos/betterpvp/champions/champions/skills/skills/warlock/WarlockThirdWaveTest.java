@@ -100,7 +100,8 @@ class WarlockThirdWaveTest {
                 OwnBindings.of(() -> List.of(leech, barrier, clone, soulBonds)),
                 List.of(WarlockOverrides.hemorrhage(leech),
                         WarlockOverrides.martyr(barrier),
-                        WarlockOverrides.twinShade(clone, charges),
+                        WarlockOverrides.twinShade(clone,
+                                (own, maxClones) -> new TwinShadeInteraction(own, charges, maxClones)),
                         WarlockOverrides.chainOfSouls(soulBonds)));
         stats = new SkillStatService(Set.of(TestOverrideStats.of(overrides)), SkillStatFloors::defaults);
     }

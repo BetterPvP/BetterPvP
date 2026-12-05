@@ -107,8 +107,10 @@ class KnightOverridesTest {
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(bullsChargeBase, magneticAxeBase)),
-                List.of(KnightOverrides.juggernaut(bullsChargeBase, levels, costs, effects, state, damage),
-                        KnightOverrides.boomerang(magneticAxeBase, levels, costs)));
+                List.of(KnightOverrides.juggernaut(bullsChargeBase, (own, carry, stun) ->
+                                new JuggernautInteraction(own, levels, costs, effects, state, damage, carry, stun)),
+                        KnightOverrides.boomerang(magneticAxeBase,
+                                (own, multiplier) -> new BoomerangInteraction(own, levels, costs, multiplier))));
     }
 
     @AfterEach

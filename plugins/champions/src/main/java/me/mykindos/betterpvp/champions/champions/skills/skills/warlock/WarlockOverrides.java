@@ -3,9 +3,6 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.warlock;
 import dagger.Module;
 import dagger.Provides;
 import dagger.multibindings.IntoSet;
-import me.mykindos.betterpvp.champions.champions.skills.charges.SkillCharges;
-import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
-import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.axe.BloodBarrierInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.axe.BloodPactInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.axe.BloodshedInteraction;
@@ -19,9 +16,6 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword.Cri
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword.HemorrhageInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword.LeechInteraction;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
-import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
-import me.mykindos.betterpvp.core.interaction.state.ActorStateStore;
 
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.ALLIES;
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.CHARGES;
@@ -44,20 +38,15 @@ public interface WarlockOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride crimsonTide(BloodSphereInteraction bloodSphere, SkillLevelService levels, SkillCosts costs,
-                                     ActorStateStore state, ClientManager clients) {
-        return SkillOverride.ofSkill(CRIMSON_TIDE, bloodSphere.getSkill(),
-                tier -> new CrimsonTideInteraction(bloodSphere, levels, costs, state,
-                        player -> clients.search().online(player).getGamer().isHoldingRightClick()));
+    static SkillOverride crimsonTide(BloodSphereInteraction bloodSphere, CrimsonTideInteraction.Factory crimsonTide) {
+        return SkillOverride.ofSkill(CRIMSON_TIDE, bloodSphere.getSkill(), tier -> crimsonTide.create(bloodSphere));
     }
 
     @Provides
     @IntoSet
-    static SkillOverride bloodPact(BloodshedInteraction bloodshed, SkillLevelService levels, SkillCosts costs,
-                                   DamageEventProcessor damage) {
+    static SkillOverride bloodPact(BloodshedInteraction bloodshed, BloodPactInteraction.Factory bloodPact) {
         return SkillOverride.ofSkill(BLOOD_PACT, bloodshed.getSkill(),
-                tier -> new BloodPactInteraction(bloodshed, levels, costs, damage,
-                        tier.value(DAMAGE)));
+                tier -> bloodPact.create(bloodshed, tier.value(DAMAGE)));
     }
 
     // Third wave (CLANS-304)
@@ -77,9 +66,9 @@ public interface WarlockOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride twinShade(CloneInteraction clone, SkillCharges charges) {
+    static SkillOverride twinShade(CloneInteraction clone, TwinShadeInteraction.Factory twinShade) {
         return SkillOverride.ofSkill(TWIN_SHADE, clone.getSkill(),
-                tier -> new TwinShadeInteraction(clone, charges, (int) tier.value(CHARGES)));
+                tier -> twinShade.create(clone, (int) tier.value(CHARGES)));
     }
 
     @Provides

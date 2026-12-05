@@ -112,7 +112,8 @@ class WhiteoutTest {
         final AugmentSkillOverrides overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(base)),
-                List.of(MageOverrides.whiteout(base, effects)));
+                List.of(MageOverrides.whiteout(base,
+                        (own, exposure, freeze) -> new WhiteoutInteraction(own, effects, exposure, freeze))));
 
         final WhiteoutInteraction bound = assertInstanceOf(WhiteoutInteraction.class,
                 overrides.override(mage, blizzard, SkillType.SWORD, base));

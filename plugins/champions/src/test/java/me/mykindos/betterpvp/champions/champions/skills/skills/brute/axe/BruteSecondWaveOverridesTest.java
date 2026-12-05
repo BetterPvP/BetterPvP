@@ -130,10 +130,14 @@ class BruteSecondWaveOverridesTest {
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(skullsplitterBase, seismicSlamBase, takedownBase, shoutBase)),
-                List.of(BruteOverrides.headhunter(skullsplitterBase, cooldowns),
-                        BruteOverrides.aftershock(seismicSlamBase, levels, costs, effects, state, damage, cooldowns),
-                        BruteOverrides.rampage(takedownBase, levels, costs, mock(TaskScheduler.class), effects, state,
-                                damage, cooldowns),
+                List.of(BruteOverrides.headhunter(skullsplitterBase,
+                                (own, enemies) -> new HeadhunterInteraction(own, cooldowns, enemies)),
+                        BruteOverrides.aftershock(seismicSlamBase, (skill, perHit, fall) ->
+                                new AftershockInteraction(skill, levels, costs, effects, state, damage, cooldowns,
+                                        perHit, fall)),
+                        BruteOverrides.rampage(takedownBase, (skill, velocity, onHit) -> new RampageInteraction(skill,
+                                levels, costs, mock(TaskScheduler.class), effects, state, damage, cooldowns,
+                                velocity, onHit)),
                         BruteOverrides.bellow(shoutBase)));
         stats = new SkillStatService(Set.of(TestOverrideStats.of(overrides)), SkillStatFloors::defaults);
     }

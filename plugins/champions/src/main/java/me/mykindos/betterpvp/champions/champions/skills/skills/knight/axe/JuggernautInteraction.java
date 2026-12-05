@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
@@ -74,10 +77,12 @@ public class JuggernautInteraction extends SkillInteraction<BullsCharge> {
     record Carry(@NotNull LivingEntity target, long until, double damage) {
     }
 
-    public JuggernautInteraction(@NotNull BullsChargeInteraction charge, @NotNull SkillLevelService levels,
+    @AssistedInject
+    public JuggernautInteraction(@Assisted @NotNull BullsChargeInteraction charge, @NotNull SkillLevelService levels,
                                  @NotNull SkillCosts costs, @NotNull EffectManager effects,
                                  @NotNull ActorStateStore state, @NotNull DamageEventProcessor damage,
-                                 double carrySeconds, double stunSeconds) {
+                                 @Assisted("carrySeconds") double carrySeconds,
+                                 @Assisted("stunSeconds") double stunSeconds) {
         super(charge.getSkill(), InteractionInputs.RIGHT_CLICK, levels, costs);
         this.charge = charge;
         this.effects = effects;
@@ -86,6 +91,14 @@ public class JuggernautInteraction extends SkillInteraction<BullsCharge> {
         this.carrySeconds = carrySeconds;
         this.stunSeconds = stunSeconds;
         this.background = List.of(new Hit(), new Struck(), new Carrying());
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull JuggernautInteraction create(@NotNull BullsChargeInteraction charge,
+                                              @Assisted("carrySeconds") double carrySeconds,
+                                              @Assisted("stunSeconds") double stunSeconds);
     }
 
     @Override

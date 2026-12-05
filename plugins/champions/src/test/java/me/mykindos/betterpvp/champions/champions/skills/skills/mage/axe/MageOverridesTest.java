@@ -93,7 +93,8 @@ class MageOverridesTest {
         icePrisonBase = new IcePrisonInteraction(icePrison, levels, costs, mock(WorldBlockHandler.class),
                 mock(ThrowableHandler.class), mock(CooldownManager.class));
 
-        meteor = MageOverrides.meteor(fireBlastBase, levels, costs, champions);
+        meteor = MageOverrides.meteor(fireBlastBase,
+                (own, range, delay) -> new MeteorInteraction(own, levels, costs, champions, range, delay));
         glacialWall = MageOverrides.glacialWall(icePrisonBase);
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),

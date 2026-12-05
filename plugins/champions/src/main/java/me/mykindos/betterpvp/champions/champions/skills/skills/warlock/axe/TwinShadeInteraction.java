@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock.axe;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.skills.charges.ChargesInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.charges.SkillCharges;
@@ -22,10 +25,18 @@ public class TwinShadeInteraction extends ChargesInteraction<Clone> {
     @Getter
     private final int maxClones;
 
-    public TwinShadeInteraction(@NotNull CloneInteraction clone, @NotNull SkillCharges charges, int maxClones) {
+    @AssistedInject
+    public TwinShadeInteraction(@Assisted @NotNull CloneInteraction clone, @NotNull SkillCharges charges,
+                                @Assisted int maxClones) {
         super(clone, charges);
         this.clone = clone;
         this.maxClones = maxClones;
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull TwinShadeInteraction create(@NotNull CloneInteraction clone, int maxClones);
     }
 
     @Override

@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.skills.charges.SkillCooldowns;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
@@ -40,15 +43,26 @@ public class RampageInteraction extends TakedownInteraction {
     @Getter
     private final double cooldownOnHit;
 
-    public RampageInteraction(@NotNull Takedown skill, @NotNull SkillLevelService levels, @NotNull SkillCosts costs,
-                              @NotNull TaskScheduler scheduler, @NotNull EffectManager effects,
-                              @NotNull ActorStateStore state, @NotNull DamageEventProcessor damage,
-                              @NotNull SkillCooldowns cooldowns, double velocityIncrease, double cooldownOnHit) {
+    @AssistedInject
+    public RampageInteraction(@Assisted @NotNull Takedown skill, @NotNull SkillLevelService levels,
+                              @NotNull SkillCosts costs, @NotNull TaskScheduler scheduler,
+                              @NotNull EffectManager effects, @NotNull ActorStateStore state,
+                              @NotNull DamageEventProcessor damage, @NotNull SkillCooldowns cooldowns,
+                              @Assisted("velocityIncrease") double velocityIncrease,
+                              @Assisted("cooldownOnHit") double cooldownOnHit) {
         super(skill, levels, costs, scheduler, effects, state, damage);
         this.state = state;
         this.cooldowns = cooldowns;
         this.velocityIncrease = velocityIncrease;
         this.cooldownOnHit = cooldownOnHit;
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull RampageInteraction create(@NotNull Takedown skill,
+                                           @Assisted("velocityIncrease") double velocityIncrease,
+                                           @Assisted("cooldownOnHit") double cooldownOnHit);
     }
 
     @Override

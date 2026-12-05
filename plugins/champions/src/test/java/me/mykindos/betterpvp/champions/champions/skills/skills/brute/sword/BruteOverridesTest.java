@@ -101,8 +101,9 @@ class BruteOverridesTest {
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(whirlwindBase, fleshHookBase)),
-                List.of(BruteOverrides.maelstrom(whirlwindBase, levels, costs, interrupts, effects,
-                                mock(ClientManager.class)),
+                List.of(BruteOverrides.maelstrom(whirlwindBase, (own, channel, pulse, share) ->
+                                new MaelstromInteraction(own, levels, costs, interrupts, effects,
+                                        mock(ClientManager.class), channel, pulse, share)),
                         BruteOverrides.grapplingHook(fleshHookBase)));
     }
 

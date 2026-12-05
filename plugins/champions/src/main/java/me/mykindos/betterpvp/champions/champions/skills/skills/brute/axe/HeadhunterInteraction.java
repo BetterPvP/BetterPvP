@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.skills.charges.SkillCooldowns;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.WrappingSkillInteraction;
@@ -30,12 +33,19 @@ public class HeadhunterInteraction extends WrappingSkillInteraction<Skullsplitte
     @Getter
     private final int enemies;
 
-    public HeadhunterInteraction(@NotNull SkullsplitterInteraction skullsplitter, @NotNull SkillCooldowns cooldowns,
-                             int enemies) {
+    @AssistedInject
+    public HeadhunterInteraction(@Assisted @NotNull SkullsplitterInteraction skullsplitter,
+                                 @NotNull SkillCooldowns cooldowns, @Assisted int enemies) {
         super(skullsplitter);
         this.skullsplitter = skullsplitter;
         this.cooldowns = cooldowns;
         this.enemies = Math.max(1, enemies);
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull HeadhunterInteraction create(@NotNull SkullsplitterInteraction skullsplitter, int enemies);
     }
 
     @Override

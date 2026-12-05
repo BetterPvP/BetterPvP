@@ -314,6 +314,8 @@ makes the reroll the main, but still rare, way to chase a build-defining crystal
 
 ## Where players see augments (CLANS-223)
 
+- **Crystal name.** `Augment: <name>`, with the tier as a Roman numeral only when the augment has more than one
+  tier, such as `Augment: Shadowstep` or `Augment: Swiftness I`. A socket shows the name and tier without `Augment:`.
 - **Crystal lore.** Kind and tier, what the tier does, the skills it affects (the named skill and its role, or the
   slot group plus required tags), then one line per tier with the values that change from tier to tier, this tier
   highlighted. The kinds of item it fits are listed under that, as for runes.

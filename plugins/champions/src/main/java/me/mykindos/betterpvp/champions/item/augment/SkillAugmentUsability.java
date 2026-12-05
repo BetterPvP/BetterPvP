@@ -1,7 +1,8 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
+import com.google.common.base.Suppliers;
+import dagger.Lazy;
 import jakarta.inject.Inject;
-import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
@@ -11,34 +12,43 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * {@link AugmentUsability} over the loaded skills and the bound behaviour overrides. Both are read when the pedestal
  * asks, not when the augments are registered: skills load after the augments do, and the overrides depend on the
- * skills' interactions.
+ * skills' interactions. The overrides are read once, on the first check, and kept by augment id: each socket check
+ * asks for every skill, and building the bound set again each time rebuilds every override.
  */
 @Singleton
 public class SkillAugmentUsability implements AugmentUsability {
 
     private final Supplier<? extends Collection<? extends Skill>> skills;
-    private final Supplier<? extends Collection<SkillOverride>> overrides;
+    private final Supplier<Map<AugmentId, List<SkillOverride>>> overridesById;
 
+    /**
+     * The overrides come lazily: building them needs the skills' interactions, which would otherwise make a cycle.
+     */
     @Inject
-    SkillAugmentUsability(ChampionsSkillManager skills, Provider<Set<SkillOverride>> overrides) {
+    SkillAugmentUsability(ChampionsSkillManager skills, Lazy<Set<SkillOverride>> overrides) {
         this(() -> skills.getObjects().values(), overrides::get);
     }
 
     /**
      * @param skills    every skill
-     * @param overrides every behaviour override's implementation
+     * @param overrides every behaviour override's implementation, read once when first needed
      */
     public SkillAugmentUsability(@NotNull Supplier<? extends Collection<? extends Skill>> skills,
                                  @NotNull Supplier<? extends Collection<SkillOverride>> overrides) {
         this.skills = skills;
-        this.overrides = overrides;
+        this.overridesById = Suppliers.memoize(() -> overrides.get().stream()
+                .collect(Collectors.groupingBy(SkillOverride::getAugmentId,
+                        Collectors.toUnmodifiableList())));
     }
 
     @Override
@@ -72,8 +82,8 @@ public class SkillAugmentUsability implements AugmentUsability {
         if (!augment.getKind().isOverride()) {
             return true;
         }
-        for (SkillOverride override : overrides.get()) {
-            if (override.getAugmentId().equals(augment.getAugmentId()) && override.targets(skill)) {
+        for (SkillOverride override : overridesById.get().getOrDefault(augment.getAugmentId(), List.of())) {
+            if (override.targets(skill)) {
                 return true;
             }
         }

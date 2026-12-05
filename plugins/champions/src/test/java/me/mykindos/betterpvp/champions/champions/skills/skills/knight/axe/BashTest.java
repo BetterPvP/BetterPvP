@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightOver
 import me.mykindos.betterpvp.champions.item.augment.AugmentContext;
 import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
+import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
@@ -90,6 +91,7 @@ class BashTest {
                 mock(DamageEventProcessor.class), effects, mock(CooldownManager.class));
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
+                OwnBindings.of(() -> List.of(shieldSmashBase)),
                 List.of(KnightOverrides.bash(shieldSmashBase, champions, effects)));
     }
 

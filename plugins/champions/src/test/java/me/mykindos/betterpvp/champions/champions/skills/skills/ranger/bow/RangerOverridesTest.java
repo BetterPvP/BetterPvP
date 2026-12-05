@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerOver
 import me.mykindos.betterpvp.champions.item.augment.AugmentContext;
 import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
+import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
@@ -87,6 +88,7 @@ class RangerOverridesTest {
 
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
+                OwnBindings.of(() -> List.of(explosiveArrow, napalmArrow)),
                 List.of(RangerOverrides.clusterBomb(explosiveArrow, levels, costs, arrows, champions, damage),
                         RangerOverrides.wildfire(napalmArrow, levels, costs, arrows, champions, manager, damage)));
     }

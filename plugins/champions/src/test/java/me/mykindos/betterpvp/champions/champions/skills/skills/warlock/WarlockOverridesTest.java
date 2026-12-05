@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword.Cri
 import me.mykindos.betterpvp.champions.item.augment.AugmentContext;
 import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
+import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
@@ -82,6 +83,7 @@ class WarlockOverridesTest {
 
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
+                OwnBindings.of(() -> List.of(bloodshedBase, bloodSphereBase)),
                 List.of(WarlockOverrides.crimsonTide(bloodSphereBase, levels, costs, state,
                                 mock(ClientManager.class, RETURNS_DEEP_STUBS)),
                         WarlockOverrides.bloodPact(bloodshedBase, levels, costs, mock(DamageEventProcessor.class))));

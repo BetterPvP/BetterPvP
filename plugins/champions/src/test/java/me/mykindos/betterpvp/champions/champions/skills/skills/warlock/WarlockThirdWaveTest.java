@@ -25,6 +25,7 @@ import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.item.augment.AugmentContext;
 import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
+import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.OverrideStatModifier;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
@@ -95,6 +96,7 @@ class WarlockThirdWaveTest {
 
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
+                OwnBindings.of(() -> List.of(leech, barrier, clone, soulBonds)),
                 List.of(WarlockOverrides.hemorrhage(leech),
                         WarlockOverrides.martyr(barrier),
                         WarlockOverrides.twinShade(clone, charges),

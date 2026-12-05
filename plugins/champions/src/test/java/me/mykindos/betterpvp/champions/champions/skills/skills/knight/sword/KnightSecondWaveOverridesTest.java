@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.item.augment.AugmentContext;
 import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
+import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.OverrideStatModifier;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
@@ -101,6 +102,7 @@ class KnightSecondWaveOverridesTest {
 
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
+                OwnBindings.of(() -> List.of(hiltSmashBase)),
                 List.of(KnightOverrides.shockwave(hiltSmashBase, damage),
                         KnightOverrides.overcharge(swordsmanship, deflection)));
         final OverrideStatModifier modifier = new OverrideStatModifier(() -> overrides);

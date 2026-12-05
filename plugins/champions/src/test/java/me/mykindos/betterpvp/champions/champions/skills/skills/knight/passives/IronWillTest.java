@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightOver
 import me.mykindos.betterpvp.champions.item.augment.AugmentContext;
 import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
+import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
@@ -88,6 +89,7 @@ class IronWillTest {
                 InteractionRuns.state(), effects, mock(ClientManager.class, RETURNS_DEEP_STUBS));
         overrides = new AugmentSkillOverrides(
                 (player, s) -> AugmentContext.of(worn.getOrDefault(player.getUniqueId(), List.of())),
+                OwnBindings.of(() -> List.of(fortitude)),
                 List.of(KnightOverrides.ironWill(fortitude)));
     }
 

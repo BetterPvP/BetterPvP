@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.knight.Interactio
 import me.mykindos.betterpvp.champions.item.augment.AugmentContext;
 import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
+import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
@@ -99,6 +100,7 @@ class BruteOverridesTest {
 
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
+                OwnBindings.of(() -> List.of(whirlwindBase, fleshHookBase)),
                 List.of(BruteOverrides.maelstrom(whirlwindBase, levels, costs, interrupts, effects,
                                 mock(ClientManager.class)),
                         BruteOverrides.grapplingHook(fleshHookBase)));

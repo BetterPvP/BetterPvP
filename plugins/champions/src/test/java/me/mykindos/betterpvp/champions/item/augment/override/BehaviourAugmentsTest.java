@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.item.augment.override;
 
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.CastScope;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionBinding;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
@@ -18,6 +19,7 @@ import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModificati
 import me.mykindos.betterpvp.champions.item.augment.AugmentContext;
 import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
+import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.OverrideStatModifier;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
@@ -117,6 +119,7 @@ class BehaviourAugmentsTest {
                 ropedBase, slamBase);
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(worn.getOrDefault(player.getUniqueId(), List.of())),
+                OwnBindings.of(() -> List.copyOf(interactions)),
                 List.of(AssassinOverrides.shadowstep(blink, levels, costs, mock(TeleportRules.class)),
                         AssassinOverrides.ambush(backstab, levels, costs),
                         GenericOverrides.multishot(interactions),
@@ -282,6 +285,53 @@ class BehaviourAugmentsTest {
         assertEquals(2, slamBase.starts);
         assertTrue(scheduled.isEmpty(), "the echo doesn't echo");
         assertTrue(stats.getModification(alice, slam, SkillStat.DAMAGE).isNone());
+    }
+
+    @Test
+    @DisplayName("Echo's strength holds for the work its recast leaves for later, and only for that work")
+    void echoDeferredWork() {
+        worn.put(alice.getUniqueId(), List.of(tier("echo", 1)));
+        final EchoInteraction<?> echo = assertInstanceOf(EchoInteraction.class,
+                overrides.override(alice, slam, SkillType.AXE, slamBase));
+        // Like Fissure, each cast hits on a later tick, reading its damage then
+        final List<Runnable> later = new ArrayList<>();
+        final List<SkillStatModification> hits = new ArrayList<>();
+        slamBase.onStart = () -> later.add(CastScope.carry(
+                () -> hits.add(stats.getModification(alice, slam, SkillStat.DAMAGE))));
+
+        echo.start(alice, 3, new InteractionContext());
+        scheduled.removeFirst().run();
+        assertEquals(2, later.size());
+        assertTrue(stats.getModification(alice, slam, SkillStat.DAMAGE).isNone(), "the recast is over");
+
+        later.forEach(Runnable::run);
+        assertTrue(hits.get(0).isNone(), "the first cast's hit is full strength");
+        assertEquals(SkillStatModification.multiplier(0.6), hits.get(1), "the echo's hit is at 60%");
+        assertTrue(stats.getModification(alice, slam, SkillStat.DAMAGE).isNone());
+    }
+
+    @Test
+    @DisplayName("an override whose replacement declines the skill's own behaviour lends it none of its numbers")
+    void declinedOverrideHasNoNumbers() {
+        // Multishot claims Thrown by the projectile behaviour it was given, but Thrown's own here fires nothing
+        final Counting own = new Counting(thrown);
+        final AugmentSkillOverrides declining = new AugmentSkillOverrides(
+                (player, skill) -> AugmentContext.of(worn.getOrDefault(player.getUniqueId(), List.of())),
+                OwnBindings.of(() -> List.of(own)),
+                List.of(GenericOverrides.multishot(Set.of(thrownBase)), GenericOverrides.echo(Set.of(own), echoes)));
+        final OverrideStatModifier declinedStats = new OverrideStatModifier(() -> declining);
+
+        // Multishot is found first, but Echo is what runs, so its numbers are the ones that apply
+        worn.put(alice.getUniqueId(), List.of(tier("multishot", 1), tier("echo", 1)));
+        assertInstanceOf(EchoInteraction.class, declining.override(alice, thrown, SkillType.SWORD, own));
+        assertEquals("echo", declining.getWinner(alice, thrown).orElseThrow().augment().getId());
+        assertEquals(SkillStatModification.multiplier(1.25),
+                declinedStats.getModification(alice, thrown, SkillStat.COOLDOWN));
+
+        worn.put(alice.getUniqueId(), List.of(tier("multishot", 1)));
+        assertNull(declining.override(alice, thrown, SkillType.SWORD, own));
+        assertTrue(declining.getApplied(alice, thrown).isEmpty());
+        assertTrue(declinedStats.getModification(alice, thrown, SkillStat.COOLDOWN).isNone());
     }
 
     @Test

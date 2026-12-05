@@ -27,6 +27,7 @@ import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModificati
 import me.mykindos.betterpvp.champions.item.augment.AugmentContext;
 import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
+import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.OverrideStatModifier;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
@@ -117,6 +118,7 @@ class AssassinAugmentsTest {
 
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(worn.getOrDefault(player.getUniqueId(), List.of())),
+                OwnBindings.of(() -> List.of(severBase, slashBase, leapBase, recallBase, smokeBombBase)),
                 List.of(AssassinOverrides.twinEdge(sever, charges),
                         AssassinOverrides.frenzy(slashBase),
                         AssassinOverrides.bounding(leap, charges),

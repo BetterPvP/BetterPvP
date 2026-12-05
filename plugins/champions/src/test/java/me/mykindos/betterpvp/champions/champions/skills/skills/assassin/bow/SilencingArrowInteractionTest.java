@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.champions.combat.damage.SkillDamageModifier;
 import me.mykindos.betterpvp.champions.item.augment.AugmentContext;
 import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
+import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
@@ -119,6 +120,7 @@ class SilencingArrowInteractionTest {
         final Set<SkillInteraction<?>> interactions = Set.of(interaction);
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(worn.getOrDefault(player.getUniqueId(), List.of())),
+                OwnBindings.of(() -> List.copyOf(interactions)),
                 List.of(GenericOverrides.multishot(interactions), GenericOverrides.pierce(interactions),
                         GenericOverrides.chain(interactions),
                         GenericOverrides.echo(interactions, new Echoes((task, ticks) -> { }))));

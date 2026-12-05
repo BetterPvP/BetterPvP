@@ -93,7 +93,8 @@ Only one behaviour override can apply to a skill at once. Conflicts are settled 
 
    Losing overrides do nothing, and their lore line says which augment beat them (*Overridden by Ambush*).
 
-An override augment that has no implementation for a skill yet doesn't count, so it never blocks one that does.
+An override augment that has no implementation for a skill yet doesn't count, so it never blocks one that does. Nor
+does one whose implementation declines to replace the skill's behaviour (`SkillOverride.replace` returns null).
 
 ## Behaviour overrides in code (CLANS-219)
 
@@ -112,8 +113,9 @@ different node for the skill's slot, and the skill's own interaction is never of
   stat lookup are the skill's, so level and stat augments still apply.
 - **`AugmentSkillOverrides`** is the `SkillChainOverride` that `SkillChainProvider` asks when it builds a player's
   chains. It reads `AugmentResolver` (held weapon for actives, worn armour for passives), picks the winner as in
-  [Override conflicts](#override-conflicts), and returns its replacement. `getWinner(player, skill)` says which augment
-  won, for lore.
+  [Override conflicts](#override-conflicts), and returns its replacement. `getWinner(player, skill)` and
+  `getApplied(player, skill)` pick the same way from the skill's own behaviour, so lore and the override's own numbers
+  (`OverrideStatModifier`) always belong to the override that runs.
 - **Switching over** is a chain rebuild: a held item, armour, socket, build or role change makes `SkillChainProvider`
   ask again, and a slot whose behaviour changed gets a new chain while the old one's running execution is cancelled
   (its `end` runs), mid-channel or mid-toggle included.
@@ -141,7 +143,7 @@ Shadowstep's +2 s, Concentrated's radius) are `SkillOverride.stat` changes, read
 | Multishot | Adds 2 projectiles to whatever the skill fires (TriShot-style skills fire 5), over the wider of its cone and the skill's own. The projectiles of one use share their hits (`ProjectileModifiers.sharedHits`), so a target is hit by at most one. |
 | Pierce | Adds pierces, each pass at reduced damage. It doesn't target skills whose projectiles already pass through everything (`piercesEveryTarget`, e.g. Phantom Blade). |
 | Chain | After a hit, `ProjectileChain` jumps to the nearest enemy not yet hit, at reduced damage per jump. |
-| Echo | `EchoInteraction` casts the skill again after the delay, free. A projectile skill fires again in its first aim with weaker projectiles; any other skill casts again where the caster is, with damage, healing and duration scaled while it recasts. |
+| Echo | `EchoInteraction` casts the skill again after the delay, free. A projectile skill fires again in its first aim with weaker projectiles; any other skill casts again where the caster is, with damage, healing and duration scaled for the whole recast. The recast is marked in `CastScope`, and a skill that hits on later ticks (Fissure, Threatening Shout, Clone's attacks) captures the scope when it starts and runs that work inside it. |
 | Concentrated | `ConcentratedInteraction` keeps the skill's behaviour; its stat change shrinks the radius and raises damage and healing. |
 
 **Unimplemented overrides are gated.** A behaviour override augment with no `SkillOverride` bound for its id (the

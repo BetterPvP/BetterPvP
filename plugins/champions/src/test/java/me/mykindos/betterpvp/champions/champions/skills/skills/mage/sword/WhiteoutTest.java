@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.item.augment.AugmentContext;
 import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
+import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.champions.item.augment.AugmentCatalogue;
@@ -110,6 +111,7 @@ class WhiteoutTest {
                 List.of(new SkillAugmentTier(augment, 1, mock(AugmentItemTypes.class))));
         final AugmentSkillOverrides overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
+                OwnBindings.of(() -> List.of(base)),
                 List.of(MageOverrides.whiteout(base, effects)));
 
         final WhiteoutInteraction bound = assertInstanceOf(WhiteoutInteraction.class,

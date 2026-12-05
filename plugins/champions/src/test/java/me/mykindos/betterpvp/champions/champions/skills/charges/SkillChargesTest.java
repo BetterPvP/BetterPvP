@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.champions.item.augment.AugmentId;
 import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentKind;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
+import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.OverrideStatModifier;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
@@ -124,6 +125,7 @@ class SkillChargesTest {
         hooks = new SkillCooldowns(cooldowns, charges, () -> chains);
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(sockets.getOrDefault(player.getUniqueId(), List.of())),
+                OwnBindings.of(() -> List.of(base)),
                 List.of(ChargeOverrides.extraCharges(TWIN_EDGE, charges, sever),
                         ChargeOverrides.raiseChargeCap(OVERCHARGE, deflection)));
         modifier[0] = new OverrideStatModifier(() -> overrides);

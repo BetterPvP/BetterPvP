@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.CastScope;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
@@ -76,10 +77,12 @@ public class FissureInteraction extends SkillInteraction<Fissure> {
     @Override
     protected @NotNull InteractionResult start(@NotNull Player player, int level, @NotNull InteractionContext context) {
         final FissureCast cast = cast(player, level);
+        // The path hits on later ticks, which read the damage as the cast does (an echo's included)
+        final CastScope.Captured scope = CastScope.capture();
         new BukkitRunnable() {
             @Override
             public void run() {
-                cast.process();
+                scope.run(cast::process);
                 if (cast.isFinished()) {
                     cancel();
                 }

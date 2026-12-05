@@ -15,6 +15,7 @@ import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.item.augment.AugmentContext;
 import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
 import me.mykindos.betterpvp.champions.item.augment.AugmentSkillOverrides;
+import me.mykindos.betterpvp.champions.item.augment.OwnBindings;
 import me.mykindos.betterpvp.champions.item.augment.OverrideStatModifier;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
@@ -127,6 +128,7 @@ class BruteSecondWaveOverridesTest {
 
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
+                OwnBindings.of(() -> List.of(skullsplitterBase, seismicSlamBase, takedownBase, shoutBase)),
                 List.of(BruteOverrides.headhunter(skullsplitterBase, cooldowns),
                         BruteOverrides.aftershock(seismicSlamBase, levels, costs, effects, state, damage, cooldowns),
                         BruteOverrides.rampage(takedownBase, levels, costs, mock(TaskScheduler.class), effects, state,

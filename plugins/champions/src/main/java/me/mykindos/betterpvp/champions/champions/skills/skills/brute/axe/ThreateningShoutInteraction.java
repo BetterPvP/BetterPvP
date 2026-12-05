@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.CastScope;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
@@ -67,6 +68,8 @@ public class ThreateningShoutInteraction extends SkillInteraction<ThreateningSho
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 2.0F, 2.0F);
         final List<Location> points = points(player);
         final Set<LivingEntity> damaged = new HashSet<>();
+        // The wave strikes on later ticks, which read the damage as the cast does (an echo's included)
+        final CastScope.Captured scope = CastScope.capture();
 
         new BukkitRunnable() {
             private int index = 0;
@@ -83,7 +86,7 @@ public class ThreateningShoutInteraction extends SkillInteraction<ThreateningSho
                     new BukkitRunnable() {
                         @Override
                         public void run() {
-                            strike(player, level, point, damaged);
+                            scope.run(() -> strike(player, level, point, damaged));
                         }
                     }.runTaskLater(champions, skill.getTickDelay());
                 }

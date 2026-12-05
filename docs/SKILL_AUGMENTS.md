@@ -203,6 +203,21 @@ Single-tier skill-specific overrides, bound in `KnightOverrides` and `BruteOverr
 Seismic Slam and Takedown expose small hooks (`slammed`, `fallBonusMultiplier`; `velocityStrength`, `canHit`,
 `collide`) that Aftershock and Rampage override, so the leap, dive and lunge stay the skills' own code.
 
+## Warlock third wave (CLANS-304)
+
+Single-tier skill-specific overrides, bound in `WarlockOverrides`.
+
+| Augment | Skill | Rarity | What it does |
+|---|---|---|---|
+| Hemorrhage | Leech | Legendary | `HemorrhageInteraction` is Leech with its own prepared hit: after Leech's links, every enemy the tether reached from the target chains on to the nearest untethered enemy within `range` (4) blocks of it. |
+| Martyr | Blood Barrier | Mythical | `MartyrInteraction` raises Blood Barrier's barrier with Martyr shields. Each counts what it takes off; when one breaks on its last hit, everyone that cast covered is healed by what that shield absorbed. A shield that times out heals nobody. |
+| Twin Shade | Clone | Mythical | `TwinShadeInteraction` is a `ChargesInteraction`: `charges` (2) uses, one back each cooldown, and up to that many clones out at once, each with its own lifetime. |
+| Chain of Souls | Soul Bonds | Epic | `ChainOfSoulsInteraction` feeds 1 + `allies` (1) allies each pulse: the most hurt, then the next, each from whoever is healthiest by then. Nobody is fed twice in a pulse or fed right after giving. |
+
+Blood Barrier has no single barrier that breaks (it hands each player a shield of a few hits), and Soul Bonds keeps no
+fixed set of links (it moves health from the healthiest to the most hurt in its radius). Martyr and Chain of Souls
+read the ticket's "break" and "link" that way.
+
 ## Stacking
 
 All modifiers on a skill are applied in this order, then the floors:

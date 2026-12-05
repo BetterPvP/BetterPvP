@@ -260,7 +260,24 @@ public final class SkillAugments {
                 SkillAugment.builder("bellow", "Bellow", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.BRUTE, "Threatening Shout", SkillType.AXE)
                         .value(multiplier("radius-multiplier", 1.5))
-                        .weights(20, 20).build()
+                        .weights(20, 20).build(),
+
+                // Warlock third wave (CLANS-304)
+                SkillAugment.builder("hemorrhage", "Hemorrhage", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.WARLOCK, "Leech", SkillType.SWORD)
+                        .value(blocks("range", 4))
+                        .weights(8, 8).build(),
+                SkillAugment.builder("martyr", "Martyr", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
+                        .skill(Role.WARLOCK, "Blood Barrier", SkillType.AXE)
+                        .weights(3, 3).build(),
+                SkillAugment.builder("twin-shade", "Twin Shade", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
+                        .skill(Role.WARLOCK, "Clone", SkillType.AXE)
+                        .value(number("charges", 2))
+                        .weights(3, 3).build(),
+                SkillAugment.builder("chain-of-souls", "Chain of Souls", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
+                        .skill(Role.WARLOCK, "Soul Bonds", SkillType.PASSIVE_A)
+                        .value(number("allies", 1))
+                        .weights(8, 8).build()
         );
     }
 }

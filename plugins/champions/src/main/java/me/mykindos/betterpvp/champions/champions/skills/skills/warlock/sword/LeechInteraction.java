@@ -39,6 +39,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
@@ -118,11 +119,15 @@ public class LeechInteraction extends SkillInteraction<Leech> implements Listene
         return leechData;
     }
 
-    /** The prepared hit: tether the target, and the enemies near it. */
-    void hit(@NotNull Player damager, int level, @NotNull DamageEvent event) {
-        if (!event.isDamageeLiving()) return;
-        if (!event.getCause().getCategories().contains(DamageCauseCategory.MELEE)) return;
-        if (state.remove(damager.getUniqueId(), Leech.PREPARED).isEmpty()) return;
+    /**
+     * The prepared hit: tether the target, and the enemies near it.
+     *
+     * @return the target tethered, or null if this hit didn't spend the prepared Leech
+     */
+    @Nullable LivingEntity hit(@NotNull Player damager, int level, @NotNull DamageEvent event) {
+        if (!event.isDamageeLiving()) return null;
+        if (!event.getCause().getCategories().contains(DamageCauseCategory.MELEE)) return null;
+        if (state.remove(damager.getUniqueId(), Leech.PREPARED).isEmpty()) return null;
 
         final LivingEntity damagee = Objects.requireNonNull(event.getLivingDamagee());
         leechData.add(new LeechData(damager, damager, damagee));
@@ -130,6 +135,46 @@ public class LeechInteraction extends SkillInteraction<Leech> implements Listene
 
         cooldowns.removeCooldown(damager, skill.getName(), true);
         cooldowns.use(damager, skill.getName(), skill.getCooldown(damager, level), skill.showCooldownFinished());
+        return damagee;
+    }
+
+    /**
+     * Hemorrhage (CLANS-304): every enemy the tether reached from {@code target} chains on to the nearest enemy within
+     * {@code hopRange} of it that isn't tethered yet, one more link at the end of each.
+     *
+     * @return how many links were added
+     */
+    int hemorrhage(@NotNull Player owner, @NotNull LivingEntity target, double hopRange) {
+        final List<LivingEntity> reached = new ArrayList<>();
+        for (LeechData leech : leechData) {
+            if (leech.owner().equals(owner) && leech.linkedTo().equals(target)) {
+                reached.add(leech.target());
+            }
+        }
+
+        int added = 0;
+        for (LivingEntity from : reached) {
+            final List<LivingEntity> candidates = new ArrayList<>();
+            UtilEntity.getNearbyEntities(owner, from.getLocation(), hopRange, EntityProperty.ENEMY)
+                    .forEach(nearby -> candidates.add(nearby.get()));
+            candidates.sort(Comparator.comparingDouble(entity -> entity.getLocation().distanceSquared(from.getLocation())));
+            for (LivingEntity next : candidates) {
+                if (isNotLinked(owner, next)) {
+                    leechData.add(new LeechData(owner, from, next));
+                    added++;
+                    break;
+                }
+            }
+        }
+        return added;
+    }
+
+    /**
+     * @param hopRange how far each enemy the tether reached chains on to one more
+     * @return the prepared hit, with Hemorrhage's extra links
+     */
+    @NotNull SkillInteraction<Leech> hemorrhageHit(double hopRange) {
+        return new Hit(hopRange);
     }
 
     private double range(@NotNull Player owner, int level) {
@@ -293,9 +338,17 @@ public class LeechInteraction extends SkillInteraction<Leech> implements Listene
     /** The prepared melee hit. */
     private final class Hit extends SkillInteraction<Leech> {
 
+        /** How far Hemorrhage chains on from each enemy reached; 0 for Leech's own hit. */
+        private final double hopRange;
+
         private Hit() {
+            this(0);
+        }
+
+        private Hit(double hopRange) {
             super(LeechInteraction.this.skill, EarlyDamageInputs.DAMAGE_DEALT_NORMAL,
                     LeechInteraction.this.levels, LeechInteraction.this.costs);
+            this.hopRange = hopRange;
         }
 
         @Override
@@ -308,7 +361,10 @@ public class LeechInteraction extends SkillInteraction<Leech> implements Listene
                                                    @NotNull InteractionContext context) {
             final DamageEvent event = context.getOrNull(InputMeta.DAMAGE_EVENT);
             if (event != null) {
-                hit(player, level, event);
+                final LivingEntity target = hit(player, level, event);
+                if (target != null && hopRange > 0) {
+                    hemorrhage(player, target, hopRange);
+                }
             }
             return InteractionResult.Success.ADVANCE;
         }

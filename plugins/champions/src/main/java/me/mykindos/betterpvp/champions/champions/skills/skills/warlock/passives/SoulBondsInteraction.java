@@ -39,9 +39,12 @@ import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -113,6 +116,16 @@ public class SoulBondsInteraction extends SkillInteraction<SoulBonds> {
      * @return the reason it turned off, or null if it is still on; an empty reason turns it off without one
      */
     @Nullable String bond(Player player, int level) {
+        return bond(player, level, 1);
+    }
+
+    /**
+     * One tick of an active bond.
+     *
+     * @param links how many of the most hurt allies the bond feeds each pulse: 1, or 2 with Chain of Souls (CLANS-304)
+     * @return the reason it turned off, or null if it is still on; an empty reason turns it off without one
+     */
+    @Nullable String bond(Player player, int level, int links) {
         if (UtilServer.callEvent(new PlayerCanUseSkillEvent(player, skill)).isCancelled()) {
             return "";
         }
@@ -138,50 +151,76 @@ public class SoulBondsInteraction extends SkillInteraction<SoulBonds> {
         if (!energy.use(player, skill.getName(), skill.getEnergy(player, level) / 20, true)) {
             return "";
         }
-        transfer(player, level, skill.stat(player, SkillStat.RADIUS, skill.getRadius(level)));
+        transfer(player, level, skill.stat(player, SkillStat.RADIUS, skill.getRadius(level)), links);
         return null;
     }
 
-    private void transfer(Player caster, int level, double distance) {
+    /**
+     * Moves health from the healthiest of the bond to its most hurt: to the {@code links} most hurt, one after the
+     * other, each from whoever is healthiest by then.
+     */
+    void transfer(Player caster, int level, double distance, int links) {
         final List<KeyValue<Player, EntityProperty>> nearby = UtilPlayer.getNearbyPlayers(caster, caster.getLocation(), distance, EntityProperty.FRIENDLY);
         caster.getWorld().spawnParticle(Particle.SOUL, caster.getLocation().add(0, 1.0, 0), 1, 0.1, 0.1, 0.1, 0);
+        final List<Player> bonded = new ArrayList<>();
+        bonded.add(caster);
         for (KeyValue<Player, EntityProperty> keyValue : nearby) {
             Player player = keyValue.getKey();
+            bonded.add(player);
             player.getWorld().spawnParticle(Particle.SOUL, player.getLocation().add(0, 1.0, 0), 1, 0.1, 0.1, 0.1, 0);
         }
 
-        Player highestHealthPlayer = caster;
-        Player lowestHealthPlayer = caster;
-        double highestHealth = caster.getHealth();
-        double lowestHealth = caster.getHealth();
+        // Nobody is fed twice in a pulse, nor fed by the bond right after giving to it
+        final Set<Player> fed = new HashSet<>();
+        final Set<Player> gave = new HashSet<>();
+        for (int link = 0; link < links; link++) {
+            Player highestHealthPlayer = caster;
+            double highestHealth = caster.getHealth();
+            // The caster is the most hurt until someone is found more hurt, as Soul Bonds always had it
+            final boolean casterSkipped = fed.contains(caster) || gave.contains(caster);
+            Player lowestHealthPlayer = casterSkipped ? null : caster;
+            double lowestHealth = casterSkipped ? Double.MAX_VALUE : caster.getHealth();
 
-        for (KeyValue<Player, EntityProperty> keyValue : nearby) {
-            Player p = keyValue.getKey();
-            double health = p.getHealth();
-            boolean maxHealth = health == UtilPlayer.getMaxHealth(p);
+            for (Player p : bonded) {
+                double health = p.getHealth();
+                boolean maxHealth = health == UtilPlayer.getMaxHealth(p);
 
-            if (health > highestHealth) {
-                highestHealth = health;
-                highestHealthPlayer = p;
+                if (health > highestHealth) {
+                    highestHealth = health;
+                    highestHealthPlayer = p;
+                }
+                if (!maxHealth && !fed.contains(p) && !gave.contains(p) && health < lowestHealth) {
+                    lowestHealth = health;
+                    lowestHealthPlayer = p;
+                }
             }
-            if (!maxHealth && health < lowestHealth) {
-                lowestHealth = health;
-                lowestHealthPlayer = p;
+            if (lowestHealthPlayer == null) {
+                // Everyone hurt has been fed this pulse
+                return;
+            }
+            fed.add(lowestHealthPlayer);
+
+            final double healthDifference = highestHealth - lowestHealth;
+            final double healthToTransfer = healthDifference * skill.getHealMultiplier(level);
+            if (healthDifference >= 2 && (highestHealthPlayer.getHealth() - healthToTransfer) > 2) {
+                final long currentTime = System.currentTimeMillis();
+                final long lastHeal = lastHealTime.getOrDefault(lowestHealthPlayer.getUniqueId(), 0L);
+                if (currentTime - lastHeal > (skill.getHealSpeed(level) * 1000L)) {
+                    highestHealthPlayer.setHealth(highestHealthPlayer.getHealth() - healthToTransfer);
+                    gave.add(highestHealthPlayer);
+                    healthStored.put(lowestHealthPlayer.getUniqueId(), healthToTransfer * skill.getReceiveMultiplier(level));
+                    lastHealTime.put(lowestHealthPlayer.getUniqueId(), currentTime);
+                    trail(highestHealthPlayer, lowestHealthPlayer, skill.getHealSpeed(level));
+                }
             }
         }
+    }
 
-        final double healthDifference = highestHealth - lowestHealth;
-        final double healthToTransfer = healthDifference * skill.getHealMultiplier(level);
-        if (healthDifference >= 2 && (highestHealthPlayer.getHealth() - healthToTransfer) > 2) {
-            final long currentTime = System.currentTimeMillis();
-            final long lastHeal = lastHealTime.getOrDefault(lowestHealthPlayer.getUniqueId(), 0L);
-            if (currentTime - lastHeal > (skill.getHealSpeed(level) * 1000L)) {
-                highestHealthPlayer.setHealth(highestHealthPlayer.getHealth() - healthToTransfer);
-                healthStored.put(lowestHealthPlayer.getUniqueId(), healthToTransfer * skill.getReceiveMultiplier(level));
-                lastHealTime.put(lowestHealthPlayer.getUniqueId(), currentTime);
-                trail(highestHealthPlayer, lowestHealthPlayer, skill.getHealSpeed(level));
-            }
-        }
+    /**
+     * @return the health on its way to this player, if any
+     */
+    @Nullable Double stored(@NotNull Player player) {
+        return healthStored.get(player.getUniqueId());
     }
 
     private void trail(Player source, Player target, double speed) {
@@ -221,12 +260,28 @@ public class SoulBondsInteraction extends SkillInteraction<SoulBonds> {
         return true;
     }
 
+    /**
+     * @param links how many of the most hurt allies the bond feeds each pulse
+     * @return the bond's backgrounds, with the bond feeding {@code links} allies: Chain of Souls' (CLANS-304)
+     */
+    @NotNull List<SkillInteraction<SoulBonds>> linking(int links) {
+        return List.of(new Bond(links), background.get(1));
+    }
+
     /** The bond, every tick while it is on. */
     private final class Bond extends SkillInteraction<SoulBonds> {
 
+        /** How many of the most hurt allies it feeds each pulse. */
+        private final int links;
+
         private Bond() {
+            this(1);
+        }
+
+        private Bond(int links) {
             super(SoulBondsInteraction.this.skill, InteractionInputs.TICK,
                     SoulBondsInteraction.this.levels, SoulBondsInteraction.this.costs);
+            this.links = links;
         }
 
         @Override
@@ -237,7 +292,7 @@ public class SoulBondsInteraction extends SkillInteraction<SoulBonds> {
         @Override
         protected @NotNull InteractionResult start(@NotNull Player player, int level, @NotNull InteractionContext context) {
             if (skill.isActive(player)) {
-                final String reason = bond(player, level);
+                final String reason = bond(player, level, links);
                 if (reason != null) {
                     skill.cancel(player, reason.isEmpty() ? null : reason);
                 }

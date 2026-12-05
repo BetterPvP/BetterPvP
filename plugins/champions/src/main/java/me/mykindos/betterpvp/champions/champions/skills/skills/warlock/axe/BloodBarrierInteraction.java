@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
+import me.mykindos.betterpvp.core.utilities.UtilEntity;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilPlayer;
 import me.mykindos.betterpvp.core.utilities.math.VectorLine;
@@ -36,7 +37,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -71,21 +74,35 @@ public class BloodBarrierInteraction extends SkillInteraction<BloodBarrier> impl
 
     @Override
     protected @NotNull InteractionResult start(@NotNull Player player, int level, @NotNull InteractionContext context) {
+        raise(player, level, false);
+        return InteractionResult.Success.ADVANCE;
+    }
+
+    /**
+     * Raises the barrier on the warlock and the allies around them.
+     *
+     * @param martyr whether it is a Martyr barrier (CLANS-304): each shield of it that breaks heals everyone the
+     *               barrier covers by the damage that shield absorbed
+     * @return everyone the barrier covers, the warlock first
+     */
+    @NotNull Set<UUID> raise(@NotNull Player player, int level, boolean martyr) {
         double healthReduction = skill.getHealthReduction(level);
         final double range = skill.stat(player, SkillStat.RADIUS, skill.getRange(level));
         final long duration = (long) (skill.stat(player, SkillStat.DURATION, skill.getDuration(level)) * 1000);
 
         player.getWorld().playSound(player.getLocation(), Sound.ENTITY_EVOKER_PREPARE_ATTACK, 2.0f, 1.0f);
 
-        Role playerRole = championsManager.getRoles().getRole(player).orElse(null);
-        shields.put(player.getUniqueId(), new ShieldData(duration, skill.numAttacksToReduce(level), skill.getDamageReduction(level), playerRole));
+        final Set<UUID> covered = new LinkedHashSet<>();
+        final Set<UUID> group = martyr ? covered : null;
+        shield(player, level, duration, group);
+        covered.add(player.getUniqueId());
         for (Player ally : UtilPlayer.getNearbyAllies(player, player.getLocation(), range)) {
             if (player.getHealth() - (healthReduction + skill.getHealthReductionPerPlayerAffected(level)) < 1) {
                 break;
             }
 
-            Role allyRole = championsManager.getRoles().getRole(ally).orElse(null);
-            shields.put(ally.getUniqueId(), new ShieldData(duration, skill.numAttacksToReduce(level), skill.getDamageReduction(level), allyRole));
+            shield(ally, level, duration, group);
+            covered.add(ally.getUniqueId());
             healthReduction += skill.getHealthReductionPerPlayerAffected(level);
         }
 
@@ -113,7 +130,18 @@ public class BloodBarrierInteraction extends SkillInteraction<BloodBarrier> impl
                 }
             }
         }
-        return InteractionResult.Success.ADVANCE;
+        return covered;
+    }
+
+    /**
+     * Puts a shield of the barrier on one player, replacing any they had.
+     *
+     * @param martyr everyone a Martyr barrier covers, null for Blood Barrier's own
+     */
+    void shield(@NotNull Player player, int level, long duration, @Nullable Set<UUID> martyr) {
+        final Role role = championsManager.getRoles().getRole(player).orElse(null);
+        shields.put(player.getUniqueId(), new ShieldData(duration, skill.numAttacksToReduce(level),
+                skill.getDamageReduction(level), role, martyr));
     }
 
     /**
@@ -133,10 +161,40 @@ public class BloodBarrierInteraction extends SkillInteraction<BloodBarrier> impl
         if (event.getDamagee() instanceof Player player) {
             ShieldData shieldData = shields.get(player.getUniqueId());
             if (shieldData != null) {
+                final double absorbed = shieldData.martyr == null ? 0
+                        : event.getModifiedDamage() * Math.clamp(shieldData.damageReduction, 0, 1);
                 event.addModifier(new SkillDamageModifier.Multiplier(skill, (1 - shieldData.damageReduction)));
                 shieldData.count--;
+                shieldData.absorbed += absorbed;
+                if (shieldData.martyr != null && shieldData.count == 0) {
+                    martyr(player, shieldData);
+                }
             }
         }
+    }
+
+    /**
+     * Martyr: a shield of a Martyr barrier broke, so everyone the barrier covers who is still alive is healed by what
+     * that shield absorbed.
+     *
+     * @return the health given back, in all
+     */
+    private double martyr(@NotNull Player broken, @NotNull ShieldData shield) {
+        if (shield.martyr == null || shield.absorbed <= 0) {
+            return 0;
+        }
+        double healed = 0;
+        for (UUID id : shield.martyr) {
+            final Player covered = Bukkit.getPlayer(id);
+            if (covered == null || covered.isDead()) {
+                continue;
+            }
+            healed += UtilEntity.health(covered, shield.absorbed);
+            Particle.HEART.builder().location(covered.getLocation().add(0, 1.5, 0)).offset(0.4, 0.3, 0.4).count(3)
+                    .receivers(30).spawn();
+        }
+        broken.getWorld().playSound(broken.getLocation(), Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, 1.0f, 1.4f);
+        return healed;
     }
 
     @UpdateEvent
@@ -175,12 +233,17 @@ public class BloodBarrierInteraction extends SkillInteraction<BloodBarrier> impl
         private int count;
         private final double damageReduction;
         private final Role role;
+        /** Everyone a Martyr barrier covers, null for Blood Barrier's own. */
+        private final @Nullable Set<UUID> martyr;
+        /** The damage this shield has taken off its hits so far. */
+        private double absorbed;
 
-        private ShieldData(long length, int count, double damageReduction, Role role) {
+        private ShieldData(long length, int count, double damageReduction, Role role, @Nullable Set<UUID> martyr) {
             this.endTime = System.currentTimeMillis() + length;
             this.count = count;
             this.damageReduction = damageReduction;
             this.role = role;
+            this.martyr = martyr;
         }
     }
 }

@@ -42,9 +42,9 @@ import java.util.function.Predicate;
 public interface SkillOverride {
 
     /**
-     * @return the id of the augment this is the behaviour of, such as {@code shadowstep}
+     * @return the id of the augment this is the behaviour of, such as {@link SkillAugments#SHADOWSTEP}
      */
-    @NotNull String getAugmentId();
+    @NotNull AugmentId getAugmentId();
 
     /**
      * @param skill a skill the augment applies to
@@ -84,7 +84,7 @@ public interface SkillOverride {
         final SkillOverride self = this;
         return new SkillOverride() {
             @Override
-            public @NotNull String getAugmentId() {
+            public @NotNull AugmentId getAugmentId() {
                 return self.getAugmentId();
             }
 
@@ -122,20 +122,20 @@ public interface SkillOverride {
                                               @NotNull SkillAugmentTier tier);
 
         /**
-         * @return a change that multiplies the one stat by the augment's value {@code valueName}
+         * @return a change that multiplies the one stat by the augment's value {@code key}
          */
-        static @NotNull StatChange multiplier(@NotNull SkillStat stat, @NotNull String valueName) {
+        static @NotNull StatChange multiplier(@NotNull SkillStat stat, @NotNull AugmentValueKey key) {
             return (player, skill, read, tier) -> read == stat
-                    ? SkillStatModification.multiplier(tier.value(valueName))
+                    ? SkillStatModification.multiplier(tier.value(key))
                     : SkillStatModification.NONE;
         }
 
         /**
-         * @return a change that adds the augment's value {@code valueName} to the one stat
+         * @return a change that adds the augment's value {@code key} to the one stat
          */
-        static @NotNull StatChange flat(@NotNull SkillStat stat, @NotNull String valueName) {
+        static @NotNull StatChange flat(@NotNull SkillStat stat, @NotNull AugmentValueKey key) {
             return (player, skill, read, tier) -> read == stat
-                    ? SkillStatModification.flat(tier.value(valueName))
+                    ? SkillStatModification.flat(tier.value(key))
                     : SkillStatModification.NONE;
         }
 
@@ -155,7 +155,7 @@ public interface SkillOverride {
      * @param skill       the skill it rewrites
      * @param replacement builds the behaviour for a tier
      */
-    static @NotNull SkillOverride ofSkill(@NotNull String augmentId, @NotNull Skill skill,
+    static @NotNull SkillOverride ofSkill(@NotNull AugmentId augmentId, @NotNull Skill skill,
                                           @NotNull Function<@NotNull SkillAugmentTier,
                                                   @NotNull SkillInteractionBinding> replacement) {
         return of(augmentId, candidate -> candidate == skill, (base, tier) -> replacement.apply(tier));
@@ -169,7 +169,7 @@ public interface SkillOverride {
      * @param targets   the skills it can wrap
      * @param wrap      builds the wrapper around a skill's own behaviour for a tier
      */
-    static @NotNull SkillOverride wrapping(@NotNull String augmentId, @NotNull Predicate<@NotNull Skill> targets,
+    static @NotNull SkillOverride wrapping(@NotNull AugmentId augmentId, @NotNull Predicate<@NotNull Skill> targets,
                                            @NotNull BiFunction<@NotNull SkillInteraction<?>, @NotNull SkillAugmentTier,
                                                    @Nullable SkillInteractionBinding> wrap) {
         return of(augmentId, targets, (base, tier) -> base instanceof SkillInteraction<?> interaction
@@ -181,14 +181,13 @@ public interface SkillOverride {
      * @param targets   the skills it can replace
      * @param replace   builds the replacement from the skill's own behaviour and the tier
      */
-    static @NotNull SkillOverride of(@NotNull String augmentId, @NotNull Predicate<@NotNull Skill> targets,
+    static @NotNull SkillOverride of(@NotNull AugmentId augmentId, @NotNull Predicate<@NotNull Skill> targets,
                                      @NotNull BiFunction<@NotNull SkillInteractionBinding, @NotNull SkillAugmentTier,
                                              @Nullable SkillInteractionBinding> replace) {
-        final String id = SkillAugment.normaliseId(augmentId);
         return new SkillOverride() {
             @Override
-            public @NotNull String getAugmentId() {
-                return id;
+            public @NotNull AugmentId getAugmentId() {
+                return augmentId;
             }
 
             @Override
@@ -204,7 +203,7 @@ public interface SkillOverride {
 
             @Override
             public String toString() {
-                return "SkillOverride[" + id + "]";
+                return "SkillOverride[" + augmentId + "]";
             }
         };
     }

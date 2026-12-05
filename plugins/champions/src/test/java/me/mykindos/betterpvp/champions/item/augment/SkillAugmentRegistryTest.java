@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableItem;
 import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
@@ -143,17 +144,20 @@ class SkillAugmentRegistryTest {
             file.set("meteor.tiers.1.radius-multiplier", 0.8);
             registry.reload();
 
-            assertEquals(0.5, second.value("cooldown-reduction"));
-            assertEquals(0.5, registry.getState(swiftness).value("cooldown-reduction", 2));
-            assertEquals(0.12, swiftness.defaultValue("cooldown-reduction", 2), "the augment itself never changes");
+            assertEquals(0.5, second.value(AugmentValueKeys.COOLDOWN_REDUCTION));
+            assertEquals(0.5, registry.getState(swiftness).value(AugmentValueKeys.COOLDOWN_REDUCTION, 2));
+            assertEquals(0.12, swiftness.defaultValue(AugmentValueKeys.COOLDOWN_REDUCTION, 2),
+                    "the augment itself never changes");
             assertTrue(registry.getReroll().candidates(swiftness.rarity(2)).stream()
                     .noneMatch(candidate -> candidate.augment() == swiftness), "a reroll weight of 0 rolls nothing");
-            assertEquals(1.5, meteorTier.value("radius-multiplier"), "the default stands in for the refused value");
+            assertEquals(1.5, meteorTier.value(AugmentValueKeys.RADIUS_MULTIPLIER),
+                    "the default stands in for the refused value");
         } finally {
             before.forEach(file::set);
             registry.reload();
         }
-        assertEquals(swiftness.defaultValue("cooldown-reduction", 2), second.value("cooldown-reduction"));
+        assertEquals(swiftness.defaultValue(AugmentValueKeys.COOLDOWN_REDUCTION, 2),
+                second.value(AugmentValueKeys.COOLDOWN_REDUCTION));
     }
 
     @Test
@@ -164,10 +168,14 @@ class SkillAugmentRegistryTest {
                 continue;
             }
             final List<Skill> targets = skills.stream().filter(augment::appliesTo).toList();
-            assertEquals(1 + augment.getAlternativeSkillNames().size(), targets.size(),
+            assertEquals(1 + augment.getAlternativeSkills().size(), targets.size(),
                     augment.getId() + " targets " + targets);
             for (Skill target : targets) {
+                // The catalogue names the role and slot itself, and works the lore's skill name out of the class
                 assertEquals(augment.getSkillType(), target.getType(), augment.getId());
+                assertEquals(augment.getSkillRole(), target.getClassType(), augment.getId());
+                assertEquals(target.getDisplayName(), Translations.component(
+                        SkillAugment.skillNameKey(augment.getSkillRole(), target.getClass())), augment.getId());
             }
         }
     }

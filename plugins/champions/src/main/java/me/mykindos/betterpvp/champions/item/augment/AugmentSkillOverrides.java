@@ -53,7 +53,7 @@ public class AugmentSkillOverrides implements SkillChainOverride {
             .thenComparing(active -> -active.tier().getRarity().ordinal());
 
     private final BiFunction<@NotNull Player, @NotNull Skill, @NotNull AugmentContext> augments;
-    private final Map<String, List<SkillOverride>> byAugment;
+    private final Map<AugmentId, List<SkillOverride>> byAugment;
     private final Map<Replacement, Optional<SkillInteractionBinding>> replacements = new ConcurrentHashMap<>();
 
     /** One replacement: an override's behaviour for one skill's own behaviour, at one tier. */
@@ -77,10 +77,9 @@ public class AugmentSkillOverrides implements SkillChainOverride {
     public AugmentSkillOverrides(BiFunction<@NotNull Player, @NotNull Skill, @NotNull AugmentContext> augments,
                                  Collection<SkillOverride> overrides) {
         this.augments = augments;
-        final Map<String, List<SkillOverride>> grouped = new LinkedHashMap<>();
+        final Map<AugmentId, List<SkillOverride>> grouped = new LinkedHashMap<>();
         for (SkillOverride override : overrides) {
-            grouped.computeIfAbsent(SkillAugment.normaliseId(override.getAugmentId()), id -> new ArrayList<>())
-                    .add(override);
+            grouped.computeIfAbsent(override.getAugmentId(), id -> new ArrayList<>()).add(override);
         }
         grouped.replaceAll((id, list) -> List.copyOf(list));
         this.byAugment = Map.copyOf(grouped);
@@ -157,7 +156,7 @@ public class AugmentSkillOverrides implements SkillChainOverride {
 
     private @NotNull List<SkillOverride> implementations(@NotNull AugmentContext.ActiveAugment candidate,
                                                          @NotNull Skill skill) {
-        final List<SkillOverride> all = byAugment.getOrDefault(candidate.augment().getId(), List.of());
+        final List<SkillOverride> all = byAugment.getOrDefault(candidate.augment().getAugmentId(), List.of());
         if (all.isEmpty()) {
             return all;
         }

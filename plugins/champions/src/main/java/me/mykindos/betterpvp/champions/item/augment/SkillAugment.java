@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.champions.item.augment;
 
 import com.google.common.base.Preconditions;
 import lombok.Getter;
+import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
@@ -35,7 +36,7 @@ public final class SkillAugment {
 
     public static final String NAMESPACE = "champions";
 
-    private final @NotNull String id;
+    private final @NotNull AugmentId augmentId;
     private final @NotNull String name;
     private final @NotNull AugmentKind kind;
     private final @NotNull ItemRarity baseRarity;
@@ -47,9 +48,10 @@ public final class SkillAugment {
     private final int formerTiers;
     private final @NotNull AugmentTarget target;
     private final @Nullable Role skillRole;
-    private final @Nullable String skillName;
+    /** The skill it targets, by class: each skill is one singleton of its own class. */
+    private final @Nullable Class<? extends Skill> skill;
     /** Other skills of the same role and slot it may target instead, such as Overcharge's Deflection. */
-    private final @NotNull List<String> alternativeSkillNames;
+    private final @NotNull List<Class<? extends Skill>> alternativeSkills;
     private final @Nullable SkillType skillType;
     private final @NotNull Predicate<IChampionsSkill> requirement;
     /** The tags a skill needs for this augment to affect it, for lore. */
@@ -60,18 +62,16 @@ public final class SkillAugment {
     private final int defaultRerollWeight;
 
     private SkillAugment(Builder builder) {
-        Preconditions.checkArgument(builder.id.matches("[a-z0-9]+(-[a-z0-9]+)*"), "Augment id %s is not kebab case",
-                builder.id);
         Preconditions.checkArgument(builder.tiers >= 1, "Augment %s has no tiers", builder.id);
         // Tiers climb to Legendary at most; Mythical is reserved for single-tier augments based there
         Preconditions.checkArgument(builder.baseRarity.ordinal() + builder.tiers - 1 <= ItemRarity.LEGENDARY.ordinal()
                         || (builder.tiers == 1 && builder.baseRarity == ItemRarity.MYTHICAL),
                 "Augment %s would reach past Legendary at its top tier", builder.id);
-        Preconditions.checkArgument(builder.alternativeSkillNames.isEmpty() || builder.skillName != null,
+        Preconditions.checkArgument(builder.alternativeSkills.isEmpty() || builder.skill != null,
                 "Augment %s names an alternative skill without naming a skill", builder.id);
         Preconditions.checkArgument(builder.formerTiers == 0 || builder.formerTiers > builder.tiers,
                 "Augment %s must have had more tiers than it has now", builder.id);
-        Preconditions.checkArgument((builder.target == AugmentTarget.SKILL) == (builder.skillName != null),
+        Preconditions.checkArgument((builder.target == AugmentTarget.SKILL) == (builder.skill != null),
                 "Augment %s must name a skill exactly when it targets one", builder.id);
         for (AugmentValue value : builder.values) {
             Preconditions.checkArgument(value.defaults().size() == 1 || value.defaults().size() == builder.tiers,
@@ -80,7 +80,7 @@ public final class SkillAugment {
         Preconditions.checkArgument(builder.values.stream().map(AugmentValue::name).distinct().count()
                 == builder.values.size(), "Augment %s has two values with the same name", builder.id);
 
-        this.id = builder.id;
+        this.augmentId = builder.id;
         this.name = builder.name;
         this.kind = builder.kind;
         this.baseRarity = builder.baseRarity;
@@ -88,8 +88,8 @@ public final class SkillAugment {
         this.formerTiers = Math.max(builder.tiers, builder.formerTiers);
         this.target = builder.target;
         this.skillRole = builder.skillRole;
-        this.skillName = builder.skillName;
-        this.alternativeSkillNames = List.copyOf(builder.alternativeSkillNames);
+        this.skill = builder.skill;
+        this.alternativeSkills = List.copyOf(builder.alternativeSkills);
         this.skillType = builder.skillType;
         this.requirement = builder.requirement;
         this.requiredTags = builder.requiredTags.isEmpty() ? Set.of() : Set.copyOf(EnumSet.copyOf(builder.requiredTags));
@@ -101,14 +101,21 @@ public final class SkillAugment {
     /**
      * Starts an augment.
      *
-     * @param id         its id in kebab case, saved on items so it must never change
+     * @param id         its id, saved on items so it must never change; its overrides bind to the same constant
      * @param name       its English name, for logs
      * @param kind       what it does
      * @param baseRarity the rarity of tier I
      * @param tiers      how many tiers it has
      */
-    public static Builder builder(String id, String name, AugmentKind kind, ItemRarity baseRarity, int tiers) {
+    public static Builder builder(AugmentId id, String name, AugmentKind kind, ItemRarity baseRarity, int tiers) {
         return new Builder(id, name, kind, baseRarity, tiers);
+    }
+
+    /**
+     * @return the id in kebab case, such as {@code sword-mastery}
+     */
+    public @NotNull String getId() {
+        return augmentId.value();
     }
 
     /**
@@ -124,7 +131,7 @@ public final class SkillAugment {
      */
     public @NotNull NamespacedKey socketableKey(int tier) {
         checkTier(tier);
-        return new NamespacedKey(NAMESPACE, id.replace('-', '_') + "_" + tier);
+        return new NamespacedKey(NAMESPACE, getId().replace('-', '_') + "_" + tier);
     }
 
     /**
@@ -149,7 +156,7 @@ public final class SkillAugment {
     public @NotNull List<NamespacedKey> legacySocketableKeys() {
         final List<NamespacedKey> keys = new ArrayList<>(formerTiers - tiers);
         for (int tier = tiers + 1; tier <= formerTiers; tier++) {
-            keys.add(new NamespacedKey(NAMESPACE, id.replace('-', '_') + "_" + tier));
+            keys.add(new NamespacedKey(NAMESPACE, getId().replace('-', '_') + "_" + tier));
         }
         return keys;
     }
@@ -229,17 +236,17 @@ public final class SkillAugment {
             case ACTIVE -> isWeaponType(type);
             case PASSIVE -> type.isPassive();
             case ANY -> isWeaponType(type) || type.isPassive();
-            case SKILL -> skill.getClassType() == skillRole && namesSkill(skill.getName());
+            case SKILL -> isTargetSkill(skill);
         };
         return targeted && requirement.test(skill);
     }
 
-    private boolean namesSkill(@NotNull String name) {
-        if (name.equalsIgnoreCase(skillName)) {
+    private boolean isTargetSkill(@NotNull IChampionsSkill candidate) {
+        if (skill != null && skill.isInstance(candidate)) {
             return true;
         }
-        for (String alternative : alternativeSkillNames) {
-            if (name.equalsIgnoreCase(alternative)) {
+        for (Class<? extends Skill> alternative : alternativeSkills) {
+            if (alternative.isInstance(candidate)) {
                 return true;
             }
         }
@@ -247,12 +254,20 @@ public final class SkillAugment {
     }
 
     /**
-     * @return the default of the value named {@code valueName} at {@code tier}. The live value, as configured, is
-     * read from the socketed {@link SkillAugmentTier#value(String)}.
+     * @return whether this augment declares the value {@code key}
      */
-    public double defaultValue(@NotNull String valueName, int tier) {
+    public boolean hasValue(@NotNull AugmentValueKey key) {
+        return indexOf(key) >= 0;
+    }
+
+    /**
+     * @return the default of the value {@code key} at {@code tier}. The live value, as configured, is read from the
+     * socketed {@link SkillAugmentTier#value(AugmentValueKey)}.
+     * @throws IllegalArgumentException if this augment doesn't declare {@code key}
+     */
+    public double defaultValue(@NotNull AugmentValueKey key, int tier) {
         checkTier(tier);
-        return values.get(valueIndex(valueName)).defaultAt(tier);
+        return values.get(valueIndex(key)).defaultAt(tier);
     }
 
     /**
@@ -264,23 +279,29 @@ public final class SkillAugment {
     }
 
     /**
-     * @return where the value named {@code valueName} is among the declared values
+     * @return where the value {@code key} is among the declared values
      * @throws IllegalArgumentException if the augment has no such value
      */
-    int valueIndex(@NotNull String valueName) {
+    int valueIndex(@NotNull AugmentValueKey key) {
+        final int index = indexOf(key);
+        Preconditions.checkArgument(index >= 0, "Augment %s has no value %s", getId(), key.name());
+        return index;
+    }
+
+    private int indexOf(@NotNull AugmentValueKey key) {
         for (int i = 0; i < values.size(); i++) {
-            if (values.get(i).name().equals(valueName)) {
+            if (values.get(i).key().equals(key)) {
                 return i;
             }
         }
-        throw new IllegalArgumentException("Augment " + id + " has no value " + valueName);
+        return -1;
     }
 
     /**
      * @return the translatable name of this augment, without a tier
      */
     public @NotNull Component displayName() {
-        return Translations.component("champions.augment." + id + ".name");
+        return Translations.component("champions.augment." + getId() + ".name");
     }
 
     /**
@@ -288,20 +309,31 @@ public final class SkillAugment {
      * skills such as the equipped sword skill
      */
     public @NotNull Component targetName() {
-        if (target == AugmentTarget.SKILL && skillRole != null && skillName != null) {
-            if (!alternativeSkillNames.isEmpty()) {
-                return Translations.component("champions.augment.target.skill-or", skillNameComponent(skillName),
-                        skillNameComponent(alternativeSkillNames.getFirst()), skillRole.getDisplayName());
+        if (target == AugmentTarget.SKILL && skillRole != null && skill != null) {
+            if (!alternativeSkills.isEmpty()) {
+                return Translations.component("champions.augment.target.skill-or", skillNameComponent(skill),
+                        skillNameComponent(alternativeSkills.getFirst()), skillRole.getDisplayName());
             }
-            return Translations.component("champions.augment.target.skill", skillNameComponent(skillName),
+            return Translations.component("champions.augment.target.skill", skillNameComponent(skill),
                     skillRole.getDisplayName());
         }
         return Translations.component("champions.augment.target." + target.name().toLowerCase(Locale.ROOT));
     }
 
-    private @NotNull Component skillNameComponent(@NotNull String name) {
-        return Translations.component("champions.skill." + Objects.requireNonNull(skillRole).name().toLowerCase(Locale.ROOT)
-                + "." + name.toLowerCase(Locale.ROOT).replace(' ', '-') + ".name");
+    private @NotNull Component skillNameComponent(@NotNull Class<? extends Skill> skillClass) {
+        return Translations.component(skillNameKey(Objects.requireNonNull(skillRole), skillClass));
+    }
+
+    /**
+     * The key of a skill's display name, as {@link Skill#getDisplayName()} reads it, worked out from the skill's class
+     * because the catalogue has no skill instance: {@code ThreateningShout} of the Brute is
+     * {@code champions.skill.brute.threatening-shout.name}. {@code SkillAugmentRegistryTest} checks it against every
+     * targeted skill's own key.
+     */
+    static @NotNull String skillNameKey(@NotNull Role role, @NotNull Class<? extends Skill> skillClass) {
+        final String kebab = skillClass.getSimpleName().replaceAll("([a-z0-9])([A-Z])",
+                "$1-$2").toLowerCase(Locale.ROOT);
+        return "champions.skill." + role.name().toLowerCase(Locale.ROOT) + "." + kebab + ".name";
     }
 
     /**
@@ -315,16 +347,16 @@ public final class SkillAugment {
      * @return the base key of this augment's translatable description lines
      */
     public @NotNull String descriptionKey() {
-        return "champions.augment." + id + ".description";
+        return "champions.augment." + getId() + ".description";
     }
 
     @Override
     public String toString() {
-        return "SkillAugment[" + id + "]";
+        return "SkillAugment[" + getId() + "]";
     }
 
     private void checkTier(int tier) {
-        Preconditions.checkArgument(tier >= 1 && tier <= tiers, "Augment %s has no tier %s", id, tier);
+        Preconditions.checkArgument(tier >= 1 && tier <= tiers, "Augment %s has no tier %s", getId(), tier);
     }
 
     private static boolean isWeaponType(SkillType type) {
@@ -336,7 +368,7 @@ public final class SkillAugment {
      */
     public static final class Builder {
 
-        private final String id;
+        private final AugmentId id;
         private final String name;
         private final AugmentKind kind;
         private final ItemRarity baseRarity;
@@ -344,8 +376,8 @@ public final class SkillAugment {
         private int formerTiers;
         private AugmentTarget target = AugmentTarget.ANY;
         private Role skillRole;
-        private String skillName;
-        private final List<String> alternativeSkillNames = new ArrayList<>();
+        private Class<? extends Skill> skill;
+        private final List<Class<? extends Skill>> alternativeSkills = new ArrayList<>();
         private SkillType skillType;
         private Predicate<IChampionsSkill> requirement = skill -> true;
         private final Set<SkillTag> requiredTags = EnumSet.noneOf(SkillTag.class);
@@ -353,7 +385,7 @@ public final class SkillAugment {
         private final List<AugmentValue> values = new ArrayList<>();
         private int rerollWeight;
 
-        private Builder(String id, String name, AugmentKind kind, ItemRarity baseRarity, int tiers) {
+        private Builder(AugmentId id, String name, AugmentKind kind, ItemRarity baseRarity, int tiers) {
             this.id = id;
             this.name = name;
             this.kind = kind;
@@ -368,22 +400,26 @@ public final class SkillAugment {
             return this;
         }
 
-        /** Targets one named skill, which a weapon of {@code type} or that role's armour uses. */
-        public Builder skill(Role role, String name, SkillType type) {
+        /**
+         * Targets one skill, which a weapon of {@code type} or that role's armour uses. A skill's role and type are
+         * only known once it is built, so they are named here too; {@code SkillAugmentRegistryTest} checks them
+         * against the real skill.
+         */
+        public Builder skill(Role role, Class<? extends Skill> skill, SkillType type) {
             this.target = AugmentTarget.SKILL;
             this.skillRole = role;
-            this.skillName = name;
+            this.skill = skill;
             this.skillType = type;
             return this;
         }
 
         /**
-         * Also targets {@code name}, another skill of the role and slot named in {@link #skill}, for an augment that
+         * Also targets {@code skill}, another skill of the role and slot named in {@link #skill}, for an augment that
          * changes whichever of the two the player has equipped (only one of a slot can be).
          */
-        public Builder orSkill(String name) {
-            Preconditions.checkState(this.skillName != null, "Name the skill with skill(...) first");
-            this.alternativeSkillNames.add(name);
+        public Builder orSkill(Class<? extends Skill> skill) {
+            Preconditions.checkState(this.skill != null, "Name the skill with skill(...) first");
+            this.alternativeSkills.add(skill);
             return this;
         }
 
@@ -408,8 +444,13 @@ public final class SkillAugment {
             return requires(requirement);
         }
 
-        public Builder value(AugmentValue value) {
-            this.values.add(value);
+        /**
+         * Declares the value {@code key}, which the augment's override reads with the same key.
+         *
+         * @param perTier the default for each tier, or one default for all of them
+         */
+        public Builder value(AugmentValueKey key, double... perTier) {
+            this.values.add(AugmentValue.of(key, perTier));
             return this;
         }
 

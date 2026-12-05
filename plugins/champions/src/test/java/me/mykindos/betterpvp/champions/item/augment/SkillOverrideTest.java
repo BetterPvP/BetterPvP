@@ -18,6 +18,7 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe.Blin
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe.BlinkInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe.Leap;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe.LeapInteraction;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.Backstab;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
@@ -87,7 +88,7 @@ class SkillOverrideTest {
             PLAIN_AXE, SkillType.AXE, Material.IRON_SWORD, SkillType.SWORD);
 
     /** A generic override for this test: wraps every movement skill. */
-    private static final SkillAugment AFTERIMAGE = SkillAugment.builder("afterimage", "Afterimage",
+    private static final SkillAugment AFTERIMAGE = SkillAugment.builder(AugmentId.of("afterimage"), "Afterimage",
                     AugmentKind.GENERIC_OVERRIDE, ItemRarity.RARE, 2)
             .target(AugmentTarget.ACTIVE).requires(SkillTag.MOVEMENT).rerollWeight(1).build();
 
@@ -133,8 +134,8 @@ class SkillOverrideTest {
                 (player, skill) -> builds.getOrDefault(player, Map.of()).containsValue(skill),
                 tick::get);
         final AugmentSkillOverrides overrides = new AugmentSkillOverrides(resolver::getAugments, List.of(
-                SkillOverride.ofSkill("shadowstep", blink, tier -> shadowstep),
-                SkillOverride.wrapping("afterimage", skill -> skill.hasSkillTag(SkillTag.MOVEMENT),
+                SkillOverride.ofSkill(SkillAugments.SHADOWSTEP, blink, tier -> shadowstep),
+                SkillOverride.wrapping(AFTERIMAGE.getAugmentId(), skill -> skill.hasSkillTag(SkillTag.MOVEMENT),
                         (base, tier) -> afterimage(base, tier.getTier()))));
         chains = SkillChains.provider(buildManager, roleManager, tracker, Set.of(blinkInteraction, leapInteraction),
                 Set.of(overrides), item -> WEAPONS.get(item.getType()));
@@ -312,12 +313,14 @@ class SkillOverrideTest {
     void precedence() {
         final Skill backstab = mock(Skill.class);
         when(backstab.getName()).thenReturn("Backstab");
-        final SkillAugment genericPassive = SkillAugment.builder("test-generic", "Test generic",
+        final SkillAugment genericPassive = SkillAugment.builder(AugmentId.of("test-generic"), "Test generic",
                 AugmentKind.GENERIC_OVERRIDE, ItemRarity.UNCOMMON, 3).target(AugmentTarget.PASSIVE).build();
-        final SkillAugment other = SkillAugment.builder("test-other", "Test other",
+        final SkillAugment other = SkillAugment.builder(AugmentId.of("test-other"), "Test other",
                 AugmentKind.GENERIC_OVERRIDE, ItemRarity.UNCOMMON, 1).target(AugmentTarget.PASSIVE).build();
-        final SkillAugment unimplemented = SkillAugment.builder("test-unimplemented", "Test unimplemented",
-                AugmentKind.SKILL_OVERRIDE, ItemRarity.LEGENDARY, 1).skill(Role.ASSASSIN, "Backstab", SkillType.PASSIVE_B)
+        final SkillAugment unimplemented = SkillAugment.builder(AugmentId.of("test-unimplemented"),
+                "Test unimplemented",
+                AugmentKind.SKILL_OVERRIDE, ItemRarity.LEGENDARY, 1).skill(Role.ASSASSIN, Backstab.class,
+                        SkillType.PASSIVE_B)
                 .build();
         catalogue.put("test-generic", genericPassive);
         catalogue.put("test-other", other);
@@ -327,7 +330,8 @@ class SkillOverrideTest {
         final Map<String, SkillInteraction<?>> replacements = new HashMap<>();
         final List<SkillOverride> implementations = new ArrayList<>();
         for (String id : List.of("ambush", "test-generic", "test-other")) {
-            implementations.add(SkillOverride.of(id, skill -> true, (own, tier) -> replacements.computeIfAbsent(
+            implementations.add(SkillOverride.of(AugmentId.of(id), skill -> true, (own,
+                    tier) -> replacements.computeIfAbsent(
                     id + tier.getTier(), key -> new Shadowstep(backstab, levels, costs))));
         }
         final AugmentSkillOverrides overrides = new AugmentSkillOverrides(
@@ -366,7 +370,7 @@ class SkillOverrideTest {
     void replacementMustBeForTheSameSkill() {
         final AugmentSkillOverrides overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(List.of(tier("shadowstep", 1))),
-                List.of(SkillOverride.of("shadowstep", skill -> true, (own, tier) -> leapInteraction)));
+                List.of(SkillOverride.of(SkillAugments.SHADOWSTEP, skill -> true, (own, tier) -> leapInteraction)));
 
         assertThrows(IllegalStateException.class,
                 () -> overrides.override(alice, blink, SkillType.AXE, blinkInteraction));

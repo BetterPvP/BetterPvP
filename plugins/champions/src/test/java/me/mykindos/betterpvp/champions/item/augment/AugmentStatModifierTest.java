@@ -165,10 +165,10 @@ class AugmentStatModifierTest {
     @Test
     @DisplayName("a trade-off augment raises one stat and lowers another, from its values alone")
     void tradeOff() {
-        final SkillAugment lingering = SkillAugment.builder("lingering", "Lingering", AugmentKind.STAT,
+        final SkillAugment lingering = SkillAugment.builder(AugmentId.of("lingering"), "Lingering", AugmentKind.STAT,
                         ItemRarity.UNCOMMON, 2)
-                .value(AugmentValue.percent("duration-increase", 0.25, 0.4))
-                .value(AugmentValue.percent("damage-reduction", 0.1, 0.15))
+                .value(AugmentValueKey.percent("duration-increase"), 0.25, 0.4)
+                .value(AugmentValueKey.percent("damage-reduction"), 0.1, 0.15)
                 .build();
         final SkillAugmentTier lingering2 = new SkillAugmentTier(lingering, 2, mock(AugmentItemTypes.class));
         final AugmentContext context = AugmentContext.of(List.of(lingering2, lingering2));
@@ -181,10 +181,10 @@ class AugmentStatModifierTest {
     @Test
     @DisplayName("a reduction never takes a cooldown below its floor, nor energy below 0")
     void floors() {
-        final SkillAugment overcharged = SkillAugment.builder("overcharged", "Overcharged", AugmentKind.STAT,
-                        ItemRarity.COMMON, 1)
-                .value(AugmentValue.percent("cooldown-reduction", 1.5))
-                .value(AugmentValue.percent("energy-reduction", 2))
+        final SkillAugment overcharged = SkillAugment.builder(AugmentId.of("overcharged"), "Overcharged",
+                AugmentKind.STAT, ItemRarity.COMMON, 1)
+                .value(AugmentValueKey.percent("cooldown-reduction"), 1.5)
+                .value(AugmentValueKey.percent("energy-reduction"), 2)
                 .build();
         final Skill slash = equip(skill("Slash", SkillType.SWORD));
         hold(Material.IRON_SWORD, new SkillAugmentTier(overcharged, 1, mock(AugmentItemTypes.class)));
@@ -200,10 +200,10 @@ class AugmentStatModifierTest {
         when(manager.getSkillStats()).thenReturn(stats);
         final SteepSkill skill = equip(new SteepSkill(manager));
         // The strongest reductions at launch, plus a test crystal for the stats no launch augment reduces
-        final SkillAugment shrinking = SkillAugment.builder("shrinking", "Shrinking", AugmentKind.STAT,
+        final SkillAugment shrinking = SkillAugment.builder(AugmentId.of("shrinking"), "Shrinking", AugmentKind.STAT,
                         ItemRarity.COMMON, 1)
-                .value(AugmentValue.percent("duration-reduction", 0.5))
-                .value(AugmentValue.percent("radius-reduction", 0.5))
+                .value(AugmentValueKey.percent("duration-reduction"), 0.5)
+                .value(AugmentValueKey.percent("radius-reduction"), 0.5)
                 .build();
         final List<Socketable> reductions = List.of(tier("swiftness", 4), tier("efficiency", 4),
                 new SkillAugmentTier(shrinking, 1, mock(AugmentItemTypes.class)));
@@ -226,12 +226,12 @@ class AugmentStatModifierTest {
         final ChampionsManager manager = mock(ChampionsManager.class);
         when(manager.getSkillStats()).thenReturn(stats);
         final SteepSkill skill = equip(new SteepSkill(manager));
-        final SkillAugment everything = SkillAugment.builder("everything", "Everything", AugmentKind.STAT,
+        final SkillAugment everything = SkillAugment.builder(AugmentId.of("everything"), "Everything", AugmentKind.STAT,
                         ItemRarity.COMMON, 1)
-                .value(AugmentValue.percent("cooldown-reduction", 1.5))
-                .value(AugmentValue.percent("energy-reduction", 1.5))
-                .value(AugmentValue.percent("duration-reduction", 1.5))
-                .value(AugmentValue.percent("radius-reduction", 1.5))
+                .value(AugmentValueKey.percent("cooldown-reduction"), 1.5)
+                .value(AugmentValueKey.percent("energy-reduction"), 1.5)
+                .value(AugmentValueKey.percent("duration-reduction"), 1.5)
+                .value(AugmentValueKey.percent("radius-reduction"), 1.5)
                 .build();
         final SkillAugmentTier crystal = new SkillAugmentTier(everything, 1, mock(AugmentItemTypes.class));
         hold(Material.IRON_AXE, crystal, crystal, crystal, crystal);

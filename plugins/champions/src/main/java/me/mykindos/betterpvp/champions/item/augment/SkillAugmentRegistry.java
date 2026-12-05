@@ -111,11 +111,11 @@ public class SkillAugmentRegistry implements Reloadable {
      */
     static @NotNull Predicate<SkillAugment> implementedBy(
             @NotNull Supplier<? extends Set<SkillOverride>> overrides) {
-        final Supplier<Set<String>> ids = Suppliers.memoize(
+        final Supplier<Set<AugmentId>> ids = Suppliers.memoize(
                 () -> overrides.get().stream()
-                        .map(override -> SkillAugment.normaliseId(override.getAugmentId()))
+                        .map(SkillOverride::getAugmentId)
                         .collect(Collectors.toUnmodifiableSet()));
-        return augment -> !augment.getKind().isOverride() || ids.get().contains(augment.getId());
+        return augment -> !augment.getKind().isOverride() || ids.get().contains(augment.getAugmentId());
     }
 
     /**

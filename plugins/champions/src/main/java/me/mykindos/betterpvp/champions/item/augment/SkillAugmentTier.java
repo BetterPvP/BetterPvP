@@ -98,10 +98,11 @@ public final class SkillAugmentTier implements Socketable {
     }
 
     /**
-     * @return the live value named {@code valueName} at this tier, as configured in {@code augments.yml}
+     * @return the live value {@code key} at this tier, as configured in {@code augments.yml}
+     * @throws IllegalArgumentException if the augment doesn't declare {@code key}
      */
-    public double value(@NotNull String valueName) {
-        return getState().value(valueName, tier);
+    public double value(@NotNull AugmentValueKey key) {
+        return getState().value(key, tier);
     }
 
     /**
@@ -390,10 +391,10 @@ public final class SkillAugmentTier implements Socketable {
         final AugmentContext copies = AugmentContext.of(Collections.nCopies(count, this));
         final List<Double> stacked = new ArrayList<>(single.size());
         for (int i = 0; i < single.size(); i++) {
-            final String name = augment.getValues().get(i).name();
+            final AugmentValueKey key = augment.getValues().get(i).key();
             final Double value = switch (augment.getKind()) {
-                case LEVEL -> name.equals("levels") ? (double) copies.bonusLevels() : null;
-                case STAT -> AugmentStatModifier.stackedValue(copies, name);
+                case LEVEL -> key.equals(AugmentValueKeys.LEVELS) ? (double) copies.bonusLevels() : null;
+                case STAT -> AugmentStatModifier.stackedValue(copies, key);
                 default -> null;
             };
             stacked.add(value != null ? value : single.get(i));

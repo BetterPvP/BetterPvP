@@ -18,11 +18,11 @@ import java.util.Map;
  * Applies a player's {@link AugmentKind#STAT stat augments} to their skills' numbers (CLANS-217), such as Swiftness
  * to cooldowns and Potency to damage.
  * <p>
- * An augment changes a stat through values named after the stat's {@linkplain SkillStat#getKey() key}:
+ * An augment changes a stat through values keyed by the stat:
  * <ul>
- *     <li>{@code <stat>-increase}, such as {@code damage-increase}: added up over every copy, then multiplied once,
- *     {@code × (1 + Σ increase)};</li>
- *     <li>{@code <stat>-reduction}, such as {@code cooldown-reduction}: each copy multiplies separately,
+ *     <li>{@link AugmentValueKey#increase}, such as {@code damage-increase}: added up over every copy, then multiplied
+ *     once, {@code × (1 + Σ increase)};</li>
+ *     <li>{@link AugmentValueKey#reduction}, such as {@code cooldown-reduction}: each copy multiplies separately,
  *     {@code × Π (1 − reduction)}.</li>
  * </ul>
  * One augment may carry several such values, so a trade-off augment (more duration, less damage) needs no code. The
@@ -35,13 +35,13 @@ import java.util.Map;
 @Singleton
 public class AugmentStatModifier implements SkillStatModifier {
 
-    private static final Map<SkillStat, String> INCREASES = new EnumMap<>(SkillStat.class);
-    private static final Map<SkillStat, String> REDUCTIONS = new EnumMap<>(SkillStat.class);
+    private static final Map<SkillStat, AugmentValueKey> INCREASES = new EnumMap<>(SkillStat.class);
+    private static final Map<SkillStat, AugmentValueKey> REDUCTIONS = new EnumMap<>(SkillStat.class);
 
     static {
         for (SkillStat stat : SkillStat.values()) {
-            INCREASES.put(stat, increaseValue(stat));
-            REDUCTIONS.put(stat, reductionValue(stat));
+            INCREASES.put(stat, AugmentValueKey.increase(stat));
+            REDUCTIONS.put(stat, AugmentValueKey.reduction(stat));
         }
     }
 
@@ -69,20 +69,20 @@ public class AugmentStatModifier implements SkillStatModifier {
      * none of them touches it
      */
     public static @NotNull SkillStatModification modification(@NotNull AugmentContext augments, @NotNull SkillStat stat) {
-        final String increaseName = INCREASES.get(stat);
-        final String reductionName = REDUCTIONS.get(stat);
+        final AugmentValueKey increaseKey = INCREASES.get(stat);
+        final AugmentValueKey reductionKey = REDUCTIONS.get(stat);
         double increase = 0;
         double multiplier = 1;
         for (AugmentContext.ActiveAugment active : augments.augments()) {
             if (active.augment().getKind() != AugmentKind.STAT) {
                 continue;
             }
-            if (active.hasValue(increaseName)) {
-                increase += active.value(increaseName) * active.copies();
+            if (active.hasValue(increaseKey)) {
+                increase += active.value(increaseKey) * active.copies();
             }
-            if (active.hasValue(reductionName)) {
+            if (active.hasValue(reductionKey)) {
                 // A reduction past 100% takes the value to 0 (then the floor), never below
-                multiplier *= Math.pow(Math.max(0, 1 - active.value(reductionName)), active.copies());
+                multiplier *= Math.pow(Math.max(0, 1 - active.value(reductionKey)), active.copies());
             }
         }
         if (increase == 0 && multiplier == 1) {
@@ -95,33 +95,19 @@ public class AugmentStatModifier implements SkillStatModifier {
      * The combined size of one stat value over {@code augments}, as {@link #modification} applies it: an increase as
      * the summed fraction, a reduction as {@code 1 − Π (1 − reduction)}. Lore uses it to show copies' stacked effect.
      *
-     * @param valueName the name of an increase or reduction value, such as {@code cooldown-reduction}
-     * @return the stacked value, or null if {@code valueName} names no stat's increase or reduction
+     * @param key an increase or reduction value, such as {@link AugmentValueKeys#COOLDOWN_REDUCTION}
+     * @return the stacked value, or null if {@code key} is no stat's increase or reduction
      */
-    public static @Nullable Double stackedValue(@NotNull AugmentContext augments, @NotNull String valueName) {
+    public static @Nullable Double stackedValue(@NotNull AugmentContext augments, @NotNull AugmentValueKey key) {
         for (SkillStat stat : SkillStat.values()) {
-            if (INCREASES.get(stat).equals(valueName)) {
+            if (INCREASES.get(stat).equals(key)) {
                 return modification(augments, stat).increase();
             }
-            if (REDUCTIONS.get(stat).equals(valueName)) {
+            if (REDUCTIONS.get(stat).equals(key)) {
                 return 1 - modification(augments, stat).multiplier();
             }
         }
         return null;
-    }
-
-    /**
-     * @return the name of the augment value that increases {@code stat}, such as {@code damage-increase}
-     */
-    public static @NotNull String increaseValue(@NotNull SkillStat stat) {
-        return stat.getKey() + "-increase";
-    }
-
-    /**
-     * @return the name of the augment value that reduces {@code stat}, such as {@code cooldown-reduction}
-     */
-    public static @NotNull String reductionValue(@NotNull SkillStat stat) {
-        return stat.getKey() + "-reduction";
     }
 
 }

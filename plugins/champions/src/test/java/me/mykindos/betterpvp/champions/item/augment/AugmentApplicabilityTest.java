@@ -1,6 +1,12 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe.Blink;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.Backstab;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.SmokeBomb;
+import me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe.FireBlast;
+import me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword.StaticLazer;
+import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow.NapalmArrow;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
@@ -42,12 +48,15 @@ class AugmentApplicabilityTest {
     private final Map<String, SkillAugment> catalogue = new HashMap<>();
     private final Map<Material, List<Socketable>> sockets = new EnumMap<>(Material.class);
 
-    private final Skill staticLazer = skill("Static Lazer", Role.MAGE, SkillType.SWORD);
-    private final Skill fireBlast = skill("Fire Blast", Role.MAGE, SkillType.AXE, SkillTag.PROJECTILE, SkillTag.AREA);
-    private final Skill blink = skill("Blink", Role.ASSASSIN, SkillType.AXE, SkillTag.MOVEMENT);
-    private final Skill napalm = skill("Napalm Arrow", Role.RANGER, SkillType.BOW, SkillTag.PROJECTILE);
-    private final Skill backstab = skill("Backstab", Role.ASSASSIN, SkillType.PASSIVE_B, SkillTag.MELEE);
-    private final Skill smokeBomb = skill("Smoke Bomb", Role.ASSASSIN, SkillType.PASSIVE_A);
+    private final Skill staticLazer = skill(StaticLazer.class, "Static Lazer", Role.MAGE, SkillType.SWORD);
+    private final Skill fireBlast = skill(FireBlast.class, "Fire Blast", Role.MAGE, SkillType.AXE,
+            SkillTag.PROJECTILE, SkillTag.AREA);
+    private final Skill blink = skill(Blink.class, "Blink", Role.ASSASSIN, SkillType.AXE, SkillTag.MOVEMENT);
+    private final Skill napalm = skill(NapalmArrow.class, "Napalm Arrow", Role.RANGER, SkillType.BOW,
+            SkillTag.PROJECTILE);
+    private final Skill backstab = skill(Backstab.class, "Backstab", Role.ASSASSIN, SkillType.PASSIVE_B,
+            SkillTag.MELEE);
+    private final Skill smokeBomb = skill(SmokeBomb.class, "Smoke Bomb", Role.ASSASSIN, SkillType.PASSIVE_A);
     private final List<Skill> actives = List.of(staticLazer, fireBlast, blink, napalm);
     private final List<Skill> passives = List.of(backstab, smokeBomb);
     private final Set<Skill> build = new HashSet<>(List.of(staticLazer, fireBlast, blink, napalm, backstab, smokeBomb));
@@ -79,7 +88,7 @@ class AugmentApplicabilityTest {
                 }
                 for (Skill active : actives) {
                     final boolean expected = active.getType() == WEAPONS.get(weapon) && tier.getAugment().appliesTo(active);
-                    assertEquals(expected, augments(active).has(tier.getAugment().getId()),
+                    assertEquals(expected, augments(active).has(tier.getAugment().getAugmentId()),
                             tier + " in a " + weapon + " on " + active.getName());
                 }
             }
@@ -100,7 +109,8 @@ class AugmentApplicabilityTest {
                 assertTrue(augments(active).isEmpty(), tier + " in armour reached " + active.getName());
             }
             for (Skill passive : passives) {
-                assertEquals(tier.getAugment().appliesTo(passive), augments(passive).has(tier.getAugment().getId()),
+                assertEquals(tier.getAugment().appliesTo(passive),
+                        augments(passive).has(tier.getAugment().getAugmentId()),
                         tier + " in armour on " + passive.getName());
             }
         }
@@ -130,17 +140,17 @@ class AugmentApplicabilityTest {
         for (String id : List.of("expanse", "concentrated")) {
             sockets.put(Material.IRON_AXE, List.of(tier(id, 1)));
             player.getInventory().setItemInMainHand(new ItemStack(Material.IRON_AXE));
-            assertTrue(augments(fireBlast).has(id), id + " on the area skill");
-            assertFalse(augments(blink).has(id), id + " on a skill without the area tag");
+            assertTrue(augments(fireBlast).has(AugmentId.of(id)), id + " on the area skill");
+            assertFalse(augments(blink).has(AugmentId.of(id)), id + " on a skill without the area tag");
         }
         for (String id : List.of("multishot", "pierce", "chain")) {
             sockets.put(Material.IRON_AXE, List.of(tier(id, 1)));
             sockets.put(Material.BOW, List.of(tier(id, 1)));
             player.getInventory().setItemInMainHand(new ItemStack(Material.IRON_AXE));
-            assertTrue(augments(fireBlast).has(id), id + " on a projectile axe skill");
-            assertFalse(augments(blink).has(id), id + " on a skill without the projectile tag");
+            assertTrue(augments(fireBlast).has(AugmentId.of(id)), id + " on a projectile axe skill");
+            assertFalse(augments(blink).has(AugmentId.of(id)), id + " on a skill without the projectile tag");
             player.getInventory().setItemInMainHand(new ItemStack(Material.BOW));
-            assertTrue(augments(napalm).has(id), id + " on a projectile bow skill");
+            assertTrue(augments(napalm).has(AugmentId.of(id)), id + " on a projectile bow skill");
         }
     }
 
@@ -149,20 +159,20 @@ class AugmentApplicabilityTest {
     void skillSpecificOnlyOnItsSkill() {
         sockets.put(Material.IRON_AXE, List.of(tier("shadowstep", 1), tier("meteor", 1)));
         player.getInventory().setItemInMainHand(new ItemStack(Material.IRON_AXE));
-        assertTrue(augments(blink).has("shadowstep"));
-        assertFalse(augments(blink).has("meteor"), "Meteor is Fire Blast's");
-        assertTrue(augments(fireBlast).has("meteor"));
-        assertFalse(augments(fireBlast).has("shadowstep"), "Shadowstep is Blink's");
+        assertTrue(augments(blink).has(SkillAugments.SHADOWSTEP));
+        assertFalse(augments(blink).has(SkillAugments.METEOR), "Meteor is Fire Blast's");
+        assertTrue(augments(fireBlast).has(SkillAugments.METEOR));
+        assertFalse(augments(fireBlast).has(SkillAugments.SHADOWSTEP), "Shadowstep is Blink's");
 
-        // A skill of the same name, slot and weapon but of another class is not the target
-        final Skill knightsFireBlast = skill("Fire Blast", Role.KNIGHT, SkillType.AXE, SkillTag.PROJECTILE);
-        build.add(knightsFireBlast);
-        assertFalse(augments(knightsFireBlast).has("meteor"));
+        // Another skill class, even one of the same name, role, slot and weapon, is not the target
+        final Skill namesake = skill(Skill.class, "Fire Blast", Role.MAGE, SkillType.AXE, SkillTag.PROJECTILE);
+        build.add(namesake);
+        assertFalse(augments(namesake).has(SkillAugments.METEOR));
 
         sockets.put(Material.LEATHER_CHESTPLATE, List.of(tier("ambush", 1)));
         player.getInventory().setItem(EquipmentSlot.CHEST, new ItemStack(Material.LEATHER_CHESTPLATE));
-        assertTrue(augments(backstab).has("ambush"));
-        assertFalse(augments(smokeBomb).has("ambush"), "Ambush is Backstab's");
+        assertTrue(augments(backstab).has(SkillAugments.AMBUSH));
+        assertFalse(augments(smokeBomb).has(SkillAugments.AMBUSH), "Ambush is Backstab's");
     }
 
     /** A new resolver each time, so nothing is cached between lookups. */
@@ -189,8 +199,9 @@ class AugmentApplicabilityTest {
         return new SkillAugmentTier(catalogue.get(id), tier, mock(AugmentItemTypes.class));
     }
 
-    private static Skill skill(String name, Role role, SkillType type, SkillTag... tags) {
-        final Skill skill = mock(Skill.class);
+    private static Skill skill(Class<? extends Skill> skillClass, String name, Role role, SkillType type,
+                               SkillTag... tags) {
+        final Skill skill = mock(skillClass);
         when(skill.getName()).thenReturn(name);
         when(skill.getClassType()).thenReturn(role);
         when(skill.getType()).thenReturn(type);

@@ -30,16 +30,17 @@ import static org.mockito.Mockito.when;
 
 /**
  * The launch catalogue against what the game binds, on Champions' real graph: every behaviour override augment has
- * its behaviour, every behaviour is for an augment, every named skill exists, and every value a behaviour reads is
- * one its augment has. None of these fail loudly in game: an unbound override is quietly unobtainable, a misspelt skill
- * name quietly applies to nothing, and a misnamed value only throws when a player uses the skill.
+ * its behaviour, every behaviour is for an augment, every named skill is bound with the role and slot the augment
+ * declares, and every value a behaviour reads is one its augment has. None of these fail loudly in game: an unbound
+ * override is quietly unobtainable, a skill declared in the wrong slot is quietly never socketed, and an undeclared
+ * value only throws when a player uses the skill.
  */
 @DisplayName("The launch augment catalogue against the bound behaviour")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class SkillAugmentBindingsTest {
 
     private PluginHarness<Champions, ChampionsBindingsComponent> harness;
-    private final Map<String, SkillAugment> catalogue = new LinkedHashMap<>();
+    private final Map<AugmentId, SkillAugment> catalogue = new LinkedHashMap<>();
     private Set<SkillOverride> overrides;
     private List<Skill> skills;
     private final Map<Skill, SkillInteractionBinding> ownBehaviour = new HashMap<>();
@@ -48,7 +49,7 @@ class SkillAugmentBindingsTest {
     @BeforeAll
     void boot() {
         harness = ChampionsHarness.bootBindings();
-        SkillAugments.launch().forEach(augment -> catalogue.put(augment.getId(), augment));
+        SkillAugments.launch().forEach(augment -> catalogue.put(augment.getAugmentId(), augment));
         overrides = harness.getComponent().skillOverrides();
         final ChampionsSkillManager manager = harness.getComponent().skillManager();
         manager.loadSkills();
@@ -67,13 +68,13 @@ class SkillAugmentBindingsTest {
     @Test
     @DisplayName("binds a behaviour for every behaviour override augment")
     void everyOverrideAugmentIsBound() {
-        final Set<String> bound = overrides.stream()
-                .map(override -> SkillAugment.normaliseId(override.getAugmentId()))
+        final Set<AugmentId> bound = overrides.stream()
+                .map(SkillOverride::getAugmentId)
                 .collect(Collectors.toSet());
         final List<String> unbound = catalogue.values().stream()
                 .filter(augment -> augment.getKind().isOverride())
+                .filter(augment -> !bound.contains(augment.getAugmentId()))
                 .map(SkillAugment::getId)
-                .filter(id -> !bound.contains(id))
                 .toList();
         assertEquals(List.of(), unbound, "Behaviour override augments with no SkillOverride bound");
     }
@@ -83,7 +84,7 @@ class SkillAugmentBindingsTest {
     void everyBindingIsForAnOverrideAugment() {
         final List<String> strays = new ArrayList<>();
         for (SkillOverride override : overrides) {
-            final SkillAugment augment = catalogue.get(SkillAugment.normaliseId(override.getAugmentId()));
+            final SkillAugment augment = catalogue.get(override.getAugmentId());
             if (augment == null) {
                 strays.add(override + " is for no augment in the catalogue");
             } else if (!augment.getKind().isOverride()) {
@@ -94,25 +95,27 @@ class SkillAugmentBindingsTest {
     }
 
     @Test
-    @DisplayName("names a real skill of the augment's role and slot, for every skill-specific augment")
+    @DisplayName("names a skill bound in the augment's role and slot, for every skill-specific augment")
     void everyNamedSkillExists() {
         final List<String> missing = new ArrayList<>();
         for (SkillAugment augment : catalogue.values()) {
             if (augment.getTarget() != AugmentTarget.SKILL) {
                 continue;
             }
-            final List<String> names = new ArrayList<>();
-            names.add(augment.getSkillName());
-            names.addAll(augment.getAlternativeSkillNames());
-            for (String name : names) {
-                final List<Skill> named = skills.stream()
-                        .filter(skill -> skill.getName().equalsIgnoreCase(name))
-                        .filter(skill -> skill.getClassType() == augment.getSkillRole())
-                        .filter(skill -> skill.getType() == augment.getSkillType())
-                        .toList();
-                if (named.size() != 1) {
-                    missing.add(augment.getId() + " names " + augment.getSkillRole() + " " + augment.getSkillType()
-                            + " skill \"" + name + "\", which matches " + named);
+            final List<Class<? extends Skill>> named = new ArrayList<>();
+            named.add(augment.getSkill());
+            named.addAll(augment.getAlternativeSkills());
+            for (Class<? extends Skill> skillClass : named) {
+                // The class alone can't say which role or slot it is in: that is only known once the skill is built
+                final List<Skill> bound = skills.stream().filter(skillClass::isInstance).toList();
+                if (bound.size() != 1) {
+                    missing.add(augment.getId() + " names " + skillClass.getSimpleName() + ", bound " + bound.size()
+                            + " times");
+                } else if (bound.getFirst().getClassType() != augment.getSkillRole()
+                        || bound.getFirst().getType() != augment.getSkillType()) {
+                    missing.add(augment.getId() + " names " + skillClass.getSimpleName() + " as a "
+                            + augment.getSkillRole() + " " + augment.getSkillType() + " skill, but it is a "
+                            + bound.getFirst().getClassType() + " " + bound.getFirst().getType() + " skill");
                 }
             }
         }
@@ -124,7 +127,7 @@ class SkillAugmentBindingsTest {
     void everyBindingChangesASkill() {
         final List<String> idle = new ArrayList<>();
         for (SkillOverride override : overrides) {
-            final SkillAugment augment = catalogue.get(SkillAugment.normaliseId(override.getAugmentId()));
+            final SkillAugment augment = catalogue.get(override.getAugmentId());
             if (augment != null && changedSkills(override, augment).isEmpty()) {
                 idle.add(override + " targets no skill " + augment.getId() + " applies to");
             }
@@ -142,7 +145,7 @@ class SkillAugmentBindingsTest {
     void everyValueReadExists() {
         final List<String> failures = new ArrayList<>();
         for (SkillOverride override : overrides) {
-            final SkillAugment augment = catalogue.get(SkillAugment.normaliseId(override.getAugmentId()));
+            final SkillAugment augment = catalogue.get(override.getAugmentId());
             if (augment == null) {
                 continue;
             }

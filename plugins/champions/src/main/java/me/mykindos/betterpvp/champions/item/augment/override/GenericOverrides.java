@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.P
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileSkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModification;
+import me.mykindos.betterpvp.champions.item.augment.AugmentId;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentTier;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride;
 import me.mykindos.betterpvp.champions.item.augment.SkillOverride.StatChange;
@@ -25,6 +26,23 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
+
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.COOLDOWN_MULTIPLIER;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DAMAGE;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.DELAY;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.JUMPS;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.PIERCES;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.PROJECTILES;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RADIUS_MULTIPLIER;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.RANGE;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.SPREAD;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.STRENGTH;
+import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.STRENGTH_INCREASE;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.CHAIN;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.CONCENTRATED;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.ECHO;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.MULTISHOT;
+import static me.mykindos.betterpvp.champions.item.augment.SkillAugments.PIERCE;
 
 /**
  * The generic behaviour overrides of the first wave (CLANS-220), each of which works on every skill it targets that
@@ -59,23 +77,23 @@ public interface GenericOverrides {
     @Provides
     @IntoSet
     static SkillOverride multishot(Set<SkillInteraction<?>> interactions) {
-        return projectile("multishot", interactions, ProjectileSkillInteraction::allowsExtraProjectiles, tier -> {
-            final int extra = (int) tier.value("projectiles") - 1;
-            final double spread = tier.value("spread");
-            final double damage = tier.value("damage");
+        return projectile(MULTISHOT, interactions, ProjectileSkillInteraction::allowsExtraProjectiles, tier -> {
+            final int extra = (int) tier.value(PROJECTILES) - 1;
+            final double spread = tier.value(SPREAD);
+            final double damage = tier.value(DAMAGE);
             return modifiers -> modifiers.withCount(modifiers.count() + Math.max(0, extra))
                     .withSpread(Math.max(modifiers.spread(), spread))
                     .withDamageMultiplier(modifiers.damageMultiplier() * damage)
                     .withSharedHits();
-        }).withStats(StatChange.multiplier(SkillStat.COOLDOWN, "cooldown-multiplier"));
+        }).withStats(StatChange.multiplier(SkillStat.COOLDOWN, COOLDOWN_MULTIPLIER));
     }
 
     @Provides
     @IntoSet
     static SkillOverride pierce(Set<SkillInteraction<?>> interactions) {
-        return projectile("pierce", interactions, interaction -> !interaction.piercesEveryTarget(), tier -> {
-            final int pierces = (int) tier.value("pierces");
-            final double damage = tier.value("damage");
+        return projectile(PIERCE, interactions, interaction -> !interaction.piercesEveryTarget(), tier -> {
+            final int pierces = (int) tier.value(PIERCES);
+            final double damage = tier.value(DAMAGE);
             return modifiers -> modifiers.withPierces(modifiers.pierces() + pierces, damage);
         });
     }
@@ -83,10 +101,10 @@ public interface GenericOverrides {
     @Provides
     @IntoSet
     static SkillOverride chain(Set<SkillInteraction<?>> interactions) {
-        return projectile("chain", interactions, interaction -> true, tier -> {
-            final int jumps = (int) tier.value("jumps");
-            final double range = tier.value("range");
-            final double strength = tier.value("strength");
+        return projectile(CHAIN, interactions, interaction -> true, tier -> {
+            final int jumps = (int) tier.value(JUMPS);
+            final double range = tier.value(RANGE);
+            final double strength = tier.value(STRENGTH);
             return modifiers -> modifiers.withChains(modifiers.chains() + jumps, range, strength);
         });
     }
@@ -97,10 +115,10 @@ public interface GenericOverrides {
         final Map<Skill, SkillInteraction<?>> bySkill = bySkill(interactions);
         // A prepared arrow's use readies the next shot rather than firing (Tri-Shot's its volley), so recasting it
         // would only ready it again
-        return SkillOverride.wrapping("echo",
+        return SkillOverride.wrapping(ECHO,
                         skill -> bySkill.containsKey(skill) && !(skill instanceof PreparedArrowSkill),
                         (base, tier) -> echo(base, tier, echoes))
-                .withStats(StatChange.multiplier(SkillStat.COOLDOWN, "cooldown-multiplier")
+                .withStats(StatChange.multiplier(SkillStat.COOLDOWN, COOLDOWN_MULTIPLIER)
                         .and((player, skill, stat, tier) -> {
                             if (stat != SkillStat.DAMAGE && stat != SkillStat.HEALING && stat != SkillStat.DURATION
                                     || !echoes.isEchoing(player, skill)
@@ -108,7 +126,7 @@ public interface GenericOverrides {
                                 return SkillStatModification.NONE;
                             }
                             return SkillStatModification.multiplier(
-                                    tier.value("strength"));
+                                    tier.value(STRENGTH));
                         }));
     }
 
@@ -116,20 +134,20 @@ public interface GenericOverrides {
     @IntoSet
     static SkillOverride concentrated(Set<SkillInteraction<?>> interactions) {
         final Map<Skill, SkillInteraction<?>> bySkill = bySkill(interactions);
-        return SkillOverride.wrapping("concentrated", bySkill::containsKey,
+        return SkillOverride.wrapping(CONCENTRATED, bySkill::containsKey,
                         (base, tier) -> new ConcentratedInteraction<>(base))
-                .withStats(StatChange.multiplier(SkillStat.RADIUS, "radius-multiplier")
+                .withStats(StatChange.multiplier(SkillStat.RADIUS, RADIUS_MULTIPLIER)
                         .and((player, skill, stat, tier) -> stat == SkillStat.DAMAGE || stat == SkillStat.HEALING
                                 ? SkillStatModification.multiplier(
-                                1 + tier.value("strength-increase"))
+                                1 + tier.value(STRENGTH_INCREASE))
                                 : SkillStatModification.NONE));
     }
 
     private static <S extends Skill> @NotNull EchoInteraction<S> echo(@NotNull SkillInteraction<S> base,
                                                                       @NotNull SkillAugmentTier tier,
                                                                       @NotNull Echoes echoes) {
-        return new EchoInteraction<>(base, tier.value("delay"),
-                tier.value("strength"), echoes);
+        return new EchoInteraction<>(base, tier.value(DELAY),
+                tier.value(STRENGTH), echoes);
     }
 
     /**
@@ -138,7 +156,7 @@ public interface GenericOverrides {
      * @param accepts which projectile skills it can change
      * @param change  the change to the modifiers, for a tier
      */
-    static @NotNull SkillOverride projectile(@NotNull String augmentId,
+    static @NotNull SkillOverride projectile(@NotNull AugmentId augmentId,
                                              @NotNull Collection<? extends SkillInteraction<?>> interactions,
                                              @NotNull Predicate<ProjectileSkillInteraction<?, ?>> accepts,
                                              @NotNull Function<SkillAugmentTier, UnaryOperator<ProjectileModifiers>> change) {

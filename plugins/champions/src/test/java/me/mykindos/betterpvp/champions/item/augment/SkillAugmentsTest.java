@@ -96,13 +96,13 @@ class SkillAugmentsTest {
         augments.forEach(augment -> byId.put(augment.getId(), augment));
         assertEquals(3, byId.get("multishot").getFormerTiers());
         assertEquals(ItemRarity.LEGENDARY, byId.get("multishot").rarity(1));
-        assertEquals(0.70, byId.get("multishot").defaultValue("damage", 1), 1e-9);
+        assertEquals(0.70, byId.get("multishot").defaultValue(AugmentValueKeys.DAMAGE, 1), 1e-9);
         assertEquals(ItemRarity.EPIC, byId.get("pierce").rarity(1));
-        assertEquals(2, byId.get("pierce").defaultValue("pierces", 1), 1e-9);
+        assertEquals(2, byId.get("pierce").defaultValue(AugmentValueKeys.PIERCES, 1), 1e-9);
         assertEquals(ItemRarity.EPIC, byId.get("blood-pact").rarity(1));
-        assertEquals(0.75, byId.get("blood-pact").defaultValue("damage", 1), 1e-9);
+        assertEquals(0.75, byId.get("blood-pact").defaultValue(AugmentValueKeys.DAMAGE, 1), 1e-9);
         assertEquals(ItemRarity.LEGENDARY, byId.get("ambush").rarity(1));
-        assertEquals(180, byId.get("ambush").defaultValue("arc", 1), 1e-9);
+        assertEquals(180, byId.get("ambush").defaultValue(AugmentValueKeys.ARC, 1), 1e-9);
         assertEquals(1, byId.get("shadowstep").getFormerTiers());
     }
 

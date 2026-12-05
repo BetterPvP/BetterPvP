@@ -76,10 +76,11 @@ public record AugmentState(@NotNull SkillAugment augment, @NotNull List<List<Dou
     }
 
     /**
-     * @return the value named {@code valueName} at {@code tier}
+     * @return the value {@code key} at {@code tier}
+     * @throws IllegalArgumentException if the augment doesn't declare {@code key}
      */
-    public double value(@NotNull String valueName, int tier) {
-        return values(tier).get(augment.valueIndex(valueName));
+    public double value(@NotNull AugmentValueKey key, int tier) {
+        return values(tier).get(augment.valueIndex(key));
     }
 
     /**

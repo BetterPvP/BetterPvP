@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.core.combat.CombatConfig;
 import me.mykindos.betterpvp.core.command.CommandsConfig;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cutscene.CutsceneConfig;
+import me.mykindos.betterpvp.core.database.DatabaseConfig;
 import me.mykindos.betterpvp.core.discord.DiscordConfig;
 import me.mykindos.betterpvp.core.effects.ProtectionConfig;
 import me.mykindos.betterpvp.core.energy.EnergyConfig;
@@ -73,6 +74,12 @@ interface CoreConfigModule {
     @Singleton
     static TypedConfig<CutsceneConfig> cutsceneConfig(Core core) {
         return TypedConfig.of(core, "config", CutsceneConfig::read);
+    }
+
+    @Provides
+    @Singleton
+    static TypedConfig<DatabaseConfig> databaseConfig(Core core) {
+        return TypedConfig.of(core, "config", DatabaseConfig::read);
     }
 
     @Provides

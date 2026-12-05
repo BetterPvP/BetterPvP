@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.framework.feature;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
+import org.postgresql.ds.common.BaseDataSource;
 import me.mykindos.betterpvp.core.database.AsyncDSLContext;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.connection.IDatabaseConnection;
@@ -108,7 +109,12 @@ public final class TestPostgres {
     private static DataSource pooled(String name) {
         final HikariConfig config = new HikariConfig();
         config.setPoolName(name);
-        config.setDataSource(server().getDatabase("postgres", name));
+        final DataSource database = server().getDatabase("postgres", name);
+        if (database instanceof BaseDataSource driver) {
+            // As a server's pool does, so batch inserts reach Postgres as multi-row inserts here too
+            driver.setReWriteBatchedInserts(true);
+        }
+        config.setDataSource(database);
         config.setMaximumPoolSize(4);
         config.setMinimumIdle(0);
         config.setIdleTimeout(TimeUnit.SECONDS.toMillis(10));

@@ -21,9 +21,9 @@ import org.bukkit.block.banner.Pattern;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BannerMeta;
 import org.jetbrains.annotations.Nullable;
+import org.jooq.BatchBindStep;
 import org.jooq.DSLContext;
 import org.jooq.Field;
-import org.jooq.Query;
 import org.jooq.Record1;
 import org.jooq.Record2;
 import org.jooq.Result;
@@ -40,6 +40,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLANS;
@@ -57,7 +58,8 @@ public class ClanRepository implements IRepository<Clan> {
     private final PropertyMapper propertyMapper;
     private final ClanMemberStore members;
 
-    private final ConcurrentHashMap<String, Query> queuedPropertyUpdates;
+    /** Property values waiting for the next batch, by clan and property. */
+    private final ConcurrentHashMap<QueuedProperty, String> queuedPropertyUpdates;
 
     @Inject
     ClanRepository(Database database, PropertyMapper propertyMapper, ClanMemberStore members) {
@@ -269,34 +271,43 @@ public class ClanRepository implements IRepository<Clan> {
         propertyMapper.parseProperties(properties, clan);
     }
 
-    public void saveProperty(Clan clan, String property, Object value) {
-        Query query = database.getDslContext()
-                .insertInto(CLAN_PROPERTIES)
-                .set(CLAN_PROPERTIES.CLAN, clan.getId())
-                .set(CLAN_PROPERTIES.PROPERTY, property)
-                .set(CLAN_PROPERTIES.VALUE, value.toString())
-                .onDuplicateKeyUpdate()
-                .set(CLAN_PROPERTIES.VALUE, value.toString());
-
-        queuedPropertyUpdates.put(clan.getId() + property, query);
+    private record QueuedProperty(long clan, String property) {
     }
 
-    public void processPropertyUpdates(boolean async) {
-        ConcurrentHashMap<String, Query> statements = new ConcurrentHashMap<>(queuedPropertyUpdates);
-        queuedPropertyUpdates.clear();
+    public void saveProperty(Clan clan, String property, Object value) {
+        queuedPropertyUpdates.put(new QueuedProperty(clan.getId(), property), value.toString());
+    }
 
-        List<Query> statementList = statements.values().stream().toList();
+    /** Upserts every queued value in one bound batch, which the driver sends as multi-row inserts. */
+    public void processPropertyUpdates(boolean async) {
+        final Map<QueuedProperty, String> taken = new HashMap<>(queuedPropertyUpdates);
+        // A value queued again since the copy is newer, so it stays for the next batch
+        taken.forEach(queuedPropertyUpdates::remove);
+        if (taken.isEmpty()) {
+            return;
+        }
+
+        final Consumer<DSLContext> write = ctx -> {
+            final BatchBindStep batch = ctx.batch(ctx.insertInto(CLAN_PROPERTIES, CLAN_PROPERTIES.CLAN,
+                            CLAN_PROPERTIES.PROPERTY, CLAN_PROPERTIES.VALUE)
+                    .values((Long) null, null, null)
+                    .onConflict(CLAN_PROPERTIES.CLAN, CLAN_PROPERTIES.PROPERTY)
+                    .doUpdate()
+                    .set(CLAN_PROPERTIES.VALUE, DSL.excluded(CLAN_PROPERTIES.VALUE)));
+            taken.forEach((key, value) -> batch.bind(key.clan(), key.property(), value));
+            batch.execute();
+        };
         if (async) {
-            database.getAsyncDslContext().executeAsyncVoid(ctx -> ctx.batch(statementList).execute())
+            database.getAsyncDslContext().executeAsyncVoid(write)
                     .exceptionally(ex -> {
                         log.error("Failed to process clan property updates", ex).submit();
                         return null;
                     });
         } else {
-            database.getDslContext().batch(statementList).execute();
+            write.accept(database.getDslContext());
         }
 
-        log.info("Updated clan properties with {} queries", statements.size()).submit();
+        log.info("Updated clan properties with {} rows", taken.size()).submit();
     }
 
     @Override
@@ -343,7 +354,7 @@ public class ClanRepository implements IRepository<Clan> {
 
     /** Drops property writes still waiting for a clan that is gone, so the next batch does not fail on it. */
     public void forgetQueuedProperties(Clan clan) {
-        queuedPropertyUpdates.entrySet().removeIf(entry -> entry.getKey().startsWith(String.valueOf(clan.getId())));
+        queuedPropertyUpdates.keySet().removeIf(key -> key.clan() == clan.getId());
     }
 
     public void updateClanCore(Clan clan) {

@@ -16,23 +16,22 @@ import me.mykindos.betterpvp.core.client.stats.StatBuilder;
 import me.mykindos.betterpvp.core.client.stats.impl.IStat;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.database.Database;
-import me.mykindos.betterpvp.core.database.jooq.Routines;
 import me.mykindos.betterpvp.core.database.mappers.PropertyMapper;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import org.jetbrains.annotations.Nullable;
-import org.jooq.Condition;
+import org.jooq.BatchBindStep;
 import org.jooq.DSLContext;
-import org.jooq.Field;
-import org.jooq.JSONB;
-import org.jooq.Query;
 import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -41,9 +40,9 @@ import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENT_IPS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENT_NAME_HISTORY;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENT_PROPERTIES;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENT_REWARDS;
-import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENT_STAT_TOTALS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.GAMER_PROPERTIES;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.IGNORES;
+import static me.mykindos.betterpvp.core.database.jooq.Tables.PLAYER_STATES;
 import static me.mykindos.betterpvp.core.utilities.SnowflakeIdGenerator.ID_GENERATOR;
 
 @CustomLog
@@ -188,54 +187,67 @@ public class ClientSQLLayer {
         writes.saveGamerProperty(gamer, property, value, ceiling);
     }
 
-    static Query clientProperty(DSLContext ctx, long client, UUID player, String property, String value,
-                                @Nullable Long ceiling) {
-        if (ceiling == null) {
-            return ctx.insertInto(CLIENT_PROPERTIES)
-                    .set(CLIENT_PROPERTIES.CLIENT, client)
-                    .set(CLIENT_PROPERTIES.PROPERTY, property)
-                    .set(CLIENT_PROPERTIES.VALUE, value)
+    /** A queued property value and the lease it was written under. The realm is null for a client property. */
+    record PropertyWrite(long client, UUID player, @Nullable Integer realm, String property, String value,
+                         @Nullable Long ceiling) {
+    }
+
+    /**
+     * Upserts {@code rows} in one bound batch per table, which the driver sends as multi-row inserts. A row written under
+     * a lease is left out once a newer owner has fenced its player. Each player's fence is read once and locked until the
+     * caller's transaction ends, so no owner can fence them between the check and the write.
+     */
+    static void writeProperties(DSLContext ctx, Collection<PropertyWrite> rows) {
+        final Map<UUID, Long> fences = fences(ctx, rows);
+        // Sorted, so concurrent flushes lock rows in the same order, and one value per row, as a multi-row upsert needs
+        final TreeMap<String, PropertyWrite> owned = new TreeMap<>();
+        for (PropertyWrite row : rows) {
+            final Long fence = fences.get(row.player());
+            if (row.ceiling() == null || fence == null || fence < row.ceiling()) {
+                owned.put(row.client() + "/" + row.realm() + "/" + row.property(), row);
+            }
+        }
+        final List<PropertyWrite> client = owned.values().stream().filter(row -> row.realm() == null).toList();
+        final List<PropertyWrite> gamer = owned.values().stream().filter(row -> row.realm() != null).toList();
+        if (!client.isEmpty()) {
+            final BatchBindStep batch = ctx.batch(ctx.insertInto(CLIENT_PROPERTIES, CLIENT_PROPERTIES.CLIENT,
+                            CLIENT_PROPERTIES.PROPERTY, CLIENT_PROPERTIES.VALUE)
+                    .values((Long) null, null, null)
                     .onConflict(CLIENT_PROPERTIES.CLIENT, CLIENT_PROPERTIES.PROPERTY)
                     .doUpdate()
-                    .set(CLIENT_PROPERTIES.VALUE, value);
+                    .set(CLIENT_PROPERTIES.VALUE, DSL.excluded(CLIENT_PROPERTIES.VALUE)));
+            client.forEach(row -> batch.bind(row.client(), row.property(), row.value()));
+            batch.execute();
         }
-        final Condition current = stillOwned(player, ceiling);
-        return ctx.insertInto(CLIENT_PROPERTIES, CLIENT_PROPERTIES.CLIENT, CLIENT_PROPERTIES.PROPERTY, CLIENT_PROPERTIES.VALUE)
-                .select(DSL.select(DSL.val(client), DSL.val(property), DSL.val(value)).where(current))
-                .onConflict(CLIENT_PROPERTIES.CLIENT, CLIENT_PROPERTIES.PROPERTY)
-                .doUpdate()
-                .set(CLIENT_PROPERTIES.VALUE, value)
-                .where(current);
-    }
-
-    static Query gamerProperty(DSLContext ctx, long client, UUID player, int realm, String property, String value,
-                               @Nullable Long ceiling) {
-        if (ceiling == null) {
-            return ctx.insertInto(GAMER_PROPERTIES)
-                    .set(GAMER_PROPERTIES.CLIENT, client)
-                    .set(GAMER_PROPERTIES.REALM, realm)
-                    .set(GAMER_PROPERTIES.PROPERTY, property)
-                    .set(GAMER_PROPERTIES.VALUE, value)
+        if (!gamer.isEmpty()) {
+            final BatchBindStep batch = ctx.batch(ctx.insertInto(GAMER_PROPERTIES, GAMER_PROPERTIES.CLIENT,
+                            GAMER_PROPERTIES.REALM, GAMER_PROPERTIES.PROPERTY, GAMER_PROPERTIES.VALUE)
+                    .values((Long) null, null, null, null)
                     .onConflict(GAMER_PROPERTIES.CLIENT, GAMER_PROPERTIES.REALM, GAMER_PROPERTIES.PROPERTY)
                     .doUpdate()
-                    .set(GAMER_PROPERTIES.VALUE, value);
+                    .set(GAMER_PROPERTIES.VALUE, DSL.excluded(GAMER_PROPERTIES.VALUE)));
+            gamer.forEach(row -> batch.bind(row.client(), row.realm(), row.property(), row.value()));
+            batch.execute();
         }
-        final Condition current = stillOwned(player, ceiling);
-        return ctx.insertInto(GAMER_PROPERTIES, GAMER_PROPERTIES.CLIENT, GAMER_PROPERTIES.REALM, GAMER_PROPERTIES.PROPERTY,
-                        GAMER_PROPERTIES.VALUE)
-                .select(DSL.select(DSL.val(client), DSL.val(realm), DSL.val(property), DSL.val(value)).where(current))
-                .onConflict(GAMER_PROPERTIES.CLIENT, GAMER_PROPERTIES.REALM, GAMER_PROPERTIES.PROPERTY)
-                .doUpdate()
-                .set(GAMER_PROPERTIES.VALUE, value)
-                .where(current);
     }
 
-    /** No server has fenced the player's saved state at or above {@code ceiling}, the mark of a newer lease. */
-    private static Condition stillOwned(UUID player, long ceiling) {
-        return DSL.notExists(DSL.selectOne()
-                .from(DSL.table(DSL.name("player_states")))
-                .where(DSL.field(DSL.name("player_states", "client"), SQLDataType.UUID).eq(player))
-                .and(DSL.field(DSL.name("player_states", "version"), SQLDataType.BIGINT).ge(ceiling)));
+    /** The saved version of each player written under a lease, locked against a newer owner's fence. */
+    private static Map<UUID, Long> fences(DSLContext ctx, Collection<PropertyWrite> rows) {
+        final UUID[] players = rows.stream()
+                .filter(row -> row.ceiling() != null)
+                .map(PropertyWrite::player)
+                .distinct()
+                .sorted()
+                .toArray(UUID[]::new);
+        if (players.length == 0) {
+            return Map.of();
+        }
+        return ctx.select(PLAYER_STATES.CLIENT, PLAYER_STATES.VERSION)
+                .from(PLAYER_STATES)
+                .where(PLAYER_STATES.CLIENT.eq(DSL.any(players)))
+                .orderBy(PLAYER_STATES.CLIENT)
+                .forShare()
+                .fetchMap(PLAYER_STATES.CLIENT, PLAYER_STATES.VERSION);
     }
 
     /** Client properties of the player written on this server and not yet saved. */
@@ -258,21 +270,44 @@ public class ClientSQLLayer {
         return writes.flushStats(clients, realm);
     }
 
+    /** A gain to add to a player's stored total of a stat. */
+    record StatGain(long client, int realm, IStat stat, long amount) {
+    }
+
     /**
-     * Adds to the stored total, so every server can count for a player without overwriting another's count. Totals are
+     * Adds to the stored totals, so every server can count for a player without overwriting another's count. Totals are
      * keyed on a hash Postgres derives from the stat's type and data, so equal jsonb data reaches the same total whatever
-     * order its keys were written in, as it did when the data itself was the key.
+     * order its keys were written in, as it did when the data itself was the key. The gains go in one statement, which
+     * sums those that reach the same total first, since one upsert cannot touch a row twice.
      */
-    static Query addStat(DSLContext ctx, long client, int realm, IStat stat, long amount) {
-        final Field<String> type = DSL.val(stat.getStatType());
-        final Field<JSONB> data = DSL.val(JSONB.jsonb(stat.getJsonData() == null ? "{}" : stat.getJsonData().toString()));
-        return ctx.insertInto(CLIENT_STAT_TOTALS, CLIENT_STAT_TOTALS.CLIENT, CLIENT_STAT_TOTALS.REALM,
-                        CLIENT_STAT_TOTALS.STAT_KEY, CLIENT_STAT_TOTALS.STAT_TYPE, CLIENT_STAT_TOTALS.STAT_DATA,
-                        CLIENT_STAT_TOTALS.STAT)
-                .values(DSL.val(client), DSL.val(realm), Routines.statKey(type, data), type, data, DSL.val(amount))
-                .onConflict(CLIENT_STAT_TOTALS.CLIENT, CLIENT_STAT_TOTALS.REALM, CLIENT_STAT_TOTALS.STAT_KEY)
-                .doUpdate()
-                .set(CLIENT_STAT_TOTALS.STAT, CLIENT_STAT_TOTALS.STAT.plus(amount));
+    static void addStats(DSLContext ctx, Collection<StatGain> gains) {
+        if (gains.isEmpty()) {
+            return;
+        }
+        final Long[] clients = new Long[gains.size()];
+        final Integer[] realms = new Integer[gains.size()];
+        final String[] types = new String[gains.size()];
+        final String[] data = new String[gains.size()];
+        final Long[] amounts = new Long[gains.size()];
+        int i = 0;
+        for (StatGain gain : gains) {
+            clients[i] = gain.client();
+            realms[i] = gain.realm();
+            types[i] = gain.stat().getStatType();
+            data[i] = gain.stat().getJsonData() == null ? "{}" : gain.stat().getJsonData().toString();
+            amounts[i++] = gain.amount();
+        }
+        ctx.execute("""
+                        INSERT INTO client_stat_totals (client, realm, stat_key, stat_type, stat_data, stat)
+                        SELECT client, realm, key, min(type), (array_agg(data))[1], sum(amount)
+                        FROM (SELECT g.client, g.realm, g.type, g.data::jsonb AS data, stat_key(g.type, g.data::jsonb) AS key, g.amount
+                              FROM unnest({0}, {1}, {2}, {3}, {4}) AS g(client, realm, type, data, amount)) gains
+                        GROUP BY client, realm, key
+                        ORDER BY client, realm, key
+                        ON CONFLICT (client, realm, stat_key) DO UPDATE SET stat = client_stat_totals.stat + excluded.stat""",
+                DSL.val(clients, SQLDataType.BIGINT.array()), DSL.val(realms, SQLDataType.INTEGER.array()),
+                DSL.val(types, SQLDataType.VARCHAR.array()), DSL.val(data, SQLDataType.CLOB.array()),
+                DSL.val(amounts, SQLDataType.BIGINT.array()));
     }
 
     public List<String> getPreviousNames(Client client) {

@@ -109,7 +109,7 @@ public class ProgressionMining extends TableImpl<ProgressionMiningRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.IDX_PROGRESSION_MINING_CLIENT_SEASON_MATERIAL, Indexes.IDX_PROGRESSION_MINING_SEASON_MATERIAL);
+        return Arrays.asList(Indexes.IDX_PROGRESSION_MINING_SEASON_MATERIAL);
     }
 
     @Override

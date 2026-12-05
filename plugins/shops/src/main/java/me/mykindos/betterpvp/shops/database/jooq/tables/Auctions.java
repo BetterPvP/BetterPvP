@@ -192,7 +192,7 @@ public class Auctions extends TableImpl<AuctionsRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.AUCTIONS_SERVER_SEASON_GAMER_INDEX, Indexes.IDX_AUCTIONS_ON_THE_BOOKS);
+        return Arrays.asList(Indexes.IDX_AUCTIONS_ON_THE_BOOKS);
     }
 
     @Override

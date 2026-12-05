@@ -100,21 +100,14 @@ public interface GenericOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride echo(Echoes echoes) {
-        return SkillOverride.wrapping(ECHO, (base, tier) -> echo(base, tier, echoes));
+    static SkillOverride echo(EchoInteraction.Factory<Skill> echo) {
+        return SkillOverride.wrapping(ECHO, (base, tier) -> echo.create(base, tier.value(DELAY), tier.value(STRENGTH)));
     }
 
     @Provides
     @IntoSet
     static SkillOverride concentrated() {
         return SkillOverride.wrapping(CONCENTRATED, (base, tier) -> new ConcentratedInteraction<>(base));
-    }
-
-    private static <S extends Skill> @NotNull EchoInteraction<S> echo(@NotNull SkillInteraction<S> base,
-                                                                      @NotNull SkillAugmentTier tier,
-                                                                      @NotNull Echoes echoes) {
-        return new EchoInteraction<>(base, tier.value(DELAY),
-                tier.value(STRENGTH), echoes);
     }
 
     /**

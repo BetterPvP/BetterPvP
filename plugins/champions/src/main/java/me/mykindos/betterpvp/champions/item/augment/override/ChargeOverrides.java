@@ -51,11 +51,12 @@ public final class ChargeOverrides {
 
     /**
      * @param augmentId the augment's id
-     * @param charges   the charge pool
+     * @param charges   builds the charge-paying behaviour around a skill's own
      * @return the override giving each skill its augment rewrites the augment's {@code charges} uses in all
      */
-    public static @NotNull SkillOverride extraCharges(@NotNull AugmentId augmentId, @NotNull SkillCharges charges) {
-        return SkillOverride.wrapping(augmentId, (base, tier) -> new ChargesInteraction<>(base, charges));
+    public static @NotNull SkillOverride extraCharges(@NotNull AugmentId augmentId,
+                                                      @NotNull ChargesInteraction.Factory<Skill> charges) {
+        return SkillOverride.wrapping(augmentId, (base, tier) -> charges.create(base));
     }
 
     /**

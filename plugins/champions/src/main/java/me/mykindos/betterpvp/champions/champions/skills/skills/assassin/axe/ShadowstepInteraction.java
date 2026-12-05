@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
@@ -37,10 +40,17 @@ public class ShadowstepInteraction extends SkillInteraction<Blink> {
 
     private final TeleportRules teleportRules;
 
-    public ShadowstepInteraction(@NotNull Blink skill, @NotNull SkillLevelService levels, @NotNull SkillCosts costs,
-                                 @NotNull TeleportRules teleportRules) {
+    @AssistedInject
+    public ShadowstepInteraction(@Assisted @NotNull Blink skill, @NotNull SkillLevelService levels,
+                                 @NotNull SkillCosts costs, @NotNull TeleportRules teleportRules) {
         super(skill, InteractionInputs.RIGHT_CLICK, levels, costs);
         this.teleportRules = teleportRules;
+    }
+
+    /** Builds it from what it rewrites. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull ShadowstepInteraction create(@NotNull Blink skill);
     }
 
     @Override

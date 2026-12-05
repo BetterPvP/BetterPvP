@@ -121,12 +121,15 @@ class BehaviourAugmentsTest {
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(worn.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.copyOf(interactions)),
-                List.of(AssassinOverrides.shadowstep(blink, levels, costs, mock(TeleportRules.class)),
-                        AssassinOverrides.ambush(backstab, levels, costs),
+                List.of(AssassinOverrides.shadowstep(blink,
+                                skill -> new ShadowstepInteraction(skill, levels, costs, mock(TeleportRules.class))),
+                        AssassinOverrides.ambush(backstab,
+                                (skill, arc) -> new AmbushInteraction(skill, levels, costs, arc)),
                         GenericOverrides.multishot(),
                         GenericOverrides.pierce(),
                         GenericOverrides.chain(),
-                        GenericOverrides.echo(echoes),
+                        GenericOverrides.echo(
+                                (own, delay, strength) -> new EchoInteraction<>(own, delay, strength, echoes)),
                         GenericOverrides.concentrated()));
         stats = TestOverrideStats.of(overrides);
     }
@@ -319,7 +322,8 @@ class BehaviourAugmentsTest {
         final AugmentSkillOverrides rewriting = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(worn.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(own)),
-                List.of(GenericOverrides.multishot(), GenericOverrides.echo(echoes)));
+                List.of(GenericOverrides.multishot(), GenericOverrides.echo(
+                        (wrapped, delay, strength) -> new EchoInteraction<>(wrapped, delay, strength, echoes))));
         final OverrideStatModifier rewritingStats = TestOverrideStats.of(rewriting);
 
         // Multishot is found first, but Echo is what runs, so its numbers are the ones that apply

@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.axe;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.core.effects.EffectManager;
@@ -16,11 +19,18 @@ public class FleetfootInteraction extends AgilityInteraction {
 
     private final int speedLevel;
 
-    public FleetfootInteraction(@NotNull AgilityInteraction agility, @NotNull SkillLevelService levels,
+    @AssistedInject
+    public FleetfootInteraction(@Assisted @NotNull AgilityInteraction agility, @NotNull SkillLevelService levels,
                                 @NotNull SkillCosts costs, @NotNull EffectManager effects,
-                                @NotNull ActorStateStore state, int speedLevel) {
+                                @NotNull ActorStateStore state, @Assisted int speedLevel) {
         super(agility.getSkill(), levels, costs, effects, state);
         this.speedLevel = speedLevel;
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull FleetfootInteraction create(@NotNull AgilityInteraction agility, int speedLevel);
     }
 
     /** @return the level of Speed it gives */

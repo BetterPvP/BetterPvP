@@ -130,7 +130,7 @@ class SkillChargesTest {
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(sockets.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(base)),
-                List.of(ChargeOverrides.extraCharges(TWIN_EDGE, charges),
+                List.of(ChargeOverrides.extraCharges(TWIN_EDGE, own -> new ChargesInteraction<>(own, charges)),
                         ChargeOverrides.raiseChargeCap(OVERCHARGE)));
         modifier[0] = TestOverrideStats.of(overrides);
         base = new Base(sever, costs);

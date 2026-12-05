@@ -120,13 +120,14 @@ class AssassinAugmentsTest {
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(worn.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(severBase, slashBase, leapBase, recallBase, smokeBombBase)),
-                List.of(AssassinOverrides.twinEdge(charges),
+                List.of(AssassinOverrides.twinEdge(own -> new ChargesInteraction<>(own, charges)),
                         AssassinOverrides.frenzy(slashBase),
-                        AssassinOverrides.bounding(charges),
+                        AssassinOverrides.bounding(own -> new ChargesInteraction<>(own, charges)),
                         AssassinOverrides.springheel(leapBase),
-                        AssassinOverrides.secondChance(charges),
-                        AssassinOverrides.rewind(recallBase, cooldowns),
-                        AssassinOverrides.vanishingAct(smokeBombBase, cooldowns)));
+                        AssassinOverrides.secondChance(own -> new ChargesInteraction<>(own, charges)),
+                        AssassinOverrides.rewind(recallBase, own -> new AxeReadyInteraction<>(own, cooldowns)),
+                        AssassinOverrides.vanishingAct(smokeBombBase,
+                                own -> new AxeReadyInteraction<>(own, cooldowns))));
         stats = TestOverrideStats.of(overrides);
     }
 

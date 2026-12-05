@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import org.bukkit.entity.Player;
@@ -17,10 +20,17 @@ public class AmbushInteraction extends BackstabInteraction {
     /**
      * @param arc the whole arc behind the target that counts, in degrees
      */
-    public AmbushInteraction(@NotNull Backstab skill, @NotNull SkillLevelService levels, @NotNull SkillCosts costs,
-                             double arc) {
+    @AssistedInject
+    public AmbushInteraction(@Assisted @NotNull Backstab skill, @NotNull SkillLevelService levels,
+                             @NotNull SkillCosts costs, @Assisted double arc) {
         super(skill, levels, costs);
         this.arc = arc;
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull AmbushInteraction create(@NotNull Backstab skill, double arc);
     }
 
     public double getArc() {

@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrows;
@@ -50,15 +53,28 @@ public class ClusterBombInteraction extends ExplosiveArrowInteraction {
     private final double damageShare;
     private final double radiusMultiplier;
 
-    public ClusterBombInteraction(@NotNull ExplosiveArrowInteraction explosiveArrow, @NotNull SkillLevelService levels,
-                                  @NotNull SkillCosts costs, @NotNull PreparedArrows arrows,
-                                  @NotNull Champions champions, @NotNull DamageEventProcessor damage, int bomblets,
-                                  double delaySeconds, double damageShare, double radiusMultiplier) {
+    @AssistedInject
+    public ClusterBombInteraction(@Assisted @NotNull ExplosiveArrowInteraction explosiveArrow,
+                                  @NotNull SkillLevelService levels, @NotNull SkillCosts costs,
+                                  @NotNull PreparedArrows arrows, @NotNull Champions champions,
+                                  @NotNull DamageEventProcessor damage, @Assisted int bomblets,
+                                  @Assisted("delaySeconds") double delaySeconds,
+                                  @Assisted("damageShare") double damageShare,
+                                  @Assisted("radiusMultiplier") double radiusMultiplier) {
         super(explosiveArrow.getSkill(), levels, costs, arrows, champions, damage);
         this.bomblets = bomblets;
         this.delaySeconds = delaySeconds;
         this.damageShare = damageShare;
         this.radiusMultiplier = radiusMultiplier;
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull ClusterBombInteraction create(@NotNull ExplosiveArrowInteraction explosiveArrow, int bomblets,
+                                               @Assisted("delaySeconds") double delaySeconds,
+                                               @Assisted("damageShare") double damageShare,
+                                               @Assisted("radiusMultiplier") double radiusMultiplier);
     }
 
     @Override

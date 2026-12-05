@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.charges;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.WrappingSkillInteraction;
@@ -20,9 +23,16 @@ public class ChargesInteraction<S extends Skill> extends WrappingSkillInteractio
 
     private final SkillCharges charges;
 
-    public ChargesInteraction(@NotNull SkillInteraction<S> base, @NotNull SkillCharges charges) {
+    @AssistedInject
+    public ChargesInteraction(@Assisted @NotNull SkillInteraction<S> base, @NotNull SkillCharges charges) {
         super(base);
         this.charges = charges;
+    }
+
+    /** Builds the charge-paying behaviour around a skill's own. */
+    @AssistedFactory
+    public interface Factory<S extends Skill> {
+        @NotNull ChargesInteraction<S> create(@NotNull SkillInteraction<S> base);
     }
 
     @Override

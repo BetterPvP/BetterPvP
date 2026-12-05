@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import me.mykindos.betterpvp.champions.champions.skills.charges.SkillCooldowns;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectiles;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
@@ -28,14 +31,21 @@ public class QuickdrawInteraction extends TriShotInteraction {
     private final SkillCooldowns cooldowns;
     private final double secondsPerHit;
 
-    public QuickdrawInteraction(@NotNull TriShotInteraction triShot, @NotNull SkillLevelService levels,
+    @AssistedInject
+    public QuickdrawInteraction(@Assisted @NotNull TriShotInteraction triShot, @NotNull SkillLevelService levels,
                                 @NotNull SkillCosts costs, @NotNull ActorStateStore state,
                                 @NotNull SkillProjectiles projectiles, @NotNull DamageEventProcessor damage,
-                                @NotNull SkillCooldowns cooldowns, double secondsPerHit) {
+                                @NotNull SkillCooldowns cooldowns, @Assisted double secondsPerHit) {
         super(triShot.getSkill(), levels, costs, state, projectiles, damage);
         this.state = state;
         this.cooldowns = cooldowns;
         this.secondsPerHit = secondsPerHit;
+    }
+
+    /** Builds it from what it rewrites and the augment tier's values. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull QuickdrawInteraction create(@NotNull TriShotInteraction triShot, double secondsPerHit);
     }
 
     /** @return seconds each hit takes off the cooldown */

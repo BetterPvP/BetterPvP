@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.charges.SkillCooldowns;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
@@ -23,9 +26,16 @@ public class AxeReadyInteraction<S extends Skill> extends WrappingSkillInteracti
 
     private final SkillCooldowns cooldowns;
 
-    public AxeReadyInteraction(@NotNull SkillInteraction<S> base, @NotNull SkillCooldowns cooldowns) {
+    @AssistedInject
+    public AxeReadyInteraction(@Assisted @NotNull SkillInteraction<S> base, @NotNull SkillCooldowns cooldowns) {
         super(base);
         this.cooldowns = cooldowns;
+    }
+
+    /** Builds the behaviour around a skill's own. */
+    @AssistedFactory
+    public interface Factory<S extends Skill> {
+        @NotNull AxeReadyInteraction<S> create(@NotNull SkillInteraction<S> base);
     }
 
     @Override

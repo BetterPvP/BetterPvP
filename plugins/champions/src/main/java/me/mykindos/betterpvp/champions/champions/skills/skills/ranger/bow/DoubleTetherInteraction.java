@@ -1,5 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.bow;
 
+import dagger.assisted.Assisted;
+import dagger.assisted.AssistedFactory;
+import dagger.assisted.AssistedInject;
 import me.mykindos.betterpvp.champions.champions.skills.charges.SkillCharges;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrows;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
@@ -36,12 +39,19 @@ public class DoubleTetherInteraction extends RopedArrowInteraction {
 
     private final SkillCharges charges;
 
-    public DoubleTetherInteraction(@NotNull RopedArrowInteraction ropedArrow, @NotNull SkillLevelService levels,
-                                   @NotNull SkillCosts costs, @NotNull PreparedArrows arrows,
-                                   @NotNull TaskScheduler tasks, @NotNull EffectManager effects,
-                                   @NotNull SkillCharges charges) {
+    @AssistedInject
+    public DoubleTetherInteraction(@Assisted @NotNull RopedArrowInteraction ropedArrow,
+                                   @NotNull SkillLevelService levels, @NotNull SkillCosts costs,
+                                   @NotNull PreparedArrows arrows, @NotNull TaskScheduler tasks,
+                                   @NotNull EffectManager effects, @NotNull SkillCharges charges) {
         super(ropedArrow.getSkill(), levels, costs, arrows, tasks, effects);
         this.charges = charges;
+    }
+
+    /** Builds it from what it rewrites. */
+    @AssistedFactory
+    public interface Factory {
+        @NotNull DoubleTetherInteraction create(@NotNull RopedArrowInteraction ropedArrow);
     }
 
     /**

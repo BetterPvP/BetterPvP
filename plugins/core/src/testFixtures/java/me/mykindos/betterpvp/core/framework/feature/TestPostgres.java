@@ -130,6 +130,7 @@ public final class TestPostgres {
                 .dataSource(source)
                 .locations(location)
                 .baselineOnMigrate(true)
+                .outOfOrder(true)
                 // Flyway otherwise holds its lock in an open transaction, which CREATE INDEX CONCURRENTLY waits on forever
                 .configuration(Map.of("flyway.postgresql.transactional.lock", "false"))
                 .load()

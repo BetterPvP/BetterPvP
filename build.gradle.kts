@@ -124,6 +124,29 @@ subprojects {
         options.compilerArgs.add("-Xlint:deprecation")
     }
 
+    // Lists each <name>-migrations folder's migrations in its versions.list, so a server can tell from the history
+    // tables alone that a module has nothing to apply and skip Flyway (core's SchemaMigrator)
+    val migrationResources = layout.projectDirectory.dir("src/main/resources")
+    val migrationFiles = fileTree(migrationResources) { include("*-migrations/**/V*__*.sql") }
+    val migrationVersions = tasks.register("migrationVersions") {
+        val output = layout.buildDirectory.dir("generated/migration-versions")
+        inputs.files(migrationFiles).withPropertyName("migrations")
+        outputs.dir(output)
+        doLast {
+            val root = output.get().asFile
+            root.deleteRecursively()
+            val paths = mutableListOf<String>()
+            migrationFiles.visit { if (!isDirectory) paths += relativePath.pathString }
+            paths.groupBy({ it.substringBefore('/') }, { it.substringAfter('/') }).forEach { (folder, files) ->
+                root.resolve("$folder/versions.list").apply {
+                    parentFile.mkdirs()
+                    writeText(files.sorted().joinToString("\n", postfix = "\n"))
+                }
+            }
+        }
+    }
+    the<SourceSetContainer>()["main"].resources.srcDir(migrationVersions)
+
 
     // Make tests use JUnit
     tasks {

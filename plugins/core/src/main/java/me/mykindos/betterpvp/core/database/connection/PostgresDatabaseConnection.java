@@ -7,10 +7,8 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.database.ConnectionData;
-import org.flywaydb.core.Flyway;
 
 import javax.sql.DataSource;
-import java.util.Map;
 
 @Singleton
 @CustomLog
@@ -18,13 +16,15 @@ public class PostgresDatabaseConnection implements IDatabaseConnection {
 
     private final Core core;
     private ConnectionData dataSource;
+    private final SchemaMigrator migrator;
 
     @Inject
     public PostgresDatabaseConnection(Core core) {
         this.core = core;
         configureHikari("core.database.global");
-        // Run core migrations immediately so the schema exists before any other beans
-        // (e.g. PropertyMapper) attempt to query the database during Guice injection.
+        migrator = new SchemaMigrator(dataSource.getDataSource());
+        // Core's migrations run here, once per boot, so the schema exists before any service built after this one
+        // (PropertyMapper, for one) queries it
         runDatabaseMigrations(getClass().getClassLoader(), "classpath:core-migrations/postgres/", "global");
     }
 
@@ -59,20 +59,9 @@ public class PostgresDatabaseConnection implements IDatabaseConnection {
     public void runDatabaseMigrations(ClassLoader classLoader, String location, String name) {
 
         try {
-            var flyway = Flyway.configure(classLoader)
-                    .table(name + "_schema_history")
-                    .dataSource(dataSource.getDataSource())
-                    .locations(location)
-                    .baselineOnMigrate(true)
-                    .validateOnMigrate(false)
-                    // Flyway otherwise holds its lock in an open transaction, which CREATE INDEX CONCURRENTLY waits on forever
-                    .configuration(Map.of("flyway.postgresql.transactional.lock", "false"))
-                    .load();
-
-            flyway.repair();
-            flyway.migrate();
+            migrator.migrate(classLoader, location, name);
         } catch (Exception ex) {
-            log.error("Please correctly configure the Postgres database connection in the core plugin config.", ex).submit();
+            log.error("Could not migrate the {} schema. Check the Postgres connection in the core plugin config.", name, ex).submit();
         }
 
     }

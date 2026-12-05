@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.champions.champions.skills.data.SkillWeapons;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageModifier;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -90,8 +91,9 @@ public class SwordsmanshipInteraction extends SkillInteraction<Swordsmanship> {
         // The out-of-combat time is read in milliseconds here, as the listener did
         if (!UtilTime.elapsed(gamer.getLastDamaged(), (long) skill.getTimeOutOfCombat(level))) return;
         if (!cooldowns.use(cur, skill.getName(), skill.getTimeBetweenCharges(level), false)) return;
-        if (current < level) {
-            final int charge = Math.min(level, current + 1);
+        final int max = (int) skill.stat(cur, SkillStat.CHARGES, level);
+        if (current < max) {
+            final int charge = Math.min(max, current + 1);
             UtilMessage.message(cur, skill.getClassType().getDisplayName(), "champions.skill.knight.swordsmanship.charge", Component.text(String.valueOf(charge), NamedTextColor.YELLOW));
             state.set(cur.getUniqueId(), CHARGES, charge);
         }

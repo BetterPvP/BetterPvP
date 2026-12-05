@@ -319,7 +319,7 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
      * skill's own; null if the slot is empty or its skill is not on the interaction system
      */
     private @Nullable SkillInteractionBinding bindingFor(@NotNull Player player, @NotNull SkillType slot) {
-        final Skill skill = skillIn(player, slot);
+        final Skill skill = getSkillIn(player, slot);
         if (skill == null) {
             return null;
         }
@@ -336,7 +336,18 @@ public class SkillChainProvider implements ActorChainProvider, Listener {
         return own;
     }
 
-    private @Nullable Skill skillIn(@NotNull Player player, @NotNull SkillType slot) {
+    /**
+     * @return the skill's own behaviour, before any override, or null if it isn't on interactions
+     */
+    public @Nullable SkillInteractionBinding getOwnBinding(@NotNull Skill skill) {
+        return bindings.get(skill);
+    }
+
+    /**
+     * @return the skill in {@code slot} of the player's active build, such as their axe skill, or null if the slot
+     * is empty or they have no role
+     */
+    public @Nullable Skill getSkillIn(@NotNull Player player, @NotNull SkillType slot) {
         final Role role = roleManager.getRole(player).orElse(null);
         if (role == null) {
             return null;

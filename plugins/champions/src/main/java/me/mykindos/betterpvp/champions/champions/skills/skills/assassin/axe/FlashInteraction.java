@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.champions.champions.skills.charges.RefillableCharges;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.level.SkillLevelService;
 import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
@@ -38,7 +39,7 @@ import java.util.List;
  * every second tick so the pace is the same.
  */
 @Singleton
-public class FlashInteraction extends SkillInteraction<Flash> {
+public class FlashInteraction extends SkillInteraction<Flash> implements RefillableCharges {
 
     private final TeleportRules teleportRules;
     private final CooldownManager cooldowns;
@@ -87,7 +88,7 @@ public class FlashInteraction extends SkillInteraction<Flash> {
             }
 
             final int curCharges = flashData.getCharges();
-            if (curCharges >= skill.getMaxCharges(level)) {
+            if (curCharges >= skill.getMaxCharges(player, level)) {
                 cooldowns.use(player, skill.getName(), skill.stat(player, SkillStat.COOLDOWN, skill.getRechargeSeconds(level)), false, true, true);
             }
 
@@ -107,6 +108,15 @@ public class FlashInteraction extends SkillInteraction<Flash> {
             player.getWorld().playSound(origin, Sound.ENTITY_SILVERFISH_DEATH, 1.0F, 1.6F);
         });
         return InteractionResult.Success.ADVANCE;
+    }
+
+    @Override
+    public void refillCharges(@NotNull Player player) {
+        final int level = levels.getEffectiveLevel(player, skill);
+        state.get(player.getUniqueId(), Flash.CHARGES).ifPresent(data -> {
+            data.setCharges(skill.getMaxCharges(player, level));
+            notifyCharges(player, data.getCharges());
+        });
     }
 
     private void notifyCharges(Player player, int charges) {
@@ -134,7 +144,7 @@ public class FlashInteraction extends SkillInteraction<Flash> {
             }
 
             final FlashData data = state.get(player.getUniqueId(), Flash.CHARGES).orElse(null);
-            if (data == null || data.getCharges() >= skill.getMaxCharges(level)) {
+            if (data == null || data.getCharges() >= skill.getMaxCharges(player, level)) {
                 return InteractionResult.Success.ADVANCE;
             }
 

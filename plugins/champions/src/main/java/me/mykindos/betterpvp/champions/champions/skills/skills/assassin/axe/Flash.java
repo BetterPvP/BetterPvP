@@ -44,7 +44,7 @@ public class Flash extends Skill {
             return null; // Skip if not online or not charging
         }
 
-        final int maxCharges = getMaxCharges(getLevel(player));
+        final int maxCharges = getMaxCharges(player, getLevel(player));
         final int newCharges = flashData.getCharges();
 
         return Component.empty().color(NamedTextColor.WHITE).decorate(TextDecoration.BOLD)
@@ -81,7 +81,7 @@ public class Flash extends Skill {
     @Override
     public Component[] getDescription(int level) {
         Component dist = getValueComponent(this::getTeleportDistance, level, 0);
-        Component charges = getValueComponent(this::getMaxCharges, level, 0);
+        Component charges = getValueComponent(SkillStat.CHARGES, this::getMaxCharges, level, 0);
         Component recharge = getValueComponent(SkillStat.COOLDOWN, this::getRechargeSeconds, level);
         return Translations.componentLines(
                 "champions.skill.assassin.flash.description",
@@ -93,6 +93,13 @@ public class Flash extends Skill {
 
     int getMaxCharges(int level) {
         return baseMaxCharges + ((level - 1) * chargeIncreasePerLevel);
+    }
+
+    /**
+     * @return the most charges the player can hold at {@code level}, with anything raising the cap applied
+     */
+    int getMaxCharges(Player player, int level) {
+        return (int) stat(player, SkillStat.CHARGES, getMaxCharges(level));
     }
 
     double getRechargeSeconds(int level) {

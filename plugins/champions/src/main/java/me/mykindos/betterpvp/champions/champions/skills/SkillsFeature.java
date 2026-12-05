@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.champions.skills;
 
 import jakarta.inject.Inject;
+import me.mykindos.betterpvp.champions.champions.skills.charges.SkillCharges;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillChainProvider;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrows;
@@ -29,6 +30,7 @@ public final class SkillsFeature implements Feature {
     private final List<Listener> listeners = new ArrayList<>();
     private final SkillChainProvider skillChains;
     private final SkillProjectiles skillProjectiles;
+    private final SkillCharges skillCharges;
     private final ActorChainRegistry actorChains;
 
     @Inject
@@ -40,15 +42,17 @@ public final class SkillsFeature implements Feature {
             SkillLoadoutListener skillLoadoutListener,
             SkillStatListener skillStatListener,
             SkillChainProvider skillChains,
+            SkillCharges skillCharges,
             SkillProjectiles skillProjectiles,
             PreparedArrows preparedArrows,
             ActorChainRegistry actorChains,
             Set<SkillInteraction<?>> interactions) {
         this.skillChains = skillChains;
         this.skillProjectiles = skillProjectiles;
+        this.skillCharges = skillCharges;
         this.actorChains = actorChains;
         listeners.addAll(List.of(rootedSkillListener, skillChatListener, skillListener, skillActivationListener,
-                skillLoadoutListener, skillStatListener, skillChains, skillProjectiles, preparedArrows));
+                skillLoadoutListener, skillStatListener, skillChains, skillProjectiles, preparedArrows, skillCharges));
         skills.getSkills().stream()
                 .filter(Listener.class::isInstance)
                 .map(Listener.class::cast)
@@ -68,7 +72,7 @@ public final class SkillsFeature implements Feature {
 
     @Override
     public Collection<Object> tickers() {
-        return List.of(skillChains, skillProjectiles);
+        return List.of(skillChains, skillProjectiles, skillCharges);
     }
 
     @Override

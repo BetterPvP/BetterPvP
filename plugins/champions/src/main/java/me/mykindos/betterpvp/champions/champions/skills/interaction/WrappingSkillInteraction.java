@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.champions.champions.skills.interaction;
 
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
 import me.mykindos.betterpvp.core.interaction.InteractionResult;
 import me.mykindos.betterpvp.core.interaction.condition.InteractionCondition;
 import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
@@ -17,7 +18,7 @@ import java.util.List;
  * A skill's behaviour with something changed around it: the base for <i>generic</i> behaviour overrides (CLANS-219),
  * which change how every skill with a tag works rather than rewriting one, such as Echo casting the skill again a
  * second later. It runs in place of the base interaction in one player's chain, and by default does exactly what the
- * base does: every hook ({@link #beforeCosts}, {@link #start}, {@link #tick}, {@link #end}, {@link #blockingItem}),
+ * base does: every hook ({@link #beforeCosts}, {@link #payCosts}, {@link #start}, {@link #tick}, {@link #end}, {@link #blockingItem}),
  * the base's conditions and its background interactions are the base's. A subclass overrides the hooks it changes
  * and calls the base's through {@link #base}.
  * <p>
@@ -99,6 +100,12 @@ public abstract class WrappingSkillInteraction<S extends Skill> extends SkillInt
     protected @Nullable InteractionResult beforeCosts(@NotNull Player player, int level,
                                                       @NotNull InteractionContext context) {
         return base.beforeCosts(player, level, context);
+    }
+
+    @Override
+    protected @NotNull SkillCosts.Outcome payCosts(@NotNull Player player, int level,
+                                                   @NotNull InteractionContext context) {
+        return base.payCosts(player, level, context);
     }
 
     @Override

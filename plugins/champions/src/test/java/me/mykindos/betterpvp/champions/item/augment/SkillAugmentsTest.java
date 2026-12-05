@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.champions.item.augment;
 
-import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.item.ItemRarity;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -9,7 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.EnumMap;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -21,48 +20,47 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The launch catalogue matches {@code docs/SKILL_AUGMENTS.md}.
+ * The rules every augment in the launch catalogue keeps (see {@code docs/SKILL_AUGMENTS.md}). They check the
+ * catalogue against itself rather than restating it, so adding an augment that keeps them needs no change here.
+ * {@link SkillAugmentBindingsTest} checks it against the skills and the bound behaviour.
  */
 @DisplayName("The launch augment catalogue")
 class SkillAugmentsTest {
 
+    private static final List<String> LOCALES =
+            List.of("en", "es", "ar", "fr", "nl", "de", "pl", "ru", "zh", "ja", "ko", "ms");
+    private static final Pattern PLACEHOLDER = Pattern.compile("\\{(\\d+)}");
+
     private final List<SkillAugment> augments = SkillAugments.launch();
 
     @Test
-    @DisplayName("has 56 augments with unique ids")
-    void count() {
-        assertEquals(56, augments.size());
-        assertEquals(56, augments.stream().map(SkillAugment::getId).distinct().count());
-    }
-
-    @Test
-    @DisplayName("has the documented number of each kind")
-    void kinds() {
-        final Map<AugmentKind, Integer> counts = new EnumMap<>(AugmentKind.class);
+    @DisplayName("gives every augment its own id")
+    void uniqueIds() {
+        final Set<String> ids = new HashSet<>();
         for (SkillAugment augment : augments) {
-            counts.merge(augment.getKind(), 1, Integer::sum);
+            assertTrue(ids.add(augment.getId()), "Two augments have the id " + augment.getId());
         }
-        assertEquals(Map.of(AugmentKind.LEVEL, 4, AugmentKind.STAT, 5, AugmentKind.GENERIC_OVERRIDE, 5,
-                AugmentKind.SKILL_OVERRIDE, 42), counts);
     }
 
     @Test
-    @DisplayName("has a tier at Mythical only for the documented Mythicals, which are single-tier skill overrides")
-    void onlyDocumentedMythicals() {
-        final Set<String> mythical = Set.of("rewind", "vanishing-act", "headhunter", "aftershock",
-                "twin-gale", "volley", "double-tether",
-                "ball-lightning",
-                // Warlock third wave (CLANS-304)
-                "martyr", "twin-shade",
-                // Knight third wave (CLANS-305)
-                "counterstrike", "phalanx");
+    @DisplayName("gives every behaviour override a single tier")
+    void singleTierOverrides() {
         for (SkillAugment augment : augments) {
-            final boolean isMythical = augment.rarity(augment.getTiers()) == ItemRarity.MYTHICAL;
-            assertEquals(mythical.contains(augment.getId()), isMythical, augment.getId());
-            if (isMythical) {
+            if (augment.getKind().isOverride()) {
+                assertEquals(1, augment.getTiers(), augment.getId() + " is a behaviour override with tiers");
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("reaches Mythical only with a single-tier skill-specific override")
+    void onlySingleTierSkillOverridesAreMythical() {
+        for (SkillAugment augment : augments) {
+            if (augment.rarity(augment.getTiers()) == ItemRarity.MYTHICAL) {
                 assertEquals(AugmentKind.SKILL_OVERRIDE, augment.getKind(), augment.getId());
                 assertEquals(1, augment.getTiers(), augment.getId());
             }
@@ -70,36 +68,23 @@ class SkillAugmentsTest {
     }
 
     @Test
-    @DisplayName("has the documented skill-specific overrides per role, and every behaviour override has a single tier")
-    void singleTierOverrides() {
-        final Map<Object, Integer> perRole = new HashMap<>();
+    @DisplayName("makes each tier of a level or stat augment stronger than the one below it")
+    void levelAndStatTiers() {
         for (SkillAugment augment : augments) {
             if (augment.getKind().isOverride()) {
-                assertEquals(1, augment.getTiers(), augment.getId());
+                continue;
             }
-            if (augment.getKind() == AugmentKind.SKILL_OVERRIDE) {
-                perRole.merge(augment.getSkillRole(), 1, Integer::sum);
-            }
-        }
-        assertEquals(6, perRole.size());
-        // Two each in the first wave, plus the Assassin (CLANS-299) and Knight and Brute (CLANS-300) and Ranger (CLANS-301) second waves,
-        // and the Mage (CLANS-303), Warlock (CLANS-304) and Knight (CLANS-305) third waves
-        final Map<Role, Integer> expected = Map.of(Role.ASSASSIN, 9, Role.KNIGHT, 8, Role.BRUTE, 6,
-                Role.RANGER, 8,
-                Role.MAGE, 5,
-                Role.WARLOCK, 6);
-        perRole.forEach((role, count) -> assertEquals(expected.getOrDefault(role, 2), count,
-                "Skill-specific overrides of " + role));
-    }
-
-    @Test
-    @DisplayName("level and stat augments keep their tiers")
-    void levelAndStatTiers() {
-        final Map<String, Integer> expected = Map.of("sword-mastery", 2, "axe-mastery", 2, "bow-mastery", 2,
-                "passive-mastery", 1, "swiftness", 4, "efficiency", 4, "potency", 3, "persistence", 3, "expanse", 3);
-        for (SkillAugment augment : augments) {
-            if (!augment.getKind().isOverride()) {
-                assertEquals(expected.get(augment.getId()), augment.getTiers(), augment.getId());
+            for (int tier = 2; tier <= augment.getTiers(); tier++) {
+                final List<Double> below = augment.defaultValues(tier - 1);
+                final List<Double> at = augment.defaultValues(tier);
+                boolean stronger = false;
+                for (int i = 0; i < at.size(); i++) {
+                    final String value = augment.getValues().get(i).name();
+                    assertTrue(at.get(i) >= below.get(i),
+                            augment.getId() + "'s " + value + " drops at tier " + tier);
+                    stronger |= at.get(i) > below.get(i);
+                }
+                assertTrue(stronger, augment.getId() + "'s tier " + tier + " is no stronger than tier " + (tier - 1));
             }
         }
     }
@@ -122,33 +107,59 @@ class SkillAugmentsTest {
     }
 
     @Test
-    @DisplayName("has an English name and a description that uses every value")
+    @DisplayName("has a name and a description that uses every value, in every shipped language")
     void translations() throws IOException {
-        final Properties english = new Properties();
+        final List<String> problems = new ArrayList<>();
+        for (String locale : LOCALES) {
+            final Properties text = load(locale);
+            for (SkillAugment augment : augments) {
+                problems.addAll(translationProblems(augment, text, locale));
+            }
+        }
+        assertEquals(List.of(), problems);
+    }
+
+    private static List<String> translationProblems(SkillAugment augment, Properties text, String locale) {
+        final List<String> problems = new ArrayList<>();
+        final String where = augment.getId() + " (" + locale + ")";
+        if (!text.containsKey("champions.augment." + augment.getId() + ".name")) {
+            problems.add(where + " has no name");
+        }
+        final String base = augment.descriptionKey();
+        final String lines = text.getProperty(base + ".lines");
+        if (lines == null) {
+            problems.add(where + " has no description");
+            return problems;
+        }
+        final Set<Integer> used = new TreeSet<>();
+        for (int line = 1; line <= Integer.parseInt(lines.trim()); line++) {
+            final String textLine = text.getProperty(base + "." + line);
+            if (textLine == null) {
+                problems.add(where + " is missing " + base + "." + line);
+                continue;
+            }
+            final Matcher matcher = PLACEHOLDER.matcher(textLine);
+            while (matcher.find()) {
+                used.add(Integer.parseInt(matcher.group(1)));
+            }
+        }
+        final Set<Integer> expected = new TreeSet<>();
+        for (int i = 0; i < augment.getValues().size(); i++) {
+            expected.add(i);
+        }
+        if (!expected.equals(used)) {
+            problems.add(where + " describes values " + used + " but has " + expected);
+        }
+        return problems;
+    }
+
+    private Properties load(String locale) throws IOException {
+        final Properties text = new Properties();
         try (InputStream in = getClass().getClassLoader()
-                .getResourceAsStream("translations/champions_en.properties")) {
-            english.load(new InputStreamReader(in, StandardCharsets.UTF_8));
+                .getResourceAsStream("translations/champions_" + locale + ".properties")) {
+            assertNotNull(in, "No champions translations for " + locale);
+            text.load(new InputStreamReader(in, StandardCharsets.UTF_8));
         }
-        final Pattern placeholder = Pattern.compile("\\{(\\d+)}");
-        for (SkillAugment augment : augments) {
-            assertTrue(english.containsKey("champions.augment." + augment.getId() + ".name"), augment.getId());
-            final String base = augment.descriptionKey();
-            final String lines = english.getProperty(base + ".lines");
-            assertTrue(lines != null, "No description for " + augment.getId());
-            final Set<Integer> used = new TreeSet<>();
-            for (int line = 1; line <= Integer.parseInt(lines); line++) {
-                final String text = english.getProperty(base + "." + line);
-                assertTrue(text != null, base + "." + line + " is missing");
-                final Matcher matcher = placeholder.matcher(text);
-                while (matcher.find()) {
-                    used.add(Integer.parseInt(matcher.group(1)));
-                }
-            }
-            final Set<Integer> expected = new TreeSet<>();
-            for (int i = 0; i < augment.getValues().size(); i++) {
-                expected.add(i);
-            }
-            assertEquals(expected, used, augment.getId() + " description placeholders");
-        }
+        return text;
     }
 }

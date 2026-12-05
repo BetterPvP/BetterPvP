@@ -6,15 +6,16 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractionBinding;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractions;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
-import java.util.List;
-import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -22,33 +23,38 @@ import java.util.stream.Collectors;
 /**
  * {@link AugmentUsability} over the loaded skills and the bound behaviour overrides. Both are read when the pedestal
  * asks, not when the augments are registered: skills load after the augments do, and the overrides depend on the
- * skills' interactions. The overrides are read once, on the first check, and kept by augment id: each socket check
- * asks for every skill, and building the bound set again each time rebuilds every override.
+ * skills' interactions. The overrides are read once, on the first check, and kept as the set of augments that have
+ * one: each socket check asks for every skill, and building the bound set again each time rebuilds every override.
  */
 @Singleton
 public class SkillAugmentUsability implements AugmentUsability {
 
     private final Supplier<? extends Collection<? extends Skill>> skills;
-    private final Supplier<Map<AugmentId, List<SkillOverride>>> overridesById;
+    private final Function<@NotNull Skill, @Nullable SkillInteractionBinding> own;
+    private final Supplier<Set<AugmentId>> implemented;
 
     /**
      * The overrides come lazily: building them needs the skills' interactions, which would otherwise make a cycle.
      */
     @Inject
-    SkillAugmentUsability(ChampionsSkillManager skills, Lazy<Set<SkillOverride>> overrides) {
-        this(() -> skills.getObjects().values(), overrides::get);
+    SkillAugmentUsability(ChampionsSkillManager skills, SkillInteractions interactions,
+                          Lazy<Set<SkillOverride>> overrides) {
+        this(() -> skills.getObjects().values(), interactions::get, overrides::get);
     }
 
     /**
      * @param skills    every skill
+     * @param own       each skill's own behaviour, null for a skill not on interactions
      * @param overrides every behaviour override's implementation, read once when first needed
      */
     public SkillAugmentUsability(@NotNull Supplier<? extends Collection<? extends Skill>> skills,
+                                 @NotNull Function<@NotNull Skill, @Nullable SkillInteractionBinding> own,
                                  @NotNull Supplier<? extends Collection<SkillOverride>> overrides) {
         this.skills = skills;
-        this.overridesById = Suppliers.memoize(() -> overrides.get().stream()
-                .collect(Collectors.groupingBy(SkillOverride::getAugmentId,
-                        Collectors.toUnmodifiableList())));
+        this.own = own;
+        this.implemented = Suppliers.memoize(() -> overrides.get().stream()
+                .map(SkillOverride::getAugmentId)
+                .collect(Collectors.toUnmodifiableSet()));
     }
 
     @Override
@@ -73,7 +79,7 @@ public class SkillAugmentUsability implements AugmentUsability {
 
     /**
      * @return whether the augment changes the skill: it applies to it and, for an override, has an implementation
-     * that can replace it
+     * and rewrites the skill's own behaviour
      */
     private boolean changes(@NotNull SkillAugment augment, @NotNull Skill skill) {
         if (!augment.appliesTo(skill)) {
@@ -82,11 +88,10 @@ public class SkillAugmentUsability implements AugmentUsability {
         if (!augment.getKind().isOverride()) {
             return true;
         }
-        for (SkillOverride override : overridesById.get().getOrDefault(augment.getAugmentId(), List.of())) {
-            if (override.targets(skill)) {
-                return true;
-            }
+        if (!implemented.get().contains(augment.getAugmentId())) {
+            return false;
         }
-        return false;
+        final SkillInteractionBinding base = own.apply(skill);
+        return base != null && augment.rewrites(skill, base);
     }
 }

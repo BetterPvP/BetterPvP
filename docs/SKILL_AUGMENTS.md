@@ -58,9 +58,9 @@ Crystals at launch. `GLOBAL` skills and traits are never targeted.
 item is used with (`champions.augment.socket.no_skill`). This is judged by the kind of item, not the holder's build,
 because the item outlives the build: a weapon counts every skill of its weapon type on every role, an armour piece
 every passive of its role. The augment must apply to one of them (target and requirement), and a behaviour override
-must also have an implementation that can change it (`SkillOverride.targets`). So Multishot goes on swords (Phantom
-Blade) and bows (the assassin's prepared arrows) but not on axes, and a skill-specific override whose behaviour isn't
-written yet goes nowhere. `AugmentUsability` decides it.
+must also have an implementation bound and rewrite the skill's own behaviour (`SkillAugment.rewrites`). So Multishot
+goes on swords (Phantom Blade) and bows (the assassin's prepared arrows) but not on axes, and a skill-specific override
+whose behaviour isn't written yet goes nowhere. `AugmentUsability` decides it.
 
 **When augments apply:**
 
@@ -94,8 +94,9 @@ Only one behaviour override can apply to a skill at once. Conflicts are settled 
 
    Losing overrides do nothing, and their lore line says which augment beat them (*Overridden by Ambush*).
 
-An override augment that has no implementation for a skill yet doesn't count, so it never blocks one that does. Nor
-does one whose implementation declines to replace the skill's behaviour (`SkillOverride.replace` returns null).
+An override augment that has no implementation yet doesn't count, so it never blocks one that does. Nor does one
+that doesn't rewrite the skill's own behaviour (`SkillAugment.rewrites`, such as Multishot on a skill that fires no
+projectile), or whose implementation declines to replace it (`SkillOverride.replace` returns null).
 
 ## Behaviour overrides in code (CLANS-219)
 
@@ -103,10 +104,13 @@ Skills are singletons shared by every player, so an override never switches anyt
 **chain** instead ([ADR 0001](adr/0001-champions-skills-on-interactions.md)): the player with the augment gets a
 different node for the skill's slot, and the skill's own interaction is never offered their inputs.
 
+- **The augment** says which skills its override rewrites, as plain data on the catalogue entry:
+  `.rewrites((skill, own) -> ...)`, given the skill's own behaviour, narrows its target and requirement to the skills
+  its behaviour can change (a projectile for Multishot). A skill-specific override only ever rewrites its own skills.
 - **`SkillOverride`** is what an override augment does, bound with its augment: `@Binds @IntoSet SkillOverride`, or
   `@Provides @IntoSet` with `SkillOverride.ofSkill(...)` (skill-specific) or `SkillOverride.wrapping(...)` (generic).
-  It names its augment id, says which skills it can replace (`targets`, on top of the augment's own target and
-  requirement), and builds the replacement for a skill and tier. The replacement is built once per skill, override and
+  It names its augment id and builds the replacement for a skill and tier, for every skill its augment rewrites
+  (`SkillAugmentBindingsTest` checks this for every skill and tier). The replacement is built once per skill, override and
   tier, then reused, so a player who keeps the same crystal keeps their chain.
 - **Skill-specific** replacements extend `SkillInteraction` and rewrite the skill. **Generic** ones extend
   `WrappingSkillInteraction`, which by default does exactly what the wrapped skill does (its conditions, hooks and

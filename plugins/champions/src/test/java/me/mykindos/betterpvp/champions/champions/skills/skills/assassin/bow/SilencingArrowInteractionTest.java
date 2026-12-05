@@ -124,9 +124,9 @@ class SilencingArrowInteractionTest {
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(worn.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.copyOf(interactions)),
-                List.of(GenericOverrides.multishot(SkillInteractions.of(interactions)),
-                        GenericOverrides.pierce(SkillInteractions.of(interactions)),
-                        GenericOverrides.chain(SkillInteractions.of(interactions)),
+                List.of(GenericOverrides.multishot(),
+                        GenericOverrides.pierce(),
+                        GenericOverrides.chain(),
                         GenericOverrides.echo(SkillInteractions.of(interactions), new Echoes((task, ticks) -> { }))));
         worn.put(alice.getUniqueId(),
                 List.of(new SkillAugmentTier(catalogue.get("multishot"), 1, mock(AugmentItemTypes.class))));

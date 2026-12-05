@@ -124,11 +124,11 @@ class BehaviourAugmentsTest {
                 OwnBindings.of(() -> List.copyOf(interactions)),
                 List.of(AssassinOverrides.shadowstep(blink, levels, costs, mock(TeleportRules.class)),
                         AssassinOverrides.ambush(backstab, levels, costs),
-                        GenericOverrides.multishot(SkillInteractions.of(interactions)),
-                        GenericOverrides.pierce(SkillInteractions.of(interactions)),
-                        GenericOverrides.chain(SkillInteractions.of(interactions)),
+                        GenericOverrides.multishot(),
+                        GenericOverrides.pierce(),
+                        GenericOverrides.chain(),
                         GenericOverrides.echo(SkillInteractions.of(interactions), echoes),
-                        GenericOverrides.concentrated(SkillInteractions.of(interactions))));
+                        GenericOverrides.concentrated()));
         stats = TestOverrideStats.of(overrides);
     }
 
@@ -313,28 +313,27 @@ class BehaviourAugmentsTest {
     }
 
     @Test
-    @DisplayName("an override whose replacement declines the skill's own behaviour lends it none of its numbers")
-    void declinedOverrideHasNoNumbers() {
-        // Multishot claims Thrown by the projectile behaviour it was given, but Thrown's own here fires nothing
+    @DisplayName("an override that can't rewrite the skill's own behaviour lends it none of its numbers")
+    void overrideThatCantRewriteHasNoNumbers() {
+        // Thrown's own behaviour here fires nothing, so Multishot has no projectiles to add to
         final Counting own = new Counting(thrown);
-        final AugmentSkillOverrides declining = new AugmentSkillOverrides(
+        final AugmentSkillOverrides rewriting = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(worn.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(own)),
-                List.of(GenericOverrides.multishot(SkillInteractions.of(Set.of(thrownBase))),
-                        GenericOverrides.echo(SkillInteractions.of(Set.of(own)), echoes)));
-        final OverrideStatModifier declinedStats = TestOverrideStats.of(declining);
+                List.of(GenericOverrides.multishot(), GenericOverrides.echo(SkillInteractions.of(Set.of(own)), echoes)));
+        final OverrideStatModifier rewritingStats = TestOverrideStats.of(rewriting);
 
         // Multishot is found first, but Echo is what runs, so its numbers are the ones that apply
         worn.put(alice.getUniqueId(), List.of(tier("multishot", 1), tier("echo", 1)));
-        assertInstanceOf(EchoInteraction.class, declining.override(alice, thrown, SkillType.SWORD, own));
-        assertEquals("echo", declining.getWinner(alice, thrown).orElseThrow().augment().getId());
+        assertInstanceOf(EchoInteraction.class, rewriting.override(alice, thrown, SkillType.SWORD, own));
+        assertEquals("echo", rewriting.getWinner(alice, thrown).orElseThrow().augment().getId());
         assertEquals(SkillStatModification.multiplier(1.25),
-                declinedStats.getModification(alice, thrown, SkillStat.COOLDOWN));
+                rewritingStats.getModification(alice, thrown, SkillStat.COOLDOWN));
 
         worn.put(alice.getUniqueId(), List.of(tier("multishot", 1)));
-        assertNull(declining.override(alice, thrown, SkillType.SWORD, own));
-        assertTrue(declining.getApplied(alice, thrown).isEmpty());
-        assertTrue(declinedStats.getModification(alice, thrown, SkillStat.COOLDOWN).isNone());
+        assertNull(rewriting.override(alice, thrown, SkillType.SWORD, own));
+        assertTrue(rewriting.getWinner(alice, thrown).isEmpty());
+        assertTrue(rewritingStats.getModification(alice, thrown, SkillStat.COOLDOWN).isNone());
     }
 
     @Test

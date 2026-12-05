@@ -127,9 +127,9 @@ class RangerSecondWaveTest {
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(held.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(windDagger, agility, windBurst, triShot, ropedArrow)),
-                List.of(RangerOverrides.twinGale(windDagger, charges),
+                List.of(RangerOverrides.twinGale(charges),
                         RangerOverrides.fleetfoot(agility, levels, costs, mock(EffectManager.class), state),
-                        RangerOverrides.tailwind(windBurst, charges),
+                        RangerOverrides.tailwind(charges),
                         RangerOverrides.quickdraw(triShot, levels, costs, state, projectiles, damage, cooldowns),
                         RangerOverrides.volley(triShot, levels, costs, state, projectiles, damage),
                         RangerOverrides.doubleTether(ropedArrow, levels, costs, arrows, mock(TaskScheduler.class),

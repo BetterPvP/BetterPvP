@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.sword.Wind
 import me.mykindos.betterpvp.champions.item.augment.AugmentId;
 import me.mykindos.betterpvp.champions.item.augment.AugmentKind;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugment;
+import me.mykindos.betterpvp.champions.item.augment.override.ChargeOverrides;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 
@@ -61,6 +62,7 @@ public interface RangerAugments {
                 SkillAugment.builder(TWIN_GALE, "Twin Gale", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.RANGER, WindDagger.class, SkillType.SWORD)
                         .value(CHARGES, 2)
+                        .rewrites(ChargeOverrides::takesExtraCharges)
                         .rerollWeight(3).build(),
                 SkillAugment.builder(FLEETFOOT, "Fleetfoot", AugmentKind.SKILL_OVERRIDE, EPIC, 1)
                         .skill(Role.RANGER, Agility.class, SkillType.AXE)
@@ -69,6 +71,7 @@ public interface RangerAugments {
                 SkillAugment.builder(TAILWIND, "Tailwind", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.RANGER, WindBurst.class, SkillType.AXE)
                         .value(CHARGES, 2)
+                        .rewrites(ChargeOverrides::takesExtraCharges)
                         .rerollWeight(8).build(),
                 SkillAugment.builder(QUICKDRAW, "Quickdraw", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
                         .skill(Role.RANGER, TriShot.class, SkillType.BOW)

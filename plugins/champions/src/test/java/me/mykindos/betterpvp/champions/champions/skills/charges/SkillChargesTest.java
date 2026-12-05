@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatFloors;
 import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.Sever;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.passives.Deflection;
 import me.mykindos.betterpvp.champions.item.augment.AugmentContext;
 import me.mykindos.betterpvp.champions.item.augment.AugmentId;
 import me.mykindos.betterpvp.champions.item.augment.AugmentItemTypes;
@@ -86,8 +87,8 @@ class SkillChargesTest {
 
     private static final double COOLDOWN = 5;
 
-    private final Skill sever = cooldownSkill("Sever");
-    private final Skill deflection = cooldownSkill("Deflection");
+    private final Skill sever = cooldownSkill(Sever.class, "Sever");
+    private final Skill deflection = cooldownSkill(Deflection.class, "Deflection");
     private final SkillLevelService levels = mock(SkillLevelService.class);
     private final CooldownManager cooldowns = mock(CooldownManager.class);
     private final Map<String, double[]> running = new HashMap<>();
@@ -128,8 +129,8 @@ class SkillChargesTest {
         overrides = new AugmentSkillOverrides(
                 (player, skill) -> AugmentContext.of(sockets.getOrDefault(player.getUniqueId(), List.of())),
                 OwnBindings.of(() -> List.of(base)),
-                List.of(ChargeOverrides.extraCharges(TWIN_EDGE, charges, sever),
-                        ChargeOverrides.raiseChargeCap(OVERCHARGE, deflection)));
+                List.of(ChargeOverrides.extraCharges(TWIN_EDGE, charges),
+                        ChargeOverrides.raiseChargeCap(OVERCHARGE)));
         modifier[0] = TestOverrideStats.of(overrides);
         base = new Base(sever, costs);
         server.getPluginManager().registerEvents(charges, MockBukkit.createMockPlugin());
@@ -323,17 +324,22 @@ class SkillChargesTest {
         return player.getUniqueId() + name;
     }
 
+    /** Twin Edge gives a cooldown skill charges; Overcharge raises the cap of a skill that has its own. */
     private static SkillAugmentTier tier(AugmentId id, double charges) {
+        final boolean cap = id.equals(OVERCHARGE);
         final SkillAugment augment = SkillAugment.builder(id, id.value(), AugmentKind.SKILL_OVERRIDE,
                         ItemRarity.LEGENDARY, 1)
-                .skill(Role.ASSASSIN, Sever.class, SkillType.SWORD)
+                .skill(cap ? Role.KNIGHT : Role.ASSASSIN, cap ? Deflection.class : Sever.class,
+                        cap ? SkillType.PASSIVE_B : SkillType.SWORD)
                 .value(CHARGES, charges)
+                .rewrites(cap ? (skill, own) -> true : ChargeOverrides::takesExtraCharges)
                 .rerollWeight(1).build();
         return new SkillAugmentTier(augment, 1, mock(AugmentItemTypes.class));
     }
 
-    private static Skill cooldownSkill(String name) {
-        final Skill skill = mock(Skill.class, withSettings().extraInterfaces(CooldownSkill.class));
+    private static Skill cooldownSkill(Class<? extends Skill> type, String name) {
+        final Skill skill = CooldownSkill.class.isAssignableFrom(type) ? mock(type)
+                : mock(type, withSettings().extraInterfaces(CooldownSkill.class));
         when(skill.getName()).thenReturn(name);
         when(skill.getType()).thenReturn(SkillType.SWORD);
         when(skill.getClassType()).thenReturn(Role.ASSASSIN);

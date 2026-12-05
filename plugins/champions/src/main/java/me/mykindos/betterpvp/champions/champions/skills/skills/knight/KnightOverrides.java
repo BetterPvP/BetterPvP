@@ -13,10 +13,8 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe.BullsC
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe.JuggernautInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe.MagneticAxeInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe.ShieldSmashInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.skills.knight.passives.Deflection;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.passives.FortitudeInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.passives.IronWillInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.skills.knight.passives.Swordsmanship;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.CounterstrikeInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.DefensiveStanceInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.HiltSmashInteraction;
@@ -87,8 +85,8 @@ public interface KnightOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride overcharge(Swordsmanship swordsmanship, Deflection deflection) {
-        return ChargeOverrides.raiseChargeCap(OVERCHARGE, swordsmanship, deflection);
+    static SkillOverride overcharge() {
+        return ChargeOverrides.raiseChargeCap(OVERCHARGE);
     }
 
     // Third wave (CLANS-305)

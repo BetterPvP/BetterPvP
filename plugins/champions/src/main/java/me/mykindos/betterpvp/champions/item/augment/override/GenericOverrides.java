@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteraction;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.SkillInteractions;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.PreparedArrowSkillInteraction;
-import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileOverride;
 import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileSkillInteraction;
@@ -21,7 +20,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 import static me.mykindos.betterpvp.champions.item.augment.AugmentValueKeys.COOLDOWN_MULTIPLIER;
@@ -43,9 +41,9 @@ import static me.mykindos.betterpvp.champions.item.augment.GenericAugments.PIERC
 
 /**
  * The generic behaviour overrides of the first wave (CLANS-220), each of which works on every skill it targets that
- * runs on interactions, rather than rewriting one skill. The augment's own target and requirement (its tag, or
- * Echo's "cooldown skill that is no toggle, channel or movement") already decide which skills it can apply to; here
- * {@code targets} narrows that to the skills whose behaviour can be wrapped the way it needs, so an override that
+ * runs on interactions, rather than rewriting one skill. Their augments ({@link GenericAugments}) say which skills
+ * they rewrite: the augment's own target and requirement (its tag, or Echo's "cooldown skill that is no toggle,
+ * channel or movement"), narrowed to the skills whose behaviour can be wrapped the way it needs, so an override that
  * can't change a skill never claims it (and its lore says so).
  * <p>
  * <b>Projectile augments</b> go through the shared launch path (CLANS-218): each one is a {@link ProjectileOverride}
@@ -73,8 +71,8 @@ public interface GenericOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride multishot(SkillInteractions interactions) {
-        return projectile(MULTISHOT, interactions, ProjectileSkillInteraction::allowsExtraProjectiles, tier -> {
+    static SkillOverride multishot() {
+        return projectile(MULTISHOT, tier -> {
             final int extra = (int) tier.value(PROJECTILES) - 1;
             final double spread = tier.value(SPREAD);
             final double damage = tier.value(DAMAGE);
@@ -87,8 +85,8 @@ public interface GenericOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride pierce(SkillInteractions interactions) {
-        return projectile(PIERCE, interactions, interaction -> !interaction.piercesEveryTarget(), tier -> {
+    static SkillOverride pierce() {
+        return projectile(PIERCE, tier -> {
             final int pierces = (int) tier.value(PIERCES);
             final double damage = tier.value(DAMAGE);
             return modifiers -> modifiers.withPierces(modifiers.pierces() + pierces, damage);
@@ -97,8 +95,8 @@ public interface GenericOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride chain(SkillInteractions interactions) {
-        return projectile(CHAIN, interactions, interaction -> true, tier -> {
+    static SkillOverride chain() {
+        return projectile(CHAIN, tier -> {
             final int jumps = (int) tier.value(JUMPS);
             final double range = tier.value(RANGE);
             final double strength = tier.value(STRENGTH);
@@ -109,11 +107,7 @@ public interface GenericOverrides {
     @Provides
     @IntoSet
     static SkillOverride echo(SkillInteractions interactions, Echoes echoes) {
-        // A prepared arrow's use readies the next shot rather than firing (Tri-Shot's its volley), so recasting it
-        // would only ready it again
-        return SkillOverride.wrapping(ECHO,
-                        skill -> interactions.contains(skill) && !(skill instanceof PreparedArrowSkill),
-                        (base, tier) -> echo(base, tier, echoes))
+        return SkillOverride.wrapping(ECHO, (base, tier) -> echo(base, tier, echoes))
                 .withStats(StatChange.multiplier(SkillStat.COOLDOWN, COOLDOWN_MULTIPLIER)
                         .and((player, skill, stat, tier) -> {
                             if (stat != SkillStat.DAMAGE && stat != SkillStat.HEALING && stat != SkillStat.DURATION
@@ -128,9 +122,8 @@ public interface GenericOverrides {
 
     @Provides
     @IntoSet
-    static SkillOverride concentrated(SkillInteractions interactions) {
-        return SkillOverride.wrapping(CONCENTRATED, interactions::contains,
-                        (base, tier) -> new ConcentratedInteraction<>(base))
+    static SkillOverride concentrated() {
+        return SkillOverride.wrapping(CONCENTRATED, (base, tier) -> new ConcentratedInteraction<>(base))
                 .withStats(StatChange.multiplier(SkillStat.RADIUS, RADIUS_MULTIPLIER)
                         .and((player, skill, stat, tier) -> stat == SkillStat.DAMAGE || stat == SkillStat.HEALING
                                 ? SkillStatModification.multiplier(
@@ -146,19 +139,14 @@ public interface GenericOverrides {
     }
 
     /**
-     * A projectile augment: wraps each targeted projectile skill so every use's modifiers go through {@code change}.
+     * A projectile augment: wraps each projectile skill its augment rewrites so every use's modifiers go through
+     * {@code change}.
      *
-     * @param accepts which projectile skills it can change
-     * @param change  the change to the modifiers, for a tier
+     * @param change the change to the modifiers, for a tier
      */
     static @NotNull SkillOverride projectile(@NotNull AugmentId augmentId,
-                                             @NotNull SkillInteractions interactions,
-                                             @NotNull Predicate<ProjectileSkillInteraction<?, ?>> accepts,
                                              @NotNull Function<SkillAugmentTier, UnaryOperator<ProjectileModifiers>> change) {
-        return SkillOverride.wrapping(augmentId,
-                skill -> interactions.get(skill) instanceof ProjectileSkillInteraction<?, ?> projectile
-                        && accepts.test(projectile),
-                (base, tier) -> wrapProjectile(base, change.apply(tier)));
+        return SkillOverride.wrapping(augmentId, (base, tier) -> wrapProjectile(base, change.apply(tier)));
     }
 
     private static <S extends Skill> @Nullable ProjectileOverride<S> wrapProjectile(

@@ -64,8 +64,8 @@ class AugmentGatingTest {
         AugmentCatalogue.all().forEach(augment -> catalogue.put(augment.getId(), augment));
         // Only Shadowstep and Multishot have a behaviour bound here
         implemented = SkillAugmentRegistry.implementedBy(() -> Set.of(
-                SkillOverride.of(AssassinAugments.SHADOWSTEP, skill -> true, (base, tier) -> null),
-                SkillOverride.of(GenericAugments.MULTISHOT, skill -> true, (base, tier) -> null)));
+                SkillOverride.of(AssassinAugments.SHADOWSTEP, (base, tier) -> null),
+                SkillOverride.of(GenericAugments.MULTISHOT, (base, tier) -> null)));
         catalogue.values().forEach(augment -> states.put(augment.getId(),
                 AugmentState.defaults(augment).withImplemented(implemented.test(augment))));
     }
@@ -86,7 +86,7 @@ class AugmentGatingTest {
         assertFalse(implemented.test(catalogue.get("pierce")));
 
         final Predicate<SkillAugment> bound = SkillAugmentRegistry.implementedBy(() -> Set.of(
-                SkillOverride.of(RangerAugments.CLUSTER_BOMB, skill -> true, (base, tier) -> null)));
+                SkillOverride.of(RangerAugments.CLUSTER_BOMB, (base, tier) -> null)));
         assertTrue(bound.test(catalogue.get("cluster-bomb")), "binding an override un-gates its augment");
     }
 

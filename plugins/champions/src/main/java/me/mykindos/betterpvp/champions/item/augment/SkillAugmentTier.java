@@ -196,7 +196,7 @@ public final class SkillAugmentTier implements Socketable {
         final List<Double> values = augment.values(tier);
         for (int i = 0; i < values.size(); i++) {
             final AugmentValue value = augment.getValues().get(i);
-            joiner.add(value.name() + " " + value.format().text(values.get(i)));
+            joiner.add(value.name() + " " + value.format().signedText(values.get(i)));
         }
         return joiner.toString();
     }
@@ -270,9 +270,8 @@ public final class SkillAugmentTier implements Socketable {
             final List<Component> parts = new ArrayList<>(changing.size());
             for (int index : changing) {
                 final AugmentValue value = declared.get(index);
-                final Component amount = current
-                        ? value.render(values.get(index))
-                        : Component.text(value.format().text(values.get(index)), NamedTextColor.DARK_GRAY);
+                final String text = value.format().signedText(values.get(index));
+                final Component amount = Component.text(text, current ? NamedTextColor.GREEN : NamedTextColor.DARK_GRAY);
                 parts.add(Translations.component("champions.augment.lore.tier-value",
                         SkillAugment.valueName(value.name()), amount));
             }

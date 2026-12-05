@@ -306,9 +306,14 @@ public final class SkillAugment {
     }
 
     /**
-     * Reads the tunable parts of this augment from {@code config}, saving the defaults of any that are missing.
+     * Reads the tunable parts of this augment from {@code config}, saving the defaults of any that are missing. A
+     * configured value its description can't express (see {@link AugmentValue#accepts(double)}) is left at its
+     * default.
+     *
+     * @return the config paths of the values that were left at their default for that reason
      */
-    public void load(@NotNull AugmentConfig config) {
+    public @NotNull List<String> load(@NotNull AugmentConfig config) {
+        final List<String> rejected = new ArrayList<>();
         enabled = config.get(id + ".enabled", true, Boolean.class);
         dropWeight = config.get(id + ".drop-weight", defaultDropWeight, Number.class).intValue();
         rerollWeight = config.get(id + ".reroll-weight", defaultRerollWeight, Number.class).intValue();
@@ -316,9 +321,16 @@ public final class SkillAugment {
             for (int i = 0; i < values.size(); i++) {
                 final AugmentValue value = values.get(i);
                 final String path = id + ".tiers." + configTier(tier) + "." + value.name();
-                tierValues[tier - 1][i] = config.get(path, value.defaultAt(tier), Number.class).doubleValue();
+                final double configured = config.get(path, value.defaultAt(tier), Number.class).doubleValue();
+                if (value.accepts(configured)) {
+                    tierValues[tier - 1][i] = configured;
+                } else {
+                    tierValues[tier - 1][i] = value.defaultAt(tier);
+                    rejected.add(path);
+                }
             }
         }
+        return rejected;
     }
 
     /**

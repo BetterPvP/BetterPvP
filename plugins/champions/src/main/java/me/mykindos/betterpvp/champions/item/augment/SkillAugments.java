@@ -190,7 +190,36 @@ public final class SkillAugments {
                         .weights(2, 2).build(),
                 SkillAugment.builder("vanishing-act", "Vanishing Act", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
                         .skill(Role.ASSASSIN, "Smoke Bomb", SkillType.PASSIVE_A)
-                        .weights(2, 2).build()
+                        .weights(2, 2).build(),
+
+                // Knight and Brute second wave (CLANS-300)
+                SkillAugment.builder("shockwave", "Shockwave", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.KNIGHT, "Hilt Smash", SkillType.SWORD)
+                        .value(blocks("radius", 3))
+                        .value(percent("damage", 0.50))
+                        .weights(10, 12).build(),
+                SkillAugment.builder("overcharge", "Overcharge", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.KNIGHT, "Swordsmanship", SkillType.PASSIVE_A).orSkill("Deflection")
+                        .value(number("charges", 1))
+                        .weights(10, 12).build(),
+                SkillAugment.builder("cleave", "Cleave", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
+                        .skill(Role.BRUTE, "Skullsplitter", SkillType.AXE)
+                        .value(number("enemies", 2))
+                        .weights(3, 3).build(),
+                SkillAugment.builder("aftershock", "Aftershock", AugmentKind.SKILL_OVERRIDE, MYTHICAL, 1)
+                        .skill(Role.BRUTE, "Seismic Slam", SkillType.AXE)
+                        .value(percent("cooldown-per-hit", 0.25))
+                        .value(multiplier("fall-damage-multiplier", 2))
+                        .weights(3, 3).build(),
+                SkillAugment.builder("rampage", "Rampage", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.BRUTE, "Takedown", SkillType.AXE)
+                        .value(percent("velocity-increase", 0.35))
+                        .value(percent("cooldown-on-hit", 0.50))
+                        .weights(6, 10).build(),
+                SkillAugment.builder("bellow", "Bellow", AugmentKind.SKILL_OVERRIDE, LEGENDARY, 1)
+                        .skill(Role.BRUTE, "Threatening Shout", SkillType.AXE)
+                        .value(multiplier("radius-multiplier", 1.5))
+                        .weights(20, 20).build()
         );
     }
 }

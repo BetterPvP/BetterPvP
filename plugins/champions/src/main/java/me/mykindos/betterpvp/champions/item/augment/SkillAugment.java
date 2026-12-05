@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -45,6 +46,8 @@ public final class SkillAugment {
     private final @NotNull AugmentTarget target;
     private final @Nullable Role skillRole;
     private final @Nullable String skillName;
+    /** Other skills of the same role and slot it may target instead, such as Overcharge's Deflection. */
+    private final @NotNull List<String> alternativeSkillNames;
     private final @Nullable SkillType skillType;
     private final @NotNull Predicate<IChampionsSkill> requirement;
     /** The tags a skill needs for this augment to affect it, for lore. */
@@ -73,6 +76,8 @@ public final class SkillAugment {
         Preconditions.checkArgument(builder.baseRarity.ordinal() + builder.tiers - 1 <= ItemRarity.LEGENDARY.ordinal()
                         || (builder.tiers == 1 && builder.baseRarity == ItemRarity.MYTHICAL),
                 "Augment %s would reach past Legendary at its top tier", builder.id);
+        Preconditions.checkArgument(builder.alternativeSkillNames.isEmpty() || builder.skillName != null,
+                "Augment %s names an alternative skill without naming a skill", builder.id);
         Preconditions.checkArgument(builder.formerTiers == 0 || builder.formerTiers > builder.tiers,
                 "Augment %s must have had more tiers than it has now", builder.id);
         Preconditions.checkArgument((builder.target == AugmentTarget.SKILL) == (builder.skillName != null),
@@ -93,6 +98,7 @@ public final class SkillAugment {
         this.target = builder.target;
         this.skillRole = builder.skillRole;
         this.skillName = builder.skillName;
+        this.alternativeSkillNames = List.copyOf(builder.alternativeSkillNames);
         this.skillType = builder.skillType;
         this.requirement = builder.requirement;
         this.requiredTags = builder.requiredTags.isEmpty() ? Set.of() : Set.copyOf(EnumSet.copyOf(builder.requiredTags));
@@ -241,9 +247,21 @@ public final class SkillAugment {
             case ACTIVE -> isWeaponType(type);
             case PASSIVE -> type.isPassive();
             case ANY -> isWeaponType(type) || type.isPassive();
-            case SKILL -> skill.getClassType() == skillRole && skill.getName().equalsIgnoreCase(skillName);
+            case SKILL -> skill.getClassType() == skillRole && namesSkill(skill.getName());
         };
         return targeted && requirement.test(skill);
+    }
+
+    private boolean namesSkill(@NotNull String name) {
+        if (name.equalsIgnoreCase(skillName)) {
+            return true;
+        }
+        for (String alternative : alternativeSkillNames) {
+            if (name.equalsIgnoreCase(alternative)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -323,12 +341,19 @@ public final class SkillAugment {
      */
     public @NotNull Component targetName() {
         if (target == AugmentTarget.SKILL && skillRole != null && skillName != null) {
-            final String skillKey = "champions.skill." + skillRole.name().toLowerCase(Locale.ROOT) + "."
-                    + skillName.toLowerCase(Locale.ROOT).replace(' ', '-') + ".name";
-            return Translations.component("champions.augment.target.skill", Translations.component(skillKey),
+            if (!alternativeSkillNames.isEmpty()) {
+                return Translations.component("champions.augment.target.skill-or", skillNameComponent(skillName),
+                        skillNameComponent(alternativeSkillNames.getFirst()), skillRole.getDisplayName());
+            }
+            return Translations.component("champions.augment.target.skill", skillNameComponent(skillName),
                     skillRole.getDisplayName());
         }
         return Translations.component("champions.augment.target." + target.name().toLowerCase(Locale.ROOT));
+    }
+
+    private @NotNull Component skillNameComponent(@NotNull String name) {
+        return Translations.component("champions.skill." + Objects.requireNonNull(skillRole).name().toLowerCase(Locale.ROOT)
+                + "." + name.toLowerCase(Locale.ROOT).replace(' ', '-') + ".name");
     }
 
     /**
@@ -372,6 +397,7 @@ public final class SkillAugment {
         private AugmentTarget target = AugmentTarget.ANY;
         private Role skillRole;
         private String skillName;
+        private final List<String> alternativeSkillNames = new ArrayList<>();
         private SkillType skillType;
         private Predicate<IChampionsSkill> requirement = skill -> true;
         private final Set<SkillTag> requiredTags = EnumSet.noneOf(SkillTag.class);
@@ -401,6 +427,16 @@ public final class SkillAugment {
             this.skillRole = role;
             this.skillName = name;
             this.skillType = type;
+            return this;
+        }
+
+        /**
+         * Also targets {@code name}, another skill of the role and slot named in {@link #skill}, for an augment that
+         * changes whichever of the two the player has equipped (only one of a slot can be).
+         */
+        public Builder orSkill(String name) {
+            Preconditions.checkState(this.skillName != null, "Name the skill with skill(...) first");
+            this.alternativeSkillNames.add(name);
             return this;
         }
 

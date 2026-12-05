@@ -142,6 +142,7 @@ public class SeismicSlamInteraction extends SkillInteraction<SeismicSlam> {
     /** The landing: knocks back and damages the enemies around the brute. */
     void slam(Player player, int level, int maxY) {
         final double radius = skill.stat(player, SkillStat.RADIUS, skill.getRadius(level));
+        int hits = 0;
         for (LivingEntity target : UtilEntity.getNearbyEnemies(player, player.getLocation(), radius)) {
             if (target.equals(player)) {
                 continue;
@@ -157,6 +158,7 @@ public class SeismicSlamInteraction extends SkillInteraction<SeismicSlam> {
             VelocityData velocityData = new VelocityData(trajectory, scaledVelocity, true, 0, 0.2 + percentageMultiplier / 1.2, 1, true);
             UtilVelocity.velocity(target, player, velocityData);
 
+            hits++;
             double damage = calculateDamage(player, level, target, maxY);
             damageEventProcessor.processDamageEvent(new DamageEvent(target, player, null, new SkillDamageCause(skill),
                     damage, skill.getName()));
@@ -173,6 +175,22 @@ public class SeismicSlamInteraction extends SkillInteraction<SeismicSlam> {
                 cur.getWorld().playEffect(cur.getLocation(), Effect.DESTROY_BLOCK, cur.getType().createBlockData());
             }
         }
+        slammed(player, level, hits);
+    }
+
+    /**
+     * After a landing, for an override that acts on it (Aftershock). Does nothing by default.
+     *
+     * @param hits how many enemies the landing hit
+     */
+    protected void slammed(Player player, int level, int hits) {
+    }
+
+    /**
+     * @return what the fall bonus, per ten blocks and its cap, is multiplied by: 1 by default
+     */
+    protected double fallBonusMultiplier() {
+        return 1;
     }
 
     /**
@@ -188,8 +206,9 @@ public class SeismicSlamInteraction extends SkillInteraction<SeismicSlam> {
         double distanceFactor = 1 - (distance / maxDistance);
         distanceFactor = Math.max(0, Math.min(distanceFactor, 1));
 
-        double verticalDistanceBonus = Math.min(8, (Math.abs(maxY - target.getLocation().getY()) / 10)
-                * skill.getBonusDamagePerTenBlocks(level));
+        final double fallBonus = fallBonusMultiplier();
+        double verticalDistanceBonus = Math.min(8 * fallBonus, (Math.abs(maxY - target.getLocation().getY()) / 10)
+                * skill.getBonusDamagePerTenBlocks(level) * fallBonus);
 
         return minDamage + (verticalDistanceBonus + (fullDamage - minDamage)) * distanceFactor;
     }

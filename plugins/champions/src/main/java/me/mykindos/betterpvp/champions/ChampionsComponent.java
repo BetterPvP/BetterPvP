@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.champions.champions.npc.KitSelectorListener;
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.item.augment.AugmentResolver;
 import me.mykindos.betterpvp.champions.item.augment.SkillAugmentRegistry;
+import me.mykindos.betterpvp.champions.item.augment.UnidentifiedAugments;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
 
@@ -30,6 +31,8 @@ public interface ChampionsComponent extends ChampionsServices {
     SkillAugmentRegistry skillAugmentRegistry();
 
     AugmentResolver augmentResolver();
+
+    UnidentifiedAugments unidentifiedAugments();
 
     @Component.Factory
     interface Factory {

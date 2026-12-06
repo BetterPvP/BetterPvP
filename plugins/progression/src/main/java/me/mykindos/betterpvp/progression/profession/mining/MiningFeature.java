@@ -13,6 +13,7 @@ import me.mykindos.betterpvp.progression.profession.mining.item.RunedPickaxe;
 import me.mykindos.betterpvp.progression.profession.mining.item.TheRift;
 import me.mykindos.betterpvp.progression.profession.mining.leaderboards.MiningOresMinedLeaderboard;
 import me.mykindos.betterpvp.progression.profession.mining.listener.MiningListener;
+import me.mykindos.betterpvp.progression.profession.mining.repository.MiningRepository;
 import org.bukkit.event.Listener;
 
 import java.util.Collection;
@@ -23,16 +24,18 @@ import java.util.List;
  */
 public final class MiningFeature implements Feature {
 
+    private final MiningRepository miningRepository;
     private final List<Listener> listeners;
     private final List<Command> commands;
     private final List<Reloadable> reloadables;
     private final FeatureContent content;
 
     @Inject
-    MiningFeature(MiningListener miningListener, MiningCommand miningCommand,
+    MiningFeature(MiningRepository miningRepository, MiningListener miningListener, MiningCommand miningCommand,
                   MiningExperienceCommand miningExperienceCommand,
                   MiningOresMinedLeaderboard miningOresMinedLeaderboard, DeepResonator deepResonator,
                   OreburstCharge oreburstCharge, RunedPickaxe runedPickaxe, TheRift theRift) {
+        this.miningRepository = miningRepository;
         this.listeners = List.of(miningListener);
         this.commands = List.of(miningCommand, miningExperienceCommand);
         this.reloadables = List.of(deepResonator, oreburstCharge, runedPickaxe, theRift);
@@ -60,6 +63,11 @@ public final class MiningFeature implements Feature {
     @Override
     public FeatureContent content() {
         return content;
+    }
+
+    @Override
+    public void disable() {
+        miningRepository.saveMinedBlocks(false);
     }
 
 }

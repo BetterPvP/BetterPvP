@@ -5,7 +5,7 @@ package me.mykindos.betterpvp.progression.database.jooq;
 
 
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionFishingDaily;
-import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionMining;
+import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionMiningDaily;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionWoodcuttingDaily;
 
 import org.jooq.Index;
@@ -25,6 +25,6 @@ public class Indexes {
     // -------------------------------------------------------------------------
 
     public static final Index IDX_PROGRESSION_FISHING_DAILY_SEASON_DAY = Internal.createIndex(DSL.name("idx_progression_fishing_daily_season_day"), ProgressionFishingDaily.PROGRESSION_FISHING_DAILY, new OrderField[] { ProgressionFishingDaily.PROGRESSION_FISHING_DAILY.SEASON, ProgressionFishingDaily.PROGRESSION_FISHING_DAILY.DAY }, false);
-    public static final Index IDX_PROGRESSION_MINING_SEASON_MATERIAL = Internal.createIndex(DSL.name("idx_progression_mining_season_material"), ProgressionMining.PROGRESSION_MINING, new OrderField[] { ProgressionMining.PROGRESSION_MINING.SEASON, ProgressionMining.PROGRESSION_MINING.MATERIAL }, false);
+    public static final Index IDX_PROGRESSION_MINING_DAILY_SEASON_DAY = Internal.createIndex(DSL.name("idx_progression_mining_daily_season_day"), ProgressionMiningDaily.PROGRESSION_MINING_DAILY, new OrderField[] { ProgressionMiningDaily.PROGRESSION_MINING_DAILY.SEASON, ProgressionMiningDaily.PROGRESSION_MINING_DAILY.DAY }, false);
     public static final Index IDX_PROGRESSION_WOODCUTTING_DAILY_SEASON_DAY = Internal.createIndex(DSL.name("idx_progression_woodcutting_daily_season_day"), ProgressionWoodcuttingDaily.PROGRESSION_WOODCUTTING_DAILY, new OrderField[] { ProgressionWoodcuttingDaily.PROGRESSION_WOODCUTTING_DAILY.SEASON, ProgressionWoodcuttingDaily.PROGRESSION_WOODCUTTING_DAILY.DAY }, false);
 }

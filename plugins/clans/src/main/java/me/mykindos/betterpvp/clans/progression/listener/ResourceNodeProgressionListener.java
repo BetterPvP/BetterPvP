@@ -75,6 +75,8 @@ public class ResourceNodeProgressionListener implements Listener, ConfigAccessor
         final ProfessionData data = miningHandler.getProfessionData(player.getUniqueId());
         if (data != null) {
             data.grantExperience(base * xpMultiplier, player);
+            // A node cancels the block break, so the mining listener never sees it
+            miningHandler.countMinedBlock(player, material);
         }
     }
 

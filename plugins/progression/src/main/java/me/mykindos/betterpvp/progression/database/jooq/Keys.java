@@ -8,14 +8,14 @@ import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionBooster
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionBuilds;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionExp;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionFishingDaily;
-import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionMining;
+import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionMiningDaily;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionProperties;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionWoodcuttingDaily;
 import me.mykindos.betterpvp.progression.database.jooq.tables.records.ProgressionBoostersRecord;
 import me.mykindos.betterpvp.progression.database.jooq.tables.records.ProgressionBuildsRecord;
 import me.mykindos.betterpvp.progression.database.jooq.tables.records.ProgressionExpRecord;
 import me.mykindos.betterpvp.progression.database.jooq.tables.records.ProgressionFishingDailyRecord;
-import me.mykindos.betterpvp.progression.database.jooq.tables.records.ProgressionMiningRecord;
+import me.mykindos.betterpvp.progression.database.jooq.tables.records.ProgressionMiningDailyRecord;
 import me.mykindos.betterpvp.progression.database.jooq.tables.records.ProgressionPropertiesRecord;
 import me.mykindos.betterpvp.progression.database.jooq.tables.records.ProgressionWoodcuttingDailyRecord;
 
@@ -40,7 +40,7 @@ public class Keys {
     public static final UniqueKey<ProgressionBuildsRecord> PROGRESSION_BUILDS_PK = Internal.createUniqueKey(ProgressionBuilds.PROGRESSION_BUILDS, DSL.name("progression_builds_pk"), new TableField[] { ProgressionBuilds.PROGRESSION_BUILDS.CLIENT, ProgressionBuilds.PROGRESSION_BUILDS.SEASON, ProgressionBuilds.PROGRESSION_BUILDS.PROFESSION, ProgressionBuilds.PROGRESSION_BUILDS.SKILL }, true);
     public static final UniqueKey<ProgressionExpRecord> PROGRESSION_EXP_PKEY = Internal.createUniqueKey(ProgressionExp.PROGRESSION_EXP, DSL.name("progression_exp_pkey"), new TableField[] { ProgressionExp.PROGRESSION_EXP.CLIENT, ProgressionExp.PROGRESSION_EXP.SEASON, ProgressionExp.PROGRESSION_EXP.PROFESSION }, true);
     public static final UniqueKey<ProgressionFishingDailyRecord> PROGRESSION_FISHING_DAILY_PKEY = Internal.createUniqueKey(ProgressionFishingDaily.PROGRESSION_FISHING_DAILY, DSL.name("progression_fishing_daily_pkey"), new TableField[] { ProgressionFishingDaily.PROGRESSION_FISHING_DAILY.CLIENT, ProgressionFishingDaily.PROGRESSION_FISHING_DAILY.SEASON, ProgressionFishingDaily.PROGRESSION_FISHING_DAILY.DAY }, true);
-    public static final UniqueKey<ProgressionMiningRecord> PROGRESSION_MINING_PKEY = Internal.createUniqueKey(ProgressionMining.PROGRESSION_MINING, DSL.name("progression_mining_pkey"), new TableField[] { ProgressionMining.PROGRESSION_MINING.CLIENT, ProgressionMining.PROGRESSION_MINING.SEASON, ProgressionMining.PROGRESSION_MINING.MATERIAL }, true);
+    public static final UniqueKey<ProgressionMiningDailyRecord> PROGRESSION_MINING_DAILY_PKEY = Internal.createUniqueKey(ProgressionMiningDaily.PROGRESSION_MINING_DAILY, DSL.name("progression_mining_daily_pkey"), new TableField[] { ProgressionMiningDaily.PROGRESSION_MINING_DAILY.CLIENT, ProgressionMiningDaily.PROGRESSION_MINING_DAILY.SEASON, ProgressionMiningDaily.PROGRESSION_MINING_DAILY.DAY, ProgressionMiningDaily.PROGRESSION_MINING_DAILY.MATERIAL }, true);
     public static final UniqueKey<ProgressionPropertiesRecord> PROGRESSION_PROPERTIES_PKEY = Internal.createUniqueKey(ProgressionProperties.PROGRESSION_PROPERTIES, DSL.name("progression_properties_pkey"), new TableField[] { ProgressionProperties.PROGRESSION_PROPERTIES.CLIENT, ProgressionProperties.PROGRESSION_PROPERTIES.SEASON, ProgressionProperties.PROGRESSION_PROPERTIES.PROFESSION, ProgressionProperties.PROGRESSION_PROPERTIES.PROPERTY }, true);
     public static final UniqueKey<ProgressionWoodcuttingDailyRecord> PROGRESSION_WOODCUTTING_DAILY_PKEY = Internal.createUniqueKey(ProgressionWoodcuttingDaily.PROGRESSION_WOODCUTTING_DAILY, DSL.name("progression_woodcutting_daily_pkey"), new TableField[] { ProgressionWoodcuttingDaily.PROGRESSION_WOODCUTTING_DAILY.CLIENT, ProgressionWoodcuttingDaily.PROGRESSION_WOODCUTTING_DAILY.SEASON, ProgressionWoodcuttingDaily.PROGRESSION_WOODCUTTING_DAILY.DAY }, true);
 }

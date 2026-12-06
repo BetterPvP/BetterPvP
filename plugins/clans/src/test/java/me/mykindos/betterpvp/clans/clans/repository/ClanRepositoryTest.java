@@ -16,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -191,6 +192,28 @@ class ClanRepositoryTest {
         repository.processPropertyUpdates(false);
 
         assertTrue(repository.getProperties(clan.getId()).isEmpty());
+    }
+
+    @Test
+    void forgettingOneClanKeepsTheQueuedPropertiesOfAClanWhoseIdItPrefixes() {
+        final List<Clan> clans = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            final Clan clan = saved("Clan" + i);
+            clans.add(clan);
+            repository.saveProperty(clan, ClanProperty.POINTS.name(), i);
+        }
+        final Clan forgotten = clans.getFirst();
+        final Clan prefixed = clans.stream().filter(clan -> clan.getId() == forgotten.getId() * 10 + 1).findFirst().orElseThrow();
+
+        repository.forgetQueuedProperties(forgotten);
+        repository.processPropertyUpdates(false);
+
+        assertTrue(repository.getProperties(forgotten.getId()).isEmpty());
+        for (Clan clan : clans.subList(1, clans.size())) {
+            assertEquals(String.valueOf(clans.indexOf(clan)), repository.getProperties(clan.getId())
+                    .intoMap(record -> record.value1(), record -> record.value2()).get(ClanProperty.POINTS.name()));
+        }
+        assertEquals(1, repository.getProperties(prefixed.getId()).size());
     }
 
     @Test

@@ -14,6 +14,7 @@ import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -23,6 +24,7 @@ import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENT_IPS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENT_NAME_HISTORY;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENT_REWARDS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.IGNORES;
+import static me.mykindos.betterpvp.core.database.jooq.Tables.PLAYER_STATES;
 import static me.mykindos.betterpvp.core.utilities.SnowflakeIdGenerator.ID_GENERATOR;
 
 @CustomLog

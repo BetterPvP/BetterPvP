@@ -21,7 +21,7 @@ public class ProgressionBoostersRecord extends UpdatableRecordImpl<ProgressionBo
     /**
      * Setter for <code>public.progression_boosters.client</code>.
      */
-    public ProgressionBoostersRecord setClient(Integer value) {
+    public ProgressionBoostersRecord setClient(Long value) {
         set(0, value);
         return this;
     }
@@ -29,8 +29,8 @@ public class ProgressionBoostersRecord extends UpdatableRecordImpl<ProgressionBo
     /**
      * Getter for <code>public.progression_boosters.client</code>.
      */
-    public Integer getClient() {
-        return (Integer) get(0);
+    public Long getClient() {
+        return (Long) get(0);
     }
 
     /**
@@ -53,7 +53,7 @@ public class ProgressionBoostersRecord extends UpdatableRecordImpl<ProgressionBo
     // -------------------------------------------------------------------------
 
     @Override
-    public Record1<Integer> key() {
+    public Record1<Long> key() {
         return (Record1) super.key();
     }
 
@@ -71,7 +71,7 @@ public class ProgressionBoostersRecord extends UpdatableRecordImpl<ProgressionBo
     /**
      * Create a detached, initialised ProgressionBoostersRecord
      */
-    public ProgressionBoostersRecord(Integer client, Long expiry) {
+    public ProgressionBoostersRecord(Long client, Long expiry) {
         super(ProgressionBoosters.PROGRESSION_BOOSTERS);
 
         setClient(client);

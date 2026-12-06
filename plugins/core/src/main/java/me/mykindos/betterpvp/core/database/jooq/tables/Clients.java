@@ -11,6 +11,7 @@ import java.util.List;
 import me.mykindos.betterpvp.core.database.jooq.Indexes;
 import me.mykindos.betterpvp.core.database.jooq.Keys;
 import me.mykindos.betterpvp.core.database.jooq.Public;
+import me.mykindos.betterpvp.core.database.jooq.tables.AchievementCompletions.AchievementCompletionsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.ChatFilter.ChatFilterPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientIps.ClientIpsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.ClientNameHistory.ClientNameHistoryPath;
@@ -178,6 +179,19 @@ public class Clients extends TableImpl<ClientsRecord> {
     @Override
     public List<UniqueKey<ClientsRecord>> getUniqueKeys() {
         return Arrays.asList(Keys.CLIENTS_UUID_KEY);
+    }
+
+    private transient AchievementCompletionsPath _achievementCompletions;
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>public.achievement_completions</code> table
+     */
+    public AchievementCompletionsPath achievementCompletions() {
+        if (_achievementCompletions == null)
+            _achievementCompletions = new AchievementCompletionsPath(this, null, Keys.ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_CLIENT_FKEY.getInverseKey());
+
+        return _achievementCompletions;
     }
 
     private transient ChatFilterPath _chatFilter;

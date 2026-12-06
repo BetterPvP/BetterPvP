@@ -87,16 +87,6 @@ public class Clans extends TableImpl<ClansRecord> {
      */
     public final TableField<ClansRecord, String> HOME = createField(DSL.name("home"), SQLDataType.VARCHAR(64), this, "");
 
-    /**
-     * The column <code>public.clans.admin</code>.
-     */
-    public final TableField<ClansRecord, Integer> ADMIN = createField(DSL.name("admin"), SQLDataType.INTEGER.defaultValue(DSL.field(DSL.raw("0"), SQLDataType.INTEGER)), this, "");
-
-    /**
-     * The column <code>public.clans.safe</code>.
-     */
-    public final TableField<ClansRecord, Integer> SAFE = createField(DSL.name("safe"), SQLDataType.INTEGER.defaultValue(DSL.field(DSL.raw("0"), SQLDataType.INTEGER)), this, "");
-
     private Clans(Name alias, Table<ClansRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }

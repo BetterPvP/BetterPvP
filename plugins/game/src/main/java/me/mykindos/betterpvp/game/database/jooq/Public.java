@@ -28,7 +28,7 @@ public class Public extends SchemaImpl {
     public static final Public PUBLIC = new Public();
 
     /**
-     * The table <code>public.champions_hotbar_layouts</code>.
+     * Owned by the game module: change it in game-migrations.
      */
     public final ChampionsHotbarLayouts CHAMPIONS_HOTBAR_LAYOUTS = ChampionsHotbarLayouts.CHAMPIONS_HOTBAR_LAYOUTS;
 

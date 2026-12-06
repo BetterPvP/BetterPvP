@@ -11,6 +11,7 @@ import java.util.List;
 
 import me.mykindos.betterpvp.core.database.jooq.Keys;
 import me.mykindos.betterpvp.core.database.jooq.Public;
+import me.mykindos.betterpvp.core.database.jooq.tables.Clients.ClientsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.Realms.RealmsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.Seasons.SeasonsPath;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.AchievementCompletionsRecord;
@@ -169,7 +170,19 @@ public class AchievementCompletions extends TableImpl<AchievementCompletionsReco
 
     @Override
     public List<ForeignKey<AchievementCompletionsRecord, ?>> getReferences() {
-        return Arrays.asList(Keys.ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_REALM_FKEY, Keys.ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_SEASON_FKEY);
+        return Arrays.asList(Keys.ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_CLIENT_FKEY, Keys.ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_REALM_FKEY, Keys.ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_SEASON_FKEY);
+    }
+
+    private transient ClientsPath _clients;
+
+    /**
+     * Get the implicit join path to the <code>public.clients</code> table.
+     */
+    public ClientsPath clients() {
+        if (_clients == null)
+            _clients = new ClientsPath(this, Keys.ACHIEVEMENT_COMPLETIONS__ACHIEVEMENT_COMPLETIONS_CLIENT_FKEY, null);
+
+        return _clients;
     }
 
     private transient RealmsPath _realms;

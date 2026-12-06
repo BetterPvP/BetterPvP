@@ -14,7 +14,7 @@ import me.mykindos.betterpvp.game.database.jooq.tables.ChampionsHotbarLayouts;
 public class Tables {
 
     /**
-     * The table <code>public.champions_hotbar_layouts</code>.
+     * Owned by the game module: change it in game-migrations.
      */
     public static final ChampionsHotbarLayouts CHAMPIONS_HOTBAR_LAYOUTS = ChampionsHotbarLayouts.CHAMPIONS_HOTBAR_LAYOUTS;
 }

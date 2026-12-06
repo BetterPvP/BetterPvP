@@ -40,6 +40,9 @@ class AchievementRanksTest {
         database.getDslContext().execute("INSERT INTO seasons (id, start, name) VALUES (1, '2026-01-01', 'One'), "
                 + "(2, '2026-06-01', 'Two') ON CONFLICT DO NOTHING");
         database.getDslContext().execute("INSERT INTO realms (id, server, season) VALUES (1, 0, 1) ON CONFLICT DO NOTHING");
+        // A completion's client must exist since CLANS-320
+        database.getDslContext().execute("INSERT INTO clients (id, uuid, name) SELECT n, 'ranks-' || n, 'Player' || n "
+                + "FROM generate_series(1, 50) AS n ON CONFLICT DO NOTHING");
     }
 
     @AfterAll

@@ -78,36 +78,6 @@ public class ClansRecord extends UpdatableRecordImpl<ClansRecord> {
         return (String) get(3);
     }
 
-    /**
-     * Setter for <code>public.clans.admin</code>.
-     */
-    public ClansRecord setAdmin(Integer value) {
-        set(4, value);
-        return this;
-    }
-
-    /**
-     * Getter for <code>public.clans.admin</code>.
-     */
-    public Integer getAdmin() {
-        return (Integer) get(4);
-    }
-
-    /**
-     * Setter for <code>public.clans.safe</code>.
-     */
-    public ClansRecord setSafe(Integer value) {
-        set(5, value);
-        return this;
-    }
-
-    /**
-     * Getter for <code>public.clans.safe</code>.
-     */
-    public Integer getSafe() {
-        return (Integer) get(5);
-    }
-
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -131,15 +101,13 @@ public class ClansRecord extends UpdatableRecordImpl<ClansRecord> {
     /**
      * Create a detached, initialised ClansRecord
      */
-    public ClansRecord(Long id, Integer realm, String name, String home, Integer admin, Integer safe) {
+    public ClansRecord(Long id, Integer realm, String name, String home) {
         super(Clans.CLANS);
 
         setId(id);
         setRealm(realm);
         setName(name);
         setHome(home);
-        setAdmin(admin);
-        setSafe(safe);
         resetChangedOnNotNull();
     }
 }

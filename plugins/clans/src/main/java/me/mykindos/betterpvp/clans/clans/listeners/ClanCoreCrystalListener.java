@@ -115,9 +115,7 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
             }
             core.despawnCrystal();
             log.info("{} ({}) of {} ({}) destroyed {}'s ({}) clan core",
-                    damager, damager.getUniqueId(), other, other != null ? other.getId() : null, clan, clan.getId())
-                            .setAction("CLAN_CORE_DESTROY").addClientContext(damager).addClanContext(other)
-                            .addClanContext(clan, true).submit();
+                    damager, damager.getUniqueId(), other, other != null ? other.getId() : null, clan, clan.getId()).submit();
             writer.record(ClanEventEntry.of(ClanEventType.CORE_DESTROY, clan, damager.getUniqueId())
                     .toward(Objects.requireNonNull(other)).build());
             UtilServer.callEvent(new ClanCoreDestroyedEvent(clan));

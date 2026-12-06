@@ -125,8 +125,7 @@ public class PillageListener implements Listener {
         }
 
 
-        log.info("{} ({}) started a pillage against {} ({})", pillager.getName(), pillager.getId(), pillaged.getName(), pillaged.getId())
-                .setAction("CLAN_PILLAGE").addClanContext(pillager).addClanContext(pillaged, true).submit();
+        log.info("{} ({}) started a pillage against {} ({})", pillager.getName(), pillager.getId(), pillaged.getName(), pillaged.getId()).submit();
         UtilMessage.broadcast("clans.prefix", "clans.pillage.started",
                 Component.text(pillager.getName(), NamedTextColor.RED),
                 Component.text(pillaged.getName(), NamedTextColor.RED));

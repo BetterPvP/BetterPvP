@@ -7,22 +7,15 @@ package me.mykindos.betterpvp.progression.database.jooq;
 import java.util.Arrays;
 import java.util.List;
 
-import me.mykindos.betterpvp.progression.database.jooq.tables.GetClientOresMined;
-import me.mykindos.betterpvp.progression.database.jooq.tables.GetTopMiningByOre;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionBoosters;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionBuilds;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionExp;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionFishingDaily;
-import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionMining;
+import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionMiningDaily;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionProperties;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionWoodcuttingDaily;
-import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetClientOresMinedRecord;
-import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetTopMiningByOreRecord;
 
 import org.jooq.Catalog;
-import org.jooq.Configuration;
-import org.jooq.Field;
-import org.jooq.Result;
 import org.jooq.Table;
 import org.jooq.impl.SchemaImpl;
 
@@ -39,108 +32,6 @@ public class Public extends SchemaImpl {
      * The reference instance of <code>public</code>
      */
     public static final Public PUBLIC = new Public();
-
-    /**
-     * The table <code>public.get_client_ores_mined</code>.
-     */
-    public final GetClientOresMined GET_CLIENT_ORES_MINED = GetClientOresMined.GET_CLIENT_ORES_MINED;
-
-    /**
-     * Call <code>public.get_client_ores_mined</code>.
-     */
-    public static Result<GetClientOresMinedRecord> GET_CLIENT_ORES_MINED(
-          Configuration configuration
-        , Long pClientId
-        , Integer seasonParam
-        , String[] blocks
-    ) {
-        return configuration.dsl().selectFrom(me.mykindos.betterpvp.progression.database.jooq.tables.GetClientOresMined.GET_CLIENT_ORES_MINED.call(
-              pClientId
-            , seasonParam
-            , blocks
-        )).fetch();
-    }
-
-    /**
-     * Get <code>public.get_client_ores_mined</code> as a table.
-     */
-    public static GetClientOresMined GET_CLIENT_ORES_MINED(
-          Long pClientId
-        , Integer seasonParam
-        , String[] blocks
-    ) {
-        return me.mykindos.betterpvp.progression.database.jooq.tables.GetClientOresMined.GET_CLIENT_ORES_MINED.call(
-            pClientId,
-            seasonParam,
-            blocks
-        );
-    }
-
-    /**
-     * Get <code>public.get_client_ores_mined</code> as a table.
-     */
-    public static GetClientOresMined GET_CLIENT_ORES_MINED(
-          Field<Long> pClientId
-        , Field<Integer> seasonParam
-        , Field<String[]> blocks
-    ) {
-        return me.mykindos.betterpvp.progression.database.jooq.tables.GetClientOresMined.GET_CLIENT_ORES_MINED.call(
-            pClientId,
-            seasonParam,
-            blocks
-        );
-    }
-
-    /**
-     * The table <code>public.get_top_mining_by_ore</code>.
-     */
-    public final GetTopMiningByOre GET_TOP_MINING_BY_ORE = GetTopMiningByOre.GET_TOP_MINING_BY_ORE;
-
-    /**
-     * Call <code>public.get_top_mining_by_ore</code>.
-     */
-    public static Result<GetTopMiningByOreRecord> GET_TOP_MINING_BY_ORE(
-          Configuration configuration
-        , Integer seasonParam
-        , Integer maxResults
-        , String[] blocks
-    ) {
-        return configuration.dsl().selectFrom(me.mykindos.betterpvp.progression.database.jooq.tables.GetTopMiningByOre.GET_TOP_MINING_BY_ORE.call(
-              seasonParam
-            , maxResults
-            , blocks
-        )).fetch();
-    }
-
-    /**
-     * Get <code>public.get_top_mining_by_ore</code> as a table.
-     */
-    public static GetTopMiningByOre GET_TOP_MINING_BY_ORE(
-          Integer seasonParam
-        , Integer maxResults
-        , String[] blocks
-    ) {
-        return me.mykindos.betterpvp.progression.database.jooq.tables.GetTopMiningByOre.GET_TOP_MINING_BY_ORE.call(
-            seasonParam,
-            maxResults,
-            blocks
-        );
-    }
-
-    /**
-     * Get <code>public.get_top_mining_by_ore</code> as a table.
-     */
-    public static GetTopMiningByOre GET_TOP_MINING_BY_ORE(
-          Field<Integer> seasonParam
-        , Field<Integer> maxResults
-        , Field<String[]> blocks
-    ) {
-        return me.mykindos.betterpvp.progression.database.jooq.tables.GetTopMiningByOre.GET_TOP_MINING_BY_ORE.call(
-            seasonParam,
-            maxResults,
-            blocks
-        );
-    }
 
     /**
      * The table <code>public.progression_boosters</code>.
@@ -163,9 +54,9 @@ public class Public extends SchemaImpl {
     public final ProgressionFishingDaily PROGRESSION_FISHING_DAILY = ProgressionFishingDaily.PROGRESSION_FISHING_DAILY;
 
     /**
-     * The table <code>public.progression_mining</code>.
+     * The table <code>public.progression_mining_daily</code>.
      */
-    public final ProgressionMining PROGRESSION_MINING = ProgressionMining.PROGRESSION_MINING;
+    public final ProgressionMiningDaily PROGRESSION_MINING_DAILY = ProgressionMiningDaily.PROGRESSION_MINING_DAILY;
 
     /**
      * The table <code>public.progression_properties</code>.
@@ -193,13 +84,11 @@ public class Public extends SchemaImpl {
     @Override
     public final List<Table<?>> getTables() {
         return Arrays.asList(
-            GetClientOresMined.GET_CLIENT_ORES_MINED,
-            GetTopMiningByOre.GET_TOP_MINING_BY_ORE,
             ProgressionBoosters.PROGRESSION_BOOSTERS,
             ProgressionBuilds.PROGRESSION_BUILDS,
             ProgressionExp.PROGRESSION_EXP,
             ProgressionFishingDaily.PROGRESSION_FISHING_DAILY,
-            ProgressionMining.PROGRESSION_MINING,
+            ProgressionMiningDaily.PROGRESSION_MINING_DAILY,
             ProgressionProperties.PROGRESSION_PROPERTIES,
             ProgressionWoodcuttingDaily.PROGRESSION_WOODCUTTING_DAILY
         );

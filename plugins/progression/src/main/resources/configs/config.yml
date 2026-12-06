@@ -103,7 +103,7 @@ woodcutting:
   skillPointInterval: 1
 
 mining:
-  minLeaderboardBlockXp: 45
+  minLeaderboardBlockXp: 20
   xpPerBlock:
     STONE: 2
     SANDSTONE: 2

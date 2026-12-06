@@ -5,6 +5,7 @@ import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import lombok.Getter;
+import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
@@ -21,6 +22,7 @@ import org.bukkit.block.Block;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 
+import java.time.Instant;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -54,12 +56,6 @@ public class MiningHandler extends ProfessionHandler {
         return Collections.unmodifiableSet(leaderboardBlocks);
     }
 
-    public String[] getDbMaterialsArray() {
-        return getLeaderboardBlocks().stream()
-                .map(Material::name)
-                .toArray(String[]::new);
-    }
-
     public long getExperienceFor(Material material) {
         return experiencePerBlock.getOrDefault(material, 0L);
     }
@@ -89,32 +85,34 @@ public class MiningHandler extends ProfessionHandler {
 
         // We give XP for any block that gives XP, even if it's not in the leaderboard
         professionData.grantExperience(finalExperience, player);
-        //miningData.saveOreMined(block); // Save this block to the database
-
         clientManager.incrementStat(player, ClientStat.ORE_MINED, 1L);
+        countMinedBlock(player, block.getType());
+    }
 
-        if (!getLeaderboardBlocks().contains(block.getType())) {
+    /**
+     * Counts a block {@code player} mined towards their daily totals, and towards the board when it's one of its ores.
+     * The caller has already checked the block gives mining experience and wasn't placed by a player.
+     */
+    public void countMinedBlock(Player player, Material material) {
+        final Client client = clientManager.search().online(player);
+        if (client == null) return;
+        miningRepository.saveMinedBlock(client, material, Instant.now());
+
+        if (!getLeaderboardBlocks().contains(material)) {
             return;
         }
 
-        int oresMined = (int) professionData.getProperties().getOrDefault("TOTAL_ORES_MINED", 0);
-        professionData.getProperties().put("TOTAL_ORES_MINED", oresMined + 1);
-
         leaderboardManager.getObject("Total Ores Mined").ifPresent(leaderboard -> {
             MiningOresMinedLeaderboard oresMinedLeaderboard = (MiningOresMinedLeaderboard) leaderboard;
-            oresMinedLeaderboard.add(player.getUniqueId(), 1).whenComplete((result, throwable2) -> {
-                if (throwable2 != null) {
-                    log.error("Failed to add ore count to leaderboard for player " + player.getName(), throwable2).submit();
+            oresMinedLeaderboard.add(player.getUniqueId(), 1L).whenComplete((result, throwable) -> {
+                if (throwable != null) {
+                    log.error("Failed to add ore count to leaderboard for player " + player.getName(), throwable).submit();
                     return;
                 }
 
                 oresMinedLeaderboard.attemptAnnounce(player, result);
-            }).exceptionally(throwable -> {
-                log.error("Failed to add ore count to leaderboard for player " + player.getName(), throwable).submit();
-                return null;
             });
         });
-
     }
 
     @Override

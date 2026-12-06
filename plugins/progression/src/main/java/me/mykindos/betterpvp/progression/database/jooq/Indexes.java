@@ -4,9 +4,9 @@
 package me.mykindos.betterpvp.progression.database.jooq;
 
 
-import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionFishing;
+import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionFishingDaily;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionMining;
-import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionWoodcutting;
+import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionWoodcuttingDaily;
 
 import org.jooq.Index;
 import org.jooq.OrderField;
@@ -24,9 +24,7 @@ public class Indexes {
     // INDEX definitions
     // -------------------------------------------------------------------------
 
-    public static final Index IDX_PROGRESSION_FISHING_CLIENT_SEASON_TIMESTAMP_WEIGHT = Internal.createIndex(DSL.name("idx_progression_fishing_client_season_timestamp_weight"), ProgressionFishing.PROGRESSION_FISHING, new OrderField[] { ProgressionFishing.PROGRESSION_FISHING.CLIENT, ProgressionFishing.PROGRESSION_FISHING.SEASON, ProgressionFishing.PROGRESSION_FISHING.TIMESTAMP.desc(), ProgressionFishing.PROGRESSION_FISHING.WEIGHT.desc() }, false);
-    public static final Index IDX_PROGRESSION_FISHING_SEASON_TIMESTAMP_WEIGHT = Internal.createIndex(DSL.name("idx_progression_fishing_season_timestamp_weight"), ProgressionFishing.PROGRESSION_FISHING, new OrderField[] { ProgressionFishing.PROGRESSION_FISHING.SEASON, ProgressionFishing.PROGRESSION_FISHING.TIMESTAMP.desc(), ProgressionFishing.PROGRESSION_FISHING.WEIGHT.desc() }, false);
+    public static final Index IDX_PROGRESSION_FISHING_DAILY_SEASON_DAY = Internal.createIndex(DSL.name("idx_progression_fishing_daily_season_day"), ProgressionFishingDaily.PROGRESSION_FISHING_DAILY, new OrderField[] { ProgressionFishingDaily.PROGRESSION_FISHING_DAILY.SEASON, ProgressionFishingDaily.PROGRESSION_FISHING_DAILY.DAY }, false);
     public static final Index IDX_PROGRESSION_MINING_SEASON_MATERIAL = Internal.createIndex(DSL.name("idx_progression_mining_season_material"), ProgressionMining.PROGRESSION_MINING, new OrderField[] { ProgressionMining.PROGRESSION_MINING.SEASON, ProgressionMining.PROGRESSION_MINING.MATERIAL }, false);
-    public static final Index IDX_PROGRESSION_WOODCUTTING_CLIENT_SEASON_TIMESTAMP = Internal.createIndex(DSL.name("idx_progression_woodcutting_client_season_timestamp"), ProgressionWoodcutting.PROGRESSION_WOODCUTTING, new OrderField[] { ProgressionWoodcutting.PROGRESSION_WOODCUTTING.CLIENT, ProgressionWoodcutting.PROGRESSION_WOODCUTTING.SEASON, ProgressionWoodcutting.PROGRESSION_WOODCUTTING.TIMESTAMP.desc() }, false);
-    public static final Index IDX_PROGRESSION_WOODCUTTING_TIMESTAMP = Internal.createIndex(DSL.name("idx_progression_woodcutting_timestamp"), ProgressionWoodcutting.PROGRESSION_WOODCUTTING, new OrderField[] { ProgressionWoodcutting.PROGRESSION_WOODCUTTING.SEASON, ProgressionWoodcutting.PROGRESSION_WOODCUTTING.TIMESTAMP.desc() }, false);
+    public static final Index IDX_PROGRESSION_WOODCUTTING_DAILY_SEASON_DAY = Internal.createIndex(DSL.name("idx_progression_woodcutting_daily_season_day"), ProgressionWoodcuttingDaily.PROGRESSION_WOODCUTTING_DAILY, new OrderField[] { ProgressionWoodcuttingDaily.PROGRESSION_WOODCUTTING_DAILY.SEASON, ProgressionWoodcuttingDaily.PROGRESSION_WOODCUTTING_DAILY.DAY }, false);
 }

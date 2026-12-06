@@ -7,28 +7,16 @@ package me.mykindos.betterpvp.progression.database.jooq;
 import java.util.Arrays;
 import java.util.List;
 
-import me.mykindos.betterpvp.progression.database.jooq.tables.GetBiggestFishCaught;
-import me.mykindos.betterpvp.progression.database.jooq.tables.GetBiggestFishCaughtByClient;
-import me.mykindos.betterpvp.progression.database.jooq.tables.GetClientFishingCount;
-import me.mykindos.betterpvp.progression.database.jooq.tables.GetClientFishingWeight;
 import me.mykindos.betterpvp.progression.database.jooq.tables.GetClientOresMined;
-import me.mykindos.betterpvp.progression.database.jooq.tables.GetTopFishingByCount;
-import me.mykindos.betterpvp.progression.database.jooq.tables.GetTopFishingByWeight;
 import me.mykindos.betterpvp.progression.database.jooq.tables.GetTopMiningByOre;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionBoosters;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionBuilds;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionExp;
-import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionFishing;
+import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionFishingDaily;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionMining;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionProperties;
-import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionWoodcutting;
-import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetBiggestFishCaughtByClientRecord;
-import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetBiggestFishCaughtRecord;
-import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetClientFishingCountRecord;
-import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetClientFishingWeightRecord;
+import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionWoodcuttingDaily;
 import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetClientOresMinedRecord;
-import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetTopFishingByCountRecord;
-import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetTopFishingByWeightRecord;
 import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetTopMiningByOreRecord;
 
 import org.jooq.Catalog;
@@ -51,216 +39,6 @@ public class Public extends SchemaImpl {
      * The reference instance of <code>public</code>
      */
     public static final Public PUBLIC = new Public();
-
-    /**
-     * The table <code>public.get_biggest_fish_caught</code>.
-     */
-    public final GetBiggestFishCaught GET_BIGGEST_FISH_CAUGHT = GetBiggestFishCaught.GET_BIGGEST_FISH_CAUGHT;
-
-    /**
-     * Call <code>public.get_biggest_fish_caught</code>.
-     */
-    public static Result<GetBiggestFishCaughtRecord> GET_BIGGEST_FISH_CAUGHT(
-          Configuration configuration
-        , Integer seasonParam
-        , Double days
-        , Integer maxResults
-    ) {
-        return configuration.dsl().selectFrom(me.mykindos.betterpvp.progression.database.jooq.tables.GetBiggestFishCaught.GET_BIGGEST_FISH_CAUGHT.call(
-              seasonParam
-            , days
-            , maxResults
-        )).fetch();
-    }
-
-    /**
-     * Get <code>public.get_biggest_fish_caught</code> as a table.
-     */
-    public static GetBiggestFishCaught GET_BIGGEST_FISH_CAUGHT(
-          Integer seasonParam
-        , Double days
-        , Integer maxResults
-    ) {
-        return me.mykindos.betterpvp.progression.database.jooq.tables.GetBiggestFishCaught.GET_BIGGEST_FISH_CAUGHT.call(
-            seasonParam,
-            days,
-            maxResults
-        );
-    }
-
-    /**
-     * Get <code>public.get_biggest_fish_caught</code> as a table.
-     */
-    public static GetBiggestFishCaught GET_BIGGEST_FISH_CAUGHT(
-          Field<Integer> seasonParam
-        , Field<Double> days
-        , Field<Integer> maxResults
-    ) {
-        return me.mykindos.betterpvp.progression.database.jooq.tables.GetBiggestFishCaught.GET_BIGGEST_FISH_CAUGHT.call(
-            seasonParam,
-            days,
-            maxResults
-        );
-    }
-
-    /**
-     * The table <code>public.get_biggest_fish_caught_by_client</code>.
-     */
-    public final GetBiggestFishCaughtByClient GET_BIGGEST_FISH_CAUGHT_BY_CLIENT = GetBiggestFishCaughtByClient.GET_BIGGEST_FISH_CAUGHT_BY_CLIENT;
-
-    /**
-     * Call <code>public.get_biggest_fish_caught_by_client</code>.
-     */
-    public static Result<GetBiggestFishCaughtByClientRecord> GET_BIGGEST_FISH_CAUGHT_BY_CLIENT(
-          Configuration configuration
-        , Long pClientId
-        , Integer seasonParam
-        , Double days
-        , Integer maxResults
-    ) {
-        return configuration.dsl().selectFrom(me.mykindos.betterpvp.progression.database.jooq.tables.GetBiggestFishCaughtByClient.GET_BIGGEST_FISH_CAUGHT_BY_CLIENT.call(
-              pClientId
-            , seasonParam
-            , days
-            , maxResults
-        )).fetch();
-    }
-
-    /**
-     * Get <code>public.get_biggest_fish_caught_by_client</code> as a table.
-     */
-    public static GetBiggestFishCaughtByClient GET_BIGGEST_FISH_CAUGHT_BY_CLIENT(
-          Long pClientId
-        , Integer seasonParam
-        , Double days
-        , Integer maxResults
-    ) {
-        return me.mykindos.betterpvp.progression.database.jooq.tables.GetBiggestFishCaughtByClient.GET_BIGGEST_FISH_CAUGHT_BY_CLIENT.call(
-            pClientId,
-            seasonParam,
-            days,
-            maxResults
-        );
-    }
-
-    /**
-     * Get <code>public.get_biggest_fish_caught_by_client</code> as a table.
-     */
-    public static GetBiggestFishCaughtByClient GET_BIGGEST_FISH_CAUGHT_BY_CLIENT(
-          Field<Long> pClientId
-        , Field<Integer> seasonParam
-        , Field<Double> days
-        , Field<Integer> maxResults
-    ) {
-        return me.mykindos.betterpvp.progression.database.jooq.tables.GetBiggestFishCaughtByClient.GET_BIGGEST_FISH_CAUGHT_BY_CLIENT.call(
-            pClientId,
-            seasonParam,
-            days,
-            maxResults
-        );
-    }
-
-    /**
-     * The table <code>public.get_client_fishing_count</code>.
-     */
-    public final GetClientFishingCount GET_CLIENT_FISHING_COUNT = GetClientFishingCount.GET_CLIENT_FISHING_COUNT;
-
-    /**
-     * Call <code>public.get_client_fishing_count</code>.
-     */
-    public static Result<GetClientFishingCountRecord> GET_CLIENT_FISHING_COUNT(
-          Configuration configuration
-        , Long pClientId
-        , Integer seasonParam
-        , Double days
-    ) {
-        return configuration.dsl().selectFrom(me.mykindos.betterpvp.progression.database.jooq.tables.GetClientFishingCount.GET_CLIENT_FISHING_COUNT.call(
-              pClientId
-            , seasonParam
-            , days
-        )).fetch();
-    }
-
-    /**
-     * Get <code>public.get_client_fishing_count</code> as a table.
-     */
-    public static GetClientFishingCount GET_CLIENT_FISHING_COUNT(
-          Long pClientId
-        , Integer seasonParam
-        , Double days
-    ) {
-        return me.mykindos.betterpvp.progression.database.jooq.tables.GetClientFishingCount.GET_CLIENT_FISHING_COUNT.call(
-            pClientId,
-            seasonParam,
-            days
-        );
-    }
-
-    /**
-     * Get <code>public.get_client_fishing_count</code> as a table.
-     */
-    public static GetClientFishingCount GET_CLIENT_FISHING_COUNT(
-          Field<Long> pClientId
-        , Field<Integer> seasonParam
-        , Field<Double> days
-    ) {
-        return me.mykindos.betterpvp.progression.database.jooq.tables.GetClientFishingCount.GET_CLIENT_FISHING_COUNT.call(
-            pClientId,
-            seasonParam,
-            days
-        );
-    }
-
-    /**
-     * The table <code>public.get_client_fishing_weight</code>.
-     */
-    public final GetClientFishingWeight GET_CLIENT_FISHING_WEIGHT = GetClientFishingWeight.GET_CLIENT_FISHING_WEIGHT;
-
-    /**
-     * Call <code>public.get_client_fishing_weight</code>.
-     */
-    public static Result<GetClientFishingWeightRecord> GET_CLIENT_FISHING_WEIGHT(
-          Configuration configuration
-        , Long pClientId
-        , Integer seasonParam
-        , Double days
-    ) {
-        return configuration.dsl().selectFrom(me.mykindos.betterpvp.progression.database.jooq.tables.GetClientFishingWeight.GET_CLIENT_FISHING_WEIGHT.call(
-              pClientId
-            , seasonParam
-            , days
-        )).fetch();
-    }
-
-    /**
-     * Get <code>public.get_client_fishing_weight</code> as a table.
-     */
-    public static GetClientFishingWeight GET_CLIENT_FISHING_WEIGHT(
-          Long pClientId
-        , Integer seasonParam
-        , Double days
-    ) {
-        return me.mykindos.betterpvp.progression.database.jooq.tables.GetClientFishingWeight.GET_CLIENT_FISHING_WEIGHT.call(
-            pClientId,
-            seasonParam,
-            days
-        );
-    }
-
-    /**
-     * Get <code>public.get_client_fishing_weight</code> as a table.
-     */
-    public static GetClientFishingWeight GET_CLIENT_FISHING_WEIGHT(
-          Field<Long> pClientId
-        , Field<Integer> seasonParam
-        , Field<Double> days
-    ) {
-        return me.mykindos.betterpvp.progression.database.jooq.tables.GetClientFishingWeight.GET_CLIENT_FISHING_WEIGHT.call(
-            pClientId,
-            seasonParam,
-            days
-        );
-    }
 
     /**
      * The table <code>public.get_client_ores_mined</code>.
@@ -310,108 +88,6 @@ public class Public extends SchemaImpl {
             pClientId,
             seasonParam,
             blocks
-        );
-    }
-
-    /**
-     * The table <code>public.get_top_fishing_by_count</code>.
-     */
-    public final GetTopFishingByCount GET_TOP_FISHING_BY_COUNT = GetTopFishingByCount.GET_TOP_FISHING_BY_COUNT;
-
-    /**
-     * Call <code>public.get_top_fishing_by_count</code>.
-     */
-    public static Result<GetTopFishingByCountRecord> GET_TOP_FISHING_BY_COUNT(
-          Configuration configuration
-        , Integer seasonParam
-        , Double days
-        , Integer maxResults
-    ) {
-        return configuration.dsl().selectFrom(me.mykindos.betterpvp.progression.database.jooq.tables.GetTopFishingByCount.GET_TOP_FISHING_BY_COUNT.call(
-              seasonParam
-            , days
-            , maxResults
-        )).fetch();
-    }
-
-    /**
-     * Get <code>public.get_top_fishing_by_count</code> as a table.
-     */
-    public static GetTopFishingByCount GET_TOP_FISHING_BY_COUNT(
-          Integer seasonParam
-        , Double days
-        , Integer maxResults
-    ) {
-        return me.mykindos.betterpvp.progression.database.jooq.tables.GetTopFishingByCount.GET_TOP_FISHING_BY_COUNT.call(
-            seasonParam,
-            days,
-            maxResults
-        );
-    }
-
-    /**
-     * Get <code>public.get_top_fishing_by_count</code> as a table.
-     */
-    public static GetTopFishingByCount GET_TOP_FISHING_BY_COUNT(
-          Field<Integer> seasonParam
-        , Field<Double> days
-        , Field<Integer> maxResults
-    ) {
-        return me.mykindos.betterpvp.progression.database.jooq.tables.GetTopFishingByCount.GET_TOP_FISHING_BY_COUNT.call(
-            seasonParam,
-            days,
-            maxResults
-        );
-    }
-
-    /**
-     * The table <code>public.get_top_fishing_by_weight</code>.
-     */
-    public final GetTopFishingByWeight GET_TOP_FISHING_BY_WEIGHT = GetTopFishingByWeight.GET_TOP_FISHING_BY_WEIGHT;
-
-    /**
-     * Call <code>public.get_top_fishing_by_weight</code>.
-     */
-    public static Result<GetTopFishingByWeightRecord> GET_TOP_FISHING_BY_WEIGHT(
-          Configuration configuration
-        , Integer seasonParam
-        , Double days
-        , Integer maxResults
-    ) {
-        return configuration.dsl().selectFrom(me.mykindos.betterpvp.progression.database.jooq.tables.GetTopFishingByWeight.GET_TOP_FISHING_BY_WEIGHT.call(
-              seasonParam
-            , days
-            , maxResults
-        )).fetch();
-    }
-
-    /**
-     * Get <code>public.get_top_fishing_by_weight</code> as a table.
-     */
-    public static GetTopFishingByWeight GET_TOP_FISHING_BY_WEIGHT(
-          Integer seasonParam
-        , Double days
-        , Integer maxResults
-    ) {
-        return me.mykindos.betterpvp.progression.database.jooq.tables.GetTopFishingByWeight.GET_TOP_FISHING_BY_WEIGHT.call(
-            seasonParam,
-            days,
-            maxResults
-        );
-    }
-
-    /**
-     * Get <code>public.get_top_fishing_by_weight</code> as a table.
-     */
-    public static GetTopFishingByWeight GET_TOP_FISHING_BY_WEIGHT(
-          Field<Integer> seasonParam
-        , Field<Double> days
-        , Field<Integer> maxResults
-    ) {
-        return me.mykindos.betterpvp.progression.database.jooq.tables.GetTopFishingByWeight.GET_TOP_FISHING_BY_WEIGHT.call(
-            seasonParam,
-            days,
-            maxResults
         );
     }
 
@@ -482,9 +158,9 @@ public class Public extends SchemaImpl {
     public final ProgressionExp PROGRESSION_EXP = ProgressionExp.PROGRESSION_EXP;
 
     /**
-     * The table <code>public.progression_fishing</code>.
+     * The table <code>public.progression_fishing_daily</code>.
      */
-    public final ProgressionFishing PROGRESSION_FISHING = ProgressionFishing.PROGRESSION_FISHING;
+    public final ProgressionFishingDaily PROGRESSION_FISHING_DAILY = ProgressionFishingDaily.PROGRESSION_FISHING_DAILY;
 
     /**
      * The table <code>public.progression_mining</code>.
@@ -497,9 +173,9 @@ public class Public extends SchemaImpl {
     public final ProgressionProperties PROGRESSION_PROPERTIES = ProgressionProperties.PROGRESSION_PROPERTIES;
 
     /**
-     * The table <code>public.progression_woodcutting</code>.
+     * The table <code>public.progression_woodcutting_daily</code>.
      */
-    public final ProgressionWoodcutting PROGRESSION_WOODCUTTING = ProgressionWoodcutting.PROGRESSION_WOODCUTTING;
+    public final ProgressionWoodcuttingDaily PROGRESSION_WOODCUTTING_DAILY = ProgressionWoodcuttingDaily.PROGRESSION_WOODCUTTING_DAILY;
 
     /**
      * No further instances allowed
@@ -517,21 +193,15 @@ public class Public extends SchemaImpl {
     @Override
     public final List<Table<?>> getTables() {
         return Arrays.asList(
-            GetBiggestFishCaught.GET_BIGGEST_FISH_CAUGHT,
-            GetBiggestFishCaughtByClient.GET_BIGGEST_FISH_CAUGHT_BY_CLIENT,
-            GetClientFishingCount.GET_CLIENT_FISHING_COUNT,
-            GetClientFishingWeight.GET_CLIENT_FISHING_WEIGHT,
             GetClientOresMined.GET_CLIENT_ORES_MINED,
-            GetTopFishingByCount.GET_TOP_FISHING_BY_COUNT,
-            GetTopFishingByWeight.GET_TOP_FISHING_BY_WEIGHT,
             GetTopMiningByOre.GET_TOP_MINING_BY_ORE,
             ProgressionBoosters.PROGRESSION_BOOSTERS,
             ProgressionBuilds.PROGRESSION_BUILDS,
             ProgressionExp.PROGRESSION_EXP,
-            ProgressionFishing.PROGRESSION_FISHING,
+            ProgressionFishingDaily.PROGRESSION_FISHING_DAILY,
             ProgressionMining.PROGRESSION_MINING,
             ProgressionProperties.PROGRESSION_PROPERTIES,
-            ProgressionWoodcutting.PROGRESSION_WOODCUTTING
+            ProgressionWoodcuttingDaily.PROGRESSION_WOODCUTTING_DAILY
         );
     }
 }

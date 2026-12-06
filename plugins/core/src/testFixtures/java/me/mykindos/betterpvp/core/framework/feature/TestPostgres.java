@@ -102,6 +102,15 @@ public final class TestPostgres {
     }
 
     /**
+     * Applies a plugin's migrations at {@code location} up to and including {@code version}, or all of them when it is
+     * null, so a test can write rows under an older schema and then migrate over them.
+     */
+    public static void migrate(@NotNull DataSource source, @NotNull String location, @NotNull String table,
+                               @Nullable String version) {
+        migrate(source, TestPostgres.class.getClassLoader(), location, table, version);
+    }
+
+    /**
      * The database behind a pool, as a server's is. Without one every query opens a connection of its own, which starts
      * a Postgres backend, and code that queries once per row, such as loading the shops, spends seconds doing that.
      * Tests that don't {@link #close} their database leave the pool, which lets its idle connections go.

@@ -78,13 +78,14 @@ public class FishingCountLeaderboard extends PlayerLeaderboard<Long> implements 
     @Override
     @SneakyThrows
     protected Long fetch(@NotNull SearchOptions options, @NotNull Database database, @NotNull UUID entry) {
-        return fishingRepository.getCaughtCount(entry);
+        final TemporalSort type = (TemporalSort) Objects.requireNonNull(options.getSort());
+        return fishingRepository.getFishCaught(entry, type).join();
     }
 
     @Override
     @SneakyThrows
     protected Map<UUID, Long> fetchAll(@NotNull SearchOptions options, @NotNull Database database) {
         final TemporalSort type = (TemporalSort) Objects.requireNonNull(options.getSort());
-        return fishingRepository.getTopFishCaughtCount(type.getDays()).join();
+        return fishingRepository.getTopFishCaughtCount(type).join();
     }
 }

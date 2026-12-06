@@ -98,14 +98,14 @@ public class BiggestFishLeaderboard extends Leaderboard<UUID, CaughtFish> implem
     @Override
     protected CaughtFish fetch(@NotNull SearchOptions options, @NotNull Database database, @NotNull UUID entry) {
         final TemporalSort type = (TemporalSort) Objects.requireNonNull(options.getSort());
-        return fishingRepository.getBiggestFishForGamer(entry, type.getDays()).join();
+        return fishingRepository.getBiggestFishForGamer(entry, type).join();
     }
 
     @SneakyThrows
     @Override
     protected Map<UUID, CaughtFish> fetchAll(@NotNull SearchOptions options, @NotNull Database database) {
         final TemporalSort type = (TemporalSort) Objects.requireNonNull(options.getSort());
-        return fishingRepository.getBiggestFishOverall(type.getDays()).join();
+        return fishingRepository.getBiggestFishOverall(type).join();
     }
 
     @Override

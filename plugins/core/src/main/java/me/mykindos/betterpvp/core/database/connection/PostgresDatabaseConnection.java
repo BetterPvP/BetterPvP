@@ -1,12 +1,12 @@
 package me.mykindos.betterpvp.core.database.connection;
 
-import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.database.ConnectionData;
+import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.database.DatabaseConfig;
 
 import javax.sql.DataSource;
 
@@ -14,45 +14,16 @@ import javax.sql.DataSource;
 @CustomLog
 public class PostgresDatabaseConnection implements IDatabaseConnection {
 
-    private final Core core;
-    private ConnectionData dataSource;
+    private final HikariDataSource dataSource;
     private final SchemaMigrator migrator;
 
     @Inject
-    public PostgresDatabaseConnection(Core core) {
-        this.core = core;
-        configureHikari("core.database.global");
-        migrator = new SchemaMigrator(dataSource.getDataSource());
+    public PostgresDatabaseConnection(TypedConfig<DatabaseConfig> config) {
+        dataSource = new HikariDataSource(config.get().hikari(Core.getCurrentRealm().getServer().getName()));
+        migrator = new SchemaMigrator(dataSource);
         // Core's migrations run here, once per boot, so the schema exists before any service built after this one
         // (PropertyMapper, for one) queries it
         runDatabaseMigrations(getClass().getClassLoader(), "classpath:core-migrations/postgres/", "global");
-    }
-
-    private void configureHikari(String configPath) {
-
-        HikariConfig hikariConfig = new HikariConfig();
-
-        var sqlServer = core.getConfig().getString(configPath + ".ip", "127.0.0.1");
-        var sqlUsername = core.getConfig().getString(configPath + ".username");
-        var sqlPassword = core.getConfig().getString(configPath + ".password");
-        var sqlDatabaseName = core.getConfig().getString(configPath + ".databaseName");
-        var maxPoolSize = core.getConfig().getInt(configPath + ".maxPoolSize");
-        var parameters = core.getConfig().getString(configPath + ".parameters", "");
-
-        hikariConfig.setDriverClassName("org.postgresql.Driver");
-        hikariConfig.setJdbcUrl("jdbc:postgresql://" + sqlServer + "/" + sqlDatabaseName
-                + (parameters.isBlank() ? "" : "?" + parameters));
-        hikariConfig.setPoolName(Core.getCurrentRealm().getServer().getName());
-        hikariConfig.setUsername(sqlUsername);
-        hikariConfig.setPassword(sqlPassword);
-        hikariConfig.setMaximumPoolSize(maxPoolSize);
-        hikariConfig.setConnectionTimeout(10000);
-        hikariConfig.addDataSourceProperty("prepareThreshold", "3");
-        hikariConfig.addDataSourceProperty("preparedStatementCacheQueries", "250");
-        hikariConfig.addDataSourceProperty("preparedStatementCacheSizeMiB", "5");
-
-        ConnectionData connectionData = new ConnectionData(hikariConfig, new HikariDataSource(hikariConfig));
-        dataSource = connectionData;
     }
 
     @Override
@@ -68,7 +39,7 @@ public class PostgresDatabaseConnection implements IDatabaseConnection {
 
     @Override
     public DataSource getDataSource() {
-        return dataSource.getDataSource();
+        return dataSource;
     }
 
 }

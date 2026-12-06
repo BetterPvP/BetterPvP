@@ -24,6 +24,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -210,6 +213,54 @@ class ClientSQLLayerTest {
         assertEquals(2, database.getDslContext().fetchCount(database.getDslContext().selectFrom("client_stat_totals")
                 .where("stat_type = 'pin_keyed_kills' AND stat_key = stat_key(stat_type, stat_data)")));
         assertEquals(0, database.getDslContext().fetchCount(database.getDslContext().selectFrom("client_stats")));
+    }
+
+    @Test
+    @DisplayName("one flush of many players writes every queued client and gamer property, and only those")
+    void aFlushOfManyPlayersWritesEveryQueuedRow() {
+        final Map<String, String> expected = new HashMap<>();
+        final List<Client> clients = new ArrayList<>();
+        for (int i = 0; i < 30; i++) {
+            final Client client = created("Batched" + i);
+            clients.add(client);
+            layer.saveProperty(client, "TEST_FLAG", i % 2 == 0);
+            layer.saveProperty(client, "TEST_NOTE", "note " + i);
+            layer.saveGamerProperty(client.getGamer(), "TEST_COUNT", i);
+            expected.put(client.getId() + "/TEST_FLAG", String.valueOf(i % 2 == 0));
+            expected.put(client.getId() + "/TEST_NOTE", "note " + i);
+            expected.put(client.getId() + "/1/TEST_COUNT", String.valueOf(i));
+        }
+        // An earlier value is overwritten, not added alongside
+        layer.saveProperty(clients.getFirst(), "TEST_NOTE", "changed");
+        expected.put(clients.getFirst().getId() + "/TEST_NOTE", "changed");
+
+        layer.processPropertyUpdates(false).join();
+
+        final List<Long> ids = clients.stream().map(Client::getId).toList();
+        final Map<String, String> stored = new HashMap<>();
+        database.getDslContext().resultQuery("SELECT client, property, value FROM client_properties WHERE client = ANY(?)",
+                        (Object) ids.toArray(Long[]::new))
+                .forEach(row -> stored.put(row.get(0) + "/" + row.get(1), row.get(2, String.class)));
+        database.getDslContext().resultQuery("SELECT client, realm, property, value FROM gamer_properties WHERE client = ANY(?)",
+                        (Object) ids.toArray(Long[]::new))
+                .forEach(row -> stored.put(row.get(0) + "/" + row.get(1) + "/" + row.get(2), row.get(3, String.class)));
+        assertEquals(expected, stored);
+    }
+
+    @Test
+    @DisplayName("two gains in one flush that reach the same total add up rather than failing the flush")
+    void gainsForTheSameTotalInOneFlushAddUp() {
+        final Client client = created("Twice");
+        final IStat first = mock(IStat.class);
+        when(first.getStatType()).thenReturn("pin_twice");
+        when(first.getJsonData()).thenReturn(new JSONObject("{\"a\": 1, \"b\": 2}"));
+        final IStat reordered = mock(IStat.class);
+        when(reordered.getStatType()).thenReturn("pin_twice");
+        when(reordered.getJsonData()).thenReturn(new JSONObject("{\"b\": 2, \"a\": 1}"));
+
+        layer.processStatUpdates(Set.of(withGains(client, Map.of(first, 2L, reordered, 3L))), REALM).join();
+
+        assertEquals(5L, storedStat(client, "pin_twice"));
     }
 
     @Test

@@ -89,7 +89,7 @@ class ClientStatsKeyMigrationTest {
         when(kills.getStatType()).thenReturn("CLANS_WRAPPER");
         when(kills.getJsonData()).thenReturn(new JSONObject(CLAN_KILLS_REORDERED));
 
-        ClientSQLLayer.addStat(ctx, 103, 1, kills, 5).execute();
+        ClientSQLLayer.addStats(ctx, List.of(new ClientSQLLayer.StatGain(103, 1, kills, 5)));
 
         assertEquals(12L, total(103, 1, "CLANS_WRAPPER"));
         assertEquals(1, ctx.fetchCount(DSL.table("client_stat_totals"), DSL.condition("client = 103 AND realm = 1 AND stat_key = "

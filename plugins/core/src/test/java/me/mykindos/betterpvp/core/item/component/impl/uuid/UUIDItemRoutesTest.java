@@ -60,7 +60,6 @@ class UUIDItemRoutesTest {
 
     private final UUID legendary = UUID.randomUUID();
     private final ItemFactory itemFactory = mock(ItemFactory.class);
-    private final UUIDManager uuidManager = new UUIDManager(mock(UUIDRepository.class));
     private final List<PendingLog> logged = new CopyOnWriteArrayList<>();
     private final LogAppender appender = logged::add;
     private final Player player = mock(Player.class, RETURNS_DEEP_STUBS);
@@ -71,7 +70,6 @@ class UUIDItemRoutesTest {
 
     @BeforeEach
     void setUp() {
-        uuidManager.addObject(legendary.toString(), new UUIDItem(legendary, "core", "legendary"));
         final ItemRegistry registry = mock(ItemRegistry.class);
         when(registry.getKey(any(BaseItem.class)))
                 .thenReturn(new NamespacedKey("core", "legendary"));
@@ -87,7 +85,7 @@ class UUIDItemRoutesTest {
         when(player.getInventory()).thenReturn(inventory);
         when(player.getItemOnCursor()).thenReturn(null);
 
-        final UUIDController controller = new UUIDController(itemFactory, mock(ClientManager.class), uuidManager);
+        final UUIDController controller = new UUIDController(itemFactory, mock(ClientManager.class));
         final UuidItemTrail trail = new UuidItemTrail(controller, itemFactory);
         world = new UuidWorldListener(itemFactory, controller);
         inventories = new UuidInventoryListener(mock(Core.class), itemFactory, controller, trail);

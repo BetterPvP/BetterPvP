@@ -43,8 +43,7 @@ class UuidListenersWiringTest {
                     type.getSimpleName() + " is not a singleton, so Dagger would build it more than once");
         }
         final ConstructorGraph graph = new ConstructorGraph(Map.of(Core.class, mock(Core.class),
-                ItemFactory.class, mock(ItemFactory.class), ClientManager.class, mock(ClientManager.class),
-                UUIDManager.class, new UUIDManager(mock(UUIDRepository.class))));
+                ItemFactory.class, mock(ItemFactory.class), ClientManager.class, mock(ClientManager.class)));
         assertSame(trailOf(graph.get(UuidInventoryListener.class)), trailOf(graph.get(UuidHolderListener.class)),
                 "An item picked up in one listener must be known to the one that logs the logout");
     }

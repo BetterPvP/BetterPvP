@@ -99,7 +99,6 @@ public class Clans extends BPvPPlugin {
             component.clanBank().sync(clanManager.getObjects().values());
 
             services.updateEventExecutor().loadPlugin(this);
-            services.uuidManager().loadObjectsFromNamespace("clans");
             // Writes the defaults the features and commands added
             saveConfig();
         }

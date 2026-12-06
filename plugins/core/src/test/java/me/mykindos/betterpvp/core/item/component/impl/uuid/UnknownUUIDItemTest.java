@@ -21,7 +21,6 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -31,8 +30,6 @@ class UnknownUUIDItemTest {
 
     private final UUID legendary = UUID.randomUUID();
     private final ItemFactory itemFactory = mock(ItemFactory.class);
-    private final UUIDRepository repository = mock(UUIDRepository.class);
-    private final UUIDManager uuidManager = new UUIDManager(repository);
     private final ItemStack stack = mock(ItemStack.class);
     private UUIDController controller;
 
@@ -49,18 +46,16 @@ class UnknownUUIDItemTest {
         when(stack.getType()).thenReturn(Material.DIAMOND_SWORD);
         when(itemFactory.fromItemStack(stack)).thenReturn(Optional.of(instance));
 
-        controller = new UUIDController(itemFactory, mock(ClientManager.class), uuidManager);
+        controller = new UUIDController(itemFactory, mock(ClientManager.class));
     }
 
     @Test
-    @DisplayName("is recognised from the item itself and recorded on this server")
+    @DisplayName("is recognised from the item itself")
     void isRecognisedFromTheItemItself() {
         final Optional<UUIDItem> uuidItem = controller.getUUIDItem(stack);
 
         assertTrue(uuidItem.isPresent(), "The item was not recognised");
         assertEquals("champions:legendary", uuidItem.get().getIdentifier());
-        assertTrue(uuidManager.getObject(legendary.toString()).isPresent(), "The item was not recorded");
-        verify(repository).save(any());
     }
 
     @Test

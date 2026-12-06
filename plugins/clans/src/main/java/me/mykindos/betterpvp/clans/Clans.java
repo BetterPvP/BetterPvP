@@ -91,7 +91,6 @@ public class Clans extends BPvPPlugin {
             component.clanChangeFeed().adoptPillages(component.clanPillageStore().getActivePillages());
             component.clanBank().sync(clanManager.getObjects().values());
 
-            services.uuidManager().loadObjectsFromNamespace("clans");
             // Writes the defaults the features and commands added
             saveConfig();
         }

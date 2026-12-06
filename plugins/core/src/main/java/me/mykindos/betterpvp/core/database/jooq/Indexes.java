@@ -22,7 +22,6 @@ import me.mykindos.betterpvp.core.database.jooq.tables.Punishments;
 import me.mykindos.betterpvp.core.database.jooq.tables.QuestInstances;
 import me.mykindos.betterpvp.core.database.jooq.tables.ResourcePackRelease;
 import me.mykindos.betterpvp.core.database.jooq.tables.SiteInstances;
-import me.mykindos.betterpvp.core.database.jooq.tables.Uuiditems;
 import me.mykindos.betterpvp.core.database.jooq.tables.WorldLogs;
 
 import org.jooq.Index;
@@ -63,7 +62,6 @@ public class Indexes {
     public static final Index IDX_SITE_INSTANCES_REALM_SERVER = Internal.createIndex(DSL.name("idx_site_instances_realm_server"), SiteInstances.SITE_INSTANCES, new OrderField[] { SiteInstances.SITE_INSTANCES.REALM, SiteInstances.SITE_INSTANCES.SERVER }, false);
     public static final Index IDX_SITE_INSTANCES_SITE_OWNER = Internal.createIndex(DSL.name("idx_site_instances_site_owner"), SiteInstances.SITE_INSTANCES, new OrderField[] { SiteInstances.SITE_INSTANCES.SITE, SiteInstances.SITE_INSTANCES.OWNER }, false);
     public static final Index IDX_STAT_CLIENT = Internal.createIndex(DSL.name("idx_stat_client"), ClientStats.CLIENT_STATS, new OrderField[] { ClientStats.CLIENT_STATS.CLIENT }, false);
-    public static final Index IDX_UUIDITEMS_REALM_NAMESPACE = Internal.createIndex(DSL.name("idx_uuiditems_realm_namespace"), Uuiditems.UUIDITEMS, new OrderField[] { Uuiditems.UUIDITEMS.REALM, Uuiditems.UUIDITEMS.NAMESPACE }, false);
     public static final Index LEDGER_ENTRIES_FROM = Internal.createIndex(DSL.name("ledger_entries_from"), LedgerEntries.LEDGER_ENTRIES, new OrderField[] { LedgerEntries.LEDGER_ENTRIES.FROM_ACCOUNT }, false);
     public static final Index LEDGER_ENTRIES_TO = Internal.createIndex(DSL.name("ledger_entries_to"), LedgerEntries.LEDGER_ENTRIES, new OrderField[] { LedgerEntries.LEDGER_ENTRIES.TO_ACCOUNT }, false);
     public static final Index QUEST_INSTANCES_SCOPE_IDX = Internal.createIndex(DSL.name("quest_instances_scope_idx"), QuestInstances.QUEST_INSTANCES, new OrderField[] { QuestInstances.QUEST_INSTANCES.SCOPE_TYPE, QuestInstances.QUEST_INSTANCES.SCOPE_ID }, false);

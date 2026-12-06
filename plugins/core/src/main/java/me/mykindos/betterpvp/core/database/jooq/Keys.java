@@ -57,7 +57,6 @@ import me.mykindos.betterpvp.core.database.jooq.tables.SiteInstances;
 import me.mykindos.betterpvp.core.database.jooq.tables.SiteRecords;
 import me.mykindos.betterpvp.core.database.jooq.tables.SiteResidency;
 import me.mykindos.betterpvp.core.database.jooq.tables.SmartBlockData;
-import me.mykindos.betterpvp.core.database.jooq.tables.Uuiditems;
 import me.mykindos.betterpvp.core.database.jooq.tables.WorldLogs;
 import me.mykindos.betterpvp.core.database.jooq.tables.WorldLogsMetadata;
 import me.mykindos.betterpvp.core.database.jooq.tables.ZoneDiscoveries;
@@ -115,7 +114,6 @@ import me.mykindos.betterpvp.core.database.jooq.tables.records.SiteInstancesReco
 import me.mykindos.betterpvp.core.database.jooq.tables.records.SiteRecordsRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.SiteResidencyRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.SmartBlockDataRecord;
-import me.mykindos.betterpvp.core.database.jooq.tables.records.UuiditemsRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.WorldLogsMetadataRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.WorldLogsRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.ZoneDiscoveriesRecord;
@@ -199,7 +197,6 @@ public class Keys {
     public static final UniqueKey<SiteRecordsRecord> SITE_RECORDS_PKEY = Internal.createUniqueKey(SiteRecords.SITE_RECORDS, DSL.name("site_records_pkey"), new TableField[] { SiteRecords.SITE_RECORDS.SITE, SiteRecords.SITE_RECORDS.OWNER }, true);
     public static final UniqueKey<SiteResidencyRecord> SITE_RESIDENCY_PKEY = Internal.createUniqueKey(SiteResidency.SITE_RESIDENCY, DSL.name("site_residency_pkey"), new TableField[] { SiteResidency.SITE_RESIDENCY.CLIENT, SiteResidency.SITE_RESIDENCY.KIND }, true);
     public static final UniqueKey<SmartBlockDataRecord> SMART_BLOCK_DATA_PKEY = Internal.createUniqueKey(SmartBlockData.SMART_BLOCK_DATA, DSL.name("smart_block_data_pkey"), new TableField[] { SmartBlockData.SMART_BLOCK_DATA.REALM, SmartBlockData.SMART_BLOCK_DATA.WORLD, SmartBlockData.SMART_BLOCK_DATA.CHUNK_KEY, SmartBlockData.SMART_BLOCK_DATA.BLOCK_KEY }, true);
-    public static final UniqueKey<UuiditemsRecord> UUIDITEMS_PKEY = Internal.createUniqueKey(Uuiditems.UUIDITEMS, DSL.name("uuiditems_pkey"), new TableField[] { Uuiditems.UUIDITEMS.UUID }, true);
     public static final UniqueKey<WorldLogsRecord> WORLD_LOGS_PKEY = Internal.createUniqueKey(WorldLogs.WORLD_LOGS, DSL.name("world_logs_pkey"), new TableField[] { WorldLogs.WORLD_LOGS.ID, WorldLogs.WORLD_LOGS.REALM }, true);
     public static final UniqueKey<WorldLogsMetadataRecord> WORLD_LOGS_METADATA_PKEY = Internal.createUniqueKey(WorldLogsMetadata.WORLD_LOGS_METADATA, DSL.name("world_logs_metadata_pkey"), new TableField[] { WorldLogsMetadata.WORLD_LOGS_METADATA.LOG_ID, WorldLogsMetadata.WORLD_LOGS_METADATA.REALM, WorldLogsMetadata.WORLD_LOGS_METADATA.META_KEY }, true);
     public static final UniqueKey<ZoneDiscoveriesRecord> UK_ZONE_DISCOVERY = Internal.createUniqueKey(ZoneDiscoveries.ZONE_DISCOVERIES, DSL.name("uk_zone_discovery"), new TableField[] { ZoneDiscoveries.ZONE_DISCOVERIES.CLIENT, ZoneDiscoveries.ZONE_DISCOVERIES.ZONE_ID }, true);

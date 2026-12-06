@@ -97,9 +97,6 @@ public class Core extends BPvPPlugin {
 
         InvUI.getInstance().setPlugin(this);
 
-        var uuidManager = services.uuidManager();
-        uuidManager.loadObjectsFromNamespace("core");
-
         try {
             scoreboardLibrary = ScoreboardLibrary.loadScoreboardLibrary(this);
         } catch (NoPacketAdapterAvailableException e) {

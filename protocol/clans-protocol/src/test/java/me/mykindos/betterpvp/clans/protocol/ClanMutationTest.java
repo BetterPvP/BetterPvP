@@ -9,6 +9,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ClanMutationTest {
@@ -70,5 +71,12 @@ class ClanMutationTest {
         assertEquals("MEMBER", ClanRanks.step("RECRUIT", 1));
         assertEquals("LEADER", ClanRanks.step("LEADER", 1));
         assertEquals("RECRUIT", ClanRanks.step("RECRUIT", -1));
+        assertThrows(IllegalArgumentException.class, () -> ClanRanks.step("KING", 1));
+    }
+
+    @Test
+    void aMutationWithoutItsOpOrClanIsRefused() {
+        assertThrows(IllegalArgumentException.class, () -> ClanMutation.fromPayload(Map.of("clan", "1")));
+        assertThrows(IllegalArgumentException.class, () -> ClanMutation.fromPayload(Map.of("op", "CREATE")));
     }
 }

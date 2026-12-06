@@ -80,6 +80,23 @@ class ClanEventFactsTest {
     }
 
     @Test
+    void everyOtherOpThatChangesAClanIsRecordedAsItsEvent() {
+        final Map<ClanOp, ClanEventType> recorded = Map.of(
+                ClanOp.DISBAND, ClanEventType.DISBAND,
+                ClanOp.RENAME, ClanEventType.RENAME,
+                ClanOp.MEMBER_DEMOTE, ClanEventType.DEMOTE,
+                ClanOp.UNALLY, ClanEventType.ALLIANCE_REMOVE,
+                ClanOp.ENEMY, ClanEventType.ENEMY,
+                ClanOp.UNCLAIM, ClanEventType.UNCLAIM,
+                ClanOp.PILLAGE, ClanEventType.PILLAGE);
+        recorded.forEach((op, type) -> {
+            final ClanEventFacts facts = ClanEventFacts.of(op(op).actor(STEVE).other(2L).build());
+            assertEquals(type, facts.getType(), op.name());
+            assertEquals(STEVE, facts.getActor(), op.name());
+        });
+    }
+
+    @Test
     void opsThatOnlyKeepStateRecordNothing() {
         assertNull(ClanEventFacts.of(op(ClanOp.PROPERTIES).properties(Map.of("POINTS", "1")).build()));
         assertNull(ClanEventFacts.of(op(ClanOp.VAULT).value("vault").build()));

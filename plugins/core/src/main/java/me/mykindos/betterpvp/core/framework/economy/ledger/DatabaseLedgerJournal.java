@@ -24,8 +24,10 @@ public class DatabaseLedgerJournal implements LedgerJournal {
     public void record(@NotNull LedgerPosting posting) {
         database.getAsyncDslContext().executeAsyncVoid(ctx -> {
             for (LedgerEntry entry : posting.getEntries()) {
-                ctx.execute("INSERT INTO ledger_entries (from_account, to_account, amount, reason, reference) VALUES (?, ?, ?, ?, ?)",
-                        entry.getFrom(), entry.getTo(), entry.getAmount(), entry.getReason(), posting.getReference());
+                ctx.execute("INSERT INTO ledger_entries (from_account, to_account, amount, reason, reference, item, quantity) "
+                                + "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                        entry.getFrom(), entry.getTo(), entry.getAmount(), entry.getReason(), posting.getReference(),
+                        entry.getItem(), entry.getItem() == null ? null : entry.getQuantity());
             }
         }).exceptionally(ex -> {
             log.error("Could not journal a ledger posting", ex).submit();

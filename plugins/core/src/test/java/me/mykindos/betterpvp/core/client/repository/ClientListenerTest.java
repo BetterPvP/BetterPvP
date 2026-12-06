@@ -13,6 +13,8 @@ import me.mykindos.betterpvp.core.client.properties.ClientPropertyUpdateEvent;
 import me.mykindos.betterpvp.core.combat.attack.MeleeCombatSettings;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.feature.ConstructorGraph;
+import me.mykindos.betterpvp.core.logging.PendingLog;
+import me.mykindos.betterpvp.core.logging.SubmittedLogs;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.search.SearchEngineBase;
 import net.kyori.adventure.text.Component;
@@ -33,6 +35,7 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.net.InetAddress;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -135,6 +138,19 @@ class ClientListenerTest {
 
         final String hashed = UtilFormat.hashWithSalt(InetAddress.getLoopbackAddress().getHostAddress(), "pepper");
         verify(sql).saveClientAddress(client, hashed);
+    }
+
+    @Test
+    @DisplayName("Logging in leaves a console line and nothing for the database log")
+    void loggingInWritesNoDatabaseLog() {
+        try (SubmittedLogs logs = SubmittedLogs.capture()) {
+            listener.onPlayerPreLogin(login(AsyncPlayerPreLoginEvent.Result.ALLOWED));
+
+            final List<PendingLog> lines = logs.startingWith("Steve (" + player.getUniqueId() + ") logged in");
+            assertEquals(1, lines.size());
+            assertFalse(SubmittedLogs.keptInDatabase(lines.getFirst()));
+            assertEquals("", lines.getFirst().getAction());
+        }
     }
 
     @Test

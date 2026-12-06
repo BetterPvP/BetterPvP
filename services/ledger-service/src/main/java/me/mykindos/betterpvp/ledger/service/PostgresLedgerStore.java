@@ -13,6 +13,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -119,13 +120,20 @@ public class PostgresLedgerStore implements LedgerStore {
         }
 
         try (PreparedStatement insert = connection.prepareStatement(
-                "INSERT INTO ledger_entry (posting_id, from_account, to_account, amount, reason) VALUES (?, ?, ?, ?, ?)")) {
+                "INSERT INTO ledger_entry (posting_id, from_account, to_account, amount, reason, item, quantity) "
+                        + "VALUES (?, ?, ?, ?, ?, ?, ?)")) {
             for (LedgerEntry entry : posting.getEntries()) {
                 insert.setLong(1, postingId);
                 insert.setString(2, entry.getFrom());
                 insert.setString(3, entry.getTo());
                 insert.setLong(4, entry.getAmount());
                 insert.setString(5, entry.getReason());
+                insert.setString(6, entry.getItem());
+                if (entry.getItem() == null) {
+                    insert.setNull(7, Types.INTEGER);
+                } else {
+                    insert.setInt(7, entry.getQuantity());
+                }
                 insert.addBatch();
             }
             insert.executeBatch();

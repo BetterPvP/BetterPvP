@@ -76,14 +76,16 @@ public class TotalLogsChoppedLeaderboard extends PlayerLeaderboard<Long> impleme
     @Override
     @SneakyThrows
     protected Long fetch(@NotNull SearchOptions options, @NotNull Database database, @NotNull UUID entry) {
-        return woodcuttingHandler.getWoodcuttingRepository().getTotalChoppedLogsForPlayer(entry);
+        // Runs on the leaderboard's own threads, never the main one
+        final TemporalSort type = (TemporalSort) Objects.requireNonNull(options.getSort());
+        return woodcuttingHandler.getWoodcuttingRepository().getLogsChopped(entry, type).join();
     }
 
     @Override
     @SneakyThrows
     protected Map<UUID, Long> fetchAll(@NotNull SearchOptions options, @NotNull Database database) {
         final TemporalSort type = (TemporalSort) Objects.requireNonNull(options.getSort());
-        return woodcuttingHandler.getWoodcuttingRepository().getTopLogsChoppedByCount(type.getDays()).join();
+        return woodcuttingHandler.getWoodcuttingRepository().getTopLogsChoppedByCount(type).join();
     }
 
     @Override

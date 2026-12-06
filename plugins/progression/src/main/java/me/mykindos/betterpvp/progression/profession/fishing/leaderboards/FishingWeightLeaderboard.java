@@ -77,13 +77,14 @@ public class FishingWeightLeaderboard extends PlayerLeaderboard<Long> implements
 
     @Override
     protected Long fetch(@NotNull SearchOptions options, @NotNull Database database, @NotNull UUID entry) {
-      return fishingRepository.getWeightCount(entry);
+        final TemporalSort type = (TemporalSort) Objects.requireNonNull(options.getSort());
+        return fishingRepository.getWeightCaught(entry, type).join();
     }
 
     @SneakyThrows
     @Override
     protected Map<UUID, Long> fetchAll(@NotNull SearchOptions options, @NotNull Database database) {
         final TemporalSort type = (TemporalSort) Objects.requireNonNull(options.getSort());
-        return fishingRepository.getTopFishWeightSum(type.getDays()).join();
+        return fishingRepository.getTopFishWeightSum(type).join();
     }
 }

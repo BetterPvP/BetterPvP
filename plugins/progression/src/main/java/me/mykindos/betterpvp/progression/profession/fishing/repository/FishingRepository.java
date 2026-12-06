@@ -6,153 +6,132 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.database.Database;
-import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetBiggestFishCaughtByClientRecord;
-import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetBiggestFishCaughtRecord;
+import me.mykindos.betterpvp.core.stats.sort.TemporalSort;
+import me.mykindos.betterpvp.progression.profession.DailyTotals;
 import me.mykindos.betterpvp.progression.profession.fishing.data.CaughtFish;
 import me.mykindos.betterpvp.progression.profession.fishing.fish.Fish;
-import me.mykindos.betterpvp.progression.profile.ProfessionProfile;
-import me.mykindos.betterpvp.progression.profile.ProfessionProfileManager;
+import org.jetbrains.annotations.NotNull;
+import org.jooq.BatchBindStep;
 import org.jooq.DSLContext;
-import org.jooq.Query;
-import org.jooq.Result;
-import org.jooq.exception.DataAccessException;
+import org.jooq.Field;
 import org.jooq.impl.DSL;
 
-import java.util.ArrayList;
+import java.time.Instant;
 import java.util.HashMap;
-import java.util.List;
-import java.util.Optional;
+import java.util.Map;
+import java.util.SortedMap;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENTS;
-import static me.mykindos.betterpvp.progression.database.jooq.Tables.*;
+import static me.mykindos.betterpvp.progression.database.jooq.Tables.PROGRESSION_FISHING_DAILY;
 
+/** Each player's catches, kept as totals per UTC day: how many, their weight, and the biggest fish with its type. */
 @CustomLog
 @Singleton
 public class FishingRepository {
 
+    private static final int TOP = 10;
+
     private final Database database;
-    private final ProfessionProfileManager profileManager;
-    private final List<Query> fishToSave = new ArrayList<>();
+    /** Catches not yet written, summed per player-day. */
+    private final Map<DailyTotals.Key, Day> pending = new ConcurrentHashMap<>();
 
     @Inject
-    public FishingRepository(Database database, ProfessionProfileManager profileManager) {
+    public FishingRepository(Database database) {
         this.database = database;
-        this.profileManager = profileManager;
-
-        createPartitions();
-    }
-
-    public void createPartitions() {
-        int season = Core.getCurrentRealm().getSeason().getId();
-        String partitionTableName = "progression_fishing_season_" + season;
-        try {
-            database.getDslContext().execute(DSL.sql(String.format(
-                    "CREATE TABLE IF NOT EXISTS %s PARTITION OF progression_fishing FOR VALUES IN (%d)",
-                    partitionTableName, season
-            )));
-            log.info("Created partition {} for season {}", partitionTableName, season).submit();
-        } catch (Exception e) {
-            log.info("Partition {} may already exist", partitionTableName).submit();
-        }
     }
 
     public void saveFish(Client client, Fish fish) {
-
-        fishToSave.add(database.getDslContext().insertInto(PROGRESSION_FISHING)
-                .set(PROGRESSION_FISHING.CLIENT, client.getId())
-                .set(PROGRESSION_FISHING.SEASON, Core.getCurrentRealm().getSeason().getId())
-                .set(PROGRESSION_FISHING.TYPE, fish.getTypeName())
-                .set(PROGRESSION_FISHING.WEIGHT, fish.getWeight()));
-
+        saveFish(client, fish, Instant.now());
     }
 
-    public void saveAllFish(boolean async) {
-        List<Query> statements = new ArrayList<>(fishToSave);
-        if (statements.isEmpty()) return;
-        fishToSave.clear();
+    /** Adds a catch to its player's UTC day, written on the next flush. */
+    public void saveFish(@NotNull Client client, @NotNull Fish fish, @NotNull Instant caughtAt) {
+        pending.merge(DailyTotals.Key.of(client.getId(), season(), caughtAt),
+                new Day(1, fish.getWeight(), fish.getWeight(), fish.getTypeName()), Day::plus);
+    }
+
+    /**
+     * Writes the waiting catches as one upsert row per player-day.
+     *
+     * @return How many player-days it wrote.
+     */
+    public int saveAllFish(boolean async) {
+        final SortedMap<DailyTotals.Key, Day> rows = DailyTotals.drain(pending);
+        if (rows.isEmpty()) {
+            return 0;
+        }
 
         if (async) {
-            database.getAsyncDslContext().executeAsyncVoid(ctx -> {
-                ctx.batch(statements).execute();
-            }).exceptionally(e -> {
+            database.getAsyncDslContext().executeAsyncVoid(ctx -> write(ctx, rows)).exceptionally(e -> {
                 log.error("Failed to save fishing data", e).submit();
                 return null;
             });
         } else {
-            database.getDslContext().batch(statements).execute();
+            write(database.getDslContext(), rows);
         }
+        return rows.size();
     }
 
-
-    public Long getCaughtCount(UUID player) {
-        Optional<ProfessionProfile> professionProfileOptional = profileManager.getObject(player.toString());
-        if (professionProfileOptional.isPresent()) {
-            ProfessionProfile professionProfile = professionProfileOptional.get();
-            return (long) professionProfile.getProfessionDataMap().get("Fishing").getProperty("TOTAL_FISH_CAUGHT").orElse(0L);
-        }
-
-        return 0L;
+    private static void write(DSLContext ctx, SortedMap<DailyTotals.Key, Day> rows) {
+        final var d = PROGRESSION_FISHING_DAILY;
+        final BatchBindStep batch = ctx.batch(ctx.insertInto(d, d.CLIENT, d.SEASON, d.DAY, d.FISH_COUNT, d.TOTAL_WEIGHT,
+                        d.BIGGEST_WEIGHT, d.BIGGEST_TYPE)
+                .values((Long) null, null, null, null, null, null, null)
+                .onConflict(d.CLIENT, d.SEASON, d.DAY)
+                .doUpdate()
+                .set(d.FISH_COUNT, d.FISH_COUNT.plus(DSL.excluded(d.FISH_COUNT)))
+                .set(d.TOTAL_WEIGHT, d.TOTAL_WEIGHT.plus(DSL.excluded(d.TOTAL_WEIGHT)))
+                // Every SET reads the row as it was, so this compares with the old biggest
+                .set(d.BIGGEST_TYPE, DSL.when(DSL.excluded(d.BIGGEST_WEIGHT).gt(d.BIGGEST_WEIGHT), DSL.excluded(d.BIGGEST_TYPE))
+                        .otherwise(d.BIGGEST_TYPE))
+                .set(d.BIGGEST_WEIGHT, DSL.greatest(d.BIGGEST_WEIGHT, DSL.excluded(d.BIGGEST_WEIGHT))));
+        rows.forEach((key, day) -> batch.bind(key.client(), key.season(), key.day(), day.count(), day.weight(),
+                day.biggestWeight(), day.biggestType()));
+        batch.execute();
     }
 
-    public Long getWeightCount(UUID player) {
-        Optional<ProfessionProfile> professionProfileOptional = profileManager.getObject(player.toString());
-        if (professionProfileOptional.isPresent()) {
-            ProfessionProfile professionProfile = professionProfileOptional.get();
-            return (long) professionProfile.getProfessionDataMap().get("Fishing").getProperty("TOTAL_WEIGHT_CAUGHT").orElse(0L);
-        }
-
-        return 0L;
+    public CompletableFuture<Long> getFishCaught(UUID player, TemporalSort window) {
+        return total(PROGRESSION_FISHING_DAILY.FISH_COUNT, player, window);
     }
 
-    public CompletableFuture<CaughtFish> getBiggestFishForGamer(UUID player, double days) {
-        return database.getAsyncDslContext().executeAsync(ctx -> ctx.transactionResult(configuration -> {
-            DSLContext ctxl = DSL.using(configuration);
+    public CompletableFuture<Long> getWeightCaught(UUID player, TemporalSort window) {
+        return total(PROGRESSION_FISHING_DAILY.TOTAL_WEIGHT, player, window);
+    }
 
-            try {
-                Long clientId = ctxl.select(CLIENTS.ID).from(CLIENTS).where(CLIENTS.UUID.eq(player.toString())).fetchOne(CLIENTS.ID);
-                if (clientId == null) return null;
-
-                GetBiggestFishCaughtByClientRecord result = ctxl.selectFrom(GET_BIGGEST_FISH_CAUGHT_BY_CLIENT.call(
-                        clientId, Core.getCurrentRealm().getSeason().getId(), days, 1)).fetchOne();
-
-                return result != null
-                        ? new CaughtFish(player, result.getType(), result.getWeight())
-                        : null;
-            } catch (DataAccessException ex) {
-                log.error("Failed to fetch biggest catch for {}", player.toString(), ex).submit();
-            }
-
+    /** The biggest of {@code player}'s days in the window, or null when they caught nothing. */
+    public CompletableFuture<CaughtFish> getBiggestFishForGamer(UUID player, TemporalSort window) {
+        final var d = PROGRESSION_FISHING_DAILY;
+        return database.getAsyncDslContext().executeAsync(ctx -> ctx.select(d.BIGGEST_TYPE, d.BIGGEST_WEIGHT)
+                .from(d)
+                .join(CLIENTS).on(CLIENTS.ID.eq(d.CLIENT))
+                .where(CLIENTS.UUID.eq(player.toString()))
+                .and(DailyTotals.within(d, season(), window))
+                .orderBy(d.BIGGEST_WEIGHT.desc())
+                .limit(1)
+                .fetchOptional(row -> new CaughtFish(player, row.value1(), row.value2()))
+                .orElse(null)
+        ).exceptionally(ex -> {
+            log.error("Failed to fetch biggest catch for {}", player, ex).submit();
             return null;
-        })).exceptionally(ex -> {
-            log.error("Failed to fetch biggest catch for {}", player.toString(), ex).submit();
-            return null;
         });
-
     }
 
-    public CompletableFuture<HashMap<UUID, CaughtFish>> getBiggestFishOverall(double days) {
+    /** The biggest fish of the window, one per player-day, keyed by a random id as a player can hold several. */
+    public CompletableFuture<HashMap<UUID, CaughtFish>> getBiggestFishOverall(TemporalSort window) {
+        final var d = PROGRESSION_FISHING_DAILY;
         return database.getAsyncDslContext().executeAsync(ctx -> {
-            HashMap<UUID, CaughtFish> leaderboard = new HashMap<>();
-            try {
-                Result<GetBiggestFishCaughtRecord> results = ctx.selectFrom(GET_BIGGEST_FISH_CAUGHT.call(
-                        Core.getCurrentRealm().getSeason().getId(), days, 10)).fetch();
-
-                results.forEach(fishRecord -> {
-                    leaderboard.put(
-                            UUID.randomUUID(),
-                            new CaughtFish(
-                                    UUID.fromString(fishRecord.getClientUuid()),
-                                    fishRecord.getType(),
-                                    fishRecord.getWeight()
-                            )
-                    );
-                });
-            } catch (DataAccessException ex) {
-                log.error("Error fetching leaderboard data", ex).submit();
-            }
-
+            final HashMap<UUID, CaughtFish> leaderboard = new HashMap<>();
+            ctx.select(CLIENTS.UUID, d.BIGGEST_TYPE, d.BIGGEST_WEIGHT)
+                    .from(d)
+                    .join(CLIENTS).on(CLIENTS.ID.eq(d.CLIENT))
+                    .where(DailyTotals.within(d, season(), window))
+                    .orderBy(d.BIGGEST_WEIGHT.desc())
+                    .limit(TOP)
+                    .forEach(row -> leaderboard.put(UUID.randomUUID(),
+                            new CaughtFish(UUID.fromString(row.value1()), row.value2(), row.value3())));
             return leaderboard;
         }).exceptionally(ex -> {
             log.error("Error fetching fishing leaderboard data", ex).submit();
@@ -160,55 +139,43 @@ public class FishingRepository {
         });
     }
 
-    public CompletableFuture<HashMap<UUID, Long>> getTopFishCaughtCount(double days) {
-        return database.getAsyncDslContext().executeAsync(ctx -> {
-            HashMap<UUID, Long> leaderboard = new HashMap<>();
-            try {
-                ctx.selectFrom(GET_TOP_FISHING_BY_COUNT.call(
-                                Core.getCurrentRealm().getSeason().getId(),
-                                days,
-                                10))
-                        .fetch()
-                        .forEach(fishRecord -> {
-                            leaderboard.put(
-                                    UUID.fromString(fishRecord.getClientUuid()),
-                                    fishRecord.getFishCount()
-                            );
-                        });
-            } catch (DataAccessException ex) {
-                log.error("Error fetching leaderboard data", ex).submit();
-            }
-            return leaderboard;
-        }).exceptionally(ex -> {
+    public CompletableFuture<HashMap<UUID, Long>> getTopFishCaughtCount(TemporalSort window) {
+        return top(PROGRESSION_FISHING_DAILY.FISH_COUNT, window);
+    }
+
+    public CompletableFuture<HashMap<UUID, Long>> getTopFishWeightSum(TemporalSort window) {
+        return top(PROGRESSION_FISHING_DAILY.TOTAL_WEIGHT, window);
+    }
+
+    private CompletableFuture<HashMap<UUID, Long>> top(Field<? extends Number> amount, TemporalSort window) {
+        return database.getAsyncDslContext().executeAsync(ctx ->
+                DailyTotals.top(ctx, PROGRESSION_FISHING_DAILY, amount, season(), window, TOP)
+        ).exceptionally(ex -> {
             log.error("Error fetching fishing leaderboard data", ex).submit();
             return new HashMap<>();
         });
     }
 
-    public CompletableFuture<HashMap<UUID, Long>> getTopFishWeightSum(double days) {
-        return database.getAsyncDslContext().executeAsync(ctx -> {
-            HashMap<UUID, Long> leaderboard = new HashMap<>();
-            try {
-                ctx.selectFrom(GET_TOP_FISHING_BY_WEIGHT.call(
-                                Core.getCurrentRealm().getSeason().getId(),
-                                days,
-                                10))
-                        .fetch()
-                        .forEach(fishRecord -> {
-                            leaderboard.put(
-                                    UUID.fromString(fishRecord.getClientUuid()),
-                                    fishRecord.getTotalWeight()
-                            );
-                        });
-            } catch (DataAccessException ex) {
-                log.error("Error fetching leaderboard data", ex).submit();
-            }
-            return leaderboard;
-        }).exceptionally(ex -> {
-            log.error("Error fetching fishing leaderboard data", ex).submit();
-            return new HashMap<>();
+    private CompletableFuture<Long> total(Field<? extends Number> amount, UUID player, TemporalSort window) {
+        return database.getAsyncDslContext().executeAsync(ctx ->
+                DailyTotals.total(ctx, PROGRESSION_FISHING_DAILY, amount, player, season(), window)
+        ).exceptionally(ex -> {
+            log.error("Error fetching fishing data for {}", player, ex).submit();
+            return 0L;
         });
     }
 
+    private static int season() {
+        return Core.getCurrentRealm().getSeason().getId();
+    }
+
+    /** A player-day's catches so far. */
+    private record Day(int count, long weight, int biggestWeight, String biggestType) {
+
+        Day plus(Day other) {
+            final Day bigger = other.biggestWeight > biggestWeight ? other : this;
+            return new Day(count + other.count, weight + other.weight, bigger.biggestWeight, bigger.biggestType);
+        }
+    }
 
 }

@@ -22,8 +22,8 @@ import java.util.UUID;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENTS;
 
 /**
- * Fishing and woodcutting keep one row of totals per player, season and UTC day, in tables keyed (client, season, day).
- * Their windows are calendar ones, summed over those rows.
+ * Fishing, woodcutting and mining keep rows of totals per player, season and UTC day, in tables keyed by (client,
+ * season, day) first. Their windows are calendar ones, summed over those rows.
  */
 public final class DailyTotals {
 
@@ -51,9 +51,9 @@ public final class DailyTotals {
      * Takes everything waiting in {@code pending}, in key order so concurrent flushes lock rows in the same order.
      * Anything added meanwhile waits for the next drain.
      */
-    public static <V> SortedMap<Key, V> drain(@NotNull Map<Key, V> pending) {
-        final SortedMap<Key, V> rows = new TreeMap<>();
-        for (Key key : pending.keySet()) {
+    public static <K extends Comparable<K>, V> SortedMap<K, V> drain(@NotNull Map<K, V> pending) {
+        final SortedMap<K, V> rows = new TreeMap<>();
+        for (K key : pending.keySet()) {
             final V value = pending.remove(key);
             if (value != null) {
                 rows.put(key, value);
@@ -72,12 +72,19 @@ public final class DailyTotals {
     /** The {@code limit} players with the largest sum of {@code amount} in the window. */
     public static HashMap<UUID, Long> top(@NotNull DSLContext ctx, @NotNull Table<?> table, @NotNull Field<? extends Number> amount,
                                           int season, @NotNull TemporalSort window, int limit) {
+        return top(ctx, table, amount, DSL.noCondition(), season, window, limit);
+    }
+
+    /** The {@code limit} players with the largest sum of {@code amount} over the rows {@code rows} picks in the window. */
+    public static HashMap<UUID, Long> top(@NotNull DSLContext ctx, @NotNull Table<?> table, @NotNull Field<? extends Number> amount,
+                                          @NotNull Condition rows, int season, @NotNull TemporalSort window, int limit) {
         final Field<Long> total = DSL.sum(amount).cast(SQLDataType.BIGINT);
         final HashMap<UUID, Long> leaderboard = new HashMap<>();
         ctx.select(CLIENTS.UUID, total)
                 .from(table)
                 .join(CLIENTS).on(CLIENTS.ID.eq(table.field("client", Long.class)))
                 .where(within(table, season, window))
+                .and(rows)
                 .groupBy(CLIENTS.UUID)
                 .orderBy(total.desc())
                 .limit(limit)
@@ -88,11 +95,18 @@ public final class DailyTotals {
     /** {@code player}'s sum of {@code amount} in the window, or 0. */
     public static long total(@NotNull DSLContext ctx, @NotNull Table<?> table, @NotNull Field<? extends Number> amount,
                              @NotNull UUID player, int season, @NotNull TemporalSort window) {
+        return total(ctx, table, amount, DSL.noCondition(), player, season, window);
+    }
+
+    /** {@code player}'s sum of {@code amount} over the rows {@code rows} picks in the window, or 0. */
+    public static long total(@NotNull DSLContext ctx, @NotNull Table<?> table, @NotNull Field<? extends Number> amount,
+                             @NotNull Condition rows, @NotNull UUID player, int season, @NotNull TemporalSort window) {
         final Long total = ctx.select(DSL.sum(amount).cast(SQLDataType.BIGINT))
                 .from(table)
                 .join(CLIENTS).on(CLIENTS.ID.eq(table.field("client", Long.class)))
                 .where(CLIENTS.UUID.eq(player.toString()))
                 .and(within(table, season, window))
+                .and(rows)
                 .fetchOne(0, Long.class);
         return total == null ? 0L : total;
     }

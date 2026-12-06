@@ -1,2 +1,2 @@
 # Line coverage this module may not fall below, in percent. Only raise it. Checked by ./gradlew coverageFloors.
-progression=42
+progression=44

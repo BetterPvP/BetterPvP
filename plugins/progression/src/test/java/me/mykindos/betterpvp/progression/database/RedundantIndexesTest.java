@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * CLANS-312: after Progression's migrations each redundant index is gone, and the index that answers its lookups is still
- * there.
+ * there. CLANS-325 replaced progression_mining, whose primary key covered its duplicate, with progression_mining_daily.
  */
 class RedundantIndexesTest {
 
@@ -38,7 +38,8 @@ class RedundantIndexesTest {
     @DisplayName("A redundant index is dropped and the one covering it stays")
     @ParameterizedTest(name = "{0} is covered by {1}")
     @CsvSource({
-            "idx_progression_mining_client_season_material, progression_mining_pkey",
+            "idx_progression_mining_client_season_material, progression_mining_daily_pkey",
+            "idx_progression_mining_season_material, idx_progression_mining_daily_season_day",
     })
     void redundantIndexIsDropped(String dropped, String coveredBy) {
         assertFalse(indexes.contains(dropped), dropped + " should be dropped");

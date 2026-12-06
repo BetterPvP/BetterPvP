@@ -27,6 +27,7 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +41,11 @@ public class VotingCrateMenu extends AbstractGui {
     private static final int COLUMNS = 9;
     private static final int MIDDLE_ROW_START = 9;
 
-    private record RollItem(ItemStack displayItem, ItemStack rewardItem) {}
+    /**
+     * One item on the reel. Its display item is the loot's preview icon. A custom item is only made for real if it is
+     * won, so the items that scroll past get no id; {@code rewardItem} is handed over as it is for everything else.
+     */
+    private record RollItem(ItemStack displayItem, ItemStack rewardItem, @Nullable BaseItem baseItem) {}
 
     private final LootTable lootTable;
     private final List<RollItem> rollItems = new ArrayList<>();
@@ -78,11 +83,9 @@ public class VotingCrateMenu extends AbstractGui {
     private RollItem createRollItem(Loot<?, ?> loot) {
         ItemStack displayItem = loot.getIcon().get();
         ItemStack rewardItem = displayItem.clone();
+        BaseItem baseItem = null;
         if (loot instanceof ItemLoot<?> itemLoot) {
-            final BaseItem baseItem = itemRegistry.getItem(itemLoot.getItemKey());
-            if (baseItem != null) {
-                rewardItem = itemFactory.create(baseItem).createItemStack();
-            }
+            baseItem = itemRegistry.getItem(itemLoot.getItemKey());
             int amount = itemLoot.getMinAmount();
             if (itemLoot.getMaxAmount() > itemLoot.getMinAmount()) {
                 amount = random.nextInt(itemLoot.getMaxAmount() - itemLoot.getMinAmount() + 1) + itemLoot.getMinAmount();
@@ -98,7 +101,20 @@ public class VotingCrateMenu extends AbstractGui {
             displayItem = coinItem;
             rewardItem = coinItem.clone();
         }
-        return new RollItem(displayItem, rewardItem);
+        return new RollItem(displayItem, rewardItem, baseItem);
+    }
+
+    /**
+     * Makes the item that was won. A custom item is made here, once, so it is the only one the spin gives an id to.
+     */
+    ItemStack claim(int slot) {
+        final RollItem roll = rollItems.get(slot);
+        if (roll.baseItem() == null) {
+            return roll.rewardItem();
+        }
+        final ItemStack reward = itemFactory.create(roll.baseItem()).createItemStack();
+        reward.setAmount(roll.rewardItem().getAmount());
+        return reward;
     }
 
     private Loot<?, ?> getRandomWeightedLoot() {
@@ -161,8 +177,7 @@ public class VotingCrateMenu extends AbstractGui {
                 ticks++;
 
                 if (count > 43) {
-                    RollItem winningRoll = rollItems.get(4);
-                    ItemStack winner = winningRoll.rewardItem(); // Winning slot is at index 4 (middle of 9)
+                    ItemStack winner = claim(4); // Winning slot is at index 4 (middle of 9)
                     if (winner != null) {
                         Component name;
                         if (winner.getItemMeta().hasDisplayName()) {
@@ -184,7 +199,7 @@ public class VotingCrateMenu extends AbstractGui {
         }.runTaskTimer(Core.getPlugin(Core.class), 0, 1);
     }
 
-    private void roll() {
+    void roll() {
         if (lootTable.getWeightedLoot().isEmpty()) return;
 
         for (int i = 0; i < 8; i++) {

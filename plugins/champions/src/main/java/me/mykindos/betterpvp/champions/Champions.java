@@ -55,7 +55,6 @@ public class Champions extends BPvPPlugin {
         featureRegistry.enable(component.features());
 
         services.guiScreens().load("champions", Champions.class);
-        services.uuidManager().loadObjectsFromNamespace("champions");
         // Effect types register themselves when the class initialises
         Class.forName(ChampionsEffectTypes.class.getName());
         saveConfig();

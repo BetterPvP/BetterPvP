@@ -63,10 +63,7 @@ public class WoodcuttingListener implements Listener {
     public void onTreeFell(TreeFellerEvent event) {
         if (event.getBlocks().isEmpty()) return;
 
-        woodcuttingHandler.getWoodcuttingRepository().saveChoppedLog(event.getPlayer(),
-                event.getInitialLogType(),
-                event.getInitialLogLocation(),
-                event.getBlocks().size());
+        woodcuttingHandler.getWoodcuttingRepository().saveChoppedLog(event.getPlayer(), event.getBlocks().size());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

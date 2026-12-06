@@ -24,6 +24,8 @@ public class ClanMutation {
     long clan;
     @Nullable Long other;
     @Nullable UUID member;
+    /** The player who made the change, recorded with the clan's event. Null when no player did. */
+    @Nullable UUID actor;
     @Nullable String rank;
     @Nullable String name;
     @Nullable Integer realm;
@@ -44,6 +46,7 @@ public class ClanMutation {
         payload.put("clan", Long.toString(clan));
         putIfPresent(payload, "other", other);
         putIfPresent(payload, "member", member);
+        putIfPresent(payload, "actor", actor);
         putIfPresent(payload, "rank", rank);
         putIfPresent(payload, "name", name);
         putIfPresent(payload, "realm", realm);
@@ -69,6 +72,7 @@ public class ClanMutation {
                 .clan(Long.parseLong(required(payload, "clan")))
                 .other(Optional.ofNullable(payload.get("other")).map(Long::parseLong).orElse(null))
                 .member(Optional.ofNullable(payload.get("member")).map(UUID::fromString).orElse(null))
+                .actor(Optional.ofNullable(payload.get("actor")).map(UUID::fromString).orElse(null))
                 .rank(payload.get("rank"))
                 .name(payload.get("name"))
                 .realm(Optional.ofNullable(payload.get("realm")).map(Integer::parseInt).orElse(null))

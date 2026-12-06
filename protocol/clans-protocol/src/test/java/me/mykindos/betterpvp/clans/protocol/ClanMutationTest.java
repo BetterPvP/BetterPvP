@@ -23,6 +23,7 @@ class ClanMutationTest {
                 .flag(true)
                 .scope("RANK_CONSTRUCTION")
                 .action("BUILD")
+                .actor(UUID.randomUUID())
                 .build();
 
         assertEquals(mutation, ClanMutation.fromPayload(mutation.toPayload()));

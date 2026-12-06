@@ -89,12 +89,12 @@ class ClanWritingTest {
 
         writer.saveProperty(clan, "ENERGY", 1200);
         writer.flushProperties(false);
-        writer.setCore(clan);
+        writer.setCore(clan, null);
         writer.setBanner(clan);
         writer.saveVault(clan);
         writer.saveMailbox(clan);
-        writer.claim(clan, "world/ 1/ 2");
-        writer.unclaim(clan, "world/ 1/ 2");
+        writer.claim(clan, "world/ 1/ 2", null);
+        writer.unclaim(clan, "world/ 1/ 2", null);
         writer.setDominance(clan, enemy);
         final ClanEnemy killedEnemy = new ClanEnemy(clan, 0);
         writer.killDominance(clan, enemy, enemy.getClan(), killedEnemy, 6);

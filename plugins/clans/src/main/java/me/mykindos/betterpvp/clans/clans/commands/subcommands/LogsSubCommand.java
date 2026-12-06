@@ -7,24 +7,24 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
 import me.mykindos.betterpvp.clans.clans.commands.ClanSubCommand;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventStore;
+import me.mykindos.betterpvp.clans.logging.menu.ClanLogMenu;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.logging.LogContext;
-import me.mykindos.betterpvp.core.logging.menu.CachedLogMenu;
-import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 @Singleton
 public class LogsSubCommand extends ClanSubCommand {
 
-    private final LogRepository logRepository;
+    private final Clans clans;
+    private final ClanEventStore events;
 
     @Inject
-    LogsSubCommand(ClanManager clanManager, ClientManager clientManager, LogRepository logRepository) {
+    LogsSubCommand(ClanManager clanManager, ClientManager clientManager, Clans clans, ClanEventStore events) {
         super(clanManager, clientManager);
-        this.logRepository = logRepository;
+        this.clans = clans;
+        this.events = events;
     }
 
     @Override
@@ -45,7 +45,6 @@ public class LogsSubCommand extends ClanSubCommand {
             return;
         }
 
-        new CachedLogMenu(clan.getName(), LogContext.CLAN, clan.getId() + "", null, CachedLogMenu.CLANS, JavaPlugin.getPlugin(Clans.class), logRepository, null).show(player);
-
+        new ClanLogMenu(clan.getName(), clan.getId(), events, clans, null).show(player);
     }
 }

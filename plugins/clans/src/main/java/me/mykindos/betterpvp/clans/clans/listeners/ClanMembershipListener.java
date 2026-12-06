@@ -13,7 +13,9 @@ import me.mykindos.betterpvp.clans.clans.events.MemberDemoteEvent;
 import me.mykindos.betterpvp.clans.clans.events.MemberJoinClanEvent;
 import me.mykindos.betterpvp.clans.clans.events.MemberLeaveClanEvent;
 import me.mykindos.betterpvp.clans.clans.events.MemberPromoteEvent;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventEntry;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
+import me.mykindos.betterpvp.clans.protocol.ClanEventType;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
@@ -98,6 +100,8 @@ public class ClanMembershipListener extends ClanListener {
         log.info("{} ({}) invited {} ({}) to {} ({})", player.getName(), player.getUniqueId(),
                         target.getName(), target.getUniqueId(), clan.getName(), clan.getId()).setAction("CLAN_INVITE")
                 .addClientContext(target, true).addClientContext(event.getPlayer()).addClanContext(clan).submit();
+        this.writer.record(ClanEventEntry.of(ClanEventType.INVITE, clan, player.getUniqueId())
+                .targetMember(target.getUniqueId()).build());
 
     }
 

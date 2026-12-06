@@ -2,8 +2,10 @@ package me.mykindos.betterpvp.clans.clans.writer;
 
 import jakarta.inject.Provider;
 import me.mykindos.betterpvp.clans.clans.Clan;
+import me.mykindos.betterpvp.clans.clans.core.ClanCore;
 import me.mykindos.betterpvp.clans.clans.core.storage.LocalClanInventories;
 import me.mykindos.betterpvp.clans.clans.core.storage.ServiceClanInventories;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
@@ -83,7 +85,7 @@ class ClanWritingTest {
         final ClanRelationStore relations = mock(ClanRelationStore.class);
         final ClanTerritoryStore territories = mock(ClanTerritoryStore.class);
         final LocalClanWriter writer = new LocalClanWriter(repository, mock(ClanMemberStore.class), relations,
-                territories, mock(ClanPillageStore.class), mock(Provider.class));
+                territories, mock(ClanPillageStore.class), mock(Provider.class), mock(ClanEventStore.class));
         final Clan clan = clan(1L);
         final ClanEnemy enemy = new ClanEnemy(clan(2L), 40);
 
@@ -146,6 +148,8 @@ class ClanWritingTest {
     private static Clan clan(long id) {
         final Clan clan = mock(Clan.class);
         when(clan.getId()).thenReturn(id);
+        // A core that hasn't been placed, which the writer records as removed
+        when(clan.getCore()).thenReturn(mock(ClanCore.class));
         return clan;
     }
 

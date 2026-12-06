@@ -4,9 +4,6 @@
 package me.mykindos.betterpvp.progression.database.jooq;
 
 
-import java.time.LocalDate;
-
-import me.mykindos.betterpvp.progression.database.jooq.routines.ProgressionUtcDay;
 import me.mykindos.betterpvp.progression.database.jooq.tables.GetClientOresMined;
 import me.mykindos.betterpvp.progression.database.jooq.tables.GetTopMiningByOre;
 import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetClientOresMinedRecord;
@@ -22,44 +19,6 @@ import org.jooq.Result;
  */
 @SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class Routines {
-
-    /**
-     * Call <code>public.progression_utc_day</code>
-     */
-    public static LocalDate progressionUtcDay(
-          Configuration configuration
-        , Long epochMillis
-    ) {
-        ProgressionUtcDay f = new ProgressionUtcDay();
-        f.setEpochMillis(epochMillis);
-
-        f.execute(configuration);
-        return f.getReturnValue();
-    }
-
-    /**
-     * Get <code>public.progression_utc_day</code> as a field.
-     */
-    public static Field<LocalDate> progressionUtcDay(
-          Long epochMillis
-    ) {
-        ProgressionUtcDay f = new ProgressionUtcDay();
-        f.setEpochMillis(epochMillis);
-
-        return f.asField();
-    }
-
-    /**
-     * Get <code>public.progression_utc_day</code> as a field.
-     */
-    public static Field<LocalDate> progressionUtcDay(
-          Field<Long> epochMillis
-    ) {
-        ProgressionUtcDay f = new ProgressionUtcDay();
-        f.setEpochMillis(epochMillis);
-
-        return f.asField();
-    }
 
     /**
      * Call <code>public.get_client_ores_mined</code>.

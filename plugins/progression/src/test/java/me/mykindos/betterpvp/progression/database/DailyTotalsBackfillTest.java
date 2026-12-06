@@ -18,13 +18,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** CLANS-324 sums every raw catch and log into its player's UTC day, and forwards what old servers still write. */
+/** CLANS-324 sums every raw catch and log into its player's UTC day, then drops the raw tables. */
 class DailyTotalsBackfillTest {
 
     private static final String MIGRATIONS = "classpath:progression-migrations/postgres/";
@@ -101,31 +101,12 @@ class DailyTotalsBackfillTest {
         assertEquals(logsByDay.intoMaps(), ctx.fetch("SELECT client, season, day, logs FROM progression_woodcutting_daily "
                 + "ORDER BY 1, 2, 3").intoMaps());
 
-        assertEquals(0, ctx.fetchCount(DSL.table("progression_fishing")));
-        assertEquals(0, ctx.fetchCount(DSL.table("progression_woodcutting")));
+        for (String table : List.of("progression_fishing", "progression_woodcutting", "progression_fishing_season_1")) {
+            assertNull(ctx.fetchValue("SELECT to_regclass(?)::text", table), table);
+        }
         for (String function : List.of("get_top_fishing_by_weight", "get_top_fishing_by_count", "get_client_fishing_weight",
                 "get_client_fishing_count", "get_biggest_fish_caught", "get_biggest_fish_caught_by_client")) {
             assertFalse(ctx.fetchExists(DSL.selectOne().from("pg_proc").where("proname = ?", function)), function);
         }
-    }
-
-    @Test
-    @DisplayName("A catch or log an old server writes goes to its day instead of the raw table")
-    void oldServersWritesAreForwarded() {
-        TestPostgres.migrate(source, MIGRATIONS, "progression", null);
-        final long midnight = Instant.parse("2026-12-06T00:00:00Z").toEpochMilli();
-
-        ctx.execute("INSERT INTO progression_fishing (client, season, type, weight, timestamp) VALUES (101, 1, 'Cod', 5, ?)", midnight - 1);
-        ctx.execute("INSERT INTO progression_fishing (client, season, type, weight, timestamp) VALUES (101, 1, 'Pike', 8, ?)", midnight);
-        ctx.execute("INSERT INTO progression_fishing (client, season, type, weight, timestamp) VALUES (101, 1, 'Carp', 6, ?)", midnight + 1);
-        ctx.execute("INSERT INTO progression_woodcutting (client, season, material, location, amount, timestamp) VALUES (102, 2, 'OAK_LOG', '', 3, ?)", midnight);
-        ctx.execute("INSERT INTO progression_woodcutting (client, season, material, location, amount, timestamp) VALUES (102, 2, 'OAK_LOG', '', 4, ?)", midnight + 5);
-
-        assertEquals(0, ctx.fetchCount(DSL.table("progression_fishing")));
-        assertEquals(0, ctx.fetchCount(DSL.table("progression_woodcutting")));
-        assertEquals(List.of("2026-12-05 1 5 Cod", "2026-12-06 2 14 Pike"), ctx.fetch("SELECT day, fish_count, total_weight, biggest_type "
-                        + "FROM progression_fishing_daily WHERE client = 101 AND season = 1 AND day >= DATE '2026-12-05' ORDER BY day")
-                .stream().map(row -> row.get(0) + " " + row.get(1) + " " + row.get(2) + " " + row.get(3)).collect(Collectors.toList()));
-        assertEquals(7L, ctx.fetchValue("SELECT logs FROM progression_woodcutting_daily WHERE client = 102 AND season = 2 AND day = DATE '2026-12-06'"));
     }
 }

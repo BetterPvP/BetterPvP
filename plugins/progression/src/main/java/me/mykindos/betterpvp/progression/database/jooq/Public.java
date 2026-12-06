@@ -12,11 +12,9 @@ import me.mykindos.betterpvp.progression.database.jooq.tables.GetTopMiningByOre;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionBoosters;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionBuilds;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionExp;
-import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionFishing;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionFishingDaily;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionMining;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionProperties;
-import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionWoodcutting;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionWoodcuttingDaily;
 import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetClientOresMinedRecord;
 import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetTopMiningByOreRecord;
@@ -160,11 +158,6 @@ public class Public extends SchemaImpl {
     public final ProgressionExp PROGRESSION_EXP = ProgressionExp.PROGRESSION_EXP;
 
     /**
-     * The table <code>public.progression_fishing</code>.
-     */
-    public final ProgressionFishing PROGRESSION_FISHING = ProgressionFishing.PROGRESSION_FISHING;
-
-    /**
      * The table <code>public.progression_fishing_daily</code>.
      */
     public final ProgressionFishingDaily PROGRESSION_FISHING_DAILY = ProgressionFishingDaily.PROGRESSION_FISHING_DAILY;
@@ -178,11 +171,6 @@ public class Public extends SchemaImpl {
      * The table <code>public.progression_properties</code>.
      */
     public final ProgressionProperties PROGRESSION_PROPERTIES = ProgressionProperties.PROGRESSION_PROPERTIES;
-
-    /**
-     * The table <code>public.progression_woodcutting</code>.
-     */
-    public final ProgressionWoodcutting PROGRESSION_WOODCUTTING = ProgressionWoodcutting.PROGRESSION_WOODCUTTING;
 
     /**
      * The table <code>public.progression_woodcutting_daily</code>.
@@ -210,11 +198,9 @@ public class Public extends SchemaImpl {
             ProgressionBoosters.PROGRESSION_BOOSTERS,
             ProgressionBuilds.PROGRESSION_BUILDS,
             ProgressionExp.PROGRESSION_EXP,
-            ProgressionFishing.PROGRESSION_FISHING,
             ProgressionFishingDaily.PROGRESSION_FISHING_DAILY,
             ProgressionMining.PROGRESSION_MINING,
             ProgressionProperties.PROGRESSION_PROPERTIES,
-            ProgressionWoodcutting.PROGRESSION_WOODCUTTING,
             ProgressionWoodcuttingDaily.PROGRESSION_WOODCUTTING_DAILY
         );
     }

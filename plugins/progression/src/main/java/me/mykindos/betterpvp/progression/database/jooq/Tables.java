@@ -9,11 +9,9 @@ import me.mykindos.betterpvp.progression.database.jooq.tables.GetTopMiningByOre;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionBoosters;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionBuilds;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionExp;
-import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionFishing;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionFishingDaily;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionMining;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionProperties;
-import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionWoodcutting;
 import me.mykindos.betterpvp.progression.database.jooq.tables.ProgressionWoodcuttingDaily;
 import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetClientOresMinedRecord;
 import me.mykindos.betterpvp.progression.database.jooq.tables.records.GetTopMiningByOreRecord;
@@ -147,11 +145,6 @@ public class Tables {
     public static final ProgressionExp PROGRESSION_EXP = ProgressionExp.PROGRESSION_EXP;
 
     /**
-     * The table <code>public.progression_fishing</code>.
-     */
-    public static final ProgressionFishing PROGRESSION_FISHING = ProgressionFishing.PROGRESSION_FISHING;
-
-    /**
      * The table <code>public.progression_fishing_daily</code>.
      */
     public static final ProgressionFishingDaily PROGRESSION_FISHING_DAILY = ProgressionFishingDaily.PROGRESSION_FISHING_DAILY;
@@ -165,11 +158,6 @@ public class Tables {
      * The table <code>public.progression_properties</code>.
      */
     public static final ProgressionProperties PROGRESSION_PROPERTIES = ProgressionProperties.PROGRESSION_PROPERTIES;
-
-    /**
-     * The table <code>public.progression_woodcutting</code>.
-     */
-    public static final ProgressionWoodcutting PROGRESSION_WOODCUTTING = ProgressionWoodcutting.PROGRESSION_WOODCUTTING;
 
     /**
      * The table <code>public.progression_woodcutting_daily</code>.

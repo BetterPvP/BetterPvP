@@ -11,8 +11,12 @@ import me.mykindos.betterpvp.clans.clans.events.ChunkUnclaimEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanAllianceEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanCreateEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanEnemyEvent;
+import me.mykindos.betterpvp.clans.clans.events.ClanInviteMemberEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanKickMemberEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanNeutralEvent;
+import me.mykindos.betterpvp.clans.clans.events.ClanRequestAllianceEvent;
+import me.mykindos.betterpvp.clans.clans.events.ClanRequestNeutralEvent;
+import me.mykindos.betterpvp.clans.clans.events.ClanRequestTrustEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanSetCoreLocationEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanTrustEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanUntrustEvent;
@@ -20,7 +24,9 @@ import me.mykindos.betterpvp.clans.clans.events.MemberDemoteEvent;
 import me.mykindos.betterpvp.clans.clans.events.MemberJoinClanEvent;
 import me.mykindos.betterpvp.clans.clans.events.MemberLeaveClanEvent;
 import me.mykindos.betterpvp.clans.clans.events.MemberPromoteEvent;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventEntry;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
+import me.mykindos.betterpvp.clans.protocol.ClanEventType;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessagesHandler;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -54,6 +60,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 
 import java.lang.reflect.Field;
@@ -81,6 +88,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -385,6 +393,36 @@ class ClanEventPinsTest {
         verify(writer).removeEnemy(wolves, bears, player.getUniqueId());
     }
 
+    @Test
+    @DisplayName("An invite and each relation request record one event naming who sent it and to whom")
+    void invitesAndRequestsAreRecorded() {
+        final Player player = player(STEVE);
+        final Player invited = player("Sam");
+        final Clan wolves = clan(1, WOLVES, player);
+        final Clan bears = clan(2, "Bears", player(ALEX));
+
+        fire(new ClanInviteMemberEvent(player, wolves, invited));
+        fire(new ClanRequestAllianceEvent(player, wolves, bears));
+        fire(new ClanRequestTrustEvent(player, wolves, bears));
+        fire(new ClanEnemyEvent(player, wolves, bears));
+        fire(new ClanRequestNeutralEvent(player, wolves, bears));
+
+        final ArgumentCaptor<ClanEventEntry> recorded = ArgumentCaptor.forClass(ClanEventEntry.class);
+        verify(writer, times(4)).record(recorded.capture());
+        final List<ClanEventEntry> events = recorded.getAllValues();
+        assertEquals(List.of(ClanEventType.INVITE, ClanEventType.ALLIANCE_REQUEST, ClanEventType.TRUST_REQUEST,
+                ClanEventType.NEUTRAL_REQUEST), events.stream().map(ClanEventEntry::getType).toList());
+        for (ClanEventEntry event : events) {
+            assertEquals(1L, event.getClan());
+            assertEquals(WOLVES, event.getClanName());
+            assertEquals(player.getUniqueId(), event.getActor());
+        }
+        assertEquals(invited.getUniqueId(), events.getFirst().getTargetMember());
+        for (ClanEventEntry request : events.subList(1, 4)) {
+            assertEquals(2L, request.getTargetClan());
+            assertEquals("Bears", request.getTargetClanName());
+        }
+    }
 
     /** Hands the event to every matching handler of the listeners under test, in Bukkit's priority order. */
     private void fire(Event event) {

@@ -7,11 +7,14 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.pillage.StoredPillage;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventEntry;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventRows;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
+import me.mykindos.betterpvp.clans.protocol.ClanEventType;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.components.clans.data.ClanTerritory;
@@ -27,10 +30,12 @@ import java.util.Map;
 import java.util.OptionalInt;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A network of one server writes every clan change straight to its own tables, and both sides of a relation at once.
+ * A network of one server writes every clan change straight to its own tables, and both sides of a relation at once,
+ * and records each change's clan event as the Clans service would.
  */
 class LocalClanWriterTest {
 
@@ -53,7 +58,7 @@ class LocalClanWriterTest {
         territories = harness.getComponent().clanTerritoryStore();
         pillageStore = harness.getComponent().clanPillageStore();
         writer = new LocalClanWriter(repository, members, relations, territories, pillageStore,
-                harness.getComponent()::campPermissions);
+                harness.getComponent()::campPermissions, harness.getComponent().clanEventStore());
         wolves = created(1, "Wolves");
         bears = created(2, "Bears");
     }
@@ -73,6 +78,11 @@ class LocalClanWriterTest {
 
         writer.disband(wolves, null);
         assertEquals(List.of(2L), repository.getIds());
+
+        final List<ClanEventRows.Row> events = ClanEventRows.of(harness.getDatabase(), 1);
+        assertEquals(List.of("CREATE", "RENAME", "DISBAND"), events.stream().map(ClanEventRows.Row::type).toList());
+        assertEquals("Wolves", events.getFirst().clanName());
+        assertEquals("Dire Wolves", events.get(1).clanName());
     }
 
     @Test
@@ -100,6 +110,25 @@ class LocalClanWriterTest {
 
         writer.removeMember(wolves, first, leader.getUniqueId());
         assertEquals(1, members.getMembers(1).size());
+        writer.removeMember(wolves, second, leader.getUniqueId());
+
+        final List<ClanEventRows.Row> events = ClanEventRows.of(harness.getDatabase(), 1);
+        assertEquals(List.of("CREATE", "JOIN", "JOIN", "PROMOTE", "DEMOTE", "LEADER_TRANSFER", "LEAVE", "KICK"),
+                events.stream().map(ClanEventRows.Row::type).toList());
+        final ClanEventRows.Row joined = events.get(2);
+        assertEquals(heir.getUniqueId(), joined.actor());
+        assertEquals("RECRUIT", joined.rank());
+        final ClanEventRows.Row promoted = events.get(3);
+        assertEquals(leader.getUniqueId(), promoted.actor());
+        assertEquals(heir.getUniqueId(), promoted.target());
+        assertEquals("MEMBER", promoted.rank());
+        final ClanEventRows.Row handedOver = events.get(5);
+        assertEquals(leader.getUniqueId(), handedOver.actor());
+        assertEquals(heir.getUniqueId(), handedOver.target());
+        assertEquals(leader.getUniqueId(), events.get(6).actor());
+        assertNull(events.get(6).target());
+        assertEquals(leader.getUniqueId(), events.get(7).actor());
+        assertEquals(heir.getUniqueId(), events.get(7).target());
     }
 
     @Test
@@ -115,6 +144,12 @@ class LocalClanWriterTest {
         writer.removeAlliance(wolves, bears, null);
         assertTrue(relations.getAllianceIds(1).isEmpty());
         assertTrue(relations.getAllianceIds(2).isEmpty());
+
+        final List<ClanEventRows.Row> events = ClanEventRows.of(harness.getDatabase(), 1);
+        assertEquals(List.of("CREATE", "ALLIANCE_ACCEPT", "TRUST_ACCEPT", "ALLIANCE_REMOVE"),
+                events.stream().map(ClanEventRows.Row::type).toList());
+        assertEquals(2L, events.get(1).targetClan());
+        assertEquals("Bears", events.get(1).targetClanName());
     }
 
     @Test
@@ -147,6 +182,7 @@ class LocalClanWriterTest {
         assertTrue(relations.getEnemyIds(1).isEmpty());
         assertTrue(relations.getEnemyIds(2).isEmpty());
         assertEquals(List.of(new StoredPillage(1, 2, now, now + 600_000)), pillageStore.getActivePillages(1));
+        assertEquals(List.of("CREATE", "ENEMY", "PILLAGE"), ClanEventRows.types(harness.getDatabase(), 1));
     }
 
     @Test
@@ -156,6 +192,24 @@ class LocalClanWriterTest {
         writer.unclaim(wolves, "world/ 0/ 0", null);
 
         assertEquals(List.of("world/ 0/ 1"), territories.getTerritoryChunks(1));
+        final List<ClanEventRows.Row> events = ClanEventRows.of(harness.getDatabase(), 1);
+        assertEquals(List.of("CREATE", "CLAIM", "CLAIM", "UNCLAIM"),
+                events.stream().map(ClanEventRows.Row::type).toList());
+        assertEquals("world/ 0/ 0", events.getLast().chunk());
+    }
+
+    @Test
+    void anEventThatIsNotAnOpIsRecorded() {
+        final PlayerMock inviter = harness.join("Inviter");
+        final PlayerMock invited = harness.join("Invited");
+
+        writer.record(ClanEventEntry.of(ClanEventType.INVITE, wolves, inviter.getUniqueId())
+                .targetMember(invited.getUniqueId()).build());
+
+        final ClanEventRows.Row invite = ClanEventRows.of(harness.getDatabase(), 1).getLast();
+        assertEquals("INVITE", invite.type());
+        assertEquals(inviter.getUniqueId(), invite.actor());
+        assertEquals(invited.getUniqueId(), invite.target());
     }
 
     @Test
@@ -189,6 +243,9 @@ class LocalClanWriterTest {
         writer.setCore(wolves, null);
 
         assertEquals("", repository.getHome(1));
+        final ClanEventRows.Row removed = ClanEventRows.of(harness.getDatabase(), 1).getLast();
+        assertEquals("SETCORE", removed.type());
+        assertNull(removed.location());
     }
 
     private Clan created(long id, String name) {

@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.clans.writer;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;
@@ -84,7 +85,7 @@ class InFlightMembershipTest {
         feed = new ClanChangeFeed(mock(Clans.class), clanManager, repository, memberStore, relations,
                 mock(ClanTerritoryStore.class), mock(ClanInsuranceStore.class), mock(ClanPillageStore.class),
                 () -> mock(CampPermissions.class), () -> mock(ClanBank.class));
-        writer = new ServiceClanWriter(mock(Clans.class), bus, feed, repository);
+        writer = new ServiceClanWriter(mock(Clans.class), bus, feed, repository, mock(ClanEventStore.class));
     }
 
     @AfterEach

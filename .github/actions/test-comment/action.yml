@@ -14,6 +14,12 @@ inputs:
   gradle-log:
     description: Gradle's output, which names the test tasks that ran and those that came from the cache
     required: true
+  gradle-outcome:
+    description: >
+      The Gradle step's outcome. A build that fails outside the tests, such as on a compile error, fails no test, so
+      this is what marks the comment as failed.
+    required: false
+    default: success
   task:
     description: The test task's name, such as test or networkTest
     required: true
@@ -28,6 +34,7 @@ runs:
       shell: bash
       env:
         LOG: ${{ inputs.gradle-log }}
+        GRADLE_OUTCOME: ${{ inputs.gradle-outcome }}
         TASK: ${{ inputs.task }}
         STARTED: ${{ inputs.started }}
         TITLE: ${{ inputs.title }}
@@ -64,10 +71,17 @@ runs:
 
         file=$(mktemp)
         {
-          echo "## $TITLE $([[ $failed -gt 0 ]] && echo ':x:' || echo ':white_check_mark:')"
+          echo "## $TITLE $([[ $failed -gt 0 || $GRADLE_OUTCOME != success ]] && echo ':x:' || echo ':white_check_mark:')"
           echo
           echo "**The job took $((elapsed / 60))m $((elapsed % 60))s.**"
           echo
+          if [[ $GRADLE_OUTCOME == failure && $failed -eq 0 ]]; then
+            echo "**Gradle failed without failing a test, such as on a compile error. The job's log says why.**"
+            echo
+          elif [[ $GRADLE_OUTCOME != success && $GRADLE_OUTCOME != failure ]]; then
+            echo "**The Gradle step was $GRADLE_OUTCOME.**"
+            echo
+          fi
           if [[ $ran_modules -gt 0 ]]; then
             echo "**Ran on this commit:**"
             echo

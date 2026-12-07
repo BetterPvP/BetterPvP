@@ -56,7 +56,7 @@ public class ClanTerritoryListener extends ClanListener {
 
         final String chunkString = UtilWorld.chunkToFile(chunk);
         clan.getTerritory().add(new ClanTerritory(chunkString));
-        this.writer.claim(clan, chunkString);
+        this.writer.claim(clan, chunkString, player.getUniqueId());
 
         // If the clan has no territory, set the core position
         if (clan.getTerritory().size() == 1) {
@@ -95,7 +95,7 @@ public class ClanTerritoryListener extends ClanListener {
             if (selfClan && targetClan.getTerritory().size() == 1) {
                 targetClan.getCore().removeBlock(); // Remove the core block if it exists
                 targetClan.getCore().setPosition(null);
-                this.writer.setCore(targetClan);
+                this.writer.setCore(targetClan, player.getUniqueId());
                 return; // Allow the core to be unclaimed if it is the only territory and the player is in the clan
             }
 
@@ -131,7 +131,7 @@ public class ClanTerritoryListener extends ClanListener {
                         Component.text(chunkToPrettyString, NamedTextColor.YELLOW));
             }
         });
-        this.writer.unclaim(targetClan, chunkString);
+        this.writer.unclaim(targetClan, chunkString, player.getUniqueId());
         targetClan.getTerritory().removeIf(territory -> territory.getChunk().equals(UtilWorld.chunkToFile(chunk)));
 
         log.info("{} ({}) unclaimed {} from {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),

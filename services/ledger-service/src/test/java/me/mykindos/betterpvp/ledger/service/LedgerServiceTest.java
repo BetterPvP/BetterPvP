@@ -222,6 +222,17 @@ class LedgerServiceTest {
     }
 
     @Test
+    void aShopTradeKeepsTheItemAndQuantityItPaidFor() throws Exception {
+        final String player = LedgerAccounts.player(UUID.randomUUID());
+        serverA.open(player, 100);
+
+        assertTrue(serverA.post(LedgerPosting.of(new LedgerEntry(player, LedgerAccounts.SHOP, 30, "shop.buy",
+                "minecraft:cobblestone", 3))).isPosted());
+
+        assertEquals(List.of("shop.buy minecraft:cobblestone x3", "opening null xnull"), entriesOf(player));
+    }
+
+    @Test
     void anAccountTheLedgerHasNeverSeenHoldsNothing() {
         assertEquals(0, balance(LedgerAccounts.player(UUID.randomUUID())));
     }
@@ -244,6 +255,23 @@ class LedgerServiceTest {
 
     private static long entriesOutOf(String account) throws Exception {
         return sum("SELECT coalesce(sum(amount), 0) FROM ledger_entry WHERE from_account = ?", account);
+    }
+
+    /** What each entry touching {@code account} was for, newest first. */
+    private static List<String> entriesOf(String account) throws Exception {
+        final List<String> entries = new ArrayList<>();
+        try (java.sql.Connection connection = dataSource.getConnection();
+             PreparedStatement select = connection.prepareStatement("SELECT reason, item, quantity FROM ledger_entry "
+                     + "WHERE from_account = ? OR to_account = ? ORDER BY id DESC")) {
+            select.setString(1, account);
+            select.setString(2, account);
+            try (ResultSet rows = select.executeQuery()) {
+                while (rows.next()) {
+                    entries.add(rows.getString(1) + " " + rows.getString(2) + " x" + rows.getString(3));
+                }
+            }
+        }
+        return entries;
     }
 
     private static long sum(String sql, String account) throws Exception {

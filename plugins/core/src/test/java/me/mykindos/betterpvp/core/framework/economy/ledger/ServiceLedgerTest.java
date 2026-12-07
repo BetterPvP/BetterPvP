@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.framework.economy.ledger;
 
 import me.mykindos.betterpvp.ledger.LedgerAccounts;
+import me.mykindos.betterpvp.ledger.LedgerEntry;
 import me.mykindos.betterpvp.ledger.LedgerProtocol;
 import me.mykindos.betterpvp.ledger.LedgerReceipt;
 import me.mykindos.betterpvp.ledger.LedgerStatus;
@@ -143,6 +144,17 @@ class ServiceLedgerTest {
         assertEquals(LedgerProtocol.OPEN, service.lastTopic);
         assertEquals("100", service.lastPayload.get("opening"));
         assertEquals(250, alice.value);
+    }
+
+    @Test
+    void aMovementThatPaidForItemsSendsThemToTheService() {
+        service.answers.add(posted(5, Map.of(ALICE, 70L)));
+
+        ledger.move(new Movement(party(), LedgerParty.system(LedgerAccounts.SHOP), 30, "shop.buy",
+                "minecraft:cobblestone", 3)).join();
+
+        assertEquals(new LedgerEntry(ALICE, LedgerAccounts.SHOP, 30, "shop.buy",
+                "minecraft:cobblestone", 3), LedgerProtocol.decodePosting(service.lastPayload).getEntries().getFirst());
     }
 
     @Test

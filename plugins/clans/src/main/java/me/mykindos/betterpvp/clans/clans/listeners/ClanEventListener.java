@@ -126,8 +126,7 @@ public class ClanEventListener extends ClanListener {
         clan.saveProperty(ClanProperty.NO_DOMINANCE_COOLDOWN, (System.currentTimeMillis() + (3_600_000L * 24)));
 
         UtilMessage.message(player, "clans.prefix", "clans.command.clan.create.success", Component.text(clan.getName(), NamedTextColor.AQUA));
-        log.info("{} ({}) created {} ({})", player.getName(), player.getUniqueId(), clan.getName(), clan.getId())
-                .setAction("CLAN_CREATE").addClientContext(player).addClanContext(clan).submit();
+        log.info("{} ({}) created {} ({})", player.getName(), player.getUniqueId(), clan.getName(), clan.getId()).submit();
         clientManager.incrementStat(player, ClientStat.CLANS_CLAN_CREATE, 1);
 
     }
@@ -237,11 +236,9 @@ public class ClanEventListener extends ClanListener {
         this.clanManager.getLeaderboard().forceUpdate();
 
         if (event.getPlayer() != null) {
-            log.info("{} ({}) disbanded {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(), clan.getName(), clan.getId())
-                    .setAction("CLAN_DISBAND").addClientContext(event.getPlayer()).addClanContext(clan).submit();
+            log.info("{} ({}) disbanded {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(), clan.getName(), clan.getId()).submit();
         } else {
-            log.info("System disbanded {} ({}) for running out of energy", clan.getName(), clan.getId())
-                    .setAction("CLAN_DISBAND").addClanContext(clan).submit();
+            log.info("System disbanded {} ({}) for running out of energy", clan.getName(), clan.getId()).submit();
         }
 
         final var memberCache = new ArrayList<>(event.getClan().getMembers());

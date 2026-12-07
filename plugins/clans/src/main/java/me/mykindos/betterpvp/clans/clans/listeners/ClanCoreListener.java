@@ -151,8 +151,7 @@ public class ClanCoreListener extends ClanListener {
         UtilMessage.message(player, "clans.prefix", "clans.command.clan.set-core.success",
                 Component.text(UtilWorld.locationToString(player.getLocation()), NamedTextColor.YELLOW));
         log.info("{} ({}) of {} ({}) set their clan core to {}", player.getName(), player.getUniqueId(), clan.getName(), clan.getName(),
-                        UtilWorld.locationToString(player.getLocation(), true)).setAction("CLAN_SETCORE")
-                .addClientContext(player).addClanContext(clan).addLocationContext(player.getLocation()).submit();
+                        UtilWorld.locationToString(player.getLocation(), true)).submit();
 
         clientManager.search().online(player).getStatContainer().incrementStat(ClientStat.CLANS_SET_CORE, 1);
 

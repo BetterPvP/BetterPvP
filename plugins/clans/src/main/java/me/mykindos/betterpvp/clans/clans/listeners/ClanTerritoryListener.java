@@ -13,7 +13,6 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.StatContainer;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
 import me.mykindos.betterpvp.core.components.clans.data.ClanTerritory;
-import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
@@ -78,9 +77,7 @@ public class ClanTerritoryListener extends ClanListener {
 
         this.blockHandler.outlineChunk(chunk);
         log.info("{} ({}) claimed {} for {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),
-                        stringChunk, clan.getName(), clan.getId())
-                .setAction("CLAN_CLAIM").addClientContext(event.getPlayer()).addClanContext(clan)
-                .addContext(LogContext.CHUNK, stringChunk).submit();
+                        stringChunk, clan.getName(), clan.getId()).submit();
         clientManager.incrementStat(player, ClientStat.CLANS_CLAIM_TERRITORY, 1);
     }
 
@@ -135,9 +132,7 @@ public class ClanTerritoryListener extends ClanListener {
         targetClan.getTerritory().removeIf(territory -> territory.getChunk().equals(UtilWorld.chunkToFile(chunk)));
 
         log.info("{} ({}) unclaimed {} from {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),
-                        chunkToPrettyString, targetClan.getName(), targetClan.getId())
-                .setAction("CLAN_UNCLAIM").addClientContext(event.getPlayer()).addClanContext(targetClan).
-                addContext(LogContext.CHUNK, chunkToPrettyString).submit();
+                        chunkToPrettyString, targetClan.getName(), targetClan.getId()).submit();
 
         final StatContainer container = clientManager.search().online(player).getStatContainer();
         if (targetClan.getMemberByUUID(player.getUniqueId()).isEmpty()) {

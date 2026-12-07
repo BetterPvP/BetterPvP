@@ -125,6 +125,36 @@ public class LedgerEntriesRecord extends UpdatableRecordImpl<LedgerEntriesRecord
         return (OffsetDateTime) get(6);
     }
 
+    /**
+     * Setter for <code>public.ledger_entries.item</code>.
+     */
+    public LedgerEntriesRecord setItem(String value) {
+        set(7, value);
+        return this;
+    }
+
+    /**
+     * Getter for <code>public.ledger_entries.item</code>.
+     */
+    public String getItem() {
+        return (String) get(7);
+    }
+
+    /**
+     * Setter for <code>public.ledger_entries.quantity</code>.
+     */
+    public LedgerEntriesRecord setQuantity(Integer value) {
+        set(8, value);
+        return this;
+    }
+
+    /**
+     * Getter for <code>public.ledger_entries.quantity</code>.
+     */
+    public Integer getQuantity() {
+        return (Integer) get(8);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -148,7 +178,7 @@ public class LedgerEntriesRecord extends UpdatableRecordImpl<LedgerEntriesRecord
     /**
      * Create a detached, initialised LedgerEntriesRecord
      */
-    public LedgerEntriesRecord(Long id, String fromAccount, String toAccount, Long amount, String reason, String reference, OffsetDateTime postedAt) {
+    public LedgerEntriesRecord(Long id, String fromAccount, String toAccount, Long amount, String reason, String reference, OffsetDateTime postedAt, String item, Integer quantity) {
         super(LedgerEntries.LEDGER_ENTRIES);
 
         setId(id);
@@ -158,6 +188,8 @@ public class LedgerEntriesRecord extends UpdatableRecordImpl<LedgerEntriesRecord
         setReason(reason);
         setReference(reference);
         setPostedAt(postedAt);
+        setItem(item);
+        setQuantity(quantity);
         resetChangedOnNotNull();
     }
 }

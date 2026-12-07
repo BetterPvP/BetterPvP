@@ -33,13 +33,16 @@ class DatabaseLedgerJournalTest {
     @BeforeAll
     static void startPostgres() throws Exception {
         postgres = EmbeddedPostgres.start();
-        final String migration = new String(DatabaseLedgerJournalTest.class.getClassLoader()
-                .getResourceAsStream("core-migrations/postgres/ledger/V20261127_1__Create_ledger_entries.sql")
-                .readAllBytes(), StandardCharsets.UTF_8);
         try (Connection connection = postgres.getPostgresDatabase().getConnection();
              Statement statement = connection.createStatement()) {
-            statement.execute(migration);
+            statement.execute(migration("V20261127_1__Create_ledger_entries.sql"));
+            statement.execute(migration("V20261207_331__Add_item_to_ledger_entries.sql"));
         }
+    }
+
+    private static String migration(String name) throws Exception {
+        return new String(DatabaseLedgerJournalTest.class.getClassLoader()
+                .getResourceAsStream("core-migrations/postgres/ledger/" + name).readAllBytes(), StandardCharsets.UTF_8);
     }
 
     @AfterAll
@@ -76,6 +79,16 @@ class DatabaseLedgerJournalTest {
     }
 
     @Test
+    void anEntryThatPaidForItemsIsWrittenWithTheItemAndQuantity() throws Exception {
+        journalOn(postgres.getPostgresDatabase()).record(LedgerPosting.of(
+                new LedgerEntry("player:a", LedgerAccounts.SHOP, 30, "shop.buy", "minecraft:cobblestone", 3)));
+        journalOn(postgres.getPostgresDatabase()).record(LedgerPosting.of(
+                new LedgerEntry(LedgerAccounts.SHOP, "player:a", 5, "coin.pickup")));
+
+        assertEquals(List.of("shop.buy:minecraft:cobblestone:3", "coin.pickup:null:null"), items());
+    }
+
+    @Test
     void aWriteThatFailsIsLoggedNotThrown() {
         final DataSource broken = mock(DataSource.class);
 
@@ -100,6 +113,18 @@ class DatabaseLedgerJournalTest {
             while (result.next()) {
                 rows.add(result.getString(1) + ">" + result.getString(2) + ":" + result.getLong(3) + ":"
                         + result.getString(4) + ":" + result.getString(5));
+            }
+        }
+        return rows;
+    }
+
+    private static List<String> items() throws Exception {
+        final List<String> rows = new ArrayList<>();
+        try (Connection connection = postgres.getPostgresDatabase().getConnection();
+             Statement statement = connection.createStatement();
+             ResultSet result = statement.executeQuery("SELECT reason, item, quantity FROM ledger_entries ORDER BY id")) {
+            while (result.next()) {
+                rows.add(result.getString(1) + ":" + result.getString(2) + ":" + result.getString(3));
             }
         }
         return rows;

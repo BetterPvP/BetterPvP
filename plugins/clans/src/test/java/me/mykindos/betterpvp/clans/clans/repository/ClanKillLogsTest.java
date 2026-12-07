@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.database.mappers.PropertyMapper;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
-import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import me.mykindos.betterpvp.core.loot.serialization.LootEntryRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,7 +46,7 @@ class ClanKillLogsTest {
                 .migrations("classpath:clans-migrations/postgres/", "clans")
                 .boot((plugin, core) -> core, core -> Map.of());
         database = harness.getDatabase();
-        history = new ClanHistoryStore(database, mock(LogRepository.class));
+        history = new ClanHistoryStore(database);
 
         final ClanRepository repository = RepositoryFixtures.clanRepository(database, new PropertyMapper(database));
         wolves = clan(repository, 1, "Wolves");

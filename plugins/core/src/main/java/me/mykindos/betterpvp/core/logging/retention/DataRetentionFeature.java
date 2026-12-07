@@ -7,7 +7,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Deletes world logs, logs, activity snapshots and months of the item trail once they are past their retention.
+ * Deletes world logs, logs and activity snapshots once they are past their retention.
  */
 public final class DataRetentionFeature implements Feature {
 

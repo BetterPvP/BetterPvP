@@ -4,7 +4,6 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.framework.feature.TestPostgres;
-import me.mykindos.betterpvp.core.logging.item.ItemEventPartitions;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.server.Season;
 import me.mykindos.betterpvp.core.server.Server;
@@ -17,11 +16,8 @@ import java.sql.Connection;
 import java.sql.Statement;
 import java.time.Duration;
 import java.time.LocalDate;
-import java.time.YearMonth;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static me.mykindos.betterpvp.core.database.jooq.Tables.LOGS;
@@ -29,7 +25,6 @@ import static me.mykindos.betterpvp.core.database.jooq.Tables.LOGS_CONTEXT;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.WORLD_LOGS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.WORLD_LOGS_METADATA;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -52,7 +47,7 @@ class DataRetentionTest {
         database = TestPostgres.create(null, "retention");
         final TypedConfig<RetentionConfig> config = mock(TypedConfig.class);
         // Batches of two, so a handful of rows takes several batches
-        when(config.get()).thenReturn(new RetentionConfig(7, 7, 90, 30, 6, 2, 0));
+        when(config.get()).thenReturn(new RetentionConfig(7, 7, 90, 30, 2, 0));
         retention = new DataRetention(database, config);
     }
 
@@ -142,45 +137,6 @@ class DataRetentionTest {
         assertEquals(0, database.getDslContext().fetchCount(LOGS));
         assertEquals(0, database.getDslContext().fetchCount(database.getDslContext()
                 .selectFrom("player_activity_snapshots")));
-    }
-
-    @Test
-    @DisplayName("the item trail keeps two months of partitions ahead and drops whole months past its retention")
-    void itemEventMonthsAreKeptAheadAndDropped() {
-        final YearMonth current = ItemEventPartitions.currentMonth();
-        for (int back : List.of(8, 7, 6)) {
-            ItemEventPartitions.create(database.getDslContext(), current.minusMonths(back));
-            insertItemEvent(current.minusMonths(back));
-        }
-        insertItemEvent(current);
-
-        assertEquals(2, retention.maintainItemEvents(current.plusMonths(1), 7));
-
-        assertEquals(List.of(current.minusMonths(6), current, current.plusMonths(1), current.plusMonths(2),
-                current.plusMonths(3)), ItemEventPartitions.existing(database.getDslContext()));
-        assertEquals(2, database.getDslContext().fetchCount(database.getDslContext().selectFrom("item_events")));
-        assertEquals(0, retention.maintainItemEvents(current.plusMonths(1), 7), "nothing is left to drop");
-    }
-
-    @Test
-    @DisplayName("a server finding another already keeping the item trail's partitions leaves them alone")
-    void anotherServerKeepingPartitionsIsLeftAlone() throws Exception {
-        final YearMonth current = ItemEventPartitions.currentMonth();
-        try (Connection other = database.getConnection().getDataSource().getConnection();
-             Statement statement = other.createStatement()) {
-            other.setAutoCommit(false);
-            statement.execute("SELECT pg_advisory_xact_lock(hashtext('retention.item_events'), 0)");
-
-            retention.maintainItemEvents(current.plusMonths(5), 0);
-            assertFalse(ItemEventPartitions.existing(database.getDslContext()).contains(current.plusMonths(5)));
-            other.rollback();
-        }
-    }
-
-    private void insertItemEvent(YearMonth month) {
-        database.getDslContext().execute("INSERT INTO item_events (occurred, realm, item_uuid, item_key, action)"
-                        + " VALUES (?::timestamptz, ?, ?::uuid, 'core:sword', 'DROP')",
-                month.atDay(2).atStartOfDay().atOffset(ZoneOffset.UTC), REALM, UUID.randomUUID());
     }
 
     private void insertWorldLog(long time, String name) {

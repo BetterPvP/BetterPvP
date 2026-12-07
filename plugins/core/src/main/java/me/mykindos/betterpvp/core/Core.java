@@ -17,8 +17,7 @@ import me.mykindos.betterpvp.core.inventory.InvUI;
 import me.mykindos.betterpvp.core.item.component.impl.stat.StatTypes;
 import me.mykindos.betterpvp.core.locale.TranslationService;
 import me.mykindos.betterpvp.core.logging.LoggerFactory;
-import me.mykindos.betterpvp.core.logging.appenders.DatabaseAppender;
-import me.mykindos.betterpvp.core.logging.appenders.LegacyAppender;
+import me.mykindos.betterpvp.core.logging.appenders.ConsoleAppender;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.server.Season;
 import me.mykindos.betterpvp.core.server.Server;
@@ -69,8 +68,8 @@ public class Core extends BPvPPlugin {
         TranslationService.registerGlobalTranslator();
         TranslationService.registerBundle(this, "translations.core");
 
-        // Add this appender first to ensure we still capture all logs before database is initialized
-        LoggerFactory.getInstance().addAppender(new LegacyAppender());
+        // Log lines go to the console only, and from there to Loki
+        LoggerFactory.getInstance().addAppender(new ConsoleAppender());
 
         services = DaggerCoreComponent.factory().create(this);
 
@@ -85,8 +84,6 @@ public class Core extends BPvPPlugin {
         featureRegistry.enable(services.features());
 
         this.registerItems();
-
-        LoggerFactory.getInstance().addAppender(new DatabaseAppender(database, this));
 
         services.guiScreens().load("core", Core.class);
 

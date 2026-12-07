@@ -20,15 +20,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 
-import static me.mykindos.betterpvp.core.database.jooq.Tables.LOGS;
-import static me.mykindos.betterpvp.core.database.jooq.Tables.LOGS_CONTEXT;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.WORLD_LOGS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.WORLD_LOGS_METADATA;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@DisplayName("Logs and history past their retention are purged in batches, one server at a time")
+@DisplayName("World logs and activity snapshots past their retention are purged in batches, one server at a time")
 class DataRetentionTest {
 
     private static final long NOW = System.currentTimeMillis();
@@ -47,7 +45,7 @@ class DataRetentionTest {
         database = TestPostgres.create(null, "retention");
         final TypedConfig<RetentionConfig> config = mock(TypedConfig.class);
         // Batches of two, so a handful of rows takes several batches
-        when(config.get()).thenReturn(new RetentionConfig(7, 7, 90, 30, 2, 0));
+        when(config.get()).thenReturn(new RetentionConfig(7, 30, 2, 0));
         retention = new DataRetention(database, config);
     }
 
@@ -60,10 +58,7 @@ class DataRetentionTest {
     @Test
     @DisplayName("old world logs go with their metadata, over as many batches as it takes, and recent ones stay")
     void worldLogsGoWithTheirMetadata() {
-        for (String table : List.of("world_logs", "world_logs_metadata")) {
-            database.getDslContext().execute("CREATE TABLE " + table + "_realm_" + REALM + " PARTITION OF " + table
-                    + " FOR VALUES IN (" + REALM + ")");
-        }
+        partitionWorldLogs();
         for (int i = 0; i < 5; i++) {
             insertWorldLog(NOW - Duration.ofDays(10).toMillis(), "old" + i);
         }
@@ -77,24 +72,6 @@ class DataRetentionTest {
     }
 
     @Test
-    @DisplayName("a log with no action goes after a week, one with an action after its own cutoff, with its context")
-    void logsGoByTheirOwnCutoff() {
-        insertLog(REALM, "", NOW - Duration.ofDays(10).toMillis());
-        final long recentJoin = insertLog(REALM, "CLAN_JOIN", NOW - Duration.ofDays(10).toMillis());
-        insertLog(REALM, "CLAN_JOIN", NOW - Duration.ofDays(100).toMillis());
-        insertLog(REALM, null, NOW - Duration.ofDays(10).toMillis());
-        final long fresh = insertLog(REALM, "", NOW);
-        final long elsewhere = insertLog(REALM + 1, "", NOW - Duration.ofDays(100).toMillis());
-
-        retention.purgeLogs(NOW - Duration.ofDays(7).toMillis(), NOW - Duration.ofDays(90).toMillis());
-
-        assertEquals(Set.of(recentJoin, fresh, elsewhere), database.getDslContext().select(LOGS.ID).from(LOGS)
-                .fetchSet(LOGS.ID));
-        assertEquals(Set.of(recentJoin, fresh, elsewhere), database.getDslContext().select(LOGS_CONTEXT.LOG_ID)
-                .from(LOGS_CONTEXT).fetchSet(LOGS_CONTEXT.LOG_ID));
-    }
-
-    @Test
     @DisplayName("activity snapshots past their retention go and newer ones stay")
     void activitySnapshotsGo() {
         insertSnapshot(NOW - Duration.ofDays(40).toMillis());
@@ -104,39 +81,45 @@ class DataRetentionTest {
 
         assertEquals(3, retention.purgeActivitySnapshots(NOW - Duration.ofDays(30).toMillis()));
 
-        assertEquals(1, database.getDslContext().fetchCount(database.getDslContext()
-                .selectFrom("player_activity_snapshots")));
+        assertEquals(1, snapshots());
     }
 
     @Test
     @DisplayName("a server finding another already purging a table leaves it alone")
     void anotherServerPurgingIsLeftAlone() throws Exception {
-        insertLog(REALM, "", NOW - Duration.ofDays(10).toMillis());
+        insertSnapshot(NOW - Duration.ofDays(40).toMillis());
 
         try (Connection other = database.getConnection().getDataSource().getConnection();
              Statement statement = other.createStatement()) {
             other.setAutoCommit(false);
-            statement.execute("SELECT pg_advisory_xact_lock(hashtext('retention.logs'), " + REALM + ")");
+            statement.execute("SELECT pg_advisory_xact_lock(hashtext('retention.player_activity_snapshots'), 0)");
 
-            assertEquals(0, retention.purgeLogs(NOW, NOW));
-            assertEquals(1, database.getDslContext().fetchCount(LOGS));
+            assertEquals(0, retention.purgeActivitySnapshots(NOW));
+            assertEquals(1, snapshots());
             other.rollback();
         }
 
-        assertEquals(1, retention.purgeLogs(NOW, NOW));
+        assertEquals(1, retention.purgeActivitySnapshots(NOW));
     }
 
     @Test
     @DisplayName("the hourly run purges every table, using the configured retention")
     void theHourlyRunPurgesEverything() {
-        insertLog(REALM, "", NOW - Duration.ofDays(10).toMillis());
+        partitionWorldLogs();
+        insertWorldLog(NOW - Duration.ofDays(10).toMillis(), "old");
         insertSnapshot(NOW - Duration.ofDays(40).toMillis());
 
         retention.purgeAll();
 
-        assertEquals(0, database.getDslContext().fetchCount(LOGS));
-        assertEquals(0, database.getDslContext().fetchCount(database.getDslContext()
-                .selectFrom("player_activity_snapshots")));
+        assertEquals(0, database.getDslContext().fetchCount(WORLD_LOGS));
+        assertEquals(0, snapshots());
+    }
+
+    private void partitionWorldLogs() {
+        for (String table : List.of("world_logs", "world_logs_metadata")) {
+            database.getDslContext().execute("CREATE TABLE " + table + "_realm_" + REALM + " PARTITION OF " + table
+                    + " FOR VALUES IN (" + REALM + ")");
+        }
     }
 
     private void insertWorldLog(long time, String name) {
@@ -162,27 +145,12 @@ class DataRetentionTest {
         }
     }
 
-    private long insertLog(int realm, String action, long time) {
-        final long id = IDS.incrementAndGet();
-        database.getDslContext().insertInto(LOGS)
-                .set(LOGS.ID, id)
-                .set(LOGS.REALM, realm)
-                .set(LOGS.LEVEL, "INFO")
-                .set(LOGS.ACTION, action)
-                .set(LOGS.MESSAGE, "message")
-                .set(LOGS.LOG_TIME, time)
-                .execute();
-        database.getDslContext().insertInto(LOGS_CONTEXT)
-                .set(LOGS_CONTEXT.LOG_ID, id)
-                .set(LOGS_CONTEXT.REALM, realm)
-                .set(LOGS_CONTEXT.CONTEXT, "Client")
-                .set(LOGS_CONTEXT.VALUE, "someone")
-                .execute();
-        return id;
-    }
-
     private void insertSnapshot(long recordedAt) {
         database.getDslContext().execute("INSERT INTO player_activity_snapshots (world, chunk_x, chunk_z, heat_value,"
                 + " peak_heat, recorded_at) VALUES ('world', 0, 0, 1, 1, ?)", recordedAt);
+    }
+
+    private int snapshots() {
+        return database.getDslContext().fetchCount(database.getDslContext().selectFrom("player_activity_snapshots"));
     }
 }

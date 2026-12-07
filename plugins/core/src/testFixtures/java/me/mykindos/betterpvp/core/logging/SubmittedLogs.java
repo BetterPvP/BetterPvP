@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.LockSupport;
 
 /**
- * The logs submitted while it is open, so a test can tell a console line from one the database log would keep.
+ * The logs submitted while it is open, so a test can check the console lines it caused.
  * <p>
  * {@link LoggerFactory} hands logs to its appenders on its own thread, in the order they were submitted. Reading
  * submits a marker and waits for it, so every log submitted before the read has arrived.
@@ -33,15 +33,6 @@ public final class SubmittedLogs implements LogAppender, AutoCloseable {
     public @NotNull List<PendingLog> startingWith(@NotNull String prefix) {
         drain();
         return logs.stream().filter(log -> log.getMessage() != null && log.getMessage().startsWith(prefix)).toList();
-    }
-
-    /**
-     * Whether the database appender would write the log: it keeps a line that carries context, unless it is an error
-     * or debug line.
-     */
-    public static boolean keptInDatabase(@NotNull PendingLog log) {
-        return !log.getContext().isEmpty()
-                && !"ERROR".equalsIgnoreCase(log.getLevel()) && !"DEBUG".equalsIgnoreCase(log.getLevel());
     }
 
     @Override

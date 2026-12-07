@@ -171,7 +171,7 @@ class ClanEventPinsTest {
         fire(new ChunkClaimEvent(player, clan, chunk));
 
         assertEquals(1, clan.getTerritory().size());
-        verify(writer).claim(clan, clan.getTerritory().getFirst().getChunk());
+        verify(writer).claim(clan, clan.getTerritory().getFirst().getChunk(), player.getUniqueId());
         assertTrue(called.stream().anyMatch(ClanSetCoreLocationEvent.class::isInstance));
 
         called.clear();
@@ -191,7 +191,9 @@ class ClanEventPinsTest {
         fire(new ChunkUnclaimEvent(player, clan, chunk));
 
         assertTrue(clan.getTerritory().isEmpty());
-        verify(writer).unclaim(eq(clan), any());
+        // Read before verifying, since a call on a mock between matchers spoils them
+        final UUID unclaimer = player.getUniqueId();
+        verify(writer).unclaim(eq(clan), any(), eq(unclaimer));
     }
 
     @Test
@@ -287,7 +289,7 @@ class ClanEventPinsTest {
 
         fire(new MemberLeaveClanEvent(leaver, clan));
         assertTrue(clan.getMemberByUUID(leaver.getUniqueId()).isEmpty());
-        verify(writer).removeMember(clan, leaving);
+        verify(writer).removeMember(clan, leaving, leaver.getUniqueId());
 
         final UUID kickedId = kicked.getUniqueId();
         final Client target = mock(Client.class);
@@ -296,7 +298,7 @@ class ClanEventPinsTest {
         when(target.getName()).thenReturn("Sam");
         fire(new ClanKickMemberEvent(leader, clan, target));
         assertTrue(clan.getMemberByUUID(kicked.getUniqueId()).isEmpty());
-        verify(writer).removeMember(clan, kicking);
+        verify(writer).removeMember(clan, kicking, leader.getUniqueId());
     }
 
     @Test
@@ -308,11 +310,11 @@ class ClanEventPinsTest {
 
         fire(new MemberPromoteEvent(leader, clan, recruit));
         assertEquals(ClanMember.MemberRank.MEMBER, recruit.getRank());
-        verify(writer).promote(clan, recruit);
+        verify(writer).promote(clan, recruit, leader.getUniqueId());
 
         fire(new MemberDemoteEvent(leader, clan, recruit));
         assertEquals(ClanMember.MemberRank.RECRUIT, recruit.getRank());
-        verify(writer).demote(clan, recruit);
+        verify(writer).demote(clan, recruit, leader.getUniqueId());
 
         fire(new MemberDemoteEvent(leader, clan, recruit));
         assertEquals(ClanMember.MemberRank.RECRUIT, recruit.getRank());
@@ -335,8 +337,8 @@ class ClanEventPinsTest {
 
         assertEquals(ClanMember.MemberRank.LEADER, heir.getRank());
         verify(writer).transferLeadership(clan, stepping, heir);
-        verify(writer, never()).demote(any(), any());
-        verify(writer, never()).promote(any(), any());
+        verify(writer, never()).demote(any(), any(), any());
+        verify(writer, never()).promote(any(), any(), any());
     }
 
     @Test
@@ -349,16 +351,16 @@ class ClanEventPinsTest {
         fire(new ClanAllianceEvent(player, wolves, bears));
         assertTrue(wolves.isAllied(bears));
         assertTrue(bears.isAllied(wolves));
-        verify(writer).ally(wolves, bears);
+        verify(writer).ally(wolves, bears, player.getUniqueId());
 
         fire(new ClanTrustEvent(player, wolves, bears));
         assertTrue(wolves.getAlliance(bears).orElseThrow().isTrusted());
         assertTrue(bears.getAlliance(wolves).orElseThrow().isTrusted());
-        verify(writer).setTrust(wolves, bears, true);
+        verify(writer).setTrust(wolves, bears, true, player.getUniqueId());
 
         fire(new ClanUntrustEvent(player, wolves, bears));
         assertFalse(wolves.getAlliance(bears).orElseThrow().isTrusted());
-        verify(writer).setTrust(wolves, bears, false);
+        verify(writer).setTrust(wolves, bears, false, player.getUniqueId());
     }
 
     @Test
@@ -374,14 +376,15 @@ class ClanEventPinsTest {
         assertTrue(wolves.isEnemy(bears));
         assertTrue(bears.isEnemy(wolves));
         final InOrder order = inOrder(writer);
-        order.verify(writer).removeAlliance(wolves, bears);
-        order.verify(writer).enemy(wolves, bears);
+        order.verify(writer).removeAlliance(wolves, bears, player.getUniqueId());
+        order.verify(writer).enemy(wolves, bears, player.getUniqueId());
 
         fire(new ClanNeutralEvent(player, wolves, bears));
         assertFalse(wolves.isEnemy(bears));
         assertFalse(bears.isEnemy(wolves));
-        verify(writer).removeEnemy(wolves, bears);
+        verify(writer).removeEnemy(wolves, bears, player.getUniqueId());
     }
+
 
     /** Hands the event to every matching handler of the listeners under test, in Bukkit's priority order. */
     private void fire(Event event) {

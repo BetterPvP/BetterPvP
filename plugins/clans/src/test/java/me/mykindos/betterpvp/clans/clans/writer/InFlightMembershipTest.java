@@ -121,7 +121,7 @@ class InFlightMembershipTest {
     @DisplayName("A member who just left here stays gone while another change re-reads the clan")
     void aLeaveInFlightSurvivesARereadOfTheClan() throws Exception {
         when(memberStore.getMembers(1L)).thenReturn(List.of(joining));
-        writer.removeMember(clan, joining);
+        writer.removeMember(clan, joining, null);
 
         reread();
 

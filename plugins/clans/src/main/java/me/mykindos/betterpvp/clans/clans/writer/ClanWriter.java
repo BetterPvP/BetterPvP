@@ -8,9 +8,11 @@ import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.math.BigDecimal;
 import java.util.OptionalInt;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -19,6 +21,9 @@ import java.util.concurrent.CompletableFuture;
  * <p>
  * Callers change their in-memory {@link Clan} first, then tell the writer. Each method persists
  * what the caller just did. Nothing here sends messages to players or fires events.
+ * <p>
+ * A change a clan's log shows names its {@code actor}: the player who made it, or null when no player did. The leader of
+ * a new clan, a member who joins and a leader who hands the clan over are the actors of those changes.
  */
 public interface ClanWriter {
 
@@ -30,34 +35,35 @@ public interface ClanWriter {
      */
     @NotNull CompletableFuture<Boolean> create(@NotNull Clan clan);
 
-    void disband(@NotNull Clan clan);
+    void disband(@NotNull Clan clan, @Nullable UUID actor);
 
-    void rename(@NotNull Clan clan);
+    void rename(@NotNull Clan clan, @Nullable UUID actor);
 
     void addMember(@NotNull Clan clan, @NotNull ClanMember member);
 
-    void removeMember(@NotNull Clan clan, @NotNull ClanMember member);
+    /** Persists a member leaving, or being kicked when {@code actor} is someone else. */
+    void removeMember(@NotNull Clan clan, @NotNull ClanMember member, @Nullable UUID actor);
 
     /** Persists a promotion by one rank, which the caller has already applied to {@code member}. */
-    void promote(@NotNull Clan clan, @NotNull ClanMember member);
+    void promote(@NotNull Clan clan, @NotNull ClanMember member, @Nullable UUID actor);
 
     /** Persists a demotion by one rank, which the caller has already applied to {@code member}. */
-    void demote(@NotNull Clan clan, @NotNull ClanMember member);
+    void demote(@NotNull Clan clan, @NotNull ClanMember member, @Nullable UUID actor);
 
     /** Persists the leader handing the clan to {@code heir} as one change, which the caller has already applied. */
     void transferLeadership(@NotNull Clan clan, @NotNull ClanMember leader, @NotNull ClanMember heir);
 
     /** Persists both sides of a new alliance. */
-    void ally(@NotNull Clan clan, @NotNull Clan other);
+    void ally(@NotNull Clan clan, @NotNull Clan other, @Nullable UUID actor);
 
-    void removeAlliance(@NotNull Clan clan, @NotNull Clan other);
+    void removeAlliance(@NotNull Clan clan, @NotNull Clan other, @Nullable UUID actor);
 
-    void setTrust(@NotNull Clan clan, @NotNull Clan other, boolean trusted);
+    void setTrust(@NotNull Clan clan, @NotNull Clan other, boolean trusted, @Nullable UUID actor);
 
     /** Persists both sides of a new enmity. */
-    void enemy(@NotNull Clan clan, @NotNull Clan other);
+    void enemy(@NotNull Clan clan, @NotNull Clan other, @Nullable UUID actor);
 
-    void removeEnemy(@NotNull Clan clan, @NotNull Clan other);
+    void removeEnemy(@NotNull Clan clan, @NotNull Clan other, @Nullable UUID actor);
 
     /**
      * Changes one of a camp's permissions. Unlike the other methods, this is the change itself: the in-memory camp is
@@ -86,7 +92,7 @@ public interface ClanWriter {
     void flushProperties(boolean async);
 
     /** Persists the clan core's position, or that it has none. */
-    void setCore(@NotNull Clan clan);
+    void setCore(@NotNull Clan clan, @Nullable UUID actor);
 
     void setBanner(@NotNull Clan clan);
 
@@ -97,9 +103,9 @@ public interface ClanWriter {
     @NotNull CompletableFuture<Void> saveMailbox(@NotNull Clan clan);
 
     /** Persists a chunk the clan just added to its territory, as {@link UtilWorld#chunkToFile} names it. */
-    void claim(@NotNull Clan clan, @NotNull String chunk);
+    void claim(@NotNull Clan clan, @NotNull String chunk, @Nullable UUID actor);
 
-    void unclaim(@NotNull Clan clan, @NotNull String chunk);
+    void unclaim(@NotNull Clan clan, @NotNull String chunk, @Nullable UUID actor);
 
     /** Persists the clan's dominance over one enemy. */
     void setDominance(@NotNull IClan clan, @NotNull ClanEnemy enemy);

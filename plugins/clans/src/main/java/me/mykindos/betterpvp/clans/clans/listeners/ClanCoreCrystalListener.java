@@ -12,7 +12,11 @@ import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
 import me.mykindos.betterpvp.clans.clans.core.vault.restriction.ClanVaultRestrictions;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageEndEvent;
+import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageTrackedEvent;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventEntry;
+import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
+import me.mykindos.betterpvp.clans.protocol.ClanEventType;
 import me.mykindos.betterpvp.clans.utilities.ClansNamespacedKeys;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
@@ -51,16 +55,18 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
     private final ItemFactory itemFactory;
     private final ClanInventories clanInventories;
     private final ClanVaultRestrictions clanVaultRestrictions;
+    private final ClanWriter writer;
 
     @Inject
     ClanCoreCrystalListener(final ClanManager clanManager, final ClientManager clientManager, ItemFactory itemFactory,
                             TypedConfig<CoreCrystalConfig> coreCrystalConfig, ClanInventories clanInventories,
-                            ClanVaultRestrictions clanVaultRestrictions) {
+                            ClanVaultRestrictions clanVaultRestrictions, ClanWriter writer) {
         super(clanManager, clientManager);
         this.itemFactory = itemFactory;
         this.clanInventories = clanInventories;
         this.clanVaultRestrictions = clanVaultRestrictions;
         this.coreCrystalConfig = coreCrystalConfig;
+        this.writer = writer;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -123,6 +129,8 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
                     damager, damager.getUniqueId(), other, other != null ? other.getId() : null, clan, clan.getId())
                             .setAction("CLAN_CORE_DESTROY").addClientContext(damager).addClanContext(other)
                             .addClanContext(clan, true).submit();
+            writer.record(ClanEventEntry.of(ClanEventType.CORE_DESTROY, clan, damager.getUniqueId())
+                    .toward(Objects.requireNonNull(other)).build());
             UtilServer.callEvent(new ClanCoreDestroyedEvent(clan));
             clan.getMembers().stream()
                     .map(clanMember -> clientManager.search().offline(clanMember.getUuid()))

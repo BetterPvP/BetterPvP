@@ -7,6 +7,8 @@ import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventEntry;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.protocol.ClanDrains;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
@@ -50,7 +52,8 @@ import java.util.function.Consumer;
  * it refuses, or never answers, is undone by reading the clans again, so this server's copy goes back to what is stored.
  * <p>
  * Property writes for a clan are gathered for a few ticks and sent together, as one mutation. A clan's balance is never
- * sent: the ledger keeps it. The service records each op's clan event.
+ * sent: the ledger keeps it. The service records each op's clan event, and this server records the events that are
+ * not ops.
  */
 @CustomLog
 @Singleton
@@ -61,17 +64,19 @@ public class ServiceClanWriter implements ClanWriter {
     private final ClanChangeFeed feed;
     private final ClanRepository repository;
     private final Consumer<BusMessage> changes;
+    private final ClanEventStore events;
     private final Map<Long, Map<String, String>> queuedProperties = new ConcurrentHashMap<>();
     private final Map<Long, Map<String, BigDecimal>> queuedAmounts = new ConcurrentHashMap<>();
 
     @Inject
     ServiceClanWriter(@NotNull Clans clans, @NotNull MessageBus bus, @NotNull ClanChangeFeed feed,
-                      @NotNull ClanRepository repository) {
+                      @NotNull ClanRepository repository, @NotNull ClanEventStore events) {
         this.clans = clans;
         this.bus = bus;
         this.feed = feed;
         this.repository = repository;
         this.changes = feed::onChange;
+        this.events = events;
     }
 
     @Override
@@ -325,6 +330,10 @@ public class ServiceClanWriter implements ClanWriter {
                 .thenApply(answer -> answer.map(ClanReply::isApplied).orElse(false));
     }
 
+    @Override
+    public void record(@NotNull ClanEventEntry event) {
+        events.record(event);
+    }
 
     private static @NotNull ClanMutation.ClanMutationBuilder mutation(@NotNull ClanOp op, @NotNull Clan clan) {
         return ClanMutation.builder().op(op).clan(clan.getId());

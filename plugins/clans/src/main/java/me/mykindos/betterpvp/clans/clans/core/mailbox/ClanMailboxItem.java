@@ -22,7 +22,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 @CustomLog
@@ -84,11 +83,7 @@ public class ClanMailboxItem extends ControlItem<GuiClanMailbox> {
                         final UUID uuid = uuidProperty.getUniqueId();
                         Location location = clanMailbox.getClan().getCore().getPosition();
                         log.info("{} retrieved ({}) from {} at {}", player.getName(), uuid, "Clan Mailbox", UtilWorld.locationToString(location))
-                                .setAction("ITEM_RETRIEVE")
-                                .addClientContext(player)
-                                .addLocationContext(location)
-                                .addItemContext(itemFactory.getItemRegistry(), itemInstance)
-                                .addBlockContext(Objects.requireNonNull(location).getBlock()).submit();
+                                .submit();
                         itemTrail.step(ItemAction.RETRIEVE, itemInstance).by(player).at(location).container("MAILBOX").record();
                     });
                 });

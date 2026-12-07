@@ -123,10 +123,6 @@ public class CustomGiveCommand extends Command {
                 Optional<UUIDProperty>  component = instance.getComponent(UUIDProperty.class);
                 component.ifPresent(uuidProperty -> {
                     log.info("{} spawned and gave ({}) to {}", player.getName(), uuidProperty.getUniqueId(), target.getName())
-                            .setAction("ITEM_SPAWN")
-                            .addClientContext(player)
-                            .addClientContext(target, true)
-                            .addItemContext(itemRegistry, instance)
                             .submit();
                     itemTrail.step(ItemAction.SPAWN, instance).by(player).to(target).record();
                 });

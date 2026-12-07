@@ -45,6 +45,10 @@ public final class LedgerProtocol {
             map.put(i + ".to", entry.getTo());
             map.put(i + ".amount", Long.toString(entry.getAmount()));
             map.put(i + ".reason", entry.getReason());
+            if (entry.getItem() != null) {
+                map.put(i + ".item", entry.getItem());
+                map.put(i + ".quantity", Integer.toString(entry.getQuantity()));
+            }
         }
         if (posting.getReference() != null) {
             map.put("reference", posting.getReference());
@@ -61,8 +65,11 @@ public final class LedgerProtocol {
         }
         final List<LedgerEntry> entries = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
+            // An entry from a server that sends no item reads as paying for nothing
+            final String item = map.get(i + ".item");
+            final int quantity = item == null ? 0 : Integer.parseInt(required(map, i + ".quantity"));
             entries.add(new LedgerEntry(required(map, i + ".from"), required(map, i + ".to"),
-                    Long.parseLong(required(map, i + ".amount")), required(map, i + ".reason")));
+                    Long.parseLong(required(map, i + ".amount")), required(map, i + ".reason"), item, quantity));
         }
         return new LedgerPosting(List.copyOf(entries), map.get("reference"));
     }

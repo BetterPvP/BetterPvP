@@ -90,6 +90,16 @@ public class LedgerEntries extends TableImpl<LedgerEntriesRecord> {
      */
     public final TableField<LedgerEntriesRecord, OffsetDateTime> POSTED_AT = createField(DSL.name("posted_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6).nullable(false).defaultValue(DSL.field(DSL.raw("now()"), SQLDataType.TIMESTAMPWITHTIMEZONE)), this, "");
 
+    /**
+     * The column <code>public.ledger_entries.item</code>.
+     */
+    public final TableField<LedgerEntriesRecord, String> ITEM = createField(DSL.name("item"), SQLDataType.VARCHAR(128), this, "");
+
+    /**
+     * The column <code>public.ledger_entries.quantity</code>.
+     */
+    public final TableField<LedgerEntriesRecord, Integer> QUANTITY = createField(DSL.name("quantity"), SQLDataType.INTEGER, this, "");
+
     private LedgerEntries(Name alias, Table<LedgerEntriesRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }

@@ -138,7 +138,7 @@ class ItemTrailTest {
             @Override
             public void insert(List<ItemEvent> events) {
                 attempts.add(events.size());
-                throw new IllegalStateException("no partition for this month");
+                throw new IllegalStateException("the database is down");
             }
         }, registry);
 

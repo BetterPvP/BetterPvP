@@ -71,6 +71,20 @@ class ItemEventRepositoryTest {
     }
 
     @Test
+    @DisplayName("the trail is one table, so a step from any date is stored and nothing waits on a month being ready")
+    void aStepFromAnyDateIsStored() {
+        final Instant longAgo = Instant.parse("2020-01-15T12:00:00Z");
+        repository.insert(List.of(new ItemEvent(longAgo, 3, SWORD, "core:sword", ItemAction.LOOT_SPAWN, null, null,
+                "camp-1", "world", 0, 64, 0, null, "dungeon chest")));
+
+        assertEquals("r", database.getDslContext()
+                .fetchOne("SELECT relkind::text FROM pg_class WHERE relname = 'item_events'").get(0, String.class));
+        assertEquals(longAgo, database.getDslContext()
+                .fetchOne("SELECT occurred FROM item_events WHERE item_uuid = ?::uuid", SWORD.toString())
+                .get(0, OffsetDateTime.class).toInstant());
+    }
+
+    @Test
     @DisplayName("a large batch is stored in several statements, all of it")
     void aLargeBatchIsStoredWhole() {
         final List<ItemEvent> events = new ArrayList<>();

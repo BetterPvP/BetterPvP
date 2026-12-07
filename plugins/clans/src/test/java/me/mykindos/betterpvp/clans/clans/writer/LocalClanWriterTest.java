@@ -68,10 +68,10 @@ class LocalClanWriterTest {
         assertEquals(List.of(1L, 2L), repository.getIds().stream().sorted().toList());
 
         wolves.setName("Dire Wolves");
-        writer.rename(wolves);
+        writer.rename(wolves, null);
         assertEquals("Dire Wolves", repository.getName(1).orElseThrow());
 
-        writer.disband(wolves);
+        writer.disband(wolves, null);
         assertEquals(List.of(2L), repository.getIds());
     }
 
@@ -85,11 +85,11 @@ class LocalClanWriterTest {
         writer.addMember(wolves, second);
 
         second.setRank(ClanMember.MemberRank.MEMBER);
-        writer.promote(wolves, second);
+        writer.promote(wolves, second, leader.getUniqueId());
         assertEquals(ClanMember.MemberRank.MEMBER, rankOf(second));
 
         second.setRank(ClanMember.MemberRank.RECRUIT);
-        writer.demote(wolves, second);
+        writer.demote(wolves, second, leader.getUniqueId());
         assertEquals(ClanMember.MemberRank.RECRUIT, rankOf(second));
 
         first.setRank(ClanMember.MemberRank.ADMIN);
@@ -98,28 +98,28 @@ class LocalClanWriterTest {
         assertEquals(ClanMember.MemberRank.ADMIN, rankOf(first));
         assertEquals(ClanMember.MemberRank.LEADER, rankOf(second));
 
-        writer.removeMember(wolves, first);
+        writer.removeMember(wolves, first, leader.getUniqueId());
         assertEquals(1, members.getMembers(1).size());
     }
 
     @Test
     void anAllianceAndItsTrustAreWrittenForBothClans() {
-        writer.ally(wolves, bears);
+        writer.ally(wolves, bears, null);
         assertEquals(Map.of(2L, false), relations.getAllianceIds(1));
         assertEquals(Map.of(1L, false), relations.getAllianceIds(2));
 
-        writer.setTrust(wolves, bears, true);
+        writer.setTrust(wolves, bears, true, null);
         assertEquals(Map.of(2L, true), relations.getAllianceIds(1));
         assertEquals(Map.of(1L, true), relations.getAllianceIds(2));
 
-        writer.removeAlliance(wolves, bears);
+        writer.removeAlliance(wolves, bears, null);
         assertTrue(relations.getAllianceIds(1).isEmpty());
         assertTrue(relations.getAllianceIds(2).isEmpty());
     }
 
     @Test
     void anEnmityStartsEvenAndAKillMovesBothSidesDominance() {
-        writer.enemy(wolves, bears);
+        writer.enemy(wolves, bears, null);
         assertEquals(Map.of(2L, 0), relations.getEnemyIds(1));
         assertEquals(Map.of(1L, 0), relations.getEnemyIds(2));
 
@@ -129,14 +129,14 @@ class LocalClanWriterTest {
         writer.setDominance(bears, new ClanEnemy(wolves, 5));
         assertEquals(Map.of(1L, 5), relations.getEnemyIds(2));
 
-        writer.removeEnemy(wolves, bears);
+        writer.removeEnemy(wolves, bears, null);
         assertTrue(relations.getEnemyIds(1).isEmpty());
         assertTrue(relations.getEnemyIds(2).isEmpty());
     }
 
     @Test
     void aPillageEndsTheEnmityAndIsRecorded() {
-        writer.enemy(wolves, bears);
+        writer.enemy(wolves, bears, null);
         final Pillage pillage = new Pillage(wolves, bears);
         final long now = System.currentTimeMillis();
         pillage.setPillageStartTime(now);
@@ -151,9 +151,9 @@ class LocalClanWriterTest {
 
     @Test
     void landIsClaimedAndUnclaimed() {
-        writer.claim(wolves, "world/ 0/ 0");
-        writer.claim(wolves, "world/ 0/ 1");
-        writer.unclaim(wolves, "world/ 0/ 0");
+        writer.claim(wolves, "world/ 0/ 0", null);
+        writer.claim(wolves, "world/ 0/ 1", null);
+        writer.unclaim(wolves, "world/ 0/ 0", null);
 
         assertEquals(List.of("world/ 0/ 1"), territories.getTerritoryChunks(1));
     }
@@ -186,7 +186,7 @@ class LocalClanWriterTest {
 
     @Test
     void aClanWithoutACoreStoresAnEmptyHome() {
-        writer.setCore(wolves);
+        writer.setCore(wolves, null);
 
         assertEquals("", repository.getHome(1));
     }

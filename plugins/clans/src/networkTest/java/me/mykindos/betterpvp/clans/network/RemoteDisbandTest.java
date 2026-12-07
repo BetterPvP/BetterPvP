@@ -61,7 +61,7 @@ class RemoteDisbandTest {
         camp.server.getConnection().flush(Duration.ofSeconds(2));
 
         // As the disband listener does on the server the clan was disbanded on
-        hub.writer.disband(hub.hold(id, 0));
+        hub.writer.disband(hub.hold(id, 0), null);
         hub.held.remove(id);
 
         Network.await("the camp server to let the clan go", () -> !camp.held.containsKey(id));

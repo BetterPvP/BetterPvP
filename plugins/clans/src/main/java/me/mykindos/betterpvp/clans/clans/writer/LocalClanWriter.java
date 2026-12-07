@@ -17,9 +17,11 @@ import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.math.BigDecimal;
 import java.util.OptionalInt;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /** Writes straight to Postgres from this server, for a network of one server where nothing else writes clans. */
@@ -53,12 +55,12 @@ public class LocalClanWriter implements ClanWriter {
     }
 
     @Override
-    public void disband(@NotNull Clan clan) {
+    public void disband(@NotNull Clan clan, @Nullable UUID actor) {
         repository.delete(clan);
     }
 
     @Override
-    public void rename(@NotNull Clan clan) {
+    public void rename(@NotNull Clan clan, @Nullable UUID actor) {
         repository.updateClanName(clan);
     }
 
@@ -68,17 +70,17 @@ public class LocalClanWriter implements ClanWriter {
     }
 
     @Override
-    public void removeMember(@NotNull Clan clan, @NotNull ClanMember member) {
+    public void removeMember(@NotNull Clan clan, @NotNull ClanMember member, @Nullable UUID actor) {
         members.deleteClanMember(clan, member);
     }
 
     @Override
-    public void promote(@NotNull Clan clan, @NotNull ClanMember member) {
+    public void promote(@NotNull Clan clan, @NotNull ClanMember member, @Nullable UUID actor) {
         members.updateClanMemberRank(clan, member);
     }
 
     @Override
-    public void demote(@NotNull Clan clan, @NotNull ClanMember member) {
+    public void demote(@NotNull Clan clan, @NotNull ClanMember member, @Nullable UUID actor) {
         members.updateClanMemberRank(clan, member);
     }
 
@@ -89,31 +91,31 @@ public class LocalClanWriter implements ClanWriter {
     }
 
     @Override
-    public void ally(@NotNull Clan clan, @NotNull Clan other) {
+    public void ally(@NotNull Clan clan, @NotNull Clan other, @Nullable UUID actor) {
         relations.saveClanAlliance(clan, new ClanAlliance(other, false));
         relations.saveClanAlliance(other, new ClanAlliance(clan, false));
     }
 
     @Override
-    public void removeAlliance(@NotNull Clan clan, @NotNull Clan other) {
+    public void removeAlliance(@NotNull Clan clan, @NotNull Clan other, @Nullable UUID actor) {
         relations.deleteClanAlliance(clan, new ClanAlliance(other, false));
         relations.deleteClanAlliance(other, new ClanAlliance(clan, false));
     }
 
     @Override
-    public void setTrust(@NotNull Clan clan, @NotNull Clan other, boolean trusted) {
+    public void setTrust(@NotNull Clan clan, @NotNull Clan other, boolean trusted, @Nullable UUID actor) {
         relations.saveTrust(clan, new ClanAlliance(other, trusted));
         relations.saveTrust(other, new ClanAlliance(clan, trusted));
     }
 
     @Override
-    public void enemy(@NotNull Clan clan, @NotNull Clan other) {
+    public void enemy(@NotNull Clan clan, @NotNull Clan other, @Nullable UUID actor) {
         relations.saveClanEnemy(clan, new ClanEnemy(other, 0));
         relations.saveClanEnemy(other, new ClanEnemy(clan, 0));
     }
 
     @Override
-    public void removeEnemy(@NotNull Clan clan, @NotNull Clan other) {
+    public void removeEnemy(@NotNull Clan clan, @NotNull Clan other, @Nullable UUID actor) {
         relations.deleteClanEnemy(clan, new ClanEnemy(other, 0));
         relations.deleteClanEnemy(other, new ClanEnemy(clan, 0));
     }
@@ -147,7 +149,7 @@ public class LocalClanWriter implements ClanWriter {
     }
 
     @Override
-    public void setCore(@NotNull Clan clan) {
+    public void setCore(@NotNull Clan clan, @Nullable UUID actor) {
         repository.updateClanCore(clan);
     }
 
@@ -168,12 +170,12 @@ public class LocalClanWriter implements ClanWriter {
     }
 
     @Override
-    public void claim(@NotNull Clan clan, @NotNull String chunk) {
+    public void claim(@NotNull Clan clan, @NotNull String chunk, @Nullable UUID actor) {
         territories.saveClanTerritory(clan, chunk);
     }
 
     @Override
-    public void unclaim(@NotNull Clan clan, @NotNull String chunk) {
+    public void unclaim(@NotNull Clan clan, @NotNull String chunk, @Nullable UUID actor) {
         territories.deleteClanTerritory(clan, chunk);
     }
 

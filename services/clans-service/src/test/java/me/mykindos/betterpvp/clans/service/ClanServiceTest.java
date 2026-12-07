@@ -60,7 +60,7 @@ class ClanServiceTest {
 
     private static final Set<String> CLAN_TABLES = Set.of("clans", "clan_metadata", "clan_members", "clan_alliances",
             "clan_enemies", "clan_camp_permissions", "clan_properties", "clan_territory", "clan_energy_drains",
-                "clan_change_sequence", "clan_pillages");
+                "clan_change_sequence", "clan_pillages", "clan_events");
     private static final Path MIGRATIONS = Path.of(System.getProperty("repo.root"), "plugins/clans/src/main/resources/clans-migrations/postgres");
 
     @Container
@@ -86,6 +86,11 @@ class ClanServiceTest {
         config.setUsername(POSTGRES.getUsername());
         config.setPassword(POSTGRES.getPassword());
         dataSource = new HikariDataSource(config);
+        createTables(dataSource);
+    }
+
+    /** The clan tables as the plugin's migrations create them, and the core tables the store reads. */
+    static void createTables(HikariDataSource dataSource) throws Exception {
         try (java.sql.Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
             for (String table : clanTableDefinitions()) {
                 statement.execute(table);
@@ -95,6 +100,8 @@ class ClanServiceTest {
             statement.execute("CREATE TABLE realms (id INTEGER PRIMARY KEY, server SMALLINT NOT NULL, season SMALLINT NOT NULL)");
             statement.execute("INSERT INTO servers (id, name) VALUES (50, 'network'), (51, 'elsewhere')");
             statement.execute("INSERT INTO realms (id, server, season) VALUES (1, 50, 1), (2, 50, 2), (3, 51, 7)");
+            statement.execute("CREATE TABLE clients (id BIGINT PRIMARY KEY, uuid VARCHAR(36) NOT NULL UNIQUE,"
+                    + " name VARCHAR(64) NOT NULL)");
         }
     }
 

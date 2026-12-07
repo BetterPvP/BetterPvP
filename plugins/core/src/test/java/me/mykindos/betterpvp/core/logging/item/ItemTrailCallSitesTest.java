@@ -28,6 +28,15 @@ class ItemTrailCallSitesTest {
         assertEquals(List.of(), missing, "no call site records these steps");
     }
 
+    @Test
+    void noPluginWritesAnItemLog() {
+        // Without an action or context the database appender skips a log, and the line still goes to Loki
+        final List<Path> logging = mainSources().stream()
+                .filter(source -> read(source).contains("setAction(\"" + ItemAction.PREFIX))
+                .toList();
+        assertEquals(List.of(), logging);
+    }
+
     private static List<Path> mainSources() {
         final Path root = Path.of(System.getProperty("repo.root"));
         return Stream.of(root.resolve("plugins"), root.resolve("private"))

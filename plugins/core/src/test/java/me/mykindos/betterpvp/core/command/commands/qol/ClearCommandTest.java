@@ -50,7 +50,7 @@ class ClearCommandTest {
     @BeforeEach
     void setUp() {
         server = MockBukkit.mock();
-        command = new ClearCommand(factory, mock(ItemRegistry.class), new RecordedItemTrail(mock(ItemRegistry.class)).trail(), clientManager);
+        command = new ClearCommand(factory, new RecordedItemTrail(mock(ItemRegistry.class)).trail(), clientManager);
         admin = server.addPlayer("Admin");
         final String id = admin.getUniqueId().toString();
         client = new Client(1, new Gamer(1, id), id, "Admin", Rank.ADMIN);

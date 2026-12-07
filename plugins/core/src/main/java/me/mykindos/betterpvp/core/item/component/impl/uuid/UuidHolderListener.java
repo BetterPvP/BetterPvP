@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.client.events.ClientQuitEvent;
 import me.mykindos.betterpvp.core.combat.events.KillContributionEvent;
 import me.mykindos.betterpvp.core.combat.stats.model.Contribution;
-import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.logging.item.ItemAction;
 import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
@@ -27,14 +26,12 @@ import java.util.stream.Collectors;
 @CustomLog
 public class UuidHolderListener implements Listener {
 
-    private final ItemFactory itemFactory;
     private final ItemTrail itemTrail;
     private final UUIDController controller;
     private final UuidItemTrail trail;
 
     @Inject
-    UuidHolderListener(ItemFactory itemFactory, ItemTrail itemTrail, UUIDController controller, UuidItemTrail trail) {
-        this.itemFactory = itemFactory;
+    UuidHolderListener(ItemTrail itemTrail, UUIDController controller, UuidItemTrail trail) {
         this.itemTrail = itemTrail;
         this.controller = controller;
         this.trail = trail;
@@ -55,12 +52,6 @@ public class UuidHolderListener implements Listener {
         for (UUIDController.UUIDEntry entry : uuidItemsList) {
             log.info("{} was killed while holding ({}) by {} at ({}), contributed by {}",
                             victim.getName(), entry.getUuidItem().getUuid(), killer.getName(), UtilWorld.locationToString(location), contributors)
-                    .setAction("ITEM_DEATH_PLAYER")
-                    .addLocationContext(location)
-                    .addContext("Victim", victim.getName())
-                    .addContext("Killer", killer.getName())
-                    .addContext("Contributors", contributors)
-                    .addItemContext(itemFactory.getItemRegistry(), entry.getInstance())
                     .submit();
             itemTrail.step(ItemAction.DEATH_PLAYER, entry.getUuidItem()).by(victim).to(killer).at(location)
                     .detail(contributors).record();
@@ -77,10 +68,6 @@ public class UuidHolderListener implements Listener {
         for (UUIDController.UUIDEntry entry : uuidItemsList) {
             log.info("{} died with ({}) at ({})", player.getName(), entry.getUuidItem().getUuid(),
                             UtilWorld.locationToString(location))
-                    .setAction("ITEM_DEATH")
-                    .addClientContext(player)
-                    .addItemContext(itemFactory.getItemRegistry(), entry.getInstance())
-                    .addLocationContext(location)
                     .submit();
             itemTrail.step(ItemAction.DEATH, entry.getUuidItem()).by(player).at(location).record();
         }
@@ -92,10 +79,6 @@ public class UuidHolderListener implements Listener {
         controller.getUUIDItems(event.getPlayer()).forEach(entry -> {
             log.info("{} Logged in with ({}) at {}", event.getPlayer().getName(), entry.getUuidItem().getUuid(),
                             UtilWorld.locationToString(location))
-                    .setAction("ITEM_LOGIN")
-                    .addClientContext(event.getPlayer())
-                    .addLocationContext(location)
-                    .addItemContext(itemFactory.getItemRegistry(), entry.getInstance())
                     .submit();
             itemTrail.step(ItemAction.LOGIN, entry.getUuidItem()).by(event.getPlayer()).at(location).record();
         });

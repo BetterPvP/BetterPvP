@@ -4,17 +4,12 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.events.items.SpecialItemLootEvent;
-import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.logging.LogContext;
-import me.mykindos.betterpvp.core.logging.PendingLog;
 import me.mykindos.betterpvp.core.logging.item.ItemAction;
 import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Container;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -35,13 +30,11 @@ import java.util.Optional;
 @CustomLog
 public class UuidWorldListener implements Listener {
 
-    private final ItemFactory itemFactory;
     private final UUIDController controller;
     private final ItemTrail itemTrail;
 
     @Inject
-    UuidWorldListener(ItemFactory itemFactory, UUIDController controller, ItemTrail itemTrail) {
-        this.itemFactory = itemFactory;
+    UuidWorldListener(UUIDController controller, ItemTrail itemTrail) {
         this.controller = controller;
         this.itemTrail = itemTrail;
     }
@@ -51,11 +44,7 @@ public class UuidWorldListener implements Listener {
         controller.getUUIDItem(event.getItemInstance().getItemStack()).ifPresent(uuidItem -> {
             Location location = event.getLocation();
             log.info("({}) was looted from {} at {}",
-                    uuidItem.getUuid(), event.getSource().getId(), UtilWorld.locationToString(location))
-                    .setAction("ITEM_LOOT_SPAWN")
-                    .addItemContext(itemFactory.getItemRegistry(), event.getItemInstance())
-                    .addContext(LogContext.SOURCE, event.getSource().getId())
-                    .addLocationContext(location).submit();
+                    uuidItem.getUuid(), event.getSource().getId(), UtilWorld.locationToString(location)).submit();
             itemTrail.step(ItemAction.LOOT_SPAWN, uuidItem).at(location).detail(event.getSource().getId()).record();
         });
     }
@@ -69,16 +58,8 @@ public class UuidWorldListener implements Listener {
         }
         UUIDItem uuidItem = uuidItemOptional.get();
         Location location = event.getEntity().getLocation();
-        PendingLog pendingLog = log.info("{} picked up ({}) at {}",
-                event.getEntity().getName(), uuidItem.getUuid(), UtilWorld.locationToString(location))
-                .setAction("ITEM_PICKUP").addLocationContext(location);
-
-        if (event.getEntity() instanceof Player player) {
-            pendingLog.addClientContext(player);
-        }
-
-        final ItemInstance instance = itemFactory.fromItemStack(event.getItem().getItemStack()).orElseThrow();
-        pendingLog.addItemContext(itemFactory.getItemRegistry(), instance).submit();
+        log.info("{} picked up ({}) at {}",
+                event.getEntity().getName(), uuidItem.getUuid(), UtilWorld.locationToString(location)).submit();
         itemTrail.step(ItemAction.PICKUP, uuidItem).by(event.getEntity()).at(location).record();
     }
 
@@ -93,10 +74,6 @@ public class UuidWorldListener implements Listener {
         UUIDItem uuidItem = uuidItemOptional.get();
         Location location = event.getPlayer().getLocation();
         log.info("{} dropped ({}) at ({})", event.getPlayer().getName(), uuidItem.getUuid(), UtilWorld.locationToString(location))
-                .setAction("ITEM_DROP")
-                .addClientContext(event.getPlayer())
-                .addLocationContext(location)
-                .addItemContext(itemFactory.getItemRegistry(), itemFactory.fromItemStack(event.getItemDrop().getItemStack()).orElseThrow())
                 .submit();
         itemTrail.step(ItemAction.DROP, uuidItem).by(event.getPlayer()).at(location).record();
     }
@@ -105,11 +82,7 @@ public class UuidWorldListener implements Listener {
     public void onItemDespawn(ItemDespawnEvent event) {
         controller.getUUIDItem(event.getEntity().getItemStack()).ifPresent(uuidItem -> {
             Location location = event.getEntity().getLocation();
-            log.info("{} despawned at ({})", uuidItem.getUuid(), UtilWorld.locationToString(location))
-                    .setAction("ITEM_DESPAWN")
-                    .addItemContext(itemFactory.getItemRegistry(), itemFactory.fromItemStack(event.getEntity().getItemStack()).orElseThrow())
-                    .addLocationContext(location)
-                    .submit();
+            log.info("{} despawned at ({})", uuidItem.getUuid(), UtilWorld.locationToString(location)).submit();
             itemTrail.step(ItemAction.DESPAWN, uuidItem).at(location).record();
         });
     }
@@ -122,11 +95,7 @@ public class UuidWorldListener implements Listener {
                 Location location = event.getBlock().getLocation();
                 log.info("{} caused ({}) to be dropped from block {} at {}", event.getPlayer().getName(),
                                 uuidItem.getUuid(), event.getBlockState().getType().name(), UtilWorld.locationToString(location))
-                        .setAction("ITEM_CONTAINER_BREAK")
-                        .addItemContext(itemFactory.getItemRegistry(), itemFactory.fromItemStack(item.getItemStack()).orElseThrow())
-                        .addLocationContext(location)
-                        .addBlockContext(event.getBlockState())
-                        .addClientContext(event.getPlayer()).submit();
+                        .submit();
                 itemTrail.step(ItemAction.CONTAINER_BREAK, uuidItem).by(event.getPlayer()).at(location)
                         .container(event.getBlockState().getType().name()).record();
             });
@@ -138,11 +107,7 @@ public class UuidWorldListener implements Listener {
         controller.getUUIDItem(event.getItem()).ifPresent(uuidItem -> {
             Location location = event.getBlock().getLocation();
             log.info("({}) was dispensed from block {} at {}", uuidItem.getUuid(), event.getBlock().getType().name(),
-                            UtilWorld.locationToString(location)).setAction("ITEM_BLOCK_DISPENSE")
-                    .addItemContext(itemFactory.getItemRegistry(), itemFactory.fromItemStack(event.getItem()).orElseThrow())
-                    .addLocationContext(location)
-                    .addBlockContext(event.getBlock())
-                    .submit();
+                            UtilWorld.locationToString(location)).submit();
             itemTrail.step(ItemAction.BLOCK_DISPENSE, uuidItem).at(location)
                     .container(event.getBlock().getType().name()).record();
         });
@@ -156,11 +121,7 @@ public class UuidWorldListener implements Listener {
                     controller.getUUIDItem(itemStack).ifPresent(uuidItem -> {
                         Location location = container.getLocation();
                         log.info("({}) was dropped due to explosion from {} at {}", uuidItem.getUuid(), container.getType().name(),
-                                        UtilWorld.locationToString(location)).setAction("ITEM_CONTAINER_EXPLODE")
-                                .addItemContext(itemFactory.getItemRegistry(), itemFactory.fromItemStack(itemStack).orElseThrow())
-                                .addLocationContext(location)
-                                .addBlockContext(block)
-                                .submit();
+                                        UtilWorld.locationToString(location)).submit();
                         itemTrail.step(ItemAction.CONTAINER_EXPLODE, uuidItem).at(location)
                                 .container(block.getType().name()).record();
                     });

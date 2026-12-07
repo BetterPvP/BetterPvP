@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerParty;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Movement;
 import me.mykindos.betterpvp.core.inventory.inventory.Inventory;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.ledger.LedgerReceipt;
 import me.mykindos.betterpvp.ledger.LedgerStatus;
@@ -91,7 +90,7 @@ class ShopSellPaymentTest {
         when(storage.getSize()).thenReturn(1);
         when(storage.getItem(0)).thenReturn(stack);
 
-        listener = new ShopListener(mock(ItemRegistry.class), mock(ItemTrail.class), mock(ItemFactory.class), clients, sells,
+        listener = new ShopListener(mock(ItemTrail.class), mock(ItemFactory.class), clients, sells,
                 mock(ShopManager.class), ledger, mock(Shops.class));
         sale = new PlayerSellItemEvent(player, mock(Gamer.class), diamonds, storage, ShopCurrency.COINS);
         sale.setRequestedAmount(5);

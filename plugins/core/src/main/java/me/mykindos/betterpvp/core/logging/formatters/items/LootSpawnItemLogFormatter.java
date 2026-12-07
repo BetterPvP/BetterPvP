@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.core.logging.formatters.items;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.annotations.WithReflection;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
-import me.mykindos.betterpvp.core.logging.CachedLog;
+import me.mykindos.betterpvp.core.logging.item.ItemTrailStep;
 import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.logging.formatters.ILogFormatter;
 import me.mykindos.betterpvp.core.logging.menu.ItemStepMenu;
@@ -45,12 +45,12 @@ public class LootSpawnItemLogFormatter implements ILogFormatter {
     }
 
     @Override
-    public Description getDescription(CachedLog cachedLog, ItemEventRepository itemEvents, Windowed previous) {
-        HashMap<String, String> context = cachedLog.getContext();
+    public Description getDescription(ItemTrailStep step, ItemEventRepository itemEvents, Windowed previous) {
+        HashMap<String, String> context = step.getContext();
         List<Component> lore = List.of(
                 UtilMessage.DIVIDER,
-                cachedLog.getRelativeTimeComponent(),
-                cachedLog.getAbsoluteTimeComponent(),
+                step.getRelativeTimeComponent(),
+                step.getAbsoluteTimeComponent(),
                 UtilMessage.DIVIDER,
                 Component.text(context.get(LogContext.ITEM_NAME), NamedTextColor.GREEN),
                 UtilMessage.deserialize("(<light_purple>%s</light_purple>)",

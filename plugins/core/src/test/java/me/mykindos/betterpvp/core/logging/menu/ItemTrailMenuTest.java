@@ -2,7 +2,7 @@ package me.mykindos.betterpvp.core.logging.menu;
 
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.feature.MenuWindows;
-import me.mykindos.betterpvp.core.logging.CachedLog;
+import me.mykindos.betterpvp.core.logging.item.ItemTrailStep;
 import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.logging.item.ItemEventRepository;
 import me.mykindos.betterpvp.core.logging.menu.button.LocationButton;
@@ -63,7 +63,7 @@ class ItemTrailMenuTest {
     private final ItemEventRepository repository = mock(ItemEventRepository.class);
     // A core that isn't enabled runs its tasks straight away, so each load lands before the call returns
     private final Core core = mock(Core.class);
-    private final List<CachedLog> stored = new CopyOnWriteArrayList<>();
+    private final List<ItemTrailStep> stored = new CopyOnWriteArrayList<>();
     // The common pool is held busy, so anything the menu hands to it only runs after the test has looked
     private final CountDownLatch release = new CountDownLatch(1);
     private ServerMock server;
@@ -277,14 +277,14 @@ class ItemTrailMenuTest {
         return item == null ? null : item.getType();
     }
 
-    private static CachedLog log(String action, String client, String name, long timestamp) {
+    private static ItemTrailStep log(String action, String client, String name, long timestamp) {
         final HashMap<String, String> context = new HashMap<>();
         context.put(LogContext.CLIENT, client);
         context.put(LogContext.CLIENT_NAME, name);
         context.put(LogContext.ITEM, ITEM);
         context.put(LogContext.ITEM_NAME, "Sword");
         context.put(LogContext.LOCATION, "(logs, 4, 64, 5)");
-        return new CachedLog("", action, timestamp, context);
+        return new ItemTrailStep(action, timestamp, context);
     }
 
     private void assertShows(BooleanSupplier condition) {

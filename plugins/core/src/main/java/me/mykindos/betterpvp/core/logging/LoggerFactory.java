@@ -28,6 +28,7 @@ import me.mykindos.betterpvp.core.logging.formatters.items.PlayerPickupItemLogFo
 import me.mykindos.betterpvp.core.logging.formatters.items.SellItemLogFormatter;
 import me.mykindos.betterpvp.core.logging.formatters.items.SpawnItemLogFormatter;
 import me.mykindos.betterpvp.core.logging.item.ItemEventRepository;
+import me.mykindos.betterpvp.core.logging.item.ItemTrailStep;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.utilities.model.description.Description;
 import net.kyori.adventure.text.Component;
@@ -130,28 +131,28 @@ public class LoggerFactory {
         logs.add(log);
     }
 
-    public Component formatLog(CachedLog cachedLog) {
-        if (cachedLog.getAction() != null && cachedLog.getContext() != null) {
+    public Component formatLog(ItemTrailStep step) {
+        if (step.getAction() != null && step.getContext() != null) {
             for (ILogFormatter formatter : formatters) {
-                if (formatter.getAction().equals(cachedLog.getAction())) {
-                    return formatter.formatLog(cachedLog.getContext());
+                if (formatter.getAction().equals(step.getAction())) {
+                    return formatter.formatLog(step.getContext());
                 }
             }
 
-            log.warn("No formatter found for action: " + cachedLog.getAction()).submit();
+            log.warn("No formatter found for action: " + step.getAction()).submit();
         }
 
         return null;
     }
 
-    public Description getDescription(CachedLog cachedLog, ItemEventRepository itemEvents, Windowed previous) {
-        if (cachedLog.getAction() != null && cachedLog.getContext() != null) {
+    public Description getDescription(ItemTrailStep step, ItemEventRepository itemEvents, Windowed previous) {
+        if (step.getAction() != null && step.getContext() != null) {
             for (ILogFormatter formatter : formatters) {
-                if (formatter.getAction().equals(cachedLog.getAction())) {
-                    return formatter.getDescription(cachedLog, itemEvents, previous);
+                if (formatter.getAction().equals(step.getAction())) {
+                    return formatter.getDescription(step, itemEvents, previous);
                 }
             }
-            throw new NoSuchElementException("No Formatter for " + cachedLog.getAction());
+            throw new NoSuchElementException("No Formatter for " + step.getAction());
         }
 
         return null;

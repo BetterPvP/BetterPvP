@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.core.logging.formatters;
 
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
-import me.mykindos.betterpvp.core.logging.CachedLog;
+import me.mykindos.betterpvp.core.logging.item.ItemTrailStep;
 import me.mykindos.betterpvp.core.logging.item.ItemEventRepository;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -20,17 +20,17 @@ public interface ILogFormatter {
 
     Component formatLog(HashMap<String, String> context);
 
-    default Description getDescription(CachedLog cachedLog, ItemEventRepository itemEvents, Windowed previous) {
-        HashMap<String, String> context = cachedLog.getContext();
+    default Description getDescription(ItemTrailStep step, ItemEventRepository itemEvents, Windowed previous) {
+        HashMap<String, String> context = step.getContext();
         List<Component> lore = new java.util.ArrayList<>(context.entrySet().stream().map(stringStringEntry -> {
             return UtilMessage.deserialize("<yellow>%s</yellow> - <green>%s</green>",
                     stringStringEntry.getKey(), stringStringEntry.getValue());
         }).toList());
-        lore.add(0, cachedLog.getRelativeTimeComponent());
+        lore.add(0, step.getRelativeTimeComponent());
 
         ItemProvider itemProvider = ItemView.builder()
                 .material(Material.DEBUG_STICK)
-                .displayName(Component.text(cachedLog.getAction(), NamedTextColor.RED))
+                .displayName(Component.text(step.getAction(), NamedTextColor.RED))
                 .lore(lore)
                 .build();
         return Description.builder()

@@ -8,7 +8,7 @@ import me.mykindos.betterpvp.core.inventory.gui.structure.Markers;
 import me.mykindos.betterpvp.core.inventory.gui.structure.Structure;
 import me.mykindos.betterpvp.core.inventory.item.Item;
 import me.mykindos.betterpvp.core.inventory.item.impl.SimpleItem;
-import me.mykindos.betterpvp.core.logging.CachedLog;
+import me.mykindos.betterpvp.core.logging.item.ItemTrailStep;
 import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.logging.item.ItemEventRepository;
 import me.mykindos.betterpvp.core.logging.menu.button.ItemTrailStepButton;
@@ -121,35 +121,35 @@ public class ItemTrailMenu extends AbstractPagedGui<Item> implements Windowed {
         valueButton.setSelectedContext(categoryButton.getSelectedFilter().getContext());
         valueButton.getContextValues().clear();
         future.completeAsync(() -> {
-            List<CachedLog> logs = new ArrayList<>(itemEvents.trail(key, value));
+            List<ItemTrailStep> logs = new ArrayList<>(itemEvents.trail(key, value));
             if (LogContext.getAltContext(key) != null) {
                 logs.addAll(itemEvents.trail(LogContext.getAltContext(key), value));
-                logs.sort(Comparator.comparingLong(CachedLog::getTimestamp).reversed());
+                logs.sort(Comparator.comparingLong(ItemTrailStep::getTimestamp).reversed());
             }
-            logs.forEach(cachedLog -> {
-                cachedLog.getContext().forEach((k, v) -> {
+            logs.forEach(step -> {
+                step.getContext().forEach((k, v) -> {
                     String altK = LogContext.getAltContext(k);
                     if (altK != null) {
                         valueButton.addValue(altK, v);
                     }
                     valueButton.addValue(k, v);
 
-                    actionButton.add(new StringContext(cachedLog.getAction()));
+                    actionButton.add(new StringContext(step.getAction()));
                 });
             });
             return logs.stream()
-                    .filter(cachedLog -> {
+                    .filter(step -> {
                         if (actionButton.getSelectedFilter().getContext().equals("All")) {
                             return true;
                         }
-                        return Objects.equals(cachedLog.getAction(), actionButton.getSelectedFilter().getContext());
+                        return Objects.equals(step.getAction(), actionButton.getSelectedFilter().getContext());
                     })
-                    .filter(cachedLog -> {
+                    .filter(step -> {
                         String context = categoryButton.getSelectedFilter().getContext();
                         String altContext = LogContext.getAltContext(context);
                         String selectedValue = valueButton.getSelected();
 
-                        Map<String, String> contextMap = cachedLog.getContext();
+                        Map<String, String> contextMap = step.getContext();
 
                         if (Objects.equals(context, "All")) {
                             return true;
@@ -160,7 +160,7 @@ public class ItemTrailMenu extends AbstractPagedGui<Item> implements Windowed {
                                 altContextString != null && altContextString.equals(selectedValue));
 
                     })
-                    .map(cachedLog -> new ItemTrailStepButton(cachedLog, itemEvents, this))
+                    .map(step -> new ItemTrailStepButton(step, itemEvents, this))
                     .map(Item.class::cast).toList();
         }, task -> UtilServer.runTaskAsync(plugin, task));
         future = future.exceptionally((throwable -> {

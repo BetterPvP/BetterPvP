@@ -7,6 +7,8 @@ import me.mykindos.betterpvp.core.components.shops.IShopItem;
 import me.mykindos.betterpvp.core.framework.CoreNamespaceKeys;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
+import me.mykindos.betterpvp.core.logging.item.ItemAction;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
@@ -27,10 +29,12 @@ import java.util.Objects;
 public class ShopItemSellService {
 
     private final ItemFactory itemFactory;
+    private final ItemTrail itemTrail;
 
     @Inject
-    ShopItemSellService(ItemFactory itemFactory) {
+    ShopItemSellService(ItemFactory itemFactory, ItemTrail itemTrail) {
         this.itemFactory = itemFactory;
+        this.itemTrail = itemTrail;
     }
 
     /**
@@ -101,14 +105,16 @@ public class ShopItemSellService {
     public void logSellUUID(Player player, ItemStack item) {
         itemFactory.fromItemStack(item).ifPresent(instance -> {
             final Location location = player.getLocation();
-            instance.getComponent(UUIDProperty.class).ifPresent(uuidProperty ->
-                    log.info("{} sold ({}) at {}", player.getName(), uuidProperty.getUniqueId(),
-                                    UtilWorld.locationToString(location))
-                            .setAction("ITEM_SELL")
-                            .addClientContext(player)
-                            .addItemContext(itemFactory.getItemRegistry(), instance)
-                            .addLocationContext(location)
-                            .submit());
+            instance.getComponent(UUIDProperty.class).ifPresent(uuidProperty -> {
+                log.info("{} sold ({}) at {}", player.getName(), uuidProperty.getUniqueId(),
+                                UtilWorld.locationToString(location))
+                        .setAction("ITEM_SELL")
+                        .addClientContext(player)
+                        .addItemContext(itemFactory.getItemRegistry(), instance)
+                        .addLocationContext(location)
+                        .submit();
+                itemTrail.step(ItemAction.SELL, instance).by(player).at(location).record();
+            });
         });
     }
 

@@ -8,6 +8,7 @@ import lombok.SneakyThrows;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
 import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -52,7 +53,7 @@ public final class ClanMailbox {
     }
 
     /** Shows the mailbox once no one else has it open, here or on another server. */
-    public void show(Player player, ItemFactory itemFactory, ClanInventories inventories, Windowed previous) throws IllegalStateException {
+    public void show(Player player, ItemFactory itemFactory, ClanInventories inventories, ItemTrail itemTrail, Windowed previous) throws IllegalStateException {
         Preconditions.checkState(!isLocked(), "Clan mailbox is locked");
         lockedBy = player.getName();
         inventories.open(clan, ClanInventories.Inventory.MAILBOX, player.getName()).thenAccept(answer -> {
@@ -70,7 +71,7 @@ public final class ClanMailbox {
                 close(inventories);
                 return;
             }
-            new GuiClanMailbox(this, itemFactory, previous).show(player).addCloseHandler(() -> close(inventories));
+            new GuiClanMailbox(this, itemFactory, itemTrail, previous).show(player).addCloseHandler(() -> close(inventories));
         });
     }
 
@@ -84,7 +85,7 @@ public final class ClanMailbox {
         });
     }
 
-    public void show(Player player, ItemFactory itemFactory, ClanInventories inventories) throws IllegalStateException {
-        show(player, itemFactory, inventories, null);
+    public void show(Player player, ItemFactory itemFactory, ClanInventories inventories, ItemTrail itemTrail) throws IllegalStateException {
+        show(player, itemFactory, inventories, itemTrail, null);
     }
 }

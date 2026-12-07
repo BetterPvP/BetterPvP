@@ -29,6 +29,10 @@ public class LogContext {
     // Items
     public static final String ITEM = "Item";
     public static final String ITEM_NAME = "ItemName";
+    public static final String SERVER = "Server";
+    public static final String VICTIM = "Victim";
+    public static final String KILLER = "Killer";
+    public static final String CONTRIBUTORS = "Contributors";
 
     // Dungeons
     public static final String SOURCE = "Source";

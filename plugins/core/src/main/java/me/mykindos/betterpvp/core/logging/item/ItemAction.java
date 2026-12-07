@@ -1,7 +1,8 @@
 package me.mykindos.betterpvp.core.logging.item;
 
 /**
- * A step in a unique item's trail, stored as the {@code item_action} type of {@code item_events}.
+ * A step in a unique item's trail, stored as the {@code item_action} type of {@code item_events}. The staff menus show
+ * each one as the log action {@link #PREFIX} followed by its name, the action the item log formatters handle.
  */
 public enum ItemAction {
     CONTAINER_STORE,
@@ -27,5 +28,13 @@ public enum ItemAction {
     BLOCK_DISPENSE,
     AUCTION_CREATE,
     AUCTION_BUY,
-    AUCTION_CANCEL
+    AUCTION_CANCEL;
+
+    /** What the menus put before an action's name, and how they ask for the item trail. */
+    public static final String PREFIX = "ITEM_";
+
+    /** The log action the item formatters know this step by. */
+    public String logAction() {
+        return PREFIX + name();
+    }
 }

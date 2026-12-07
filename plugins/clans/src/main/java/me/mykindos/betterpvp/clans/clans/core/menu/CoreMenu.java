@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
 import me.mykindos.betterpvp.core.inventory.item.impl.SimpleItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.Menu;
 import me.mykindos.betterpvp.core.menu.Windowed;
@@ -32,16 +33,18 @@ public class CoreMenu extends AbstractGui implements Windowed {
     private final Clan clan;
     private final Player player;
     private final ItemFactory itemFactory;
+    private final ItemTrail itemTrail;
     private final ClientManager clientManager;
     private final ClanInventories inventories;
     private final ClanVaultRestrictions vaultRestrictions;
 
-    public CoreMenu(Clan clan, Player player, ItemFactory itemFactory, ClientManager clientManager,
+    public CoreMenu(Clan clan, Player player, ItemFactory itemFactory, ItemTrail itemTrail, ClientManager clientManager,
                     ClanInventories inventories, ClanVaultRestrictions vaultRestrictions) {
         super(9, 3);
         this.clan = clan;
         this.player = player;
         this.itemFactory = itemFactory;
+        this.itemTrail = itemTrail;
         this.clientManager = clientManager;
         this.inventories = inventories;
         this.vaultRestrictions = vaultRestrictions;
@@ -92,7 +95,7 @@ public class CoreMenu extends AbstractGui implements Windowed {
         }));
 
         final ClanMailbox mailbox = clan.getCore().getMailbox();
-        setItem(15, new ClanMailboxButton(mailbox, itemFactory, inventories, this));
+        setItem(15, new ClanMailboxButton(mailbox, itemFactory, inventories, itemTrail, this));
 
 
         setBackground(Menu.BACKGROUND_ITEM);

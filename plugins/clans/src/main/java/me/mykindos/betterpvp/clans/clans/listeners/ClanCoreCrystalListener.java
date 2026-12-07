@@ -24,6 +24,7 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
@@ -55,16 +56,19 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
     private final ItemFactory itemFactory;
     private final ClanInventories clanInventories;
     private final ClanVaultRestrictions clanVaultRestrictions;
+    private final ItemTrail itemTrail;
     private final ClanWriter writer;
 
     @Inject
     ClanCoreCrystalListener(final ClanManager clanManager, final ClientManager clientManager, ItemFactory itemFactory,
+                            ItemTrail itemTrail,
                             TypedConfig<CoreCrystalConfig> coreCrystalConfig, ClanInventories clanInventories,
                             ClanVaultRestrictions clanVaultRestrictions, ClanWriter writer) {
         super(clanManager, clientManager);
         this.itemFactory = itemFactory;
         this.clanInventories = clanInventories;
         this.clanVaultRestrictions = clanVaultRestrictions;
+        this.itemTrail = itemTrail;
         this.coreCrystalConfig = coreCrystalConfig;
         this.writer = writer;
     }
@@ -168,7 +172,7 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
             return;
         }
 
-        new CoreMenu(clan, event.getPlayer(), itemFactory, clientManager, clanInventories, clanVaultRestrictions).show(event.getPlayer());
+        new CoreMenu(clan, event.getPlayer(), itemFactory, itemTrail, clientManager, clanInventories, clanVaultRestrictions).show(event.getPlayer());
     }
 
     @EventHandler

@@ -4,6 +4,9 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.framework.feature.TestPostgres;
 import me.mykindos.betterpvp.core.logging.CachedLog;
+import me.mykindos.betterpvp.core.logging.LogContext;
+import me.mykindos.betterpvp.core.logging.item.ItemAction;
+import me.mykindos.betterpvp.core.logging.item.ItemEventRepository;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.server.Season;
 import me.mykindos.betterpvp.core.server.Server;
@@ -13,6 +16,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -23,6 +27,8 @@ import static me.mykindos.betterpvp.core.database.jooq.Tables.LOGS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.LOGS_CONTEXT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Logs are looked up by one piece of their context, newest first, with all their context attached, and can be
@@ -36,6 +42,7 @@ class LogRepositoryTest {
     private static Database database;
     private static Realm originalRealm;
     private static LogRepository repository;
+    private static final ItemEventRepository itemEvents = mock(ItemEventRepository.class);
 
     @BeforeAll
     static void start() {
@@ -43,7 +50,7 @@ class LogRepositoryTest {
         originalRealm = Core.getCurrentRealm();
         Core.setCurrentRealm(new Realm(3, new Server(1, "here"), new Season(1, "test", LocalDate.now())));
 
-        repository = new LogRepository(database);
+        repository = new LogRepository(database, itemEvents);
     }
 
     @AfterAll
@@ -69,41 +76,25 @@ class LogRepositoryTest {
 
     @Test
     void logsCanBeNarrowedToActionsStartingWithAPrefix() {
-        insert(3, "ITEM_PICKUP", "picked up", NOW - 2000, Map.of("item", "sword-1"));
-        insert(3, "ITEM_DROP", "dropped", NOW - 1000, Map.of("item", "sword-1"));
-        insert(3, "CLAN_JOIN", "unrelated", NOW, Map.of("item", "sword-1"));
+        insert(3, "SHOP_BUY", "bought", NOW - 2000, Map.of("client", "alice"));
+        insert(3, "SHOP_SELL", "sold", NOW - 1000, Map.of("client", "alice"));
+        insert(3, "CLAN_JOIN", "unrelated", NOW, Map.of("client", "alice"));
 
-        assertEquals(Set.of("picked up", "dropped"), messages(repository.getLogsWithContextAndAction("item",
-                "sword-1", "ITEM_")));
-        assertEquals(Set.of("dropped"), messages(repository.getLogsWithContextAndAction("item", "sword-1",
-                "ITEM_DROP")));
+        assertEquals(Set.of("bought", "sold"), messages(repository.getLogsWithContextAndAction("client",
+                "alice", "SHOP_")));
+        assertEquals(Set.of("sold"), messages(repository.getLogsWithContextAndAction("client", "alice",
+                "SHOP_SELL")));
         assertEquals(List.of(), repository.getLogsWithContext("item", "nothing-like-it"));
     }
 
     @Test
-    void itemsAreFoundByPartOfTheirIdIgnoringCaseNamedByTheirLatestLog() {
+    void theItemTrailIsReadFromItemEventsInsteadOfTheLogs() {
         final String sword = "5f0c9a2e-1111-4d6e-9a3b-aaaaaaaaaaaa";
-        final String axe = "5f0c9a2e-2222-4d6e-9a3b-bbbbbbbbbbbb";
-        insert(3, "ITEM_PICKUP", "picked up", NOW - 3000, Map.of("Item", sword, "ItemName", "core:sword"));
-        insert(3, "ITEM_DROP", "dropped", NOW - 2000, Map.of("Item", sword, "ItemName", "core:sword"));
-        insert(3, "ITEM_PICKUP", "picked up", NOW - 1000, Map.of("Item", axe, "ItemName", "core:axe"));
-        insert(4, "ITEM_PICKUP", "elsewhere", NOW, Map.of("Item", "5f0c9a2e-3333-4d6e-9a3b-cccccccccccc"));
-        insert(3, "CLAN_JOIN", "not an item", NOW, Map.of("Client", "5f0c9a2e-4444-4d6e-9a3b-dddddddddddd"));
+        insert(3, "ITEM_PICKUP", "an old log", NOW, Map.of(LogContext.ITEM, sword));
+        final CachedLog stored = new CachedLog("", "ITEM_DROP", NOW, new HashMap<>(Map.of(LogContext.ITEM, sword)));
+        when(itemEvents.trail(LogContext.ITEM, sword)).thenReturn(List.of(stored));
 
-        assertEquals(List.of(new LogRepository.ItemMatch(sword, "core:sword")), repository.findItems(sword, 11));
-        assertEquals(List.of(new LogRepository.ItemMatch(sword, "core:sword")), repository.findItems("AAAAAAAA", 11));
-        assertEquals(List.of(new LogRepository.ItemMatch(axe, "core:axe"), new LogRepository.ItemMatch(sword, "core:sword")),
-                repository.findItems("5F0C9A2E", 11), "most recently logged first, once each, this realm's only");
-        assertEquals(List.of(new LogRepository.ItemMatch(axe, "core:axe")), repository.findItems("5f0c9a2e", 1));
-        assertEquals(List.of(), repository.findItems("ffffffff", 11));
-    }
-
-    @Test
-    void anItemWhoseLatestLogHasNoNameIsStillFound() {
-        final String ring = "9e8d7c6b-0000-4000-8000-000000000001";
-        insert(3, "ITEM_PICKUP", "picked up", NOW, Map.of("Item", ring));
-
-        assertEquals(List.of(new LogRepository.ItemMatch(ring, null)), repository.findItems("9e8d7c6b", 11));
+        assertEquals(List.of(stored), repository.getLogsWithContextAndAction(LogContext.ITEM, sword, ItemAction.PREFIX));
     }
 
     @Test

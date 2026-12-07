@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
 import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.logging.menu.CachedLogMenu;
 import me.mykindos.betterpvp.core.logging.repository.LogRepository;
+import me.mykindos.betterpvp.core.logging.item.ItemEventRepository;
 import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.logging.item.RecordedItemTrail;
 import me.mykindos.betterpvp.core.utilities.search.SearchEngineBase;
@@ -161,12 +162,13 @@ class ItemCommandsTest {
     void search() {
         final UUIDController controller = mock(UUIDController.class);
         final LogRepository logs = mock(LogRepository.class);
-        final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(logs);
+        final ItemEventRepository events = mock(ItemEventRepository.class);
+        final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(events, logs);
         final SearchCommand.SearchPlayerSubCommand byPlayer = new SearchCommand.SearchPlayerSubCommand(clientManager, logs);
         final SearchCommand.SearchOnlineSubCommand online = new SearchCommand.SearchOnlineSubCommand(clientManager, controller);
         final SearchCommand command = new SearchCommand(item, byPlayer, online);
         final PlayerMock mod = join("Moderator", Rank.MODERATOR);
-        when(logs.findItems(anyString(), anyInt())).thenReturn(List.of());
+        when(events.findItems(anyString(), anyInt())).thenReturn(List.of());
 
         command.execute(mod, client(mod));
         item.execute(mod, client(mod));
@@ -177,7 +179,7 @@ class ItemCommandsTest {
         assertEquals(List.of("core.command.search.usage", "core.command.search.item.usage",
                 "core.command.search.item.too_short", "core.command.search.item.invalid_id",
                 "core.command.search.item.not_found", "core.command.search.player.usage"), keys(mod));
-        verify(logs).findItems("abcd", SearchCommand.SearchItemSubCommand.MAX_MATCHES + 1);
+        verify(events).findItems("abcd", SearchCommand.SearchItemSubCommand.MAX_MATCHES + 1);
 
         byPlayer.execute(mod, client(mod), "Nobody");
         eventually(() -> assertEquals(List.of("core.command.search.player.invalid_player"), keys(mod)));
@@ -194,14 +196,15 @@ class ItemCommandsTest {
     }
 
     @Test
-    @DisplayName("An id that matches one item in the logs opens its history, titled with its name, and a full id does too")
+    @DisplayName("An id that matches one item in the trail opens its history, titled with its name, and a full id does too")
     void searchOneMatch() {
         final LogRepository logs = mock(LogRepository.class);
-        final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(logs);
+        final ItemEventRepository events = mock(ItemEventRepository.class);
+        final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(events, logs);
         final PlayerMock mod = join("Moderator", Rank.MODERATOR);
         final String id = UUID.randomUUID().toString();
-        final LogRepository.ItemMatch match = new LogRepository.ItemMatch(id, "champions:giants_broadsword");
-        when(logs.findItems(anyString(), anyInt())).thenReturn(List.of(match));
+        final ItemEventRepository.ItemMatch match = new ItemEventRepository.ItemMatch(id, "champions:giants_broadsword");
+        when(events.findItems(anyString(), anyInt())).thenReturn(List.of(match));
         when(logs.getLogsWithContextAndAction(anyString(), anyString(), any())).thenReturn(new ArrayList<>());
 
         for (String typed : List.of(id.substring(0, 8).toUpperCase(), id)) {
@@ -216,7 +219,7 @@ class ItemCommandsTest {
                 assertEquals(1, opened.size(), "one history opens for " + typed);
                 verify(opened.getFirst()).show(mod);
             }
-            verify(logs).findItems(typed, SearchCommand.SearchItemSubCommand.MAX_MATCHES + 1);
+            verify(events).findItems(typed, SearchCommand.SearchItemSubCommand.MAX_MATCHES + 1);
         }
         assertEquals(List.of(), keys(mod));
     }
@@ -225,13 +228,14 @@ class ItemCommandsTest {
     @DisplayName("An id that matches several items lists them to click, and says when there are more than it shows")
     void searchSeveralMatches() {
         final LogRepository logs = mock(LogRepository.class);
-        final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(logs);
+        final ItemEventRepository events = mock(ItemEventRepository.class);
+        final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(events, logs);
         final PlayerMock mod = join("Moderator", Rank.MODERATOR);
-        final List<LogRepository.ItemMatch> eleven = new ArrayList<>();
+        final List<ItemEventRepository.ItemMatch> eleven = new ArrayList<>();
         for (int i = 0; i < 11; i++) {
-            eleven.add(new LogRepository.ItemMatch("abcd-" + i, i == 0 ? null : "core:item_" + i));
+            eleven.add(new ItemEventRepository.ItemMatch("abcd-" + i, i == 0 ? null : "core:item_" + i));
         }
-        when(logs.findItems("abcd", 11)).thenReturn(eleven.subList(0, 3), eleven);
+        when(events.findItems("abcd", 11)).thenReturn(eleven.subList(0, 3), eleven);
 
         item.execute(mod, client(mod), "abcd");
         Component listed = mod.nextComponentMessage();
@@ -246,15 +250,16 @@ class ItemCommandsTest {
     }
 
     @Test
-    @DisplayName("The item id is not completed, since that would read the logs on every key")
+    @DisplayName("The item id is not completed, since that would read the trail on every key")
     void searchCompletion() {
         final LogRepository logs = mock(LogRepository.class);
-        final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(logs);
+        final ItemEventRepository events = mock(ItemEventRepository.class);
+        final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(events, logs);
         final PlayerMock mod = join("Moderator", Rank.MODERATOR);
 
         assertEquals(List.of(), item.processTabComplete(mod, new String[]{"ABC"}));
         assertEquals("NONE", item.getArgumentType(1));
-        Mockito.verifyNoInteractions(logs);
+        Mockito.verifyNoInteractions(events, logs);
         assertEquals("PLAYER", new SearchCommand.SearchPlayerSubCommand(clientManager, null).getArgumentType(1));
     }
 

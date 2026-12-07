@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.core.framework.economy.ledger.Movement;
 import me.mykindos.betterpvp.core.inventory.inventory.Inventory;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.ledger.LedgerReceipt;
 import me.mykindos.betterpvp.ledger.LedgerStatus;
 import me.mykindos.betterpvp.shops.Shops;
@@ -79,8 +80,8 @@ class ShopSellPaymentTest {
         when(storage.getSize()).thenReturn(1);
         when(storage.getItem(0)).thenReturn(stack);
 
-        listener = new ShopListener(mock(ItemRegistry.class), mock(ItemFactory.class), mock(ClientManager.class), sells,
-                mock(ShopManager.class), ledger, mock(Shops.class));
+        listener = new ShopListener(mock(ItemRegistry.class), mock(ItemTrail.class), mock(ItemFactory.class),
+                mock(ClientManager.class), sells, mock(ShopManager.class), ledger, mock(Shops.class));
         // A lost answer is asked about again at once, so the test answers each attempt in turn
         listener.retryDelay = Runnable::run;
         sale = new PlayerSellItemEvent(player, mock(Gamer.class), diamonds, storage, ShopCurrency.COINS);

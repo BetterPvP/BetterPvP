@@ -14,6 +14,8 @@ import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
 import me.mykindos.betterpvp.core.logging.LogContext;
+import me.mykindos.betterpvp.core.logging.item.ItemAction;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.ledger.LedgerAccounts;
@@ -38,6 +40,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class AuctionManager {
 
     private final ItemRegistry itemRegistry;
+    private final ItemTrail itemTrail;
     private final ItemFactory itemFactory;
     private final ClientManager clientManager;
     private final AuctionRepository auctionRepository;
@@ -56,11 +59,12 @@ public class AuctionManager {
     private IAuctionDeliveryService deliveryService = new DefaultAuctionDeliveryService();
 
     @Inject
-    AuctionManager(ItemRegistry itemRegistry, ItemFactory itemFactory, ClientManager clientManager,
+    AuctionManager(ItemRegistry itemRegistry, ItemTrail itemTrail, ItemFactory itemFactory, ClientManager clientManager,
                    AuctionRepository auctionRepository, Ledger ledger, Shops plugin) {
         this.ledger = ledger;
         this.plugin = plugin;
         this.itemRegistry = itemRegistry;
+        this.itemTrail = itemTrail;
         this.itemFactory = itemFactory;
         this.clientManager = clientManager;
         this.auctionRepository = auctionRepository;
@@ -85,6 +89,8 @@ public class AuctionManager {
                         .addItemContext(itemRegistry, itemInstance)
                         .addContext(LogContext.CURRENCY, String.valueOf(auction.getSellPrice()))
                         .addClientContext(player).submit();
+                itemTrail.step(ItemAction.AUCTION_CREATE, itemInstance).by(player)
+                        .detail(String.valueOf(auction.getSellPrice())).record();
             });
         });
         UtilMessage.message(player, "core.prefix.auction-house", "shops.auctionhouse.listing-created");
@@ -204,6 +210,8 @@ public class AuctionManager {
                         .addItemContext(itemRegistry, itemInstance)
                         .addContext(LogContext.CURRENCY, String.valueOf(auction.getSellPrice()))
                         .addClientContext(player).submit();
+                itemTrail.step(ItemAction.AUCTION_BUY, itemInstance).by(player)
+                        .detail(String.valueOf(auction.getSellPrice())).record();
             });
         });
     }
@@ -237,6 +245,7 @@ public class AuctionManager {
                             .setAction("ITEM_AUCTION_CANCEL")
                             .addItemContext(itemRegistry, itemInstance)
                             .addClientContext(player).submit();
+                    itemTrail.step(ItemAction.AUCTION_CANCEL, itemInstance).by(player).record();
                 });
             });
         });
@@ -277,6 +286,7 @@ public class AuctionManager {
                             .setAction("ITEM_AUCTION_CANCEL")
                             .addItemContext(itemRegistry, itemInstance)
                             .submit();
+                    itemTrail.step(ItemAction.AUCTION_CANCEL, itemInstance).record();
                 });
             });
         });

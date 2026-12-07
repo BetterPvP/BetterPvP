@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.clans.clans.writer;
 
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventEntry;
 import me.mykindos.betterpvp.clans.protocol.ClanCounters;
 import me.mykindos.betterpvp.core.components.clans.IClan;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
@@ -22,8 +23,9 @@ import java.util.concurrent.CompletableFuture;
  * Callers change their in-memory {@link Clan} first, then tell the writer. Each method persists
  * what the caller just did. Nothing here sends messages to players or fires events.
  * <p>
- * A change a clan's log shows names its {@code actor}: the player who made it, or null when no player did. The leader of
- * a new clan, a member who joins and a leader who hands the clan over are the actors of those changes.
+ * A change a clan's log shows is recorded as a clan event with it, naming the {@code actor}: the player who made it, or
+ * null when no player did. The leader of a new clan, a member who joins and a leader who hands the clan over are the
+ * actors of those changes.
  */
 public interface ClanWriter {
 
@@ -126,4 +128,10 @@ public interface ClanWriter {
      * @return whether this call started it, so the server that started it is the one that acts on it
      */
     @NotNull CompletableFuture<Boolean> pillage(@NotNull Pillage pillage);
+
+    /**
+     * Records an event that changes nothing stored about the clan, such as an invite, a request or a destroyed core.
+     * This server writes it, since it happened here only.
+     */
+    void record(@NotNull ClanEventEntry event);
 }

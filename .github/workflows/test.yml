@@ -17,6 +17,12 @@ permissions:
   pull-requests: write
   issues: write
 
+# Steps run as `bash -eo pipefail`, so a step that pipes Gradle into tee fails when Gradle does. GitHub's default
+# shell has no pipefail, which gave such a step tee's exit code.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -57,6 +63,7 @@ jobs:
         uses: ./.github/actions/test-images
 
       - name: Run unit tests and build jars
+        id: gradle
         # Its output names the test tasks that ran and those that came from the build cache, for the comment
         run: ./gradlew test shadowJar | tee gradle-test.log
 
@@ -108,6 +115,7 @@ jobs:
           header: unit-tests
           title: Test results
           gradle-log: gradle-test.log
+          gradle-outcome: ${{ steps.gradle.outcome }}
           task: test
           started: ${{ env.STARTED }}
 
@@ -159,6 +167,7 @@ jobs:
         uses: ./.github/actions/test-images
 
       - name: Run cross-service tests
+        id: gradle
         run: ./gradlew :core:networkTest :clans:networkTest | tee gradle-network-test.log
 
       - name: Save the build cache
@@ -187,6 +196,7 @@ jobs:
           header: cross-service-tests
           title: Cross-service test results
           gradle-log: gradle-network-test.log
+          gradle-outcome: ${{ steps.gradle.outcome }}
           task: networkTest
           started: ${{ env.STARTED }}
 

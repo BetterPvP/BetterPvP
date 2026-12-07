@@ -17,6 +17,8 @@ import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
 import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.logging.menu.CachedLogMenu;
 import me.mykindos.betterpvp.core.logging.repository.LogRepository;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
+import me.mykindos.betterpvp.core.logging.item.RecordedItemTrail;
 import me.mykindos.betterpvp.core.utilities.search.SearchEngineBase;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
@@ -88,7 +90,7 @@ class ItemCommandsTest {
     @Test
     @DisplayName("Give needs a player and an item, checks the amount, and tells staff once the stacks are handed over")
     void give() {
-        final CustomGiveCommand command = new CustomGiveCommand(factory, registry, clientManager);
+        final CustomGiveCommand command = new CustomGiveCommand(factory, registry, clientManager, new RecordedItemTrail(registry).trail());
         final PlayerMock admin = join("Admin", Rank.ADMIN);
         final PlayerMock target = join("Alex", Rank.PLAYER);
         sword(ItemRarity.COMMON);
@@ -119,7 +121,7 @@ class ItemCommandsTest {
     @Test
     @DisplayName("A short item name gives the one item it matches, says when it matches several, and important items are logged")
     void giveByShortName() {
-        final CustomGiveCommand command = new CustomGiveCommand(factory, registry, clientManager);
+        final CustomGiveCommand command = new CustomGiveCommand(factory, registry, clientManager, new RecordedItemTrail(registry).trail());
         final PlayerMock admin = join("Admin", Rank.ADMIN);
         final PlayerMock target = join("Alex", Rank.PLAYER);
         final BaseItem sword = sword(ItemRarity.LEGENDARY);
@@ -140,7 +142,7 @@ class ItemCommandsTest {
     @Test
     @DisplayName("Completing give offers players, then item keys containing what was typed")
     void giveCompletion() {
-        final CustomGiveCommand command = new CustomGiveCommand(factory, registry, clientManager);
+        final CustomGiveCommand command = new CustomGiveCommand(factory, registry, clientManager, new RecordedItemTrail(registry).trail());
         final PlayerMock admin = join("Admin", Rank.ADMIN);
         final Map<NamespacedKey, BaseItem> sorted = new LinkedHashMap<>();
         sorted.put(SWORD_KEY, mock(BaseItem.class));
@@ -273,7 +275,7 @@ class ItemCommandsTest {
     @Test
     @DisplayName("Viewing an inventory needs a name, and an unknown player is reported")
     void invSee() {
-        final InvSeeCommand command = new InvSeeCommand(clientManager, registry, mock(ComponentLookupService.class));
+        final InvSeeCommand command = new InvSeeCommand(clientManager, registry, mock(ItemTrail.class), mock(ComponentLookupService.class));
         final PlayerMock admin = join("Admin", Rank.ADMIN);
 
         command.execute(admin, client(admin));

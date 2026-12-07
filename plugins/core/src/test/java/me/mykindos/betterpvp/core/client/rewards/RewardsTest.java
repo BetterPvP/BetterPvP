@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemInstanceView;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.Material;
@@ -77,7 +78,7 @@ class RewardsTest {
         // Enabled, so the command hands the menu to the main thread as it does on a live server
         final Core core = mock(Core.class);
         when(core.isEnabled()).thenReturn(true);
-        command = new RewardsCommand(core, sql, itemFactory, cooldowns);
+        command = new RewardsCommand(core, sql, itemFactory, mock(ItemTrail.class), cooldowns);
     }
 
     @AfterEach
@@ -89,7 +90,7 @@ class RewardsTest {
     @DisplayName("Claiming an item moves it from the box into the inventory and empties its slot")
     void claimAnItem() {
         final RewardBox box = box(new ItemStack(Material.DIAMOND, 3), new ItemStack(Material.EMERALD));
-        final GuiRewardBox menu = new GuiRewardBox(box, itemFactory, null);
+        final GuiRewardBox menu = new GuiRewardBox(box, itemFactory, mock(ItemTrail.class), null);
         menu.show(player);
         assertTrue(box.isLocked(), "an open box is locked");
         assertEquals("core.menu.reward.title", ((TranslatableComponent) menu.getTitle()).key());
@@ -110,7 +111,7 @@ class RewardsTest {
         for (int slot = 0; slot < player.getInventory().getSize(); slot++) {
             player.getInventory().setItem(slot, new ItemStack(Material.DIRT));
         }
-        new GuiRewardBox(box, itemFactory, null).show(player);
+        new GuiRewardBox(box, itemFactory, mock(ItemTrail.class), null).show(player);
 
         MenuWindows.click(player, FIRST_LISTED, ClickType.LEFT);
 
@@ -122,7 +123,7 @@ class RewardsTest {
     @DisplayName("An item already gone from the box closes the menu instead of being claimed twice")
     void itemAlreadyClaimed() {
         final RewardBox box = box(new ItemStack(Material.DIAMOND));
-        new GuiRewardBox(box, itemFactory, null).show(player);
+        new GuiRewardBox(box, itemFactory, mock(ItemTrail.class), null).show(player);
         box.getContents().clear();
 
         MenuWindows.click(player, FIRST_LISTED, ClickType.LEFT);

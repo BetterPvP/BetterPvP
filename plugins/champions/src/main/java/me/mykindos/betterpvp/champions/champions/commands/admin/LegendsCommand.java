@@ -10,6 +10,8 @@ import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
+import me.mykindos.betterpvp.core.logging.item.ItemAction;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.item.model.WeaponItem;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -29,11 +31,13 @@ public class LegendsCommand extends Command {
 
     private final ItemRegistry itemRegistry;
     private final ItemFactory itemFactory;
+    private final ItemTrail itemTrail;
 
     @Inject
-    LegendsCommand(ItemRegistry itemRegistry, ItemFactory itemFactory) {
+    LegendsCommand(ItemRegistry itemRegistry, ItemFactory itemFactory, ItemTrail itemTrail) {
         this.itemRegistry = itemRegistry;
         this.itemFactory = itemFactory;
+        this.itemTrail = itemTrail;
     }
 
     @Singleton
@@ -78,6 +82,7 @@ public class LegendsCommand extends Command {
                         .addClientContext(target, true)
                         .addItemContext(itemRegistry, item)
                         .submit();
+                itemTrail.step(ItemAction.SPAWN, item).by(player).to(target).record();
             });
 
             target.getInventory().addItem(itemStack);

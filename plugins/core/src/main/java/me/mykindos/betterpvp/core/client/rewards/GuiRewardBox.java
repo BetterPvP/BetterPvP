@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.core.inventory.gui.structure.Markers;
 import me.mykindos.betterpvp.core.inventory.gui.structure.Structure;
 import me.mykindos.betterpvp.core.inventory.item.Item;
 import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.menu.Menu;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -21,7 +22,7 @@ import java.util.List;
 
 public class GuiRewardBox extends AbstractPagedGui<Item> implements Windowed {
 
-    public GuiRewardBox(RewardBox rewardBox, ItemFactory itemFactory, @Nullable Windowed previous) {
+    public GuiRewardBox(RewardBox rewardBox, ItemFactory itemFactory, ItemTrail itemTrail, @Nullable Windowed previous) {
         super(9, 6, false, new Structure(
                 "# # # # # # # # #",
                 "# x x x x x x x #",
@@ -36,7 +37,7 @@ public class GuiRewardBox extends AbstractPagedGui<Item> implements Windowed {
                 .addIngredient('>', new PageForwardButton()));
         rewardBox.setLocked(true);
 
-        List<Item> mailboxItems = rewardBox.getContents().stream().map(item -> new RewardBoxItem(rewardBox, item, itemFactory))
+        List<Item> mailboxItems = rewardBox.getContents().stream().map(item -> new RewardBoxItem(rewardBox, item, itemFactory, itemTrail))
                 .map(Item.class::cast)
                 .toList();
         setContent(mailboxItems);

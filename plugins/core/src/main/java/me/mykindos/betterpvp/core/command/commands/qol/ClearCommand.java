@@ -10,6 +10,8 @@ import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.logging.item.ItemAction;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.impl.ConfirmationMenu;
@@ -30,12 +32,14 @@ public class ClearCommand extends Command {
 
     private final ItemFactory itemFactory;
     private final ItemRegistry registry;
+    private final ItemTrail itemTrail;
     private final ClientManager clientManager;
 
     @Inject
-    ClearCommand(ItemFactory itemFactory, ItemRegistry registry, ClientManager clientManager) {
+    ClearCommand(ItemFactory itemFactory, ItemRegistry registry, ItemTrail itemTrail, ClientManager clientManager) {
         this.itemFactory = itemFactory;
         this.registry = registry;
+        this.itemTrail = itemTrail;
         this.clientManager = clientManager;
     }
 
@@ -98,6 +102,7 @@ public class ClearCommand extends Command {
                             .addItemContext(registry, item)
                             .addClientContext(target, true)
                             .submit();
+                    itemTrail.step(ItemAction.CLEAR, item).by(runner).to(target).record();
                 });
                 target.getInventory().clear();
                 clientManager.sendMessageToRank("core.prefix.clear", successFeedback, Rank.TRIAL_MOD);

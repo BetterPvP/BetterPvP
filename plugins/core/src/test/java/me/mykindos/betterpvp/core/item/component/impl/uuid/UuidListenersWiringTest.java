@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.feature.ConstructorGraph;
 import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import org.bukkit.event.EventHandler;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -43,7 +44,8 @@ class UuidListenersWiringTest {
                     type.getSimpleName() + " is not a singleton, so Dagger would build it more than once");
         }
         final ConstructorGraph graph = new ConstructorGraph(Map.of(Core.class, mock(Core.class),
-                ItemFactory.class, mock(ItemFactory.class), ClientManager.class, mock(ClientManager.class)));
+                ItemFactory.class, mock(ItemFactory.class), ClientManager.class, mock(ClientManager.class),
+                ItemTrail.class, mock(ItemTrail.class)));
         assertSame(trailOf(graph.get(UuidInventoryListener.class)), trailOf(graph.get(UuidHolderListener.class)),
                 "An item picked up in one listener must be known to the one that logs the logout");
     }

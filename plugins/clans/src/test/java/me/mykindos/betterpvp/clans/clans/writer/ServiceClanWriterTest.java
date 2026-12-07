@@ -4,8 +4,11 @@ import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventEntry;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.protocol.ClanDrains;
+import me.mykindos.betterpvp.clans.protocol.ClanEventType;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
 import me.mykindos.betterpvp.clans.protocol.ClanRanks;
@@ -51,11 +54,12 @@ class ServiceClanWriterTest {
 
     private final ServiceBus bus = new ServiceBus();
     private final ClanChangeFeed feed = mock(ClanChangeFeed.class);
+    private final ClanEventStore events = mock(ClanEventStore.class);
     private ServiceClanWriter writer;
 
     @BeforeEach
     void setUp() {
-        writer = WriterFixtures.serviceClanWriter(mock(Clans.class), bus, feed, mock(ClanRepository.class));
+        writer = WriterFixtures.serviceClanWriter(mock(Clans.class), bus, feed, mock(ClanRepository.class), events);
     }
 
     @Test
@@ -248,6 +252,15 @@ class ServiceClanWriterTest {
         }
     }
 
+    @Test
+    void anEventThatIsNotAnOpIsRecordedByThisServer() {
+        final ClanEventEntry invite = ClanEventEntry.of(ClanEventType.INVITE, clan(1L), UUID.randomUUID()).build();
+
+        writer.record(invite);
+
+        verify(events).record(invite);
+        assertTrue(bus.requests.isEmpty());
+    }
 
     @Test
     void aDisbandedClansQueuedPropertiesAreNeverSent() {

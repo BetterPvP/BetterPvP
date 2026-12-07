@@ -13,7 +13,9 @@ import me.mykindos.betterpvp.clans.clans.events.ClanRequestNeutralEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanRequestTrustEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanTrustEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanUntrustEvent;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventEntry;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
+import me.mykindos.betterpvp.clans.protocol.ClanEventType;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
 import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
@@ -78,6 +80,8 @@ public class ClanRelationsListener extends ClanListener {
         log.info("{} ({}) of {} ({}) requested alliance with {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),
                         clan.getName(), clan.getId(), target.getName(), target.getId()).setAction("CLAN_ALLIANCE_REQUEST")
                 .addClientContext(event.getPlayer()).addClanContext(clan).addClanContext(target, true).submit();
+        this.writer.record(ClanEventEntry.of(ClanEventType.ALLIANCE_REQUEST, clan, event.getPlayer().getUniqueId())
+                .toward(target).build());
 
     }
 
@@ -150,6 +154,8 @@ public class ClanRelationsListener extends ClanListener {
         log.info("{} ({}) of {} ({}) requested trust with {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),
                         clan.getName(), clan.getId(), target.getName(), target.getId()).setAction("CLAN_TRUST_REQUEST")
                 .addClientContext(event.getPlayer()).addClanContext(clan).addClanContext(target, true).submit();
+        this.writer.record(ClanEventEntry.of(ClanEventType.TRUST_REQUEST, clan, event.getPlayer().getUniqueId())
+                .toward(target).build());
 
     }
 
@@ -258,6 +264,8 @@ public class ClanRelationsListener extends ClanListener {
             log.info("{} ({}) of {} ({}) requested neutral with {} ({})", event.getPlayer().getName(), event.getPlayer().getUniqueId(),
                             clan.getName(), clan.getId(), target.getName(), target.getId()).setAction("CLAN_NEUTRAL_REQUEST")
                     .addClientContext(event.getPlayer()).addClanContext(clan).addClanContext(target, true).submit();
+            this.writer.record(ClanEventEntry.of(ClanEventType.NEUTRAL_REQUEST, clan, event.getPlayer().getUniqueId())
+                    .toward(target).build());
 
         } else {
             UtilServer.callEvent(new ClanNeutralEvent(event.getPlayer(), clan, target));

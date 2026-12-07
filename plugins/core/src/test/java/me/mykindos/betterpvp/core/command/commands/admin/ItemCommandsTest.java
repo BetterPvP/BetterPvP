@@ -280,7 +280,7 @@ class ItemCommandsTest {
     @Test
     @DisplayName("Viewing an inventory needs a name, and an unknown player is reported")
     void invSee() {
-        final InvSeeCommand command = new InvSeeCommand(clientManager, registry, mock(ItemTrail.class), mock(ComponentLookupService.class));
+        final InvSeeCommand command = new InvSeeCommand(clientManager, mock(ItemTrail.class), mock(ComponentLookupService.class));
         final PlayerMock admin = join("Admin", Rank.ADMIN);
 
         command.execute(admin, client(admin));

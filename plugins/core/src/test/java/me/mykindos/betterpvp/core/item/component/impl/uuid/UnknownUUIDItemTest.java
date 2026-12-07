@@ -69,7 +69,7 @@ class UnknownUUIDItemTest {
         when(event.getCurrentItem()).thenReturn(stack);
 
         final ItemTrail trail = mock(ItemTrail.class);
-        new UuidInventoryListener(mock(Core.class), itemFactory, trail, controller, new UuidItemTrail(controller, itemFactory, trail))
+        new UuidInventoryListener(mock(Core.class), trail, controller, new UuidItemTrail(controller, itemFactory, trail))
                 .onItemClone(event);
 
         verify(event).setCancelled(true);

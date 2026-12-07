@@ -20,7 +20,6 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Objects;
 import java.util.UUID;
 
 @CustomLog
@@ -69,9 +68,7 @@ public class RewardBoxItem extends ControlItem<GuiRewardBox> {
                                         player.getName(),
                                         uuid,
                                         "Reward Box",
-                                        UtilWorld.locationToString(location))
-                                .setAction("ITEM_RETRIEVE").addClientContext(player).addLocationContext(location).addItemContext(itemFactory.getItemRegistry(), item)
-                                .addBlockContext(Objects.requireNonNull(location).getBlock()).submit();
+                                        UtilWorld.locationToString(location)).submit();
                         itemTrail.step(ItemAction.RETRIEVE, item).by(player).at(location).container("REWARD_BOX").record();
                     });
                 });

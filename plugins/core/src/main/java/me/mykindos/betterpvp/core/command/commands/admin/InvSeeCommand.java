@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.menus.PlayerInventoryMenu;
-import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
 import me.mykindos.betterpvp.core.utilities.UtilInventory;
@@ -22,15 +21,12 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class InvSeeCommand extends Command {
 
     private final ClientManager clientManager;
-    private final ItemRegistry registry;
     private final ItemTrail itemTrail;
     private final ComponentLookupService lookupService;
 
     @Inject
-    InvSeeCommand(ClientManager clientManager, ItemRegistry registry, ItemTrail itemTrail,
-                  ComponentLookupService lookupService) {
+    InvSeeCommand(ClientManager clientManager, ItemTrail itemTrail, ComponentLookupService lookupService) {
         this.clientManager = clientManager;
-        this.registry = registry;
         this.itemTrail = itemTrail;
         this.lookupService = lookupService;
         aliases.add("openinv");
@@ -64,14 +60,14 @@ public class InvSeeCommand extends Command {
             final Player targetPlayer = targetGamer.getPlayer();
             if (targetPlayer != null) {
                 UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> {
-                    new PlayerInventoryMenu(registry, itemTrail, lookupService, targetPlayer, targetPlayer.getName(), targetPlayer.getUniqueId(), (CraftInventoryPlayer) targetPlayer.getInventory(), false).show(player);
+                    new PlayerInventoryMenu(itemTrail, lookupService, targetPlayer, targetPlayer.getName(), targetPlayer.getUniqueId(), (CraftInventoryPlayer) targetPlayer.getInventory(), false).show(player);
                 });
                 return;
             }
 
             CraftInventoryPlayer playerInventory = UtilInventory.getOfflineInventory(target.getName(), target.getUniqueId());
             UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> {
-                new PlayerInventoryMenu(registry, itemTrail, lookupService, null, target.getName(), target.getUniqueId(), playerInventory, true).show(player);
+                new PlayerInventoryMenu(itemTrail, lookupService, null, target.getName(), target.getUniqueId(), playerInventory, true).show(player);
             });
 
         });

@@ -75,12 +75,7 @@ public class RunesCommand extends Command {
 
             item.getComponent(UUIDProperty.class).ifPresent(uuidProperty -> {
                 UUID uuid = uuidProperty.getUniqueId();
-                log.info("{} spawned and gave ({}) to {}", player.getName(), uuid, target.getName())
-                        .setAction("ITEM_SPAWN")
-                        .addClientContext(player)
-                        .addClientContext(target, true)
-                        .addItemContext(itemRegistry, item)
-                        .submit();
+                log.info("{} spawned and gave ({}) to {}", player.getName(), uuid, target.getName()).submit();
                 itemTrail.step(ItemAction.SPAWN, item).by(player).to(target).record();
             });
 

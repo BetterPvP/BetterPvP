@@ -20,7 +20,6 @@ import me.mykindos.betterpvp.core.inventory.inventory.Inventory;
 import me.mykindos.betterpvp.core.inventory.inventory.VirtualInventory;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.logging.item.ItemAction;
 import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
@@ -60,7 +59,6 @@ import java.util.concurrent.TimeUnit;
 @CustomLog
 public class ShopListener implements Listener {
 
-    private final ItemRegistry registry;
     private final ItemTrail itemTrail;
     private final ItemFactory itemFactory;
     private final ClientManager clientManager;
@@ -72,11 +70,10 @@ public class ShopListener implements Listener {
     Executor retryDelay = CompletableFuture.delayedExecutor(30, TimeUnit.SECONDS);
 
     @Inject
-    ShopListener(ItemRegistry registry, ItemTrail itemTrail, ItemFactory itemFactory, ClientManager clientManager,
+    ShopListener(ItemTrail itemTrail, ItemFactory itemFactory, ClientManager clientManager,
                         ShopItemSellService shopItemSellService, ShopManager shopManager, Ledger ledger, Shops plugin) {
         this.ledger = ledger;
         this.plugin = plugin;
-        this.registry = registry;
         this.itemTrail = itemTrail;
         this.itemFactory = itemFactory;
         this.clientManager = clientManager;
@@ -165,11 +162,7 @@ public class ShopListener implements Listener {
             Player player = event.getPlayer();
             Location location = player.getLocation();
             log.info("{} purchased ({}) at {}", player.getName(), uuid,
-                            UtilWorld.locationToString((location))).setAction("ITEM_BUY")
-                    .addClientContext(player)
-                    .addItemContext(registry, instanceResult)
-                    .addLocationContext(location)
-                    .submit();
+                            UtilWorld.locationToString((location))).submit();
             itemTrail.step(ItemAction.BUY, instanceResult).by(player).at(location).record();
         });
 

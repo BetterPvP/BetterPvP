@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.inventory.inventory.ReferencingInventory;
 import me.mykindos.betterpvp.core.inventory.inventory.event.ItemPostUpdateEvent;
 import me.mykindos.betterpvp.core.inventory.window.Window;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.logging.item.ItemAction;
 import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
@@ -30,7 +29,6 @@ import java.util.UUID;
 @CustomLog
 public class PlayerInventoryMenu extends AbstractGui implements Windowed {
 
-    private final ItemRegistry registry;
     private final ItemTrail itemTrail;
     private final ComponentLookupService lookupService;
 
@@ -60,9 +58,8 @@ public class PlayerInventoryMenu extends AbstractGui implements Windowed {
      * @param inventoryPlayer the CraftInventoryPlayer of the player
      * @param offline whether this is an offline representation or not
      */
-    public PlayerInventoryMenu(ItemRegistry registry, ItemTrail itemTrail, ComponentLookupService lookupService, @Nullable Player player, String name, UUID id, CraftInventoryPlayer inventoryPlayer, boolean offline) {
+    public PlayerInventoryMenu(ItemTrail itemTrail, ComponentLookupService lookupService, @Nullable Player player, String name, UUID id, CraftInventoryPlayer inventoryPlayer, boolean offline) {
         super(9, 6);
-        this.registry = registry;
         this.itemTrail = itemTrail;
         this.lookupService = lookupService;
         this.player = player;
@@ -166,10 +163,6 @@ public class PlayerInventoryMenu extends AbstractGui implements Windowed {
             final UUIDProperty component = result.getComponent();
             final ItemInstance item = result.getItem();
             log.info("{} put ({}) in {}'s inventory", viewer.getName(), component.getUniqueId().toString(), player.getName())
-                    .setAction("ITEM_INVSEE_PUT").addClientContext(player)
-                    .addItemContext(registry, item)
-                    .addClientContext(viewer)
-                    .addClientContext(player, true)
                     .submit();
             itemTrail.step(ItemAction.INVSEE_PUT, item).by(viewer).to(id).record();
         });
@@ -179,10 +172,6 @@ public class PlayerInventoryMenu extends AbstractGui implements Windowed {
             final UUIDProperty component = result.getComponent();
             final ItemInstance item = result.getItem();
             log.info("{} retrieved ({}) from {}'s inventory", viewer.getName(), component.getUniqueId().toString(), player.getName())
-                    .setAction("ITEM_INVSEE_RETRIEVE").addClientContext(player)
-                    .addItemContext(registry, item)
-                    .addClientContext(viewer)
-                    .addClientContext(player, true)
                     .submit();
             itemTrail.step(ItemAction.INVSEE_RETRIEVE, item).by(viewer).to(id).record();
         });

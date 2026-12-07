@@ -17,6 +17,12 @@ permissions:
   pull-requests: write
   issues: write
 
+# Steps run as `bash -eo pipefail`, so a step that pipes Gradle into tee fails when Gradle does. GitHub's default
+# shell has no pipefail, which gave such a step tee's exit code.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   test:
     runs-on: ubuntu-latest

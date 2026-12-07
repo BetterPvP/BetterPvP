@@ -22,6 +22,8 @@ import me.mykindos.betterpvp.core.inventory.inventory.VirtualInventory;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.logging.item.ItemAction;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import me.mykindos.betterpvp.core.utilities.UtilInventory;
@@ -59,6 +61,7 @@ import java.util.concurrent.TimeUnit;
 public class ShopListener implements Listener {
 
     private final ItemRegistry registry;
+    private final ItemTrail itemTrail;
     private final ItemFactory itemFactory;
     private final ClientManager clientManager;
     private final ShopItemSellService shopItemSellService;
@@ -67,11 +70,12 @@ public class ShopListener implements Listener {
     private final Shops plugin;
 
     @Inject
-    ShopListener(ItemRegistry registry, ItemFactory itemFactory, ClientManager clientManager,
+    ShopListener(ItemRegistry registry, ItemTrail itemTrail, ItemFactory itemFactory, ClientManager clientManager,
                         ShopItemSellService shopItemSellService, ShopManager shopManager, Ledger ledger, Shops plugin) {
         this.ledger = ledger;
         this.plugin = plugin;
         this.registry = registry;
+        this.itemTrail = itemTrail;
         this.itemFactory = itemFactory;
         this.clientManager = clientManager;
         this.shopItemSellService = shopItemSellService;
@@ -164,6 +168,7 @@ public class ShopListener implements Listener {
                     .addItemContext(registry, instanceResult)
                     .addLocationContext(location)
                     .submit();
+            itemTrail.step(ItemAction.BUY, instanceResult).by(player).at(location).record();
         });
 
         new FinalPlayerBuyItemEvent(event.getPlayer(), event.getGamer(), event.getShopItem(), event.getItem(), event.getCurrency(), amount, cost).callEvent();

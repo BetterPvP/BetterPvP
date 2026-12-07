@@ -12,6 +12,7 @@ import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -71,7 +72,8 @@ class ClanCoreCrystalListenerTest {
         final TypedConfig<CoreCrystalConfig> config = mock(TypedConfig.class);
         when(config.get()).thenReturn(CoreCrystalConfig.read(new ExtendedYamlConfiguration()));
         final ClanCoreCrystalListener listener = new ClanCoreCrystalListener(clanManager,
-                mock(ClientManager.class, RETURNS_DEEP_STUBS), mock(ItemFactory.class), config, writer);
+                mock(ClientManager.class, RETURNS_DEEP_STUBS), mock(ItemFactory.class), mock(ItemTrail.class), config,
+                writer);
 
         final DamageEvent hit = hit(pillager);
         listener.onDamage(hit);

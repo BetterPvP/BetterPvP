@@ -106,6 +106,12 @@ public class ItemTrail {
             return this;
         }
 
+        /** Who took the step, by id, for a player who may be offline, such as an auction's buyer. */
+        public Step by(@Nullable UUID player) {
+            this.player = player;
+            return this;
+        }
+
         /** Who it was done to: the target of an invsee, clear or give, or the holder's killer. */
         public Step to(@Nullable Entity entity) {
             return to(entity == null ? null : entity.getUniqueId());

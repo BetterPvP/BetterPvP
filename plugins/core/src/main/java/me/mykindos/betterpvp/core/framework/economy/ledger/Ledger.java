@@ -29,7 +29,12 @@ public interface Ledger {
     /** Moves coins under a reference of its own, so the ledger can ask again after a lost answer without moving them twice. */
     default @NotNull CompletableFuture<LedgerReceipt> move(@NotNull LedgerParty from, @NotNull LedgerParty to,
                                                            long amount, @NotNull String reason) {
-        return post(List.of(new Movement(from, to, amount, reason)), "move:" + UUID.randomUUID());
+        return move(new Movement(from, to, amount, reason));
+    }
+
+    /** Lands one movement under a reference of its own, as {@link #move(LedgerParty, LedgerParty, long, String)} does. */
+    default @NotNull CompletableFuture<LedgerReceipt> move(@NotNull Movement movement) {
+        return post(List.of(movement), "move:" + UUID.randomUUID());
     }
 
     /** Brings a held account's cached balance in line with the ledger, which takes that balance if it has none. */

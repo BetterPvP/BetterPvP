@@ -5,7 +5,7 @@ import me.mykindos.betterpvp.core.framework.feature.MockBukkitGaps;
 import me.mykindos.betterpvp.core.locale.TranslationService;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.logging.formatters.ILogFormatter;
-import me.mykindos.betterpvp.core.logging.repository.LogRepository;
+import me.mykindos.betterpvp.core.logging.item.ItemEventRepository;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.utilities.model.description.Description;
 import net.kyori.adventure.text.Component;
@@ -45,8 +45,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 /**
- * Every log formatter turns a logged action into a chat line and a menu entry. With a full context, each one renders
- * in English with every translation key resolved, names the player it is about, and builds its menu entry.
+ * Every item trail formatter turns a step into a chat line and a menu entry. With a full context, each one renders in
+ * English with every translation key resolved, names the player or item it is about, and builds its menu entry.
  */
 class LogFormattersTest {
 
@@ -90,7 +90,7 @@ class LogFormattersTest {
         final String line = english(formatter.formatLog(context()));
 
         assertFalse(line.contains("core.log."), line);
-        assertTrue(Stream.of(PLAYER, "Wolves", "Blade").anyMatch(line::contains), line);
+        assertTrue(Stream.of(PLAYER, "Blade").anyMatch(line::contains), line);
     }
 
     @ParameterizedTest(name = "{0}")
@@ -99,7 +99,7 @@ class LogFormattersTest {
     void theMenuEntryRenders(ILogFormatter formatter) {
         final CachedLog log = new CachedLog("message", formatter.getAction(), System.currentTimeMillis() - 60_000, context());
 
-        final Description description = formatter.getDescription(log, mock(LogRepository.class), mock(Windowed.class));
+        final Description description = formatter.getDescription(log, mock(ItemEventRepository.class), mock(Windowed.class));
 
         final ItemStack icon = description.getIcon().get();
         final List<Component> text = new ArrayList<>();
@@ -136,9 +136,9 @@ class LogFormattersTest {
         assertNull(factory.formatLog(unknown));
         assertNull(factory.formatLog(new CachedLog("", null, 0, context())));
         assertThrows(NoSuchElementException.class,
-                () -> factory.getDescription(unknown, mock(LogRepository.class), mock(Windowed.class)));
+                () -> factory.getDescription(unknown, mock(ItemEventRepository.class), mock(Windowed.class)));
         assertNull(factory.getDescription(new CachedLog("", "ITEM_DROP", 0, null),
-                mock(LogRepository.class), mock(Windowed.class)));
+                mock(ItemEventRepository.class), mock(Windowed.class)));
     }
 
     @Test
@@ -150,12 +150,12 @@ class LogFormattersTest {
         context.put(LogContext.CLIENT_NAME, PLAYER);
 
         final ItemStack icon = plain.getDescription(new CachedLog("", "PLAIN", System.currentTimeMillis(), context),
-                mock(LogRepository.class), mock(Windowed.class)).getIcon().get();
+                mock(ItemEventRepository.class), mock(Windowed.class)).getIcon().get();
 
         assertEquals("PLAIN", PLAIN.serialize(icon.getItemMeta().displayName()));
         assertEquals(2, icon.getItemMeta().lore().size());
         assertTrue(PLAIN.serialize(icon.getItemMeta().lore().get(1)).contains(PLAYER));
-        assertSame(LogContext.TARGET_CLAN_NAME, LogContext.getAltContext(LogContext.CLAN_NAME));
+        assertSame(LogContext.TARGET_CLIENT, LogContext.getAltContext(LogContext.CLIENT));
     }
 
     private static HashMap<String, String> context() {
@@ -167,14 +167,7 @@ class LogFormattersTest {
         context.put(LogContext.LOCATION, "world, 10.0, 64.0, -5.0");
         context.put(LogContext.CURRENT_LOCATION, "world, 1.0, 64.0, 1.0");
         context.put(LogContext.NEW_LOCATION, "world, 2.0, 64.0, 2.0");
-        context.put(LogContext.CHUNK, "world/ 1/ 2");
         context.put(LogContext.BLOCK, "CHEST");
-        context.put(LogContext.CLAN, UUID.randomUUID().toString());
-        context.put(LogContext.CLAN_NAME, "Wolves");
-        context.put(LogContext.TARGET_CLAN, UUID.randomUUID().toString());
-        context.put(LogContext.TARGET_CLAN_NAME, "Bears");
-        context.put(LogContext.CURRENT_CLAN_RANK, "RECRUIT");
-        context.put(LogContext.NEW_CLAN_RANK, "MEMBER");
         context.put(LogContext.ITEM, UUID.randomUUID().toString());
         context.put(LogContext.ITEM_NAME, "Blade");
         context.put(LogContext.SOURCE, "Dungeon");

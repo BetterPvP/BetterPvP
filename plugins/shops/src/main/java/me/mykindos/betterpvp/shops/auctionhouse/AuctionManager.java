@@ -11,9 +11,7 @@ import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerParty;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Movement;
 import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
-import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.logging.item.ItemAction;
 import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -39,7 +37,6 @@ import java.util.concurrent.ConcurrentHashMap;
 @CustomLog
 public class AuctionManager {
 
-    private final ItemRegistry itemRegistry;
     private final ItemTrail itemTrail;
     private final ItemFactory itemFactory;
     private final ClientManager clientManager;
@@ -59,11 +56,10 @@ public class AuctionManager {
     private IAuctionDeliveryService deliveryService = new DefaultAuctionDeliveryService();
 
     @Inject
-    AuctionManager(ItemRegistry itemRegistry, ItemTrail itemTrail, ItemFactory itemFactory, ClientManager clientManager,
+    AuctionManager(ItemTrail itemTrail, ItemFactory itemFactory, ClientManager clientManager,
                    AuctionRepository auctionRepository, Ledger ledger, Shops plugin) {
         this.ledger = ledger;
         this.plugin = plugin;
-        this.itemRegistry = itemRegistry;
         this.itemTrail = itemTrail;
         this.itemFactory = itemFactory;
         this.clientManager = clientManager;
@@ -85,16 +81,13 @@ public class AuctionManager {
             itemInstance.getComponent(UUIDProperty.class).ifPresent(uuidProperty -> {
                 final UUID uuid = uuidProperty.getUniqueId();
                 log.info("{} listed ({}) on the auction house for ${}", player.getName(), uuid, auction.getSellPrice())
-                        .setAction("ITEM_AUCTION_CREATE")
-                        .addItemContext(itemRegistry, itemInstance)
-                        .addContext(LogContext.CURRENCY, String.valueOf(auction.getSellPrice()))
-                        .addClientContext(player).submit();
+                        .submit();
                 itemTrail.step(ItemAction.AUCTION_CREATE, itemInstance).by(player)
                         .detail(String.valueOf(auction.getSellPrice())).record();
             });
         });
         UtilMessage.message(player, "core.prefix.auction-house", "shops.auctionhouse.listing-created");
-        log.info("{} has created a listing for {} for ${}", player.getName(), auction.getItemStack().getType().name(), auction.getSellPrice()).setAction("ITEM_AUCTION_LIST").submit();
+        log.info("{} has created a listing for {} for ${}", player.getName(), auction.getItemStack().getType().name(), auction.getSellPrice()).submit();
     }
 
     public void buyAuction(Player player, Auction auction) {
@@ -206,10 +199,7 @@ public class AuctionManager {
             itemInstance.getComponent(UUIDProperty.class).ifPresent(uuidProperty -> {
                 final UUID uuid = uuidProperty.getUniqueId();
                 log.info("{} bought ({}) on the auction house for ${}", player.getName(), uuid, auction.getSellPrice())
-                        .setAction("ITEM_AUCTION_BUY")
-                        .addItemContext(itemRegistry, itemInstance)
-                        .addContext(LogContext.CURRENCY, String.valueOf(auction.getSellPrice()))
-                        .addClientContext(player).submit();
+                        .submit();
                 itemTrail.step(ItemAction.AUCTION_BUY, itemInstance).by(player)
                         .detail(String.valueOf(auction.getSellPrice())).record();
             });
@@ -241,10 +231,7 @@ public class AuctionManager {
             itemFactory.fromItemStack(auction.getItemStack()).ifPresent(itemInstance -> {
                 itemInstance.getComponent(UUIDProperty.class).ifPresent(uuidProperty -> {
                     final UUID uuid = uuidProperty.getUniqueId();
-                    log.info("{} canceled ({}) on the auction house", player.getName(), uuid)
-                            .setAction("ITEM_AUCTION_CANCEL")
-                            .addItemContext(itemRegistry, itemInstance)
-                            .addClientContext(player).submit();
+                    log.info("{} canceled ({}) on the auction house", player.getName(), uuid).submit();
                     itemTrail.step(ItemAction.AUCTION_CANCEL, itemInstance).by(player).record();
                 });
             });
@@ -282,10 +269,7 @@ public class AuctionManager {
             itemFactory.fromItemStack(auction.getItemStack()).ifPresent(itemInstance -> {
                 itemInstance.getComponent(UUIDProperty.class).ifPresent(uuidProperty -> {
                     final UUID uuid = uuidProperty.getUniqueId();
-                    log.info("({})'s Auction was cancelled", uuid)
-                            .setAction("ITEM_AUCTION_CANCEL")
-                            .addItemContext(itemRegistry, itemInstance)
-                            .submit();
+                    log.info("({})'s Auction was cancelled", uuid).submit();
                     itemTrail.step(ItemAction.AUCTION_CANCEL, itemInstance).record();
                 });
             });

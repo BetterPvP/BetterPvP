@@ -107,12 +107,7 @@ public class ShopItemSellService {
             final Location location = player.getLocation();
             instance.getComponent(UUIDProperty.class).ifPresent(uuidProperty -> {
                 log.info("{} sold ({}) at {}", player.getName(), uuidProperty.getUniqueId(),
-                                UtilWorld.locationToString(location))
-                        .setAction("ITEM_SELL")
-                        .addClientContext(player)
-                        .addItemContext(itemFactory.getItemRegistry(), instance)
-                        .addLocationContext(location)
-                        .submit();
+                        UtilWorld.locationToString(location)).submit();
                 itemTrail.step(ItemAction.SELL, instance).by(player).at(location).record();
             });
         });

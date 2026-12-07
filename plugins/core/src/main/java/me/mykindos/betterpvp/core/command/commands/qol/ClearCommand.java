@@ -9,7 +9,6 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
-import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.logging.item.ItemAction;
 import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
@@ -31,14 +30,12 @@ import java.util.UUID;
 public class ClearCommand extends Command {
 
     private final ItemFactory itemFactory;
-    private final ItemRegistry registry;
     private final ItemTrail itemTrail;
     private final ClientManager clientManager;
 
     @Inject
-    ClearCommand(ItemFactory itemFactory, ItemRegistry registry, ItemTrail itemTrail, ClientManager clientManager) {
+    ClearCommand(ItemFactory itemFactory, ItemTrail itemTrail, ClientManager clientManager) {
         this.itemFactory = itemFactory;
-        this.registry = registry;
         this.itemTrail = itemTrail;
         this.clientManager = clientManager;
     }
@@ -97,10 +94,6 @@ public class ClearCommand extends Command {
                 getUUIDItems(target).forEach((item, uuid) -> {
                     log.info("{} cleared ({}) from {}'s inventory",
                             runner.getName(), uuid, target.getName())
-                            .setAction("ITEM_CLEAR")
-                            .addClientContext(runner)
-                            .addItemContext(registry, item)
-                            .addClientContext(target, true)
                             .submit();
                     itemTrail.step(ItemAction.CLEAR, item).by(runner).to(target).record();
                 });

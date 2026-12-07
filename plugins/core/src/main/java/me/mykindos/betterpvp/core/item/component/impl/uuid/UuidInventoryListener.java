@@ -4,8 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.item.ItemFactory;
-import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.logging.item.ItemAction;
 import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -33,16 +31,13 @@ import java.util.Objects;
 public class UuidInventoryListener implements Listener {
 
     private final Core core;
-    private final ItemFactory itemFactory;
     private final ItemTrail itemTrail;
     private final UUIDController controller;
     private final UuidItemTrail trail;
 
     @Inject
-    UuidInventoryListener(Core core, ItemFactory itemFactory, ItemTrail itemTrail, UUIDController controller,
-                          UuidItemTrail trail) {
+    UuidInventoryListener(Core core, ItemTrail itemTrail, UUIDController controller, UuidItemTrail trail) {
         this.core = core;
-        this.itemFactory = itemFactory;
         this.itemTrail = itemTrail;
         this.controller = controller;
         this.trail = trail;
@@ -182,10 +177,7 @@ public class UuidInventoryListener implements Listener {
             log.info("({}) moved from {} {} to {} {}", uuidItem.getUuid(),
                             event.getSource().getType().toString(), UtilWorld.locationToString(locationSource),
                             event.getDestination().getType().toString(), UtilWorld.locationToString(locationDestination))
-                    .setAction("ITEM_INVENTORY_MOVE")
-                    .addItemContext(itemFactory.getItemRegistry(), itemFactory.fromItemStack(event.getItem()).orElseThrow())
-                    .addContext(LogContext.CURRENT_LOCATION, UtilWorld.locationToString(locationSource))
-                    .addContext(LogContext.NEW_LOCATION, UtilWorld.locationToString(locationDestination)).submit();
+                    .submit();
             itemTrail.step(ItemAction.INVENTORY_MOVE, uuidItem).at(locationSource)
                     .container(event.getSource().getType().name())
                     .detail(UtilWorld.locationToString(locationDestination, true, true)).record();
@@ -198,10 +190,6 @@ public class UuidInventoryListener implements Listener {
             Location location = event.getInventory().getLocation();
             assert location != null;
             log.info("({}) was picked up by block {} at {}", uuidItem.getUuid(), event.getInventory().getType().name(), UtilWorld.locationToString(location))
-                    .setAction("ITEM_INVENTORY_PICKUP")
-                    .addItemContext(itemFactory.getItemRegistry(), itemFactory.fromItemStack(event.getItem().getItemStack()).orElseThrow())
-                    .addLocationContext(location)
-                    .addBlockContext(location.getBlock())
                     .submit();
             itemTrail.step(ItemAction.INVENTORY_PICKUP, uuidItem).at(location)
                     .container(location.getBlock().getType().name()).record();

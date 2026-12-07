@@ -8,16 +8,13 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.GetClanKillLogsRecord;
 import me.mykindos.betterpvp.clans.logging.KillClanLog;
 import me.mykindos.betterpvp.core.database.Database;
-import me.mykindos.betterpvp.core.logging.CachedLog;
-import me.mykindos.betterpvp.core.logging.LogContext;
-import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import org.jetbrains.annotations.Nullable;
 import org.jooq.Result;
 import org.jooq.exception.DataAccessException;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -29,19 +26,17 @@ import static me.mykindos.betterpvp.clans.database.jooq.Tables.GET_CLAN_KILL_LOG
 
 /**
  * What a clan has been through: the kills between clans, and which players created or joined which clans, read from
- * the logs.
+ * the clan events.
  */
 @CustomLog
 @Singleton
 public class ClanHistoryStore {
 
     private final Database database;
-    private final LogRepository logRepository;
 
     @Inject
-    ClanHistoryStore(Database database, LogRepository logRepository) {
+    ClanHistoryStore(Database database) {
         this.database = database;
-        this.logRepository = logRepository;
     }
 
     public CompletableFuture<Void> addClanKill(long killID, @Nullable Clan killerClan, @Nullable Clan victimClan, double dominance) {
@@ -113,36 +108,20 @@ public class ClanHistoryStore {
         });
     }
 
-    public CompletableFuture<List<UUID>> getPlayersByClan(long clanID) {
-        return database.getAsyncDslContext().executeAsync(ctx -> {
-            List<UUID> playerIDs = new ArrayList<>();
-
-            List<CachedLog> logs = logRepository.getLogsWithContextAndAction(LogContext.CLAN, clanID + "", "CLAN_");
-            logs.removeIf(cachedLog -> !cachedLog.getAction().equalsIgnoreCase("CLAN_CREATE")
-                    && !cachedLog.getAction().equalsIgnoreCase("CLAN_JOIN"));
-
-            logs.forEach(cachedLog -> {
-                String playerID = cachedLog.getContext().get(LogContext.CLIENT);
-                playerIDs.add(UUID.fromString(playerID));
-            });
-
-            return playerIDs;
-        });
-    }
-
+    /**
+     * The clans {@code playerID} created or joined, by id, in the order they first did. A clan is named as it is now, or
+     * as it was when it was disbanded.
+     */
     public Map<Long, String> getClansByPlayer(UUID playerID) {
-        Map<Long, String> clans = new HashMap<>();
-
-        List<CachedLog> logs = logRepository.getLogsWithContextAndAction(LogContext.CLIENT, playerID.toString(), "CLAN_");
-        logs.removeIf(cachedLog -> !cachedLog.getAction().equalsIgnoreCase("CLAN_CREATE")
-                && !cachedLog.getAction().equalsIgnoreCase("CLAN_JOIN"));
-
-        logs.forEach(cachedLog -> {
-            String clanName = cachedLog.getContext().get(LogContext.CLAN_NAME);
-            String clanID = cachedLog.getContext().get(LogContext.CLAN);
-            clans.put(Long.parseLong(clanID), clanName);
-        });
-
+        final Map<Long, String> clans = new LinkedHashMap<>();
+        database.getDslContext().fetch("""
+                        SELECT e.clan, COALESCE(c.name, e.data ->> 'clan_name', e.clan::TEXT)
+                        FROM clan_events e
+                                 JOIN clients p ON p.id = e.actor
+                                 LEFT JOIN clans c ON c.id = e.clan
+                        WHERE p.uuid = ? AND e.type IN ('CREATE', 'JOIN')
+                        ORDER BY e.occurred, e.id""", playerID.toString())
+                .forEach(row -> clans.putIfAbsent(row.get(0, Long.class), row.get(1, String.class)));
         return clans;
     }
 }

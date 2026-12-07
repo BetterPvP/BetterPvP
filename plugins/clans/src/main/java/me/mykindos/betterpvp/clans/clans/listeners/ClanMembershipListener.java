@@ -198,7 +198,7 @@ public class ClanMembershipListener extends ClanListener {
         if (memberOptional.isPresent()) {
             final ClanMember clanMember = memberOptional.get();
 
-            this.writer.removeMember(clan, clanMember);
+            this.writer.removeMember(clan, clanMember, player.getUniqueId());
             clan.getMembers().remove(clanMember);
 
             UtilMessage.message(player, "clans.prefix", "clans.command.clan.leave.success-self", Component.text(clan.getName(), NamedTextColor.YELLOW));
@@ -236,7 +236,7 @@ public class ClanMembershipListener extends ClanListener {
         if (memberOptional.isPresent()) {
             final ClanMember clanMember = memberOptional.get();
 
-            this.writer.removeMember(clan, clanMember);
+            this.writer.removeMember(clan, clanMember, player.getUniqueId());
             clan.getMembers().remove(clanMember);
 
             UtilMessage.message(player, "clans.prefix", "clans.command.clan.kick.success-self", Component.text(target.getName(), NamedTextColor.YELLOW));
@@ -280,7 +280,7 @@ public class ClanMembershipListener extends ClanListener {
             clan.getMemberByUUID(player.getUniqueId())
                     .ifPresent(leader -> this.writer.transferLeadership(clan, leader, member));
         } else {
-            this.writer.promote(clan, member);
+            this.writer.promote(clan, member, player.getUniqueId());
         }
 
         this.clientManager.search().offline(member.getUuid()).thenAcceptAsync(result -> {
@@ -317,7 +317,7 @@ public class ClanMembershipListener extends ClanListener {
 
         member.setRank(ClanMember.MemberRank.getRankByPrivilege(Math.max(1, member.getRank().getPrivilege() - 1)));
         if (!event.isLeadershipTransfer()) {
-            this.writer.demote(clan, member);
+            this.writer.demote(clan, member, player.getUniqueId());
         }
 
         this.clientManager.search().offline(member.getUuid()).thenAcceptAsync(result -> {

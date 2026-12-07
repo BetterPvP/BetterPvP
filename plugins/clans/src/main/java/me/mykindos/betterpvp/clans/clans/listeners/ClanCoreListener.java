@@ -156,6 +156,6 @@ public class ClanCoreListener extends ClanListener {
 
         clientManager.search().online(player).getStatContainer().incrementStat(ClientStat.CLANS_SET_CORE, 1);
 
-        this.writer.setCore(clan);
+        this.writer.setCore(clan, player.getUniqueId());
     }
 }

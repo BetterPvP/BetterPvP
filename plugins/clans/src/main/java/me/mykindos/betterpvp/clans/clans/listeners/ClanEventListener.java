@@ -232,7 +232,7 @@ public class ClanEventListener extends ClanListener {
         clan.getEnemies().clear();
         clan.getAlliances().clear();
 
-        this.writer.disband(clan);
+        this.writer.disband(clan, event.getPlayer() == null ? null : event.getPlayer().getUniqueId());
         this.clanManager.getObjects().remove(clan.getId());
         this.clanManager.getLeaderboard().forceUpdate();
 

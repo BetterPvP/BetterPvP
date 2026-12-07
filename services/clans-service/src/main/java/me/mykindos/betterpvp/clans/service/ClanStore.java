@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.service;
 import lombok.Value;
 import me.mykindos.betterpvp.clans.protocol.ClanCounters;
 import me.mykindos.betterpvp.clans.protocol.ClanDrains;
+import me.mykindos.betterpvp.clans.protocol.ClanEventFacts;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
 import me.mykindos.betterpvp.clans.protocol.ClanRanks;
@@ -31,6 +32,7 @@ public class ClanStore {
     private static final String UNIQUE_VIOLATION = "23505";
 
     private final DataSource dataSource;
+    private final EventIds eventIds = new EventIds();
 
     public ClanStore(@NotNull DataSource dataSource) {
         this.dataSource = dataSource;
@@ -54,7 +56,15 @@ public class ClanStore {
                 if (mutation.getOp() == ClanOp.ENERGY_DRAIN) {
                     result = drainEnergy(connection, required(mutation.getClans()), required(mutation.getValue()));
                 } else {
+                    final ClanEventFacts event = ClanEventFacts.of(mutation);
+                    // Read before the change, so a disbanded clan's event still names it
+                    final String clanName = event == null || mutation.getName() != null
+                            ? mutation.getName()
+                            : text(connection, "SELECT name FROM clans WHERE id = ?", mutation.getClan());
                     write(connection, mutation);
+                    if (event != null) {
+                        record(connection, event, clanName);
+                    }
                     result = null;
                 }
                 final long sequence = nextSequence(connection);
@@ -155,6 +165,30 @@ public class ClanStore {
         long sequence;
         @Nullable String value;
         boolean repeat;
+    }
+
+    /**
+     * Writes the op's event in its transaction, so it exists exactly when the change does. Players are stored by their
+     * client id and the rank is the member's after the change, which a kick or leave no longer has.
+     */
+    private void record(@NotNull Connection connection, @NotNull ClanEventFacts event, @Nullable String clanName)
+            throws SQLException {
+        update(connection, """
+                        INSERT INTO clan_events (id, clan, occurred, type, actor, target_client, target_clan, data)
+                        VALUES (?, ?, now(), ?, (SELECT id FROM clients WHERE uuid = ?),
+                                (SELECT id FROM clients WHERE uuid = ?), ?, jsonb_strip_nulls(jsonb_build_object(
+                                    'clan_name', ?::text,
+                                    'target_clan_name', (SELECT name FROM clans WHERE id = ?),
+                                    'rank', (SELECT rank FROM clan_members WHERE clan = ? AND member = ?),
+                                    'chunk', ?::text,
+                                    'location', ?::text)))""",
+                eventIds.next(), event.getClan(), event.getType().name(), uuid(event.getActor()),
+                uuid(event.getTargetMember()), event.getTargetClan(), clanName, event.getTargetClan(),
+                event.getClan(), uuid(event.rankHolder()), event.getChunk(), event.getLocation());
+    }
+
+    private static @Nullable String uuid(@Nullable UUID player) {
+        return player == null ? null : player.toString();
     }
 
     private static long nextSequence(@NotNull Connection connection) throws SQLException {

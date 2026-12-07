@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.core.client.repository.ClientSQLLayer;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.entity.Player;
@@ -22,13 +23,16 @@ public class RewardsCommand extends Command {
     private final Core core;
     private final ClientSQLLayer clientSQLLayer;
     private final ItemFactory itemFactory;
+    private final ItemTrail itemTrail;
     private final CooldownManager cooldownManager;
 
     @Inject
-    RewardsCommand(Core core, ClientSQLLayer clientSQLLayer, ItemFactory itemFactory, CooldownManager cooldownManager) {
+    RewardsCommand(Core core, ClientSQLLayer clientSQLLayer, ItemFactory itemFactory, ItemTrail itemTrail,
+                   CooldownManager cooldownManager) {
         this.core = core;
         this.clientSQLLayer = clientSQLLayer;
         this.itemFactory = itemFactory;
+        this.itemTrail = itemTrail;
         this.cooldownManager = cooldownManager;
         this.aliases.add("inventory");
     }
@@ -55,7 +59,7 @@ public class RewardsCommand extends Command {
                 }
 
                 UtilServer.runTask(core, () -> {
-                    new GuiRewardBox(rewardBox, itemFactory, null).show(player).addCloseHandler(() -> {
+                    new GuiRewardBox(rewardBox, itemFactory, itemTrail, null).show(player).addCloseHandler(() -> {
                         clientSQLLayer.updateClientRewards(client, rewardBox)
                                 .whenComplete((unused, throwable) -> {
                                     if (throwable != null) {

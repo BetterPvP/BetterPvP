@@ -63,6 +63,7 @@ import me.mykindos.betterpvp.core.item.runeslot.RuneSlotDistributionRegistry;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
 import me.mykindos.betterpvp.core.item.temper.TemperService;
 import me.mykindos.betterpvp.core.light.LightManager;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.loot.chest.LootChestManager;
@@ -246,6 +247,8 @@ public interface CoreServices {
     ItemModelOverrideService itemModelOverrideService();
 
     ItemRegistry itemRegistry();
+
+    ItemTrail itemTrail();
 
     LeaderboardManager leaderboardManager();
 

@@ -8,6 +8,8 @@ import me.mykindos.betterpvp.core.components.shops.events.PlayerBuyItemEvent;
 import me.mykindos.betterpvp.core.components.shops.events.PlayerSellItemEvent;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
 import me.mykindos.betterpvp.core.inventory.inventory.ReferencingInventory;
+import me.mykindos.betterpvp.core.logging.PendingLog;
+import me.mykindos.betterpvp.core.logging.SubmittedLogs;
 import me.mykindos.betterpvp.shops.Shops;
 import me.mykindos.betterpvp.shops.ShopsComponent;
 import me.mykindos.betterpvp.shops.ShopsHarness;
@@ -18,11 +20,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Buying and selling at a shopkeeper reach the ledger and the player's inventory through the real listener. */
+/**
+ * Buying and selling at a shopkeeper reach the ledger and the player's inventory through the real listener. The ledger
+ * entry names the item and quantity, and the trade leaves only a console line, nothing for the database log.
+ */
 class ShopListenerFlowTest {
 
     private PluginHarness<Shops, ShopsComponent> harness;
@@ -93,6 +100,44 @@ class ShopListenerFlowTest {
         assertEquals("shops.sell.not_enough_items", event.getCancelReason());
         assertEquals(0, gamer.getBalance());
         assertEquals(3, count(Material.COBBLESTONE));
+    }
+
+    @Test
+    void aPurchaseIsOnTheLedgerWithItsItemAndQuantityAndNotInTheDatabaseLog() {
+        gamer.saveProperty(GamerProperty.BALANCE, 100);
+
+        try (SubmittedLogs logs = SubmittedLogs.capture()) {
+            buy(2);
+
+            assertEquals(List.of("minecraft:cobblestone x2 for " + 2 * cobblestone.getBuyPrice()), entries("shop.buy"));
+            final List<PendingLog> lines = logs.startingWith("Mason purchased 2x minecraft:cobblestone");
+            assertEquals(1, lines.size());
+            assertFalse(SubmittedLogs.keptInDatabase(lines.getFirst()));
+        }
+    }
+
+    @Test
+    void aSaleIsOnTheLedgerWithItsItemAndQuantityAndNotInTheDatabaseLog() {
+        player.getInventory().addItem(new ItemStack(Material.COBBLESTONE, 10));
+
+        try (SubmittedLogs logs = SubmittedLogs.capture()) {
+            sell(4);
+
+            assertEquals(List.of("minecraft:cobblestone x4 for " + 4 * cobblestone.getSellPrice()), entries("shop.sell"));
+            final List<PendingLog> lines = logs.startingWith("Mason sold 4x minecraft:cobblestone");
+            assertEquals(1, lines.size());
+            assertFalse(SubmittedLogs.keptInDatabase(lines.getFirst()));
+        }
+    }
+
+    /** The journalled ledger entries for {@code reason}, which the in-process ledger writes off the main thread. */
+    private List<String> entries(String reason) {
+        final String count = "SELECT count(*) FROM ledger_entries WHERE reason = ?";
+        harness.await(() -> harness.getDatabase().getDslContext().fetchValue(count, reason) instanceof Number n
+                && n.longValue() > 0);
+        return harness.getDatabase().getDslContext()
+                .fetch("SELECT item, quantity, amount FROM ledger_entries WHERE reason = ? ORDER BY id", reason)
+                .map(row -> row.get(0) + " x" + row.get(1) + " for " + row.get(2));
     }
 
     private PlayerBuyItemEvent buy(int amount) {

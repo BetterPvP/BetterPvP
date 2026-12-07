@@ -191,9 +191,7 @@ public class ClientListener implements Listener {
 
             clientManager.getSqlLayer().saveClientAddress(client, hashedAddress);
         }
-        log.info("{} ({}) logged in", event.getName(), event.getUniqueId())
-                .setAction("CLIENT_LOGIN")
-                .submit();
+        log.info("{} ({}) logged in", event.getName(), event.getUniqueId()).submit();
 
     }
 

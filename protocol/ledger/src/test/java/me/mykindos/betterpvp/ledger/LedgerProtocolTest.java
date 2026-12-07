@@ -29,6 +29,35 @@ class LedgerProtocolTest {
     }
 
     @Test
+    void theItemAnEntryPaidForSurvivesTheWire() {
+        final LedgerPosting trade = new LedgerPosting(List.of(
+                new LedgerEntry("player:a", LedgerAccounts.SHOP, 30, "shop.buy", "minecraft:cobblestone", 3),
+                new LedgerEntry(LedgerAccounts.SHOP, "player:a", 5, "shop.sell")), "move:1");
+
+        final LedgerPosting decoded = LedgerProtocol.decodePosting(LedgerProtocol.encode(trade));
+
+        assertEquals(trade, decoded);
+        assertNull(decoded.getEntries().get(1).getItem());
+        assertEquals(0, decoded.getEntries().get(1).getQuantity());
+    }
+
+    @Test
+    void anItemDoesNotChangeWhatCountsAsTheSamePosting() {
+        final LedgerEntry bare = new LedgerEntry("player:a", LedgerAccounts.SHOP, 30, "shop.buy");
+        final LedgerEntry described = new LedgerEntry("player:a", LedgerAccounts.SHOP, 30, "shop.buy", "minecraft:dirt", 3);
+
+        assertEquals(LedgerPosting.of(bare).fingerprint(), LedgerPosting.of(described).fingerprint());
+    }
+
+    @Test
+    void anItemWithoutItsQuantityIsRefused() {
+        final Map<String, String> wire = new HashMap<>(LedgerProtocol.encode(SALE));
+        wire.put("0.item", "minecraft:dirt");
+
+        assertThrows(IllegalArgumentException.class, () -> LedgerProtocol.decodePosting(wire));
+    }
+
+    @Test
     void aBalanceAnnouncementSurvivesTheWire() {
         final Map<String, String> payload = LedgerProtocol.encodeBalance("player:a", 250, 9);
 

@@ -158,22 +158,16 @@ public class PunishmentCustomCommand extends Command implements IConsoleCommand 
             } else {
                 UtilMessage.broadcast("core.prefix.command", "core.command.punishment.broadcast.with_punisher.temp", Component.text(punisher.getName()), Component.text(type.getChatLabel()), Component.text(target.getName()), Component.text(formattedTime));
             }
-            log.info("{} was {} by {} for {} reason {}", target.getName(), punisher.getName(), type.getChatLabel(), formattedTime, reason)
-                    .setAction("PUNISH_ADD")
-                    .addClientContext(target, true)
-                    .addClientContext(punisher, false)
-                    .submit();
         } else {
             if (time == -1) {
                 UtilMessage.broadcast("core.prefix.command", "core.command.punishment.broadcast.no_punisher.permanent", Component.text(target.getName()), Component.text(type.getChatLabel()));
             } else {
                 UtilMessage.broadcast("core.prefix.command", "core.command.punishment.broadcast.no_punisher.temp", Component.text(target.getName()), Component.text(type.getChatLabel()), Component.text(formattedTime));
             }
-            log.info("{} was {} for {} reason {}", target.getName(), type.getChatLabel(), formattedTime, reason)
-                    .setAction("PUNISH_ADD")
-                    .addClientContext(target, true)
-                    .submit();
         }
+        // Console only: the punishments row keeps who, what, by whom, how long and why
+        log.info("{} was {} by {} for {} reason {}", target.getName(), type.getChatLabel(),
+                punisher != null ? punisher.getName() : "Console", formattedTime, reason).submit();
 
         if (!reason.isEmpty()) {
             Player targetPlayer = Bukkit.getPlayer(target.getUniqueId());

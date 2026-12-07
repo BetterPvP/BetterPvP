@@ -4,6 +4,7 @@ package me.mykindos.betterpvp.core.logging.menu.button;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.logging.LogContext;
+import me.mykindos.betterpvp.core.logging.item.ItemAction;
 import me.mykindos.betterpvp.core.logging.menu.CachedLogMenu;
 import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import me.mykindos.betterpvp.core.menu.Windowed;
@@ -18,7 +19,7 @@ public class UUIDItemButton extends LogRepositoryButton {
     private final String uuid;
 
     public UUIDItemButton(String name, String uuid, BPvPPlugin plugin, LogRepository logRepository, Windowed previous) {
-        super(name, LogContext.ITEM, uuid, "ITEM_", CachedLogMenu.ITEM, plugin, logRepository, previous);
+        super(name, LogContext.ITEM, uuid, ItemAction.PREFIX, CachedLogMenu.ITEM, plugin, logRepository, previous);
         this.uuid = uuid;
     }
 

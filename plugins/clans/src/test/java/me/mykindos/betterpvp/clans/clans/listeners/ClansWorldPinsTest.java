@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.core.energy.EnergyService;
 import me.mykindos.betterpvp.core.framework.blocktag.BlockTagManager;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.properties.PropertyContainer;
 import me.mykindos.betterpvp.core.world.blocks.WorldBlockHandler;
 import me.mykindos.betterpvp.core.world.zone.Zone;
@@ -133,7 +134,7 @@ class ClansWorldPinsTest {
                         items, itemFactory),
                 new ClanWorldEnvironmentListener(clanManager, clientManager, tags, zones, rules, blocks),
                 new ClansWorldListener(clanManager, clientManager, clans,
-                        mock(EffectManager.class), mock(EnergyService.class), itemFactory, zones));
+                        mock(EffectManager.class), mock(EnergyService.class), itemFactory, mock(ItemTrail.class), zones));
     }
 
     @Test

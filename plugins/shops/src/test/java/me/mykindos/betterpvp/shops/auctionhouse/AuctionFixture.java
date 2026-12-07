@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerParty;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Movement;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.ledger.LedgerReceipt;
 import me.mykindos.betterpvp.ledger.LedgerStatus;
 import me.mykindos.betterpvp.shops.Shops;
@@ -73,8 +74,8 @@ public final class AuctionFixture {
         });
 
         // A plugin that is not enabled runs main-thread tasks in place
-        manager = new AuctionManager(mock(ItemRegistry.class), mock(ItemFactory.class), clientManager, repository, ledger,
-                mock(Shops.class));
+        manager = new AuctionManager(mock(ItemRegistry.class), mock(ItemTrail.class), mock(ItemFactory.class), clientManager,
+                repository, ledger, mock(Shops.class));
         manager.setDeliveryService(new IAuctionDeliveryService() {
             @Override
             public CompletableFuture<Boolean> deliverAuction(UUID target, Auction delivered) {

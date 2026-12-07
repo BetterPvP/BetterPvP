@@ -8,6 +8,8 @@ import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.logging.PendingLog;
+import me.mykindos.betterpvp.core.logging.item.ItemAction;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -35,11 +37,13 @@ public class UuidWorldListener implements Listener {
 
     private final ItemFactory itemFactory;
     private final UUIDController controller;
+    private final ItemTrail itemTrail;
 
     @Inject
-    UuidWorldListener(ItemFactory itemFactory, UUIDController controller) {
+    UuidWorldListener(ItemFactory itemFactory, UUIDController controller, ItemTrail itemTrail) {
         this.itemFactory = itemFactory;
         this.controller = controller;
+        this.itemTrail = itemTrail;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -52,6 +56,7 @@ public class UuidWorldListener implements Listener {
                     .addItemContext(itemFactory.getItemRegistry(), event.getItemInstance())
                     .addContext(LogContext.SOURCE, event.getSource().getId())
                     .addLocationContext(location).submit();
+            itemTrail.step(ItemAction.LOOT_SPAWN, uuidItem).at(location).detail(event.getSource().getId()).record();
         });
     }
 
@@ -74,6 +79,7 @@ public class UuidWorldListener implements Listener {
 
         final ItemInstance instance = itemFactory.fromItemStack(event.getItem().getItemStack()).orElseThrow();
         pendingLog.addItemContext(itemFactory.getItemRegistry(), instance).submit();
+        itemTrail.step(ItemAction.PICKUP, uuidItem).by(event.getEntity()).at(location).record();
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -92,6 +98,7 @@ public class UuidWorldListener implements Listener {
                 .addLocationContext(location)
                 .addItemContext(itemFactory.getItemRegistry(), itemFactory.fromItemStack(event.getItemDrop().getItemStack()).orElseThrow())
                 .submit();
+        itemTrail.step(ItemAction.DROP, uuidItem).by(event.getPlayer()).at(location).record();
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -103,6 +110,7 @@ public class UuidWorldListener implements Listener {
                     .addItemContext(itemFactory.getItemRegistry(), itemFactory.fromItemStack(event.getEntity().getItemStack()).orElseThrow())
                     .addLocationContext(location)
                     .submit();
+            itemTrail.step(ItemAction.DESPAWN, uuidItem).at(location).record();
         });
     }
 
@@ -119,6 +127,8 @@ public class UuidWorldListener implements Listener {
                         .addLocationContext(location)
                         .addBlockContext(event.getBlockState())
                         .addClientContext(event.getPlayer()).submit();
+                itemTrail.step(ItemAction.CONTAINER_BREAK, uuidItem).by(event.getPlayer()).at(location)
+                        .container(event.getBlockState().getType().name()).record();
             });
         });
     }
@@ -133,7 +143,8 @@ public class UuidWorldListener implements Listener {
                     .addLocationContext(location)
                     .addBlockContext(event.getBlock())
                     .submit();
-
+            itemTrail.step(ItemAction.BLOCK_DISPENSE, uuidItem).at(location)
+                    .container(event.getBlock().getType().name()).record();
         });
     }
 
@@ -150,6 +161,8 @@ public class UuidWorldListener implements Listener {
                                 .addLocationContext(location)
                                 .addBlockContext(block)
                                 .submit();
+                        itemTrail.step(ItemAction.CONTAINER_EXPLODE, uuidItem).at(location)
+                                .container(block.getType().name()).record();
                     });
                 });
             }

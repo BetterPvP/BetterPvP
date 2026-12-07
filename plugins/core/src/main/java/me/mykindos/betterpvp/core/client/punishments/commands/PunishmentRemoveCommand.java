@@ -84,21 +84,17 @@ public class PunishmentRemoveCommand extends Command implements IConsoleCommand 
                 } else {
                     UtilMessage.message(sender, "core.prefix.command", Translations.component("core.command.punishment.remove.success",
                             Component.text(punishmentList.size()), Component.text(target.getName())));
+                    // Console only: each revoked punishments row keeps who revoked it, when, how and why
                     if (sender instanceof Player player) {
-                        log.info("{} had {} {} revoked by {}", target.getName(), punishmentList.size(), type.getName(), player.getName())
-                                .setAction("PUNISH_REVOKE")
-                                .addClientContext(target, true)
-                                .addClientContext(player, false)
-                                .submit();
+                        log.info("{} had {} {} revoked by {}", target.getName(), punishmentList.size(), type.getName(),
+                                player.getName()).submit();
                         clientManager.sendMessageToRank("core.prefix.command",
                                 Translations.component("core.command.punishment.remove.staff_broadcast",
                                         Component.text(player.getName()), Component.text(punishmentList.size()), Component.text(target.getName())),
                                 Rank.TRIAL_MOD);
                     } else {
-                        log.info("{} had {} {}s revoked", target.getName(), punishmentList.size(), type.getName())
-                                .setAction("PUNISH_REVOKE")
-                                .addClientContext(target, true)
-                                .submit();
+                        log.info("{} had {} {} revoked by Console", target.getName(), punishmentList.size(),
+                                type.getName()).submit();
                     }
 
                 }

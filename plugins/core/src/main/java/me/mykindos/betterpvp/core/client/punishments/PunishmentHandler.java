@@ -145,18 +145,9 @@ public class PunishmentHandler {
         }
         clientManager.sendMessageToRank("Punish", staffPunishMessage, Rank.TRIAL_MOD);
 
-        if (punisher != null) {
-            log.info("{} was {} by {} for {} reason {}", target.getName(), type.getChatLabel(), punisher.getName(), formattedTime, reason)
-                    .setAction("PUNISH_ADD")
-                    .addClientContext(target, true)
-                    .addClientContext(punisher, false)
-                    .submit();
-        } else {
-            log.info("{} was {} by Server for {} reason {}", target.getName(), type.getChatLabel(), formattedTime, reason)
-                    .setAction("PUNISH_ADD")
-                    .addClientContext(target, true)
-                    .submit();
-        }
+        // Console only: the punishments row keeps who, what, by whom, how long and why
+        log.info("{} was {} by {} for {} reason {}", target.getName(), type.getChatLabel(),
+                punisher != null ? punisher.getName() : "Server", formattedTime, reason).submit();
 
         if (!reason.isEmpty()) {
             Player targetPlayer = Bukkit.getPlayer(target.getUniqueId());

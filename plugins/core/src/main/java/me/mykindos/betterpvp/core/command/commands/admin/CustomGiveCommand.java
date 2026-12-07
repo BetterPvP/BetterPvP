@@ -12,6 +12,8 @@ import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.logging.item.ItemAction;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
@@ -38,10 +40,13 @@ public class CustomGiveCommand extends Command {
     private final ItemFactory itemFactory;
     private final ItemRegistry itemRegistry;
     private final ClientManager clientManager;
+    private final ItemTrail itemTrail;
 
 
     @Inject
-    CustomGiveCommand(ItemFactory itemFactory, ItemRegistry itemRegistry, ClientManager clientManager) {
+    CustomGiveCommand(ItemFactory itemFactory, ItemRegistry itemRegistry, ClientManager clientManager,
+                      ItemTrail itemTrail) {
+        this.itemTrail = itemTrail;
         this.itemFactory = itemFactory;
         this.itemRegistry = itemRegistry;
         this.clientManager = clientManager;
@@ -116,13 +121,15 @@ public class CustomGiveCommand extends Command {
             // Give Uncommon+ rarities a UUID
             if (instance.getRarity().isImportant()) {
                 Optional<UUIDProperty>  component = instance.getComponent(UUIDProperty.class);
-                component.ifPresent(uuidProperty ->
-                        log.info("{} spawned and gave ({}) to {}", player.getName(), uuidProperty.getUniqueId(), target.getName())
-                                .setAction("ITEM_SPAWN")
-                                .addClientContext(player)
-                                .addClientContext(target, true)
-                                .addItemContext(itemRegistry, instance)
-                                .submit());
+                component.ifPresent(uuidProperty -> {
+                    log.info("{} spawned and gave ({}) to {}", player.getName(), uuidProperty.getUniqueId(), target.getName())
+                            .setAction("ITEM_SPAWN")
+                            .addClientContext(player)
+                            .addClientContext(target, true)
+                            .addItemContext(itemRegistry, instance)
+                            .submit();
+                    itemTrail.step(ItemAction.SPAWN, instance).by(player).to(target).record();
+                });
             }
 
             toGive -= giveAmount;

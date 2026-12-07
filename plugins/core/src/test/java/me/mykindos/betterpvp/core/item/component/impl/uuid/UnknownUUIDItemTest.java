@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -67,7 +68,8 @@ class UnknownUUIDItemTest {
         when(event.getAction()).thenReturn(InventoryAction.CLONE_STACK);
         when(event.getCurrentItem()).thenReturn(stack);
 
-        new UuidInventoryListener(mock(Core.class), itemFactory, controller, new UuidItemTrail(controller, itemFactory))
+        final ItemTrail trail = mock(ItemTrail.class);
+        new UuidInventoryListener(mock(Core.class), itemFactory, trail, controller, new UuidItemTrail(controller, itemFactory, trail))
                 .onItemClone(event);
 
         verify(event).setCancelled(true);

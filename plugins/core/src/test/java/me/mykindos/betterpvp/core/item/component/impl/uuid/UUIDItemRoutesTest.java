@@ -13,6 +13,9 @@ import me.mykindos.betterpvp.core.logging.LogAppender;
 import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.logging.LoggerFactory;
 import me.mykindos.betterpvp.core.logging.PendingLog;
+import me.mykindos.betterpvp.core.logging.item.ItemAction;
+import me.mykindos.betterpvp.core.logging.item.ItemEvent;
+import me.mykindos.betterpvp.core.logging.item.RecordedItemTrail;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -52,14 +55,15 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 /**
- * Pins what UUIDController logs for one tracked item on each way it can move, before the class is split (CLANS-121).
- * Each route must log its action once, naming the item.
+ * Pins the step of the item trail recorded for one tracked item on each way it can move. Each route records its step
+ * once, naming the item, and still logs its ITEM_* action once while the menus read the logs.
  */
 @DisplayName("Following a unique item")
 class UUIDItemRoutesTest {
 
     private final UUID legendary = UUID.randomUUID();
     private final ItemFactory itemFactory = mock(ItemFactory.class);
+    private RecordedItemTrail recorded;
     private final List<PendingLog> logged = new CopyOnWriteArrayList<>();
     private final LogAppender appender = logged::add;
     private final Player player = mock(Player.class, RETURNS_DEEP_STUBS);
@@ -86,10 +90,11 @@ class UUIDItemRoutesTest {
         when(player.getItemOnCursor()).thenReturn(null);
 
         final UUIDController controller = new UUIDController(itemFactory, mock(ClientManager.class));
-        final UuidItemTrail trail = new UuidItemTrail(controller, itemFactory);
-        world = new UuidWorldListener(itemFactory, controller);
-        inventories = new UuidInventoryListener(mock(Core.class), itemFactory, controller, trail);
-        holders = new UuidHolderListener(itemFactory, controller, trail);
+        recorded = new RecordedItemTrail(registry);
+        final UuidItemTrail trail = new UuidItemTrail(controller, itemFactory, recorded.trail());
+        world = new UuidWorldListener(itemFactory, controller, recorded.trail());
+        inventories = new UuidInventoryListener(mock(Core.class), itemFactory, recorded.trail(), controller, trail);
+        holders = new UuidHolderListener(itemFactory, recorded.trail(), controller, trail);
         LoggerFactory.getInstance().addAppender(appender);
     }
 
@@ -107,7 +112,7 @@ class UUIDItemRoutesTest {
 
         world.onUUIDDrop(event);
 
-        assertLoggedOnce("ITEM_DROP");
+        assertRecordedOnce(ItemAction.DROP);
     }
 
     @Test
@@ -121,7 +126,7 @@ class UUIDItemRoutesTest {
 
         world.onUUIDPickup(event);
 
-        assertLoggedOnce("ITEM_PICKUP");
+        assertRecordedOnce(ItemAction.PICKUP);
     }
 
     @Test
@@ -132,7 +137,7 @@ class UUIDItemRoutesTest {
 
         holders.onUUIDItemUserDeath(event);
 
-        assertLoggedOnce("ITEM_DEATH");
+        assertRecordedOnce(ItemAction.DEATH);
     }
 
     @Test
@@ -147,7 +152,7 @@ class UUIDItemRoutesTest {
 
         world.onItemDespawn(event);
 
-        assertLoggedOnce("ITEM_DESPAWN");
+        assertRecordedOnce(ItemAction.DESPAWN);
     }
 
     @Test
@@ -160,7 +165,7 @@ class UUIDItemRoutesTest {
 
         world.onBlockDispenseEvent(event);
 
-        assertLoggedOnce("ITEM_BLOCK_DISPENSE");
+        assertRecordedOnce(ItemAction.BLOCK_DISPENSE);
     }
 
     @Test
@@ -176,7 +181,7 @@ class UUIDItemRoutesTest {
 
         inventories.onInventoryMoveEvent(event);
 
-        assertLoggedOnce("ITEM_INVENTORY_MOVE");
+        assertRecordedOnce(ItemAction.INVENTORY_MOVE);
     }
 
     @Test
@@ -193,7 +198,7 @@ class UUIDItemRoutesTest {
 
         inventories.onMoveToOtherInventory(event);
 
-        assertLoggedOnce("ITEM_CONTAINER_STORE");
+        assertRecordedOnce(ItemAction.CONTAINER_STORE);
     }
 
     @Test
@@ -209,7 +214,7 @@ class UUIDItemRoutesTest {
 
         inventories.onMoveToOtherInventory(event);
 
-        assertLoggedOnce("ITEM_RETRIEVE");
+        assertRecordedOnce(ItemAction.RETRIEVE);
     }
 
     @Test
@@ -219,8 +224,19 @@ class UUIDItemRoutesTest {
         holders.onPlayerLogin(new ClientJoinEvent(client, player));
         holders.onPlayerLogout(new ClientQuitEvent(client, player));
 
-        assertLoggedOnce("ITEM_LOGIN");
-        assertLoggedOnce("ITEM_LOGOUT");
+        assertRecordedOnce(ItemAction.LOGIN);
+        assertRecordedOnce(ItemAction.LOGOUT);
+    }
+
+    private void assertRecordedOnce(ItemAction action) {
+        final List<ItemEvent> steps = recorded.steps();
+        final List<ItemEvent> matching = steps.stream()
+                .filter(step -> step.action() == action && legendary.equals(step.item()))
+                .toList();
+        assertEquals(1, matching.size(), action + " should be recorded once. Recorded: "
+                + steps.stream().map(ItemEvent::action).toList());
+        assertEquals("core:legendary", matching.getFirst().itemKey());
+        assertLoggedOnce("ITEM_" + action.name());
     }
 
     private void assertLoggedOnce(String action) {

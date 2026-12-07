@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.logging.item.RecordedItemTrail;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
@@ -49,7 +50,7 @@ class ClearCommandTest {
     @BeforeEach
     void setUp() {
         server = MockBukkit.mock();
-        command = new ClearCommand(factory, mock(ItemRegistry.class), clientManager);
+        command = new ClearCommand(factory, mock(ItemRegistry.class), new RecordedItemTrail(mock(ItemRegistry.class)).trail(), clientManager);
         admin = server.addPlayer("Admin");
         final String id = admin.getUniqueId().toString();
         client = new Client(1, new Gamer(1, id), id, "Admin", Rank.ADMIN);

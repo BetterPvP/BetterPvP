@@ -10,6 +10,8 @@ import me.mykindos.betterpvp.core.inventory.inventory.event.ItemPostUpdateEvent;
 import me.mykindos.betterpvp.core.inventory.window.Window;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
+import me.mykindos.betterpvp.core.logging.item.ItemAction;
+import me.mykindos.betterpvp.core.logging.item.ItemTrail;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
 import me.mykindos.betterpvp.core.item.service.ComponentLookupService;
 import me.mykindos.betterpvp.core.menu.Menu;
@@ -29,6 +31,7 @@ import java.util.UUID;
 public class PlayerInventoryMenu extends AbstractGui implements Windowed {
 
     private final ItemRegistry registry;
+    private final ItemTrail itemTrail;
     private final ComponentLookupService lookupService;
 
     @Getter
@@ -57,9 +60,10 @@ public class PlayerInventoryMenu extends AbstractGui implements Windowed {
      * @param inventoryPlayer the CraftInventoryPlayer of the player
      * @param offline whether this is an offline representation or not
      */
-    public PlayerInventoryMenu(ItemRegistry registry, ComponentLookupService lookupService, @Nullable Player player, String name, UUID id, CraftInventoryPlayer inventoryPlayer, boolean offline) {
+    public PlayerInventoryMenu(ItemRegistry registry, ItemTrail itemTrail, ComponentLookupService lookupService, @Nullable Player player, String name, UUID id, CraftInventoryPlayer inventoryPlayer, boolean offline) {
         super(9, 6);
         this.registry = registry;
+        this.itemTrail = itemTrail;
         this.lookupService = lookupService;
         this.player = player;
         this.name = name;
@@ -167,6 +171,7 @@ public class PlayerInventoryMenu extends AbstractGui implements Windowed {
                     .addClientContext(viewer)
                     .addClientContext(player, true)
                     .submit();
+            itemTrail.step(ItemAction.INVSEE_PUT, item).by(viewer).to(id).record();
         });
 
         // Viewer is getting the new UUIDItem
@@ -179,6 +184,7 @@ public class PlayerInventoryMenu extends AbstractGui implements Windowed {
                     .addClientContext(viewer)
                     .addClientContext(player, true)
                     .submit();
+            itemTrail.step(ItemAction.INVSEE_RETRIEVE, item).by(viewer).to(id).record();
         });
     }
 

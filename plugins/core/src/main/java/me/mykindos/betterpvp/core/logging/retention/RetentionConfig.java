@@ -14,6 +14,8 @@ public class RetentionConfig {
     int logDays;
     int actionLogDays;
     int activitySnapshotDays;
+    /** Whole months of the item trail kept before the current one. */
+    int itemEventMonths;
     int batchSize;
     int pauseMillis;
 
@@ -23,6 +25,7 @@ public class RetentionConfig {
                 config.getOrSaveInt("retention.logs-days", 7),
                 config.getOrSaveInt("retention.action-logs-days", 90),
                 config.getOrSaveInt("retention.activity-snapshots-days", 30),
+                config.getOrSaveInt("retention.item-events-months", 6),
                 config.getOrSaveInt("retention.batch-size", 5000),
                 config.getOrSaveInt("retention.pause-millis", 500));
     }

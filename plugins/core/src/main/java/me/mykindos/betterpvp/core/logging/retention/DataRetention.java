@@ -7,9 +7,12 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
+import me.mykindos.betterpvp.core.logging.item.ItemEventPartitions;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
 
+import java.time.YearMonth;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiFunction;
@@ -28,6 +31,8 @@ public class DataRetention {
 
     /** What {@link #purge} returns for a batch when another server holds the lock. */
     private static final int LOCKED = -1;
+    /** How many months after the current one have an item trail partition ready. */
+    static final int ITEM_EVENT_MONTHS_AHEAD = 2;
 
     private final Database database;
     private final TypedConfig<RetentionConfig> config;
@@ -49,6 +54,12 @@ public class DataRetention {
         try {
             final RetentionConfig settings = config.get();
             final long now = System.currentTimeMillis();
+            // On its own, since the trail can't be written without next month's partition
+            try {
+                maintainItemEvents(ItemEventPartitions.currentMonth(), settings.getItemEventMonths());
+            } catch (Exception ex) {
+                log.error("Failed to keep the item trail's partitions", ex).submit();
+            }
             purgeWorldLogs(now - TimeUnit.DAYS.toMillis(settings.getWorldLogDays()));
             purgeLogs(now - TimeUnit.DAYS.toMillis(settings.getLogDays()),
                     now - TimeUnit.DAYS.toMillis(settings.getActionLogDays()));
@@ -109,6 +120,49 @@ public class DataRetention {
                     RETURNING id
                 )
                 SELECT count(*) FROM doomed""", cutoff, batch));
+    }
+
+    /**
+     * Makes sure the item trail has a partition for {@code current} and the {@value #ITEM_EVENT_MONTHS_AHEAD} months
+     * after it, and drops every partition from before {@code monthsKept} months ago. Dropping a month is instant and
+     * leaves nothing to vacuum. Every realm shares the table, so so does the lock.
+     *
+     * @return how many months were dropped
+     */
+    public int maintainItemEvents(YearMonth current, int monthsKept) {
+        final YearMonth oldestKept = current.minusMonths(Math.max(0, monthsKept));
+        final int dropped = database.getDslContext().transactionResult(configuration -> {
+            final DSLContext ctx = DSL.using(configuration);
+            final Boolean locked = ctx.fetchValue(DSL.field("pg_try_advisory_xact_lock(hashtext({0}), {1})",
+                    Boolean.class, DSL.val("retention.item_events"), DSL.val(0)));
+            if (!Boolean.TRUE.equals(locked)) {
+                return LOCKED;
+            }
+            // Creating or dropping a partition locks the whole table, and inserts queue behind it, so don't wait long
+            ctx.execute("SET LOCAL lock_timeout = '5s'");
+            final List<YearMonth> existing = ItemEventPartitions.existing(ctx);
+            for (int ahead = 0; ahead <= ITEM_EVENT_MONTHS_AHEAD; ahead++) {
+                if (!existing.contains(current.plusMonths(ahead))) {
+                    ItemEventPartitions.create(ctx, current.plusMonths(ahead));
+                }
+            }
+            int count = 0;
+            for (YearMonth month : existing) {
+                if (month.isBefore(oldestKept)) {
+                    ItemEventPartitions.drop(ctx, month);
+                    count++;
+                }
+            }
+            return count;
+        });
+        if (dropped == LOCKED) {
+            log.info("Another server is keeping the item trail's partitions, leaving it to them").submit();
+            return 0;
+        }
+        if (dropped > 0) {
+            log.info("Dropped {} months of the item trail, from before {}", dropped, oldestKept).submit();
+        }
+        return dropped;
     }
 
     private int purge(String table, int realm, BiFunction<DSLContext, Integer, Integer> batch) {

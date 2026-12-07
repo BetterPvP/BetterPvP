@@ -29,6 +29,8 @@ import static org.mockito.Mockito.when;
  * left as arguments.
  */
 class PillageBarTextTest {
+    // Probe for the CI pipefail fix: this line does not compile. Never merge.
+    private final int probe = "not an int";
 
     private static final List<String> KEYS = List.of("clans.pillage.bar.sieged", "clans.pillage.bar.sieging",
             "clans.pillage.bar.time");

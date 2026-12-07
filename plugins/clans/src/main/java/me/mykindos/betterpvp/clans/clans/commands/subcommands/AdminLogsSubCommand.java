@@ -7,29 +7,28 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
 import me.mykindos.betterpvp.clans.clans.commands.ClanSubCommand;
+import me.mykindos.betterpvp.clans.clans.repository.ClanEventStore;
+import me.mykindos.betterpvp.clans.logging.menu.ClanLogMenu;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.logging.LogContext;
-import me.mykindos.betterpvp.core.logging.menu.CachedLogMenu;
-import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Optional;
-import java.util.UUID;
 
 @Singleton
 public class AdminLogsSubCommand extends ClanSubCommand {
 
-    private final LogRepository logRepository;
+    private final Clans clans;
+    private final ClanEventStore events;
 
     @Inject
-    AdminLogsSubCommand(ClanManager clanManager, ClientManager clientManager, LogRepository logRepository) {
+    AdminLogsSubCommand(ClanManager clanManager, ClientManager clientManager, Clans clans, ClanEventStore events) {
         super(clanManager, clientManager);
-        this.logRepository = logRepository;
+        this.clans = clans;
+        this.events = events;
     }
 
     @Override
@@ -57,17 +56,18 @@ public class AdminLogsSubCommand extends ClanSubCommand {
 
         if (clanOptional.isPresent()) {
             Clan clan = clanOptional.get();
-            new CachedLogMenu(clan.getName(), LogContext.CLAN, clan.getId() + "", null, CachedLogMenu.CLANS, JavaPlugin.getPlugin(Clans.class), logRepository, null).show(player);
+            new ClanLogMenu(clan.getName(), clan.getId(), events, clans, null).show(player);
             return;
         }
-        UUID clanId;
+        // A disbanded clan is only found by its id
+        long clanId;
         try {
-             clanId = UUID.fromString(args[0]);
-        } catch (IllegalArgumentException ignored) {
+            clanId = Long.parseLong(args[0]);
+        } catch (NumberFormatException ignored) {
             UtilMessage.message(player, CLANS_PREFIX, "clans.command.clan.admin-logs.invalid-id", Component.text(args[0], NamedTextColor.YELLOW));
             return;
         }
-        new CachedLogMenu(args[0], LogContext.CLAN, clanId.toString(), null, CachedLogMenu.CLANS, JavaPlugin.getPlugin(Clans.class), logRepository, null).show(player);
+        new ClanLogMenu(args[0], clanId, events, clans, null).show(player);
 
     }
 

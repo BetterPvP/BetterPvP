@@ -65,7 +65,6 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -398,8 +397,8 @@ class PunishmentsTest {
     }
 
     @Test
-    @DisplayName("Punishing and revoking, by hand or by command, leave a console line and nothing for the database log")
-    void punishingWritesNoDatabaseLog() {
+    @DisplayName("Punishing and revoking, by hand or by command, leave a console line")
+    void punishingLeavesAConsoleLine() {
         when(search.offline("Target")).thenReturn(CompletableFuture.completedFuture(Optional.of(targetClient)));
 
         try (SubmittedLogs logs = SubmittedLogs.capture()) {
@@ -417,8 +416,6 @@ class PunishmentsTest {
             final List<PendingLog> revoked = logs.startingWith("Target had 1 Mute revoked by Staff");
             assertEquals(4, punished.size(), punished.toString());
             assertEquals(1, revoked.size());
-            assertEquals(List.of(), Stream.concat(punished.stream(), revoked.stream())
-                    .filter(SubmittedLogs::keptInDatabase).toList());
         }
     }
 

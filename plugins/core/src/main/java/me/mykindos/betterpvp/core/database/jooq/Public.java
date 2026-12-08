@@ -36,8 +36,6 @@ import me.mykindos.betterpvp.core.database.jooq.tables.GetAchievementCompletions
 import me.mykindos.betterpvp.core.database.jooq.tables.GetClientAchievementRanks;
 import me.mykindos.betterpvp.core.database.jooq.tables.GetClientStats;
 import me.mykindos.betterpvp.core.database.jooq.tables.GetCombatData;
-import me.mykindos.betterpvp.core.database.jooq.tables.GetLogMessagesByContextAndAction;
-import me.mykindos.betterpvp.core.database.jooq.tables.GetLogMessagesByContextAndValue;
 import me.mykindos.betterpvp.core.database.jooq.tables.GetOfflineMessagesByTime;
 import me.mykindos.betterpvp.core.database.jooq.tables.GetTopDeaths;
 import me.mykindos.betterpvp.core.database.jooq.tables.GetTopHighestKillstreak;
@@ -51,8 +49,6 @@ import me.mykindos.betterpvp.core.database.jooq.tables.Ignores;
 import me.mykindos.betterpvp.core.database.jooq.tables.KillContributions;
 import me.mykindos.betterpvp.core.database.jooq.tables.Kills;
 import me.mykindos.betterpvp.core.database.jooq.tables.LedgerEntries;
-import me.mykindos.betterpvp.core.database.jooq.tables.Logs;
-import me.mykindos.betterpvp.core.database.jooq.tables.LogsContext;
 import me.mykindos.betterpvp.core.database.jooq.tables.OfflineMessages;
 import me.mykindos.betterpvp.core.database.jooq.tables.PlayerActivitySnapshots;
 import me.mykindos.betterpvp.core.database.jooq.tables.PlayerCooldowns;
@@ -83,8 +79,6 @@ import me.mykindos.betterpvp.core.database.jooq.tables.records.GetAchievementCom
 import me.mykindos.betterpvp.core.database.jooq.tables.records.GetClientAchievementRanksRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.GetClientStatsRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.GetCombatDataRecord;
-import me.mykindos.betterpvp.core.database.jooq.tables.records.GetLogMessagesByContextAndActionRecord;
-import me.mykindos.betterpvp.core.database.jooq.tables.records.GetLogMessagesByContextAndValueRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.GetOfflineMessagesByTimeRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.GetTopDeathsRecord;
 import me.mykindos.betterpvp.core.database.jooq.tables.records.GetTopHighestKillstreakRecord;
@@ -399,116 +393,6 @@ public class Public extends SchemaImpl {
     ) {
         return me.mykindos.betterpvp.core.database.jooq.tables.GetCombatData.GET_COMBAT_DATA.call(
             clientUuid,
-            realmParam
-        );
-    }
-
-    /**
-     * The table <code>public.get_log_messages_by_context_and_action</code>.
-     */
-    public final GetLogMessagesByContextAndAction GET_LOG_MESSAGES_BY_CONTEXT_AND_ACTION = GetLogMessagesByContextAndAction.GET_LOG_MESSAGES_BY_CONTEXT_AND_ACTION;
-
-    /**
-     * Call <code>public.get_log_messages_by_context_and_action</code>.
-     */
-    public static Result<GetLogMessagesByContextAndActionRecord> GET_LOG_MESSAGES_BY_CONTEXT_AND_ACTION(
-          Configuration configuration
-        , String contextParam
-        , String valueParam
-        , String actionParam
-        , Integer realmParam
-    ) {
-        return configuration.dsl().selectFrom(me.mykindos.betterpvp.core.database.jooq.tables.GetLogMessagesByContextAndAction.GET_LOG_MESSAGES_BY_CONTEXT_AND_ACTION.call(
-              contextParam
-            , valueParam
-            , actionParam
-            , realmParam
-        )).fetch();
-    }
-
-    /**
-     * Get <code>public.get_log_messages_by_context_and_action</code> as a
-     * table.
-     */
-    public static GetLogMessagesByContextAndAction GET_LOG_MESSAGES_BY_CONTEXT_AND_ACTION(
-          String contextParam
-        , String valueParam
-        , String actionParam
-        , Integer realmParam
-    ) {
-        return me.mykindos.betterpvp.core.database.jooq.tables.GetLogMessagesByContextAndAction.GET_LOG_MESSAGES_BY_CONTEXT_AND_ACTION.call(
-            contextParam,
-            valueParam,
-            actionParam,
-            realmParam
-        );
-    }
-
-    /**
-     * Get <code>public.get_log_messages_by_context_and_action</code> as a
-     * table.
-     */
-    public static GetLogMessagesByContextAndAction GET_LOG_MESSAGES_BY_CONTEXT_AND_ACTION(
-          Field<String> contextParam
-        , Field<String> valueParam
-        , Field<String> actionParam
-        , Field<Integer> realmParam
-    ) {
-        return me.mykindos.betterpvp.core.database.jooq.tables.GetLogMessagesByContextAndAction.GET_LOG_MESSAGES_BY_CONTEXT_AND_ACTION.call(
-            contextParam,
-            valueParam,
-            actionParam,
-            realmParam
-        );
-    }
-
-    /**
-     * The table <code>public.get_log_messages_by_context_and_value</code>.
-     */
-    public final GetLogMessagesByContextAndValue GET_LOG_MESSAGES_BY_CONTEXT_AND_VALUE = GetLogMessagesByContextAndValue.GET_LOG_MESSAGES_BY_CONTEXT_AND_VALUE;
-
-    /**
-     * Call <code>public.get_log_messages_by_context_and_value</code>.
-     */
-    public static Result<GetLogMessagesByContextAndValueRecord> GET_LOG_MESSAGES_BY_CONTEXT_AND_VALUE(
-          Configuration configuration
-        , String contextParam
-        , String valueParam
-        , Integer realmParam
-    ) {
-        return configuration.dsl().selectFrom(me.mykindos.betterpvp.core.database.jooq.tables.GetLogMessagesByContextAndValue.GET_LOG_MESSAGES_BY_CONTEXT_AND_VALUE.call(
-              contextParam
-            , valueParam
-            , realmParam
-        )).fetch();
-    }
-
-    /**
-     * Get <code>public.get_log_messages_by_context_and_value</code> as a table.
-     */
-    public static GetLogMessagesByContextAndValue GET_LOG_MESSAGES_BY_CONTEXT_AND_VALUE(
-          String contextParam
-        , String valueParam
-        , Integer realmParam
-    ) {
-        return me.mykindos.betterpvp.core.database.jooq.tables.GetLogMessagesByContextAndValue.GET_LOG_MESSAGES_BY_CONTEXT_AND_VALUE.call(
-            contextParam,
-            valueParam,
-            realmParam
-        );
-    }
-
-    /**
-     * Get <code>public.get_log_messages_by_context_and_value</code> as a table.
-     */
-    public static GetLogMessagesByContextAndValue GET_LOG_MESSAGES_BY_CONTEXT_AND_VALUE(
-          Field<String> contextParam
-        , Field<String> valueParam
-        , Field<Integer> realmParam
-    ) {
-        return me.mykindos.betterpvp.core.database.jooq.tables.GetLogMessagesByContextAndValue.GET_LOG_MESSAGES_BY_CONTEXT_AND_VALUE.call(
-            contextParam,
-            valueParam,
             realmParam
         );
     }
@@ -947,16 +831,6 @@ public class Public extends SchemaImpl {
     public final LedgerEntries LEDGER_ENTRIES = LedgerEntries.LEDGER_ENTRIES;
 
     /**
-     * The table <code>public.logs</code>.
-     */
-    public final Logs LOGS = Logs.LOGS;
-
-    /**
-     * The table <code>public.logs_context</code>.
-     */
-    public final LogsContext LOGS_CONTEXT = LogsContext.LOGS_CONTEXT;
-
-    /**
      * The table <code>public.offline_messages</code>.
      */
     public final OfflineMessages OFFLINE_MESSAGES = OfflineMessages.OFFLINE_MESSAGES;
@@ -1131,8 +1005,6 @@ public class Public extends SchemaImpl {
             GetClientAchievementRanks.GET_CLIENT_ACHIEVEMENT_RANKS,
             GetClientStats.GET_CLIENT_STATS,
             GetCombatData.GET_COMBAT_DATA,
-            GetLogMessagesByContextAndAction.GET_LOG_MESSAGES_BY_CONTEXT_AND_ACTION,
-            GetLogMessagesByContextAndValue.GET_LOG_MESSAGES_BY_CONTEXT_AND_VALUE,
             GetOfflineMessagesByTime.GET_OFFLINE_MESSAGES_BY_TIME,
             GetTopDeaths.GET_TOP_DEATHS,
             GetTopHighestKillstreak.GET_TOP_HIGHEST_KILLSTREAK,
@@ -1146,8 +1018,6 @@ public class Public extends SchemaImpl {
             KillContributions.KILL_CONTRIBUTIONS,
             Kills.KILLS,
             LedgerEntries.LEDGER_ENTRIES,
-            Logs.LOGS,
-            LogsContext.LOGS_CONTEXT,
             OfflineMessages.OFFLINE_MESSAGES,
             PlayerActivitySnapshots.PLAYER_ACTIVITY_SNAPSHOTS,
             PlayerCooldowns.PLAYER_COOLDOWNS,

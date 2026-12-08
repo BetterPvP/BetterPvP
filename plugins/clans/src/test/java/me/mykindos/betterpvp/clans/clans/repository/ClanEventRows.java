@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.clans.repository;
 import me.mykindos.betterpvp.core.database.Database;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jooq.DSLContext;
 
 import java.util.List;
 import java.util.UUID;
@@ -20,7 +21,11 @@ public final class ClanEventRows {
     }
 
     public static @NotNull List<Row> of(@NotNull Database database, long clan) {
-        return database.getDslContext().fetch("""
+        return of(database.getDslContext(), clan);
+    }
+
+    public static @NotNull List<Row> of(@NotNull DSLContext ctx, long clan) {
+        return ctx.fetch("""
                         SELECT e.type, e.clan, a.uuid, t.uuid, e.target_clan, e.data ->> 'clan_name',
                                e.data ->> 'target_clan_name', e.data ->> 'rank', e.data ->> 'chunk',
                                e.data ->> 'location', e.data ->> 'message'

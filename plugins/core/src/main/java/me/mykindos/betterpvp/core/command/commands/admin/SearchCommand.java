@@ -11,10 +11,8 @@ import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDController;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDItem;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.logging.LogContext;
-import me.mykindos.betterpvp.core.logging.item.ItemAction;
 import me.mykindos.betterpvp.core.logging.item.ItemEventRepository;
-import me.mykindos.betterpvp.core.logging.menu.CachedLogMenu;
-import me.mykindos.betterpvp.core.logging.repository.LogRepository;
+import me.mykindos.betterpvp.core.logging.menu.ItemTrailMenu;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.kyori.adventure.text.Component;
@@ -61,12 +59,10 @@ public class SearchCommand extends Command {
         private static final Pattern ID_PART = Pattern.compile("[0-9a-fA-F-]+");
 
         private final ItemEventRepository itemEvents;
-        private final LogRepository logRepository;
 
         @Inject
-        SearchItemSubCommand(ItemEventRepository itemEvents, LogRepository logRepository) {
+        SearchItemSubCommand(ItemEventRepository itemEvents) {
             this.itemEvents = itemEvents;
-            this.logRepository = logRepository;
         }
 
         @Override
@@ -126,8 +122,8 @@ public class SearchCommand extends Command {
             if (matches.size() == 1) {
                 final ItemEventRepository.ItemMatch match = matches.getFirst();
                 final String title = Objects.requireNonNullElse(match.name(), match.id());
-                new CachedLogMenu(title, LogContext.ITEM, match.id(), ItemAction.PREFIX, CachedLogMenu.ITEM,
-                        logRepository, null).show(player);
+                new ItemTrailMenu(title, LogContext.ITEM, match.id(), JavaPlugin.getPlugin(Core.class), itemEvents, null)
+                        .show(player);
                 return;
             }
 
@@ -157,13 +153,12 @@ public class SearchCommand extends Command {
 
         private final Core plugin;
         private final ClientManager clientManager;
-        private final LogRepository logRepository;
+        private final ItemEventRepository itemEvents;
 
         @Inject
-        SearchPlayerSubCommand(Core plugin, ClientManager clientManager, LogRepository logRepository) {
-            this.plugin = plugin;
+        SearchPlayerSubCommand(ClientManager clientManager, ItemEventRepository itemEvents) {
             this.clientManager = clientManager;
-            this.logRepository = logRepository;
+            this.itemEvents = itemEvents;
         }
 
         @Override
@@ -195,9 +190,10 @@ public class SearchCommand extends Command {
                     }
 
                     Client targetClient = clientOptional.get();
-                    CachedLogMenu cachedLogMenu = new CachedLogMenu(targetClient.getName(), LogContext.CLIENT, targetClient.getUniqueId().toString(), ItemAction.PREFIX, CachedLogMenu.ITEM, logRepository, null);
-                    UtilServer.runTask(plugin, () -> {
-                        cachedLogMenu.show(player);
+                    ItemTrailMenu trail = new ItemTrailMenu(targetClient.getName(), LogContext.CLIENT,
+                            targetClient.getUniqueId().toString(), JavaPlugin.getPlugin(Core.class), itemEvents, null);
+                    UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> {
+                        trail.show(player);
                     });
                 });
             });

@@ -17,9 +17,12 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
-public class LogRepositoryMenu extends AbstractPagedGui<Item> implements Windowed {
+/**
+ * The item, players and place of one step in an item's trail, each a button that opens their own trail or teleports.
+ */
+public class ItemStepMenu extends AbstractPagedGui<Item> implements Windowed {
     private final String title;
-    public LogRepositoryMenu(@NotNull String title, List<? extends PreviousableButton> pool, Windowed previous) {
+    public ItemStepMenu(@NotNull String title, List<? extends PreviousableButton> pool, Windowed previous) {
         super(9, 3, false, new Structure(
                 "# # # # # # # # #",
                 "# x x x x x x x #",

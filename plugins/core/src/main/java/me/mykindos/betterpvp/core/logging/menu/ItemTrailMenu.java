@@ -10,13 +10,13 @@ import me.mykindos.betterpvp.core.inventory.item.Item;
 import me.mykindos.betterpvp.core.inventory.item.impl.SimpleItem;
 import me.mykindos.betterpvp.core.logging.CachedLog;
 import me.mykindos.betterpvp.core.logging.LogContext;
-import me.mykindos.betterpvp.core.logging.menu.button.CachedLogButton;
+import me.mykindos.betterpvp.core.logging.item.ItemEventRepository;
+import me.mykindos.betterpvp.core.logging.menu.button.ItemTrailStepButton;
 import me.mykindos.betterpvp.core.logging.menu.button.RefreshButton;
 import me.mykindos.betterpvp.core.logging.menu.button.StringFilterButton;
 import me.mykindos.betterpvp.core.logging.menu.button.StringFilterValueButton;
 import me.mykindos.betterpvp.core.logging.menu.button.type.IRefreshButton;
 import me.mykindos.betterpvp.core.logging.menu.button.type.IStringFilterValueButton;
-import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import me.mykindos.betterpvp.core.menu.Menu;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -30,7 +30,6 @@ import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -39,23 +38,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
+/**
+ * The steps in an item's trail, read from {@code item_events}, newest first: one item's whole trail, or the steps a
+ * player took or had done to them. Steps can be narrowed to one action, or to one value of a context, such as a player.
+ */
 @CustomLog
-public class CachedLogMenu extends AbstractPagedGui<Item> implements Windowed {
-    public static final List<String> CLANS = List.of(
-            "All",
-            LogContext.CLAN_NAME,
-            LogContext.CLIENT_NAME
-    );
+public class ItemTrailMenu extends AbstractPagedGui<Item> implements Windowed {
 
-    public static final List<String> CLANS_ADMIN = List.of(
-            "All",
-            LogContext.CLAN_NAME,
-            LogContext.CLIENT_NAME,
-            LogContext.CLAN,
-            LogContext.CLIENT
-    );
-
-    public static final List<String> ITEM = List.of(
+    static final List<String> CATEGORIES = List.of(
             "All",
             LogContext.CLIENT_NAME,
             LogContext.ITEM,
@@ -67,14 +57,14 @@ public class CachedLogMenu extends AbstractPagedGui<Item> implements Windowed {
     private final String title;
     private final String key;
     private final String value;
-    private final @Nullable String actionFilter;
     private final BPvPPlugin plugin;
-    private final LogRepository logRepository;
+    private final ItemEventRepository itemEvents;
     private IContextFilterButton<StringContext> actionButton;
     private IContextFilterButton<StringContext> categoryButton;
     private IStringFilterValueButton valueButton;
 
-    public CachedLogMenu(@NotNull String title, String key, String value, @Nullable String actionFilter, List<String> contexts, BPvPPlugin plugin, LogRepository logRepository, Windowed previous) {
+    public ItemTrailMenu(@NotNull String title, String key, String value, BPvPPlugin plugin, ItemEventRepository itemEvents,
+                         Windowed previous) {
         super(9, 5, false, new Structure(
                 "# # # # # # A C V",
                 "# x x x x x x x #",
@@ -88,7 +78,7 @@ public class CachedLogMenu extends AbstractPagedGui<Item> implements Windowed {
                 .addIngredient('>', new PageForwardButton())
                 .addIngredient('R', new RefreshButton<>())
                 .addIngredient('A', new StringFilterButton<>("Select Action", 9, Material.ANVIL))
-                .addIngredient('C', new StringFilterButton<>("Select Category", contexts, 9, Material.WRITABLE_BOOK))
+                .addIngredient('C', new StringFilterButton<>("Select Category", CATEGORIES, 9, Material.WRITABLE_BOOK))
                 .addIngredient('V', new StringFilterValueButton<>(9)
                 )
         );
@@ -116,9 +106,8 @@ public class CachedLogMenu extends AbstractPagedGui<Item> implements Windowed {
         this.title = title;
         this.key = key;
         this.value = value;
-        this.actionFilter = actionFilter;
         this.plugin = plugin;
-        this.logRepository = logRepository;
+        this.itemEvents = itemEvents;
         setContent(List.of(new SimpleItem(ItemView.builder()
                 .material(Material.PAPER)
                 .displayName(Translations.component("core.menu.button.loading.name"))
@@ -132,9 +121,9 @@ public class CachedLogMenu extends AbstractPagedGui<Item> implements Windowed {
         valueButton.setSelectedContext(categoryButton.getSelectedFilter().getContext());
         valueButton.getContextValues().clear();
         future.completeAsync(() -> {
-            List<CachedLog> logs = logRepository.getLogsWithContextAndAction(key, value, actionFilter);
+            List<CachedLog> logs = new ArrayList<>(itemEvents.trail(key, value));
             if (LogContext.getAltContext(key) != null) {
-                logs.addAll(logRepository.getLogsWithContextAndAction(LogContext.getAltContext(key), value, actionFilter));
+                logs.addAll(itemEvents.trail(LogContext.getAltContext(key), value));
                 logs.sort(Comparator.comparingLong(CachedLog::getTimestamp).reversed());
             }
             logs.forEach(cachedLog -> {
@@ -171,7 +160,7 @@ public class CachedLogMenu extends AbstractPagedGui<Item> implements Windowed {
                                 altContextString != null && altContextString.equals(selectedValue));
 
                     })
-                    .map(cachedLog -> new CachedLogButton(cachedLog, logRepository, this))
+                    .map(cachedLog -> new ItemTrailStepButton(cachedLog, itemEvents, this))
                     .map(Item.class::cast).toList();
         }, task -> UtilServer.runTaskAsync(plugin, task));
         future = future.exceptionally((throwable -> {

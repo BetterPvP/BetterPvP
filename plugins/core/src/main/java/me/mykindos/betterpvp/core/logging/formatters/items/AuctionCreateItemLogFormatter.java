@@ -6,10 +6,10 @@ import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.logging.CachedLog;
 import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.logging.formatters.ILogFormatter;
-import me.mykindos.betterpvp.core.logging.menu.LogRepositoryMenu;
+import me.mykindos.betterpvp.core.logging.menu.ItemStepMenu;
 import me.mykindos.betterpvp.core.logging.menu.button.PlayerItemButton;
 import me.mykindos.betterpvp.core.logging.menu.button.UUIDItemButton;
-import me.mykindos.betterpvp.core.logging.repository.LogRepository;
+import me.mykindos.betterpvp.core.logging.item.ItemEventRepository;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.PreviousableButton;
 import me.mykindos.betterpvp.core.menu.Windowed;
@@ -45,7 +45,7 @@ public class AuctionCreateItemLogFormatter implements ILogFormatter {
     }
 
     @Override
-    public Description getDescription(CachedLog cachedLog, LogRepository logRepository, Windowed previous) {
+    public Description getDescription(CachedLog cachedLog, ItemEventRepository itemEvents, Windowed previous) {
         HashMap<String, String> context = cachedLog.getContext();
         List<Component> lore = List.of(
                 UtilMessage.DIVIDER,
@@ -64,8 +64,8 @@ public class AuctionCreateItemLogFormatter implements ILogFormatter {
         );
 
         List<? extends PreviousableButton> buttons = List.of(
-                new UUIDItemButton(context.get(LogContext.ITEM_NAME), context.get(LogContext.ITEM), JavaPlugin.getPlugin(Core.class), logRepository, previous),
-                new PlayerItemButton(context.get(LogContext.CLIENT_NAME), context.get(LogContext.CLIENT), "Creator", JavaPlugin.getPlugin(Core.class), logRepository, previous)
+                new UUIDItemButton(context.get(LogContext.ITEM_NAME), context.get(LogContext.ITEM), JavaPlugin.getPlugin(Core.class), itemEvents, previous),
+                new PlayerItemButton(context.get(LogContext.CLIENT_NAME), context.get(LogContext.CLIENT), "Creator", JavaPlugin.getPlugin(Core.class), itemEvents, previous)
         );
 
         ItemProvider itemProvider = ItemView.builder()
@@ -76,7 +76,7 @@ public class AuctionCreateItemLogFormatter implements ILogFormatter {
         return Description.builder()
                 .icon(itemProvider)
                 .clickFunction((click) -> {
-                    new LogRepositoryMenu(getAction(), buttons, previous).show(click.getPlayer());
+                    new ItemStepMenu(getAction(), buttons, previous).show(click.getPlayer());
                 })
                 .build();
     }

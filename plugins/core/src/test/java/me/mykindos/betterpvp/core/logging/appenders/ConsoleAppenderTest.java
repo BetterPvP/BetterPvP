@@ -50,6 +50,9 @@ class ConsoleAppenderTest {
 
     private static final AtomicLong IDS = new AtomicLong();
 
+    /** A Location holds its world weakly, so the test holds it to keep it from being collected mid-test. */
+    private final World world = mockWorld();
+
     @Test
     @DisplayName("a submitted line with an action and context is printed with them")
     void aLineWithContextIsPrintedWithIt() {
@@ -91,7 +94,6 @@ class ConsoleAppenderTest {
     @Test
     @DisplayName("the player, clan and place helpers put their context on the line")
     void playerClanAndPlaceContextIsPrinted() {
-        final World world = world();
         final PendingLog log = log("INFO", "allied").addClientContext(steve())
                 .addClientContext(alex(), true)
                 .addClanContext(clan(1, "Wolves"))
@@ -107,7 +109,7 @@ class ConsoleAppenderTest {
     @Test
     @DisplayName("the client, target and block helpers put their context on the line")
     void clientTargetAndBlockContextIsPrinted() {
-        final Location chest = new Location(world(), 1, 64, 2);
+        final Location chest = new Location(world, 1, 64, 2);
         final Block block = mock(Block.class);
         when(block.getType()).thenReturn(Material.CHEST);
         when(block.getLocation()).thenReturn(chest);
@@ -126,7 +128,7 @@ class ConsoleAppenderTest {
     @Test
     @DisplayName("the item helper puts the item's id and key on the line, and refuses an item without them")
     void itemAndBlockStateContextIsPrinted() {
-        final Location barrel = new Location(world(), 5, 60, 6);
+        final Location barrel = new Location(world, 5, 60, 6);
         final BlockState state = mock(BlockState.class);
         when(state.getType()).thenReturn(Material.BARREL);
         when(state.getLocation()).thenReturn(barrel);
@@ -208,7 +210,7 @@ class ConsoleAppenderTest {
     private static final UUID STEVE = UUID.fromString("00000000-0000-0000-0000-00000000005e");
     private static final UUID ALEX = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
 
-    private static World world() {
+    private static World mockWorld() {
         final World world = mock(World.class);
         when(world.getName()).thenReturn("world");
         return world;

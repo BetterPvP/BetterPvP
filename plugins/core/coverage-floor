@@ -1,3 +1,3 @@
 # Line coverage this module may not fall below, in percent. Only raise it. Checked by ./gradlew coverageFloors.
 core=66
-core.framework.economy=90
+core.framework.economy=91

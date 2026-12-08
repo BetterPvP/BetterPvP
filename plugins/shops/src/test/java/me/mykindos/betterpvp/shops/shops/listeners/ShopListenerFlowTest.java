@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Buying and selling at a shopkeeper reach the ledger and the player's inventory through the real listener. The ledger
- * entry names the item and quantity, and the trade leaves only a console line, nothing for the database log.
+ * entry names the item and quantity, and the trade leaves a console line.
  */
 class ShopListenerFlowTest {
 
@@ -103,7 +103,7 @@ class ShopListenerFlowTest {
     }
 
     @Test
-    void aPurchaseIsOnTheLedgerWithItsItemAndQuantityAndNotInTheDatabaseLog() {
+    void aPurchaseIsOnTheLedgerWithItsItemAndQuantity() {
         gamer.saveProperty(GamerProperty.BALANCE, 100);
 
         try (SubmittedLogs logs = SubmittedLogs.capture()) {
@@ -112,12 +112,11 @@ class ShopListenerFlowTest {
             assertEquals(List.of("minecraft:cobblestone x2 for " + 2 * cobblestone.getBuyPrice()), entries("shop.buy"));
             final List<PendingLog> lines = logs.startingWith("Mason purchased 2x minecraft:cobblestone");
             assertEquals(1, lines.size());
-            assertFalse(SubmittedLogs.keptInDatabase(lines.getFirst()));
         }
     }
 
     @Test
-    void aSaleIsOnTheLedgerWithItsItemAndQuantityAndNotInTheDatabaseLog() {
+    void aSaleIsOnTheLedgerWithItsItemAndQuantity() {
         player.getInventory().addItem(new ItemStack(Material.COBBLESTONE, 10));
 
         try (SubmittedLogs logs = SubmittedLogs.capture()) {
@@ -126,7 +125,6 @@ class ShopListenerFlowTest {
             assertEquals(List.of("minecraft:cobblestone x4 for " + 4 * cobblestone.getSellPrice()), entries("shop.sell"));
             final List<PendingLog> lines = logs.startingWith("Mason sold 4x minecraft:cobblestone");
             assertEquals(1, lines.size());
-            assertFalse(SubmittedLogs.keptInDatabase(lines.getFirst()));
         }
     }
 

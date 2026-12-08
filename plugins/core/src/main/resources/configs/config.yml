@@ -378,9 +378,6 @@ command:
     clear:
       enabled: true
       requiredRank: ADMIN
-  logpurge:
-    enabled: true
-    requiredRank: ADMIN
   offlinemessages:
     enabled: true
     requiredRank: PLAYER

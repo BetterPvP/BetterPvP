@@ -15,8 +15,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiFunction;
 
 /**
- * Deletes logs and history past their retention, a small batch at a time with a pause between batches, until nothing
- * past the cutoff is left.
+ * Deletes world logs and activity snapshots past their retention, a small batch at a time with a pause between batches,
+ * until nothing past the cutoff is left.
  * <p>
  * Every server of a realm runs this, but each batch first takes a transaction-scoped advisory lock for its table and
  * realm. A server that can't get it stops, since another one is already purging, so only one does the work. Runs that
@@ -50,8 +50,6 @@ public class DataRetention {
             final RetentionConfig settings = config.get();
             final long now = System.currentTimeMillis();
             purgeWorldLogs(now - TimeUnit.DAYS.toMillis(settings.getWorldLogDays()));
-            purgeLogs(now - TimeUnit.DAYS.toMillis(settings.getLogDays()),
-                    now - TimeUnit.DAYS.toMillis(settings.getActionLogDays()));
             purgeActivitySnapshots(now - TimeUnit.DAYS.toMillis(settings.getActivitySnapshotDays()));
         } catch (Exception ex) {
             log.error("Failed to purge old logs", ex).submit();
@@ -80,24 +78,6 @@ public class DataRetention {
                     DELETE FROM world_logs_metadata m USING doomed d WHERE m.realm = {0} AND m.log_id = d.id
                 )
                 SELECT count(*) FROM doomed""", realm, cutoff, batch));
-    }
-
-    /**
-     * Deletes this realm's logs from at or before {@code cutoff}, keeping those with an action until {@code
-     * actionCutoff}. Their context goes with them through its cascading key.
-     */
-    public int purgeLogs(long cutoff, long actionCutoff) {
-        final int realm = Core.getCurrentRealm().getId();
-        return purge("logs", realm, (ctx, batch) -> count(ctx, """
-                WITH doomed AS (
-                    DELETE FROM logs WHERE id IN (
-                        SELECT id FROM logs
-                        WHERE realm = {0} AND log_time <= {1}
-                          AND (action IS NULL OR action = '' OR log_time <= {2})
-                        LIMIT {3})
-                    RETURNING id
-                )
-                SELECT count(*) FROM doomed""", realm, cutoff, Math.min(cutoff, actionCutoff), batch));
     }
 
     /** Deletes activity snapshots from at or before {@code cutoff}. They aren't kept per realm, so neither is the lock. */

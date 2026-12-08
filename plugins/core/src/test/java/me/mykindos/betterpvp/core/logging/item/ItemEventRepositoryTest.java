@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.logging.item;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.framework.feature.TestPostgres;
-import me.mykindos.betterpvp.core.logging.CachedLog;
 import me.mykindos.betterpvp.core.logging.LogContext;
 import me.mykindos.betterpvp.core.server.Realm;
 import me.mykindos.betterpvp.core.server.Season;
@@ -65,10 +64,10 @@ class ItemEventRepositoryTest {
                 event(SWORD, ItemAction.INVENTORY_MOVE, 1, null, null, "HOPPER", "(world, 4, 5, 6)"),
                 event(AXE, ItemAction.DROP, 0, ALICE, null, null, null)));
 
-        final List<CachedLog> trail = repository.trail(LogContext.ITEM, SWORD.toString());
+        final List<ItemTrailStep> trail = repository.trail(LogContext.ITEM, SWORD.toString());
 
         assertEquals(List.of("ITEM_INVENTORY_MOVE", "ITEM_DEATH_PLAYER", "ITEM_CONTAINER_STORE"),
-                trail.stream().map(CachedLog::getAction).toList());
+                trail.stream().map(ItemTrailStep::getAction).toList());
         assertEquals(NOW.minusSeconds(1).toEpochMilli(), trail.getFirst().getTimestamp());
         assertEquals(Map.of(LogContext.ITEM, SWORD.toString(), LogContext.ITEM_NAME, "core:sword",
                 LogContext.SERVER, "camp-1", LogContext.LOCATION, "(world, 1, 64, -2)", LogContext.BLOCK, "HOPPER",
@@ -105,7 +104,7 @@ class ItemEventRepositoryTest {
                         null, null, null, null),
                 event(SWORD, ItemAction.SPAWN, 0, stranger, null, null, null)));
 
-        final List<CachedLog> trail = repository.trail(LogContext.ITEM, SWORD.toString());
+        final List<ItemTrailStep> trail = repository.trail(LogContext.ITEM, SWORD.toString());
 
         assertEquals(List.of("ITEM_SPAWN"), actions(trail));
         assertEquals(stranger.toString(), trail.getFirst().getContext().get(LogContext.CLIENT_NAME));
@@ -188,8 +187,8 @@ class ItemEventRepositoryTest {
         assertEquals(2500, database.getDslContext().fetchCount(database.getDslContext().selectFrom("item_events")));
     }
 
-    private static List<String> actions(List<CachedLog> logs) {
-        return logs.stream().map(CachedLog::getAction).toList();
+    private static List<String> actions(List<ItemTrailStep> logs) {
+        return logs.stream().map(ItemTrailStep::getAction).toList();
     }
 
     /** A step {@code secondsAgo} seconds before now, at (world, 1, 64, -2) on camp-1. */

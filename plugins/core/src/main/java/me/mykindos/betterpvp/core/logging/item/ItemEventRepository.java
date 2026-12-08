@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.database.Database;
-import me.mykindos.betterpvp.core.logging.CachedLog;
 import me.mykindos.betterpvp.core.logging.LogContext;
 import org.jetbrains.annotations.Nullable;
 import org.jooq.Field;
@@ -99,7 +98,7 @@ public class ItemEventRepository {
      * steps done to them for {@link LogContext#TARGET_CLIENT}. Any other key, or a value that isn't an id, finds
      * nothing.
      */
-    public List<CachedLog> trail(String key, String value) {
+    public List<ItemTrailStep> trail(String key, String value) {
         final String column = switch (key) {
             case LogContext.ITEM -> "item_uuid";
             case LogContext.CLIENT -> "player_id";
@@ -126,7 +125,7 @@ public class ItemEventRepository {
     }
 
     /** Puts a row in the context keys the item formatters read. */
-    private static CachedLog toLog(Record row) {
+    private static ItemTrailStep toLog(Record row) {
         final ItemAction action = ItemAction.valueOf(row.get(1, String.class));
         final HashMap<String, String> context = new HashMap<>();
         context.put(LogContext.ITEM, row.get(2, String.class));
@@ -158,7 +157,7 @@ public class ItemEventRepository {
             default -> {
             }
         }
-        return new CachedLog("", action.logAction(), row.get(0, OffsetDateTime.class).toInstant().toEpochMilli(), context);
+        return new ItemTrailStep(action.logAction(), row.get(0, OffsetDateTime.class).toInstant().toEpochMilli(), context);
     }
 
     private static void putPlayer(HashMap<String, String> context, String idKey, String nameKey, @Nullable String id,

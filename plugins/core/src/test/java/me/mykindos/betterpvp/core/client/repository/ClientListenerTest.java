@@ -141,14 +141,13 @@ class ClientListenerTest {
     }
 
     @Test
-    @DisplayName("Logging in leaves a console line and nothing for the database log")
-    void loggingInWritesNoDatabaseLog() {
+    @DisplayName("Logging in leaves a console line")
+    void loggingInLeavesAConsoleLine() {
         try (SubmittedLogs logs = SubmittedLogs.capture()) {
             listener.onPlayerPreLogin(login(AsyncPlayerPreLoginEvent.Result.ALLOWED));
 
             final List<PendingLog> lines = logs.startingWith("Steve (" + player.getUniqueId() + ") logged in");
             assertEquals(1, lines.size());
-            assertFalse(SubmittedLogs.keptInDatabase(lines.getFirst()));
             assertEquals("", lines.getFirst().getAction());
         }
     }

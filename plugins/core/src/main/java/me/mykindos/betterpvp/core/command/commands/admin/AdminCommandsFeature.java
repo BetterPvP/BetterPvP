@@ -5,7 +5,7 @@ import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
 /**
  * Staff commands: messaging and replying across the network, vanish, broadcasts, custom effects and items, finding,
- * freezing, kicking and sending players, viewing inventories and item info, searching and purging logs, switching
+ * freezing, kicking and sending players, viewing inventories and item info, searching the item trail, switching
  * servers, setting the spawn, testing dialogs, showing which server and role a player is on, and /core for
  * reloading core and republishing the content manifest.
  */
@@ -25,7 +25,6 @@ public final class AdminCommandsFeature extends BaseFeature {
             InvSeeCommand invSeeCommand,
             ItemInfoCommand itemInfoCommand,
             KickCommand kickCommand,
-            LogPurgeCommand logPurgeCommand,
             SearchCommand searchCommand,
             SendCommand sendCommand,
             ServerCommand serverCommand,
@@ -34,8 +33,8 @@ public final class AdminCommandsFeature extends BaseFeature {
             NetworkCompletions completions) {
         command(adminMessageCommand, adminReplyCommand, adminVanishCommand, broadcastCommand,
                 coreCommand, customEffectCommand, customGiveCommand, dialogTestCommand, findCommand, freezeCommand,
-                invSeeCommand, itemInfoCommand, kickCommand, logPurgeCommand, searchCommand, sendCommand, serverCommand,
-                setSpawnCommand, whereAmICommand);
+                invSeeCommand, itemInfoCommand, kickCommand, searchCommand, sendCommand, serverCommand, setSpawnCommand,
+                whereAmICommand);
         // Keeps the network-wide name and server completions the admin commands offer fresh.
         tick(completions);
     }

@@ -72,7 +72,7 @@ class UnownedSiteDrainMoveTest {
         when(directory.isShared()).thenReturn(true);
         when(hosts.hostFor(anyString(), anyLong(), anyBoolean(), anyString()))
                 .thenReturn(CompletableFuture.completedFuture(Optional.of("spawn-2")));
-        when(placement.sendAll(any(), any())).thenReturn(CompletableFuture.completedFuture(true));
+        when(placement.sendEach(any(), any())).thenReturn(CompletableFuture.completedFuture(List.of()));
         when(route.sendOn(any())).thenReturn(CompletableFuture.completedFuture(null));
     }
 
@@ -92,7 +92,7 @@ class UnownedSiteDrainMoveTest {
         assertTrue(drain.isClaimed(first));
         assertTrue(drain.isClaimed(second));
         final ArgumentCaptor<SiteHandle> handle = ArgumentCaptor.forClass(SiteHandle.class);
-        verify(placement).sendAll(eqPlayers(first, second), handle.capture());
+        verify(placement).sendEach(eqPlayers(first, second), handle.capture());
         assertEquals("spawn-2", handle.getValue().getServer());
         assertEquals(SiteKey.of("spawn"), handle.getValue().getKey());
         assertEquals(SiteHandle.PENDING, handle.getValue().getInstanceId());
@@ -111,7 +111,7 @@ class UnownedSiteDrainMoveTest {
                 .thenReturn(CompletableFuture.completedFuture(Optional.of("spawn-1")));
         assertFalse(move.move(spawn.getKey(), List.of(second)).join());
 
-        verify(placement, never()).sendAll(any(), any());
+        verify(placement, never()).sendEach(any(), any());
         verify(route).sendOn(List.of(first));
         verify(route).sendOn(List.of(second));
     }
@@ -119,14 +119,25 @@ class UnownedSiteDrainMoveTest {
     @Test
     @DisplayName("a placement that fails or refuses sends them by the drain route instead")
     void failedPlacement() {
-        when(placement.sendAll(any(), any())).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("down")));
+        when(placement.sendEach(any(), any())).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("down")));
         assertFalse(move.move(spawn.getKey(), List.of(first)).join());
 
-        when(placement.sendAll(any(), any())).thenReturn(CompletableFuture.completedFuture(false));
+        when(placement.sendEach(any(), any())).thenReturn(CompletableFuture.completedFuture(List.of(second)));
         assertFalse(move.move(spawn.getKey(), List.of(second)).join());
 
         verify(route).sendOn(List.of(first));
         verify(route).sendOn(List.of(second));
+    }
+
+    @Test
+    @DisplayName("when only some could be sent, only those left behind go by the drain route")
+    void partlySent() {
+        when(placement.sendEach(any(), any())).thenReturn(CompletableFuture.completedFuture(List.of(second)));
+
+        assertFalse(move.move(spawn.getKey(), List.of(first, second)).join());
+
+        verify(route).sendOn(List.of(second));
+        verify(route, never()).sendOn(List.of(first, second));
     }
 
     @Test
@@ -143,7 +154,7 @@ class UnownedSiteDrainMoveTest {
         move.onDrain(drain);
 
         assertFalse(drain.isClaimed(camper));
-        verify(placement).sendAll(eqPlayers(second), any());
+        verify(placement).sendEach(eqPlayers(second), any());
     }
 
     @Test

@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.IntStream;
 
 /**
  * Moves a player from this server to another one.
@@ -39,12 +40,25 @@ public interface PlayerTransfer {
      */
     default @NotNull CompletableFuture<Boolean> transferAll(@NotNull Collection<Player> travellers,
                                                             @NotNull String server) {
-        final List<CompletableFuture<Boolean>> sent = travellers.stream()
-                .map(traveller -> transfer(traveller, server))
+        return transferEach(travellers, server).thenApply(unsent -> !travellers.isEmpty() && unsent.isEmpty());
+    }
+
+    /**
+     * Sends several, answering with those who were not sent. The others are on their way, so a caller falls back for
+     * these alone rather than moving the ones already leaving a second time.
+     */
+    default @NotNull CompletableFuture<List<Player>> transferEach(@NotNull Collection<Player> travellers,
+                                                                  @NotNull String server) {
+        final List<Player> party = List.copyOf(travellers);
+        final List<CompletableFuture<Boolean>> sent = party.stream()
+                .map(traveller -> transfer(traveller, server).exceptionally(error -> false))
                 .toList();
 
         return CompletableFuture.allOf(sent.toArray(CompletableFuture[]::new))
-                .thenApply(ignored -> !sent.isEmpty() && sent.stream().allMatch(each -> Boolean.TRUE.equals(each.join())));
+                .thenApply(ignored -> IntStream.range(0, party.size())
+                        .filter(index -> !Boolean.TRUE.equals(sent.get(index).join()))
+                        .mapToObj(party::get)
+                        .toList());
     }
 
     /** Whether a transfer requested right now would go anywhere. */

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -35,6 +36,13 @@ class PlayerTransferTest {
     @DisplayName("everybody sent is a party sent")
     void everybodySentIsSent() {
         assertTrue(refusing(Set.of()).transferAll(List.of(first, second), "camp-2").join());
+    }
+
+    @Test
+    @DisplayName("sending each answers with exactly those who were not sent")
+    void sendingEachNamesThoseLeftBehind() {
+        assertEquals(List.of(second), refusing(Set.of(second)).transferEach(List.of(first, second), "camp-2").join());
+        assertEquals(List.of(), refusing(Set.of()).transferEach(List.of(first, second), "camp-2").join());
     }
 
     private static PlayerTransfer refusing(Set<Player> refused) {

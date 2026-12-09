@@ -16,6 +16,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -55,7 +56,7 @@ class VoyageLandfallTest {
     @Test
     @DisplayName("a crew sent to another server keeps the staging world until the proxy has moved them")
     void aRemoteLandfallWaitsForTheCrewToLeave() {
-        when(destination.setAshore(any())).thenReturn(CompletableFuture.completedFuture(true));
+        when(destination.setAshore(any())).thenReturn(CompletableFuture.completedFuture(List.of()));
 
         service.makeLandfall(voyage);
         verify(ocean, never()).release(OCEAN);
@@ -68,7 +69,7 @@ class VoyageLandfallTest {
     @Test
     @DisplayName("a crew that could not be sent is turned back, and the world goes only once they are out of it")
     void aFailedLandfallTurnsBackBeforeTheWorldGoes() {
-        when(destination.setAshore(any())).thenReturn(CompletableFuture.completedFuture(false));
+        when(destination.setAshore(any())).thenReturn(CompletableFuture.completedFuture(List.of(sailor)));
 
         service.makeLandfall(voyage);
         verify(sailors).move(any(), any());
@@ -80,9 +81,24 @@ class VoyageLandfallTest {
     }
 
     @Test
+    @DisplayName("of a crew sent in part, only those left behind are turned back")
+    void aPartLandfallTurnsBackOnlyThoseLeftBehind() {
+        final Player ashore = mock(Player.class);
+        when(ashore.isOnline()).thenReturn(true);
+        when(ashore.getWorld()).thenReturn(water);
+        when(sailors.stillIn(any(), anyString())).thenReturn(List.of(ashore, sailor));
+        when(destination.setAshore(any())).thenReturn(CompletableFuture.completedFuture(List.of(sailor)));
+
+        service.makeLandfall(voyage);
+
+        verify(sailors).move(eq(sailor), any());
+        verify(sailors, never()).move(eq(ashore), any());
+    }
+
+    @Test
     @DisplayName("a crew that never leaves does not keep the world forever")
     void aStuckCrewDoesNotKeepTheWorldForever() {
-        when(destination.setAshore(any())).thenReturn(CompletableFuture.completedFuture(true));
+        when(destination.setAshore(any())).thenReturn(CompletableFuture.completedFuture(List.of()));
         service.makeLandfall(voyage);
 
         service.releaseEmptied(System.currentTimeMillis() + 5_000);

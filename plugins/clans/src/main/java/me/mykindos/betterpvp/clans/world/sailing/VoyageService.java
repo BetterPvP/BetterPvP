@@ -205,7 +205,7 @@ public class VoyageService implements Listener {
      * server is before they have gone
      */
     private @NotNull CompletableFuture<Boolean> landfall(@NotNull Voyage voyage, @NotNull List<Player> crew) {
-        final CompletableFuture<Boolean> ashore;
+        final CompletableFuture<List<Player>> ashore;
         try {
             ashore = voyage.getDestination().setAshore(crew);
         } catch (RuntimeException exception) {
@@ -214,17 +214,19 @@ public class VoyageService implements Listener {
             return CompletableFuture.failedFuture(exception);
         }
 
-        return ashore.thenCompose(landed -> {
-            if (Boolean.TRUE.equals(landed)) {
-                crew.forEach(sailor -> cues.landfall(sailor, voyage.getDestination().displayName()));
+        return ashore.thenCompose(left -> {
+            crew.stream()
+                    .filter(sailor -> !left.contains(sailor))
+                    .forEach(sailor -> cues.landfall(sailor, voyage.getDestination().displayName()));
+            if (left.isEmpty()) {
                 return CompletableFuture.completedFuture(true);
             }
 
             // The destination refused them and the world they are standing in is about to be deleted. Returning them
             // to their origin is the only defined outcome: left in place they would be evacuated to whatever world
-            // the server falls back to.
+            // the server falls back to. Those who were sent are already on their way and are left to it.
             final List<CompletableFuture<Boolean>> back = new ArrayList<>();
-            for (Player sailor : crew) {
+            for (Player sailor : left) {
                 cues.noHarbour(sailor);
                 back.add(sailors.move(sailor, sailors.turnBack(sailor)));
             }

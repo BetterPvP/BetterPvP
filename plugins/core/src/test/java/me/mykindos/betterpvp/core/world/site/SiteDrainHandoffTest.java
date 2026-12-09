@@ -63,11 +63,11 @@ class SiteDrainHandoffTest {
             return CompletableFuture.completedFuture(
                     new SiteHandle(UUID.randomUUID(), key, "camp-b", "camps/" + key.getOwnerId()));
         });
-        when(placement.sendAll(any(), any())).thenAnswer(call -> {
+        when(placement.sendEach(any(), any())).thenAnswer(call -> {
             final List<Player> sent = List.copyOf(call.getArgument(0));
             final SiteHandle handle = call.getArgument(1);
             steps.add("send " + sent.size() + " to " + handle.getServer());
-            return CompletableFuture.completedFuture(true);
+            return CompletableFuture.completedFuture(List.of());
         });
     }
 
@@ -145,6 +145,19 @@ class SiteDrainHandoffTest {
         when(route.sendOn(any())).thenReturn(CompletableFuture.completedFuture(null));
 
         assertFalse(handoff.handOff(one, List.of(stuck)).join());
+        verify(route).sendOn(List.of(stuck));
+    }
+
+    @Test
+    @DisplayName("of a camp's players, only those who could not be sent go by the drain route")
+    void onlyThoseLeftBehindGoByTheDrainRoute() {
+        final Player sent = player();
+        final Player stuck = player();
+        final SiteInstance one = camp(1, CompletableFuture.completedFuture(null), sent, stuck);
+        doReturn(CompletableFuture.completedFuture(List.of(stuck))).when(placement).sendEach(any(), any());
+        when(route.sendOn(any())).thenReturn(CompletableFuture.completedFuture(null));
+
+        assertFalse(handoff.handOff(one, List.of(sent, stuck)).join());
         verify(route).sendOn(List.of(stuck));
     }
 

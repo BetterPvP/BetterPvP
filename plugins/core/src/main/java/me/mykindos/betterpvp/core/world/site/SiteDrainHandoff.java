@@ -82,14 +82,15 @@ public class SiteDrainHandoff implements Listener {
 
         return released
                 .thenCompose(unused -> placement.locate(key, party))
-                .thenCompose(handle -> placement.sendAll(stillOnline(inside), handle))
+                .thenCompose(handle -> placement.sendEach(stillOnline(inside), handle))
                 .exceptionally(ex -> {
                     log.error("Could not move site {} off this server, sending its players on", key, ex).submit();
-                    return false;
+                    return inside;
                 })
-                .thenCompose(placed -> Boolean.TRUE.equals(placed)
+                // Only those left behind: the others are already on their way, and a second move would race it
+                .thenCompose(left -> left.isEmpty()
                         ? CompletableFuture.completedFuture(true)
-                        : route.sendOn(stillOnline(inside)).thenApply(unused -> false));
+                        : route.sendOn(stillOnline(left)).thenApply(unused -> false));
     }
 
     private @NotNull List<Player> playersIn(@NotNull SiteInstance instance) {

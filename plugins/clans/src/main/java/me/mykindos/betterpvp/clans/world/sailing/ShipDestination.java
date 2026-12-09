@@ -96,12 +96,12 @@ public class ShipDestination implements Destination, Landfall {
      * group that sailed together land together rather than on a copy each.
      */
     @Override
-    public @NotNull CompletableFuture<Boolean> setAshore(@NotNull List<Player> sailors) {
+    public @NotNull CompletableFuture<List<Player>> setAshore(@NotNull List<Player> sailors) {
         if (sailors.isEmpty()) {
-            return CompletableFuture.completedFuture(false);
+            return CompletableFuture.completedFuture(List.of());
         }
 
-        return placement.locate(siteKey, partyOf(sailors)).thenCompose(handle -> placement.sendAll(sailors, handle));
+        return placement.locate(siteKey, partyOf(sailors)).thenCompose(handle -> placement.sendEach(sailors, handle));
     }
 
     /**

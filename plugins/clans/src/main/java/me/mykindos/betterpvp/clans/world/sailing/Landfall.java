@@ -31,7 +31,7 @@ public interface Landfall {
      * the players still in the staging world.
      *
      * @param sailors the players still on the voyage, captain first
-     * @return whether they were placed. {@code false} returns them to their origin instead.
+     * @return those who could not be placed, who are returned to their origin instead. The rest have gone ashore.
      */
-    @NotNull CompletableFuture<Boolean> setAshore(@NotNull List<Player> sailors);
+    @NotNull CompletableFuture<List<Player>> setAshore(@NotNull List<Player> sailors);
 }

@@ -74,16 +74,17 @@ public class UnownedSiteDrainMove implements Listener {
         final String here = Core.getCurrentRealm().getServer().getName();
         return hosts.hostFor(key.getSiteId(), key.getOwnerId(), false, here)
                 .thenCompose(host -> host.isPresent() && !host.get().equals(here)
-                        ? placement.sendAll(stillOnline(inside), new SiteHandle(SiteHandle.PENDING, key, host.get(), ""))
-                        : CompletableFuture.completedFuture(false))
+                        ? placement.sendEach(stillOnline(inside), new SiteHandle(SiteHandle.PENDING, key, host.get(), ""))
+                        : CompletableFuture.completedFuture(inside))
                 .exceptionally(ex -> {
                     log.error("Could not move the players in site {} off this server, sending them on", key, ex)
                             .submit();
-                    return false;
+                    return inside;
                 })
-                .thenCompose(placed -> Boolean.TRUE.equals(placed)
+                // Only those left behind: the others are already on their way, and a second move would race it
+                .thenCompose(left -> left.isEmpty()
                         ? CompletableFuture.completedFuture(true)
-                        : route.sendOn(stillOnline(inside)).thenApply(unused -> false));
+                        : route.sendOn(stillOnline(left)).thenApply(unused -> false));
     }
 
     private static @NotNull List<Player> stillOnline(@NotNull List<Player> players) {

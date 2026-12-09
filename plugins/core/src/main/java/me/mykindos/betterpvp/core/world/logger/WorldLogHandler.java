@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 
 @Singleton
 @Getter
@@ -51,31 +52,27 @@ public class WorldLogHandler extends Manager<String, WorldLogSession> {
     private final HashMap<String, WorldLogFormatter> formatters = new HashMap<>();
 
     /** Every world log formatter. {@code WorldLogHandlerTest} fails when one is missing. */
-    static final List<Class<? extends WorldLogFormatter>> FORMATTERS = List.of(
-            BlockBreakWorldLogFormatter.class,
-            BlockDropItemWorldLogFormatter.class,
-            BlockExplodeWorldLogFormatter.class,
-            BlockPlaceWorldLogFormatter.class,
-            ContainerDepositItemWorldLogFormatter.class,
-            ContainerWithdrawItemWorldLogFormatter.class,
-            EntityDropItemWorldLogFormatter.class,
-            EntityPickupItemWorldLogFormatter.class,
-            InventoryMoveWorldLogFormatter.class,
-            InventoryPickupWorldLogFormatter.class,
-            ItemDespawnWorldLogFormatter.class,
-            ItemDispensedWorldLogFormatter.class);
+    static final List<Supplier<WorldLogFormatter>> FORMATTERS = List.of(
+            BlockBreakWorldLogFormatter::new,
+            BlockDropItemWorldLogFormatter::new,
+            BlockExplodeWorldLogFormatter::new,
+            BlockPlaceWorldLogFormatter::new,
+            ContainerDepositItemWorldLogFormatter::new,
+            ContainerWithdrawItemWorldLogFormatter::new,
+            EntityDropItemWorldLogFormatter::new,
+            EntityPickupItemWorldLogFormatter::new,
+            InventoryMoveWorldLogFormatter::new,
+            InventoryPickupWorldLogFormatter::new,
+            ItemDespawnWorldLogFormatter::new,
+            ItemDispensedWorldLogFormatter::new);
 
     @Inject
     WorldLogHandler(WorldLogRepository worldLogRepository) {
         this.worldLogRepository = worldLogRepository;
 
-        for (Class<? extends WorldLogFormatter> clazz : FORMATTERS) {
-            try {
-                WorldLogFormatter worldLogFormatter = clazz.getConstructor().newInstance();
-                formatters.put(worldLogFormatter.requiredAction(), worldLogFormatter);
-            }catch (Exception e){
-               log.error("Error loading WorldLogFormatter: " + clazz.getName()).submit();
-            }
+        for (Supplier<WorldLogFormatter> formatter : FORMATTERS) {
+            WorldLogFormatter worldLogFormatter = formatter.get();
+            formatters.put(worldLogFormatter.requiredAction(), worldLogFormatter);
         }
     }
 

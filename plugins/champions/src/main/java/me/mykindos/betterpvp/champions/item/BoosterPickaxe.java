@@ -29,8 +29,6 @@ public class BoosterPickaxe extends BaseItem implements Reloadable {
 
     private static final int DURABILITY = 1000;
 
-    private transient boolean registered;
-
     @Inject
     BoosterPickaxe(Champions champions) {
         super(translatableName("champions.item.booster-pickaxe.name"), ItemStack.of(Material.GOLDEN_PICKAXE), ItemGroup.TOOL, ItemRarity.UNCOMMON);
@@ -41,8 +39,6 @@ public class BoosterPickaxe extends BaseItem implements Reloadable {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
         final BaseItem goldBlock = itemFactory.getFallbackItem(Material.GOLD_BLOCK);
         final BaseItem stick = itemFactory.getFallbackItem(Material.STICK);
         String[] pattern = new String[] {

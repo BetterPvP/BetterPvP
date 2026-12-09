@@ -21,8 +21,6 @@ import org.jetbrains.annotations.NotNull;
 @Singleton
 @ItemKey("core:hammer")
 public class Hammer extends BaseItem {
-    private transient boolean registered;
-
     @Inject
     Hammer() {
         super(translatableName("core.item.hammer.name"), Item.builder(Material.PAPER).model("item/blacksmith_v2_hammer").build(), ItemGroup.TOOL, ItemRarity.COMMON);
@@ -32,8 +30,6 @@ public class Hammer extends BaseItem {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, CutStone cutStone) {
-        if (registered) return;
-        registered = true;
 
         final String[] pattern = new String[] {
                 "CCC",

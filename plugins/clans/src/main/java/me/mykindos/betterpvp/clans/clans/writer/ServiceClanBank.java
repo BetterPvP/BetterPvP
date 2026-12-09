@@ -39,6 +39,10 @@ public class ServiceClanBank implements ClanBank {
         this.clans = clans;
         this.ledger = ledger;
         this.clanManager = clanManager;
+    }
+
+    @Override
+    public void start() {
         ledger.hold(this::heldHere);
     }
 

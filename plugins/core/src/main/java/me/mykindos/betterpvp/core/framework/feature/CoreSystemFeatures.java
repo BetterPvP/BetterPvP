@@ -53,8 +53,8 @@ import me.mykindos.betterpvp.core.vote.VotingCratesFeature;
 
 /**
  * The features of core's commands, the framework, combat, effects, chat and the smaller systems: the packages every
- * core package the item and world lists don't name. Each lane of the move to Dagger adds its features to its own file,
- * one {@code @Binds @IntoMap @ClassKey} block per feature in class-name order, so lanes don't conflict.
+ * core package the item and world lists don't name, one {@code @Binds @IntoMap @ClassKey} block per feature in
+ * class-name order.
  */
 @Module(includes = PlayerStateModule.class)
 interface CoreSystemFeatures {

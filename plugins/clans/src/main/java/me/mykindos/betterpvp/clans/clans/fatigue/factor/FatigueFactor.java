@@ -10,7 +10,7 @@ import me.mykindos.betterpvp.clans.clans.fatigue.DeathContext;
  * how reckless a death is on its axis ({@link #evaluate}), and how much that
  * axis should count ({@link #getWeight()}). The
  * {@link me.mykindos.betterpvp.clans.clans.fatigue.BattleFatigueManager}
- * discovers implementations via a Guice {@code Multibinder} and combines them
+ * takes every implementation bound into a Dagger set and combines them
  * generically — it never names or special-cases a concrete factor. Adding a
  * factor is therefore: write the class, add one binding line. No other file
  * changes.

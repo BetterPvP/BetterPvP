@@ -20,8 +20,6 @@ import java.util.Map;
 @ItemKey("core:elderwood_core")
 public class ElderwoodCore extends BaseItem {
 
-    private transient boolean registered;
-
     @Inject
     ElderwoodCore() {
         super(translatableName("core.item.elderwood-core.name"), Item.model("elderwood_core"), ItemGroup.MATERIAL, ItemRarity.EPIC);
@@ -30,8 +28,6 @@ public class ElderwoodCore extends BaseItem {
     @Inject
     void registerRecipe(AnvilRecipeRegistry registry, ItemRegistry itemRegistry, ItemFactory itemFactory,
                         Blackroot blackroot) {
-        if (registered) return;
-        registered = true;
 
         final BaseItem stick = itemFactory.getFallbackItem(Material.STICK);
         final Map<BaseItem, Integer> ingredients = Map.of(

@@ -35,18 +35,18 @@ public class DiscoveryConfig {
     public static DiscoveryConfig read(ExtendedYamlConfiguration config) {
         return new DiscoveryConfig(
                 config.getOrSaveString("clans.discovery.limbo-template", "limbo"),
-                config.getOrSaveObject("clans.discovery.base-speed", 2.0, Double.class),
-                config.getOrSaveObject("clans.discovery.rudder-in-rate", 0.9, Double.class),
-                config.getOrSaveObject("clans.discovery.rudder-out-rate", 0.12, Double.class),
-                config.getOrSaveObject("clans.discovery.rudder-resistance", 0.65, Double.class),
-                config.getOrSaveObject("clans.discovery.max-yaw-rate", 14.0, Double.class),
-                config.getOrSaveObject("clans.discovery.hull-response", 1.6, Double.class),
-                config.getOrSaveObject("clans.discovery.turn-drag", 0.35, Double.class),
+                config.getOrSaveDouble("clans.discovery.base-speed", 2.0),
+                config.getOrSaveDouble("clans.discovery.rudder-in-rate", 0.9),
+                config.getOrSaveDouble("clans.discovery.rudder-out-rate", 0.12),
+                config.getOrSaveDouble("clans.discovery.rudder-resistance", 0.65),
+                config.getOrSaveDouble("clans.discovery.max-yaw-rate", 14.0),
+                config.getOrSaveDouble("clans.discovery.hull-response", 1.6),
+                config.getOrSaveDouble("clans.discovery.turn-drag", 0.35),
                 config.getOrSaveObject("clans.discovery.contest-window", 300_000L, Long.class),
                 config.getOrSaveObject("clans.discovery.wind-period-millis", 45_000L, Long.class),
-                config.getOrSaveObject("clans.discovery.wind-min-factor", 0.55, Double.class),
-                config.getOrSaveObject("clans.discovery.wind-max-factor", 1.50, Double.class),
-                config.getOrSaveObject("clans.discovery.wind-ease-rate", 0.25, Double.class));
+                config.getOrSaveDouble("clans.discovery.wind-min-factor", 0.55),
+                config.getOrSaveDouble("clans.discovery.wind-max-factor", 1.50),
+                config.getOrSaveDouble("clans.discovery.wind-ease-rate", 0.25));
     }
 
 }

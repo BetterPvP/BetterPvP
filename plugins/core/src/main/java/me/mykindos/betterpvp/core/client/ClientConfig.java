@@ -24,11 +24,11 @@ public class ClientConfig {
                 config.getOrSaveBoolean("achievements.enabled", true),
                 config.getOrSaveBoolean("stats.enabled", true),
                 config.getOrSaveBoolean("server.unlimitedPlayers", false),
-                config.getOrSaveObject("server.maxPlayers", 100, Integer.class),
+                config.getOrSaveInt("server.maxPlayers", 100),
                 config.getOrSaveString("core.pepper", ""),
-                config.getOrSaveObject("gamer.default.coins", 5000, Integer.class),
-                config.getOrSaveObject("gamer.default.fragments", 0, Integer.class),
-                config.getOrSaveObject("gamer.default.pvpprotection", 3600.0, Double.class),
+                config.getOrSaveInt("gamer.default.coins", 5000),
+                config.getOrSaveInt("gamer.default.fragments", 0),
+                config.getOrSaveDouble("gamer.default.pvpprotection", 3600.0),
                 config.getOrSaveString("tab.shop", "shop.betterpvp.net"));
     }
 

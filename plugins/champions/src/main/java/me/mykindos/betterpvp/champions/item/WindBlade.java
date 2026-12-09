@@ -55,8 +55,6 @@ public class WindBlade extends WeaponItem implements Reloadable {
 
     private final ZephyrFlightAbility zephyrFlightAbility;
     private final FeatherFeetAbility featherFeetAbility;
-    private transient boolean registered;
-
     @Inject
     WindBlade(Champions champions, ItemFactory itemFactory, ZephyrFlightAbility zephyrFlightAbility) {
         super(champions, translatableName("champions.item.wind-blade.name"), model, ItemRarity.LEGENDARY, List.of(Group.MELEE, Group.RANGED));
@@ -89,8 +87,6 @@ public class WindBlade extends WeaponItem implements Reloadable {
         final AetherCore aetherCore = itemRegistry.getItemByClass(AetherCore.class);
         final FeatherOfZephyr featherOfZephyr = itemRegistry.getItemByClass(FeatherOfZephyr.class);
         final DurakHandle durakHandle = itemRegistry.getItemByClass(DurakHandle.class);
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "F",
                 "A",

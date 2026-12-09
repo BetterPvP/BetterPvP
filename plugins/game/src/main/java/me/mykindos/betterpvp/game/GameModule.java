@@ -56,13 +56,13 @@ interface GameModule {
     @Provides
     @Singleton
     static TypedConfig<GameResultsConfig> gameResultsConfig(GamePlugin plugin) {
-        return TypedConfig.of(plugin, "config", GameResultsConfig::read);
+        return TypedConfig.of(plugin, GameResultsConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<HotBarLayoutConfig> hotBarLayoutConfig(GamePlugin plugin) {
-        return TypedConfig.of(plugin, "config", HotBarLayoutConfig::read);
+        return TypedConfig.of(plugin, HotBarLayoutConfig::read);
     }
 
 }

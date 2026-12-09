@@ -18,10 +18,10 @@ public class RepairConfig {
 
     public static RepairConfig read(ExtendedYamlConfiguration config) {
         return new RepairConfig(
-                config.getOrSaveObject("repair.requiredSwings", 3, Integer.class),
-                config.getOrSaveObject("repair.lifetimeMultiplier", 3, Integer.class),
-                config.getOrSaveObject("repair.baseFraction", 0.10, Double.class),
-                config.getOrSaveObject("repair.reinforcementsPerPurityOrder", 3, Integer.class));
+                config.getOrSaveInt("repair.requiredSwings", 3),
+                config.getOrSaveInt("repair.lifetimeMultiplier", 3),
+                config.getOrSaveDouble("repair.baseFraction", 0.10),
+                config.getOrSaveInt("repair.reinforcementsPerPurityOrder", 3));
     }
 
 }

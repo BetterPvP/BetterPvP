@@ -12,27 +12,23 @@ import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 
-@CustomLog
 /**
  * Registers a plugin's commands, built by its features, with Bukkit and the command manager, and reads each one's
  * enabled flag and required rank from the plugin's config.
  */
+@CustomLog
 public class CommandLoader {
 
     protected final BPvPPlugin plugin;
     protected final CommandManager commandManager;
-    protected final List<ICommand> tempCommands;
     private final ClientManager clientManager;
 
     public CommandLoader(BPvPPlugin plugin, CommandManager commandManager, ClientManager clientManager) {
         this.plugin = plugin;
         this.commandManager = commandManager;
         this.clientManager = clientManager;
-        this.tempCommands = new ArrayList<>();
     }
 
     /**
@@ -42,7 +38,6 @@ public class CommandLoader {
         try {
             register(command);
             loadSubCommandsConfig(command, "command." + command.getName().toLowerCase() + ".");
-            tempCommands.remove(command);
         } catch (Exception ex) {
             log.error("Failed to load command", ex).submit();
         }
@@ -66,7 +61,6 @@ public class CommandLoader {
         command.setEnabled(enabled);
         command.setRequiredRank(rank);
 
-        tempCommands.add(command);
         commandManager.addObject(command.getName().toLowerCase(), command);
 
         plugin.recordRegisteredCommand();

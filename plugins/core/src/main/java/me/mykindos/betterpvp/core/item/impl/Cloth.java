@@ -20,8 +20,6 @@ import java.util.Map;
 @Singleton
 @ItemKey("core:cloth")
 public class Cloth extends BaseItem {
-    private transient boolean registered;
-
     @Inject
     Cloth() {
         super(translatableName("core.item.cloth.name"), Item.model("cloth", 64), ItemGroup.MATERIAL, ItemRarity.COMMON);
@@ -29,8 +27,6 @@ public class Cloth extends BaseItem {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, TornCloth tornCloth) {
-        if (registered) return;
-        registered = true;
 
         registry.registerRecipe(new NamespacedKey("core", "cloth_from_wool"), getWoolRecipe(itemFactory));
         registry.registerRecipe(new NamespacedKey("core", "cloth_from_torn_cloth"),

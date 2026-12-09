@@ -16,6 +16,9 @@ import java.util.Objects;
 @CustomLog
 public class ExtendedYamlConfiguration extends YamlConfiguration {
 
+    // Set when a getOrSave read writes a missing default, so the owner knows the file needs saving.
+    private boolean defaultsWritten;
+
     @NotNull
     public static ExtendedYamlConfiguration loadConfiguration(@NotNull File file) {
         ExtendedYamlConfiguration config = new ExtendedYamlConfiguration();
@@ -42,16 +45,26 @@ public class ExtendedYamlConfiguration extends YamlConfiguration {
         if (isSet(path)) {
             return getString(path);
         } else {
-            set(path, defaultValue);
+            saveDefault(path, defaultValue);
             return defaultValue;
         }
     }
 
+    // A value that isn't a number reads as the default, as getOrSaveObject does.
     public int getOrSaveInt(@NotNull String path, int defaultValue) {
         if (isSet(path)) {
-            return getInt(path);
+            return getInt(path, defaultValue);
         } else {
-            set(path, defaultValue);
+            saveDefault(path, defaultValue);
+            return defaultValue;
+        }
+    }
+
+    public double getOrSaveDouble(@NotNull String path, double defaultValue) {
+        if (isSet(path)) {
+            return getDouble(path, defaultValue);
+        } else {
+            saveDefault(path, defaultValue);
             return defaultValue;
         }
     }
@@ -60,7 +73,7 @@ public class ExtendedYamlConfiguration extends YamlConfiguration {
         if (isSet(path)) {
             return getBoolean(path);
         } else {
-            set(path, defaultValue);
+            saveDefault(path, defaultValue);
             return defaultValue;
         }
     }
@@ -69,7 +82,7 @@ public class ExtendedYamlConfiguration extends YamlConfiguration {
         if (isSet(path)) {
             return getFloatList(path);
         } else {
-            set(path, defaultValue);
+            saveDefault(path, defaultValue);
             return defaultValue;
         }
     }
@@ -78,7 +91,7 @@ public class ExtendedYamlConfiguration extends YamlConfiguration {
     @NotNull
     public <T> T getOrSaveObject(@NotNull String path, @NotNull Object defaultValue, Class<T> type) {
         if (!isSet(path)) {
-            set(path, defaultValue);
+            saveDefault(path, defaultValue);
         }
 
         if (type == List.class) {
@@ -111,6 +124,22 @@ public class ExtendedYamlConfiguration extends YamlConfiguration {
 
         var result = getObject(path, type);
         return result == null ? (T) defaultValue : result;
+    }
+
+    /**
+     * Whether a getOrSave read has written a missing default since the last {@link #clearDefaultsWritten()}.
+     */
+    public boolean hasDefaultsWritten() {
+        return defaultsWritten;
+    }
+
+    public void clearDefaultsWritten() {
+        defaultsWritten = false;
+    }
+
+    private void saveDefault(String path, Object defaultValue) {
+        set(path, defaultValue);
+        defaultsWritten = true;
     }
 
     public ConfigurationSection getOrCreateSection(String path) {

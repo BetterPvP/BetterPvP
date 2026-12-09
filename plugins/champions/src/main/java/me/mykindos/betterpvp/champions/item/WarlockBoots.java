@@ -23,8 +23,6 @@ import org.bukkit.inventory.ItemStack;
 @FallbackItem(value = Material.NETHERITE_BOOTS, keepRecipes = true)
 public class WarlockBoots extends ArmorItem {
 
-    private transient boolean registered;
-
     @Inject
     WarlockBoots(Champions champions) {
         super(champions, translatableName("champions.item.warlock-boots.name"), ItemStack.of(Material.NETHERITE_BOOTS), ItemRarity.COMMON);
@@ -33,8 +31,6 @@ public class WarlockBoots extends ArmorItem {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
         final BaseItem ingot = itemFactory.getFallbackItem(Material.NETHERITE_INGOT);
 
         final ShapedCraftingRecipe.Builder builder = new ShapedCraftingRecipe.Builder(this, new String[] {

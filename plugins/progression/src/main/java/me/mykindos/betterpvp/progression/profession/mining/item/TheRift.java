@@ -60,8 +60,6 @@ public class TheRift extends BaseItem implements Reloadable {
     // Both interactions read from this through a shared Supplier so config reloads
     // propagate without re-wiring.
     private transient final Map<Material, Double> oreWeights = new LinkedHashMap<>();
-    private transient boolean registered;
-
     @EqualsAndHashCode.Exclude
     private final Progression progression;
 
@@ -196,8 +194,6 @@ public class TheRift extends BaseItem implements Reloadable {
         final VoidSphere voidSphere = itemFactory.getItemRegistry().getItemByClass(VoidSphere.class);
         final DurakHandle durakHandle = itemFactory.getItemRegistry().getItemByClass(DurakHandle.class);
         final MeridianOrb meridianOrb = itemFactory.getItemRegistry().getItemByClass(MeridianOrb.class);
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "VMV",
                 "VDV",

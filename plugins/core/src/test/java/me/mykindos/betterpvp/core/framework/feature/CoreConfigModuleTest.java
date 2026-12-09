@@ -47,6 +47,7 @@ class CoreConfigModuleTest {
         assertEquals(20, providers.size());
         assertEquals(providers.size(), reloadables.size());
         assertFalse(file.getKeys(false).isEmpty());
-        verify(core, atLeast(providers.size())).saveConfig();
+        // The defaults written into the empty file are saved to it
+        verify(core, atLeast(1)).saveConfig("config");
     }
 }

@@ -21,7 +21,7 @@ class StatBuilderTest {
                 .map(Class::getName)
                 .collect(Collectors.toCollection(TreeSet::new));
         final Set<String> listed = StatBuilder.BUILDABLE_STATS.stream()
-                .map(Class::getName)
+                .map(supplier -> supplier.get().getClass().getName())
                 .collect(Collectors.toCollection(TreeSet::new));
         assertEquals(found, listed);
     }

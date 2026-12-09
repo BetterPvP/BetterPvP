@@ -39,7 +39,7 @@ class CoinItemTest {
     void dropSettingsAreReadWithTheirDefaults() {
         final ExtendedYamlConfiguration config = mock(ExtendedYamlConfiguration.class);
         when(config.getOrSaveBoolean("clans.coins.dropCoinsOnDeath", true)).thenReturn(false);
-        when(config.getOrSaveObject("clans.coins.percentCoinsDroppedOnDeath", 0.10, Double.class)).thenReturn(0.25);
+        when(config.getOrSaveDouble("clans.coins.percentCoinsDroppedOnDeath", 0.10)).thenReturn(0.25);
 
         final CoinDropConfig settings = CoinDropConfig.read(config);
 

@@ -35,121 +35,121 @@ interface CoreConfigModule {
     @Provides
     @Singleton
     static TypedConfig<ActivityConfig> activityConfig(Core core) {
-        return TypedConfig.of(core, "config", ActivityConfig::read);
+        return TypedConfig.of(core, ActivityConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<AgonesConfig> agonesConfig(Core core) {
-        return TypedConfig.of(core, "config", AgonesConfig::read);
+        return TypedConfig.of(core, AgonesConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<ClientConfig> clientConfig(Core core) {
-        return TypedConfig.of(core, "config", ClientConfig::read);
+        return TypedConfig.of(core, ClientConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<CoinDropConfig> coinDropConfig(Core core) {
-        return TypedConfig.of(core, "config", CoinDropConfig::read);
+        return TypedConfig.of(core, CoinDropConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<CombatConfig> combatConfig(Core core) {
-        return TypedConfig.of(core, "config", CombatConfig::read);
+        return TypedConfig.of(core, CombatConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<CommandsConfig> commandsConfig(Core core) {
-        return TypedConfig.of(core, "config", CommandsConfig::read);
+        return TypedConfig.of(core, CommandsConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<CutsceneConfig> cutsceneConfig(Core core) {
-        return TypedConfig.of(core, "config", CutsceneConfig::read);
+        return TypedConfig.of(core, CutsceneConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<DiscordConfig> discordConfig(Core core) {
-        return TypedConfig.of(core, "config", DiscordConfig::read);
+        return TypedConfig.of(core, DiscordConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<EnergyConfig> energyConfig(Core core) {
-        return TypedConfig.of(core, "config", EnergyConfig::read);
+        return TypedConfig.of(core, EnergyConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<MetricsConfig> metricsConfig(Core core) {
-        return TypedConfig.of(core, "config", MetricsConfig::read);
+        return TypedConfig.of(core, MetricsConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<OverloadConfig> overloadConfig(Core core) {
-        return TypedConfig.of(core, "config", OverloadConfig::read);
+        return TypedConfig.of(core, OverloadConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<ProtectionConfig> protectionConfig(Core core) {
-        return TypedConfig.of(core, "config", ProtectionConfig::read);
+        return TypedConfig.of(core, ProtectionConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<RepairConfig> repairConfig(Core core) {
-        return TypedConfig.of(core, "config", RepairConfig::read);
+        return TypedConfig.of(core, RepairConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<ResourcePackConfig> resourcePackConfig(Core core) {
-        return TypedConfig.of(core, "config", ResourcePackConfig::read);
+        return TypedConfig.of(core, ResourcePackConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<SalvageConfig> salvageConfig(Core core) {
-        return TypedConfig.of(core, "config", SalvageConfig::read);
+        return TypedConfig.of(core, SalvageConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<TipConfig> tipConfig(Core core) {
-        return TypedConfig.of(core, "config", TipConfig::read);
+        return TypedConfig.of(core, TipConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<TradeConfig> tradeConfig(Core core) {
-        return TypedConfig.of(core, "config", TradeConfig::read);
+        return TypedConfig.of(core, TradeConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<TreeFellerConfig> treeFellerConfig(Core core) {
-        return TypedConfig.of(core, "config", TreeFellerConfig::read);
+        return TypedConfig.of(core, TreeFellerConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<UpdaterConfig> updaterConfig(Core core) {
-        return TypedConfig.of(core, "config", UpdaterConfig::read);
+        return TypedConfig.of(core, UpdaterConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<WorldConfig> worldConfig(Core core) {
-        return TypedConfig.of(core, "config", WorldConfig::read);
+        return TypedConfig.of(core, WorldConfig::read);
     }
 
 }

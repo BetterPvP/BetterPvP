@@ -5,7 +5,6 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.TypedConfig;
-import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Bukkit;
 
@@ -13,8 +12,10 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @CustomLog
 @Singleton
@@ -25,6 +26,7 @@ public class UpdateEventExecutor {
 
     public Map<Long, Integer> lastRunTimers = new HashMap<>();
     public List<UpdateEventContainer> updateEvents = new ArrayList<>();
+    private final Set<Object> scheduled = Collections.newSetFromMap(new IdentityHashMap<>());
 
     @Inject
     UpdateEventExecutor(Core core, TypedConfig<UpdaterConfig> updaterConfig) {
@@ -36,29 +38,22 @@ public class UpdateEventExecutor {
         UtilServer.runTaskTimer(core, this::executeUpdateEvents, 0, 1);
     }
 
-    public void loadPlugin(BPvPPlugin plugin) {
-        plugin.getListeners().forEach(this::register);
-        sort();
-    }
-
     /**
      * Schedules the {@link UpdateEvent} methods of any object. Call {@link #sort()} once a batch is registered.
      * <p>
-     * An object registered again keeps its one schedule. Features register their listeners here, and
-     * {@link #loadPlugin} then registers every listener the plugin holds, those included.
+     * An object registered again keeps its one schedule, since a feature may hand over one object as both a
+     * listener and a ticker.
      */
     public void register(Object target) {
+        if (!scheduled.add(target)) {
+            return;
+        }
         for (var method : target.getClass().getMethods()) {
             var updateEvent = method.getAnnotation(UpdateEvent.class);
-            if (updateEvent != null && !isRegistered(target, method)) {
+            if (updateEvent != null) {
                 updateEvents.add(new UpdateEventContainer(target, method, updateEvent));
             }
         }
-    }
-
-    private boolean isRegistered(Object target, Method method) {
-        return updateEvents.stream()
-                .anyMatch(entry -> entry.getInstance() == target && entry.getMethod().equals(method));
     }
 
     public void sort() {

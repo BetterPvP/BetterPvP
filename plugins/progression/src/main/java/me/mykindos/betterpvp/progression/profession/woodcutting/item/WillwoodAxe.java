@@ -29,8 +29,6 @@ import java.util.Set;
 @ItemKey("progression:willwood_axe")
 public class WillwoodAxe extends BaseItem {
 
-    private transient boolean registered;
-
     @Inject
     WillwoodAxe(TreeFellerInteraction interaction, RestrictedAccess restrictedAccess) {
         super(translatableName("progression.item.willwood-axe.name"), Item.model(Material.IRON_AXE, "willwood_axe"), ItemGroup.TOOL, ItemRarity.RARE);
@@ -46,8 +44,6 @@ public class WillwoodAxe extends BaseItem {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, TreeBark treeBark, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
         final BaseItem ironBlock = itemFactory.getFallbackItem(Material.IRON_BLOCK);
         final BaseItem goldBlock = itemFactory.getFallbackItem(Material.GOLD_BLOCK);
         final BaseItem stick = itemFactory.getFallbackItem(Material.STICK);

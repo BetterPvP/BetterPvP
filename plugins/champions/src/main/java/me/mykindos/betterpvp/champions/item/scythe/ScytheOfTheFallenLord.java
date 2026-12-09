@@ -55,8 +55,6 @@ public class ScytheOfTheFallenLord extends WeaponItem implements Reloadable {
                 .build());
     }
 
-    private transient boolean registered;
-
     private final LifestealAbility lifestealAbility;
     private final SoulHarvestAbility soulHarvestAbility;
     private final ItemFactory itemFactory;
@@ -143,8 +141,6 @@ public class ScytheOfTheFallenLord extends WeaponItem implements Reloadable {
         final BurntRemnant burntRemnant = itemRegistry.getItemByClass(BurntRemnant.class);
         final ReapersEdge reapersEdge = itemRegistry.getItemByClass(ReapersEdge.class);
         final DurakHandle durakHandle = itemRegistry.getItemByClass(DurakHandle.class);
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "BRR",
                 "D",

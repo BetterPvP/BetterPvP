@@ -32,7 +32,7 @@ public final class TipsFeature implements Feature {
     @Override
     public FeatureContent content() {
         return FeatureContent.builder()
-                .tips(tips.toArray(Tip[]::new))
+                .tips(tips)
                 .build();
     }
 

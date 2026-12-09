@@ -119,7 +119,7 @@ public class Residents implements WorldContent {
     /**
      * Adds residents to every world's content.
      */
-    void register() {
+    public void register() {
         contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this)));
     }
 

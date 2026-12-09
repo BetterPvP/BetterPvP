@@ -24,8 +24,6 @@ import me.mykindos.betterpvp.core.block.custom.PlacesBlock;
 public class WorkbenchItem extends BaseItem implements PlacesBlock {
 
     private static final ItemStack model;
-    private transient boolean registered;
-
     static {
         model = ItemStack.of(Material.PAPER);
         model.editMeta(meta -> {
@@ -47,8 +45,6 @@ public class WorkbenchItem extends BaseItem implements PlacesBlock {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, Cloth cloth) {
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "CCC",
                 "STS",

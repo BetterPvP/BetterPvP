@@ -66,6 +66,11 @@ public class LocalMessageBus implements MessageBus {
     }
 
     @Override
+    public void unsubscribe(@NotNull String topic, @NotNull Consumer<BusMessage> handler) {
+        subscribers.getOrDefault(topic, new ArrayList<>()).remove(handler);
+    }
+
+    @Override
     public void answer(@NotNull String topic, @NotNull Function<BusMessage, Optional<BusMessage>> responder) {
         responders.computeIfAbsent(topic, key -> new CopyOnWriteArrayList<>()).add(responder);
     }

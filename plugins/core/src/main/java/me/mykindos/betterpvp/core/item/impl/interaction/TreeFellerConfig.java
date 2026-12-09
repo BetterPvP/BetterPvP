@@ -14,8 +14,8 @@ public class TreeFellerConfig {
 
     public static TreeFellerConfig read(ExtendedYamlConfiguration config) {
         return new TreeFellerConfig(
-                config.getOrSaveObject("items.treeFeller.cooldown", 20.0, Double.class),
-                config.getOrSaveObject("items.treeFeller.maxBlocks", 35, Integer.class));
+                config.getOrSaveDouble("items.treeFeller.cooldown", 20.0),
+                config.getOrSaveInt("items.treeFeller.maxBlocks", 35));
     }
 
 }

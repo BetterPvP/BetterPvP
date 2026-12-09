@@ -53,7 +53,6 @@ public class MagneticMaul extends WeaponItem implements Reloadable {
                 .build());
     }
 
-    private transient boolean registered;
     private final MagnetismAbility magnetismAbility;
     private final ReverseKnockbackAbility reverseKnockbackAbility;
 
@@ -94,8 +93,6 @@ public class MagneticMaul extends WeaponItem implements Reloadable {
         final MagneticShard magneticShard = itemRegistry.getItemByClass(MagneticShard.class);
         final PolariteChunk polariteChunk = itemRegistry.getItemByClass(PolariteChunk.class);
         final DurakHandle durakHandle = itemRegistry.getItemByClass(DurakHandle.class);
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "PPP",
                 "PMP",

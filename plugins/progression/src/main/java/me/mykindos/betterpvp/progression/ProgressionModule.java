@@ -67,7 +67,7 @@ interface ProgressionModule {
     @Provides
     @Singleton
     static TypedConfig<FishingConfig> fishingConfig(Progression plugin) {
-        return TypedConfig.of(plugin, "config", FishingConfig::read);
+        return TypedConfig.of(plugin, FishingConfig::read);
     }
 
 }

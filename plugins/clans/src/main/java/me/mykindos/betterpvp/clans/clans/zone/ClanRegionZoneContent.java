@@ -67,7 +67,7 @@ public class ClanRegionZoneContent implements WorldContent {
     /**
      * Adds the clan region zones to every world's content.
      */
-    void register() {
+    public void register() {
         contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this)));
     }
 

@@ -9,12 +9,12 @@ import java.util.function.Supplier;
  * One feature's settings, read from a plugin config file into a typed class and read again when the plugin reloads.
  * <p>
  * Callers hold the {@code TypedConfig} and call {@link #get()} each time they need a value, so a reload reaches
- * them without re-injecting anything. The reader writes each missing default into the file.
- * <p>
- * It is not a {@code Reloadable} itself, because the listener loaders build every {@code Reloadable} in their
- * package through Guice.
+ * them without re-injecting anything. The reader writes each missing default into the file, and the file is saved
+ * only when it gained one.
  */
 public final class TypedConfig<T> implements Supplier<T> {
+
+    private static final String MAIN_FILE = "config";
 
     private final BPvPPlugin plugin;
     private final String file;
@@ -25,6 +25,13 @@ public final class TypedConfig<T> implements Supplier<T> {
         this.plugin = plugin;
         this.file = file;
         this.reader = reader;
+    }
+
+    /**
+     * Reads the plugin's {@code config.yml} once when built, and again on every reload of {@code plugin}.
+     */
+    public static <T> TypedConfig<T> of(BPvPPlugin plugin, Function<ExtendedYamlConfiguration, T> reader) {
+        return of(plugin, MAIN_FILE, reader);
     }
 
     /**
@@ -43,8 +50,13 @@ public final class TypedConfig<T> implements Supplier<T> {
     }
 
     public void reload() {
-        current = reader.apply(plugin.getConfig(file));
-        plugin.saveConfig();
+        final ExtendedYamlConfiguration yaml = plugin.getConfig(file);
+        current = reader.apply(yaml);
+        // Saving rewrites the file, so skip it unless this read added a default the file lacked.
+        if (yaml.hasDefaultsWritten()) {
+            yaml.clearDefaultsWritten();
+            plugin.saveConfig(file);
+        }
     }
 
 }

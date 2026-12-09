@@ -21,8 +21,6 @@ import org.bukkit.NamespacedKey;
 @ItemKey("core:leather_fabric")
 public class LeatherFabric extends BaseItem {
 
-    private transient boolean registered;
-
     @Inject
     LeatherFabric() {
         super(translatableName("core.item.leather-fabric.name"), Item.model("leather_fabric", 64), ItemGroup.MATERIAL, ItemRarity.COMMON);
@@ -30,8 +28,6 @@ public class LeatherFabric extends BaseItem {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
         final BaseItem leather = itemFactory.getFallbackItem(Material.LEATHER);
 
         final ShapedCraftingRecipe.Builder builder = new ShapedCraftingRecipe.Builder(this, new String[] {

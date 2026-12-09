@@ -5,21 +5,17 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.block.SmartBlock;
 import me.mykindos.betterpvp.core.block.SmartBlockRegistry;
 import me.mykindos.betterpvp.core.client.achievements.loader.AchievementLoader;
-import me.mykindos.betterpvp.core.command.ICommand;
 import me.mykindos.betterpvp.core.command.loader.CommandLoader;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.adapter.Adapters;
-import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.item.BaseItem;
-import me.mykindos.betterpvp.core.listener.loader.ListenerLoader;
+import org.bukkit.Bukkit;
+import org.bukkit.event.Listener;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Builds and registers the features of one plugin that belong on this server. A feature that is skipped is
@@ -33,7 +29,6 @@ public final class FeatureRegistry {
     private final CoreServices services;
     private final Adapters adapters;
     private final List<Feature> enabled = new ArrayList<>();
-    private final Set<Class<?>> registered = new HashSet<>();
 
     public FeatureRegistry(BPvPPlugin plugin, CommandLoader commandLoader, CoreServices services) {
         this.plugin = plugin;
@@ -43,11 +38,10 @@ public final class FeatureRegistry {
     }
 
     public void enable(Map<Class<?>, Provider<Feature>> features) {
-        final RoleGate gate = RoleGate.current();
         final List<Feature> built = new ArrayList<>();
         for (Map.Entry<Class<?>, Provider<Feature>> entry : features.entrySet()) {
             final Class<?> type = entry.getKey();
-            if (!gate.allows(type) || !adapters.hasDependencies(type)) {
+            if (!adapters.canLoad(type)) {
                 log.info("Skipped feature {} on this server", type.getSimpleName()).submit();
                 continue;
             }
@@ -56,12 +50,11 @@ public final class FeatureRegistry {
 
         // Content first, so a feature's listeners and enable() can find what another feature added
         registerContent(built);
-        built.forEach(this::record);
 
         final UpdateEventExecutor updateEventExecutor = services.updateEventExecutor();
         for (Feature feature : built) {
             feature.listeners().forEach(listener -> {
-                ListenerLoader.register(plugin, listener);
+                registerEvents(listener);
                 updateEventExecutor.register(listener);
             });
             feature.tickers().forEach(updateEventExecutor::register);
@@ -78,37 +71,17 @@ public final class FeatureRegistry {
         log.info("Enabled {} of {} features for {}", enabled.size(), features.size(), plugin.getName()).submit();
     }
 
-    /**
-     * Every class the enabled features registered: their listeners, tickers, commands and sub-commands, reload hooks
-     * and content. A plugin that also scans its classpath skips these.
-     */
-    public Set<Class<?>> registeredTypes() {
-        return Collections.unmodifiableSet(registered);
-    }
-
     public void disable() {
         enabled.forEach(Feature::disable);
         enabled.clear();
     }
 
-    private void record(Feature feature) {
-        feature.listeners().forEach(listener -> registered.add(listener.getClass()));
-        feature.tickers().forEach(ticker -> registered.add(ticker.getClass()));
-        feature.commands().forEach(this::recordCommand);
-        feature.reloadables().forEach(reloadable -> registered.add(reloadable.getClass()));
-        final FeatureContent content = feature.content();
-        content.getItems().forEach(item -> registered.add(item.getClass()));
-        content.getLeaderboards().forEach(leaderboard -> registered.add(leaderboard.getClass()));
-        content.getTips().forEach(tip -> registered.add(tip.getClass()));
-        content.getAchievementCategories().forEach(category -> registered.add(category.getClass()));
-        content.getAchievements().forEach(achievement -> registered.add(achievement.getClass()));
-        content.getAchievementLoaders().forEach(loader -> registered.add(loader.getClass()));
-        content.getSmartBlocks().forEach(block -> registered.add(block.getClass()));
-    }
-
-    private void recordCommand(ICommand command) {
-        registered.add(command.getClass());
-        command.getSubCommands().forEach(this::recordCommand);
+    /** A listener two features share is registered with Bukkit once, so its handlers don't run twice. */
+    private void registerEvents(Listener listener) {
+        if (!plugin.getListeners().contains(listener)) {
+            plugin.getListeners().add(listener);
+            Bukkit.getPluginManager().registerEvents(listener, plugin);
+        }
     }
 
     private void registerContent(List<Feature> features) {

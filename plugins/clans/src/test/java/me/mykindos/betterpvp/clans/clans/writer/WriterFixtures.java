@@ -27,7 +27,9 @@ public final class WriterFixtures {
 
     public static @NotNull ServiceClanBank serviceClanBank(@NotNull Clans clans, @NotNull Ledger ledger,
                                                            @NotNull ClanManager clanManager) {
-        return new ServiceClanBank(clans, ledger, clanManager);
+        final ServiceClanBank bank = new ServiceClanBank(clans, ledger, clanManager);
+        bank.start();
+        return bank;
     }
 
     public static @NotNull ClanChangeFeed clanChangeFeed(@NotNull Clans clans, @NotNull ClanManager clanManager,
@@ -55,7 +57,9 @@ public final class WriterFixtures {
     public static @NotNull ServiceClanWriter serviceClanWriter(@NotNull Clans clans, @NotNull MessageBus bus,
                                                                @NotNull ClanChangeFeed feed,
                                                                @NotNull ClanRepository repository) {
-        return new ServiceClanWriter(clans, bus, feed, repository);
+        final ServiceClanWriter writer = new ServiceClanWriter(clans, bus, feed, repository);
+        writer.start();
+        return writer;
     }
 
 }

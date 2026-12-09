@@ -68,7 +68,7 @@ public class DropProtectionListener implements Listener {
     private final HashSet<UUID> inventoryDrop = new HashSet<>();
 
     /**
-     * Constructs the listener with required dependencies. This is injected by Guice.
+     * Constructs the listener with required dependencies.
      *
      * @param controller   drop protection controller
      * @param clientManager client manager for finding gamer objects

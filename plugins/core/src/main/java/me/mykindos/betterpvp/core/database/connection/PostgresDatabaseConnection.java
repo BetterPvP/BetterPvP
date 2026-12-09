@@ -22,8 +22,8 @@ public class PostgresDatabaseConnection implements IDatabaseConnection {
     public PostgresDatabaseConnection(Core core) {
         this.core = core;
         configureHikari("core.database.global");
-        // Run core migrations immediately so the schema exists before any other beans
-        // (e.g. PropertyMapper) attempt to query the database during Guice injection.
+        // Run core migrations immediately so the schema exists before any other service
+        // (e.g. PropertyMapper) queries the database as it is built.
         runDatabaseMigrations(getClass().getClassLoader(), "classpath:core-migrations/postgres/", "global");
     }
 

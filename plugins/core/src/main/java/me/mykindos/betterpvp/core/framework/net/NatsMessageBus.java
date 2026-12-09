@@ -12,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -119,6 +120,11 @@ public class NatsMessageBus implements MessageBus {
     public void subscribe(@NotNull String topic, @NotNull Consumer<BusMessage> handler) {
         subscribers.computeIfAbsent(topic, key -> new CopyOnWriteArrayList<>()).add(handler);
         listen(topic);
+    }
+
+    @Override
+    public void unsubscribe(@NotNull String topic, @NotNull Consumer<BusMessage> handler) {
+        subscribers.getOrDefault(topic, new ArrayList<>()).remove(handler);
     }
 
     @Override

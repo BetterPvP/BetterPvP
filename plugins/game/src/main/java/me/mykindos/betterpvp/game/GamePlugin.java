@@ -4,12 +4,10 @@ import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.command.loader.CommandLoader;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.CurrentMode;
 import me.mykindos.betterpvp.core.framework.ModuleLoadedEvent;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
-import me.mykindos.betterpvp.core.framework.feature.FeatureRegistry;
 import me.mykindos.betterpvp.core.locale.TranslationService;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -21,8 +19,6 @@ public final class GamePlugin extends BPvPPlugin {
 
     @Getter
     private GameComponent component;
-
-    private FeatureRegistry featureRegistry;
 
     @Override
     public void onEnable() {
@@ -45,9 +41,7 @@ public final class GamePlugin extends BPvPPlugin {
 
         TranslationService.registerBundle(this, "translations.game");
 
-        featureRegistry = new FeatureRegistry(this,
-                new CommandLoader(this, services.commandManager(), services.clientManager()), services);
-        featureRegistry.enable(component.features());
+        enableFeatures(services, component.features());
         // Commands write their missing defaults into config.yml
         saveConfig();
 
@@ -64,7 +58,7 @@ public final class GamePlugin extends BPvPPlugin {
             return;
         }
         component.mapManager().unload();
-        featureRegistry.disable();
+        disableFeatures();
     }
 
     @Override

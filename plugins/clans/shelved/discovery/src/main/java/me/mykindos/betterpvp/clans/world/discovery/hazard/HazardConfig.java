@@ -29,7 +29,7 @@ public class HazardConfig {
 
     public static HazardConfig read(ExtendedYamlConfiguration config) {
         return new HazardConfig(
-                config.getOrSaveObject("clans.discovery.hazard-despawn-radius", 120.0, Double.class),
+                config.getOrSaveDouble("clans.discovery.hazard-despawn-radius", 120.0),
                 config.getOrSaveObject("clans.discovery.whirlpool-hold-millis", 2_000L, Long.class),
                 config.getOrSaveObject("clans.discovery.stranded-blindness-millis", 4_000L, Long.class),
                 config.getOrSaveObject("clans.discovery.stranded-nausea-millis", 8_000L, Long.class));

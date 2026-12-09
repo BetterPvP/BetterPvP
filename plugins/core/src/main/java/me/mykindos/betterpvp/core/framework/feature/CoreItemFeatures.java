@@ -33,8 +33,7 @@ import me.mykindos.betterpvp.core.repair.SalvageFeature;
 /**
  * The features of core's items, blocks, recipes, metals, repair, interactions and clients: the packages {@code item},
  * {@code block}, {@code recipe}, {@code anvil}, {@code imbuement}, {@code metal}, {@code repair}, {@code interaction}
- * and {@code client}. Each lane of the move to Dagger adds its features to its own file, one
- * {@code @Binds @IntoMap @ClassKey} block per feature in class-name order, so lanes don't conflict.
+ * and {@code client}, one {@code @Binds @IntoMap @ClassKey} block per feature in class-name order.
  */
 @Module(includes = AchievementsModule.class)
 interface CoreItemFeatures {

@@ -1,6 +1,8 @@
 package me.mykindos.betterpvp.core.framework.hat;
 
 import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.event.EventManager;
+import com.github.retrooper.packetevents.event.PacketListenerCommon;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
@@ -41,13 +43,25 @@ public class PacketHatController {
     private Function<Player, ItemStack> providerFunction = player -> provideHighestPriority(player).orElse(null);
     private final HatProtocol protocol;
     private final ItemFactory itemFactory;
+    private final List<PacketListenerCommon> packetListeners = new ArrayList<>();
 
     @Inject
     PacketHatController(HatProtocol protocol, ItemFactory itemFactory) {
-        PacketEvents.getAPI().getEventManager().registerListener(new RemapperIn(this, protocol), PacketListenerPriority.HIGH);
-        PacketEvents.getAPI().getEventManager().registerListener(new RemapperOut(this), PacketListenerPriority.HIGH);
         this.itemFactory = itemFactory;
         this.protocol = protocol;
+    }
+
+    /** Starts swapping each player's hat into the helmet slot other players see. */
+    public void start() {
+        final EventManager events = PacketEvents.getAPI().getEventManager();
+        packetListeners.add(events.registerListener(new RemapperIn(this, protocol), PacketListenerPriority.HIGH));
+        packetListeners.add(events.registerListener(new RemapperOut(this), PacketListenerPriority.HIGH));
+    }
+
+    public void stop() {
+        final EventManager events = PacketEvents.getAPI().getEventManager();
+        packetListeners.forEach(events::unregisterListener);
+        packetListeners.clear();
     }
 
     public void addProvider(int index, HatProvider provider) {

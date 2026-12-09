@@ -21,8 +21,6 @@ import org.bukkit.inventory.ItemStack;
 @FallbackItem(Material.DIAMOND_AXE)
 public class PowerAxe extends WeaponItem {
 
-    private transient boolean registered;
-
     @Inject
     PowerAxe(Champions champions) {
         super(champions, translatableName("champions.item.power-axe.name"), ItemStack.of(Material.DIAMOND_AXE), ItemRarity.UNCOMMON);
@@ -30,8 +28,6 @@ public class PowerAxe extends WeaponItem {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
         final BaseItem diamondBlock = itemFactory.getFallbackItem(Material.DIAMOND_BLOCK);
         final BaseItem stick = itemFactory.getFallbackItem(Material.STICK);
         String[] pattern = new String[] {

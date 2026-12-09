@@ -19,6 +19,7 @@ public class CannonFactory extends SceneObjectFactory {
 
     private final Provider<CannonService> service;
     private final CannonArchetypeRegistry archetypes;
+    private final SceneObjectFactoryManager factoryManager;
 
     @Inject
     CannonFactory(SceneObjectRegistry registry, SceneObjectFactoryManager factoryManager,
@@ -26,7 +27,16 @@ public class CannonFactory extends SceneObjectFactory {
         super("cannon", registry);
         this.archetypes = archetypes;
         this.service = service;
+        this.factoryManager = factoryManager;
+    }
+
+    /** Saved cannons are re-created through the factory registered under "cannon", so it has to be there first. */
+    public void start() {
         factoryManager.addObject("cannon", this);
+    }
+
+    public void stop() {
+        factoryManager.removeObject("cannon");
     }
 
     @Override

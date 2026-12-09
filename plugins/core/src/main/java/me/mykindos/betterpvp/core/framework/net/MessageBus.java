@@ -41,6 +41,10 @@ public interface MessageBus {
     /** Handles messages on a topic. */
     void subscribe(@NotNull String topic, @NotNull Consumer<BusMessage> handler);
 
+    /** Stops handing messages on a topic to a handler that {@link #subscribe} was given. */
+    default void unsubscribe(@NotNull String topic, @NotNull Consumer<BusMessage> handler) {
+    }
+
     /**
      * Answers requests on a topic. An empty return says this server has nothing to contribute, which is not the same
      * as a failure and is left unsent.

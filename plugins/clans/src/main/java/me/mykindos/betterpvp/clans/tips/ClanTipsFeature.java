@@ -31,7 +31,7 @@ public final class ClanTipsFeature implements Feature {
 
     @Override
     public FeatureContent content() {
-        return FeatureContent.builder().tips(tips.toArray(Tip[]::new)).build();
+        return FeatureContent.builder().tips(tips).build();
     }
 
 }

@@ -66,7 +66,7 @@ public class ClansTextDisplayContent implements WorldContent {
     /**
      * Adds the text displays to the main world's content.
      */
-    void register() {
+    public void register() {
         contentService.register(clans, new WorldContentBinding(WorldSelector.named(BPvPWorld.MAIN_WORLD_NAME),
                 () -> List.of(this)));
     }

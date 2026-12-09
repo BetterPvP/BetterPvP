@@ -19,6 +19,10 @@ import java.util.concurrent.CompletableFuture;
  */
 public interface ClanBank {
 
+    /** Starts telling the ledger which clans this server holds. A bank that keeps balances here has nothing to do. */
+    default void start() {
+    }
+
     /** Lands every movement or none, with the same meaning of {@code reference} as the ledger. */
     @NotNull CompletableFuture<LedgerReceipt> post(@NotNull List<Movement> movements, @Nullable String reference);
 

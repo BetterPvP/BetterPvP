@@ -18,8 +18,6 @@ import org.bukkit.NamespacedKey;
 @ItemKey("core:attunement_stone")
 public class AttunementStone extends BaseItem {
 
-    private transient boolean registered;
-
     @Inject
     AttunementStone() {
         super(translatableName("core.item.attunement-stone.name"), Item.model("attunement_stone", 1), ItemGroup.MATERIAL, ItemRarity.RARE);
@@ -30,8 +28,6 @@ public class AttunementStone extends BaseItem {
                         ItemFactory itemFactory,
                         MagicSeal magicSeal,
                         RunicDust runicDust) {
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "GDG",
                 "DMD",

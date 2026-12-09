@@ -43,7 +43,7 @@ public final class StatsFeature implements Feature {
     @Override
     public FeatureContent content() {
         return FeatureContent.builder()
-                .leaderboards(leaderboards.toArray(Leaderboard[]::new))
+                .leaderboards(leaderboards)
                 .build();
     }
 

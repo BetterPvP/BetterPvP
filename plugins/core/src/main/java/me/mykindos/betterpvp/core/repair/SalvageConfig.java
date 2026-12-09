@@ -24,12 +24,12 @@ public class SalvageConfig {
 
     public static SalvageConfig read(ExtendedYamlConfiguration config) {
         return new SalvageConfig(
-                config.getOrSaveObject("salvage.tierUpgradeChance", 0.20, Double.class),
-                config.getOrSaveObject("salvage.minYield", 1, Integer.class),
-                config.getOrSaveObject("salvage.maxYield", 3, Integer.class),
-                config.getOrSaveObject("salvage.purityBonus.low", 0, Integer.class),
-                config.getOrSaveObject("salvage.purityBonus.mid", 1, Integer.class),
-                config.getOrSaveObject("salvage.purityBonus.high", 2, Integer.class));
+                config.getOrSaveDouble("salvage.tierUpgradeChance", 0.20),
+                config.getOrSaveInt("salvage.minYield", 1),
+                config.getOrSaveInt("salvage.maxYield", 3),
+                config.getOrSaveInt("salvage.purityBonus.low", 0),
+                config.getOrSaveInt("salvage.purityBonus.mid", 1),
+                config.getOrSaveInt("salvage.purityBonus.high", 2));
     }
 
 }

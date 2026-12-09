@@ -127,7 +127,7 @@ public class WorldProps implements WorldContent {
     /**
      * Adds props to every world's content.
      */
-    void register() {
+    public void register() {
         contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this)));
     }
 

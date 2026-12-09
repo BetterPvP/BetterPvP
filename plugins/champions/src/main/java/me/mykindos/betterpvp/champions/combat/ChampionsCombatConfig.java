@@ -19,11 +19,11 @@ public class ChampionsCombatConfig {
     public static ChampionsCombatConfig read(ExtendedYamlConfiguration config) {
         return new ChampionsCombatConfig(
                 config.getOrSaveBoolean("combat.crit-arrows", false),
-                config.getOrSaveObject("combat.arrow-base-damage", 6.0, Double.class),
+                config.getOrSaveDouble("combat.arrow-base-damage", 6.0),
                 config.getOrSaveBoolean("combat.crossbow.disabled", false),
                 config.getOrSaveBoolean("combat.crossbow.cooldownEnabled", true),
-                config.getOrSaveObject("combat.crossbow.cooldownDuration", 1.5, Double.class),
-                config.getOrSaveObject("damage.multiplier.fall", 0.8, Double.class));
+                config.getOrSaveDouble("combat.crossbow.cooldownDuration", 1.5),
+                config.getOrSaveDouble("damage.multiplier.fall", 0.8));
     }
 
 }

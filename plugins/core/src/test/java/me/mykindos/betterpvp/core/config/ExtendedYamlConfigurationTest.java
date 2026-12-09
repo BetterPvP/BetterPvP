@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -46,6 +47,50 @@ class ExtendedYamlConfigurationTest {
         assertEquals(2, config.getInt("level"));
         assertTrue(config.getBoolean("pvp"));
         assertEquals(List.of(1.5f), config.getFloatList("speeds"));
+    }
+
+    @Test
+    @DisplayName("getOrSaveDouble saves a missing default, reads a set value, and reads a whole number as a double")
+    void getOrSaveDouble() {
+        config.set("rate", 0.25);
+        config.set("whole", 3);
+        config.set("word", "fast");
+
+        assertEquals(0.25, config.getOrSaveDouble("rate", 1.0));
+        assertEquals(3.0, config.getOrSaveDouble("whole", 1.0));
+        assertEquals(1.5, config.getOrSaveDouble("word", 1.5), "a value that isn't a number reads as the default");
+        assertEquals(2.5, config.getOrSaveDouble("missing", 2.5));
+        assertEquals(2.5, config.getDouble("missing"));
+    }
+
+    @Test
+    @DisplayName("getOrSaveInt cuts a stored decimal and reads a non-number as the default, as getOrSaveObject does")
+    void getOrSaveIntMatchesGetOrSaveObject() {
+        config.set("decimal", 4.7);
+        config.set("word", "many");
+
+        assertEquals(config.getOrSaveObject("decimal", 9, Integer.class), config.getOrSaveInt("decimal", 9));
+        assertEquals(4, config.getOrSaveInt("decimal", 9));
+        assertEquals(config.getOrSaveObject("word", 9, Integer.class), config.getOrSaveInt("word", 9));
+        assertEquals(9, config.getOrSaveInt("word", 9));
+    }
+
+    @Test
+    @DisplayName("Only a read that writes a missing default marks the config as needing a save")
+    void defaultsWrittenFlag() {
+        config.set("size", 4);
+
+        config.getOrSaveInt("size", 9);
+        config.getOrSaveDouble("size", 9.0);
+        assertFalse(config.hasDefaultsWritten(), "reading set values writes nothing");
+
+        config.getOrSaveDouble("rate", 1.0);
+        assertTrue(config.hasDefaultsWritten());
+
+        config.clearDefaultsWritten();
+        assertFalse(config.hasDefaultsWritten());
+        config.getOrSaveObject("name", "x", String.class);
+        assertTrue(config.hasDefaultsWritten());
     }
 
     @Test

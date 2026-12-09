@@ -20,8 +20,6 @@ import org.bukkit.NamespacedKey;
 @Singleton
 public class PortableWarlockSelector extends PortableClassSelectorItem {
 
-    private transient boolean registered;
-
     @Inject
     PortableWarlockSelector(Champions champions, ItemFactory itemFactory, RoleManager roleManager) {
         super(champions, itemFactory, roleManager, Role.WARLOCK, Material.BLACK_HARNESS);
@@ -30,8 +28,6 @@ public class PortableWarlockSelector extends PortableClassSelectorItem {
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, ItemRegistry itemRegistry) {
         final Rope rope = itemRegistry.getItemByClass(Rope.class);
-        if (registered) return;
-        registered = true;
         final BaseItem ore = itemFactory.getFallbackItem(Material.NETHERITE_INGOT);
         String[] pattern = new String[] {
                 "IRI",

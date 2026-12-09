@@ -20,8 +20,6 @@ import java.util.Map;
 @ItemKey("core:rope")
 public class Rope extends BaseItem {
 
-    private transient boolean registered;
-
     @Inject
     Rope() {
         super(translatableName("core.item.rope.name"), Item.model("rope", 64), ItemGroup.MATERIAL, ItemRarity.COMMON);
@@ -29,8 +27,6 @@ public class Rope extends BaseItem {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
         final BaseItem string = itemFactory.getFallbackItem(Material.STRING);
         final RecipeIngredient stringIngredient = new RecipeIngredient(string, 1);
         final Map<Integer, RecipeIngredient> ingredients = Map.of(

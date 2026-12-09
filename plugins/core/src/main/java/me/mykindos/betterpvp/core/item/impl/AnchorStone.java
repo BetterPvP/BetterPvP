@@ -21,8 +21,6 @@ import org.bukkit.NamespacedKey;
 @ItemKey("core:anchor_stone")
 public class AnchorStone extends BaseItem {
 
-    private transient boolean registered;
-
     @Inject
     AnchorStone() {
         super(translatableName("core.item.anchor-stone.name"), Item.model("anchor_stone", 64), ItemGroup.MATERIAL, ItemRarity.LEGENDARY);
@@ -34,8 +32,6 @@ public class AnchorStone extends BaseItem {
                         ItemFactory itemFactory,
                         ForgeSpike forgeSpike,
                         RunicDust runicDust) {
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "DDD",
                 "DPD",

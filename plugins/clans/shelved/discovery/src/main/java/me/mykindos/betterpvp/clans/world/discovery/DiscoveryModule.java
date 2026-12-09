@@ -32,19 +32,19 @@ public interface DiscoveryModule {
     @Provides
     @Singleton
     static TypedConfig<DiscoveryConfig> discoveryConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", DiscoveryConfig::read);
+        return TypedConfig.of(plugin, DiscoveryConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<HazardConfig> hazardConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", HazardConfig::read);
+        return TypedConfig.of(plugin, HazardConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<SightingConfig> sightingConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", SightingConfig::read);
+        return TypedConfig.of(plugin, SightingConfig::read);
     }
 
 }

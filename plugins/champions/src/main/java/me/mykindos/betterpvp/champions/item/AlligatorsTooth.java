@@ -52,8 +52,6 @@ public class AlligatorsTooth extends WeaponItem implements Reloadable {
                 .build());
     }
 
-    private transient boolean registered;
-
     private final GatorStrokeAbility gatorStrokeAbility;
     private final WaterDamageAbility waterDamageAbility;
     private final UnderwaterBreathingAbility underwaterBreathingAbility;
@@ -100,8 +98,6 @@ public class AlligatorsTooth extends WeaponItem implements Reloadable {
         final AlligatorScale alligatorScale = itemRegistry.getItemByClass(AlligatorScale.class);
         final FangOfTheDeep fangOfTheDeep = itemRegistry.getItemByClass(FangOfTheDeep.class);
         final DurakHandle durakHandle = itemRegistry.getItemByClass(DurakHandle.class);
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "SFS",
                 "SFS",

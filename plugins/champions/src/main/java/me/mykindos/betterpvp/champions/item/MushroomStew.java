@@ -40,8 +40,6 @@ public class MushroomStew extends BaseItem implements Reloadable {
         model.unsetData(DataComponentTypes.CONSUMABLE);
     }
 
-    private transient boolean registered;
-
     @Inject
     MushroomStew(RegenerationAbility regenerationAbility) {
         super(translatableName("champions.item.mushroom-stew.name"), model, ItemGroup.CONSUMABLE, ItemRarity.UNCOMMON);
@@ -65,8 +63,6 @@ public class MushroomStew extends BaseItem implements Reloadable {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
         final Map<Integer, RecipeIngredient> ingredients = Map.of(
                 0, new RecipeIngredient(itemFactory.getFallbackItem(Material.BROWN_MUSHROOM), 1),
                 1, new RecipeIngredient(itemFactory.getFallbackItem(Material.RED_MUSHROOM), 1),

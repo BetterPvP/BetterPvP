@@ -26,8 +26,6 @@ import org.bukkit.inventory.meta.trim.TrimPattern;
 @ItemKey("champions:reinforced_mage_boots")
 public class ReinforcedMageBoots extends ArmorItem {
 
-    private transient boolean registered;
-
     @Inject
     ReinforcedMageBoots(Champions champions) {
         super(champions, translatableName("champions.item.reinforced-mage-boots.name"), Item.builder(Material.GOLDEN_BOOTS)
@@ -38,8 +36,6 @@ public class ReinforcedMageBoots extends ArmorItem {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
         final BaseItem ingot = itemFactory.getFallbackItem(Material.GOLD_INGOT);
         final BaseItem block = itemFactory.getFallbackItem(Material.GOLD_BLOCK);
 

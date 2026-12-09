@@ -16,9 +16,9 @@ public class CutsceneConfig {
 
     public static CutsceneConfig read(ExtendedYamlConfiguration config) {
         return new CutsceneConfig(
-                config.getOrSaveObject("cutscene.letterbox.topHeight", 65, Integer.class),
-                config.getOrSaveObject("cutscene.letterbox.bottomHeight", 56, Integer.class),
-                config.getOrSaveObject("cutscene.letterbox.slideTicks", 6, Integer.class));
+                config.getOrSaveInt("cutscene.letterbox.topHeight", 65),
+                config.getOrSaveInt("cutscene.letterbox.bottomHeight", 56),
+                config.getOrSaveInt("cutscene.letterbox.slideTicks", 6));
     }
 
 }

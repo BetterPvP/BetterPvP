@@ -36,6 +36,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 /**
  * Sends every clan write to the Clans service, the network's only writer of clans.
@@ -57,6 +58,7 @@ public class ServiceClanWriter implements ClanWriter {
     private final MessageBus bus;
     private final ClanChangeFeed feed;
     private final ClanRepository repository;
+    private final Consumer<BusMessage> changes;
     private final Map<Long, Map<String, String>> queuedProperties = new ConcurrentHashMap<>();
     private final Map<Long, Map<String, BigDecimal>> queuedAmounts = new ConcurrentHashMap<>();
 
@@ -67,7 +69,17 @@ public class ServiceClanWriter implements ClanWriter {
         this.bus = bus;
         this.feed = feed;
         this.repository = repository;
-        bus.subscribe(ClanTopics.CHANGED, feed::onChange);
+        this.changes = feed::onChange;
+    }
+
+    @Override
+    public void start() {
+        bus.subscribe(ClanTopics.CHANGED, changes);
+    }
+
+    @Override
+    public void stop() {
+        bus.unsubscribe(ClanTopics.CHANGED, changes);
     }
 
     @Override

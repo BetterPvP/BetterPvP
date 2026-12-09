@@ -26,12 +26,12 @@ public class ClanRulesConfig {
                 config.getOrSaveInt("clans.claims.baseAmountOfClaims", 3),
                 config.getOrSaveInt("clans.claims.bonusClaimsPerMember", 1),
                 config.getOrSaveInt("clans.claims.maxAmountOfClaims", 9),
-                config.getOrSaveObject("clans.claims.disbandCooldown", 900.0, Double.class),
+                config.getOrSaveDouble("clans.claims.disbandCooldown", 900.0),
                 config.getOrSaveBoolean("clans.pillage.enabled", true),
                 config.getOrSaveInt("clans.pillage.duration", 10),
                 config.getOrSaveBoolean("clans.dominance.enabled", true),
                 config.getOrSaveBoolean("clans.dominance.fixed.enabled", true),
-                config.getOrSaveObject("clans.dominance.fixed.delta", 5.0, Double.class),
+                config.getOrSaveDouble("clans.dominance.fixed.delta", 5.0),
                 config.getOrSaveInt("clans.members.max", 8));
     }
 

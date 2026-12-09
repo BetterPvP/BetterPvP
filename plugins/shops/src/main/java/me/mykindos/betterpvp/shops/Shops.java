@@ -3,11 +3,9 @@ package me.mykindos.betterpvp.shops;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.command.loader.CommandLoader;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.ModuleLoadedEvent;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
-import me.mykindos.betterpvp.core.framework.feature.FeatureRegistry;
 import me.mykindos.betterpvp.core.locale.TranslationService;
 import org.bukkit.Bukkit;
 
@@ -18,9 +16,6 @@ public class Shops extends BPvPPlugin {
 
     @Getter
     private ShopsComponent component;
-
-    private CommandLoader commandLoader;
-    private FeatureRegistry featureRegistry;
 
     @Override
     public void onEnable() {
@@ -40,9 +35,7 @@ public class Shops extends BPvPPlugin {
 
         Bukkit.getPluginManager().callEvent(new ModuleLoadedEvent("Shops"));
 
-        commandLoader = new CommandLoader(this, services.commandManager(), services.clientManager());
-        featureRegistry = new FeatureRegistry(this, commandLoader, services);
-        featureRegistry.enable(component.features());
+        enableFeatures(services, component.features());
         saveConfig();
 
         log.info("Shops enabled in {} ms", (System.nanoTime() - start) / 1_000_000).submit();
@@ -50,17 +43,11 @@ public class Shops extends BPvPPlugin {
 
     @Override
     public void onDisable() {
-        if (featureRegistry != null) {
-            featureRegistry.disable();
-        }
+        disableFeatures();
     }
 
     @Override
     public void reload() {
         reloadConfig();
-    }
-
-    public void reloadCommands() {
-        commandLoader.reload(getClass().getPackageName());
     }
 }

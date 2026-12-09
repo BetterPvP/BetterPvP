@@ -13,7 +13,7 @@ public class ProtectionConfig {
 
     public static ProtectionConfig read(ExtendedYamlConfiguration config) {
         return new ProtectionConfig(
-                config.getOrSaveObject("protection.reserve-time", 10.0, Double.class));
+                config.getOrSaveDouble("protection.reserve-time", 10.0));
     }
 
 }

@@ -117,19 +117,19 @@ interface ChampionsModule {
     @Provides
     @Singleton
     static TypedConfig<ChampionsCombatConfig> combatConfig(Champions plugin) {
-        return TypedConfig.of(plugin, "config", ChampionsCombatConfig::read);
+        return TypedConfig.of(plugin, ChampionsCombatConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<KitConfig> kitConfig(Champions plugin) {
-        return TypedConfig.of(plugin, "config", KitConfig::read);
+        return TypedConfig.of(plugin, KitConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<SkillDisplayConfig> skillDisplayConfig(Champions plugin) {
-        return TypedConfig.of(plugin, "config", SkillDisplayConfig::read);
+        return TypedConfig.of(plugin, SkillDisplayConfig::read);
     }
 
 }

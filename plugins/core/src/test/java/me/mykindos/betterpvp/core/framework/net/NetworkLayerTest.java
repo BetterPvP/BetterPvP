@@ -18,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -41,7 +42,7 @@ class NetworkLayerTest {
 
         when(yaml.getOrSaveObject(anyString(), any(), eq(Boolean.class)))
                 .thenAnswer(call -> settings.getOrDefault(call.getArgument(0, String.class), call.getArgument(1)));
-        when(yaml.getOrSaveObject(anyString(), any(), eq(Integer.class)))
+        when(yaml.getOrSaveInt(anyString(), anyInt()))
                 .thenAnswer(call -> settings.getOrDefault(call.getArgument(0, String.class), call.getArgument(1)));
 
         final Core core = mock(Core.class);

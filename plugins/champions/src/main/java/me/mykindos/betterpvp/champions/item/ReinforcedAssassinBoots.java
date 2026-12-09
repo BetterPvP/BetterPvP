@@ -28,8 +28,6 @@ import org.bukkit.inventory.meta.trim.TrimPattern;
 @ItemKey("champions:reinforced_assassin_boots")
 public class ReinforcedAssassinBoots extends ArmorItem {
 
-    private transient boolean registered;
-
     @Inject
     ReinforcedAssassinBoots(Champions champions) {
         super(champions, translatableName("champions.item.reinforced-assassin-boots.name"), Item.builder(Material.LEATHER_BOOTS)
@@ -41,8 +39,6 @@ public class ReinforcedAssassinBoots extends ArmorItem {
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, ItemRegistry itemRegistry) {
         final LeatherFabric block = itemRegistry.getItemByClass(LeatherFabric.class);
-        if (registered) return;
-        registered = true;
         final BaseItem ingot = itemFactory.getFallbackItem(Material.LEATHER);
 
         final ShapedCraftingRecipe.Builder builder1 = new ShapedCraftingRecipe.Builder(this, new String[] {

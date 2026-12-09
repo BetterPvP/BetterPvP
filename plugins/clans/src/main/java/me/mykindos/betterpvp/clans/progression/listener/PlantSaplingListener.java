@@ -63,6 +63,6 @@ public class PlantSaplingListener implements Listener, ConfigAccessor {
 
     @Override
     public void loadConfig(@NotNull ExtendedYamlConfiguration config) {
-        this.saplingPlantDistance = config.getOrSaveObject("clans.saplingPlantDistance", 8, Integer.class);
+        this.saplingPlantDistance = config.getOrSaveInt("clans.saplingPlantDistance", 8);
     }
 }

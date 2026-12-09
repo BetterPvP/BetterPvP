@@ -32,7 +32,8 @@ public interface Feature {
     }
 
     /**
-     * Reloaded with the plugin. Each one is also reloaded once when the feature enables, as the listener loaders do.
+     * Reloaded with the plugin. Each one is also reloaded once when the feature enables, so it starts with its
+     * settings read.
      */
     default Collection<Reloadable> reloadables() {
         return List.of();

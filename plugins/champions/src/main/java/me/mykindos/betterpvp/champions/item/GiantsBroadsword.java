@@ -64,7 +64,6 @@ public class GiantsBroadsword extends WeaponItem implements Listener, Reloadable
                 .build());
     }
 
-    private transient boolean registered;
     private final RegenerationShieldAbility regenerationShieldAbility;
 
     @EqualsAndHashCode.Exclude
@@ -160,8 +159,6 @@ public class GiantsBroadsword extends WeaponItem implements Listener, Reloadable
         final ColossusFragment colossusFragment = itemRegistry.getItemByClass(ColossusFragment.class);
         final DurakHandle durakHandle = itemRegistry.getItemByClass(DurakHandle.class);
         final Runesteel.Billet runesteelBillet = itemRegistry.getItemByClass(Runesteel.Billet.class);
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "RCR",
                 "RCR",

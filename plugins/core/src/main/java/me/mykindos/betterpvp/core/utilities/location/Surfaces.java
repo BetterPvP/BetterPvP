@@ -10,8 +10,6 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -19,31 +17,6 @@ import java.util.Optional;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Surfaces {
-
-    /**
-     * Retrieves a list of blocks that represent the surface of a box-shaped area
-     * centered around a given location, within a specified radius and height.
-     *
-     * @param center the central location of the box
-     * @param radius the radius extending outward from the center along the x and z axes (must be greater than 0)
-     * @param height the maximum height above and below the center to search for surface blocks
-     * @return a list of blocks that constitute the surface of the box within the specified area
-     */
-    public static List<Block> getBoxSurfaceBlocks(final Location center, final double radius, final double height) {
-        Preconditions.checkState(radius > 0, "Radius must be greater than 0");
-        final List<Block> blocks = new ArrayList<>();
-
-        // Loop through all blocks in the radius within the same y-level as the center and get the closest surface block
-        for (double x = -radius; x <= radius; x++) {
-            for (double z = -radius; z <= radius; z++) {
-                // Block at the same height as the center
-                final Location blockLocation = center.clone().add(x, 0, z);
-                // If there is a surface block, add it to the list
-                getClosestSurfaceBlock(blockLocation, height, false).map(Location::getBlock).ifPresent(blocks::add);
-            }
-        }
-        return blocks;
-    }
 
     /**
      * Retrieves the closest surface block near a given location within the maximum world height.

@@ -25,8 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 /**
- * Features schedule their listeners' update methods as they enable, and the plugin then schedules every listener it
- * holds. Each update method of Clans' real features must still run once per interval, not once per path.
+ * Features schedule their listeners' and tickers' update methods as they enable. Each update method of Clans' real
+ * features must run once per interval, even where one object is handed over twice.
  */
 class UpdateEventsScheduledOnceTest {
 
@@ -56,9 +56,8 @@ class UpdateEventsScheduledOnceTest {
                             harness.getServices().clientManager()),
                     harness.getServices());
 
-            // As Clans' enable does: its features, then every listener the plugin holds
+            // As Clans' enable does
             registry.enable(buildable);
-            executor.loadPlugin(harness.getPlugin());
 
             final Map<String, Long> scheduled = executor.updateEvents.stream()
                     .collect(Collectors.groupingBy(UpdateEventsScheduledOnceTest::name, Collectors.counting()));

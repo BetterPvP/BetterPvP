@@ -27,7 +27,7 @@ public class OverloadedEffect extends EffectType {
     private static final double MAX_REDUCTION = 0.95;
 
     /**
-     * Effect types are static singletons constructed before Guice exists, so the configured per-level
+     * Effect types are static singletons constructed before core's services exist, so the configured per-level
      * reduction is pushed in by the listener that owns the config rather than injected here.
      */
     @Setter

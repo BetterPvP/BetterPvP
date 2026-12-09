@@ -26,8 +26,6 @@ import org.bukkit.inventory.meta.trim.TrimPattern;
 @ItemKey("champions:reinforced_knight_boots")
 public class ReinforcedKnightBoots extends ArmorItem {
 
-    private transient boolean registered;
-
     @Inject
     ReinforcedKnightBoots(Champions champions) {
         super(champions, translatableName("champions.item.reinforced-knight-boots.name"), Item.builder(Material.IRON_BOOTS)
@@ -38,8 +36,6 @@ public class ReinforcedKnightBoots extends ArmorItem {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
         final BaseItem ingot = itemFactory.getFallbackItem(Material.IRON_INGOT);
         final BaseItem block = itemFactory.getFallbackItem(Material.IRON_BLOCK);
 

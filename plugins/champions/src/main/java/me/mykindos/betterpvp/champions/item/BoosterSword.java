@@ -34,8 +34,6 @@ public class BoosterSword extends WeaponItem {
                 .build());
     }
 
-    private transient boolean registered;
-
     @Inject
     BoosterSword(Champions champions) {
         super(champions, translatableName("champions.item.booster-sword.name"), model, ItemRarity.UNCOMMON);
@@ -43,8 +41,6 @@ public class BoosterSword extends WeaponItem {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
         final BaseItem goldBlock = itemFactory.getFallbackItem(Material.GOLD_BLOCK);
         final BaseItem stick = itemFactory.getFallbackItem(Material.STICK);
         String[] pattern = new String[] {

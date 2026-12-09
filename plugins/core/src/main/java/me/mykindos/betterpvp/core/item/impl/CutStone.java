@@ -20,8 +20,6 @@ import java.util.Map;
 @ItemKey("core:cut_stone")
 public class CutStone extends BaseItem {
 
-    private transient boolean registered;
-
     @Inject
     CutStone() {
         super(translatableName("core.item.cut-stone.name"), Item.model("cut_stone", 64), ItemGroup.MATERIAL, ItemRarity.COMMON);
@@ -29,8 +27,6 @@ public class CutStone extends BaseItem {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
         final BaseItem stone = itemFactory.getFallbackItem(Material.STONE);
         final BaseItem shears = itemFactory.getFallbackItem(Material.SHEARS);
         final RecipeIngredient shearsIngredient = new RecipeIngredient(shears, 1, false);

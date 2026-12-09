@@ -20,16 +20,12 @@ import org.bukkit.inventory.ItemStack;
 @FallbackItem(Material.LAPIS_BLOCK)
 public class WaterBlock extends BaseItem {
 
-    private transient boolean registered;
-
     @Inject
     WaterBlock() {
         super(translatableName("clans.item.water-block.name"), ItemStack.of(Material.LAPIS_BLOCK), ItemGroup.BLOCK, ItemRarity.COMMON);
     }
 
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
         final BaseItem lapis = itemFactory.getFallbackItem(Material.LAPIS_LAZULI);
         String[] pattern = new String[] {
                 "DDD",

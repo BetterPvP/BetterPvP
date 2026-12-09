@@ -91,7 +91,7 @@ public class CannonConfig implements Reloadable {
     }
 
     private static double getDouble(ExtendedYamlConfiguration config, String path, double defaultValue) {
-        return config.getOrSaveObject(path, defaultValue, Double.class);
+        return config.getOrSaveDouble(path, defaultValue);
     }
 
     public double getCannonHealth() {

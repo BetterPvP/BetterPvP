@@ -48,7 +48,6 @@ import me.mykindos.betterpvp.clans.clans.protection.ClansProtectionConfig;
 import me.mykindos.betterpvp.clans.clans.protection.ProtectionFeature;
 import me.mykindos.betterpvp.clans.clans.transport.ClanTransportFeature;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWritingFeature;
-import me.mykindos.betterpvp.clans.clans.zone.ClanZoneContentFeature;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZonesFeature;
 import me.mykindos.betterpvp.clans.combat.ClansCombatFeature;
 import me.mykindos.betterpvp.clans.commands.commands.ClansAdminFeature;
@@ -58,14 +57,12 @@ import me.mykindos.betterpvp.clans.listener.ClansCannonFeature;
 import me.mykindos.betterpvp.clans.progression.ProgressionFeature;
 import me.mykindos.betterpvp.clans.quest.ClanQuestsFeature;
 import me.mykindos.betterpvp.clans.scene.ClansSceneFeature;
-import me.mykindos.betterpvp.clans.scene.ClansTextDisplayFeature;
 import me.mykindos.betterpvp.clans.settings.ClansSettingsFeature;
 import me.mykindos.betterpvp.clans.tips.ClanTipsFeature;
 import me.mykindos.betterpvp.clans.tips.ClanTipsModule;
+import me.mykindos.betterpvp.clans.world.ClansWorldContentFeature;
 import me.mykindos.betterpvp.clans.world.TreeRespawnConfig;
 import me.mykindos.betterpvp.clans.world.TreeRespawnFeature;
-import me.mykindos.betterpvp.clans.world.aldenmark.AldenmarkFeature;
-import me.mykindos.betterpvp.clans.world.camp.CampContentFeature;
 import me.mykindos.betterpvp.clans.world.camp.CampServerConfig;
 import me.mykindos.betterpvp.clans.world.camp.CampServerLimitFeature;
 import me.mykindos.betterpvp.clans.world.camp.CampsFeature;
@@ -84,18 +81,12 @@ import me.mykindos.betterpvp.clans.world.generic.DayNightConfig;
 import me.mykindos.betterpvp.clans.world.generic.WorldRulesFeature;
 import me.mykindos.betterpvp.clans.world.mine.TrainingMineConfig;
 import me.mykindos.betterpvp.clans.world.mine.TrainingMineFeature;
-import me.mykindos.betterpvp.clans.world.props.PropsFeature;
-import me.mykindos.betterpvp.clans.world.residents.ResidentsFeature;
 import me.mykindos.betterpvp.clans.world.resource.PersonalOreViewFeature;
-import me.mykindos.betterpvp.clans.world.resource.ResourceNodeContentFeature;
 import me.mykindos.betterpvp.clans.world.resource.ResourceNodesFeature;
 import me.mykindos.betterpvp.clans.world.sailing.SailingFeature;
 import me.mykindos.betterpvp.clans.world.sailing.VoyageConfig;
-import me.mykindos.betterpvp.clans.world.ship.ShipHelmsFeature;
 import me.mykindos.betterpvp.clans.world.ship.ShipsFeature;
-import me.mykindos.betterpvp.clans.world.spawn.SpawnFeature;
 import me.mykindos.betterpvp.clans.world.terrain.TerrainFeature;
-import me.mykindos.betterpvp.clans.world.terrain.TerrainZonesFeature;
 import me.mykindos.betterpvp.clans.world.whatsnew.WhatsNewFeature;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
@@ -106,20 +97,12 @@ import me.mykindos.betterpvp.core.framework.feature.Feature;
 @Module(includes = ClanTipsModule.class)
 interface ClansModule {
 
-    @Binds
-    @IntoMap
-    @ClassKey(AldenmarkFeature.class)
-    Feature aldenmark(AldenmarkFeature feature);
 
     @Binds
     @IntoMap
     @ClassKey(BattleFatigueFeature.class)
     Feature battleFatigue(BattleFatigueFeature feature);
 
-    @Binds
-    @IntoMap
-    @ClassKey(CampContentFeature.class)
-    Feature campContent(CampContentFeature feature);
 
     @Binds
     @IntoMap
@@ -231,10 +214,6 @@ interface ClansModule {
     @ClassKey(ClanWritingFeature.class)
     Feature clanWriting(ClanWritingFeature feature);
 
-    @Binds
-    @IntoMap
-    @ClassKey(ClanZoneContentFeature.class)
-    Feature clanZoneContent(ClanZoneContentFeature feature);
 
     @Binds
     @IntoMap
@@ -278,8 +257,9 @@ interface ClansModule {
 
     @Binds
     @IntoMap
-    @ClassKey(ClansTextDisplayFeature.class)
-    Feature clansTextDisplay(ClansTextDisplayFeature feature);
+    @ClassKey(ClansWorldContentFeature.class)
+    Feature clansWorldContent(ClansWorldContentFeature feature);
+
 
     @Binds
     @IntoMap
@@ -311,25 +291,13 @@ interface ClansModule {
     @ClassKey(ProgressionFeature.class)
     Feature progression(ProgressionFeature feature);
 
-    @Binds
-    @IntoMap
-    @ClassKey(PropsFeature.class)
-    Feature props(PropsFeature feature);
 
     @Binds
     @IntoMap
     @ClassKey(ProtectionFeature.class)
     Feature protection(ProtectionFeature feature);
 
-    @Binds
-    @IntoMap
-    @ClassKey(ResidentsFeature.class)
-    Feature residents(ResidentsFeature feature);
 
-    @Binds
-    @IntoMap
-    @ClassKey(ResourceNodeContentFeature.class)
-    Feature resourceNodeContent(ResourceNodeContentFeature feature);
 
     @Binds
     @IntoMap
@@ -341,30 +309,18 @@ interface ClansModule {
     @ClassKey(SailingFeature.class)
     Feature sailing(SailingFeature feature);
 
-    @Binds
-    @IntoMap
-    @ClassKey(ShipHelmsFeature.class)
-    Feature shipHelms(ShipHelmsFeature feature);
 
     @Binds
     @IntoMap
     @ClassKey(ShipsFeature.class)
     Feature ships(ShipsFeature feature);
 
-    @Binds
-    @IntoMap
-    @ClassKey(SpawnFeature.class)
-    Feature spawn(SpawnFeature feature);
 
     @Binds
     @IntoMap
     @ClassKey(TerrainFeature.class)
     Feature terrain(TerrainFeature feature);
 
-    @Binds
-    @IntoMap
-    @ClassKey(TerrainZonesFeature.class)
-    Feature terrainZones(TerrainZonesFeature feature);
 
     @Binds
     @IntoMap
@@ -434,103 +390,103 @@ interface ClansModule {
     @Provides
     @Singleton
     static TypedConfig<ClaimRulesConfig> claimRulesConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", ClaimRulesConfig::read);
+        return TypedConfig.of(plugin, ClaimRulesConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<ClanEnergyConfig> clanEnergyConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", ClanEnergyConfig::read);
+        return TypedConfig.of(plugin, ClanEnergyConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<ClanEventConfig> clanEventConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", ClanEventConfig::read);
+        return TypedConfig.of(plugin, ClanEventConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<ClanFarmingConfig> clanFarmingConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", ClanFarmingConfig::read);
+        return TypedConfig.of(plugin, ClanFarmingConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<CoreCrystalConfig> coreCrystalConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", CoreCrystalConfig::read);
+        return TypedConfig.of(plugin, CoreCrystalConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<BattleFatigueConfig> battleFatigueConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", BattleFatigueConfig::read);
+        return TypedConfig.of(plugin, BattleFatigueConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<InsuranceConfig> insuranceConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", InsuranceConfig::read);
+        return TypedConfig.of(plugin, InsuranceConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<ClanNameConfig> clanNameConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", ClanNameConfig::read);
+        return TypedConfig.of(plugin, ClanNameConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<TreeRespawnConfig> treeRespawnConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", TreeRespawnConfig::read);
+        return TypedConfig.of(plugin, TreeRespawnConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<ClanRulesConfig> clanRulesConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", ClanRulesConfig::read);
+        return TypedConfig.of(plugin, ClanRulesConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<CampServerConfig> campServerConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", CampServerConfig::read);
+        return TypedConfig.of(plugin, CampServerConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<DayNightConfig> dayNightConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", DayNightConfig::read);
+        return TypedConfig.of(plugin, DayNightConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<MapConfig> mapConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", MapConfig::read);
+        return TypedConfig.of(plugin, MapConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<PillageConfig> pillageConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", PillageConfig::read);
+        return TypedConfig.of(plugin, PillageConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<ClansProtectionConfig> protectionConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", ClansProtectionConfig::read);
+        return TypedConfig.of(plugin, ClansProtectionConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<TrainingMineConfig> trainingMineConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", TrainingMineConfig::read);
+        return TypedConfig.of(plugin, TrainingMineConfig::read);
     }
 
     @Provides
     @Singleton
     static TypedConfig<VoyageConfig> voyageConfig(Clans plugin) {
-        return TypedConfig.of(plugin, "config", VoyageConfig::read);
+        return TypedConfig.of(plugin, VoyageConfig::read);
     }
 
 }

@@ -24,20 +24,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class ClansFeatureRolesTest {
 
-    private static final Set<String> EVERYWHERE = Set.of("AldenmarkFeature", "BattleFatigueFeature",
-            "CampContentFeature", "CampHallFeature", "CampSettlersFeature", "CampUpgradesFeature", "CampsFeature",
-            "ChampionsRewardFeature", "ClaimsFeature", "ClanAuctionsFeature", "ClanBankFeature",
-            "ClanCommandsFeature", "ClanCoreCrystalFeature", "ClanDisplayFeature", "ClanEnergyFeature",
-            "ClanFarmingFeature", "ClanInsuranceFeature", "ClanLeaderboardFeature", "ClanLifecycleFeature",
-            "ClanMailboxFeature", "ClanQuestsFeature", "ClanTipsFeature", "ClanTransportFeature",
-            "ClanWritingFeature", "ClanZoneContentFeature", "ClanZonesFeature", "ClansAdminFeature",
+    private static final Set<String> EVERYWHERE = Set.of("BattleFatigueFeature", "CampHallFeature",
+            "CampSettlersFeature", "CampUpgradesFeature", "CampsFeature", "ChampionsRewardFeature", "ClaimsFeature",
+            "ClanAuctionsFeature", "ClanBankFeature", "ClanCommandsFeature", "ClanCoreCrystalFeature",
+            "ClanDisplayFeature", "ClanEnergyFeature", "ClanFarmingFeature", "ClanInsuranceFeature",
+            "ClanLeaderboardFeature", "ClanLifecycleFeature", "ClanMailboxFeature", "ClanQuestsFeature",
+            "ClanTipsFeature", "ClanTransportFeature", "ClanWritingFeature", "ClanZonesFeature", "ClansAdminFeature",
             "ClansCannonFeature", "ClansChampionsFeature", "ClansCombatFeature", "ClansItemsFeature",
-            "ClansSceneFeature", "ClansSettingsFeature", "ClansTextDisplayFeature", "ExplosionFeature", "MapFeature",
-            "MapIconsFeature", "PersonalOreViewFeature", "PillageFeature", "ProgressionFeature", "PropsFeature",
-            "ProtectionFeature", "ResidentsFeature", "ResourceNodeContentFeature", "ResourceNodesFeature",
-            "SailingFeature", "ShipHelmsFeature", "ShipsFeature", "SpawnFeature", "TerrainFeature",
-            "TerrainZonesFeature", "TrainingMineFeature", "TreeRespawnFeature", "VoidWorldFeature",
-            "WhatsNewFeature", "WorldRulesFeature");
+            "ClansSceneFeature", "ClansSettingsFeature", "ClansWorldContentFeature", "ExplosionFeature", "MapFeature",
+            "MapIconsFeature", "PersonalOreViewFeature", "PillageFeature", "ProgressionFeature", "ProtectionFeature",
+            "ResourceNodesFeature", "SailingFeature", "ShipsFeature", "TerrainFeature", "TrainingMineFeature",
+            "TreeRespawnFeature", "VoidWorldFeature", "WhatsNewFeature", "WorldRulesFeature");
 
     // Only camp servers limit players by the camps they hold. ALL runs every feature.
     private static final Set<ServerRole> CAMP_LIMITED = Set.of(ServerRole.CAMP, ServerRole.ALL);

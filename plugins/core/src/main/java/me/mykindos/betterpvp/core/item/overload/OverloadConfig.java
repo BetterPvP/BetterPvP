@@ -24,11 +24,11 @@ public class OverloadConfig {
     public static OverloadConfig read(ExtendedYamlConfiguration config) {
         return new OverloadConfig(
                 config.getOrSaveBoolean("core.overload.enabled", true),
-                config.getOrSaveObject("core.overload.cap", 3, Integer.class),
-                config.getOrSaveObject("core.overload.speed-reduction-per-level", 0.10, Double.class),
-                config.getOrSaveObject("core.overload.max-level", 6, Integer.class),
-                config.getOrSaveObject("core.overload.rise-seconds-per-level", 1.0, Double.class),
-                config.getOrSaveObject("core.overload.fall-seconds-per-level", 0.0, Double.class),
+                config.getOrSaveInt("core.overload.cap", 3),
+                config.getOrSaveDouble("core.overload.speed-reduction-per-level", 0.10),
+                config.getOrSaveInt("core.overload.max-level", 6),
+                config.getOrSaveDouble("core.overload.rise-seconds-per-level", 1.0),
+                config.getOrSaveDouble("core.overload.fall-seconds-per-level", 0.0),
                 config.getOrSaveString("core.overload.rarity-threshold", "LEGENDARY"),
                 config.getOrSaveBoolean("core.overload.count-armor", false),
                 config.getOrSaveBoolean("core.overload.count-inventory", false),

@@ -21,8 +21,6 @@ import org.bukkit.inventory.ItemStack;
 @FallbackItem(Material.GOLDEN_AXE)
 public class BoosterAxe extends WeaponItem {
 
-    private transient boolean registered;
-
     @Inject
     BoosterAxe(Champions champions) {
         super(champions, translatableName("champions.item.booster-axe.name"), ItemStack.of(Material.GOLDEN_AXE), ItemRarity.UNCOMMON);
@@ -30,8 +28,6 @@ public class BoosterAxe extends WeaponItem {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
         final BaseItem goldBlock = itemFactory.getFallbackItem(Material.GOLD_BLOCK);
         final BaseItem stick = itemFactory.getFallbackItem(Material.STICK);
         String[] pattern = new String[] {

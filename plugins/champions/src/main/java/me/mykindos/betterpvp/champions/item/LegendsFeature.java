@@ -67,7 +67,7 @@ public final class LegendsFeature implements Feature {
     @Override
     public FeatureContent content() {
         return FeatureContent.builder()
-                .items(items.toArray(BaseItem[]::new))
+                .items(items)
                 .build();
     }
 

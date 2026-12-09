@@ -25,7 +25,6 @@ import org.mockito.MockedStatic;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -98,15 +97,16 @@ class ClanEnergyDrainTest {
     @DisplayName("A clan with nobody online is drained for the period, and disbanded only where the drain emptied it")
     void anOfflineClanIsDrainedAndDisbandedWhereTheDrainLanded() {
         final long now = 1_000 * ClanCounters.ENERGY_DRAIN_PERIOD_MILLIS + 42;
-        when(writer.drainEnergy(clan, 1_000)).thenReturn(CompletableFuture.completedFuture(OptionalInt.empty()));
+        when(writer.drainEnergy(List.of(clan), 1_000)).thenReturn(CompletableFuture.completedFuture(Map.of()));
         final ClanEnergyDrain elsewhere = drain(roster());
 
         elsewhere.drain(now);
 
-        verify(writer).drainEnergy(clan, 1_000);
+        verify(writer).drainEnergy(List.of(clan), 1_000);
         assertTrue(disbanded.isEmpty(), "Another server drained it, so this one leaves the disband to that one");
 
-        when(writer.drainEnergy(clan, 1_000)).thenReturn(CompletableFuture.completedFuture(OptionalInt.of(0)));
+        when(writer.drainEnergy(List.of(clan), 1_000))
+                .thenReturn(CompletableFuture.completedFuture(Map.of(1L, 0)));
         drain(roster()).drain(now);
 
         assertEquals(1, disbanded.size());

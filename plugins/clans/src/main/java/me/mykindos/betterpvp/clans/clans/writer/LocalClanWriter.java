@@ -20,10 +20,10 @@ import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
 
 /** Writes straight to Postgres from this server, for a network of one server where nothing else writes clans. */
@@ -144,10 +144,14 @@ public class LocalClanWriter implements ClanWriter {
     }
 
     @Override
-    public @NotNull CompletableFuture<OptionalInt> drainEnergy(@NotNull Clan clan, long period) {
-        final int left = clan.getEnergy() - ClanCounters.energyDrain(clan.getTerritory().size());
-        clan.setEnergy(left);
-        return CompletableFuture.completedFuture(OptionalInt.of(left));
+    public @NotNull CompletableFuture<Map<Long, Integer>> drainEnergy(@NotNull Collection<Clan> clans, long period) {
+        final Map<Long, Integer> drained = new HashMap<>();
+        for (Clan clan : clans) {
+            final int left = clan.getEnergy() - ClanCounters.energyDrain(clan.getTerritory().size());
+            clan.setEnergy(left);
+            drained.put(clan.getId(), left);
+        }
+        return CompletableFuture.completedFuture(drained);
     }
 
     @Override

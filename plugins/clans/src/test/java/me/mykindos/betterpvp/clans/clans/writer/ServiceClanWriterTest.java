@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
+import me.mykindos.betterpvp.clans.protocol.ClanDrains;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
 import me.mykindos.betterpvp.clans.protocol.ClanRanks;
@@ -27,7 +28,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -251,16 +251,20 @@ class ServiceClanWriterTest {
     }
 
     @Test
-    void theServerWhoseDrainIsAppliedLearnsTheEnergyLeft() {
-        bus.answer = ClanReply.applied(3L, "640");
-        assertEquals(OptionalInt.of(640), writer.drainEnergy(clan(1L), 9).join());
-        assertEquals("9", bus.lastMutation().getValue());
+    void oneDrainAsksForEveryOfflineClanAndTheServerWhoseDrainIsAppliedLearnsWhatIsLeft() {
+        bus.answer = ClanReply.applied(3L, ClanDrains.encode(Map.of(1L, 640, 2L, -20)));
+        assertEquals(Map.of(1L, 640, 2L, -20), writer.drainEnergy(List.of(clan(1L), clan(2L)), 9).join());
+        assertEquals(1, bus.requests.size());
+        final ClanMutation sent = bus.lastMutation();
+        assertEquals(ClanOp.ENERGY_DRAIN, sent.getOp());
+        assertEquals("9", sent.getValue());
+        assertEquals(List.of(1L, 2L), sent.getClans());
 
-        bus.answer = ClanReply.refused("another server drained it");
-        assertEquals(OptionalInt.empty(), writer.drainEnergy(clan(1L), 9).join());
+        bus.answer = ClanReply.refused("another server drained this period");
+        assertEquals(Map.of(), writer.drainEnergy(List.of(clan(1L)), 9).join());
 
         bus.answer = null;
-        assertEquals(OptionalInt.empty(), writer.drainEnergy(clan(1L), 9).join());
+        assertEquals(Map.of(), writer.drainEnergy(List.of(clan(1L)), 9).join());
         verify(feed, never()).refresh(anyCollection(), anySet());
     }
 
@@ -319,7 +323,7 @@ class ServiceClanWriterTest {
         pillage.setPillageFinishTime(5000L);
 
         assertTrue(writer.pillage(pillage).isDone());
-        assertTrue(writer.drainEnergy(clan(1L), 9).isDone());
+        assertTrue(writer.drainEnergy(List.of(clan(1L)), 9).isDone());
     }
 
     private void assertSent(ClanOp op, long clan, Long other, String name, String value) {

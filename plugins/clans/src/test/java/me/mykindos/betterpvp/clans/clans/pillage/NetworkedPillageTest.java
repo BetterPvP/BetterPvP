@@ -6,6 +6,8 @@ import me.mykindos.betterpvp.clans.ClansHarness;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.listeners.ClanCoreCrystalFeature;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
+import me.mykindos.betterpvp.clans.clans.pillage.events.PillageTrackedEvent;
+import me.mykindos.betterpvp.clans.display.ClanDisplayFeature;
 import me.mykindos.betterpvp.clans.protocol.ClanChange;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
@@ -30,6 +32,7 @@ import org.bukkit.entity.EnderCrystal;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.metadata.FixedMetadataValue;
+import org.bukkit.scoreboard.Team;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,6 +68,7 @@ class NetworkedPillageTest {
 
     private final ClansService service = new ClansService();
     private final List<PillageStartEvent> started = new CopyOnWriteArrayList<>();
+    private final List<PillageTrackedEvent> tracked = new CopyOnWriteArrayList<>();
     private PluginHarness<Clans, ClansComponent> harness;
     private PillageHandler pillages;
     private PlayerMock raider;
@@ -77,7 +81,7 @@ class NetworkedPillageTest {
         harness = ClansHarness.boot(ClansHarness.builder()
                         .service(RoleGate.class, new RoleGate(ServerRole.CAMP))
                         .service(MessageBus.class, service),
-                PillageFeature.class, ClanCoreCrystalFeature.class);
+                PillageFeature.class, ClanCoreCrystalFeature.class, ClanDisplayFeature.class);
         // Built as Clans starts on a networked server, so it hears the service's changes from the first moment
         harness.getComponent().clanWriter();
         pillages = harness.getComponent().pillageHandler();
@@ -96,6 +100,9 @@ class NetworkedPillageTest {
                     // Every custom event shares one handler list
                     if (event instanceof PillageStartEvent start) {
                         started.add(start);
+                    }
+                    if (event instanceof PillageTrackedEvent track) {
+                        tracked.add(track);
                     }
                 },
                 harness.getPlugin());
@@ -120,6 +127,7 @@ class NetworkedPillageTest {
         harness.tick();
 
         assertEquals(1, pillages.getActivePillages().size());
+        assertEquals(1, tracked.size(), "What every server shows runs once on the server that started it too");
         assertSame(pillages.getPillage(wolves, bears).orElseThrow(), started.getFirst().getPillage(),
                 "The start shows the bars of the pillage this server tracks, not a second set nobody updates");
         assertArmed(bears);
@@ -136,6 +144,23 @@ class NetworkedPillageTest {
 
         assertTrue(started.isEmpty(), "Only the server that started it runs the start");
         assertArmed(bears);
+    }
+
+    @Test
+    void aPillageStartedOnAnotherServerRefreshesNametagsHere() {
+        final long now = System.currentTimeMillis();
+        storePillage(now, now + 600_000);
+
+        service.announce(1, ClanOp.PILLAGE);
+        harness.await(() -> pillages.isPillaging(wolves, bears));
+        // Nametags are sent a couple of ticks after the change
+        for (int i = 0; i < 5; i++) {
+            harness.tick();
+        }
+
+        final Team bearsTeam = raider.getScoreboard().getTeam("Bears");
+        assertNotNull(bearsTeam, "The raider sees the pillaged clan's tag");
+        assertTrue(bearsTeam.hasEntry(defender.getName()));
     }
 
     @Test

@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.clans.clans.alert.ClanAlerts;
 import me.mykindos.betterpvp.clans.clans.insurance.Insurance;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageEndEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
+import me.mykindos.betterpvp.clans.clans.pillage.events.PillageTrackedEvent;
 import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
 import me.mykindos.betterpvp.clans.clans.writer.ClanBank;
 import me.mykindos.betterpvp.core.client.offlinemessages.OfflineMessage;
@@ -119,12 +120,6 @@ public class PillageListener implements Listener {
 
         pillaged.putProperty(ClanProperty.NO_DOMINANCE_COOLDOWN, (System.currentTimeMillis() + (3_600_000L * pillageConfig.get().getNoDominanceCooldownHours())));
 
-        if (pillaged.getTntRecoveryRunnable() != null) {
-
-            pillaged.getTntRecoveryRunnable().cancel();
-            pillaged.setTntRecoveryRunnable(null);
-        }
-
 
         log.info("{} ({}) started a pillage against {} ({})", pillager.getName(), pillager.getId(), pillaged.getName(), pillaged.getId())
                 .setAction("CLAN_PILLAGE").addClanContext(pillager).addClanContext(pillaged, true).submit();
@@ -142,17 +137,10 @@ public class PillageListener implements Listener {
         alerts.alertElsewhere(pillaged.getId(), started, horn);
         alerts.alertElsewhere(pillager.getId(), started, horn);
 
-        pillaged.getMembers().forEach(clanMember -> {
-            offlineMessagesHandler.sendOfflineMessage(clanMember.getUuid(),
-                    OfflineMessage.Action.CLAN_PILLAGE,
-                    "Your clan <aqua>%s</aqua> was pillaged by <red>%s</red>.",
-                    pillaged.getName(), pillager.getName());
-
-            Player memberPlayer = clanMember.getPlayer();
-            if(memberPlayer != null){
-                memberPlayer.closeInventory();
-            }
-        });
+        pillaged.getMembers().forEach(clanMember -> offlineMessagesHandler.sendOfflineMessage(clanMember.getUuid(),
+                OfflineMessage.Action.CLAN_PILLAGE,
+                "Your clan <aqua>%s</aqua> was pillaged by <red>%s</red>.",
+                pillaged.getName(), pillager.getName()));
 
         // Grant points
         int pointsGained = Math.max(1, pillaged.getSquadCount() - pillager.getSquadCount());
@@ -162,6 +150,22 @@ public class PillageListener implements Listener {
         // Deduct points
         pillaged.saveProperty(ClanProperty.POINTS.name(), Math.max(0, pillaged.getPoints() - pointsGained));
         pillaged.messageClan("clans.pillage.lost-points", new Object[]{Component.text(pointsGained, NamedTextColor.RED)}, null, true);
+    }
+
+    /** What each server does for its own players and tasks, so it runs here however the pillage reached this server. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPillageTracked(PillageTrackedEvent event) {
+        final Clan pillaged = (Clan) event.getPillage().getPillaged();
+        if (pillaged.getTntRecoveryRunnable() != null) {
+            pillaged.getTntRecoveryRunnable().cancel();
+            pillaged.setTntRecoveryRunnable(null);
+        }
+        pillaged.getMembers().forEach(clanMember -> {
+            final Player memberPlayer = clanMember.getPlayer();
+            if (memberPlayer != null) {
+                memberPlayer.closeInventory();
+            }
+        });
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

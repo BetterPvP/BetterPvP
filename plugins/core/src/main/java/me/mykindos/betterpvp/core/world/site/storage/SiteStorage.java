@@ -25,6 +25,14 @@ public interface SiteStorage {
     @NotNull CompletableFuture<Optional<SiteRecord>> read(@NotNull SiteKey key);
 
     /**
+     * The version a record is at, {@code 0} for one that does not exist, without reading what it holds. Lets a caller
+     * that already holds a copy skip the full read when nothing has been written since.
+     */
+    default @NotNull CompletableFuture<Long> version(@NotNull SiteKey key) {
+        return read(key).thenApply(found -> found.map(SiteRecord::getVersion).orElse(0L));
+    }
+
+    /**
      * Writes a record over the one at {@code version} and answers the version it is now at.
      */
     @NotNull CompletableFuture<Long> write(@NotNull SiteKey key, byte @NotNull [] data, long version);

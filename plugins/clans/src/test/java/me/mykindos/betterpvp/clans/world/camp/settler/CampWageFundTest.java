@@ -1,14 +1,18 @@
 package me.mykindos.betterpvp.clans.world.camp.settler;
 
 import me.mykindos.betterpvp.clans.world.camp.Camp;
+import me.mykindos.betterpvp.clans.world.camp.CampFixtures;
 import me.mykindos.betterpvp.clans.world.camp.CampStore;
 import me.mykindos.betterpvp.clans.world.camp.Camps;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
+import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -39,6 +43,22 @@ class CampWageFundTest {
         fund.withdraw(SITE, 1_000);
         assertEquals(0, fund.balance(SITE), "never below 0");
         verify(store, times(3)).changed(CLAN);
+    }
+
+    @Test
+    void aServerNotHostingTheCampNeverWritesItsFund() {
+        final SiteStorage storage = mock(SiteStorage.class);
+        when(storage.read(SITE)).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
+        when(storage.write(any(SiteKey.class), any(byte[].class), anyLong()))
+                .thenReturn(CompletableFuture.completedFuture(1L));
+        final CampStore elsewhere = CampFixtures.networkedCampStore(storage);
+        elsewhere.load(CLAN).join();
+
+        new CampWageFund(elsewhere).deposit(SITE, 500);
+        elsewhere.flush().join();
+
+        assertEquals(500, elsewhere.cached(CLAN).orElseThrow().getWageFund(), "its copy still reads right");
+        verify(storage, never()).write(any(SiteKey.class), any(byte[].class), anyLong());
     }
 
     @Test

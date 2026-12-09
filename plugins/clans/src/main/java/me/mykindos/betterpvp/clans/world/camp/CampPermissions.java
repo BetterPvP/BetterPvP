@@ -134,20 +134,18 @@ public class CampPermissions {
     }
 
     /**
-     * Applies {@code grant} to this server's copy of camp {@code clanId}, and writes it into the record only when this
-     * server hosts the camp. Every server hears of a grant, but a copy written anywhere else would race the host's.
+     * Applies {@code grant} to this server's copy of camp {@code clanId}. Every server hears of a grant, and
+     * {@link CampStore#changed(long)} writes it only where nothing can race the write.
      */
     public void apply(long clanId, @NotNull CampGrant grant) {
-        if (change(clanId, grant) && store.hostedHere(clanId)) {
+        if (change(clanId, grant)) {
             store.changed(clanId);
         }
     }
 
     /** Applies {@code grant} and writes it, for the only server on a network, which nothing else can race. */
     public void applyAndWrite(long clanId, @NotNull CampGrant grant) {
-        if (change(clanId, grant)) {
-            store.changed(clanId);
-        }
+        apply(clanId, grant);
     }
 
     /**

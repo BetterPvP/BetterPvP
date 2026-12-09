@@ -3,6 +3,8 @@ package me.mykindos.betterpvp.clans.world.camp;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.clans.clans.writer.ClanWritingModule;
+import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import me.mykindos.betterpvp.core.world.site.storage.SiteRecord;
@@ -23,7 +25,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>
  * A record is held for as long as the clan is around, because the questions asked of it come from the main thread
  * while a world is being opened and cannot wait on a store that may be another machine away. Each {@link #load(long)}
- * reads it again, so a camp opened here starts from what was last written anywhere. Writing is never waited on.
+ * checks the stored version and reads the record again when it moved on, so a camp opened here starts from what was
+ * last written anywhere. Writing is never waited on.
  * <p>
  * Each record is written at the version it was read at, one write at a time per clan, so a record some other server
  * has written since is refused rather than overwritten. A refused record is read again, so this server holds what the
@@ -40,11 +43,13 @@ public class CampStore {
     private final Map<Long, Long> versions = new ConcurrentHashMap<>();
     private final Map<Long, CompletableFuture<Void>> writing = new ConcurrentHashMap<>();
     private final Set<Long> changed = ConcurrentHashMap.newKeySet();
+    private final boolean networked;
 
     @Inject
-    CampStore(@NotNull SiteStorage storage, @NotNull SiteInstances instances) {
+    CampStore(@NotNull SiteStorage storage, @NotNull SiteInstances instances, @NotNull RoleGate roles) {
         this.storage = storage;
         this.instances = instances;
+        this.networked = ClanWritingModule.networked(roles.getRole());
     }
 
     /**
@@ -60,10 +65,31 @@ public class CampStore {
      * cannot be read. Reading is what puts it within reach of {@link #cached(long)}, so anything that will need it
      * should ask well before it does.
      * <p>
-     * A camp read before is read again, because another server may have hosted and written it since. The newer record
-     * replaces the held one only while this server has nothing of its own still to write, since that would be lost.
+     * A camp read before is read again when another server has written it since, which only its version needs to say.
+     * The newer record replaces the held one only while this server has nothing of its own still to write, since that
+     * would be lost.
      */
     public @NotNull CompletableFuture<Camp> load(long clanId) {
+        final Long held = records.containsKey(clanId) ? versions.get(clanId) : null;
+        if (held == null) {
+            return read(clanId);
+        }
+        return storage.version(Camps.keyFor(clanId))
+                .whenComplete((stored, ex) -> {
+                    if (ex != null) {
+                        log.error("Could not read the camp record version for clan {}", clanId, ex).submit();
+                    }
+                })
+                .thenCompose(stored -> {
+                    final Camp camp = records.get(clanId);
+                    if (camp == null || (stored > held && !writingOwnChanges(clanId))) {
+                        return read(clanId);
+                    }
+                    return CompletableFuture.completedFuture(camp);
+                });
+    }
+
+    private @NotNull CompletableFuture<Camp> read(long clanId) {
         return storage.read(Camps.keyFor(clanId))
                 .thenApply(found -> {
                     final Optional<Camp> camp = found.map(record -> record.as(Camp.class));
@@ -94,8 +120,15 @@ public class CampStore {
         return Optional.ofNullable(records.get(clanId));
     }
 
-    /** Notes that a clan's camp changed, so the next {@link #flush()} writes it down. */
+    /**
+     * Notes that a clan's camp changed, so the next {@link #flush()} writes it down. On a network only the server
+     * hosting the camp writes it, so a change anywhere else stays in this server's copy. The only server of a single
+     * server setup has no host to race, and writes every change.
+     */
     public void changed(long clanId) {
+        if (networked && !hostedHere(clanId)) {
+            return;
+        }
         changed.add(clanId);
     }
 
@@ -174,9 +207,8 @@ public class CampStore {
 
     /** Takes the stored record's version without its contents, so the next write lands on top of it. */
     private @NotNull CompletableFuture<Void> storedVersion(long clanId) {
-        return storage.read(Camps.keyFor(clanId))
-                .thenAccept(found -> versions.computeIfPresent(clanId,
-                        (id, held) -> found.map(SiteRecord::getVersion).orElse(0L)));
+        return storage.version(Camps.keyFor(clanId))
+                .thenAccept(stored -> versions.computeIfPresent(clanId, (id, held) -> stored));
     }
 
     private @NotNull CompletableFuture<Void> reread(long clanId) {

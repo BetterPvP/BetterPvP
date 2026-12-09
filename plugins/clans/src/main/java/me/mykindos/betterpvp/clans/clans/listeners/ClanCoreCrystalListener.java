@@ -11,9 +11,8 @@ import me.mykindos.betterpvp.clans.clans.core.menu.CoreMenu;
 import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
 import me.mykindos.betterpvp.clans.clans.core.vault.restriction.ClanVaultRestrictions;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
-import me.mykindos.betterpvp.clans.clans.pillage.events.PillageAdoptEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageEndEvent;
-import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
+import me.mykindos.betterpvp.clans.clans.pillage.events.PillageTrackedEvent;
 import me.mykindos.betterpvp.clans.utilities.ClansNamespacedKeys;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
@@ -176,12 +175,7 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
     }
 
     @EventHandler
-    public void onPillageStart(final PillageStartEvent event) {
-        arm(event.getPillage());
-    }
-
-    @EventHandler
-    public void onPillageAdopt(final PillageAdoptEvent event) {
+    public void onPillageTracked(final PillageTrackedEvent event) {
         arm(event.getPillage());
     }
 

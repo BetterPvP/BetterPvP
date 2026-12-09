@@ -47,6 +47,15 @@ public class DatabaseSiteStorage implements SiteStorage {
     }
 
     @Override
+    public @NotNull CompletableFuture<Long> version(@NotNull SiteKey key) {
+        return database.getAsyncDslContext().executeAsync(ctx -> ctx.select(VERSION)
+                .from(RECORDS)
+                .where(is(key))
+                .fetchOptional(VERSION)
+                .orElse(0L));
+    }
+
+    @Override
     public @NotNull CompletableFuture<Long> write(@NotNull SiteKey key, byte @NotNull [] data, long version) {
         final long now = System.currentTimeMillis();
         return database.getAsyncDslContext().executeAsync(ctx -> version == 0

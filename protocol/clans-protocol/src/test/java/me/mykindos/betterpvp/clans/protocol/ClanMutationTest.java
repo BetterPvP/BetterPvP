@@ -78,6 +78,18 @@ class ClanMutationTest {
     }
 
     @Test
+    void aRequestIdAndAmountsSurviveTheWireApartFromTheSetProperties() {
+        final ClanMutation mutation = ClanMutation.builder().op(ClanOp.PROPERTIES).clan(7L).request("r-1")
+                .properties(Map.of("POINTS", "4")).amounts(Map.of("POINTS", "2", "ENERGY", "-5")).build();
+
+        final ClanMutation read = ClanMutation.fromPayload(mutation.toPayload());
+
+        assertEquals(mutation, read);
+        assertEquals("r-1", read.getRequest());
+        assertEquals(Map.of("POINTS", "4"), read.getProperties());
+    }
+
+    @Test
     void ranksStepAndStopAtTheEnds() {
         assertEquals("MEMBER", ClanRanks.step("RECRUIT", 1));
         assertEquals("LEADER", ClanRanks.step("LEADER", 1));

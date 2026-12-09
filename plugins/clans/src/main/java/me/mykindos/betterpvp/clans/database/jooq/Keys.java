@@ -17,6 +17,7 @@ import me.mykindos.betterpvp.clans.database.jooq.tables.ClanMembers;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanMetadata;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanPillages;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanProperties;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanRequests;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanTerritory;
 import me.mykindos.betterpvp.clans.database.jooq.tables.Clans;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClansDominanceScale;
@@ -35,6 +36,7 @@ import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanMembersRecor
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanMetadataRecord;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanPillagesRecord;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanPropertiesRecord;
+import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanRequestsRecord;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanTerritoryRecord;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClansDominanceScaleRecord;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClansKillsRecord;
@@ -74,6 +76,7 @@ public class Keys {
     public static final UniqueKey<ClanMetadataRecord> CLAN_METADATA_PKEY = Internal.createUniqueKey(ClanMetadata.CLAN_METADATA, DSL.name("clan_metadata_pkey"), new TableField[] { ClanMetadata.CLAN_METADATA.CLAN }, true);
     public static final UniqueKey<ClanPillagesRecord> CLAN_PILLAGES_PKEY = Internal.createUniqueKey(ClanPillages.CLAN_PILLAGES, DSL.name("clan_pillages_pkey"), new TableField[] { ClanPillages.CLAN_PILLAGES.PILLAGER, ClanPillages.CLAN_PILLAGES.PILLAGED }, true);
     public static final UniqueKey<ClanPropertiesRecord> CLAN_PROPERTIES_PKEY = Internal.createUniqueKey(ClanProperties.CLAN_PROPERTIES, DSL.name("clan_properties_pkey"), new TableField[] { ClanProperties.CLAN_PROPERTIES.CLAN, ClanProperties.CLAN_PROPERTIES.PROPERTY }, true);
+    public static final UniqueKey<ClanRequestsRecord> CLAN_REQUESTS_PKEY = Internal.createUniqueKey(ClanRequests.CLAN_REQUESTS, DSL.name("clan_requests_pkey"), new TableField[] { ClanRequests.CLAN_REQUESTS.ID }, true);
     public static final UniqueKey<ClanTerritoryRecord> CLAN_TERRITORY_CLAN_CHUNK_KEY = Internal.createUniqueKey(ClanTerritory.CLAN_TERRITORY, DSL.name("clan_territory_clan_chunk_key"), new TableField[] { ClanTerritory.CLAN_TERRITORY.CLAN, ClanTerritory.CLAN_TERRITORY.CHUNK }, true);
     public static final UniqueKey<ClanTerritoryRecord> CLAN_TERRITORY_PKEY = Internal.createUniqueKey(ClanTerritory.CLAN_TERRITORY, DSL.name("clan_territory_pkey"), new TableField[] { ClanTerritory.CLAN_TERRITORY.ID }, true);
     public static final UniqueKey<ClansRecord> CLANS_PKEY = Internal.createUniqueKey(Clans.CLANS, DSL.name("clans_pkey"), new TableField[] { Clans.CLANS.ID }, true);

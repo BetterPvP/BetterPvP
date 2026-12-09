@@ -123,6 +123,10 @@ public class ClanService {
             return ClanReply.refused("The clan store failed");
         }
 
+        if (applied.isRepeat()) {
+            // Announced when it was applied. A server that missed that hears of it by the gap in the numbers.
+            return ClanReply.applied(applied.getSequence(), applied.getValue());
+        }
         final List<Long> clans;
         if (mutation.getOp() == ClanOp.ENERGY_DRAIN) {
             clans = List.copyOf(ClanDrains.decode(applied.getValue()).keySet());

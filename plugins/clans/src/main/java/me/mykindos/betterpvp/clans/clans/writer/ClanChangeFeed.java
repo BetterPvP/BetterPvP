@@ -50,7 +50,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -227,21 +226,6 @@ public class ClanChangeFeed {
         if (held != null) {
             held.remove(member);
         }
-    }
-
-    /** Whether the clan is stored, read off the main thread. */
-    public @NotNull CompletableFuture<Boolean> isStored(long clanId) {
-        return CompletableFuture.supplyAsync(() -> repository.getName(clanId).isPresent(), reader);
-    }
-
-    /**
-     * Whether a running pillage between the two clans that ends at {@code finishAt} is stored, read off the main thread.
-     * The end time is the one the server that asked for it chose, so this tells that server its own request started it.
-     */
-    public @NotNull CompletableFuture<Boolean> isPillageStored(long pillager, long pillaged, long finishAt) {
-        return CompletableFuture.supplyAsync(() -> pillageStore.getActivePillages(pillager).stream()
-                .anyMatch(stored -> stored.getPillager() == pillager && stored.getPillaged() == pillaged
-                        && stored.getFinishAt() == finishAt), reader);
     }
 
     /** Re-reads {@code parts} of {@code clanIds} from Postgres and brings this server's copies in line with them. */

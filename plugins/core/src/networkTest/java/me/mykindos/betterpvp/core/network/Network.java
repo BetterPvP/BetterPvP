@@ -349,7 +349,7 @@ public final class Network implements AutoCloseable {
                 + "|CREATE UNIQUE INDEX IF NOT EXISTS \\w+ ON (\\w+)\\b[^;]*;)", Pattern.DOTALL | Pattern.MULTILINE);
         final Set<String> tables = Set.of("clans", "clan_metadata", "clan_members", "clan_alliances", "clan_enemies",
                 "clan_camp_permissions", "clan_properties", "clan_territory", "clan_energy_drains",
-                "clan_change_sequence", "clan_pillages");
+                "clan_change_sequence", "clan_pillages", "clan_requests");
         try (var connection = dataSource.getConnection();
              Statement statement = connection.createStatement();
              var files = Files.list(Path.of(System.getProperty("repo.root"), "plugins/clans/src/main/resources/clans-migrations/postgres"))) {

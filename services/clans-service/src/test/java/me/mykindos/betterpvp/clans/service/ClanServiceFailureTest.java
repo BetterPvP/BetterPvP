@@ -90,7 +90,7 @@ class ClanServiceFailureTest {
 
     @Test
     void aMutationToldWithoutWaitingIsStillAppliedAndAnnounced() throws Exception {
-        when(store.apply(any())).thenReturn(new ClanStore.Applied(7, null));
+        when(store.apply(any())).thenReturn(new ClanStore.Applied(7, null, false));
 
         mutations.onMessage(request(ClanTopics.MUTATE, rename().toPayload(), false, null));
 

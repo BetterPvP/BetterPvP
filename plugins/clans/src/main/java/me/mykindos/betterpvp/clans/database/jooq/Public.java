@@ -20,6 +20,7 @@ import me.mykindos.betterpvp.clans.database.jooq.tables.ClanMembers;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanMetadata;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanPillages;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanProperties;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanRequests;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanTerritory;
 import me.mykindos.betterpvp.clans.database.jooq.tables.Clans;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClansDominanceScale;
@@ -115,6 +116,11 @@ public class Public extends SchemaImpl {
     public final ClanProperties CLAN_PROPERTIES = ClanProperties.CLAN_PROPERTIES;
 
     /**
+     * The table <code>public.clan_requests</code>.
+     */
+    public final ClanRequests CLAN_REQUESTS = ClanRequests.CLAN_REQUESTS;
+
+    /**
      * The table <code>public.clan_territory</code>.
      */
     public final ClanTerritory CLAN_TERRITORY = ClanTerritory.CLAN_TERRITORY;
@@ -207,6 +213,7 @@ public class Public extends SchemaImpl {
             ClanMetadata.CLAN_METADATA,
             ClanPillages.CLAN_PILLAGES,
             ClanProperties.CLAN_PROPERTIES,
+            ClanRequests.CLAN_REQUESTS,
             ClanTerritory.CLAN_TERRITORY,
             Clans.CLANS,
             ClansDominanceScale.CLANS_DOMINANCE_SCALE,

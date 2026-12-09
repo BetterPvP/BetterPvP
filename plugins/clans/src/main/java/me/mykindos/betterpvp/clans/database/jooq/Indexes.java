@@ -7,6 +7,7 @@ package me.mykindos.betterpvp.clans.database.jooq;
 import me.mykindos.betterpvp.clans.database.jooq.tables.CampProsperity;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanInsurance;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanMembers;
+import me.mykindos.betterpvp.clans.database.jooq.tables.ClanRequests;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClanTerritory;
 import me.mykindos.betterpvp.clans.database.jooq.tables.ClansKills;
 import me.mykindos.betterpvp.clans.database.jooq.tables.PersonalMinePoints;
@@ -30,6 +31,7 @@ public class Indexes {
     public static final Index CLAN_INSURANCE_CLAN_TIME_INDEX = Internal.createIndex(DSL.name("clan_insurance_clan_time_index"), ClanInsurance.CLAN_INSURANCE, new OrderField[] { ClanInsurance.CLAN_INSURANCE.CLAN, ClanInsurance.CLAN_INSURANCE.TIME.desc() }, false);
     public static final Index CLAN_INSURANCE_TIME_INDEX = Internal.createIndex(DSL.name("clan_insurance_time_index"), ClanInsurance.CLAN_INSURANCE, new OrderField[] { ClanInsurance.CLAN_INSURANCE.TIME.desc() }, false);
     public static final Index CLAN_MEMBERS_REALM_MEMBER = Internal.createIndex(DSL.name("clan_members_realm_member"), ClanMembers.CLAN_MEMBERS, new OrderField[] { ClanMembers.CLAN_MEMBERS.REALM, ClanMembers.CLAN_MEMBERS.MEMBER }, true);
+    public static final Index CLAN_REQUESTS_CREATED_AT = Internal.createIndex(DSL.name("clan_requests_created_at"), ClanRequests.CLAN_REQUESTS, new OrderField[] { ClanRequests.CLAN_REQUESTS.CREATED_AT }, false);
     public static final Index CLAN_TERRITORY_REALM_CHUNK = Internal.createIndex(DSL.name("clan_territory_realm_chunk"), ClanTerritory.CLAN_TERRITORY, new OrderField[] { ClanTerritory.CLAN_TERRITORY.REALM, ClanTerritory.CLAN_TERRITORY.CHUNK }, true);
     public static final Index CLANS_KILLS_KILLER_CLAN_INDEX = Internal.createIndex(DSL.name("clans_kills_killer_clan_index"), ClansKills.CLANS_KILLS, new OrderField[] { ClansKills.CLANS_KILLS.KILLER_CLAN }, false);
     public static final Index CLANS_KILLS_VICTIM_CLAN_INDEX = Internal.createIndex(DSL.name("clans_kills_victim_clan_index"), ClansKills.CLANS_KILLS, new OrderField[] { ClansKills.CLANS_KILLS.VICTIM_CLAN }, false);

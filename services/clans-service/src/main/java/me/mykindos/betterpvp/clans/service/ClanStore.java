@@ -37,11 +37,20 @@ public class ClanStore {
         this.dataSource = dataSource;
     }
 
-    /** @return the change's number, one more than the change before it across restarts too, and what the op produced */
+    /**
+     * @return the change's number, one more than the change before it across restarts too, and what the op produced.
+     *         A request already applied is answered as it was the first time, marked as a repeat, and not applied again.
+     */
     public @NotNull Applied apply(@NotNull ClanMutation mutation) throws ClanRefusal, SQLException {
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
             try {
+                final String request = mutation.getRequest();
+                final Applied before = request == null ? null : answered(connection, request);
+                if (before != null) {
+                    connection.rollback();
+                    return before;
+                }
                 final String result;
                 if (mutation.getOp() == ClanOp.ENERGY_DRAIN) {
                     result = drainEnergy(connection, required(mutation.getClans()), required(mutation.getValue()));
@@ -50,12 +59,33 @@ public class ClanStore {
                     result = null;
                 }
                 final long sequence = nextSequence(connection);
+                if (request != null) {
+                    remember(connection, request, sequence, result);
+                }
                 connection.commit();
-                return new Applied(sequence, result);
+                return new Applied(sequence, result, false);
             } catch (ClanRefusal | SQLException | RuntimeException ex) {
                 connection.rollback();
                 throw ex;
             }
+        }
+    }
+
+    private static @Nullable Applied answered(@NotNull Connection connection, @NotNull String request)
+            throws SQLException {
+        try (PreparedStatement statement = prepare(connection,
+                "SELECT sequence, value FROM clan_requests WHERE id = ?", request);
+             ResultSet result = statement.executeQuery()) {
+            return result.next() ? new Applied(result.getLong(1), result.getString(2), true) : null;
+        }
+    }
+
+    /** A server asks again within seconds, so an answer is kept for an hour and older ones are cleared now and then. */
+    private static void remember(@NotNull Connection connection, @NotNull String request, long sequence,
+                                 @Nullable String value) throws SQLException {
+        update(connection, "INSERT INTO clan_requests (id, sequence, value) VALUES (?, ?, ?)", request, sequence, value);
+        if (sequence % 1000 == 0) {
+            update(connection, "DELETE FROM clan_requests WHERE created_at < now() - INTERVAL '1 hour'");
         }
     }
 
@@ -90,7 +120,13 @@ public class ClanStore {
                             ON CONFLICT (clan, scope, rank, action) DO UPDATE SET allowed = EXCLUDED.allowed""",
                     clan, required(mutation.getScope()), Objects.requireNonNullElse(mutation.getRank(), ""),
                     Objects.requireNonNullElse(mutation.getAction(), ""), Boolean.TRUE.equals(mutation.getFlag()));
-            case PROPERTIES -> properties(connection, clan, required(mutation.getProperties()));
+            case PROPERTIES -> {
+                if (mutation.getProperties() == null && mutation.getAmounts() == null) {
+                    throw new ClanRefusal("The mutation sets no properties");
+                }
+                properties(connection, clan, Objects.requireNonNullElse(mutation.getProperties(), Map.of()));
+                addProperties(connection, clan, Objects.requireNonNullElse(mutation.getAmounts(), Map.of()));
+            }
             case PROPERTIES_ADD -> addProperties(connection, clan, required(mutation.getProperties()));
             case ENERGY_DRAIN -> throw new IllegalStateException("An energy drain is applied on its own");
             case CORE -> update(connection, "UPDATE clans SET home = ? WHERE id = ?",
@@ -111,11 +147,15 @@ public class ClanStore {
         }
     }
 
-    /** A change the store applied: its number, and what the op produced for the ops that answer with something. */
+    /**
+     * A change the store applied: its number, and what the op produced for the ops that answer with something. A repeat
+     * was applied by an earlier ask of the same request, and was announced then.
+     */
     @Value
     public static class Applied {
         long sequence;
         @Nullable String value;
+        boolean repeat;
     }
 
     private static long nextSequence(@NotNull Connection connection) throws SQLException {

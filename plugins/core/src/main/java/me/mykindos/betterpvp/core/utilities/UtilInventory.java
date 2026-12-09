@@ -28,6 +28,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -43,20 +44,17 @@ public class UtilInventory {
         return containerId == -2 || ((CraftPlayer) player).getHandle().inventoryMenu.containerId == containerId;
     }
 
+    /**
+     * Whether the player holds at least {@code required} of the material, counting the off-hand as
+     * {@link #remove(Player, Material, int)} takes from it. Inventory#all covers only the storage slots, so it would
+     * miss the off-hand.
+     */
     public static boolean contains(Player player, Material item, int required) {
-
-        for (int i : player.getInventory().all(item).keySet()) {
-            if (required <= 0) {
-                return true;
-            }
-
-            ItemStack stack = player.getInventory().getItem(i);
-            if (stack != null && stack.getAmount() > 0) {
-                required -= stack.getAmount();
-            }
-        }
-
-        return required <= 0;
+        final PlayerInventory inventory = player.getInventory();
+        final Predicate<ItemStack> matches = stack -> stack.getType() == item;
+        int count = getCount(inventory.getStorageContents(), matches);
+        count += getCount(new ItemStack[]{inventory.getItemInOffHand()}, matches);
+        return count >= required;
     }
 
     public static boolean contains(Player player, String namespacedKey, int required) {

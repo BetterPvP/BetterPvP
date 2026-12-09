@@ -1,6 +1,8 @@
 package me.mykindos.betterpvp.core.chat;
 
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.chat.channels.ChatChannel;
+import me.mykindos.betterpvp.core.chat.channels.IChatChannel;
 import me.mykindos.betterpvp.core.chat.channels.ServerChannelAudience;
 import me.mykindos.betterpvp.core.chat.channels.ServerChatChannel;
 import me.mykindos.betterpvp.core.chat.events.ChatReceivedEvent;
@@ -19,6 +21,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -75,5 +78,42 @@ class ServerChannelDeliveryTest {
                 .map(event -> ((ChatReceivedEvent) event).getTarget())
                 .collect(Collectors.toSet());
         assertEquals(Set.of(sender, near), received);
+    }
+
+    @Test
+    void aServerChannelWithItsOwnRosterReachesOnlyThatRoster() throws InterruptedException {
+        final PlayerMock sender = server.addPlayer();
+        final PlayerMock admin = server.addPlayer();
+        final PlayerMock near = server.addPlayer();
+        final ServerChannelAudience audience = mock(ServerChannelAudience.class);
+        when(audience.around(sender)).thenAnswer(call -> List.of(sender, admin, near));
+        final IFilterService filter = mock(IFilterService.class);
+        when(filter.filterMessage(any(Component.class)))
+                .thenAnswer(call -> CompletableFuture.completedFuture(call.getArgument(0)));
+        final ChatListener listener = new ChatListener(mock(Core.class), mock(ClientManager.class, RETURNS_DEEP_STUBS),
+                filter, mock(IIgnoreService.class), mock(NetworkChat.class), mock(TypedConfig.class), audience);
+        // Like the shadow filter's channel: it reads as the server channel, but only its author and admins hear it
+        final IChatChannel shadow = new IChatChannel() {
+            @Override
+            public ChatChannel getChannel() {
+                return ChatChannel.SERVER;
+            }
+
+            @Override
+            public Collection<? extends Player> getAudience(Player chatter) {
+                return List.of(sender, admin);
+            }
+        };
+        final ChatSentEvent sent = new ChatSentEvent(sender, shadow, Component.empty(), Component.text("bad"));
+
+        final Thread chat = new Thread(() -> listener.onFinishSendingChat(sent));
+        chat.start();
+        chat.join();
+
+        final Set<Player> received = server.getPluginManager().getFiredEvents()
+                .filter(ChatReceivedEvent.class::isInstance)
+                .map(event -> ((ChatReceivedEvent) event).getTarget())
+                .collect(Collectors.toSet());
+        assertEquals(Set.of(sender, admin), received);
     }
 }

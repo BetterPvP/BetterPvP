@@ -81,6 +81,8 @@ class PlayerJourneyTest {
         final ItemStack loot = items.blade(1);
         player.getInventory().setItem(1, loot);
         player.setLevel(12);
+        // Joining opens the account on the server the player is on, as GamerListener does
+        assertTrue(dungeon.getLedger().open(LedgerParty.held(account, balance(coins))).join().isPosted());
         final Movement reward = new Movement(LedgerParty.system(LedgerAccounts.LOOT), LedgerParty.held(account, balance(coins)),
                 50, "dungeon reward");
         assertTrue(dungeon.getLedger().post(List.of(reward), "reward:" + id).join().isPosted());

@@ -35,6 +35,8 @@ import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyCollection;
@@ -238,8 +240,26 @@ class ServiceClanWriterTest {
         writer.flushProperties(false);
 
         final ClanMutation sent = bus.lastMutation();
-        assertEquals(ClanOp.PROPERTIES_ADD, sent.getOp());
-        assertEquals(Map.of("EXPERIENCE", "3.75"), sent.getProperties());
+        assertEquals(ClanOp.PROPERTIES, sent.getOp());
+        assertNull(sent.getProperties());
+        assertEquals(Map.of("EXPERIENCE", "3.75"), sent.getAmounts());
+    }
+
+    @Test
+    void aClansSetAndAddedPropertiesGoAsOneMutation() {
+        final Clan clan = clan(4L);
+        writer.saveProperty(clan, ClanProperty.POINTS.name(), 7);
+        writer.addToProperty(clan, ClanProperty.EXPERIENCE.name(), new BigDecimal("2"));
+        writer.addToProperty(clan(5L), ClanProperty.EXPERIENCE.name(), new BigDecimal("1"));
+
+        writer.flushProperties(false);
+
+        assertEquals(2, bus.requests.size(), "One mutation per clan");
+        final ClanMutation sent = bus.requests.stream().map(request -> ClanMutation.fromPayload(request.getPayload()))
+                .filter(mutation -> mutation.getClan() == 4L).findFirst().orElseThrow();
+        assertEquals(ClanOp.PROPERTIES, sent.getOp());
+        assertEquals(Map.of("POINTS", "7"), sent.getProperties());
+        assertEquals(Map.of("EXPERIENCE", "2"), sent.getAmounts());
     }
 
     @Test
@@ -290,38 +310,42 @@ class ServiceClanWriterTest {
     }
 
     @Test
-    void aPillageTheServiceAnsweredTooLateForStartsWhenItWasStored() {
+    void aWriteNobodyAnsweredIsAskedAgainAsTheSameRequestUntilItIs() {
         final Pillage pillage = new Pillage(clan(1L), clan(2L));
         pillage.setPillageFinishTime(5000L);
-        bus.answer = null;
+        bus.silentAsks = 2;
 
-        when(feed.isPillageStored(1L, 2L, 5000L)).thenReturn(CompletableFuture.completedFuture(true));
-        assertTrue(writer.pillage(pillage).join(), "It started, so this server runs its start");
+        assertTrue(writer.pillage(pillage).join(), "The third ask was answered, so this server runs its start");
+        assertEquals(3, bus.requests.size());
+        final List<String> ids = bus.requests.stream()
+                .map(request -> ClanMutation.fromPayload(request.getPayload()).getRequest()).distinct().toList();
+        assertEquals(1, ids.size(), "Every ask names the same request, so the service applies it once");
+        assertNotNull(ids.getFirst());
 
-        when(feed.isPillageStored(1L, 2L, 5000L)).thenReturn(CompletableFuture.completedFuture(false));
-        assertFalse(writer.pillage(pillage).join());
+        writer.pillage(pillage).join();
+        assertNotEquals(ids.getFirst(), bus.lastMutation().getRequest(), "Another write is another request");
     }
 
     @Test
-    void aCreateTheServiceAnsweredTooLateForIsKeptWhenItWasMade() {
+    void aCreateNeverAnsweredIsLetGoWithoutReadingTheClanBack() {
         final Clan clan = clan(4L);
         when(clan.getName()).thenReturn("Wolves");
         bus.answer = null;
-        when(feed.isStored(4L)).thenReturn(CompletableFuture.completedFuture(true));
+
+        assertFalse(writer.create(clan).join());
+        assertEquals(3, bus.requests.size());
+        verify(feed).forgetUnmade(clan);
+        verify(feed, never()).refresh(anyCollection(), anySet());
+    }
+
+    @Test
+    void aCreateAnsweredOnASecondAskIsKept() {
+        final Clan clan = clan(4L);
+        when(clan.getName()).thenReturn("Wolves");
+        bus.silentAsks = 1;
 
         assertTrue(writer.create(clan).join());
         verify(feed, never()).forgetUnmade(clan);
-    }
-
-    @Test
-    void aCreateTheServiceNeverAnsweredAndNeverMadeIsLetGo() {
-        final Clan clan = clan(4L);
-        when(clan.getName()).thenReturn("Wolves");
-        bus.answer = null;
-        when(feed.isStored(4L)).thenReturn(CompletableFuture.completedFuture(false));
-
-        assertFalse(writer.create(clan).join());
-        verify(feed).forgetUnmade(clan);
     }
 
     @Test
@@ -370,6 +394,8 @@ class ServiceClanWriterTest {
         private CompletableFuture<List<BusMessage>> pending;
         /** When set, a request never completes, and only an ask is answered. */
         private boolean slowRequests;
+        /** How many of the next requests go unanswered before {@link #answer} is given. */
+        private int silentAsks;
 
         ClanMutation lastMutation() {
             return ClanMutation.fromPayload(requests.getLast().getPayload());
@@ -390,7 +416,7 @@ class ServiceClanWriterTest {
                 pending = null;
                 return next;
             }
-            if (answer == null) {
+            if (answer == null || silentAsks-- > 0) {
                 return CompletableFuture.completedFuture(List.of());
             }
             final Map<String, String> payload = answer.toPayload();

@@ -62,7 +62,7 @@ class ClanServiceTest {
 
     private static final Set<String> CLAN_TABLES = Set.of("clans", "clan_metadata", "clan_members", "clan_alliances",
             "clan_enemies", "clan_camp_permissions", "clan_properties", "clan_territory", "clan_energy_drains",
-                "clan_change_sequence", "clan_pillages");
+                "clan_change_sequence", "clan_pillages", "clan_requests");
     private static final Path MIGRATIONS = Path.of(System.getProperty("repo.root"), "plugins/clans/src/main/resources/clans-migrations/postgres");
 
     @Container
@@ -313,6 +313,52 @@ class ClanServiceTest {
         assertEquals(1, drains.size(), drains.toString());
         assertEquals(Set.of(1L, 2L), Set.copyOf(drains.getFirst().getClans()));
         second.closeDispatcher(dispatcher);
+    }
+
+    @Test
+    void aRequestAskedAgainIsAnsweredAsBeforeAndAppliedOnce() throws Exception {
+        final Connection first = server();
+        final Connection second = server();
+        assertTrue(send(first, create(1L, "Alpha", UUID.randomUUID())).isApplied());
+        assertTrue(send(first, create(2L, "Bravo", UUID.randomUUID())).isApplied());
+        assertTrue(send(first, ClanMutation.builder().op(ClanOp.ENEMY).clan(1L).other(2L).build()).isApplied());
+
+        final List<ClanChange> changes = new CopyOnWriteArrayList<>();
+        final Dispatcher dispatcher = second.createDispatcher(message -> changes.add(change(message)));
+        dispatcher.subscribe(Subjects.bus(PREFIX, ClanTopics.CHANGED));
+        second.flush(Duration.ofSeconds(2));
+
+        final ClanMutation added = add(1L, Map.of("POINTS", "5")).toBuilder().request("add-1").build();
+        final ClanReply applied = send(first, added);
+        final ClanReply repeated = send(second, added);
+        final ClanMutation killed = kill(1L, 2L, "6").toBuilder().request("kill-1").build();
+        final ClanReply kill = send(first, killed);
+        final ClanReply killAgain = send(first, killed);
+
+        assertTrue(repeated.isApplied());
+        assertEquals(applied.getSequence(), repeated.getSequence(), "A repeat is answered with the first answer");
+        assertEquals("5", text("SELECT value FROM clan_properties WHERE clan = 1 AND property = 'POINTS'"));
+        assertEquals(kill.getSequence(), killAgain.getSequence());
+        assertEquals(6, count("SELECT dominance FROM clan_enemies WHERE clan = 1 AND enemy_clan = 2"));
+        Thread.sleep(500);
+        assertEquals(List.of(applied.getSequence(), kill.getSequence()),
+                changes.stream().map(ClanChange::getSequence).toList(), "A repeat is not announced again");
+        second.closeDispatcher(dispatcher);
+    }
+
+    @Test
+    void propertiesSetAndAddedTogetherLandAsOneChange() {
+        final Connection server = server();
+        assertTrue(send(server, create(1L, "Alpha", UUID.randomUUID())).isApplied());
+        assertTrue(send(server, add(1L, Map.of("POINTS", "5"))).isApplied());
+
+        final ClanReply both = send(server, ClanMutation.builder().op(ClanOp.PROPERTIES).clan(1L)
+                .properties(Map.of("NO_DOMINANCE_COOLDOWN", "7")).amounts(Map.of("POINTS", "3")).build());
+
+        assertTrue(both.isApplied());
+        assertEquals("7", text("SELECT value FROM clan_properties WHERE clan = 1 AND property = 'NO_DOMINANCE_COOLDOWN'"));
+        assertEquals("8", text("SELECT value FROM clan_properties WHERE clan = 1 AND property = 'POINTS'"));
+        assertFalse(send(server, ClanMutation.builder().op(ClanOp.PROPERTIES).clan(1L).build()).isApplied());
     }
 
     @Test

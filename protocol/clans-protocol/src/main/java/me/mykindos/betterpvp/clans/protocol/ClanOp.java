@@ -22,7 +22,10 @@ public enum ClanOp {
     ENEMY,
     UNENEMY,
     CAMP_PERMISSION,
-    /** Sets the clan properties named in {@link ClanMutation#getProperties()}. */
+    /**
+     * Sets the clan properties named in {@link ClanMutation#getProperties()}, then adds {@link ClanMutation#getAmounts()}
+     * as {@link #PROPERTIES_ADD} would, so a server's queued property writes for a clan land together.
+     */
     PROPERTIES,
     /**
      * Adds each number in {@link ClanMutation#getProperties()} to what is stored for that {@link ClanCounters counter},

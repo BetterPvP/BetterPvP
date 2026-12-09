@@ -1,27 +1,16 @@
 package me.mykindos.betterpvp.clans;
 
 import jakarta.inject.Inject;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
-import org.bukkit.event.Listener;
-
-import java.util.Collection;
-import java.util.List;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
 /**
  * Rewards that Champions servers send for players on this server.
  */
-public final class ChampionsRewardFeature implements Feature {
-
-    private final List<Listener> listeners;
+public final class ChampionsRewardFeature extends BaseFeature {
 
     @Inject
     ChampionsRewardFeature(ChampionsClansRewardListener championsClansRewardListener) {
-        this.listeners = List.of(championsClansRewardListener);
-    }
-
-    @Override
-    public Collection<Listener> listeners() {
-        return listeners;
+        listen(championsClansRewardListener);
     }
 
 }

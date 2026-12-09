@@ -102,6 +102,10 @@ class SingleWriterTest {
         final AtomicLong secondView = new AtomicLong(100);
         assertTrue(first.getLedger().open(LedgerParty.held(clanAccount, PlayerJourneyTest.balance(firstView))).join()
                 .isPosted());
+        // A server only takes a balance for an account it has opened, so the second opens it too, as any server
+        // holding the clan does. Whichever server's withdrawal empties the account then sees zero.
+        assertTrue(second.getLedger().open(LedgerParty.held(clanAccount, PlayerJourneyTest.balance(secondView))).join()
+                .isPosted());
 
         final List<CompletableFuture<LedgerReceipt>> withdrawals = new ArrayList<>();
         for (int i = 0; i < 10; i++) {

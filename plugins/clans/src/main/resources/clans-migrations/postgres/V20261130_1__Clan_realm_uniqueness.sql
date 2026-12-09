@@ -33,9 +33,11 @@ UPDATE clan_members SET realm = clans.realm FROM clans WHERE clans.id = clan_mem
 INSERT INTO clan_dropped_duplicates (source, row_id, clan, realm, value, kept_clan)
 SELECT 'clan_members', id, clan, realm, member, kept FROM (SELECT id, clan, realm, member, FIRST_VALUE(clan) OVER memberships AS kept, ROW_NUMBER() OVER memberships AS n FROM clan_members WINDOW memberships AS (PARTITION BY realm, member ORDER BY rank = 'LEADER' DESC, id)) ranked WHERE n > 1;
 DELETE FROM clan_members WHERE id IN (SELECT id FROM (SELECT id, clan, realm, member, FIRST_VALUE(clan) OVER memberships AS kept, ROW_NUMBER() OVER memberships AS n FROM clan_members WINDOW memberships AS (PARTITION BY realm, member ORDER BY rank = 'LEADER' DESC, id)) ranked WHERE n > 1);
-UPDATE clan_members SET rank = 'LEADER'
-WHERE id IN (SELECT DISTINCT ON (clan) id FROM clan_members
-             WHERE clan NOT IN (SELECT clan FROM clan_members WHERE rank = 'LEADER')
-             ORDER BY clan, CASE rank WHEN 'ADMIN' THEN 0 WHEN 'MEMBER' THEN 1 ELSE 2 END, id);
+-- Only a clan that lost a membership here is given a leader. Clans that had none before are left as they were.
+WITH heirs AS (SELECT DISTINCT ON (clan) id FROM clan_members
+               WHERE clan IN (SELECT clan FROM clan_dropped_duplicates WHERE source = 'clan_members')
+                 AND clan NOT IN (SELECT clan FROM clan_members WHERE rank = 'LEADER')
+               ORDER BY clan, CASE rank WHEN 'ADMIN' THEN 0 WHEN 'MEMBER' THEN 1 ELSE 2 END, id)
+UPDATE clan_members SET rank = 'LEADER' WHERE id IN (SELECT id FROM heirs);
 ALTER TABLE clan_members ALTER COLUMN realm SET NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS clan_members_realm_member ON clan_members (realm, member);

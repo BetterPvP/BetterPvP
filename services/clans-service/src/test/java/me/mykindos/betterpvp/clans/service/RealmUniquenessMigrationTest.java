@@ -77,18 +77,20 @@ class RealmUniquenessMigrationTest {
                 statement.execute(table);
             }
             // Bravo's core stands in chunk (-1, 0), which Alpha claimed first. Charlie's is stored badly.
+            // Delta had no leader before the migration, and loses no one to it
             statement.execute("INSERT INTO clans (id, realm, name, home) VALUES (1, 1, 'Alpha', NULL), "
-                    + "(2, 1, 'Bravo', 'world, -3.5, 64.0, 7.5, 90.0, 0.0'), (3, 1, 'Charlie', 'nowhere')");
+                    + "(2, 1, 'Bravo', 'world, -3.5, 64.0, 7.5, 90.0, 0.0'), (3, 1, 'Charlie', 'nowhere'), "
+                    + "(4, 1, 'Delta', NULL)");
             statement.execute("INSERT INTO clan_territory (clan, chunk) VALUES (1, 'world/ -1/ 0'), "
                     + "(2, 'world/ -1/ 0'), (3, 'world/ 5/ 5'), (1, 'world/ 5/ 5')");
             // p leads Alpha and Bravo. t is in Alpha first, but is all of Charlie and its leader.
             statement.execute("INSERT INTO clan_members (clan, member, rank) VALUES (1, 'p', 'LEADER'), "
                     + "(1, 'q', 'MEMBER'), (2, 's', 'MEMBER'), (2, 'r', 'ADMIN'), (2, 'p', 'LEADER'), "
-                    + "(1, 't', 'RECRUIT'), (3, 't', 'LEADER')");
+                    + "(1, 't', 'RECRUIT'), (3, 't', 'LEADER'), (4, 'u', 'ADMIN')");
 
             statement.execute(Files.readString(MIGRATIONS.resolve("V20261130_1__Clan_realm_uniqueness.sql")));
 
-            assertEquals("1:p:LEADER,1:q:MEMBER,2:r:LEADER,2:s:MEMBER,3:t:LEADER", column(statement,
+            assertEquals("1:p:LEADER,1:q:MEMBER,2:r:LEADER,2:s:MEMBER,3:t:LEADER,4:u:ADMIN", column(statement,
                     "SELECT clan || ':' || member || ':' || rank FROM clan_members ORDER BY clan, member"));
             assertEquals("2:world/ -1/ 0,3:world/ 5/ 5", column(statement,
                     "SELECT clan || ':' || chunk FROM clan_territory ORDER BY clan, chunk"));

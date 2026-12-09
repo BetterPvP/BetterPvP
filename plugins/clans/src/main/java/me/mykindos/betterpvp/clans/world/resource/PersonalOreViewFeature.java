@@ -2,13 +2,13 @@ package me.mykindos.betterpvp.clans.world.resource;
 
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
 /**
  * Shows each player their own state of the personal ore around them.
  */
 @PluginAdapter("packetevents")
-public final class PersonalOreViewFeature implements Feature {
+public final class PersonalOreViewFeature extends BaseFeature {
 
     private final PersonalOreView view;
 

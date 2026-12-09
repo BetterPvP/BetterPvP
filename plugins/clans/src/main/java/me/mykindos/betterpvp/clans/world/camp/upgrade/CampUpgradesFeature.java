@@ -1,19 +1,12 @@
 package me.mykindos.betterpvp.clans.world.camp.upgrade;
 
 import jakarta.inject.Inject;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
-import org.bukkit.event.Listener;
-
-import java.util.Collection;
-import java.util.List;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
 /**
  * The upgrades a camp can build, from the build queue to the tally board.
  */
-public final class CampUpgradesFeature implements Feature {
-
-    private final List<Listener> listeners;
-    private final StandingOrders standingOrders;
+public final class CampUpgradesFeature extends BaseFeature {
 
     @Inject
     CampUpgradesFeature(BuildQueue buildQueue, CampLedger campLedger, CasualtyBoard casualtyBoard,
@@ -24,18 +17,8 @@ public final class CampUpgradesFeature implements Feature {
                         SortingTable sortingTable, StandingOrders standingOrders, SupplyCrate supplyCrate,
                         SurveyorsTable surveyorsTable, TallyBoard tallyBoard) {
         // The rest declare their upgrade when built, so taking them is all they need
-        this.listeners = List.of(buildQueue, campLedger, casualtyBoard, deputySteward, infirmaryCot, rankLockbox,
-                                 secondDoor, supplyCrate, surveyorsTable);
-        this.standingOrders = standingOrders;
-    }
-
-    @Override
-    public Collection<Listener> listeners() {
-        return listeners;
-    }
-
-    @Override
-    public Collection<Object> tickers() {
-        return List.of(standingOrders);
+        listen(buildQueue, campLedger, casualtyBoard, deputySteward, infirmaryCot, rankLockbox, secondDoor, supplyCrate,
+                surveyorsTable);
+        tick(standingOrders);
     }
 }

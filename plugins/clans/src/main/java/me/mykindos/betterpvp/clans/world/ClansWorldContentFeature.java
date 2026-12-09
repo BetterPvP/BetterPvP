@@ -12,7 +12,7 @@ import me.mykindos.betterpvp.clans.world.ship.ShipHelms;
 import me.mykindos.betterpvp.clans.world.spawn.Spawn;
 import me.mykindos.betterpvp.clans.world.terrain.TerrainZoneContent;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
 import java.util.List;
 
@@ -22,7 +22,7 @@ import java.util.List;
  * which loads it into every world it belongs in as that world loads.
  */
 @PluginAdapter("Mapper")
-public final class ClansWorldContentFeature implements Feature {
+public final class ClansWorldContentFeature extends BaseFeature {
 
     private final List<Runnable> registrations;
 

@@ -2,9 +2,7 @@ package me.mykindos.betterpvp.progression;
 
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.access.ItemAccessService;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
-import me.mykindos.betterpvp.core.framework.feature.FeatureContent;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 import me.mykindos.betterpvp.progression.commands.ProgressionCommand;
 import me.mykindos.betterpvp.progression.commands.StatsCommand;
 import me.mykindos.betterpvp.progression.listener.ProgressionListener;
@@ -17,19 +15,12 @@ import me.mykindos.betterpvp.progression.profile.repository.ProfessionProfileRep
 import me.mykindos.betterpvp.progression.quest.QuestProgressionBridge;
 import me.mykindos.betterpvp.progression.settings.ProfessionSettingsListener;
 import me.mykindos.betterpvp.progression.tips.ProgressionTipListener;
-import org.bukkit.event.Listener;
-
-import java.util.Collection;
-import java.util.List;
 
 /**
  * Profession profiles, the skill tree and the {@code /progression} and {@code /stats} commands.
  */
-public final class ProgressionFeature implements Feature {
+public final class ProgressionFeature extends BaseFeature {
 
-    private final List<Listener> listeners;
-    private final List<Command> commands;
-    private final FeatureContent content;
     private final ProfessionNodeManager nodeManager;
     private final ItemAccessService itemAccessService;
     private final SkillTreeAccessProvider skillTreeAccess;
@@ -44,32 +35,15 @@ public final class ProgressionFeature implements Feature {
                        ProfessionLevelLeaderboard professionLevelLeaderboard, ProfessionNodeManager nodeManager,
                        ItemAccessService itemAccessService, SkillTreeAccessProvider skillTreeAccess,
                        ExpertBaiterAccessProvider expertBaiterAccess, ProfessionProfileRepository profileRepository) {
-        this.listeners = List.of(progressionListener, professionProfileListener, professionSettingsListener,
-                questProgressionBridge, progressionTipListener);
-        this.commands = List.of(progressionCommand, statsCommand);
-        this.content = FeatureContent.builder()
-                .leaderboards(professionLevelLeaderboard)
-                .build();
+        listen(progressionListener, professionProfileListener, professionSettingsListener, questProgressionBridge,
+                progressionTipListener);
+        command(progressionCommand, statsCommand);
+        provide().leaderboards(professionLevelLeaderboard);
         this.nodeManager = nodeManager;
         this.itemAccessService = itemAccessService;
         this.skillTreeAccess = skillTreeAccess;
         this.expertBaiterAccess = expertBaiterAccess;
         this.profileRepository = profileRepository;
-    }
-
-    @Override
-    public Collection<Listener> listeners() {
-        return listeners;
-    }
-
-    @Override
-    public Collection<Command> commands() {
-        return commands;
-    }
-
-    @Override
-    public FeatureContent content() {
-        return content;
     }
 
     @Override

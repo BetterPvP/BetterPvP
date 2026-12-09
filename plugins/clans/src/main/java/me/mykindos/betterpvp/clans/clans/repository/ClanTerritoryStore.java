@@ -10,7 +10,10 @@ import me.mykindos.betterpvp.core.components.clans.data.ClanTerritory;
 import me.mykindos.betterpvp.core.database.Database;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_TERRITORY;
 
@@ -74,10 +77,17 @@ public class ClanTerritoryStore {
     }
 
     public List<String> getTerritoryChunks(long clanId) {
-        return database.getDslContext()
-                .select(CLAN_TERRITORY.CHUNK)
+        return getTerritoryChunks(List.of(clanId)).getOrDefault(clanId, List.of());
+    }
+
+    /** The claimed chunks of the clans that hold any, by clan. */
+    public Map<Long, List<String>> getTerritoryChunks(Collection<Long> clanIds) {
+        final Map<Long, List<String>> chunks = new HashMap<>();
+        database.getDslContext()
+                .select(CLAN_TERRITORY.CLAN, CLAN_TERRITORY.CHUNK)
                 .from(CLAN_TERRITORY)
-                .where(CLAN_TERRITORY.CLAN.eq(clanId))
-                .fetch(CLAN_TERRITORY.CHUNK);
+                .where(CLAN_TERRITORY.CLAN.in(clanIds))
+                .forEach(row -> chunks.computeIfAbsent(row.value1(), id -> new ArrayList<>()).add(row.value2()));
+        return chunks;
     }
 }

@@ -21,6 +21,7 @@ import org.bukkit.block.banner.Pattern;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BannerMeta;
 import org.jetbrains.annotations.Nullable;
+import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.Query;
 import org.jooq.Record2;
@@ -31,7 +32,10 @@ import org.jooq.impl.DSL;
 
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -95,11 +99,16 @@ public class ClanRepository implements IRepository<Clan> {
 
     /** Reads just a clan's name, or empty when the clan no longer exists. */
     public Optional<String> getName(long clanId) {
-        return Optional.ofNullable(database.getDslContext()
-                .select(CLANS.NAME)
+        return Optional.ofNullable(getNames(List.of(clanId)).get(clanId));
+    }
+
+    /** The names of the clans that still exist, by id. */
+    public Map<Long, String> getNames(Collection<Long> clanIds) {
+        return database.getDslContext()
+                .select(CLANS.ID, CLANS.NAME)
                 .from(CLANS)
-                .where(CLANS.ID.eq(clanId))
-                .fetchOne(CLANS.NAME));
+                .where(CLANS.ID.in(clanIds))
+                .fetchMap(CLANS.ID, CLANS.NAME);
     }
 
     /** The ids of every clan in this server's realm. */
@@ -189,21 +198,46 @@ public class ClanRepository implements IRepository<Clan> {
 
     /** Reads a clan's stored core position, empty when it has none. */
     public String getHome(long clanId) {
-        final String home = database.getDslContext().select(CLANS.HOME)
+        return getHomes(List.of(clanId)).getOrDefault(clanId, "");
+    }
+
+    /** The stored core positions of the clans, by id, empty for a clan without one. */
+    public Map<Long, String> getHomes(Collection<Long> clanIds) {
+        final Map<Long, String> homes = new HashMap<>();
+        database.getDslContext().select(CLANS.ID, CLANS.HOME)
                 .from(CLANS)
-                .where(CLANS.ID.eq(clanId))
-                .fetchOne(CLANS.HOME);
-        return home == null ? "" : home;
+                .where(CLANS.ID.in(clanIds))
+                .forEach(row -> homes.put(row.value1(), row.value2() == null ? "" : row.value2()));
+        return homes;
+    }
+
+    /** The stored banners of the clans, by id, without reading their vaults and mailboxes. */
+    public Map<Long, String> getBanners(Collection<Long> clanIds) {
+        return database.getDslContext().select(CLAN_METADATA.CLAN, CLAN_METADATA.BANNER)
+                .from(CLAN_METADATA)
+                .where(CLAN_METADATA.CLAN.in(clanIds))
+                .fetchMap(CLAN_METADATA.CLAN, CLAN_METADATA.BANNER);
     }
 
     /** Reads a clan's stored properties, leaving out its balance, which the ledger keeps. */
     public Result<Record2<String, String>> getProperties(long clanId) {
-        return database.getDslContext()
-                .select(CLAN_PROPERTIES.PROPERTY, CLAN_PROPERTIES.VALUE)
+        return getProperties(List.of(clanId)).getOrDefault(clanId,
+                database.getDslContext().newResult(CLAN_PROPERTIES.PROPERTY, CLAN_PROPERTIES.VALUE));
+    }
+
+    /** The stored properties of the clans that have any, by id, leaving out balances, which the ledger keeps. */
+    public Map<Long, Result<Record2<String, String>>> getProperties(Collection<Long> clanIds) {
+        final DSLContext context = database.getDslContext();
+        final Map<Long, Result<Record2<String, String>>> properties = new HashMap<>();
+        context.select(CLAN_PROPERTIES.CLAN, CLAN_PROPERTIES.PROPERTY, CLAN_PROPERTIES.VALUE)
                 .from(CLAN_PROPERTIES)
-                .where(CLAN_PROPERTIES.CLAN.eq(clanId))
+                .where(CLAN_PROPERTIES.CLAN.in(clanIds))
                 .and(CLAN_PROPERTIES.PROPERTY.ne(ClanProperty.BALANCE.name()))
-                .fetch();
+                .forEach(row -> properties.computeIfAbsent(row.value1(),
+                                id -> context.newResult(CLAN_PROPERTIES.PROPERTY, CLAN_PROPERTIES.VALUE))
+                        .add(context.newRecord(CLAN_PROPERTIES.PROPERTY, CLAN_PROPERTIES.VALUE)
+                                .values(row.value2(), row.value3())));
+        return properties;
     }
 
     /** Puts stored properties into the clan without writing them back. */
@@ -370,19 +404,28 @@ public class ClanRepository implements IRepository<Clan> {
 
     /** The camp permissions the Clans service has recorded for a clan. */
     public List<CampGrant> getCampGrants(long clanId) {
+        return getCampGrants(List.of(clanId)).getOrDefault(clanId, List.of());
+    }
+
+    /** The camp permissions the Clans service has recorded for the clans that have any, by id. */
+    public Map<Long, List<CampGrant>> getCampGrants(Collection<Long> clanIds) {
+        final Field<Long> clan = DSL.field(DSL.name("clan"), Long.class);
         final Table<?> table = DSL.table(DSL.name("clan_camp_permissions"));
         final Field<String> scope = DSL.field(DSL.name("scope"), String.class);
         final Field<String> rank = DSL.field(DSL.name("rank"), String.class);
         final Field<String> action = DSL.field(DSL.name("action"), String.class);
         final Field<Boolean> allowed = DSL.field(DSL.name("allowed"), Boolean.class);
 
-        return database.getDslContext()
-                .select(scope, rank, action, allowed)
+        final Map<Long, List<CampGrant>> grants = new HashMap<>();
+        database.getDslContext()
+                .select(clan, scope, rank, action, allowed)
                 .from(table)
-                .where(DSL.field(DSL.name("clan"), Long.class).eq(clanId))
-                .fetch(row -> new CampGrant(CampGrant.Scope.valueOf(row.value1()),
-                        row.value2().isEmpty() ? null : ClanMember.MemberRank.valueOf(row.value2()),
-                        row.value3().isEmpty() ? null : row.value3(),
-                        row.value4()));
+                .where(clan.in(clanIds))
+                .forEach(row -> grants.computeIfAbsent(row.value1(), id -> new ArrayList<>())
+                        .add(new CampGrant(CampGrant.Scope.valueOf(row.value2()),
+                                row.value3().isEmpty() ? null : ClanMember.MemberRank.valueOf(row.value3()),
+                                row.value4().isEmpty() ? null : row.value4(),
+                                row.value5())));
+        return grants;
     }
 }

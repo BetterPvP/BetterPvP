@@ -33,6 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -62,9 +63,9 @@ class ClanFeedPillageTest {
             when(clan.getEnemies()).thenReturn(new ArrayList<>());
             when(clan.getTerritory()).thenReturn(new ArrayList<>());
             held.put(id, clan);
-            when(repository.getName(id)).thenReturn(Optional.of("Clan" + id));
-            when(pillageStore.getActivePillages(id)).thenReturn(List.of(new StoredPillage(1L, 2L, 1L, Long.MAX_VALUE)));
         }
+        when(repository.getNames(anyCollection())).thenReturn(Map.of(1L, "Clan1", 2L, "Clan2"));
+        when(pillageStore.getActivePillages()).thenReturn(List.of(new StoredPillage(1L, 2L, 1L, Long.MAX_VALUE)));
         feed = new ClanChangeFeed(mock(Clans.class), clanManager, repository, mock(ClanMemberStore.class),
                 mock(ClanRelationStore.class), mock(ClanTerritoryStore.class), mock(ClanInsuranceStore.class),
                 pillageStore, () -> mock(CampPermissions.class), () -> mock(ClanBank.class));

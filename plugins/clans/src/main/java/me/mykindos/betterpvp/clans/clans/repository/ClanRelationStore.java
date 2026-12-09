@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.core.components.clans.data.ClanEnemy;
 import me.mykindos.betterpvp.core.database.Database;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -87,21 +88,33 @@ public class ClanRelationStore {
 
     /** The clans {@code clanId} is allied with, mapped to whether the alliance is trusted. */
     public Map<Long, Boolean> getAllianceIds(long clanId) {
-        final Map<Long, Boolean> alliances = new HashMap<>();
+        return getAllianceIds(List.of(clanId)).getOrDefault(clanId, new HashMap<>());
+    }
+
+    /** The alliances of the clans that have any, by clan, each mapped to whether it is trusted. */
+    public Map<Long, Map<Long, Boolean>> getAllianceIds(Collection<Long> clanIds) {
+        final Map<Long, Map<Long, Boolean>> alliances = new HashMap<>();
         database.getDslContext()
                 .selectFrom(CLAN_ALLIANCES)
-                .where(CLAN_ALLIANCES.CLAN.eq(clanId))
-                .forEach(row -> alliances.put(row.get(CLAN_ALLIANCES.ALLY_CLAN), row.get(CLAN_ALLIANCES.TRUSTED) != 0));
+                .where(CLAN_ALLIANCES.CLAN.in(clanIds))
+                .forEach(row -> alliances.computeIfAbsent(row.get(CLAN_ALLIANCES.CLAN), id -> new HashMap<>())
+                        .put(row.get(CLAN_ALLIANCES.ALLY_CLAN), row.get(CLAN_ALLIANCES.TRUSTED) != 0));
         return alliances;
     }
 
     /** The clans {@code clanId} is an enemy of, mapped to its dominance over each. */
     public Map<Long, Integer> getEnemyIds(long clanId) {
-        final Map<Long, Integer> enemies = new HashMap<>();
+        return getEnemyIds(List.of(clanId)).getOrDefault(clanId, new HashMap<>());
+    }
+
+    /** The enemies of the clans that have any, by clan, each mapped to the clan's dominance over it. */
+    public Map<Long, Map<Long, Integer>> getEnemyIds(Collection<Long> clanIds) {
+        final Map<Long, Map<Long, Integer>> enemies = new HashMap<>();
         database.getDslContext()
                 .selectFrom(CLAN_ENEMIES)
-                .where(CLAN_ENEMIES.CLAN.eq(clanId))
-                .forEach(row -> enemies.put(row.get(CLAN_ENEMIES.ENEMY_CLAN), row.get(CLAN_ENEMIES.DOMINANCE)));
+                .where(CLAN_ENEMIES.CLAN.in(clanIds))
+                .forEach(row -> enemies.computeIfAbsent(row.get(CLAN_ENEMIES.CLAN), id -> new HashMap<>())
+                        .put(row.get(CLAN_ENEMIES.ENEMY_CLAN), row.get(CLAN_ENEMIES.DOMINANCE)));
         return enemies;
     }
 

@@ -16,22 +16,34 @@ import me.mykindos.betterpvp.clans.protocol.ClanOp;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
 import org.bukkit.Bukkit;
+import org.bukkit.Server;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.scheduler.BukkitScheduler;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 import org.mockito.MockedStatic;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.LongStream;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.after;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
@@ -44,6 +56,7 @@ class ClanChangeFeedTest {
 
     private final Map<Long, Clan> held = new ConcurrentHashMap<>();
     private final ClanRepository repository = mock(ClanRepository.class);
+    private final Clans clans = mock(Clans.class);
     private MockedStatic<Bukkit> bukkit;
     private ClanChangeFeed feed;
 
@@ -55,9 +68,13 @@ class ClanChangeFeedTest {
         when(clanManager.getClanById(any())).thenAnswer(ask -> Optional.ofNullable(held.get(ask.<Long>getArgument(0))));
         for (long id : List.of(1L, 2L, 3L)) {
             hold(id);
-            when(repository.getName(id)).thenReturn(Optional.of("Clan" + id));
         }
-        feed = new ClanChangeFeed(mock(Clans.class), clanManager, repository, mock(ClanMemberStore.class),
+        when(repository.getNames(anyCollection())).thenAnswer(ask -> {
+            final Map<Long, String> names = new HashMap<>();
+            ask.<Collection<Long>>getArgument(0).forEach(id -> names.put(id, "Clan" + id));
+            return names;
+        });
+        feed = new ClanChangeFeed(clans, clanManager, repository, mock(ClanMemberStore.class),
                 mock(ClanRelationStore.class), mock(ClanTerritoryStore.class), mock(ClanInsuranceStore.class),
                 mock(ClanPillageStore.class), () -> mock(CampPermissions.class), () -> mock(ClanBank.class));
     }
@@ -71,13 +88,13 @@ class ClanChangeFeedTest {
     @DisplayName("A change that skips a sequence number re-reads every clan this server holds")
     void aGapRereadsEveryClan() {
         deliver(5, 1L);
-        verify(repository, timeout(2_000)).getName(1L);
+        verify(repository, timeout(2_000)).getNames(argThat(ids -> ids.contains(1L)));
 
         // Change 6, for clan 2, never arrived
         deliver(7, 3L);
 
-        verify(repository, timeout(2_000)).getName(2L);
-        verify(repository, timeout(2_000)).getName(3L);
+        verify(repository, timeout(2_000)).getNames(argThat(ids -> ids.contains(2L)));
+        verify(repository, timeout(2_000)).getNames(argThat(ids -> ids.contains(3L)));
     }
 
     @Test
@@ -86,8 +103,8 @@ class ClanChangeFeedTest {
         deliver(5, 1L);
         deliver(6, 3L);
 
-        verify(repository, timeout(2_000)).getName(3L);
-        verify(repository, after(300).never()).getName(2L);
+        verify(repository, timeout(2_000)).getNames(argThat(ids -> ids.contains(3L)));
+        verify(repository, after(300).never()).getNames(argThat(ids -> ids.contains(2L)));
     }
 
     @Test
@@ -97,7 +114,7 @@ class ClanChangeFeedTest {
 
         deliver(6, 1L);
 
-        verify(repository, timeout(2_000)).getName(2L);
+        verify(repository, timeout(2_000)).getNames(argThat(ids -> ids.contains(2L)));
     }
 
     @Test
@@ -108,15 +125,29 @@ class ClanChangeFeedTest {
         when(repository.getChangeSequence()).thenReturn(6L);
 
         feed.checkForMissedChanges();
-        verify(repository, after(300).never()).getName(2L);
+        verify(repository, after(300).never()).getNames(argThat(ids -> ids.contains(2L)));
 
         // Still ahead a check later, so its announcement was lost rather than slow
         feed.checkForMissedChanges();
-        verify(repository, timeout(2_000)).getName(2L);
-        verify(repository, timeout(2_000)).getName(4L);
+        verify(repository, timeout(2_000)).getNames(argThat(ids -> ids.contains(2L)));
+        verify(repository, timeout(2_000)).getNames(argThat(ids -> ids.contains(4L)));
 
         feed.checkForMissedChanges();
-        verify(repository, after(300).times(1)).getName(2L);
+        verify(repository, after(300).times(1)).getNames(argThat(ids -> ids.contains(2L)));
+    }
+
+    @Test
+    @DisplayName("A missed change reads each part once for every clan, and leaves vaults and mailboxes to their opening")
+    void aMissedChangeReadsEachPartOnceForEveryClan() {
+        deliver(5, 1L);
+        verify(repository, timeout(2_000)).getNames(argThat(ids -> ids.equals(List.of(1L))));
+
+        deliver(7, 3L);
+
+        verify(repository, timeout(2_000)).getNames(argThat(ids -> ids.containsAll(List.of(1L, 2L, 3L))));
+        verify(repository, timeout(2_000)).getProperties(argThat((Collection<Long> ids) -> ids.size() == 3));
+        verify(repository, timeout(2_000)).getHomes(argThat(ids -> ids.size() == 3));
+        verify(repository, after(300).never()).getMetadata(anyLong());
     }
 
     @Test
@@ -126,7 +157,55 @@ class ClanChangeFeedTest {
                 ClanDrains.encode(Map.of(1L, 640, 9L, 12))).toPayload()));
 
         verify(held.get(1L), timeout(2_000)).putProperty(ClanProperty.ENERGY.name(), 640, true);
-        verify(repository, after(300).never()).getName(anyLong());
+        verify(repository, after(300).never()).getNames(anyCollection());
+    }
+
+    @Test
+    @DisplayName("Reading many clans again applies them a few per tick, oldest read first")
+    void manyClansAreAppliedAFewPerTick() throws ReflectiveOperationException {
+        final List<Runnable> ticks = new ArrayList<>();
+        final BukkitScheduler scheduler = mock(BukkitScheduler.class);
+        when(scheduler.runTask(any(Plugin.class), any(Runnable.class))).thenAnswer(ask -> {
+            ticks.add(ask.getArgument(1));
+            return null;
+        });
+        when(scheduler.runTaskLater(any(Plugin.class), any(Runnable.class), anyLong())).thenAnswer(ask -> {
+            ticks.add(ask.getArgument(1));
+            return null;
+        });
+        // The feed reads on its own thread, which the static mock does not reach
+        final Server server = mock(Server.class);
+        when(server.getScheduler()).thenReturn(scheduler);
+        final Field serverField = Bukkit.class.getDeclaredField("server");
+        serverField.setAccessible(true);
+        final Object previous = serverField.get(null);
+        serverField.set(null, server);
+        bukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
+        when(clans.isEnabled()).thenReturn(true);
+        final List<Long> ids = LongStream.rangeClosed(1, 60).boxed().toList();
+        ids.forEach(this::hold);
+
+        try {
+            feed.refresh(ids, EnumSet.of(ClanChangeFeed.Part.CLAN));
+            verify(scheduler, timeout(2_000)).runTask(any(Plugin.class), any(Runnable.class));
+            ticks.removeFirst().run();
+
+            verify(held.get(25L)).setName("Clan25");
+            verify(held.get(26L), never()).setName(any());
+
+            // A drain heard while older reads wait sets its energy after them, so they cannot put the old one back
+            feed.onChange(BusMessage.of("clans.changed", new ClanChange(1, ClanOp.ENERGY_DRAIN, List.of(60L),
+                    ClanDrains.encode(Map.of(60L, 640))).toPayload()));
+            verify(scheduler, timeout(2_000).times(2)).runTask(any(Plugin.class), any(Runnable.class));
+            while (!ticks.isEmpty()) {
+                ticks.removeFirst().run();
+            }
+            final InOrder order = inOrder(held.get(60L));
+            order.verify(held.get(60L)).setName("Clan60");
+            order.verify(held.get(60L)).putProperty(ClanProperty.ENERGY.name(), 640, true);
+        } finally {
+            serverField.set(null, previous);
+        }
     }
 
     private void deliver(long sequence, long clan) {

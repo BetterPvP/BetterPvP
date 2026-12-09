@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute;
 
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
-import lombok.Getter;
+import dagger.Binds;
+import dagger.Module;
+import dagger.multibindings.IntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.SeismicSlam;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.axe.Skullsplitter;
@@ -20,35 +20,26 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.Battl
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.FleshHook;
 import me.mykindos.betterpvp.champions.champions.skills.skills.brute.sword.WhirlwindSword;
 
-import java.util.List;
-
 /**
- * Every brute skill. A skill that is not listed here is never loaded.
+ * Every brute skill. A skill that is not bound here is never loaded.
  */
-@Singleton
-public final class BruteSkills {
+@Module
+public interface BruteSkillsModule {
 
-    @Getter
-    private final List<Skill> skills;
-
-    @Inject
-    BruteSkills(SeismicSlam seismicSlam,
-            Skullsplitter skullsplitter,
-            Takedown takedown,
-            ThreateningShout threateningShout,
-            Adrenaline adrenaline,
-            Bloodlust bloodlust,
-            Colossus colossus,
-            CripplingBlow cripplingBlow,
-            Fortify fortify,
-            Intimidation intimidation,
-            Overwhelm overwhelm,
-            Stampede stampede,
-            BattleTaunt battleTaunt,
-            FleshHook fleshHook,
-            WhirlwindSword whirlwindSword) {
-        this.skills = List.of(seismicSlam, skullsplitter, takedown, threateningShout, adrenaline, bloodlust, colossus,
-                cripplingBlow, fortify, intimidation, overwhelm, stampede, battleTaunt, fleshHook, whirlwindSword);
-    }
+    @Binds @IntoSet Skill seismicSlam(SeismicSlam skill);
+    @Binds @IntoSet Skill skullsplitter(Skullsplitter skill);
+    @Binds @IntoSet Skill takedown(Takedown skill);
+    @Binds @IntoSet Skill threateningShout(ThreateningShout skill);
+    @Binds @IntoSet Skill adrenaline(Adrenaline skill);
+    @Binds @IntoSet Skill bloodlust(Bloodlust skill);
+    @Binds @IntoSet Skill colossus(Colossus skill);
+    @Binds @IntoSet Skill cripplingBlow(CripplingBlow skill);
+    @Binds @IntoSet Skill fortify(Fortify skill);
+    @Binds @IntoSet Skill intimidation(Intimidation skill);
+    @Binds @IntoSet Skill overwhelm(Overwhelm skill);
+    @Binds @IntoSet Skill stampede(Stampede skill);
+    @Binds @IntoSet Skill battleTaunt(BattleTaunt skill);
+    @Binds @IntoSet Skill fleshHook(FleshHook skill);
+    @Binds @IntoSet Skill whirlwindSword(WhirlwindSword skill);
 
 }

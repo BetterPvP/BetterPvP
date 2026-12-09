@@ -381,6 +381,33 @@ public final class FeatureChecks {
     }
 
     /** {@code me.mykindos.betterpvp.core} for anything in core, and the same depth for each plugin. */
+    /**
+     * The Dagger modules under the component's package that neither the component nor any module it includes
+     * names. Their bindings compile, but nothing installs them, so the skills or items they bind are never built.
+     * Pass the names of modules that only tests install.
+     */
+    public static Set<String> modulesNotInstalled(Class<?> component, Set<String> testOnly) {
+        final Component annotation = component.getAnnotation(Component.class);
+        if (annotation == null) {
+            throw new AssertionError(component.getName() + " is not a Dagger component");
+        }
+        final Set<String> installed = new HashSet<>();
+        final Deque<Class<?>> modules = new ArrayDeque<>(List.of(annotation.modules()));
+        while (!modules.isEmpty()) {
+            final Class<?> module = modules.pop();
+            if (installed.add(module.getName())) {
+                modules.addAll(List.of(module.getAnnotation(dagger.Module.class).includes()));
+            }
+        }
+
+        final Reflections reflections = new Reflections(component.getPackageName(), Scanners.TypesAnnotated);
+        final Set<String> missing = new TreeSet<>(reflections.get(Scanners.TypesAnnotated.with(dagger.Module.class)));
+        missing.removeIf(name -> !name.startsWith(component.getPackageName() + "."));
+        missing.removeAll(installed);
+        missing.removeAll(testOnly);
+        return missing;
+    }
+
     private static String pluginRoot(String packageName) {
         final String[] parts = packageName.split("\\.");
         return String.join(".", List.of(parts).subList(0, Math.min(4, parts.length)));

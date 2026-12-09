@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin;
 
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
-import lombok.Getter;
+import dagger.Binds;
+import dagger.Module;
+import dagger.multibindings.IntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe.Blink;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.axe.Flash;
@@ -25,41 +25,31 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.Ph
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.Sever;
 import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.sword.Slash;
 
-import java.util.List;
-
 /**
- * Every assassin skill. A skill that is not listed here is never loaded.
+ * Every assassin skill. A skill that is not bound here is never loaded.
  */
-@Singleton
-public final class AssassinSkills {
+@Module
+public interface AssassinSkillsModule {
 
-    @Getter
-    private final List<Skill> skills;
-
-    @Inject
-    AssassinSkills(Blink blink,
-            Flash flash,
-            Leap leap,
-            MarkedForDeath markedForDeath,
-            SilencingArrow silencingArrow,
-            SmokeArrow smokeArrow,
-            ToxicArrow toxicArrow,
-            Backstab backstab,
-            ComboAttack comboAttack,
-            Recall recall,
-            ShockingStrikes shockingStrikes,
-            SilencingStrikes silencingStrikes,
-            SmokeBomb smokeBomb,
-            ViperStrikes viperStrikes,
-            Evade evade,
-            ExcessiveForce excessiveForce,
-            Illusion illusion,
-            PhantomBlade phantomBlade,
-            Sever sever,
-            Slash slash) {
-        this.skills = List.of(blink, flash, leap, markedForDeath, silencingArrow, smokeArrow, toxicArrow, backstab,
-                comboAttack, recall, shockingStrikes, silencingStrikes, smokeBomb, viperStrikes, evade, excessiveForce,
-                illusion, phantomBlade, sever, slash);
-    }
+    @Binds @IntoSet Skill blink(Blink skill);
+    @Binds @IntoSet Skill flash(Flash skill);
+    @Binds @IntoSet Skill leap(Leap skill);
+    @Binds @IntoSet Skill markedForDeath(MarkedForDeath skill);
+    @Binds @IntoSet Skill silencingArrow(SilencingArrow skill);
+    @Binds @IntoSet Skill smokeArrow(SmokeArrow skill);
+    @Binds @IntoSet Skill toxicArrow(ToxicArrow skill);
+    @Binds @IntoSet Skill backstab(Backstab skill);
+    @Binds @IntoSet Skill comboAttack(ComboAttack skill);
+    @Binds @IntoSet Skill recall(Recall skill);
+    @Binds @IntoSet Skill shockingStrikes(ShockingStrikes skill);
+    @Binds @IntoSet Skill silencingStrikes(SilencingStrikes skill);
+    @Binds @IntoSet Skill smokeBomb(SmokeBomb skill);
+    @Binds @IntoSet Skill viperStrikes(ViperStrikes skill);
+    @Binds @IntoSet Skill evade(Evade skill);
+    @Binds @IntoSet Skill excessiveForce(ExcessiveForce skill);
+    @Binds @IntoSet Skill illusion(Illusion skill);
+    @Binds @IntoSet Skill phantomBlade(PhantomBlade skill);
+    @Binds @IntoSet Skill sever(Sever skill);
+    @Binds @IntoSet Skill slash(Slash skill);
 
 }

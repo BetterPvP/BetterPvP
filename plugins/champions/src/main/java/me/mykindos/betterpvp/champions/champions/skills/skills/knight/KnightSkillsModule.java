@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.knight;
 
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
-import lombok.Getter;
+import dagger.Binds;
+import dagger.Module;
+import dagger.multibindings.IntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe.BullsCharge;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.axe.MagneticAxe;
@@ -25,41 +25,31 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.Ride
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.Riposte;
 import me.mykindos.betterpvp.champions.champions.skills.skills.knight.sword.VanguardsMight;
 
-import java.util.List;
-
 /**
- * Every knight skill. A skill that is not listed here is never loaded.
+ * Every knight skill. A skill that is not bound here is never loaded.
  */
-@Singleton
-public final class KnightSkills {
+@Module
+public interface KnightSkillsModule {
 
-    @Getter
-    private final List<Skill> skills;
-
-    @Inject
-    KnightSkills(BullsCharge bullsCharge,
-            MagneticAxe magneticAxe,
-            ShieldSmash shieldSmash,
-            UnstoppableForce unstoppableForce,
-            Upheaval upheaval,
-            Cleave cleave,
-            Deflection deflection,
-            Fortitude fortitude,
-            HoldPosition holdPosition,
-            Rally rally,
-            Sacrifice sacrifice,
-            Swordsmanship swordsmanship,
-            Thorns thorns,
-            Vengeance vengeance,
-            Battlebind battlebind,
-            DefensiveStance defensiveStance,
-            HiltSmash hiltSmash,
-            Ride ride,
-            Riposte riposte,
-            VanguardsMight vanguardsMight) {
-        this.skills = List.of(bullsCharge, magneticAxe, shieldSmash, unstoppableForce, upheaval, cleave, deflection,
-                fortitude, holdPosition, rally, sacrifice, swordsmanship, thorns, vengeance, battlebind,
-                defensiveStance, hiltSmash, ride, riposte, vanguardsMight);
-    }
+    @Binds @IntoSet Skill bullsCharge(BullsCharge skill);
+    @Binds @IntoSet Skill magneticAxe(MagneticAxe skill);
+    @Binds @IntoSet Skill shieldSmash(ShieldSmash skill);
+    @Binds @IntoSet Skill unstoppableForce(UnstoppableForce skill);
+    @Binds @IntoSet Skill upheaval(Upheaval skill);
+    @Binds @IntoSet Skill cleave(Cleave skill);
+    @Binds @IntoSet Skill deflection(Deflection skill);
+    @Binds @IntoSet Skill fortitude(Fortitude skill);
+    @Binds @IntoSet Skill holdPosition(HoldPosition skill);
+    @Binds @IntoSet Skill rally(Rally skill);
+    @Binds @IntoSet Skill sacrifice(Sacrifice skill);
+    @Binds @IntoSet Skill swordsmanship(Swordsmanship skill);
+    @Binds @IntoSet Skill thorns(Thorns skill);
+    @Binds @IntoSet Skill vengeance(Vengeance skill);
+    @Binds @IntoSet Skill battlebind(Battlebind skill);
+    @Binds @IntoSet Skill defensiveStance(DefensiveStance skill);
+    @Binds @IntoSet Skill hiltSmash(HiltSmash skill);
+    @Binds @IntoSet Skill ride(Ride skill);
+    @Binds @IntoSet Skill riposte(Riposte skill);
+    @Binds @IntoSet Skill vanguardsMight(VanguardsMight skill);
 
 }

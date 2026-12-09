@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Set;
 
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.foreignSingletonCopies;
+import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.modulesNotInstalled;
 import static me.mykindos.betterpvp.core.framework.feature.FeatureChecks.unboundHandlers;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -44,6 +45,13 @@ class ChampionsFeatureBindingTest {
         } catch (ClassNotFoundException e) {
             return false;
         }
+    }
+
+    @Test
+    void everyModuleIsInstalled() {
+        // A skill module left out of ChampionsModule's includes compiles, but its skills never load
+        assertEquals(Set.of(), modulesNotInstalled(ChampionsComponent.class, Set.of()),
+                "A Dagger module nothing includes");
     }
 
     @Test

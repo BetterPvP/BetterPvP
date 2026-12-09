@@ -12,6 +12,14 @@ import me.mykindos.betterpvp.champions.champions.commands.KitConfig;
 import me.mykindos.betterpvp.champions.champions.roles.RolesFeature;
 import me.mykindos.betterpvp.champions.champions.skills.SkillDisplayConfig;
 import me.mykindos.betterpvp.champions.champions.skills.SkillsFeature;
+import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.AssassinSkillsModule;
+import me.mykindos.betterpvp.champions.champions.skills.skills.brute.BruteSkillsModule;
+import me.mykindos.betterpvp.champions.champions.skills.skills.global.GlobalSkillsModule;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.KnightSkillsModule;
+import me.mykindos.betterpvp.champions.champions.skills.skills.mage.MageSkillsModule;
+import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.RangerSkillsModule;
+import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.WarlockSkillsModule;
+import me.mykindos.betterpvp.champions.champions.skills.traits.TraitSkillsModule;
 import me.mykindos.betterpvp.champions.combat.ChampionsCombatConfig;
 import me.mykindos.betterpvp.champions.combat.CombatFeature;
 import me.mykindos.betterpvp.champions.commands.AdminFeature;
@@ -29,7 +37,8 @@ import me.mykindos.betterpvp.core.framework.feature.Feature;
 /**
  * The features of the Champions plugin and its typed configs. Each feature is built only on servers it runs on.
  */
-@Module
+@Module(includes = {AssassinSkillsModule.class, BruteSkillsModule.class, GlobalSkillsModule.class, KnightSkillsModule.class,
+        MageSkillsModule.class, RangerSkillsModule.class, WarlockSkillsModule.class, TraitSkillsModule.class})
 interface ChampionsModule {
 
     @Binds

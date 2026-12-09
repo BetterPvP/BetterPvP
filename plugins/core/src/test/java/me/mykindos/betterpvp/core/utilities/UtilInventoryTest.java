@@ -64,6 +64,29 @@ class UtilInventoryTest {
     }
 
     @Test
+    void itemsOnlyInTheOffHandCanBeRemoved() {
+        player.getInventory().setItemInOffHand(new ItemStack(Material.OAK_SAPLING, 1));
+
+        assertTrue(UtilInventory.contains(player, Material.OAK_SAPLING, 1));
+        assertTrue(UtilInventory.remove(player, Material.OAK_SAPLING, 1));
+
+        assertTrue(player.getInventory().getItemInOffHand().isEmpty());
+    }
+
+    @Test
+    void aRemovalCanTakeFromTheOffHandAndTheInventoryTogether() {
+        player.getInventory().setItemInOffHand(new ItemStack(Material.OAK_SAPLING, 2));
+        player.getInventory().setItem(20, new ItemStack(Material.OAK_SAPLING, 3));
+
+        assertTrue(UtilInventory.contains(player, Material.OAK_SAPLING, 5));
+        assertFalse(UtilInventory.contains(player, Material.OAK_SAPLING, 6));
+        assertTrue(UtilInventory.remove(player, Material.OAK_SAPLING, 4));
+
+        assertTrue(player.getInventory().getItemInOffHand().isEmpty());
+        assertEquals(1, player.getInventory().getItem(20).getAmount());
+    }
+
+    @Test
     void removingAMaterialMovesOnToTheRestOfTheInventory() {
         player.getInventory().setItem(20, new ItemStack(Material.IRON_INGOT, 4));
         player.getInventory().setItem(21, new ItemStack(Material.IRON_INGOT, 4));

@@ -49,7 +49,13 @@ public class CraftingRecipeRegistry implements RecipeRegistry<CraftingRecipe> {
      * {@code Bukkit.getScheduler().runTask} so it fires on the tick after all plugins have enabled.
      */
     public void registerMinecraftDefaults() {
-        minecraftAdapter.registerDefaults(craftingRecipes);
+        final Map<NamespacedKey, CraftingRecipe> defaults = new HashMap<>();
+        minecraftAdapter.registerDefaults(defaults);
+        // Vanilla recipes are crafted like our own, so they need their access bound too.
+        defaults.forEach((key, recipe) -> {
+            bindAccess(key, recipe);
+            craftingRecipes.put(key, recipe);
+        });
         resolver.invalidate();
     }
 
@@ -83,19 +89,21 @@ public class CraftingRecipeRegistry implements RecipeRegistry<CraftingRecipe> {
             log.warn("Recipe with key {} is already registered, overwriting", key).submit();
         }
 
-        // Store the key on the recipe so canCraft can delegate to ItemAccessService.
-        if (craftingRecipe instanceof ShapedCraftingRecipe shaped) {
-            shaped.bind(key, accessService);
-        } else if (craftingRecipe instanceof ShapelessCraftingRecipe shapeless) {
-            shapeless.bind(key, accessService);
-        }
-
+        bindAccess(key, craftingRecipe);
         craftingRecipes.put(key, craftingRecipe);
         resolver.invalidate();
         log.info("Registered recipe: {}", key).submit();
     }
 
-    
+    // Store the key on the recipe so canCraft can delegate to ItemAccessService.
+    private void bindAccess(@NotNull NamespacedKey key, @NotNull CraftingRecipe craftingRecipe) {
+        if (craftingRecipe instanceof ShapedCraftingRecipe shaped) {
+            shaped.bind(key, accessService);
+        } else if (craftingRecipe instanceof ShapelessCraftingRecipe shapeless) {
+            shapeless.bind(key, accessService);
+        }
+    }
+
     /**
      * Gets all registered recipes.
      * 

@@ -98,7 +98,9 @@ public class ChatListener implements Listener {
         filterService.filterMessage(event.getMessage()).thenAccept(filteredMessage -> {
             networkChat.relay(player, event.getChannel(), event.getPrefix(), filteredMessage);
 
-            final Collection<? extends Player> audience = event.getChannel().getChannel() == ChatChannel.SERVER
+            // Only the plain server channel is heard by whoever is around. Others that read as SERVER, like the
+            // shadow filter's, keep a roster of their own.
+            final Collection<? extends Player> audience = event.getChannel() instanceof ServerChatChannel
                     ? serverChannelAudience.around(player)
                     : event.getChannel().getAudience(player);
             for (Player onlinePlayer : audience) {

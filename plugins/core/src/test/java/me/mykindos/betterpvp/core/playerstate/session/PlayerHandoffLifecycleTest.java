@@ -126,6 +126,7 @@ class PlayerHandoffLifecycleTest {
         order.verify(flush).flush(id);
         order.verify(store).save(any());
         order.verify(leases).release(id, EPOCH);
+        verify(flush).released(id, EPOCH);
         assertTrue(handoff.owned().isEmpty());
     }
 
@@ -207,6 +208,7 @@ class PlayerHandoffLifecycleTest {
         handoff.releaseAbandoned(Set.of(playing));
 
         verify(leases).release(id, EPOCH);
+        verify(flush).released(id, EPOCH);
         verify(leases, never()).release(late, EPOCH);
         verify(leases, never()).release(playing, EPOCH);
         verify(store, never()).save(any());
@@ -222,6 +224,7 @@ class PlayerHandoffLifecycleTest {
         assertTrue(handoff.releaseUnjoined(id));
 
         verify(leases).release(id, EPOCH);
+        verify(flush).released(id, EPOCH);
         assertTrue(handoff.owned().isEmpty());
     }
 

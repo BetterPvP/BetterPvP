@@ -19,4 +19,8 @@ public interface PlayerDataFlush {
     default @NotNull CompletableFuture<Void> arrived(@NotNull UUID player, long epoch) {
         return CompletableFuture.completedFuture(null);
     }
+
+    /** Called once this server has given up the player it held under {@code epoch}. */
+    default void released(@NotNull UUID player, long epoch) {
+    }
 }

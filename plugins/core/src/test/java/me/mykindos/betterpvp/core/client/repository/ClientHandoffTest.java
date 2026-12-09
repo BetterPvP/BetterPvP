@@ -3,8 +3,10 @@ package me.mykindos.betterpvp.core.client.repository;
 import com.github.benmanes.caffeine.cache.Cache;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
+import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.network.PlayerChanges;
-import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
+import me.mykindos.betterpvp.core.framework.customtypes.MyConcurrentHashMap;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushesFixture;
 import me.mykindos.betterpvp.sessions.SessionProtocol;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,7 +39,9 @@ class ClientHandoffTest {
         MockBukkit.mock();
         when(layer.processPropertyUpdates(any(UUID.class), anyBoolean())).thenReturn(CompletableFuture.completedFuture(null));
         when(held.getUniqueId()).thenReturn(id);
-        manager = new ClientManager(mock(Core.class), layer, mock(PlayerChanges.class), new PlayerDataFlushes());
+        when(held.getProperties()).thenReturn(new MyConcurrentHashMap<>());
+        when(held.getGamer()).thenReturn(new Gamer(1L, id.toString()));
+        manager = new ClientManager(mock(Core.class), layer, mock(PlayerChanges.class), PlayerDataFlushesFixture.create());
 
         // Loaded before the claim, as the pre-login chain does
         final Field store = ClientManager.class.getDeclaredField("store");

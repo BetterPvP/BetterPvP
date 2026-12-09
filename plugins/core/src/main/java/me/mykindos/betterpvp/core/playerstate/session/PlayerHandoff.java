@@ -94,7 +94,7 @@ public class PlayerHandoff {
                     })
                     .whenComplete((ignored, failure) -> {
                         if (failure != null) {
-                            leases.release(player, epoch.getAsLong());
+                            release(player, epoch.getAsLong());
                         }
                     });
         });
@@ -138,7 +138,7 @@ public class PlayerHandoff {
                     if (!saved) {
                         log.warn("The save of {} on the way out was stale and was not kept", player.getName()).submit();
                     }
-                    return leases.release(id, ownership.getEpoch());
+                    return release(id, ownership.getEpoch());
                 })
                 .thenAccept(released -> {
                     if (!released) {
@@ -188,7 +188,7 @@ public class PlayerHandoff {
                 return true;
             }).whenComplete((ignored, failure) -> {
                 if (failure != null) {
-                    leases.release(id, epoch.getAsLong());
+                    release(id, epoch.getAsLong());
                 }
             });
         });
@@ -247,7 +247,7 @@ public class PlayerHandoff {
         owned.forEach((id, ownership) -> {
             if (!online.contains(id) && ownership.getClaimedAt() < cutoff && owned.remove(id, ownership)) {
                 arriving.remove(id);
-                leases.release(id, ownership.getEpoch());
+                release(id, ownership.getEpoch());
             }
         });
     }
@@ -272,8 +272,14 @@ public class PlayerHandoff {
             return false;
         }
         arriving.remove(id);
-        leases.release(id, ownership.getEpoch());
+        release(id, ownership.getEpoch());
         return true;
+    }
+
+    /** Gives the player up, and tells the data flushes this server no longer holds them. */
+    private @NotNull CompletableFuture<Boolean> release(@NotNull UUID id, long epoch) {
+        flush.released(id, epoch);
+        return leases.release(id, epoch);
     }
 
     public @NotNull Set<UUID> owned() {

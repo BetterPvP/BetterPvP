@@ -16,7 +16,7 @@ public class PlayerDataFlushes implements PlayerDataFlush {
     private final List<PlayerDataFlush> flushes = new CopyOnWriteArrayList<>();
 
     @Inject
-    public PlayerDataFlushes() {
+    PlayerDataFlushes() {
     }
 
     public void register(@NotNull PlayerDataFlush flush) {

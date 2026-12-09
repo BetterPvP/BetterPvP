@@ -241,6 +241,11 @@ public class ClientSQLLayer {
         return writes.pendingClientProperties(uuid);
     }
 
+    /** Gamer properties of the player written on this server and not yet saved. */
+    public Set<String> pendingGamerProperties(UUID uuid) {
+        return writes.pendingGamerProperties(uuid);
+    }
+
     /** Writes the player's queued changes. A write that fails puts its changes back and fails the future. */
     public CompletableFuture<Void> processPropertyUpdates(UUID uuid, boolean async) {
         return writes.flush(uuid, async);

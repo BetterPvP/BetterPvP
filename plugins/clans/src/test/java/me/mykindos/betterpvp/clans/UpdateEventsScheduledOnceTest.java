@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
 import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventContainer;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
+import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutorFixture;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
 
@@ -31,7 +32,7 @@ class UpdateEventsScheduledOnceTest {
 
     @Test
     void everyUpdateMethodOfEveryFeatureIsScheduledOnce() {
-        final UpdateEventExecutor executor = new UpdateEventExecutor(mock(Core.class), mock(TypedConfig.class));
+        final UpdateEventExecutor executor = UpdateEventExecutorFixture.create(mock(Core.class), mock(TypedConfig.class));
         try (PluginHarness<Clans, ClansComponent> harness = ClansHarness.boot(
                 ClansHarness.builder().service(UpdateEventExecutor.class, executor))) {
             final Map<Class<?>, Provider<Feature>> buildable = new HashMap<>();

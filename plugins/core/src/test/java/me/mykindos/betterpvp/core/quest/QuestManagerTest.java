@@ -11,7 +11,7 @@ import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.ItemRegistry;
 import me.mykindos.betterpvp.core.loot.LootTableRegistry;
 import me.mykindos.betterpvp.core.loot.session.LootSessionController;
-import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushesFixture;
 import me.mykindos.betterpvp.core.quest.event.QuestMilestoneEvent;
 import me.mykindos.betterpvp.core.quest.model.PrimitiveData;
 import me.mykindos.betterpvp.core.quest.model.QuestDefinition;
@@ -90,7 +90,7 @@ class QuestManagerTest {
         // A core that isn't enabled runs its tasks straight away, so the manager is synchronous here.
         manager = new QuestManager(mock(Core.class), registry, repository, scopes, handlers, itemRegistry, itemFactory,
                 mock(LootTableRegistry.class), mock(LootSessionController.class), zoneManager,
-                new PlayerDataFlushes());
+                PlayerDataFlushesFixture.create());
         handlers.registerAction("test.record", (who, data) -> ran.add(data));
     }
 

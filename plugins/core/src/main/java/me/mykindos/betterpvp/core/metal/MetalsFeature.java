@@ -1,8 +1,7 @@
 package me.mykindos.betterpvp.core.metal;
 
 import jakarta.inject.Inject;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
-import me.mykindos.betterpvp.core.framework.feature.FeatureContent;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 import me.mykindos.betterpvp.core.metal.casting.CastingMoldBootstrap;
 import me.mykindos.betterpvp.core.metal.casting.IngotCastingMold;
 
@@ -10,9 +9,8 @@ import me.mykindos.betterpvp.core.metal.casting.IngotCastingMold;
  * Steel, runesteel and fissure quartz: their ingots, ores and blocks, the ingot casting mold, and the smelting,
  * casting and crafting recipes that make them.
  */
-public final class MetalsFeature implements Feature {
+public final class MetalsFeature extends BaseFeature {
 
-    private final FeatureContent content;
     private final MetalRecipeBootstrap metalRecipes;
     private final CastingMoldBootstrap castingRecipes;
 
@@ -26,19 +24,13 @@ public final class MetalsFeature implements Feature {
                   FissureQuartz.DeepslateOre fissureQuartzDeepslateOre,
                   FissureQuartz.DeepslateOreItem fissureQuartzDeepslateOreItem, IngotCastingMold ingotCastingMold,
                   MetalRecipeBootstrap metalRecipes, CastingMoldBootstrap castingRecipes) {
-        this.content = FeatureContent.builder()
+        provide()
                 .items(steelIngot, steelBlockItem, runebloodOreItem, runebloodFragment, runesteelIngot,
                         runesteelBillet, runesteelBlockItem, fissureQuartz, fissureQuartzOreItem,
                         fissureQuartzDeepslateOreItem, ingotCastingMold)
-                .smartBlocks(steelBlock, runebloodOre, runesteelBlock, fissureQuartzOre, fissureQuartzDeepslateOre)
-                .build();
+                .smartBlocks(steelBlock, runebloodOre, runesteelBlock, fissureQuartzOre, fissureQuartzDeepslateOre);
         this.metalRecipes = metalRecipes;
         this.castingRecipes = castingRecipes;
-    }
-
-    @Override
-    public FeatureContent content() {
-        return content;
     }
 
     /** The recipes run after every feature's items are registered, so the items they use already exist. */

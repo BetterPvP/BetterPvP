@@ -3,13 +3,12 @@ package me.mykindos.betterpvp.proxy.maintenance;
 import io.nats.client.Connection;
 import io.nats.client.JetStreamApiException;
 import io.nats.client.KeyValue;
-import io.nats.client.KeyValueManagement;
-import io.nats.client.api.KeyValueConfiguration;
 import io.nats.client.api.KeyValueEntry;
 import io.nats.client.api.KeyValueOperation;
 import io.nats.client.api.KeyValueWatcher;
 import io.nats.client.api.StorageType;
 import io.nats.client.impl.NatsKeyValueWatchSubscription;
+import me.mykindos.betterpvp.service.lease.Buckets;
 import org.slf4j.Logger;
 
 import java.io.IOException;
@@ -57,25 +56,10 @@ public class NatsMaintenanceStore implements MaintenanceStore {
                                             Logger logger) throws IOException {
         final String name = prefix + "-maintenance";
         try {
-            final KeyValueManagement management = connection.keyValueManagement();
-            try {
-                management.getStatus(name);
-            } catch (JetStreamApiException missing) {
-                try {
-                    management.create(KeyValueConfiguration.builder()
-                            .name(name)
-                            .maxHistoryPerKey(1)
-                            .storageType(StorageType.File)
-                            .replicas(replicas)
-                            .build());
-                } catch (JetStreamApiException raced) {
-                    // Another proxy made it first, or JetStream is off. Asking again tells the two apart.
-                    management.getStatus(name);
-                }
-            }
-            return new NatsMaintenanceStore(connection.keyValue(name), state, logger);
+            return new NatsMaintenanceStore(Buckets.open(connection, name, null, StorageType.File, replicas), state,
+                    logger);
         } catch (JetStreamApiException exception) {
-            throw new IOException("Could not open " + name + ", is JetStream enabled?", exception);
+            throw new IOException("Could not watch " + name + ", is JetStream enabled?", exception);
         }
     }
 

@@ -8,6 +8,7 @@ import io.nats.client.api.StorageType;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.network.protocol.DirectoryKeys;
 import me.mykindos.betterpvp.network.protocol.EnvelopeCodec;
+import me.mykindos.betterpvp.service.lease.Buckets;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -44,9 +45,8 @@ public class NatsLabelLeases implements LabelLeases {
     public static @Nullable NatsLabelLeases open(@NotNull Connection connection, @NotNull String bucket, int replicas,
                                                  @NotNull Duration lease) {
         try {
-            return new NatsLabelLeases(NatsSiteDirectory.bucket(connection, connection.keyValueManagement(),
-                    bucket, lease, StorageType.Memory, replicas), lease);
-        } catch (IOException | JetStreamApiException exception) {
+            return new NatsLabelLeases(Buckets.open(connection, bucket, lease, StorageType.Memory, replicas), lease);
+        } catch (IOException exception) {
             log.warn("Could not open the NATS bucket {}, is JetStream enabled?", bucket, exception).submit();
             return null;
         }

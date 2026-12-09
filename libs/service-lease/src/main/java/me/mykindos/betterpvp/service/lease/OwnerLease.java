@@ -3,8 +3,6 @@ package me.mykindos.betterpvp.service.lease;
 import io.nats.client.Connection;
 import io.nats.client.JetStreamApiException;
 import io.nats.client.KeyValue;
-import io.nats.client.KeyValueManagement;
-import io.nats.client.api.KeyValueConfiguration;
 import io.nats.client.api.KeyValueEntry;
 import io.nats.client.api.StorageType;
 import org.jetbrains.annotations.NotNull;
@@ -43,31 +41,9 @@ public class OwnerLease {
     public static @NotNull OwnerLease open(@NotNull Connection connection, @NotNull String prefix,
                                            @NotNull String service, @NotNull String instance,
                                            @NotNull Duration ttl, int replicas) throws IOException {
-        final String name = prefix + "-" + service + "-owner";
-        try {
-            final KeyValueManagement management = connection.keyValueManagement();
-            try {
-                management.getStatus(name);
-                BucketReplicas.match(connection, name, replicas);
-            } catch (JetStreamApiException missing) {
-                try {
-                    management.create(KeyValueConfiguration.builder()
-                            .name(name)
-                            .maxHistoryPerKey(1)
-                            // On disk, so a NATS restart does not hand the lease to whichever instance asks first
-                            .storageType(StorageType.File)
-                            .replicas(replicas)
-                            .ttl(ttl)
-                            .build());
-                } catch (JetStreamApiException raced) {
-                    // Another instance made it first, or JetStream is off. Asking again tells the two apart.
-                    management.getStatus(name);
-                }
-            }
-            return new OwnerLease(connection.keyValue(name), instance, ttl);
-        } catch (JetStreamApiException exception) {
-            throw new IOException("Could not open the bucket " + name, exception);
-        }
+        // On disk, so a NATS restart does not hand the lease to whichever instance asks first
+        return new OwnerLease(Buckets.open(connection, prefix + "-" + service + "-owner", ttl, StorageType.File,
+                replicas), instance, ttl);
     }
 
     public @NotNull Duration ttl() {

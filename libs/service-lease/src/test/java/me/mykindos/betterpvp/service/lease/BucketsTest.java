@@ -1,4 +1,4 @@
-package me.mykindos.betterpvp.placement;
+package me.mykindos.betterpvp.service.lease;
 
 import io.nats.client.Connection;
 import io.nats.client.JetStreamApiException;

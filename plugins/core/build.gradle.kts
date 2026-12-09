@@ -34,6 +34,7 @@ dependencies {
     implementation(project(":network-protocol"))
     implementation(project(":sessions"))
     implementation(project(":metrics"))
+    implementation(project(":service-lease"))
     // BouncyCastle is only for NKey and JWT sign-in, which the network does not use
     implementation(libs.jnats) {
         exclude(group = "org.bouncycastle")
@@ -88,7 +89,6 @@ dependencies {
     testImplementation("io.zonky.test:embedded-postgres:2.1.0")
     // The handoff tests run two servers against a real sessions service
     testImplementation(project(":sessions-service"))
-    testImplementation(project(":service-lease"))
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     // FeatureChecks, which every plugin's feature binding and role tests use

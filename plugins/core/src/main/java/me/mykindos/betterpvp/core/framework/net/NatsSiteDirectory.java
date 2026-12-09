@@ -3,13 +3,12 @@ package me.mykindos.betterpvp.core.framework.net;
 import io.nats.client.Connection;
 import io.nats.client.JetStreamApiException;
 import io.nats.client.KeyValue;
-import io.nats.client.KeyValueManagement;
-import io.nats.client.api.KeyValueConfiguration;
 import io.nats.client.api.KeyValueEntry;
 import io.nats.client.api.StorageType;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.network.protocol.DirectoryKeys;
 import me.mykindos.betterpvp.network.protocol.EnvelopeCodec;
+import me.mykindos.betterpvp.service.lease.Buckets;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -75,44 +74,19 @@ public class NatsSiteDirectory implements SiteDirectory {
     public static @Nullable NatsSiteDirectory open(@NotNull Connection connection, @NotNull String prefix,
                                                    int replicas, @NotNull Supplier<String> server) {
         try {
-            final KeyValueManagement management = connection.keyValueManagement();
             // Heartbeat entries outlive a slow tick but let a dead server's instances go quickly. A player who never
             // arrives stops holding seats after a minute.
             return new NatsSiteDirectory(connection, server,
-                    bucket(connection, management, DirectoryKeys.instances(prefix), Duration.ofSeconds(30), StorageType.Memory, replicas),
-                    bucket(connection, management, DirectoryKeys.servers(prefix), Duration.ofSeconds(30), StorageType.Memory, replicas),
-                    bucket(connection, management, DirectoryKeys.reserved(prefix), Duration.ofSeconds(60), StorageType.Memory, replicas),
-                    bucket(connection, management, DirectoryKeys.arrivals(prefix), Duration.ofSeconds(60), StorageType.Memory, replicas),
+                    Buckets.open(connection, DirectoryKeys.instances(prefix), Duration.ofSeconds(30), StorageType.Memory, replicas),
+                    Buckets.open(connection, DirectoryKeys.servers(prefix), Duration.ofSeconds(30), StorageType.Memory, replicas),
+                    Buckets.open(connection, DirectoryKeys.reserved(prefix), Duration.ofSeconds(60), StorageType.Memory, replicas),
+                    Buckets.open(connection, DirectoryKeys.arrivals(prefix), Duration.ofSeconds(60), StorageType.Memory, replicas),
                     // An owned site's host has to outlive a NATS restart, or its world would be looked for elsewhere.
-                    bucket(connection, management, DirectoryKeys.hosts(prefix), null, StorageType.File, replicas));
-        } catch (IOException | JetStreamApiException exception) {
+                    Buckets.open(connection, DirectoryKeys.hosts(prefix), null, StorageType.File, replicas));
+        } catch (IOException exception) {
             log.warn("Could not open the NATS site directory, is JetStream enabled?", exception).submit();
             return null;
         }
-    }
-
-    static @NotNull KeyValue bucket(@NotNull Connection connection, @NotNull KeyValueManagement management,
-                                            @NotNull String name, @Nullable Duration ttl, @NotNull StorageType storage,
-                                            int replicas) throws IOException, JetStreamApiException {
-        try {
-            management.getStatus(name);
-        } catch (JetStreamApiException missing) {
-            final KeyValueConfiguration.Builder config = KeyValueConfiguration.builder()
-                    .name(name)
-                    .maxHistoryPerKey(1)
-                    .storageType(storage)
-                    .replicas(replicas);
-            if (ttl != null) {
-                config.ttl(ttl);
-            }
-            try {
-                management.create(config.build());
-            } catch (JetStreamApiException raced) {
-                // Another server made it first, or JetStream is off. Asking again tells the two apart.
-                management.getStatus(name);
-            }
-        }
-        return connection.keyValue(name);
     }
 
     @Override

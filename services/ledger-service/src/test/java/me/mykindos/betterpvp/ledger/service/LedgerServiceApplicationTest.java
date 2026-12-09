@@ -39,15 +39,6 @@ class LedgerServiceApplicationTest {
     }
 
     @Test
-    void aSettingFallsBackWhenUnsetOrBlank() {
-        final Map<String, String> settings = Map.of("SET", "15", "BLANK", "  ");
-
-        assertEquals("15", LedgerServiceApplication.setting(settings::get, "SET", "8"));
-        assertEquals("8", LedgerServiceApplication.setting(settings::get, "BLANK", "8"));
-        assertEquals("8", LedgerServiceApplication.setting(settings::get, "MISSING", "8"));
-    }
-
-    @Test
     void itStartsFromItsSettingsAnswersAndGoesQuietWhenClosed() throws Exception {
         assumeTrue(DockerClientFactory.instance().isDockerAvailable(), "Docker is not running");
         postgres = new PostgreSQLContainer("postgres:16-alpine");

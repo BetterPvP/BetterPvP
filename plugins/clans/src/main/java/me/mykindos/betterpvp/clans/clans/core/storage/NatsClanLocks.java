@@ -3,11 +3,10 @@ package me.mykindos.betterpvp.clans.clans.core.storage;
 import io.nats.client.Connection;
 import io.nats.client.JetStreamApiException;
 import io.nats.client.KeyValue;
-import io.nats.client.KeyValueManagement;
-import io.nats.client.api.KeyValueConfiguration;
 import io.nats.client.api.KeyValueEntry;
 import io.nats.client.api.StorageType;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.service.lease.Buckets;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -53,25 +52,8 @@ public class NatsClanLocks implements ClanLocks, AutoCloseable {
                                                @NotNull Duration lease) {
         final String name = prefix + "-clan-locks";
         try {
-            final KeyValueManagement management = connection.keyValueManagement();
-            try {
-                management.getStatus(name);
-            } catch (JetStreamApiException missing) {
-                try {
-                    management.create(KeyValueConfiguration.builder()
-                            .name(name)
-                            .maxHistoryPerKey(1)
-                            .storageType(StorageType.File)
-                            .replicas(replicas)
-                            .ttl(lease)
-                            .build());
-                } catch (JetStreamApiException raced) {
-                    // Another server made it first, or JetStream is off. Asking again tells the two apart.
-                    management.getStatus(name);
-                }
-            }
-            return new NatsClanLocks(connection.keyValue(name), lease);
-        } catch (IOException | JetStreamApiException exception) {
+            return new NatsClanLocks(Buckets.open(connection, name, lease, StorageType.File, replicas), lease);
+        } catch (IOException exception) {
             log.warn("Could not open the clan lock bucket {}, is JetStream enabled?", name, exception).submit();
             return null;
         }

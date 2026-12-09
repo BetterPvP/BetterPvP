@@ -22,6 +22,8 @@ dependencies {
     compileOnly(project(":core"))
     // The network roster answers with these, and core ships them
     compileOnly(project(":sessions"))
+    // Core carries it at runtime
+    compileOnly(project(":service-lease"))
     compileOnly(project(":progression"))
     compileOnly(project(":champions"))
     compileOnly(project(":shops"))
@@ -42,6 +44,7 @@ dependencies {
     testImplementation(libs.reflections)
     testImplementation(project(":core"))
     testImplementation(project(":sessions"))
+    testImplementation(project(":service-lease"))
     testImplementation(project(":champions"))
     testImplementation(project(":progression"))
     testImplementation(project(":shops"))

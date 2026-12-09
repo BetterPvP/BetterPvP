@@ -51,33 +51,19 @@ public class PlacementResponder implements AutoCloseable {
         this.placer = placer;
         this.joins = joins;
         this.origin = origin;
-        this.owner = new SoleOwner(lease, timer, this::subscribe, () -> {
-            unsubscribe();
-            onDeposed.run();
-        });
+        this.owner = new SoleOwner(lease, timer, () -> { }, onDeposed);
     }
 
     /** Answers once this instance holds the owner lease, and keeps trying to take it until then. */
     public void start(String prefix) {
         this.prefix = prefix;
         dispatcher = connection.createDispatcher(this::onMessage);
+        owner.answerOn(dispatcher, "placement", TOPICS.stream().map(topic -> Subjects.bus(prefix, topic)).toList());
         owner.start();
     }
 
     public boolean isAnswering() {
         return owner.isServing();
-    }
-
-    private void subscribe() {
-        for (String topic : TOPICS) {
-            dispatcher.subscribe(Subjects.bus(prefix, topic), "placement");
-        }
-    }
-
-    private void unsubscribe() {
-        for (String topic : TOPICS) {
-            dispatcher.unsubscribe(Subjects.bus(prefix, topic));
-        }
     }
 
     @Override
@@ -95,9 +81,7 @@ public class PlacementResponder implements AutoCloseable {
         if (replyTo == null) {
             return;
         }
-        if (!owner.answering()) {
-            // A stale lease may be another instance's by now, so renew it rather than answer from what this one holds
-            timer.execute(owner::keep);
+        if (!owner.admit()) {
             return;
         }
 

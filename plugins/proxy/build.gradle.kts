@@ -16,6 +16,7 @@ dependencies {
     implementation(libs.postgres)
     implementation(project(":network-protocol"))
     implementation(project(":sessions"))
+    implementation(project(":service-lease"))
     // BouncyCastle is only for NKey and JWT sign-in, which the network does not use
     implementation(libs.jnats) {
         exclude(group = "org.bouncycastle")
@@ -24,7 +25,6 @@ dependencies {
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.testcontainers)
     testImplementation(project(":sessions-service"))
-    testImplementation(project(":service-lease"))
     testImplementation(libs.velocity.api)
     testImplementation("org.mockito:mockito-core:5.23.0")
     testImplementation("org.slf4j:slf4j-api:2.0.16")

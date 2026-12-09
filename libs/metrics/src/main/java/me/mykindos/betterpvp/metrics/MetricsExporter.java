@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.function.Function;
 
 /**
  * A Micrometer registry with the JVM's memory, GC, thread and CPU meters, served in the Prometheus text format at
@@ -51,11 +52,12 @@ public final class MetricsExporter implements AutoCloseable {
     }
 
     /**
-     * A standalone service's exporter, on {@code METRICS_PORT} (9464 by default) and tagged with its name.
+     * A standalone service's exporter, on the {@code METRICS_PORT} in {@code settings} (9464 by default) and tagged
+     * with its name.
      */
-    public static @NotNull MetricsExporter forService(@NotNull String service) throws IOException {
-        final String port = System.getenv("METRICS_PORT");
-        return new MetricsExporter(port == null || port.isBlank() ? 9464 : Integer.parseInt(port),
+    public static @NotNull MetricsExporter forService(@NotNull String service,
+                                                      @NotNull Function<String, String> settings) throws IOException {
+        return new MetricsExporter(Integer.parseInt(ServiceMain.setting(settings, "METRICS_PORT", "9464")),
                 Tags.of("service", service));
     }
 

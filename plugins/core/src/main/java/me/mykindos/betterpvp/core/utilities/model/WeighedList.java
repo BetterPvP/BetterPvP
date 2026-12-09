@@ -11,7 +11,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.WeakHashMap;
 import java.util.function.Function;
 
 /**
@@ -125,7 +124,7 @@ public class WeighedList<T> implements Iterable<T>{
      * @return
      */
     public Map<T, Float> getAbsoluteElementChances() {
-        Map<T, Float> chancesMap = new WeakHashMap<>();
+        Map<T, Float> chancesMap = new HashMap<>();
         this.map.forEach((categoryWeight, elementMultiMap) -> {
             float categoryMultiplier = (float) categoryWeight/getTotalCategoryWeights();
             float totalElementWeights = elementMultiMap.keys().stream().mapToInt(Integer::intValue).sum();
@@ -156,13 +155,13 @@ public class WeighedList<T> implements Iterable<T>{
      * elements with their relative chance
      */
     public Map<KeyValue<Integer, Float>, Map<T, Float>> getFullChances() {
-        Map<KeyValue<Integer, Float>, Map<T, Float>> chancesMap = new WeakHashMap<>();
+        Map<KeyValue<Integer, Float>, Map<T, Float>> chancesMap = new HashMap<>();
         this.map.forEach((categoryWeight, elementMultiMap) -> {
             float categoryChance = (float) categoryWeight/getTotalCategoryWeights();
             float totalElementWeights = elementMultiMap.keys().stream().mapToInt(Integer::intValue).sum();
 
             KeyValue<Integer, Float> categoryWeightKV = new KeyValue<>(categoryWeight, categoryChance);
-            Map<T, Float> categoryElementMap = new WeakHashMap<>();
+            Map<T, Float> categoryElementMap = new HashMap<>();
 
             elementMultiMap.forEach((weight, element) -> {
                 categoryElementMap.put(element, (weight/totalElementWeights));

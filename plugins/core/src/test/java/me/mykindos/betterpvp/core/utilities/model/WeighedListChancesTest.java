@@ -1,8 +1,10 @@
 package me.mykindos.betterpvp.core.utilities.model;
 
+import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
+import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -10,6 +12,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -63,6 +66,24 @@ class WeighedListChancesTest {
         assertEquals(Map.of("a", 0.25f, "b", 0.75f, "c", 1f), inside);
         assertEquals("Category (1): 25.0%\n\ta: 25.0%\n\tb: 75.0%\nCategory (3): 75.0%\n\tc: 100.0%",
                 list.getFullChances(String::valueOf));
+    }
+
+    @Test
+    void theFullChancesSurviveAGarbageCollection() {
+        final WeighedList<String> list = new WeighedList<>();
+        list.add(1, 1, new String("a"));
+        list.add(3, 1, new String("b"));
+
+        final Map<KeyValue<Integer, Float>, Map<String, Float>> chances = list.getFullChances();
+        // Nothing but the map holds its keys, so the chances must stay put once a collection has run.
+        final WeakReference<Object> sentinel = new WeakReference<>(new Object());
+        for (int attempt = 0; attempt < 100 && sentinel.get() != null; attempt++) {
+            System.gc();
+        }
+        assertNull(sentinel.get(), "no garbage collection ran");
+
+        assertEquals(2, chances.size());
+        chances.values().forEach(inside -> assertEquals(1, inside.size()));
     }
 
     @Test

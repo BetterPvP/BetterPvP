@@ -56,7 +56,7 @@ class ServiceClanBankTest {
         bus = new LocalMessageBus(() -> "test");
         service = new FakeService();
         final ServiceLedger ledger = new ServiceLedger(service, Runnable::run, bus, account -> null);
-        bank = new ServiceClanBank(harness.getPlugin(), ledger, manager);
+        bank = WriterFixtures.serviceClanBank(harness.getPlugin(), ledger, manager);
         clan = new Clan(7);
         clan.setName("Wolves");
         manager.addObject(clan.getId(), clan);

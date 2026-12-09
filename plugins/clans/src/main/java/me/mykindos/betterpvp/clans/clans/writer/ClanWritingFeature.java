@@ -7,8 +7,8 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Keeps this server's clans in step with the clans service: it hears each clan and coin change from the moment the
- * plugin enables, and every few seconds the change feed looks for changes it missed.
+ * Keeps this server's clans in step with the clans and ledger services: it follows clan changes and balances from the
+ * moment the plugin enables, and every few seconds the change feed looks for changes it missed.
  */
 public final class ClanWritingFeature implements Feature {
 
@@ -23,6 +23,7 @@ public final class ClanWritingFeature implements Feature {
         this.bank = bank;
     }
 
+    /** Before the clans load, so their changes and balances are followed from the first moment. */
     @Override
     public void enable() {
         writer.start();
@@ -32,7 +33,6 @@ public final class ClanWritingFeature implements Feature {
     @Override
     public void disable() {
         writer.stop();
-        bank.stop();
     }
 
     @Override

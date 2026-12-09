@@ -53,9 +53,6 @@ import java.util.concurrent.ConcurrentHashMap;
 @Singleton
 public class ServiceClanWriter implements ClanWriter {
 
-    /** How many times a write is asked before it counts as unanswered. */
-    private static final int ASKS = 3;
-
     private final Clans clans;
     private final MessageBus bus;
     private final ClanChangeFeed feed;
@@ -211,7 +208,7 @@ public class ServiceClanWriter implements ClanWriter {
                 .request(UUID.randomUUID().toString())
                 .build();
         // Every server asks and all but one are refused, so a refusal here is the usual answer, not a failed write.
-        return ask(drain, ASKS).thenApply(answer -> answer.filter(ClanReply::isApplied)
+        return ask(drain, 3).thenApply(answer -> answer.filter(ClanReply::isApplied)
                 .map(reply -> ClanDrains.decode(reply.getValue()))
                 .orElse(Map.of()));
     }
@@ -334,7 +331,7 @@ public class ServiceClanWriter implements ClanWriter {
                 ? List.of(mutation.getClan())
                 : List.of(mutation.getClan(), mutation.getOther());
 
-        return ask(request, ASKS).handle((answer, error) -> {
+        return ask(request, 3).handle((answer, error) -> {
             answered.run();
             if (answer == null || answer.isEmpty()) {
                 log.warn("The Clans service did not answer {} to clan {} in time", mutation.getOp(),
@@ -351,7 +348,10 @@ public class ServiceClanWriter implements ClanWriter {
         });
     }
 
-    /** Asks up to {@code asks} times, the same request each time, until the service answers. */
+    /**
+     * Asks up to {@code asks} times, the same request each time, until the service answers. A write asked three times
+     * without an answer counts as unanswered.
+     */
     private @NotNull CompletableFuture<Optional<ClanReply>> ask(@NotNull ClanMutation request, int asks) {
         return bus.ask(BusMessage.of(ClanTopics.MUTATE, request.toPayload()), Duration.ofSeconds(3))
                 .exceptionally(error -> Optional.empty())

@@ -29,9 +29,11 @@ import org.mockito.MockedStatic;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -47,6 +49,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -58,6 +61,7 @@ class NetworkExcursionsTest {
 
     private final List<BusMessage> published = new ArrayList<>();
     private final List<String> transfers = new ArrayList<>();
+    private final Set<String> refused = new HashSet<>();
     private final List<ExcursionArrivalEvent> arrivals = new ArrayList<>();
     private final Map<UUID, Player> online = new HashMap<>();
     private final AtomicLong now = new AtomicLong(1_000);
@@ -90,7 +94,11 @@ class NetworkExcursionsTest {
 
         final PlayerTransfer transfer = mock(PlayerTransfer.class);
         when(transfer.transfer(any(Player.class), anyString())).thenAnswer(call -> {
-            transfers.add(((Player) call.getArgument(0)).getName() + " -> " + call.getArgument(1));
+            final String name = ((Player) call.getArgument(0)).getName();
+            if (refused.contains(name)) {
+                return CompletableFuture.completedFuture(false);
+            }
+            transfers.add(name + " -> " + call.getArgument(1));
             return CompletableFuture.completedFuture(true);
         });
         when(transfer.transferAll(any(), anyString())).thenCallRealMethod();
@@ -214,6 +222,29 @@ class NetworkExcursionsTest {
 
         assertTrue(origin.returnHome(traveller));
         verify(traveller).teleportAsync(left);
+    }
+
+    @Test
+    @DisplayName("When one member cannot be sent, only they lose their way back")
+    void aRefusedMemberLosesOnlyTheirOwnReturnSpot() {
+        final Player first = player("First");
+        final Player second = player("Second");
+        final Player refusedOne = player("Refused");
+        final Location firstLeft = first.getLocation();
+        final Location secondLeft = second.getLocation();
+        refused.add("Refused");
+
+        assertFalse(origin.depart(List.of(first, second, refusedOne), "dungeon", Map.of(), () -> { }).join(),
+                "a party not wholly sent is not reported as gone");
+        assertEquals(List.of("First -> " + DUNGEON, "Second -> " + DUNGEON), transfers);
+
+        join(origin, first);
+        join(origin, second);
+        join(origin, refusedOne);
+
+        verify(first).teleportAsync(firstLeft);
+        verify(second).teleportAsync(secondLeft);
+        verify(refusedOne, never()).teleportAsync(any(Location.class));
     }
 
     private Player player(String name) {

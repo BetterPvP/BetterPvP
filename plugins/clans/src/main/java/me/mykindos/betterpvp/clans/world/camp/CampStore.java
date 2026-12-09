@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.world.camp;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import me.mykindos.betterpvp.core.world.site.storage.SiteRecord;
 import me.mykindos.betterpvp.core.world.site.storage.SiteStorage;
@@ -26,21 +27,32 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>
  * Each record is written at the version it was read at, one write at a time per clan, so a record some other server
  * has written since is refused rather than overwritten. A refused record is read again, so this server holds what the
- * other one wrote and its next write lands on top of it.
+ * other one wrote and its next write lands on top of it. The server hosting the camp is the exception: its open camp is
+ * the camp, so it writes over the newer record instead of losing its own changes.
  */
 @Singleton
 @CustomLog
 public class CampStore {
 
     private final SiteStorage storage;
+    private final SiteInstances instances;
     private final Map<Long, Camp> records = new ConcurrentHashMap<>();
     private final Map<Long, Long> versions = new ConcurrentHashMap<>();
     private final Map<Long, CompletableFuture<Void>> writing = new ConcurrentHashMap<>();
     private final Set<Long> changed = ConcurrentHashMap.newKeySet();
 
     @Inject
-    CampStore(@NotNull SiteStorage storage) {
+    CampStore(@NotNull SiteStorage storage, @NotNull SiteInstances instances) {
         this.storage = storage;
+        this.instances = instances;
+    }
+
+    /**
+     * Whether this server hosts the clan's camp, its world open or opening here. Only the host changes and writes a
+     * camp's record, since a copy anywhere else would race it and lose what the host wrote.
+     */
+    public boolean hostedHere(long clanId) {
+        return !instances.forKey(Camps.keyFor(clanId)).isEmpty();
     }
 
     /**
@@ -124,6 +136,10 @@ public class CampStore {
     }
 
     private @NotNull CompletableFuture<Void> write(long clanId, byte @NotNull [] data) {
+        return write(clanId, data, true);
+    }
+
+    private @NotNull CompletableFuture<Void> write(long clanId, byte @NotNull [] data, boolean retry) {
         final Long version = versions.get(clanId);
         if (version == null) {
             log.warn("Not writing the camp record for clan {}, it was never read", clanId).submit();
@@ -134,6 +150,16 @@ public class CampStore {
         return storage.write(Camps.keyFor(clanId), data, version)
                 .thenAccept(written -> versions.replace(clanId, version, written))
                 .exceptionallyCompose(ex -> {
+                    if (ex.getCause() instanceof StaleSiteRecordException && hostedHere(clanId)) {
+                        // The host's open camp is the camp. Reading the record over it would lose what changed here
+                        if (retry) {
+                            log.warn("The camp record for clan {} was written elsewhere while hosted here. Writing this server's over it",
+                                    clanId).submit();
+                            return storedVersion(clanId).thenCompose(unused -> write(clanId, data, false));
+                        }
+                        changed.add(clanId);
+                        return CompletableFuture.failedFuture(ex);
+                    }
                     if (ex.getCause() instanceof StaleSiteRecordException) {
                         log.warn("Not writing the camp record for clan {}, it was written elsewhere since. Reading it again",
                                 clanId).submit();
@@ -144,6 +170,13 @@ public class CampStore {
                     changed.add(clanId);
                     return CompletableFuture.failedFuture(ex);
                 });
+    }
+
+    /** Takes the stored record's version without its contents, so the next write lands on top of it. */
+    private @NotNull CompletableFuture<Void> storedVersion(long clanId) {
+        return storage.read(Camps.keyFor(clanId))
+                .thenAccept(found -> versions.computeIfPresent(clanId,
+                        (id, held) -> found.map(SiteRecord::getVersion).orElse(0L)));
     }
 
     private @NotNull CompletableFuture<Void> reread(long clanId) {

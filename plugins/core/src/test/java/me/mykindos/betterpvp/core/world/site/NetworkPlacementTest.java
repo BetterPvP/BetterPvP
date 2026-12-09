@@ -26,8 +26,10 @@ import org.mockito.ArgumentCaptor;
 import java.io.StringReader;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -74,9 +76,13 @@ class NetworkPlacementTest {
     /** Stands in for whatever a network uses to move players, and remembers who was sent where. */
     private static class RecordingTransfer implements PlayerTransfer {
         private final List<String> sent = new ArrayList<>();
+        private final Set<String> refused = new HashSet<>();
 
         @Override
         public CompletableFuture<Boolean> transfer(Player traveller, String server) {
+            if (refused.contains(traveller.getName())) {
+                return CompletableFuture.completedFuture(false);
+            }
             sent.add(traveller.getName() + " -> " + server);
             return CompletableFuture.completedFuture(true);
         }
@@ -245,6 +251,24 @@ class NetworkPlacementTest {
         assertEquals(List.of("Tester -> " + THERE), transfers.sent);
         assertTrue(directory.claimArrival(traveller.getUniqueId()).join().isPresent(),
                 "the server they land on has to be told why they came");
+    }
+
+    @Test
+    @DisplayName("a party sent in part answers with exactly those left behind")
+    void aPartlySentPartyNamesThoseLeftBehind() {
+        final Player going = mock(Player.class);
+        when(going.getUniqueId()).thenReturn(UUID.randomUUID());
+        when(going.getName()).thenReturn("Going");
+        final Player refused = mock(Player.class);
+        when(refused.getUniqueId()).thenReturn(UUID.randomUUID());
+        when(refused.getName()).thenReturn("Refused");
+        transfers.refused.add("Refused");
+        final RemoteInstance remote = advertised("hub", THERE, 0);
+        final SiteHandle handle = new SiteHandle(remote.getId(), SiteKey.of("hub"), THERE, remote.getWorld());
+
+        assertEquals(List.of(refused), placement.sendEach(List.of(going, refused), handle).join());
+        assertEquals(List.of("Going -> " + THERE), transfers.sent);
+        assertFalse(placement.sendAll(List.of(going, refused), handle).join(), "a party sent in part is not all sent");
     }
 
     @Test

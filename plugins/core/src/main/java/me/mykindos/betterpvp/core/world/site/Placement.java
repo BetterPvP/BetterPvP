@@ -49,4 +49,20 @@ public interface Placement {
     @NotNull CompletableFuture<Boolean> sendAll(@NotNull Collection<Player> travellers, @NotNull SiteHandle handle,
                                                 @Nullable String landing);
 
+    /** As {@link #sendEach(Collection, SiteHandle, String)} at the site's arrival point. */
+    default @NotNull CompletableFuture<List<Player>> sendEach(@NotNull Collection<Player> travellers,
+                                                              @NotNull SiteHandle handle) {
+        return sendEach(travellers, handle, null);
+    }
+
+    /**
+     * As {@link #sendAll(Collection, SiteHandle, String)}, answering with those who were not sent. A party sent in
+     * part has partly left, so a caller falls back for these alone and never moves the others a second time.
+     */
+    default @NotNull CompletableFuture<List<Player>> sendEach(@NotNull Collection<Player> travellers,
+                                                              @NotNull SiteHandle handle, @Nullable String landing) {
+        return sendAll(travellers, handle, landing)
+                .thenApply(sent -> Boolean.TRUE.equals(sent) ? List.of() : List.copyOf(travellers));
+    }
+
 }

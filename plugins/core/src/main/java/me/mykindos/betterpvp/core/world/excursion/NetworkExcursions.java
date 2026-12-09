@@ -104,13 +104,20 @@ public class NetworkExcursions implements Excursions, Listener {
                     }
 
                     network.bus().publish(BusMessage.of("excursion.depart", excursion.toPayload()));
-                    return network.transfer().transferAll(travellers, host.get()).thenApply(sent -> {
-                        if (!sent) {
-                            // Whoever is still here never left, so there is no spot to bring them back to
-                            travellers.forEach(traveller -> departedFrom.remove(traveller.getUniqueId()));
-                        }
-                        return sent;
-                    });
+                    // Each traveller's own answer decides their spot: the rest of the party has left either way
+                    final List<CompletableFuture<Boolean>> sent = travellers.stream()
+                            .map(traveller -> network.transfer().transfer(traveller, host.get())
+                                    .exceptionally(error -> false)
+                                    .thenApply(left -> {
+                                        if (!Boolean.TRUE.equals(left)) {
+                                            // Still here, so there is no spot to bring them back to
+                                            departedFrom.remove(traveller.getUniqueId());
+                                        }
+                                        return Boolean.TRUE.equals(left);
+                                    }))
+                            .toList();
+                    return CompletableFuture.allOf(sent.toArray(CompletableFuture[]::new))
+                            .thenApply(unused -> sent.stream().allMatch(CompletableFuture::join));
                 }, mainThread)
                 .exceptionally(error -> {
                     log.error("Could not send a party to {}", site, error).submit();

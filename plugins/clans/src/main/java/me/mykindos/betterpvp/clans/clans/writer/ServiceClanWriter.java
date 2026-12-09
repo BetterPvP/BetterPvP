@@ -166,6 +166,11 @@ public class ServiceClanWriter implements ClanWriter {
     }
 
     @Override
+    public @NotNull CompletableFuture<List<CampGrant>> campGrants(long clanId) {
+        return CompletableFuture.supplyAsync(() -> repository.getCampGrants(clanId));
+    }
+
+    @Override
     public void saveProperty(@NotNull Clan clan, @NotNull String property, @NotNull Object value) {
         if (property.equals(ClanProperty.BALANCE.name())) {
             return;

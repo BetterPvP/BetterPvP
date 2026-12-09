@@ -100,9 +100,20 @@ public class NetworkPlacement implements Placement, Listener {
         if (travellers.isEmpty()) {
             return CompletableFuture.completedFuture(false);
         }
+        return sendEach(travellers, handle, landing).thenApply(List::isEmpty);
+    }
+
+    @Override
+    public @NotNull CompletableFuture<List<Player>> sendEach(@NotNull Collection<Player> travellers,
+                                                              @NotNull SiteHandle handle, @Nullable String landing) {
+        final List<Player> everyone = List.copyOf(travellers);
+        if (everyone.isEmpty()) {
+            return CompletableFuture.completedFuture(List.of());
+        }
 
         if (handle.getServer().equals(currentServer())) {
-            return local.sendAll(travellers, handle, landing);
+            return local.sendAll(everyone, handle, landing)
+                    .thenApply(sent -> Boolean.TRUE.equals(sent) ? List.of() : everyone);
         }
 
         final RemoteInstance destination = new RemoteInstance(handle.getInstanceId(), handle.getKey().getSiteId(),
@@ -113,7 +124,7 @@ public class NetworkPlacement implements Placement, Listener {
             if (room.isPresent() && !room.get().fits(travellers.size())) {
                 travellers.forEach(traveller -> UtilMessage.message(traveller, "core.prefix.server",
                         Translations.component("core.site.server_full").color(NamedTextColor.RED)));
-                return CompletableFuture.completedFuture(false);
+                return CompletableFuture.completedFuture(everyone);
             }
 
             // Written before the transfer, because the server they land on has no other way to know why they came
@@ -126,9 +137,9 @@ public class NetworkPlacement implements Placement, Listener {
                         if (failure != null) {
                             log.error("Could not record why {} are travelling to {}, so they stay", travellers.size(),
                                     handle.getServer(), failure).submit();
-                            return CompletableFuture.completedFuture(false);
+                            return CompletableFuture.completedFuture(everyone);
                         }
-                        return transfers.transferAll(travellers, handle.getServer());
+                        return transfers.transferEach(everyone, handle.getServer());
                     });
         });
     }

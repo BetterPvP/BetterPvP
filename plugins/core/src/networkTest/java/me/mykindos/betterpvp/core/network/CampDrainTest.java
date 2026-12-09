@@ -33,6 +33,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -132,20 +133,23 @@ class CampDrainTest {
             return asker.getHosts().hostFor(key.getSiteId(), key.getOwnerId(), true, asker.getName())
                     .thenApply(host -> new SiteHandle(UUID.randomUUID(), key, host.orElseThrow(), "camp/" + key.getOwnerId()));
         });
-        when(placement.sendAll(any(), any())).thenAnswer(call -> {
+        when(placement.sendEach(any(), any())).thenAnswer(call -> {
             final Collection<Player> travellers = call.getArgument(0);
             final SiteHandle handle = call.getArgument(1);
             final FakeServer target = servers.get(handle.getServer());
+            final List<Player> left = new CopyOnWriteArrayList<>();
             final List<CompletableFuture<Void>> moves = new ArrayList<>();
             for (Player traveller : travellers) {
                 final UUID id = traveller.getUniqueId();
                 moves.add(target.getHandoff().arrive(id, Duration.ofSeconds(20)).thenAccept(granted -> {
                     if (granted) {
                         claimed.add(id);
+                    } else {
+                        left.add(traveller);
                     }
                 }));
             }
-            return CompletableFuture.allOf(moves.toArray(CompletableFuture[]::new)).thenApply(unused -> true);
+            return CompletableFuture.allOf(moves.toArray(CompletableFuture[]::new)).thenApply(unused -> List.copyOf(left));
         });
         return placement;
     }

@@ -211,7 +211,7 @@ public class SiteInstances implements Listener {
 
         if (opened.isPresent()) {
             reserve(opened.get(), party);
-            return opening.inProgress(opened.get().getId()).orElseThrow();
+            return releaseOnFailure(opened.get(), party, opening.inProgress(opened.get().getId()).orElseThrow());
         }
 
         final Optional<SiteInstance> dormant = live.stream()
@@ -222,7 +222,7 @@ public class SiteInstances implements Listener {
         // Reserved before the world opens, so a party asking meanwhile counts them
         if (dormant.isPresent()) {
             reserve(dormant.get(), party);
-            return opening.wake(site, dormant.get());
+            return releaseOnFailure(dormant.get(), party, opening.wake(site, dormant.get()));
         }
 
         if (policy.getMax() <= 0 || live.size() < policy.getMax()) {
@@ -247,6 +247,19 @@ public class SiteInstances implements Listener {
         final Set<UUID> arriving = new HashSet<>(party.getMembers());
         arriving.removeAll(instance.getOccupants());
         return instance.getOccupants().size() + arriving.size() <= policy.getCapacity();
+    }
+
+    /**
+     * Lets go of a party reserved on an instance whose world then failed to open. Left reserved, they would keep it
+     * from ever retiring, and a drain would send them into a world that is not there.
+     */
+    private @NotNull CompletableFuture<SiteInstance> releaseOnFailure(@NotNull SiteInstance instance, @NotNull Party party,
+                                                                      @NotNull CompletableFuture<SiteInstance> open) {
+        return open.whenComplete((unused, ex) -> {
+            if (ex != null) {
+                abandon(instance, party);
+            }
+        });
     }
 
     private @NotNull SiteInstance reserve(@NotNull SiteInstance instance, @NotNull Party party) {

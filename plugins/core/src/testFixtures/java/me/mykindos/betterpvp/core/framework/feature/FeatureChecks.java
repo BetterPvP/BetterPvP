@@ -4,6 +4,7 @@ import dagger.Binds;
 import dagger.BindsInstance;
 import dagger.Component;
 import dagger.Lazy;
+import dagger.Module;
 import dagger.Provides;
 import dagger.multibindings.ClassKey;
 import jakarta.inject.Inject;
@@ -275,7 +276,7 @@ public final class FeatureChecks {
             if (!seenModules.add(module)) {
                 continue;
             }
-            modules.addAll(List.of(module.getAnnotation(dagger.Module.class).includes()));
+            modules.addAll(List.of(module.getAnnotation(Module.class).includes()));
             for (Method method : module.getDeclaredMethods()) {
                 if (method.isAnnotationPresent(Provides.class) || method.isAnnotationPresent(Binds.class)) {
                     provided.add(method.getGenericReturnType().getTypeName());
@@ -396,12 +397,12 @@ public final class FeatureChecks {
         while (!modules.isEmpty()) {
             final Class<?> module = modules.pop();
             if (installed.add(module.getName())) {
-                modules.addAll(List.of(module.getAnnotation(dagger.Module.class).includes()));
+                modules.addAll(List.of(module.getAnnotation(Module.class).includes()));
             }
         }
 
         final Reflections reflections = new Reflections(component.getPackageName(), Scanners.TypesAnnotated);
-        final Set<String> missing = new TreeSet<>(reflections.get(Scanners.TypesAnnotated.with(dagger.Module.class)));
+        final Set<String> missing = new TreeSet<>(reflections.get(Scanners.TypesAnnotated.with(Module.class)));
         missing.removeIf(name -> !name.startsWith(component.getPackageName() + "."));
         missing.removeAll(installed);
         missing.removeAll(testOnly);

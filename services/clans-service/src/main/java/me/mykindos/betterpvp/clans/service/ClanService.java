@@ -127,15 +127,16 @@ public class ClanService {
             // Announced when it was applied. A server that missed that hears of it by the gap in the numbers.
             return ClanReply.applied(applied.getSequence(), applied.getValue());
         }
-        final List<Long> clans;
+        final ClanChange change;
         if (mutation.getOp() == ClanOp.ENERGY_DRAIN) {
-            clans = List.copyOf(ClanDrains.decode(applied.getValue()).keySet());
+            change = new ClanChange(applied.getSequence(), mutation.getOp(),
+                    List.copyOf(ClanDrains.decode(applied.getValue()).keySet()), applied.getValue());
         } else if (mutation.getOther() != null) {
-            clans = List.of(mutation.getClan(), mutation.getOther());
+            change = new ClanChange(applied.getSequence(), mutation.getOp(),
+                    List.of(mutation.getClan(), mutation.getOther()));
         } else {
-            clans = List.of(mutation.getClan());
+            change = new ClanChange(applied.getSequence(), mutation.getOp(), List.of(mutation.getClan()));
         }
-        final ClanChange change = new ClanChange(applied.getSequence(), mutation.getOp(), clans);
         final NetworkEnvelope announcement = new NetworkEnvelope(ClanTopics.CHANGED, origin, null, false,
                 change.toPayload());
         nats.publish(Subjects.bus(prefix, ClanTopics.CHANGED), codec.encode(announcement));

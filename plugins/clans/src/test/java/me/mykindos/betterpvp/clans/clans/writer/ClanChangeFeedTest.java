@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.clans.writer;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;
@@ -10,6 +11,7 @@ import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
 import me.mykindos.betterpvp.clans.protocol.ClanChange;
+import me.mykindos.betterpvp.clans.protocol.ClanDrains;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
@@ -27,6 +29,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.mock;
@@ -114,6 +117,16 @@ class ClanChangeFeedTest {
 
         feed.checkForMissedChanges();
         verify(repository, after(300).times(1)).getName(2L);
+    }
+
+    @Test
+    @DisplayName("A drain's announcement sets the energy it left, without reading the clans")
+    void aDrainAnnouncementSetsTheEnergyLeft() {
+        feed.onChange(BusMessage.of("clans.changed", new ClanChange(5, ClanOp.ENERGY_DRAIN, List.of(1L, 9L),
+                ClanDrains.encode(Map.of(1L, 640, 9L, 12))).toPayload()));
+
+        verify(held.get(1L), timeout(2_000)).putProperty(ClanProperty.ENERGY.name(), 640, true);
+        verify(repository, after(300).never()).getName(anyLong());
     }
 
     private void deliver(long sequence, long clan) {

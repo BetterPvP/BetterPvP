@@ -2,15 +2,18 @@ package me.mykindos.betterpvp.clans.protocol;
 
 import lombok.Value;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Announces that the service applied a mutation. It carries no clan state, only which clans to re-read, so losing
- * one costs a stale copy until the server notices the gap in {@link #getSequence()} and never a wrong write.
+ * Announces that the service applied a mutation. It carries which clans to re-read, and no clan state beyond what an
+ * op says it carries, so losing one costs a stale copy until the server notices the gap in {@link #getSequence()} and
+ * never a wrong write.
  */
 @Value
 public class ClanChange {
@@ -22,12 +25,29 @@ public class ClanChange {
     long sequence;
     @NotNull ClanOp op;
     @NotNull List<Long> clans;
+    /** What the mutation produced, for the ops that say their change carries it. */
+    @Nullable String value;
+
+    public ClanChange(long sequence, @NotNull ClanOp op, @NotNull List<Long> clans) {
+        this(sequence, op, clans, null);
+    }
+
+    public ClanChange(long sequence, @NotNull ClanOp op, @NotNull List<Long> clans, @Nullable String value) {
+        this.sequence = sequence;
+        this.op = op;
+        this.clans = clans;
+        this.value = value;
+    }
 
     public @NotNull Map<String, String> toPayload() {
-        return Map.of(
-                "sequence", Long.toString(sequence),
-                "op", op.name(),
-                "clans", clans.stream().map(String::valueOf).collect(Collectors.joining(",")));
+        final Map<String, String> payload = new HashMap<>();
+        payload.put("sequence", Long.toString(sequence));
+        payload.put("op", op.name());
+        payload.put("clans", clans.stream().map(String::valueOf).collect(Collectors.joining(",")));
+        if (value != null) {
+            payload.put("value", value);
+        }
+        return payload;
     }
 
     public static @NotNull ClanChange fromPayload(@NotNull Map<String, String> payload) {
@@ -35,6 +55,7 @@ public class ClanChange {
                 .filter(id -> !id.isBlank())
                 .map(Long::parseLong)
                 .toList();
-        return new ClanChange(Long.parseLong(payload.get("sequence")), ClanOp.valueOf(payload.get("op")), clans);
+        return new ClanChange(Long.parseLong(payload.get("sequence")), ClanOp.valueOf(payload.get("op")), clans,
+                payload.get("value"));
     }
 }

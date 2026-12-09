@@ -24,6 +24,9 @@ public final class ClanCounters {
 
     /** How often an offline clan's energy drains. {@link ClanOp#ENERGY_DRAIN} names the period by its number. */
     public static final long ENERGY_DRAIN_PERIOD_MILLIS = 5 * 60_000L;
+    public static final int DRAIN_PERIODS_PER_HOUR = (int) (60 * 60_000L / ENERGY_DRAIN_PERIOD_MILLIS);
+    /** The energy each claimed chunk costs an hour, with at least one chunk counted. */
+    public static final int ENERGY_DRAIN_PER_CHUNK_HOUR = 25;
 
     private static final Map<String, Bounds> BOUNDS = Map.of(
             ENERGY, new Bounds(null, BigDecimal.valueOf(MAX_ENERGY)),
@@ -51,7 +54,7 @@ public final class ClanCounters {
 
     /** The energy one drain period takes from a clan holding {@code territory} chunks. */
     public static int energyDrain(int territory) {
-        return Math.max(1, territory) * 25 / 12;
+        return Math.max(1, territory) * ENERGY_DRAIN_PER_CHUNK_HOUR / DRAIN_PERIODS_PER_HOUR;
     }
 
     /** The drain period {@code epochMillis} falls in. */

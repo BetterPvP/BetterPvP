@@ -312,6 +312,8 @@ class ClanServiceTest {
         Thread.sleep(500);
         assertEquals(1, drains.size(), drains.toString());
         assertEquals(Set.of(1L, 2L), Set.copyOf(drains.getFirst().getClans()));
+        assertEquals(Map.of(1L, 9997, 2L, 9997), ClanDrains.decode(drains.getFirst().getValue()),
+                "Servers take the energy left from the announcement, without reading the clans again");
         second.closeDispatcher(dispatcher);
     }
 

@@ -64,6 +64,8 @@ class ClanMutationTest {
     void changesAndRepliesSurviveTheWire() {
         final ClanChange change = new ClanChange(3L, ClanOp.ALLY, List.of(1L, 2L));
         assertEquals(change, ClanChange.fromPayload(change.toPayload()));
+        final ClanChange drain = new ClanChange(4L, ClanOp.ENERGY_DRAIN, List.of(1L), ClanDrains.encode(Map.of(1L, 9)));
+        assertEquals(drain, ClanChange.fromPayload(drain.toPayload()));
 
         assertTrue(ClanReply.fromPayload(ClanReply.applied(9L).toPayload()).isApplied());
         final ClanReply refused = ClanReply.fromPayload(ClanReply.refused("taken").toPayload());

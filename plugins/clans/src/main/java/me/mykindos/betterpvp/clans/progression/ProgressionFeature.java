@@ -12,11 +12,10 @@ import me.mykindos.betterpvp.clans.progression.perks.FishingListener;
 import me.mykindos.betterpvp.clans.progression.perks.MiningDetonationListener;
 import me.mykindos.betterpvp.clans.progression.perks.TreeFellerListener;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 import me.mykindos.betterpvp.core.utilities.model.ConfigAccessor;
 import org.bukkit.event.Listener;
 
-import java.util.Collection;
 import java.util.List;
 
 /**
@@ -24,7 +23,7 @@ import java.util.List;
  * progression, and the profession perks. Built only where Progression is installed.
  */
 @PluginAdapter("Progression")
-public final class ProgressionFeature implements Feature {
+public final class ProgressionFeature extends BaseFeature {
 
     private final Clans clans;
     private final List<Listener> listeners;
@@ -40,11 +39,7 @@ public final class ProgressionFeature implements Feature {
         this.listeners = List.of(clansFishingListener, clansTreasureListener, plantSaplingListener,
                 resourceNodeGateListener, resourceNodeProgressionListener, aggressiveRodderListener, fishingListener,
                 miningDetonationListener, treeFellerListener);
-    }
-
-    @Override
-    public Collection<Listener> listeners() {
-        return listeners;
+        listen(listeners);
     }
 
     @Override

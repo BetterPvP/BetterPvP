@@ -1,15 +1,14 @@
 package me.mykindos.betterpvp.clans.item;
 
 import jakarta.inject.Inject;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
-import me.mykindos.betterpvp.core.framework.feature.FeatureContent;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.recipe.crafting.CraftingRecipeRegistry;
 
 /**
  * The iron door, iron trapdoor and water block, and their recipes.
  */
-public final class ClansItemsFeature implements Feature {
+public final class ClansItemsFeature extends BaseFeature {
 
     private final IronDoor ironDoor;
     private final IronTrapdoor ironTrapdoor;
@@ -25,11 +24,7 @@ public final class ClansItemsFeature implements Feature {
         this.waterBlock = waterBlock;
         this.recipes = recipes;
         this.itemFactory = itemFactory;
-    }
-
-    @Override
-    public FeatureContent content() {
-        return FeatureContent.builder().items(ironDoor, ironTrapdoor, waterBlock).build();
+        provide().items(ironDoor, ironTrapdoor, waterBlock);
     }
 
     // The recipes use vanilla fallback items, so they wait until every item is registered

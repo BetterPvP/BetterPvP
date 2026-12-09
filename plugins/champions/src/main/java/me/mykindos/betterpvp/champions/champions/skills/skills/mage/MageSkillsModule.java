@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.mage;
 
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
-import lombok.Getter;
+import dagger.Binds;
+import dagger.Module;
+import dagger.multibindings.IntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe.DefensiveAura;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.axe.FireBlast;
@@ -26,42 +26,32 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword.Pestil
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword.StaticLazer;
 import me.mykindos.betterpvp.champions.champions.skills.skills.mage.sword.Swarm;
 
-import java.util.List;
-
 /**
- * Every mage skill. A skill that is not listed here is never loaded.
+ * Every mage skill. A skill that is not bound here is never loaded.
  */
-@Singleton
-public final class MageSkills {
+@Module
+public interface MageSkillsModule {
 
-    @Getter
-    private final List<Skill> skills;
-
-    @Inject
-    MageSkills(DefensiveAura defensiveAura,
-            FireBlast fireBlast,
-            Fissure fissure,
-            IcePrison icePrison,
-            LightningOrb lightningOrb,
-            Rupture rupture,
-            ArcticArmour arcticArmour,
-            GlacialBlade glacialBlade,
-            HolyLight holyLight,
-            Immolate immolate,
-            MagmaBlade magmaBlade,
-            MoltenShield moltenShield,
-            NullBlade nullBlade,
-            RootingAxe rootingAxe,
-            Void voidSkill,
-            Blizzard blizzard,
-            BlockToss blockToss,
-            Inferno inferno,
-            Pestilence pestilence,
-            StaticLazer staticLazer,
-            Swarm swarm) {
-        this.skills = List.of(defensiveAura, fireBlast, fissure, icePrison, lightningOrb, rupture, arcticArmour,
-                glacialBlade, holyLight, immolate, magmaBlade, moltenShield, nullBlade, rootingAxe, voidSkill, blizzard,
-                blockToss, inferno, pestilence, staticLazer, swarm);
-    }
+    @Binds @IntoSet Skill defensiveAura(DefensiveAura skill);
+    @Binds @IntoSet Skill fireBlast(FireBlast skill);
+    @Binds @IntoSet Skill fissure(Fissure skill);
+    @Binds @IntoSet Skill icePrison(IcePrison skill);
+    @Binds @IntoSet Skill lightningOrb(LightningOrb skill);
+    @Binds @IntoSet Skill rupture(Rupture skill);
+    @Binds @IntoSet Skill arcticArmour(ArcticArmour skill);
+    @Binds @IntoSet Skill glacialBlade(GlacialBlade skill);
+    @Binds @IntoSet Skill holyLight(HolyLight skill);
+    @Binds @IntoSet Skill immolate(Immolate skill);
+    @Binds @IntoSet Skill magmaBlade(MagmaBlade skill);
+    @Binds @IntoSet Skill moltenShield(MoltenShield skill);
+    @Binds @IntoSet Skill nullBlade(NullBlade skill);
+    @Binds @IntoSet Skill rootingAxe(RootingAxe skill);
+    @Binds @IntoSet Skill voidSkill(Void skill);
+    @Binds @IntoSet Skill blizzard(Blizzard skill);
+    @Binds @IntoSet Skill blockToss(BlockToss skill);
+    @Binds @IntoSet Skill inferno(Inferno skill);
+    @Binds @IntoSet Skill pestilence(Pestilence skill);
+    @Binds @IntoSet Skill staticLazer(StaticLazer skill);
+    @Binds @IntoSet Skill swarm(Swarm skill);
 
 }

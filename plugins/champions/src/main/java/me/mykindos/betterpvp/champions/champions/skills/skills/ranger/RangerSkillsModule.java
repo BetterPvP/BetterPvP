@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.ranger;
 
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
-import lombok.Getter;
+import dagger.Binds;
+import dagger.Module;
+import dagger.multibindings.IntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.axe.Agility;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.axe.WindBurst;
@@ -31,48 +31,37 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.sword.Dise
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.sword.WindDagger;
 import me.mykindos.betterpvp.champions.champions.skills.skills.ranger.sword.WolfsPounce;
 
-import java.util.List;
-
 /**
- * Every ranger skill. A skill that is not listed here is never loaded.
+ * Every ranger skill. A skill that is not bound here is never loaded.
  */
-@Singleton
-public final class RangerSkills {
+@Module
+public interface RangerSkillsModule {
 
-    @Getter
-    private final List<Skill> skills;
-
-    @Inject
-    RangerSkills(Agility agility,
-            WindBurst windBurst,
-            WolfsFury wolfsFury,
-            ExplosiveArrow explosiveArrow,
-            LevitatingShot levitatingShot,
-            MarkOfTheWolf markOfTheWolf,
-            NapalmArrow napalmArrow,
-            RopedArrow ropedArrow,
-            StormSphere stormSphere,
-            TetherShot tetherShot,
-            TriShot triShot,
-            BarbedArrows barbedArrows,
-            Barrage barrage,
-            BioticQuiver bioticQuiver,
-            Farshot farshot,
-            HeavyArrows heavyArrows,
-            HuntersThrill huntersThrill,
-            Kinetics kinetics,
-            Longshot longshot,
-            Precision precision,
-            Sharpshooter sharpshooter,
-            VitalitySpores vitalitySpores,
-            Bullseye bullseye,
-            Disengage disengage,
-            WindDagger windDagger,
-            WolfsPounce wolfsPounce) {
-        this.skills = List.of(agility, windBurst, wolfsFury, explosiveArrow, levitatingShot, markOfTheWolf, napalmArrow,
-                ropedArrow, stormSphere, tetherShot, triShot, barbedArrows, barrage, bioticQuiver, farshot, heavyArrows,
-                huntersThrill, kinetics, longshot, precision, sharpshooter, vitalitySpores, bullseye, disengage,
-                windDagger, wolfsPounce);
-    }
+    @Binds @IntoSet Skill agility(Agility skill);
+    @Binds @IntoSet Skill windBurst(WindBurst skill);
+    @Binds @IntoSet Skill wolfsFury(WolfsFury skill);
+    @Binds @IntoSet Skill explosiveArrow(ExplosiveArrow skill);
+    @Binds @IntoSet Skill levitatingShot(LevitatingShot skill);
+    @Binds @IntoSet Skill markOfTheWolf(MarkOfTheWolf skill);
+    @Binds @IntoSet Skill napalmArrow(NapalmArrow skill);
+    @Binds @IntoSet Skill ropedArrow(RopedArrow skill);
+    @Binds @IntoSet Skill stormSphere(StormSphere skill);
+    @Binds @IntoSet Skill tetherShot(TetherShot skill);
+    @Binds @IntoSet Skill triShot(TriShot skill);
+    @Binds @IntoSet Skill barbedArrows(BarbedArrows skill);
+    @Binds @IntoSet Skill barrage(Barrage skill);
+    @Binds @IntoSet Skill bioticQuiver(BioticQuiver skill);
+    @Binds @IntoSet Skill farshot(Farshot skill);
+    @Binds @IntoSet Skill heavyArrows(HeavyArrows skill);
+    @Binds @IntoSet Skill huntersThrill(HuntersThrill skill);
+    @Binds @IntoSet Skill kinetics(Kinetics skill);
+    @Binds @IntoSet Skill longshot(Longshot skill);
+    @Binds @IntoSet Skill precision(Precision skill);
+    @Binds @IntoSet Skill sharpshooter(Sharpshooter skill);
+    @Binds @IntoSet Skill vitalitySpores(VitalitySpores skill);
+    @Binds @IntoSet Skill bullseye(Bullseye skill);
+    @Binds @IntoSet Skill disengage(Disengage skill);
+    @Binds @IntoSet Skill windDagger(WindDagger skill);
+    @Binds @IntoSet Skill wolfsPounce(WolfsPounce skill);
 
 }

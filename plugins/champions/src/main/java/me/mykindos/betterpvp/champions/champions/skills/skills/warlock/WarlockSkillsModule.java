@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.warlock;
 
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
-import lombok.Getter;
+import dagger.Binds;
+import dagger.Module;
+import dagger.multibindings.IntoSet;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.axe.BloodBarrier;
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.axe.Bloodshed;
@@ -21,36 +21,27 @@ import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword.Gra
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword.Leech;
 import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.sword.Wreath;
 
-import java.util.List;
-
 /**
- * Every warlock skill. A skill that is not listed here is never loaded.
+ * Every warlock skill. A skill that is not bound here is never loaded.
  */
-@Singleton
-public final class WarlockSkills {
+@Module
+public interface WarlockSkillsModule {
 
-    @Getter
-    private final List<Skill> skills;
-
-    @Inject
-    WarlockSkills(BloodBarrier bloodBarrier,
-            Bloodshed bloodshed,
-            Cleanse cleanse,
-            Clone clone,
-            TormentedSoil tormentedSoil,
-            BloodCompass bloodCompass,
-            Bloodthirst bloodthirst,
-            Frailty frailty,
-            Gravebind gravebind,
-            Impotence impotence,
-            Siphon siphon,
-            SoulBonds soulBonds,
-            BloodSphere bloodSphere,
-            Grasp grasp,
-            Leech leech,
-            Wreath wreath) {
-        this.skills = List.of(bloodBarrier, bloodshed, cleanse, clone, tormentedSoil, bloodCompass, bloodthirst,
-                frailty, gravebind, impotence, siphon, soulBonds, bloodSphere, grasp, leech, wreath);
-    }
+    @Binds @IntoSet Skill bloodBarrier(BloodBarrier skill);
+    @Binds @IntoSet Skill bloodshed(Bloodshed skill);
+    @Binds @IntoSet Skill cleanse(Cleanse skill);
+    @Binds @IntoSet Skill clone(Clone skill);
+    @Binds @IntoSet Skill tormentedSoil(TormentedSoil skill);
+    @Binds @IntoSet Skill bloodCompass(BloodCompass skill);
+    @Binds @IntoSet Skill bloodthirst(Bloodthirst skill);
+    @Binds @IntoSet Skill frailty(Frailty skill);
+    @Binds @IntoSet Skill gravebind(Gravebind skill);
+    @Binds @IntoSet Skill impotence(Impotence skill);
+    @Binds @IntoSet Skill siphon(Siphon skill);
+    @Binds @IntoSet Skill soulBonds(SoulBonds skill);
+    @Binds @IntoSet Skill bloodSphere(BloodSphere skill);
+    @Binds @IntoSet Skill grasp(Grasp skill);
+    @Binds @IntoSet Skill leech(Leech skill);
+    @Binds @IntoSet Skill wreath(Wreath skill);
 
 }

@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.core.item.impl.cannon.loader;
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.adapter.PluginAdapter;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSelector;
@@ -16,7 +16,7 @@ import java.util.List;
  */
 @PluginAdapter("Mapper")
 @PluginAdapter("ModelEngine")
-public final class CannonWorldFeature implements Feature {
+public final class CannonWorldFeature extends BaseFeature {
 
     private final Core core;
     private final WorldContentService contentService;

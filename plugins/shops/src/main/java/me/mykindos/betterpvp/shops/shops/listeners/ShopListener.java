@@ -6,6 +6,7 @@ import lombok.CustomLog;
 import lombok.RequiredArgsConstructor;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.client.rewards.RewardBox;
 import me.mykindos.betterpvp.core.components.shops.IShopItem;
 import me.mykindos.betterpvp.core.components.shops.ShopCurrency;
 import me.mykindos.betterpvp.core.components.shops.events.FinalPlayerBuyItemEvent;
@@ -37,6 +38,7 @@ import me.mykindos.betterpvp.shops.shops.items.ShopItem;
 import me.mykindos.betterpvp.shops.shops.services.ShopItemSellService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -277,10 +279,37 @@ public class ShopListener implements Listener {
                 default -> {
                     log.error("{} sold {}x {} but the ledger refused their {} coins: {}", sale.player.getName(),
                             sale.amount, sale.itemName, sale.earned, receipt.getStatus()).submit();
-                    sale.taken.forEach(item -> UtilItem.insert(sale.player, item));
-                    UtilMessage.message(sale.player, "shops.prefix", "core.ledger.unavailable");
+                    handBack(sale);
                 }
             }
+        });
+    }
+
+    /**
+     * Returns a turned-down sale's items to the seller. One who logged off while the payment was settling gets them in
+     * their reward box, since items put in a logged-off player's inventory are lost.
+     */
+    private void handBack(Sale sale) {
+        final UUID seller = sale.player.getUniqueId();
+        final Player online = Bukkit.getPlayer(seller);
+        if (online != null) {
+            sale.taken.forEach(item -> UtilItem.insert(online, item));
+            UtilMessage.message(online, "shops.prefix", "core.ledger.unavailable");
+            return;
+        }
+        clientManager.search().offline(seller).thenAcceptAsync(client -> {
+            if (client.isEmpty()) {
+                log.error("Could not return {}x {} to {}, who left before their sale was turned down", sale.amount,
+                        sale.itemName, seller).submit();
+                return;
+            }
+            final RewardBox box = clientManager.getSqlLayer().getRewardBox(client.get());
+            box.getContents().addAll(sale.taken);
+            clientManager.getSqlLayer().updateClientRewards(client.get(), box);
+        }).exceptionally(failure -> {
+            log.error("Could not return {}x {} to {}'s reward box", sale.amount, sale.itemName, seller, failure)
+                    .submit();
+            return null;
         });
     }
 

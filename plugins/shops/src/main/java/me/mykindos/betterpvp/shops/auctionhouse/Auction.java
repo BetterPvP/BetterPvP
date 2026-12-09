@@ -24,6 +24,8 @@ public class Auction {
     private boolean delivered;
     /** Whether the seller has had the proceeds of the sale. True until the auction is sold. */
     private boolean proceedsPaid = true;
+    /** Whether this server has seen the buyer's payment post. Until then the seller is owed nothing. */
+    private boolean paymentPosted;
     private AuctionTransaction transaction;
 
     public Auction(UUID seller, ItemStack itemStack) {

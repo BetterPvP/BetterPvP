@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.champions.champions.builds.repository.BuildReposito
 import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushesFixture;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
 import org.bukkit.entity.Player;
@@ -38,7 +39,7 @@ class RandomBuildTest {
         final ChampionsSkillManager manager = mock(ChampionsSkillManager.class);
         when(manager.getSkillsForRole(Role.KNIGHT)).thenReturn(skills);
         final BuildManager builds = new BuildManager(mock(ClientManager.class, RETURNS_DEEP_STUBS),
-                mock(BuildRepository.class), mock(Champions.class), manager);
+                mock(BuildRepository.class), mock(Champions.class), manager, PlayerDataFlushesFixture.create());
         final Player player = mock(Player.class);
         when(player.getUniqueId()).thenReturn(UUID.randomUUID());
 

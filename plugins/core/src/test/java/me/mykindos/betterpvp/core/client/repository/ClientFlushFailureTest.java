@@ -43,7 +43,7 @@ class ClientFlushFailureTest {
     private final Database database = mock(Database.class);
     private final AsyncDSLContext async = mock(AsyncDSLContext.class);
     private final Client client = mock(Client.class);
-    private ClientSQLLayer layer;
+    private ClientWrites writes;
 
     @BeforeEach
     void setUp() throws ReflectiveOperationException {
@@ -56,18 +56,18 @@ class ClientFlushFailureTest {
         when(client.getId()).thenReturn(7L);
         when(client.getUuid()).thenReturn(id.toString());
 
-        layer = new ClientSQLLayer(database, null, null, null, null, FixedConfig.of(ClientConfig.read(new ExtendedYamlConfiguration())));
+        writes = new ClientWrites(database, FixedConfig.of(ClientConfig.read(new ExtendedYamlConfiguration())));
     }
 
     @Test
     void aFailedPropertyWriteFailsTheFlushAndStaysQueued() {
-        layer.saveProperty(client, "CHAT_ENABLED", false);
+        writes.saveProperty(client, "CHAT_ENABLED", false, null);
 
-        assertThrows(CompletionException.class, () -> layer.processPropertyUpdates(id, true).join());
-        assertEquals(Set.of("CHAT_ENABLED"), layer.pendingClientProperties(id));
+        assertThrows(CompletionException.class, () -> writes.flush(id, true).join());
+        assertEquals(Set.of("CHAT_ENABLED"), writes.pendingClientProperties(id));
 
-        layer.processPropertyUpdates(id, true).join();
-        assertEquals(Set.of(), layer.pendingClientProperties(id));
+        writes.flush(id, true).join();
+        assertEquals(Set.of(), writes.pendingClientProperties(id));
     }
 
     @Test
@@ -80,7 +80,7 @@ class ClientFlushFailureTest {
         when(client.getStatContainer()).thenReturn(container);
         final Realm realm = mock(Realm.class);
 
-        assertThrows(CompletionException.class, () -> layer.processStatUpdates(Set.of(client), realm).join());
+        assertThrows(CompletionException.class, () -> writes.flushStats(Set.of(client), realm).join());
         verify(container).giveBack(Map.of(kills, 5L));
     }
 

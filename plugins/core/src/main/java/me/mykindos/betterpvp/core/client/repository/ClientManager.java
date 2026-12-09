@@ -74,9 +74,11 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
     @Getter
     private final ClientSQLLayer sqlLayer;
 
+    private final ClientLoads loads;
+    private final ClientWrites writes;
     private final PlayerChanges changes;
 
-    private final PlayerWriteChain writes = new PlayerWriteChain();
+    private final PlayerWriteChain writeChain = new PlayerWriteChain();
     /** How many times each player has been loaded online, so an old quit can tell it is old. */
     private final Map<UUID, Long> sessions = new ConcurrentHashMap<>();
 
@@ -89,15 +91,19 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
     private final Cache<UUID, Long> releasedCeilings;
 
     @Inject
-    ClientManager(Core plugin, ClientSQLLayer sqlLayer, PlayerChanges changes, PlayerDataFlushes flushes) {
-        this(plugin, sqlLayer, changes, flushes, Ticker.systemTicker());
+    ClientManager(Core plugin, ClientSQLLayer sqlLayer, ClientLoads loads, ClientWrites writes, PlayerChanges changes,
+                  PlayerDataFlushes flushes) {
+        this(plugin, sqlLayer, loads, writes, changes, flushes, Ticker.systemTicker());
     }
 
     /** @param ticker the time fences are aged by */
-    ClientManager(Core plugin, ClientSQLLayer sqlLayer, PlayerChanges changes, PlayerDataFlushes flushes, Ticker ticker) {
+    ClientManager(Core plugin, ClientSQLLayer sqlLayer, ClientLoads loads, ClientWrites writes, PlayerChanges changes,
+                  PlayerDataFlushes flushes, Ticker ticker) {
         super(plugin);
         this.releasedCeilings = Caffeine.newBuilder().ticker(ticker).expireAfterWrite(10, TimeUnit.MINUTES).build();
         this.sqlLayer = sqlLayer;
+        this.loads = loads;
+        this.writes = writes;
         this.changes = changes;
         flushes.register(this);
         this.store = Caffeine.newBuilder()
@@ -208,10 +214,14 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
      * relog does while the quit's writes are still landing.
      */
     public void unload(@NotNull Client client, long session) {
-        if (session(client.getUniqueId()) != session) {
+        final UUID id = client.getUniqueId();
+        if (session(id) != session) {
             return;
         }
         unload(client);
+        // Any join since would have counted up, and no quit older than this one is still waiting, so a later join
+        // can count from zero again
+        sessions.remove(id, session);
     }
 
     /**
@@ -232,7 +242,7 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
 
         // A copy kept from an earlier lookup may be older than what another server saved since, so it is read again
         return afterFlush(uuid).thenApplyAsync(ignored -> {
-            Optional<Client> loaded = this.sqlLayer.getAndUpdate(uuid);
+            Optional<Client> loaded = this.loads.byUuid(uuid);
 
             if (loaded.isEmpty()) {
                 loaded = Optional.of(this.sqlLayer.create(uuid, name));
@@ -288,7 +298,7 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
     @Override
     protected Optional<Client> loadOffline(@Nullable String name) {
         return this.loadOffline(() -> getStoredUser(client -> client.getName().equalsIgnoreCase(name)),
-                () -> this.sqlLayer.getClient(name)
+                () -> this.loads.byName(name)
         );
     }
 
@@ -302,7 +312,7 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
     @Override
     protected Optional<Client> loadOffline(@Nullable UUID uuid) {
         return this.loadOffline(() -> getStoredExact(uuid),
-                () -> this.sqlLayer.getClient(uuid)
+                () -> this.loads.byUuid(uuid)
         );
     }
 
@@ -363,11 +373,11 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
      */
     @Override
     public CompletableFuture<Void> processPropertyUpdates(boolean async) {
-        return this.sqlLayer.processPropertyUpdates(async);
+        return this.writes.flushAll(async);
     }
 
     public CompletableFuture<Void> processStatUpdates(Realm realm) {
-        return this.sqlLayer.processStatUpdates(getLoaded(), realm);
+        return this.writes.flushStats(getLoaded(), realm);
     }
 
 
@@ -382,7 +392,7 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
     @Override
     public void saveProperty(Client client, String property, Object value) {
         // Does not need to be async as it doesnt actually execute any SQL queries
-        this.sqlLayer.saveProperty(client, property, value, ceiling(client.getUniqueId()));
+        this.writes.saveProperty(client, property, value, ceiling(client.getUniqueId()));
         announceIfElsewhere(client.getUniqueId());
     }
 
@@ -391,7 +401,7 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
      */
     public void saveGamerProperty(Gamer gamer, String property, Object value) {
         // Does not need to be async as it doesnt actually execute any SQL queries
-        this.sqlLayer.saveGamerProperty(gamer, property, value, ceiling(UUID.fromString(gamer.getUuid())));
+        this.writes.saveGamerProperty(gamer, property, value, ceiling(UUID.fromString(gamer.getUuid())));
     }
 
     /**
@@ -414,7 +424,7 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
 
     @Override
     public @NotNull CompletableFuture<Void> flush(@NotNull UUID player) {
-        return writes.then(player, () -> writeQueued(player));
+        return writeChain.then(player, () -> writeQueued(player));
     }
 
     /**
@@ -426,7 +436,7 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
         final long ceiling = SessionProtocol.firstVersion(epoch + 1);
         ceilings.put(player, ceiling);
         releasedCeilings.invalidate(player);
-        return afterFlush(player).thenAcceptAsync(ignored -> this.sqlLayer.getAndUpdate(player)
+        return afterFlush(player).thenAcceptAsync(ignored -> this.loads.byUuid(player)
                 .ifPresent(fresh -> getStoredExact(player).ifPresent(held -> refresh(held, fresh, ceiling))), executor);
     }
 
@@ -452,19 +462,19 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
     private void refresh(@NotNull Client held, @NotNull Client fresh, long ceiling) {
         final UUID id = held.getUniqueId();
         final Gamer gamer = held.getGamer();
-        final Map<String, Object> clientPending = unwritten(held.getProperties().getMap(), sqlLayer.pendingClientProperties(id));
-        final Map<String, Object> gamerPending = unwritten(gamer.getProperties().getMap(), sqlLayer.pendingGamerProperties(id));
+        final Map<String, Object> clientPending = unwritten(held.getProperties().getMap(), writes.pendingClientProperties(id));
+        final Map<String, Object> gamerPending = unwritten(gamer.getProperties().getMap(), writes.pendingGamerProperties(id));
         final boolean newClient = held.isNewClient();
 
         held.copy(fresh);
         held.setNewClient(newClient || fresh.isNewClient());
         clientPending.forEach((key, value) -> {
             held.getProperties().getMap().put(key, value);
-            sqlLayer.saveProperty(held, key, value, ceiling);
+            writes.saveProperty(held, key, value, ceiling);
         });
         gamerPending.forEach((key, value) -> {
             gamer.getProperties().getMap().put(key, value);
-            sqlLayer.saveGamerProperty(gamer, key, value, ceiling);
+            writes.saveGamerProperty(gamer, key, value, ceiling);
         });
     }
 
@@ -481,13 +491,13 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
 
     /** Completes once every write of the player's queued changes already started has landed. */
     public @NotNull CompletableFuture<Void> afterFlush(@NotNull UUID player) {
-        return writes.settled(player);
+        return writeChain.settled(player);
     }
 
     private CompletableFuture<Void> writeQueued(UUID player) {
-        final CompletableFuture<Void> properties = this.sqlLayer.processPropertyUpdates(player, true);
+        final CompletableFuture<Void> properties = this.writes.flush(player, true);
         final CompletableFuture<Void> stats = getStoredExact(player)
-                .map(client -> this.sqlLayer.processStatUpdates(Set.of(client), Core.getCurrentRealm()))
+                .map(client -> this.writes.flushStats(Set.of(client), Core.getCurrentRealm()))
                 .orElseGet(() -> CompletableFuture.completedFuture(null));
         return CompletableFuture.allOf(properties, stats);
     }

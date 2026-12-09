@@ -116,6 +116,20 @@ class PlayerHandoffLifecycleTest {
     }
 
     @Test
+    @DisplayName("arriving reads the player's data and loads their state at the same time, once the fence is up")
+    void readsAndLoadsTogether() {
+        final CompletableFuture<Void> reading = new CompletableFuture<>();
+        when(flush.arrived(id, EPOCH)).thenReturn(reading);
+
+        final CompletableFuture<Boolean> arriving = handoff.arrive(id, WAIT);
+
+        verify(store).load(id);
+        assertFalse(arriving.isDone());
+        reading.complete(null);
+        assertTrue(arriving.join());
+    }
+
+    @Test
     @DisplayName("leaving writes what's unsaved, saves the player and releases them, in that order")
     void leaves() {
         handoff.arrive(id, WAIT).join();

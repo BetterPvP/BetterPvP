@@ -36,4 +36,9 @@ public class PlayerDataFlushes implements PlayerDataFlush {
                 .map(flush -> flush.arrived(player, epoch))
                 .toArray(CompletableFuture[]::new));
     }
+
+    @Override
+    public void released(@NotNull UUID player, long epoch) {
+        flushes.forEach(flush -> flush.released(player, epoch));
+    }
 }

@@ -1,5 +1,7 @@
 package me.mykindos.betterpvp.core.client.repository;
 
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
@@ -41,7 +43,8 @@ import static me.mykindos.betterpvp.core.database.jooq.Tables.IGNORES;
 import static me.mykindos.betterpvp.core.database.jooq.tables.ClientStats.CLIENT_STATS;
 
 @CustomLog
-final class ClientLoads {
+@Singleton
+public final class ClientLoads {
 
     /** Clients being loaded on this thread, so a lookup made while loading one gets the one being built. */
     private static final ThreadLocal<Map<UUID, Client>> LOADING_CLIENTS = ThreadLocal.withInitial(HashMap::new);
@@ -52,6 +55,7 @@ final class ClientLoads {
     private final RealmManager realmManager;
     private final PunishmentRepository punishmentRepository;
 
+    @Inject
     ClientLoads(Database database, PropertyMapper propertyMapper, StatBuilder statBuilder, RealmManager realmManager,
                 PunishmentRepository punishmentRepository) {
         this.database = database;
@@ -61,7 +65,7 @@ final class ClientLoads {
         this.punishmentRepository = punishmentRepository;
     }
 
-    Optional<Client> byUuid(@Nullable UUID uuid) {
+    public Optional<Client> byUuid(@Nullable UUID uuid) {
         if (uuid == null) {
             return Optional.empty();
         }
@@ -258,7 +262,7 @@ final class ClientLoads {
                 .fetch();
     }
 
-    boolean hasCurrentRealmGamerProperties(long clientId) {
+    public boolean hasCurrentRealmGamerProperties(long clientId) {
         Integer propertyCount = database.getDslContext()
                 .selectCount()
                 .from(GAMER_PROPERTIES)

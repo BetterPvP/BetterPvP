@@ -50,9 +50,9 @@ class RemoteStatsTest {
     void additionsFromBothServersAreKept() {
         final IStat sold = stat("AUCTION_SELL_COUNT");
         // The player's own server has counted 10 sales, another server records 5 more for them
-        ClientSQLLayer.addStat(ctx, 1, 1, sold, 10).execute();
-        ClientSQLLayer.addStat(ctx, 1, 1, sold, 5).execute();
-        ClientSQLLayer.addStat(ctx, 1, 1, sold, 2).execute();
+        ClientWrites.addStat(ctx, 1, 1, sold, 10).execute();
+        ClientWrites.addStat(ctx, 1, 1, sold, 5).execute();
+        ClientWrites.addStat(ctx, 1, 1, sold, 2).execute();
 
         assertEquals(17L, total(1, "AUCTION_SELL_COUNT"));
     }
@@ -63,8 +63,8 @@ class RemoteStatsTest {
         final IStat kills = stat("KILLS");
         final List<CompletableFuture<Void>> writes = new ArrayList<>();
         for (int i = 0; i < 50; i++) {
-            writes.add(CompletableFuture.runAsync(() -> ClientSQLLayer.addStat(ctx, 2, 1, kills, 1).execute()));
-            writes.add(CompletableFuture.runAsync(() -> ClientSQLLayer.addStat(ctx, 2, 1, kills, 2).execute()));
+            writes.add(CompletableFuture.runAsync(() -> ClientWrites.addStat(ctx, 2, 1, kills, 1).execute()));
+            writes.add(CompletableFuture.runAsync(() -> ClientWrites.addStat(ctx, 2, 1, kills, 2).execute()));
         }
         CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new)).join();
 

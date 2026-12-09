@@ -58,15 +58,15 @@ class ClientPropertyFenceTest {
         final UUID player = UUID.randomUUID();
         final long client = player.getMostSignificantBits();
         fence(player, SessionProtocol.firstVersion(OLD_EPOCH));
-        ClientSQLLayer.clientProperty(ctx, client, player, "SIDEBAR", "OLD", ceiling(OLD_EPOCH)).execute();
+        ClientWrites.clientProperty(ctx, client, player, "SIDEBAR", "OLD", ceiling(OLD_EPOCH)).execute();
 
         // The new owner fences the player and writes
         fence(player, SessionProtocol.firstVersion(NEW_EPOCH));
-        ClientSQLLayer.clientProperty(ctx, client, player, "SIDEBAR", "NEW", ceiling(NEW_EPOCH)).execute();
+        ClientWrites.clientProperty(ctx, client, player, "SIDEBAR", "NEW", ceiling(NEW_EPOCH)).execute();
 
         // The old owner's write that was still queued lands last
-        ClientSQLLayer.clientProperty(ctx, client, player, "SIDEBAR", "STALE", ceiling(OLD_EPOCH)).execute();
-        ClientSQLLayer.clientProperty(ctx, client, player, "TIPS", "STALE", ceiling(OLD_EPOCH)).execute();
+        ClientWrites.clientProperty(ctx, client, player, "SIDEBAR", "STALE", ceiling(OLD_EPOCH)).execute();
+        ClientWrites.clientProperty(ctx, client, player, "TIPS", "STALE", ceiling(OLD_EPOCH)).execute();
 
         assertEquals("NEW", clientValue(client, "SIDEBAR"));
         assertEquals(null, clientValue(client, "TIPS"));
@@ -77,9 +77,9 @@ class ClientPropertyFenceTest {
         final UUID player = UUID.randomUUID();
         final long client = player.getMostSignificantBits();
         fence(player, SessionProtocol.firstVersion(NEW_EPOCH));
-        ClientSQLLayer.gamerProperty(ctx, client, player, 1, "TIME_PLAYED", "50", ceiling(NEW_EPOCH)).execute();
+        ClientWrites.gamerProperty(ctx, client, player, 1, "TIME_PLAYED", "50", ceiling(NEW_EPOCH)).execute();
 
-        ClientSQLLayer.gamerProperty(ctx, client, player, 1, "TIME_PLAYED", "10", ceiling(OLD_EPOCH)).execute();
+        ClientWrites.gamerProperty(ctx, client, player, 1, "TIME_PLAYED", "10", ceiling(OLD_EPOCH)).execute();
 
         assertEquals("50", ctx.fetchValue("SELECT value FROM gamer_properties WHERE client = ? AND property = 'TIME_PLAYED'", client));
     }
@@ -90,7 +90,7 @@ class ClientPropertyFenceTest {
         final long client = player.getMostSignificantBits();
         fence(player, SessionProtocol.firstVersion(NEW_EPOCH));
 
-        ClientSQLLayer.clientProperty(ctx, client, player, "RANK_NOTE", "admin", null).execute();
+        ClientWrites.clientProperty(ctx, client, player, "RANK_NOTE", "admin", null).execute();
 
         assertEquals("admin", clientValue(client, "RANK_NOTE"));
     }

@@ -84,9 +84,10 @@ public class PlayerHandoff {
             }
 
             final long fence = SessionProtocol.firstVersion(epoch.getAsLong());
+            // Reading the player's data and loading their state each only need the fence, so they run together
             return store.fence(player, fence)
-                    .thenCompose(ignored -> flush.arrived(player, epoch.getAsLong()))
-                    .thenCompose(ignored -> store.load(player))
+                    .thenCompose(ignored -> flush.arrived(player, epoch.getAsLong())
+                            .thenCombine(store.load(player), (read, state) -> state))
                     .thenApply(state -> {
                         owned.put(player, new Ownership(epoch.getAsLong(), new AtomicLong(fence), clock.getAsLong()));
                         state.ifPresent(loaded -> arriving.put(player, loaded));

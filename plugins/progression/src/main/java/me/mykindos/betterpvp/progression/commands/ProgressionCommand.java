@@ -102,8 +102,7 @@ public class ProgressionCommand extends Command implements IConsoleCommand {
             miningHandler.loadConfig();
 
             for (Client client : clientManager.getOnline()) {
-                final UUID id = UUID.fromString(client.getUuid());
-                profileManager.loadProfile(id, profileManager.join(id));
+                profileManager.reloadProfile(UUID.fromString(client.getUuid()));
             }
 
             UtilMessage.message(sender, "core.prefix.progression", "progression.command.progression.reload-success");

@@ -4,7 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.Getter;
 import me.mykindos.betterpvp.clans.Clans;
-import me.mykindos.betterpvp.clans.clans.pillage.events.PillageAdoptEvent;
+import me.mykindos.betterpvp.clans.clans.pillage.events.PillageTrackedEvent;
 import me.mykindos.betterpvp.core.components.clans.IClan;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -52,25 +52,25 @@ public class PillageHandler {
         return activePillages.stream().anyMatch(pillage -> pillage.getPillaged().equals(clan));
     }
 
-    /** Tracks a pillage, unless one between the same clans is tracked already. */
+    /**
+     * Tracks a pillage, unless one between the same clans is tracked already. This is the one place a pillage becomes
+     * tracked here, so {@link PillageTrackedEvent} fires once per server whichever path got here first.
+     */
     public boolean startPillage(Pillage pillage) {
         if (isPillaging(pillage.getPillager(), pillage.getPillaged())) {
             return false;
         }
         activePillages.add(pillage);
+        UtilServer.callEvent(new PillageTrackedEvent(pillage));
         return true;
     }
 
     /**
-     * Tracks a pillage another server started, or that was running before this server started, and shows its bars to
-     * the two clans' members here. Only what {@link PillageAdoptEvent} runs happens again, never the start's spoils.
+     * Tracks a pillage another server started, or that was running before this server started. Only what
+     * {@link PillageTrackedEvent} runs happens here, never the start's spoils.
      */
     public void adopt(Pillage pillage) {
-        if (startPillage(pillage)) {
-            pillage.getSiegedBar().addViewer(pillage.getPillaged().asAudience());
-            pillage.getSiegingBar().addViewer(pillage.getPillager().asAudience());
-            UtilServer.callEvent(new PillageAdoptEvent(pillage));
-        }
+        startPillage(pillage);
     }
 
     public void endPillage(Pillage pillage) {

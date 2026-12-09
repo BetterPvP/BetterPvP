@@ -19,7 +19,7 @@ import me.mykindos.betterpvp.clans.clans.events.ClanUntrustEvent;
 import me.mykindos.betterpvp.clans.clans.events.MemberJoinClanEvent;
 import me.mykindos.betterpvp.clans.clans.events.MemberLeaveClanEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageEndEvent;
-import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
+import me.mykindos.betterpvp.clans.clans.pillage.events.PillageTrackedEvent;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -216,7 +216,7 @@ public class PlayerName implements Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
-    private void onPillageStart(final PillageStartEvent event) {
+    private void onPillageTracked(final PillageTrackedEvent event) {
         this.broadcastChange(this.clanManager.getClanById(event.getPillage().getPillaged().getId()).orElse(null));
         this.broadcastChange(this.clanManager.getClanById(event.getPillage().getPillager().getId()).orElse(null));
     }

@@ -11,7 +11,7 @@ import me.mykindos.betterpvp.clans.clans.events.ClanKickMemberEvent;
 import me.mykindos.betterpvp.clans.clans.events.MemberJoinClanEvent;
 import me.mykindos.betterpvp.clans.clans.events.MemberLeaveClanEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageEndEvent;
-import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
+import me.mykindos.betterpvp.clans.clans.pillage.events.PillageTrackedEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import net.kyori.adventure.audience.Audience;
 import org.bukkit.entity.Player;
@@ -33,7 +33,7 @@ public class PillageBossBarListener implements Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
-    public void onPillageStart(PillageStartEvent event) {
+    public void onPillageTracked(PillageTrackedEvent event) {
         final Pillage pillage = event.getPillage();
         pillage.getSiegedBar().addViewer(pillage.getPillaged().asAudience());
         pillage.getSiegingBar().addViewer(pillage.getPillager().asAudience());

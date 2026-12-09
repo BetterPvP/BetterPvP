@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.ledger.LedgerReceipt;
 import me.mykindos.betterpvp.ledger.LedgerStatus;
 import me.mykindos.betterpvp.ledger.LedgerTransport;
 import org.jetbrains.annotations.NotNull;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayDeque;
@@ -29,6 +30,33 @@ class ServiceLedgerTest {
     private final List<Runnable> mainThread = new ArrayList<>();
     private final ServiceLedger ledger = new ServiceLedger(service, Runnable::run, Runnable::run);
     private final Balance alice = new Balance(100);
+    private static final String BOB = LedgerAccounts.player(UUID.fromString("00000000-0000-0000-0000-000000000002"));
+
+    @BeforeEach
+    void openAlice() {
+        service.answers.add(posted(0, Map.of(ALICE, 100L)));
+        ledger.open(party()).join();
+        service.asked = 0;
+    }
+
+    @Test
+    void aPostingBeforeTheFirstOpenLeavesTheBalanceTheAccountOpensWith() {
+        final ServiceLedger unopened = new ServiceLedger(service, Runnable::run, Runnable::run);
+        final Balance bob = new Balance(80_000);
+        final LedgerParty bobParty = LedgerParty.held(BOB, bob);
+        service.answers.add(LedgerReceipt.of(LedgerStatus.UNAVAILABLE));
+        assertFalse(unopened.open(bobParty).join().isPosted());
+
+        // A coin drop reaches the account before it is open: the service creates it with 50
+        service.answers.add(posted(11, Map.of(BOB, 50L)));
+        assertTrue(unopened.move(LedgerParty.system(LedgerAccounts.SHOP), bobParty, 50, "coins").join().isPosted());
+        assertEquals(80_000, bob.value, "the old balance is what the account still has to open with");
+
+        service.answers.add(posted(12, Map.of(BOB, 80_050L)));
+        assertTrue(unopened.open(bobParty).join().isPosted());
+        assertEquals("80000", service.lastPayload.get("opening"));
+        assertEquals(80_050, bob.value);
+    }
 
     @Test
     void aPostedAnswerSetsEveryHeldBalanceItNames() {
@@ -123,6 +151,10 @@ class ServiceLedgerTest {
     @Test
     void answersArriveOnTheMainThread() {
         final ServiceLedger onMain = new ServiceLedger(service, mainThread::add, Runnable::run);
+        service.answers.add(posted(0, Map.of(ALICE, 100L)));
+        onMain.open(party());
+        mainThread.forEach(Runnable::run);
+        mainThread.clear();
         service.answers.add(posted(1, Map.of(ALICE, 50L)));
 
         final CompletableFuture<LedgerReceipt> answer = onMain.move(party(), LedgerParty.system(LedgerAccounts.SHOP), 50, "x");

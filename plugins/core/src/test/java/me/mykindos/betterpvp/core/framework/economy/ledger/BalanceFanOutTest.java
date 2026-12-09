@@ -28,14 +28,31 @@ class BalanceFanOutTest {
     void aCreditElsewhereShowsHere() throws Exception {
         final Map<String, LedgerBalance> heldOnCamp = new HashMap<>();
         final ServiceLedger spawn = ledger(new HashMap<>());
-        ledger(heldOnCamp);
+        final ServiceLedger camp = ledger(heldOnCamp);
         final Cached onCamp = new Cached(100);
         heldOnCamp.put(steve, onCamp);
+        camp.open(LedgerParty.held(steve, onCamp)).join();
 
         spawn.move(LedgerParty.system(LedgerAccounts.SHOP), LedgerParty.held(steve, new Cached(0)), 50,
                 "shop.sell").join();
 
-        awaitBalance(onCamp, 50);
+        awaitBalance(onCamp, 150);
+    }
+
+    @Test
+    @DisplayName("a credit elsewhere leaves a player this server has not opened yet alone")
+    void aCreditElsewhereWaitsForTheOpenHere() throws Exception {
+        final Map<String, LedgerBalance> heldOnCamp = new HashMap<>();
+        final ServiceLedger spawn = ledger(new HashMap<>());
+        ledger(heldOnCamp);
+        final Cached onCamp = new Cached(80_000);
+        heldOnCamp.put(steve, onCamp);
+
+        spawn.move(LedgerParty.system(LedgerAccounts.SHOP), LedgerParty.held(steve, new Cached(0)), 50,
+                "shop.sell").join();
+        Thread.sleep(200);
+
+        assertEquals(80_000, onCamp.get(), "the old balance is what the account still has to open with");
     }
 
     @Test
@@ -43,9 +60,10 @@ class BalanceFanOutTest {
     void anOlderBalanceIsIgnored() throws Exception {
         final Map<String, LedgerBalance> heldOnCamp = new HashMap<>();
         final ServiceLedger spawn = ledger(new HashMap<>());
-        ledger(heldOnCamp);
+        final ServiceLedger camp = ledger(heldOnCamp);
         final Cached onCamp = new Cached(0);
         heldOnCamp.put(steve, onCamp);
+        camp.open(LedgerParty.held(steve, onCamp)).join();
 
         spawn.move(LedgerParty.system(LedgerAccounts.SHOP), LedgerParty.held(steve, new Cached(0)), 30, "a").join();
         spawn.move(LedgerParty.system(LedgerAccounts.SHOP), LedgerParty.held(steve, new Cached(0)), 20, "b").join();

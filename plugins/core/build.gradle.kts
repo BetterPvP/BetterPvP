@@ -182,6 +182,17 @@ publishing {
     }
 }
 
+// LogStatementsSubmitTest reads every plugin's source, and the private plugins' when they are checked out. Without
+// them as inputs, a change to another plugin restores this task from the build cache and the check never runs.
+// Each tree starts at a project's src/main, since a tree over plugins/ or private/ takes in the build output of the
+// projects there, and Gradle refuses a test that reads another task's output without depending on it.
+val pluginSources = rootProject.allprojects
+    .filter { it.projectDir.parentFile in setOf(rootProject.file("plugins"), rootProject.file("private")) }
+    .map { fileTree(it.projectDir.resolve("src/main")) { include("**/*.java") } }
+tasks.test {
+    inputs.files(pluginSources).withPropertyName("pluginSources").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 // Cross-service tests against real NATS, Postgres and network services, run by networkTest instead of test
 val networkTest: SourceSet by sourceSets.creating {
     compileClasspath += sourceSets.main.get().output + sourceSets.test.get().output
@@ -214,6 +225,9 @@ tasks.register<Test>("networkTest") {
     classpath = networkTest.runtimeClasspath
     useJUnitPlatform()
     shouldRunAfter(tasks.test)
+    // The network builds the clans schema from the Clans plugin's migrations
+    inputs.dir(rootProject.file("plugins/clans/src/main/resources/clans-migrations"))
+        .withPropertyName("clansMigrations").withPathSensitivity(PathSensitivity.RELATIVE)
     // A failure prints its causes, so a Docker refusal shows its own message
     testLogging {
         events("failed")

@@ -28,6 +28,12 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+// The deployment test reads the service's chart, so a chart change has to rerun it
+tasks.test {
+    inputs.file(rootProject.file("deploy/network/templates/services/placement-service.yaml"))
+        .withPropertyName("chart").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 application {
     mainClass.set("me.mykindos.betterpvp.placement.PlacementServiceApplication")
 }

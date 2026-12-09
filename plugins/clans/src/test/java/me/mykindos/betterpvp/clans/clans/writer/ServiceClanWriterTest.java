@@ -208,6 +208,15 @@ class ServiceClanWriterTest {
     }
 
     @Test
+    void aMailboxSaveTheServiceDidNotStoreFails() {
+        final Clan clan = mock(Clan.class, RETURNS_DEEP_STUBS);
+        when(clan.getId()).thenReturn(1L);
+        bus.answer = ClanReply.refused("no such clan");
+
+        assertTrue(writer.saveMailbox(clan).isCompletedExceptionally());
+    }
+
+    @Test
     void aDisbandedClansQueuedPropertiesAreNeverSent() {
         final Clan clan = clan(4L);
         writer.saveProperty(clan, ClanProperty.POINTS.name(), 7);

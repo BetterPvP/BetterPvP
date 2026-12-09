@@ -364,9 +364,10 @@ public class ClanRepository implements IRepository<Clan> {
                         .set(CLAN_METADATA.MAILBOX, clan.getCore().getMailbox().serialize())
                         .where(CLAN_METADATA.CLAN.eq(clan.getId()))
                         .execute())
-                .exceptionally(ex -> {
-                    log.error("Failed to update clan mailbox for clan: {}", clan.getName(), ex).submit();
-                    return null;
+                .whenComplete((unused, ex) -> {
+                    if (ex != null) {
+                        log.error("Failed to update clan mailbox for clan: {}", clan.getName(), ex).submit();
+                    }
                 });
     }
 

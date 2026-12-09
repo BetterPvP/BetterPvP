@@ -118,7 +118,7 @@ class ClanCoinsTest {
         final Clan clan = server.hold(id, 0);
         when(server.clanManager.getClanByPlayer(seller)).thenReturn(Optional.of(clan));
         final ClansAuctionDeliveryService delivery = new ClansAuctionDeliveryService(server.clanManager,
-                mock(ItemFactory.class), mock(ClanInventories.class), server.bank);
+                mock(ItemFactory.class), mock(ClanInventories.class), server.bank, Runnable::run);
         server.bank.sync(List.of(clan));
         Network.await("the clan's account to open", () -> server.bank.move(LedgerParty.system(LedgerAccounts.CAMP),
                 server.bank.account(clan), 1, "open").join().isPosted());

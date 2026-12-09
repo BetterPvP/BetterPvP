@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -264,8 +265,15 @@ public class ServiceClanWriter implements ClanWriter {
 
     @Override
     public @NotNull CompletableFuture<Void> saveMailbox(@NotNull Clan clan) {
+        // Fails unless the service stored it, so a delivery into the mailbox can be tried again
         return send(mutation(ClanOp.MAILBOX, clan).value(clan.getCore().getMailbox().serialize()).build())
-                .thenApply(reply -> null);
+                .thenApply(reply -> {
+                    if (reply.map(ClanReply::isApplied).orElse(false)) {
+                        return null;
+                    }
+                    throw new CompletionException(new IllegalStateException(
+                            "The Clans service did not store clan " + clan.getId() + "'s mailbox"));
+                });
     }
 
     @Override

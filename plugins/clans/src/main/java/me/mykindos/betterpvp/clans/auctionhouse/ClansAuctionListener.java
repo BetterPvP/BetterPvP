@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.auctionhouse;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.core.events.ClanCoreDestroyedEvent;
@@ -11,6 +12,7 @@ import me.mykindos.betterpvp.clans.clans.events.ClanKickMemberEvent;
 import me.mykindos.betterpvp.clans.clans.events.MemberLeaveClanEvent;
 import me.mykindos.betterpvp.clans.clans.writer.ClanBank;
 import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
+import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.world.zone.Zones;
@@ -36,11 +38,12 @@ public class ClansAuctionListener implements Listener {
 
     @Inject
     ClansAuctionListener(ClanManager clanManager, ClientManager clientManager, ItemFactory itemFactory,
-                         ClanInventories inventories, ClanBank bank, AuctionManager auctionManager) {
+                         ClanInventories inventories, ClanBank bank, AuctionManager auctionManager, Clans plugin) {
         this.clanManager = clanManager;
         this.clientManager = clientManager;
         this.auctionManager = auctionManager;
-        this.auctionManager.setDeliveryService(new ClansAuctionDeliveryService(clanManager, itemFactory, inventories, bank));
+        this.auctionManager.setDeliveryService(new ClansAuctionDeliveryService(clanManager, itemFactory, inventories, bank,
+                task -> UtilServer.runTask(plugin, task)));
     }
 
     @EventHandler

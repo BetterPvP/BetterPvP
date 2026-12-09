@@ -32,6 +32,10 @@ import java.util.function.Function;
  * A posting changes balances other servers may hold too, such as auction proceeds for a player on another server. So
  * the server that posted announces each player account's new balance, and every server applies it to the player it
  * holds, by the same sequence rule.
+ * <p>
+ * A cached balance is only set once this server has opened its account. Before the first open, the cached balance is
+ * what the account opens with, and the service adds it to anything already posted there. Setting it to a posting's
+ * answer first would lose the old balance and count that posting twice.
  */
 public class ServiceLedger implements Ledger {
 
@@ -39,6 +43,7 @@ public class ServiceLedger implements Ledger {
     private final Executor mainThread;
     private final Executor retryDelay;
     private final Cache<String, Long> sequences = Caffeine.newBuilder().expireAfterAccess(Duration.ofHours(6)).build();
+    private final Cache<String, Boolean> opened = Caffeine.newBuilder().maximumSize(100_000).build();
     private final @Nullable MessageBus bus;
     private final Function<String, @Nullable LedgerBalance> heldHere;
 
@@ -117,7 +122,12 @@ public class ServiceLedger implements Ledger {
             return CompletableFuture.completedFuture(LedgerReceipt.of(LedgerStatus.INVALID));
         }
         return transport.ask(LedgerProtocol.OPEN, LedgerProtocol.encodeOpen(party.getAccount(), balance.get()))
-                .thenApplyAsync(receipt -> cache(receipt, Map.of(party.getAccount(), balance)), mainThread);
+                .thenApplyAsync(receipt -> {
+                    if (receipt.isPosted()) {
+                        opened.put(party.getAccount(), true);
+                    }
+                    return cache(receipt, Map.of(party.getAccount(), balance));
+                }, mainThread);
     }
 
     /** The announcement of a player account's balance after the posting with {@code sequence}. */
@@ -170,8 +180,11 @@ public class ServiceLedger implements Ledger {
         }
     }
 
-    /** Sets a cached balance unless a newer one has been taken for the account already. */
+    /** Sets a cached balance unless the account is not open here yet, or a newer one has been taken already. */
     private void take(@NotNull String account, long balance, long sequence, @NotNull LedgerBalance holder) {
+        if (opened.getIfPresent(account) == null) {
+            return;
+        }
         final Long seen = sequences.getIfPresent(account);
         if (seen != null && seen > sequence) {
             return;

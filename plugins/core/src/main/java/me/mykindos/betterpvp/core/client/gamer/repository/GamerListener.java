@@ -147,11 +147,16 @@ public class GamerListener implements Listener {
 
     }
 
-    /** Reads the player's balance from the ledger, asking again a few times if it does not answer. */
+    /**
+     * Reads the player's balance from the ledger, asking again until it answers while they are online. Until it does,
+     * this server leaves their cached balance alone, so they see and spend a stale one.
+     */
     private void openBalance(Gamer gamer, int attempts) {
         ledger.open(gamer).thenAccept(receipt -> {
-            if (!receipt.isPosted() && attempts > 1) {
-                CompletableFuture.delayedExecutor(5, TimeUnit.SECONDS).execute(() -> openBalance(gamer, attempts - 1));
+            // The first few tries cover a client that loads before its player has joined
+            if (!receipt.isPosted() && (attempts > 1 || gamer.isOnline())) {
+                CompletableFuture.delayedExecutor(5, TimeUnit.SECONDS)
+                        .execute(() -> openBalance(gamer, Math.max(1, attempts - 1)));
             }
         });
     }

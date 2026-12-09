@@ -118,7 +118,10 @@ public class BalanceCommand extends Command {
                     int amountToPay = Integer.parseInt(args[1]);
 
                     final Gamer targetGamer = targetClient.getGamer();
-                    adjust(ledger, targetGamer, amountToPay, "admin.give").thenAccept(receipt -> {
+                    // Opened first, so the coins land on top of a balance from before the ledger
+                    ledger.open(targetGamer).thenCompose(opened -> opened.isPosted()
+                            ? adjust(ledger, targetGamer, amountToPay, "admin.give")
+                            : CompletableFuture.completedFuture(opened)).thenAccept(receipt -> {
                         if (!receipt.isPosted()) {
                             UtilMessage.message(player, ECONOMY_PREFIX, "core.ledger.unavailable");
                             return;

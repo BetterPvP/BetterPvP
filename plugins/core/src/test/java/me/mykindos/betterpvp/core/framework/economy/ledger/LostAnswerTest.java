@@ -19,10 +19,11 @@ class LostAnswerTest {
     @Test
     void aMoveWhoseAnswerIsLostIsAskedAgainAndLandsOnce() {
         final AtomicLong cached = new AtomicLong();
+        final LedgerParty player = LedgerParty.held(LedgerAccounts.player(UUID.randomUUID()), new AtomicBalance(cached));
+        ledger.open(player).join();
         service.loseAnswers = 1;
 
-        final var receipt = ledger.move(LedgerParty.system(LedgerAccounts.WORLD),
-                LedgerParty.held(LedgerAccounts.player(UUID.randomUUID()), new AtomicBalance(cached)), 5, "coin.pickup").join();
+        final var receipt = ledger.move(LedgerParty.system(LedgerAccounts.WORLD), player, 5, "coin.pickup").join();
 
         assertEquals(LedgerStatus.POSTED, receipt.getStatus());
         assertEquals(1, service.postings());

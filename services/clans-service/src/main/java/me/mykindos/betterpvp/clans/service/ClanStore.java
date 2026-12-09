@@ -15,7 +15,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -216,37 +215,31 @@ public class ClanStore {
         } catch (NumberFormatException ex) {
             throw new ClanRefusal("Drain period " + period + " is not a number");
         }
-        final List<Long> claimed = new ArrayList<>();
+        // Claims each clan for the period, then sets its energy to what it held less one period's drain, in one
+        // statement. A stored energy is truncated as Clan reads it, and a clan with none drains from the default.
+        final Map<Long, Integer> left = new HashMap<>();
         try (PreparedStatement statement = prepare(connection, """
-                INSERT INTO clan_energy_drains (clan, period) SELECT id, ? FROM clans WHERE id = ANY(?)
-                ON CONFLICT (clan) DO UPDATE SET period = EXCLUDED.period
-                WHERE clan_energy_drains.period < EXCLUDED.period
-                RETURNING clan""", drainPeriod, connection.createArrayOf("bigint", clans.toArray()));
+                WITH claimed AS (
+                    INSERT INTO clan_energy_drains (clan, period) SELECT id, ? FROM clans WHERE id = ANY(?)
+                    ON CONFLICT (clan) DO UPDATE SET period = EXCLUDED.period
+                    WHERE clan_energy_drains.period < EXCLUDED.period
+                    RETURNING clan)
+                INSERT INTO clan_properties (clan, property, value)
+                SELECT claimed.clan, ?, (COALESCE(trunc(NULLIF(energy.value, '')::numeric)::int, ?)
+                    - GREATEST(1, (SELECT COUNT(*) FROM clan_territory t WHERE t.clan = claimed.clan))::int * ? / ?)::text
+                FROM claimed
+                LEFT JOIN clan_properties energy ON energy.clan = claimed.clan AND energy.property = ?
+                ON CONFLICT (clan, property) DO UPDATE SET value = EXCLUDED.value
+                RETURNING clan, value""", drainPeriod, connection.createArrayOf("bigint", clans.toArray()),
+                ClanCounters.ENERGY, ClanCounters.DEFAULT_ENERGY, ClanCounters.ENERGY_DRAIN_PER_CHUNK_HOUR,
+                ClanCounters.DRAIN_PERIODS_PER_HOUR, ClanCounters.ENERGY);
              ResultSet result = statement.executeQuery()) {
             while (result.next()) {
-                claimed.add(result.getLong(1));
+                left.put(result.getLong(1), Integer.parseInt(result.getString(2)));
             }
         }
-        if (claimed.isEmpty()) {
+        if (left.isEmpty()) {
             throw new ClanRefusal("Every clan asked for was already drained for period " + drainPeriod);
-        }
-
-        final Map<Long, Integer> left = new HashMap<>();
-        for (long clan : claimed) {
-            final int territory = Integer.parseInt(text(connection,
-                    "SELECT COUNT(*) FROM clan_territory WHERE clan = ?", clan));
-            final String stored = text(connection,
-                    "SELECT value FROM clan_properties WHERE clan = ? AND property = ? FOR UPDATE", clan,
-                    ClanCounters.ENERGY);
-            final int energy = stored == null || stored.isEmpty()
-                    ? ClanCounters.DEFAULT_ENERGY
-                    : new BigDecimal(stored).intValue();
-            final int remaining = energy - ClanCounters.energyDrain(territory);
-            update(connection, """
-                    INSERT INTO clan_properties (clan, property, value) VALUES (?, ?, ?)
-                    ON CONFLICT (clan, property) DO UPDATE SET value = EXCLUDED.value""", clan, ClanCounters.ENERGY,
-                    Integer.toString(remaining));
-            left.put(clan, remaining);
         }
         return ClanDrains.encode(left);
     }
@@ -473,15 +466,6 @@ public class ClanStore {
         try (PreparedStatement statement = prepare(connection, sql, arguments);
              ResultSet result = statement.executeQuery()) {
             return result.next();
-        }
-    }
-
-    /** The first column of the first row, or null when there is no row. */
-    private static @Nullable String text(@NotNull Connection connection, @NotNull String sql, Object... arguments)
-            throws SQLException {
-        try (PreparedStatement statement = prepare(connection, sql, arguments);
-             ResultSet result = statement.executeQuery()) {
-            return result.next() ? result.getString(1) : null;
         }
     }
 

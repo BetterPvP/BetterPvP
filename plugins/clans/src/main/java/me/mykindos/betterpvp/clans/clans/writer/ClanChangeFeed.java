@@ -9,6 +9,7 @@ import lombok.Value;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandedElsewhereEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.pillage.StoredPillage;
@@ -20,6 +21,7 @@ import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
 import me.mykindos.betterpvp.clans.clans.repository.ClanTerritoryStore;
 import me.mykindos.betterpvp.clans.database.jooq.tables.records.ClanMetadataRecord;
 import me.mykindos.betterpvp.clans.protocol.ClanChange;
+import me.mykindos.betterpvp.clans.protocol.ClanDrains;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
 import me.mykindos.betterpvp.clans.utilities.ClansNamespacedKeys;
 import me.mykindos.betterpvp.clans.world.camp.CampPermissions;
@@ -156,7 +158,17 @@ public class ClanChangeFeed {
             resync();
             return;
         }
+        if (change.getOp() == ClanOp.ENERGY_DRAIN && change.getValue() != null) {
+            takeEnergy(ClanDrains.decode(change.getValue()));
+            return;
+        }
         refresh(change.getClans(), partsOf(change.getOp()));
+    }
+
+    /** Sets the energy a drain left, which its announcement carries, after any read already on its way. */
+    private void takeEnergy(@NotNull Map<Long, Integer> left) {
+        reader.execute(() -> UtilServer.runTask(clans, () -> left.forEach((id, energy) -> clanManager.getClanById(id)
+                .ifPresent(clan -> clan.putProperty(ClanProperty.ENERGY.name(), energy, true)))));
     }
 
     /**

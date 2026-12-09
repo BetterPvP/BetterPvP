@@ -35,8 +35,8 @@ public enum ClanOp {
     /**
      * Drains the energy of each clan in {@link ClanMutation#getClans()} for the drain period in
      * {@link ClanMutation#getValue()}, once per clan however many servers ask, in one transaction. The reply carries
-     * the energy left of each clan this request drained, as {@link ClanDrains} writes it, and a request that drained
-     * none is refused. {@link ClanMutation#getClan()} is unused.
+     * the energy left of each clan this request drained, as {@link ClanDrains} writes it, and so does its
+     * {@link ClanChange}. A request that drained none is refused. {@link ClanMutation#getClan()} is unused.
      */
     ENERGY_DRAIN,
     /** Moves the clan core to {@link ClanMutation#getValue()}, or removes it when that is empty. */

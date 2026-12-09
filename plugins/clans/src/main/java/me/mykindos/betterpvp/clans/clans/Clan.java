@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.clans.clans.core.ClanCore;
 import me.mykindos.betterpvp.clans.clans.events.ClanGainEnergyEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanPropertyUpdateEvent;
 import me.mykindos.betterpvp.clans.clans.insurance.Insurance;
+import me.mykindos.betterpvp.clans.protocol.ClanCounters;
 import me.mykindos.betterpvp.clans.utilities.ClansNamespacedKeys;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.chat.channels.IChatChannel;
@@ -35,6 +36,7 @@ import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -104,21 +106,21 @@ public class Clan extends PropertyContainer implements IClan, Invitable, IMapLis
 
     /**
      * Retrieves the energy value of the clan.
-     * If the energy property is not set, a default value of 9999 is returned.
+     * If the energy property is not set, {@link ClanCounters#DEFAULT_ENERGY} is returned, as the Clans service reads it.
      *
-     * @return The current energy value of the clan, or 9999 if not explicitly set.
+     * @return The current energy value of the clan, or the default if not explicitly set.
      */
     public int getEnergy() {
-        return (int) this.getProperty(ClanProperty.ENERGY).orElse(9999);
+        return (int) this.getProperty(ClanProperty.ENERGY).orElse(ClanCounters.DEFAULT_ENERGY);
     }
 
     /**
-     * Sets the energy value for the clan. The value is capped at a maximum of 100,000.
+     * Sets the energy value for the clan. The value is capped at {@link ClanCounters#MAX_ENERGY}.
      *
      * @param energy the energy value to be set for the clan
      */
     public void setEnergy(final int energy) {
-        this.saveProperty(ClanProperty.ENERGY.name(), Math.min(100_000, energy));
+        this.saveProperty(ClanProperty.ENERGY.name(), Math.min(ClanCounters.MAX_ENERGY, energy));
     }
 
     /**
@@ -171,13 +173,13 @@ public class Clan extends PropertyContainer implements IClan, Invitable, IMapLis
     }
 
     /**
-     * Grants the specified amount of energy to the clan, with a maximum cap of 100,000.
+     * Grants the specified amount of energy to the clan, capped at {@link ClanCounters#MAX_ENERGY}.
      *
      * @param energy the amount of energy to be granted to the clan. The resulting energy value will be the
-     *               current energy plus the specified energy, capped at 100,000.
+     *               current energy plus the specified energy, capped at {@link ClanCounters#MAX_ENERGY}.
      */
     public void grantEnergy(final int energy) {
-        this.saveProperty(ClanProperty.ENERGY.name(), Math.min(100_000, this.getEnergy() + energy));
+        this.saveProperty(ClanProperty.ENERGY.name(), Math.min(ClanCounters.MAX_ENERGY, this.getEnergy() + energy));
         new ClanGainEnergyEvent(this, null, energy, "Energy").callEvent();
     }
 
@@ -186,11 +188,11 @@ public class Clan extends PropertyContainer implements IClan, Invitable, IMapLis
      * can react (e.g. show a boss-bar notification to the player).
      *
      * @param player the player responsible for the gain, or {@code null} for non-player sources
-     * @param energy the amount of energy to grant (capped at 100,000 total)
+     * @param energy the amount of energy to grant (capped at {@link ClanCounters#MAX_ENERGY} total)
      * @param reason human-readable source label shown in notifications
      */
     public void grantEnergy(@Nullable final Player player, final int energy, final String reason) {
-        this.saveProperty(ClanProperty.ENERGY.name(), Math.min(100_000, this.getEnergy() + energy));
+        this.saveProperty(ClanProperty.ENERGY.name(), Math.min(ClanCounters.MAX_ENERGY, this.getEnergy() + energy));
         new ClanGainEnergyEvent(this, player, energy, reason).callEvent();
     }
 
@@ -428,17 +430,18 @@ public class Clan extends PropertyContainer implements IClan, Invitable, IMapLis
      * @return the duration in milliseconds that the clan's energy will last before being depleted.
      */
     public long getEnergyDuration() {
-        return (long) ((this.getEnergy() / this.getEnergyDepletionRatio()) * 3600000);
+        return (long) ((this.getEnergy() / this.getEnergyDepletionRatio()) * Duration.ofHours(1).toMillis());
     }
 
     /**
      * Calculates the energy depletion ratio based on the size of the clan's territory.
-     * The ratio is determined by multiplying the size of the territory (with a minimum value of 1) by 25.
+     * The ratio is the energy an hour takes from each chunk, with at least one chunk counted, as the Clans service
+     * drains it.
      *
-     * @return the energy depletion ratio as a double, calculated as 25 multiplied by the greater of 1 or the number of territories owned by the clan.
+     * @return the energy the clan loses per hour.
      */
     public double getEnergyDepletionRatio() {
-        return Math.max(1, this.getTerritory().size()) * 25d;
+        return Math.max(1, this.getTerritory().size()) * (double) ClanCounters.ENERGY_DRAIN_PER_CHUNK_HOUR;
     }
 
     /**

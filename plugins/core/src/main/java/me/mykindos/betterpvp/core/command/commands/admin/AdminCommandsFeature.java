@@ -1,11 +1,7 @@
 package me.mykindos.betterpvp.core.command.commands.admin;
 
 import jakarta.inject.Inject;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
-
-import java.util.Collection;
-import java.util.List;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
 /**
  * Staff commands: messaging and replying across the network, vanish, broadcasts, custom effects and items, finding,
@@ -13,10 +9,7 @@ import java.util.List;
  * servers, setting the spawn, testing dialogs, showing which server and role a player is on, and /core for
  * reloading core and republishing the content manifest.
  */
-public final class AdminCommandsFeature implements Feature {
-
-    private final List<Command> commands;
-    private final NetworkCompletions completions;
+public final class AdminCommandsFeature extends BaseFeature {
 
     @Inject
     AdminCommandsFeature(AdminMessageCommand adminMessageCommand,
@@ -39,21 +32,11 @@ public final class AdminCommandsFeature implements Feature {
             SetSpawnCommand setSpawnCommand,
             WhereAmICommand whereAmICommand,
             NetworkCompletions completions) {
-        this.completions = completions;
-        this.commands = List.of(adminMessageCommand, adminReplyCommand, adminVanishCommand, broadcastCommand,
+        command(adminMessageCommand, adminReplyCommand, adminVanishCommand, broadcastCommand,
                 coreCommand, customEffectCommand, customGiveCommand, dialogTestCommand, findCommand, freezeCommand,
                 invSeeCommand, itemInfoCommand, kickCommand, logPurgeCommand, searchCommand, sendCommand, serverCommand,
                 setSpawnCommand, whereAmICommand);
-    }
-
-    @Override
-    public Collection<Command> commands() {
-        return commands;
-    }
-
-    /** Keeps the network-wide name and server completions the admin commands offer fresh. */
-    @Override
-    public Collection<Object> tickers() {
-        return List.of(completions);
+        // Keeps the network-wide name and server completions the admin commands offer fresh.
+        tick(completions);
     }
 }

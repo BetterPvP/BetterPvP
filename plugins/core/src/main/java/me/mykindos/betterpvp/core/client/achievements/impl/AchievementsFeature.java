@@ -8,14 +8,8 @@ import me.mykindos.betterpvp.core.client.achievements.commands.AchievementsComma
 import me.mykindos.betterpvp.core.client.achievements.listener.AchievementListener;
 import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.achievements.types.loaded.IConfigAchievementLoader;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
-import me.mykindos.betterpvp.core.framework.feature.FeatureContent;
-import me.mykindos.betterpvp.core.utilities.model.Reloadable;
-import org.bukkit.event.Listener;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
-import java.util.Collection;
-import java.util.List;
 import java.util.Set;
 
 /**
@@ -23,27 +17,22 @@ import java.util.Set;
  * {@code achievements.yml}, the categories they are shown in, tracking progress towards them, and
  * {@code /achievements}.
  */
-public final class AchievementsFeature implements Feature {
+public final class AchievementsFeature extends BaseFeature {
 
-    private final Set<IAchievement> achievements;
-    private final Set<IConfigAchievementLoader<?>> loaders;
     private final Set<IAchievementCategory> categories;
-    private final AchievementListener listener;
-    private final AchievementsCommand command;
-    private final AchievementManager manager;
 
     @Inject
     AchievementsFeature(@CoreAchievements Set<IAchievement> achievements,
                         @CoreAchievements Set<IConfigAchievementLoader<?>> loaders,
                         @CoreAchievements Set<IAchievementCategory> categories, AchievementListener listener,
                         AchievementsCommand command, AchievementManager manager) {
-        this.achievements = achievements;
-        this.loaders = loaders;
         this.categories = categories;
-        this.listener = listener;
-        this.command = command;
-        this.manager = manager;
         nestSubCategories();
+        listen(listener);
+        command(command);
+        // Every plugin's registered achievements re-read their settings on reload.
+        reload(manager);
+        provide().achievementCategories(categories).achievements(achievements).achievementLoaders(loaders);
     }
 
     /**
@@ -64,30 +53,5 @@ public final class AchievementsFeature implements Feature {
             category.setParent(parent.getNamespacedKey());
             parent.addChild(category);
         }
-    }
-
-    @Override
-    public Collection<Listener> listeners() {
-        return List.of(listener);
-    }
-
-    @Override
-    public Collection<Command> commands() {
-        return List.of(command);
-    }
-
-    /** Every plugin's registered achievements re-read their settings on reload. */
-    @Override
-    public Collection<Reloadable> reloadables() {
-        return List.of(manager);
-    }
-
-    @Override
-    public FeatureContent content() {
-        return FeatureContent.builder()
-                .achievementCategories(categories.toArray(IAchievementCategory[]::new))
-                .achievements(achievements.toArray(IAchievement[]::new))
-                .achievementLoaders(loaders.toArray(IConfigAchievementLoader<?>[]::new))
-                .build();
     }
 }

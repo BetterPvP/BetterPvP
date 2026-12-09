@@ -19,24 +19,13 @@ import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatLeaderboard;
 import me.mykindos.betterpvp.core.combat.stats.impl.GlobalCombatListener;
 import me.mykindos.betterpvp.core.combat.throwables.listeners.ThrowableItemListener;
 import me.mykindos.betterpvp.core.combat.weapon.listeners.WeaponListener;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
-import me.mykindos.betterpvp.core.framework.feature.FeatureContent;
-import org.bukkit.event.Listener;
-
-import java.util.Collection;
-import java.util.List;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
 /**
  * Damage from start to finish: melee charge and crits, hitboxes, damage logs, deaths and kills, combat logging,
  * throwables, weapons and the offhand, and the combat statistics that come out of it.
  */
-public final class CombatFeature implements Feature {
-
-    private final List<Listener> listeners;
-    private final LogoutCommand logout;
-    private final GlobalCombatLeaderboard leaderboard;
-    private final DamageDelayManager delays;
+public final class CombatFeature extends BaseFeature {
 
     @Inject
     CombatFeature(DamageEventProcessor damageEventProcessor,
@@ -57,35 +46,12 @@ public final class CombatFeature implements Feature {
             LogoutCommand logout,
             GlobalCombatLeaderboard leaderboard,
             DamageDelayManager delays) {
-        this.logout = logout;
-        this.delays = delays;
-        this.leaderboard = leaderboard;
-        this.listeners = List.of(damageEventProcessor, meleeAttackChargeListener, weaponAttackSpeedListener,
+        listen(damageEventProcessor, meleeAttackChargeListener, weaponAttackSpeedListener,
                 rightClickListener, hitboxHandler, healthListener, damageLogListener, deathListener, killEventListener,
                 combatLogListener, combatStatisticsListener, globalCombatListener, throwableItemListener,
                 weaponListener, offhandListener);
-    }
-
-    @Override
-    public Collection<Listener> listeners() {
-        return listeners;
-    }
-
-    /** Drops damage delays that have run out, or whose target is gone. */
-    @Override
-    public Collection<Object> tickers() {
-        return List.of(delays);
-    }
-
-    /** {@code /logout} tells players whether leaving now would count as combat logging. */
-    @Override
-    public Collection<Command> commands() {
-        return List.of(logout);
-    }
-
-    /** The network-wide combat leaderboard the combat listener records into. */
-    @Override
-    public FeatureContent content() {
-        return FeatureContent.builder().leaderboards(leaderboard).build();
+        tick(delays);
+        command(logout);
+        provide().leaderboards(leaderboard);
     }
 }

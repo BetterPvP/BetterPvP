@@ -8,36 +8,19 @@ import me.mykindos.betterpvp.core.block.listener.SmartBlockInteractionListener;
 import me.mykindos.betterpvp.core.block.listener.SmartBlockRemovalListener;
 import me.mykindos.betterpvp.core.block.listener.SmartBlockTicker;
 import me.mykindos.betterpvp.core.block.listener.SmartBlockWorldListener;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
-import org.bukkit.event.Listener;
-
-import java.util.Collection;
-import java.util.List;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
 /**
  * Smart blocks in the world: their note block states, placing and using them, loading and saving their data with
  * chunks and worlds, ticking them and removing them when broken.
  */
-public final class SmartBlocksFeature implements Feature {
-
-    private final List<Listener> listeners;
-    private final SmartBlockTicker ticker;
+public final class SmartBlocksFeature extends BaseFeature {
 
     @Inject
     SmartBlocksFeature(NoteBlockStates noteBlockStates, PackSmartBlockInteractionService interactions,
                        SmartBlockChunkListener chunks, SmartBlockInteractionListener interactionListener,
                        SmartBlockRemovalListener removals, SmartBlockTicker ticker, SmartBlockWorldListener worlds) {
-        this.listeners = List.of(noteBlockStates, interactions, chunks, interactionListener, removals, worlds);
-        this.ticker = ticker;
-    }
-
-    @Override
-    public Collection<Listener> listeners() {
-        return listeners;
-    }
-
-    @Override
-    public Collection<Object> tickers() {
-        return List.of(ticker);
+        listen(noteBlockStates, interactions, chunks, interactionListener, removals, worlds);
+        tick(ticker);
     }
 }

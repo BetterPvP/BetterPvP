@@ -47,6 +47,12 @@ class SessionsServiceApplicationTest {
     }
 
     @Test
+    void theOwnerLeaseIsKeptOnEveryNatsNodeUnlessSetOtherwise() {
+        assertEquals(3, SessionsServiceApplication.ownerReplicas(key -> null));
+        assertEquals(1, SessionsServiceApplication.ownerReplicas(Map.of("SESSIONS_OWNER_REPLICAS", "1")::get));
+    }
+
+    @Test
     void itStartsFromItsSettingsAnswersAndGoesQuietWhenClosed() throws Exception {
         final String url = startNats();
         final Map<String, String> settings = new HashMap<>();
@@ -56,6 +62,8 @@ class SessionsServiceApplicationTest {
         settings.put("SESSIONS_THREADS", "2");
         settings.put("HOSTNAME", "boot-test");
         settings.put("METRICS_PORT", "0");
+        // One NATS node here, where the cluster's default of three replicas cannot be placed
+        settings.put("SESSIONS_OWNER_REPLICAS", "1");
 
         try (Connection client = Nats.connect(url)) {
             final SessionCalls calls = new SessionCalls(client, "boot", "proxy-1");

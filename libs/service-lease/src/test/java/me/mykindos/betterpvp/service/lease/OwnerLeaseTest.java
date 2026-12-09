@@ -6,6 +6,7 @@ import io.nats.client.KeyValue;
 import io.nats.client.KeyValueManagement;
 import io.nats.client.api.KeyValueConfiguration;
 import io.nats.client.api.KeyValueEntry;
+import io.nats.client.api.KeyValueStatus;
 import io.nats.client.api.StorageType;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -71,11 +72,36 @@ class OwnerLeaseTest {
 
     @Test
     void aKeyThatExpiredBetweenRenewalsIsTakenAgain() throws Exception {
+        when(bucket.create(eq("owner"), any(byte[].class))).thenReturn(8L, 9L);
+        assertTrue(lease.acquire());
         when(bucket.get("owner")).thenReturn(null);
-        when(bucket.create(eq("owner"), any(byte[].class))).thenReturn(9L);
 
         assertTrue(lease.renew());
-        verify(bucket).create(eq("owner"), any(byte[].class));
+        verify(bucket, times(2)).create(eq("owner"), any(byte[].class));
+        verify(bucket, never()).delete(anyString(), anyLong());
+    }
+
+    @Test
+    void aKeyAnotherInstanceTookAndLetGoIsHandedBackNotKept() throws Exception {
+        // Revisions 9 to 11 were another instance's take, renewal and release while this one was cut off
+        when(bucket.create(eq("owner"), any(byte[].class))).thenReturn(8L, 12L);
+        assertTrue(lease.acquire());
+        when(bucket.get("owner")).thenReturn(null);
+
+        assertFalse(lease.renew());
+        verify(bucket).delete("owner", 12L);
+    }
+
+    @Test
+    void aRenewalCountsAsThisInstancesLastWrite() throws Exception {
+        when(bucket.create(eq("owner"), any(byte[].class))).thenReturn(8L, 10L);
+        assertTrue(lease.acquire());
+        held("pod-a", 8);
+        when(bucket.update(eq("owner"), any(byte[].class), eq(8L))).thenReturn(9L);
+        assertTrue(lease.renew());
+        when(bucket.get("owner")).thenReturn(null);
+
+        assertTrue(lease.renew(), "revision 10 follows its own renewal at 9");
     }
 
     @Test
@@ -136,11 +162,40 @@ class OwnerLeaseTest {
     @Test
     void openingAnExistingBucketCreatesNothing() throws Exception {
         final Connection connection = mock(Connection.class);
-        final KeyValueManagement management = mock(KeyValueManagement.class);
+        final KeyValueManagement management = existing(3);
         when(connection.keyValueManagement()).thenReturn(management);
 
-        OwnerLease.open(connection, "bpvp", "sessions", "pod-a", TTL, 1);
+        OwnerLease.open(connection, "bpvp", "sessions", "pod-a", TTL, 3);
 
+        verify(management, never()).create(any());
+        verify(management, never()).update(any());
+    }
+
+    @Test
+    void openingABucketWithFewerReplicasRaisesThem() throws Exception {
+        final Connection connection = mock(Connection.class);
+        final KeyValueManagement management = existing(1);
+        when(connection.keyValueManagement()).thenReturn(management);
+
+        OwnerLease.open(connection, "bpvp", "sessions", "pod-a", TTL, 3);
+
+        final ArgumentCaptor<KeyValueConfiguration> config = ArgumentCaptor.forClass(KeyValueConfiguration.class);
+        verify(management).update(config.capture());
+        assertEquals("bpvp-sessions-owner", config.getValue().getBucketName());
+        assertEquals(3, config.getValue().getReplicas());
+        assertEquals(TTL, config.getValue().getTtl());
+        assertEquals(StorageType.File, config.getValue().getStorageType());
+    }
+
+    @Test
+    void aRaiseNatsRefusesStillOpensTheLease() throws Exception {
+        final Connection connection = mock(Connection.class);
+        final KeyValueManagement management = existing(1);
+        when(connection.keyValueManagement()).thenReturn(management);
+        when(management.update(any())).thenThrow(mock(JetStreamApiException.class));
+        when(connection.keyValue("bpvp-sessions-owner")).thenReturn(bucket);
+
+        assertDoesNotThrow(() -> OwnerLease.open(connection, "bpvp", "sessions", "pod-a", TTL, 3));
         verify(management, never()).create(any());
     }
 
@@ -165,6 +220,20 @@ class OwnerLeaseTest {
         when(management.create(any())).thenThrow(mock(JetStreamApiException.class));
 
         assertThrows(IOException.class, () -> OwnerLease.open(connection, "bpvp", "sessions", "pod-a", TTL, 1));
+    }
+
+    private static KeyValueManagement existing(int replicas) throws Exception {
+        final KeyValueStatus status = mock(KeyValueStatus.class);
+        when(status.getConfiguration()).thenReturn(KeyValueConfiguration.builder()
+                .name("bpvp-sessions-owner")
+                .maxHistoryPerKey(1)
+                .storageType(StorageType.File)
+                .replicas(replicas)
+                .ttl(TTL)
+                .build());
+        final KeyValueManagement management = mock(KeyValueManagement.class);
+        when(management.getStatus("bpvp-sessions-owner")).thenReturn(status);
+        return management;
     }
 
     private void held(String instance, long revision) throws Exception {

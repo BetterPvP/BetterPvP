@@ -38,6 +38,9 @@ spec:
               value: nats://nats:4222
             - name: SESSIONS_NATS_PREFIX
               value: bpvp
+            # One owner-lease replica on each NATS node, so a node restart does not stop logins
+            - name: SESSIONS_OWNER_REPLICAS
+              value: "3"
           resources:
             requests:
               memory: 128Mi

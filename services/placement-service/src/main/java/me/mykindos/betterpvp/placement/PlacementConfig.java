@@ -86,7 +86,7 @@ public class PlacementConfig {
                 toml.getString("nats_url", () -> "nats://127.0.0.1:4222"),
                 toml.getString("nats_token", () -> ""),
                 toml.getString("prefix", () -> Subjects.DEFAULT_PREFIX),
-                Math.toIntExact(toml.getLong("replicas", () -> 1L)),
+                Math.toIntExact(toml.getLong("replicas", () -> 3L)),
                 Duration.ofSeconds(toml.getLong("lease_ttl_seconds", () -> 60L)),
                 toml.getString("default_role", () -> "camp"),
                 Map.copyOf(sites),

@@ -58,6 +58,52 @@ class LeaseBookTest {
     }
 
     @Test
+    void aLeaseWhoseReleaseWasLostIsDroppedOnceItsHolderStopsListingItForLong() {
+        book.claim(player, "A");
+        // A lets the player go and its release never arrives, but it keeps heartbeating without them
+        for (long waited = 0; waited < LeaseBook.UNLISTED_MILLIS; waited += 5_000) {
+            book.heartbeat("A", Map.of());
+            assertFalse(book.claim(player, "B").isGranted(), "A may still be saving the player");
+            now.addAndGet(5_000);
+        }
+        book.heartbeat("A", Map.of());
+
+        assertTrue(book.claim(player, "B").isGranted());
+    }
+
+    @Test
+    void aListedLeaseIsKeptForAsLongAsItIsListed() {
+        final Claim held = book.claim(player, "A");
+        for (long waited = 0; waited < LeaseBook.UNLISTED_MILLIS * 2; waited += 5_000) {
+            now.addAndGet(5_000);
+            book.heartbeat("A", Map.of(player, held.getEpoch()));
+        }
+
+        assertFalse(book.claim(player, "B").isGranted());
+    }
+
+    @Test
+    void anotherServersHeartbeatDropsNothingOfA() {
+        book.claim(player, "A");
+        now.addAndGet(LeaseBook.UNLISTED_MILLIS);
+        book.heartbeat("A");
+        book.heartbeat("B", Map.of());
+
+        assertEquals("A", book.claim(player, "B").getHolder());
+    }
+
+    @Test
+    void aHeartbeatWithoutAListKeepsEveryLeaseOfItsServer() {
+        book.claim(player, "A");
+        for (long waited = 0; waited <= LeaseBook.UNLISTED_MILLIS; waited += 5_000) {
+            now.addAndGet(5_000);
+            book.heartbeat("A");
+        }
+
+        assertFalse(book.claim(player, "B").isGranted());
+    }
+
+    @Test
     void aRestartedBookLearnsTheLeaseFromTheHoldersHeartbeat() {
         final Claim held = book.claim(player, "A");
         assertTrue(held.isGranted());

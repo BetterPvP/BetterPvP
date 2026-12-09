@@ -53,7 +53,7 @@ class PlacementConfigTest {
 
         assertEquals("nats://127.0.0.1:4222", config.getNatsUrl());
         assertEquals("", config.getNatsToken());
-        assertEquals(1, config.getReplicas());
+        assertEquals(3, config.getReplicas());
         assertEquals("camp", config.getDefaultRole());
         assertTrue(config.getSites().isEmpty());
         assertTrue(config.getFleets().isEmpty());

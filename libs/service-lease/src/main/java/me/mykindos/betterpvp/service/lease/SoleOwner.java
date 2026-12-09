@@ -64,10 +64,21 @@ public class SoleOwner implements AutoCloseable {
         return serving && nanos.getAsLong() - renewedAt <= lease.ttl().toNanos() * 2 / 3;
     }
 
-    /** Takes, renews or gives up the lease. Runs on the timer, and once more for a request that finds it stale. */
-    public synchronized void keep() {
+    /**
+     * Takes, renews or gives up the lease. Runs on the timer, and once more for a request that finds it stale.
+     * {@code onDeposed} runs after the lock is let go, because it may exit the process, and the shutdown hook closes
+     * this owner, which needs the lock.
+     */
+    public void keep() {
+        if (keepLocked()) {
+            onDeposed.run();
+        }
+    }
+
+    /** @return whether this call found another instance holding the lease */
+    private synchronized boolean keepLocked() {
         if (deposed || closed) {
-            return;
+            return false;
         }
         final long now = nanos.getAsLong();
         try {
@@ -84,12 +95,13 @@ public class SoleOwner implements AutoCloseable {
                 serving = false;
                 deposed = true;
                 LOG.log(System.Logger.Level.ERROR, "Instance " + lease.instance() + " lost the owner lease to another");
-                onDeposed.run();
+                return true;
             }
         } catch (IOException exception) {
             // NATS is out of reach, and so is every request, so this instance keeps what it knows for when it comes back
             LOG.log(System.Logger.Level.WARNING, "Could not reach the owner lease", exception);
         }
+        return false;
     }
 
     @Override

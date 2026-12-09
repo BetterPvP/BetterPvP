@@ -2,6 +2,7 @@
 nats_url = "nats://127.0.0.1:4222"
 nats_token = ""
 prefix = "bpvp"
+# 1 suits a single local NATS node. The cluster sets 3, one per node.
 replicas = 1
 lease_ttl_seconds = 60
 default_role = "camp"

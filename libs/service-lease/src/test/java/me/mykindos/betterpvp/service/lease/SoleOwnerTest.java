@@ -9,6 +9,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -105,6 +106,30 @@ class SoleOwnerTest {
         assertFalse(owner.isServing(), "the other instance may have decided things this one never heard of");
         assertEquals(1, served.get());
         assertEquals(1, deposed.get());
+    }
+
+    @Test
+    void aDeposedOwnerCanBeClosedFromAnotherThreadWhileItReactsToBeingDeposed() throws Exception {
+        // Both services exit when deposed, and the exit waits for a shutdown hook that closes the owner
+        final AtomicReference<SoleOwner> self = new AtomicReference<>();
+        final AtomicReference<Thread> hook = new AtomicReference<>();
+        final SoleOwner exiting = new SoleOwner(lease, timer, () -> { }, () -> {
+            final Thread closing = new Thread(() -> self.get().close());
+            hook.set(closing);
+            closing.start();
+            try {
+                closing.join(2_000);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            }
+        }, now::get);
+        self.set(exiting);
+        exiting.start();
+        lease.holder = "other";
+
+        exiting.keep();
+
+        assertFalse(hook.get().isAlive(), "the close waited on the lock the deposing thread still held");
     }
 
     @Test

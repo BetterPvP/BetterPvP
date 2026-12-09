@@ -26,8 +26,17 @@ import java.util.function.LongSupplier;
  * Each server heartbeat lists the leases that server holds, and each proxy heartbeat lists the accounts that proxy
  * has, so a restarted service learns both again and a lost logout is undone. A heartbeat may be older than the last
  * login or logout it crosses, so a binding or departure younger than a proxy timeout is left as it is.
+ * <p>
+ * A server stops listing a player as soon as they leave, but saves them before it releases, so a lease its heartbeats
+ * leave out is still kept for {@link #UNLISTED_MILLIS}. Past that its release was lost, and the lease is dropped.
  */
 public class LeaseBook {
+
+    /**
+     * How long a lease its holder's heartbeats leave out is kept. Longer than the minute a server retries a leaving
+     * player's save before it releases them.
+     */
+    public static final long UNLISTED_MILLIS = 90_000;
 
     private final long leaseMillis;
     private final long proxyTimeoutMillis;
@@ -64,7 +73,7 @@ public class LeaseBook {
 
         final long epoch = Math.max(now, lastEpochs.getOrDefault(player, 0L) + 1);
         lastEpochs.put(player, epoch);
-        leases.put(player, new Lease(server, epoch, now + leaseMillis));
+        leases.put(player, new Lease(player, server, epoch, now + leaseMillis, now));
         return Claim.granted(epoch);
     }
 
@@ -79,27 +88,40 @@ public class LeaseBook {
         return true;
     }
 
-    /** Keeps every lease {@code server} holds alive. */
+    /** Keeps every lease {@code server} holds alive, for a heartbeat that does not list them. */
     public synchronized void heartbeat(@NotNull String server) {
-        heartbeat(server, Map.of());
-    }
-
-    /**
-     * Keeps every lease {@code server} holds alive, and takes back any lease it lists that this book does not know.
-     * A listed lease is only taken back under an epoch newer than any this book granted for that player, so a
-     * heartbeat that arrives after its release cannot bring the lease back.
-     */
-    public synchronized void heartbeat(@NotNull String server, @NotNull Map<UUID, Long> held) {
         final long expiresAt = hear() + leaseMillis;
         for (Lease lease : leases.values()) {
             if (lease.server.equals(server)) {
                 lease.expiresAt = expiresAt;
             }
         }
+    }
+
+    /**
+     * Keeps alive every lease {@code server} holds, drops those it has left out for {@link #UNLISTED_MILLIS}, and takes
+     * back any lease it lists that this book does not know. A listed lease is only taken back under an epoch newer than
+     * any this book granted for that player, so a heartbeat that arrives after its release cannot bring the lease back.
+     */
+    public synchronized void heartbeat(@NotNull String server, @NotNull Map<UUID, Long> held) {
+        final long now = hear();
+        final long expiresAt = now + leaseMillis;
+        leases.values().removeIf(lease -> {
+            if (!lease.server.equals(server)) {
+                return false;
+            }
+            if (held.containsKey(lease.player)) {
+                lease.listedAt = now;
+            } else if (now - lease.listedAt >= UNLISTED_MILLIS) {
+                return true;
+            }
+            lease.expiresAt = expiresAt;
+            return false;
+        });
         held.forEach((player, epoch) -> {
             if (!leases.containsKey(player) && epoch > lastEpochs.getOrDefault(player, 0L)) {
                 lastEpochs.put(player, epoch);
-                leases.put(player, new Lease(server, epoch, expiresAt));
+                leases.put(player, new Lease(player, server, epoch, expiresAt, now));
             }
         });
     }
@@ -213,6 +235,7 @@ public class LeaseBook {
         if (now - lastHeard > leaseMillis) {
             for (Lease lease : leases.values()) {
                 lease.expiresAt = Math.max(lease.expiresAt, now + leaseMillis);
+                lease.listedAt = now;
             }
         }
         if (now - lastHeard > proxyTimeoutMillis) {
@@ -230,8 +253,11 @@ public class LeaseBook {
 
     @AllArgsConstructor
     private static final class Lease {
+        private final UUID player;
         private final String server;
         private final long epoch;
         private long expiresAt;
+        /** When its holder last listed it, or when it was granted. */
+        private long listedAt;
     }
 }

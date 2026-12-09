@@ -32,6 +32,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -118,21 +119,24 @@ class RolloutDrainTest {
     /** Sends players the way the proxy does, which starts with the next server claiming them. */
     private static Placement sendingTo(Map<String, FakeServer> servers, Set<UUID> claimed, List<String> sentTo) {
         final Placement placement = mock(Placement.class);
-        when(placement.sendAll(any(), any())).thenAnswer(call -> {
+        when(placement.sendEach(any(), any())).thenAnswer(call -> {
             final Collection<Player> travellers = call.getArgument(0);
             final SiteHandle handle = call.getArgument(1);
             sentTo.add(handle.getServer());
             final FakeServer target = servers.get(handle.getServer());
+            final List<Player> left = new CopyOnWriteArrayList<>();
             final List<CompletableFuture<Void>> moves = new ArrayList<>();
             for (Player traveller : travellers) {
                 final UUID id = traveller.getUniqueId();
                 moves.add(target.getHandoff().arrive(id, Duration.ofSeconds(20)).thenAccept(granted -> {
                     if (granted) {
                         claimed.add(id);
+                    } else {
+                        left.add(traveller);
                     }
                 }));
             }
-            return CompletableFuture.allOf(moves.toArray(CompletableFuture[]::new)).thenApply(unused -> true);
+            return CompletableFuture.allOf(moves.toArray(CompletableFuture[]::new)).thenApply(unused -> List.copyOf(left));
         });
         return placement;
     }

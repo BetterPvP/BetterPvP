@@ -3,6 +3,8 @@ package me.mykindos.betterpvp.clans.world.camp;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.clans.clans.writer.ClanWritingModule;
+import me.mykindos.betterpvp.core.framework.role.RoleGate;
 import me.mykindos.betterpvp.core.world.site.SiteInstances;
 import me.mykindos.betterpvp.core.world.site.SiteKey;
 import me.mykindos.betterpvp.core.world.site.storage.SiteRecord;
@@ -41,11 +43,13 @@ public class CampStore {
     private final Map<Long, Long> versions = new ConcurrentHashMap<>();
     private final Map<Long, CompletableFuture<Void>> writing = new ConcurrentHashMap<>();
     private final Set<Long> changed = ConcurrentHashMap.newKeySet();
+    private final boolean networked;
 
     @Inject
-    CampStore(@NotNull SiteStorage storage, @NotNull SiteInstances instances) {
+    CampStore(@NotNull SiteStorage storage, @NotNull SiteInstances instances, @NotNull RoleGate roles) {
         this.storage = storage;
         this.instances = instances;
+        this.networked = ClanWritingModule.networked(roles.getRole());
     }
 
     /**
@@ -116,8 +120,15 @@ public class CampStore {
         return Optional.ofNullable(records.get(clanId));
     }
 
-    /** Notes that a clan's camp changed, so the next {@link #flush()} writes it down. */
+    /**
+     * Notes that a clan's camp changed, so the next {@link #flush()} writes it down. On a network only the server
+     * hosting the camp writes it, so a change anywhere else stays in this server's copy. The only server of a single
+     * server setup has no host to race, and writes every change.
+     */
     public void changed(long clanId) {
+        if (networked && !hostedHere(clanId)) {
+            return;
+        }
         changed.add(clanId);
     }
 

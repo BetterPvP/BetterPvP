@@ -162,7 +162,7 @@ class CampStoreTest {
     @DisplayName("a server that does not host the camp changes its copy of a permission but never writes the record")
     void aGrantOnANonHostIsNotWritten() {
         final Versioned storage = new Versioned();
-        final CampStore elsewhere = CampFixtures.campStore(storage);
+        final CampStore elsewhere = CampFixtures.networkedCampStore(storage);
         elsewhere.load(CLAN).join();
 
         permissions(elsewhere, mock(ClanWriter.class)).apply(CLAN, allyContainers(true));

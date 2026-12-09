@@ -31,6 +31,7 @@ import me.mykindos.betterpvp.champions.item.SuppliesFeature;
 import me.mykindos.betterpvp.champions.item.WeaponsFeature;
 import me.mykindos.betterpvp.champions.settings.SettingsFeature;
 import me.mykindos.betterpvp.champions.stats.StatsFeature;
+import me.mykindos.betterpvp.champions.tips.ChampionsTipsModule;
 import me.mykindos.betterpvp.champions.tips.TipsFeature;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
@@ -40,7 +41,7 @@ import me.mykindos.betterpvp.core.framework.feature.Feature;
  */
 @Module(includes = {AssassinSkillsModule.class, BruteSkillsModule.class, GlobalSkillsModule.class, KnightSkillsModule.class,
         MageSkillsModule.class, RangerSkillsModule.class, WarlockSkillsModule.class, TraitSkillsModule.class,
-        ArmorModule.class})
+        ArmorModule.class, ChampionsTipsModule.class})
 interface ChampionsModule {
 
     @Binds

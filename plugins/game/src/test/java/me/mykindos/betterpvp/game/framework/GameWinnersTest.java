@@ -1,5 +1,7 @@
 package me.mykindos.betterpvp.game.framework;
 
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.game.framework.manager.PlayerListManager;
 import me.mykindos.betterpvp.game.impl.domination.Domination;
 import me.mykindos.betterpvp.game.impl.domination.DominationMatch;
 import org.junit.jupiter.api.Test;
@@ -16,7 +18,7 @@ class GameWinnersTest {
     @Test
     void aMatchNobodyScoresInHasNoWinnersFromTheMatchBefore() {
         final DominationMatch.Factory matches = mock(DominationMatch.Factory.class);
-        final Domination domination = new Domination(matches);
+        final Domination domination = new Domination(matches, () -> mock(PlayerListManager.class), mock(ClientManager.class));
         when(matches.create(domination)).thenReturn(mock(DominationMatch.class));
         final var red = domination.getParticipants().iterator().next();
         // Matches start and end through the package-private hooks GameRegistry calls

@@ -4,6 +4,7 @@ import dagger.BindsInstance;
 import dagger.Component;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.champions.ChampionsServices;
 import me.mykindos.betterpvp.clans.clans.ClanClaimRules;
 import me.mykindos.betterpvp.clans.clans.ClanDescriptions;
 import me.mykindos.betterpvp.clans.clans.ClanDominance;
@@ -34,15 +35,18 @@ import me.mykindos.betterpvp.clans.world.ship.ShipInteractions;
 import me.mykindos.betterpvp.clans.world.ship.ShipService;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
+import me.mykindos.betterpvp.progression.ProgressionServices;
+import me.mykindos.betterpvp.shops.ShopsServices;
 
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Everything the Clans plugin builds with Dagger.
  */
 @Singleton
 @Component(dependencies = CoreServices.class,
-        modules = {ClansModule.class, ClanWritingModule.class, ClanCommandsModule.class})
+        modules = {ClansModule.class, ClanWritingModule.class, ClanCommandsModule.class, LinkedPluginsModule.class})
 public interface ClansComponent {
 
     Map<Class<?>, Provider<Feature>> features();
@@ -101,7 +105,11 @@ public interface ClansComponent {
 
     @Component.Factory
     interface Factory {
-        ClansComponent create(@BindsInstance Clans plugin, CoreServices core);
+        // Shops, Champions and Progression are optional, so each is passed in only when it is installed
+        ClansComponent create(@BindsInstance Clans plugin, CoreServices core,
+                              @BindsInstance Optional<ShopsServices> shops,
+                              @BindsInstance Optional<ChampionsServices> champions,
+                              @BindsInstance Optional<ProgressionServices> progression);
     }
 
 }

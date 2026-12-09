@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.champions.champions.npc;
 import com.google.common.base.Preconditions;
 import lombok.Getter;
 import lombok.Setter;
-import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.builds.screen.BuildExtra;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import net.kyori.adventure.text.Component;
@@ -15,11 +14,9 @@ import org.bukkit.Location;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.entity.Zombie;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Represents a selector for {@link Role}. This can be clicked by the player to equip a role, and given {@code isEditor} will allow the player to edit their builds.
@@ -27,6 +24,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 @Getter
 public final class KitSelector {
 
+    private final KitSelectorListener listener;
     private final Role role;
     @Setter
     private BuildExtra buildExtra = null;
@@ -36,8 +34,9 @@ public final class KitSelector {
     private LivingEntity entity;
     private Entity nametag;
 
-    public KitSelector(Role role, boolean isEquip, boolean isEditor) {
+    public KitSelector(KitSelectorListener listener, Role role, boolean isEquip, boolean isEditor) {
         Preconditions.checkArgument(isEquip || isEditor, "Kit selector must be at least an editor and an equipper, or both!");
+        this.listener = listener;
         this.role = role;
         this.isEquip = isEquip;
         this.isEditor = isEditor;
@@ -90,12 +89,12 @@ public final class KitSelector {
         });
 
         // register
-        JavaPlugin.getPlugin(Champions.class).getComponent().kitSelectorListener().selectors.put(entity, this);
+        listener.selectors.put(entity, this);
     }
 
     public void remove() {
         if (entity != null && entity.isValid()) {
-            JavaPlugin.getPlugin(Champions.class).getComponent().kitSelectorListener().selectors.remove(entity);
+            listener.selectors.remove(entity);
             entity.remove();
             entity = null;
         }

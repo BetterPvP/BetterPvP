@@ -4,7 +4,6 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
-import me.mykindos.betterpvp.clans.progression.ProgressionAdapter;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.model.ConfigAccessor;
@@ -32,9 +31,9 @@ public class PlantSaplingListener implements Listener, ConfigAccessor {
     private int saplingPlantDistance;
 
     @Inject
-    PlantSaplingListener(ProgressionAdapter adapter, ClanManager clanManager) {
+    PlantSaplingListener(ForestFlourisher forestFlourisher, ClanManager clanManager) {
         this.clanManager = clanManager;
-        this.forestFlourisherSkill = adapter.getProgression().getComponent().forestFlourisher();
+        this.forestFlourisherSkill = forestFlourisher;
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

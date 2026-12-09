@@ -1,6 +1,9 @@
 package me.mykindos.betterpvp.game.impl.domination;
 
+import jakarta.inject.Provider;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.game.framework.TeamGame;
+import me.mykindos.betterpvp.game.framework.manager.PlayerListManager;
 import me.mykindos.betterpvp.game.framework.model.player.Participant;
 import me.mykindos.betterpvp.game.framework.model.team.Team;
 import me.mykindos.betterpvp.game.framework.model.team.TeamColorProvider;
@@ -18,7 +21,7 @@ public class Domination extends TeamGame<DominationConfiguration> {
 
     private final DominationMatch.Factory matches;
 
-    public Domination(DominationMatch.Factory matches) {
+    public Domination(DominationMatch.Factory matches, Provider<PlayerListManager> playerListManager, ClientManager clientManager) {
         super(DominationConfiguration.builder()
                 .spawnPointProvider(new TeamSpawnPointProvider())
                 .playerColorProvider(new TeamColorProvider())
@@ -41,7 +44,7 @@ public class Domination extends TeamGame<DominationConfiguration> {
                 .durationBeforeAutoBalance(Duration.ofSeconds(999))
                 .autoBalanceOnDeath(false)
                 .forceBalance(true)
-                .build());
+                .build(), playerListManager, clientManager);
         this.matches = matches;
     }
 

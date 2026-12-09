@@ -37,7 +37,8 @@ public class GuiClanVault extends AbstractGui implements Windowed {
 
     private final ClanVault vault;
 
-    GuiClanVault(@NotNull Player viewer, @NotNull ClanVault vault, @Nullable Windowed previousMenu) {
+    GuiClanVault(@NotNull Player viewer, @NotNull ClanVault vault, @NotNull ClanVaultRestrictions restrictions,
+                 @Nullable Windowed previousMenu) {
         super(9, 6);
         this.vault = vault;
 
@@ -47,7 +48,6 @@ public class GuiClanVault extends AbstractGui implements Windowed {
 
         // Virtual inventory
         final Clans clans = JavaPlugin.getPlugin(Clans.class);
-        final ClanVaultRestrictions restrictions = clans.getComponent().clanVaultRestrictions();
         final int maxSize = clans.getConfig().getOrSaveInt("clans.clan.vault.max-size", 28);
         final int size = Math.min(vault.getSize(), maxSize);
 
@@ -109,8 +109,8 @@ public class GuiClanVault extends AbstractGui implements Windowed {
         }
     }
 
-    GuiClanVault(@NotNull Player viewer, @NotNull ClanVault vault) {
-        this(viewer, vault, null);
+    GuiClanVault(@NotNull Player viewer, @NotNull ClanVault vault, @NotNull ClanVaultRestrictions restrictions) {
+        this(viewer, vault, restrictions, null);
     }
 
     @Override

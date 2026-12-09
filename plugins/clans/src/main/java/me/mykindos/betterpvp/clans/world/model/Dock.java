@@ -2,8 +2,7 @@ package me.mykindos.betterpvp.clans.world.model;
 
 import dev.brauw.mapper.region.CuboidRegion;
 import dev.brauw.mapper.region.PointRegion;
-import me.mykindos.betterpvp.clans.Clans;
-import me.mykindos.betterpvp.clans.ClansComponent;
+import jakarta.inject.Provider;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
@@ -27,7 +26,6 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -38,16 +36,23 @@ public class Dock implements WorldContent {
 
     private final ClientManager clientManager;
     private final SceneObjectFactory objectFactory;
+    // Providers, so the ship services are only built once a navigator is spawned
+    private final Provider<ShipService> shipService;
+    private final Provider<ShipInteractions> shipInteractions;
     private final boolean safe;
 
-    public Dock(ClientManager clientManager, SceneObjectFactory objectFactory) {
-        this(clientManager, objectFactory, true);
+    public Dock(ClientManager clientManager, SceneObjectFactory objectFactory, Provider<ShipService> shipService,
+                Provider<ShipInteractions> shipInteractions) {
+        this(clientManager, objectFactory, shipService, shipInteractions, true);
     }
 
     /** @param safe whether combat is suppressed on the dock, as it is everywhere but a camp */
-    public Dock(ClientManager clientManager, SceneObjectFactory objectFactory, boolean safe) {
+    public Dock(ClientManager clientManager, SceneObjectFactory objectFactory, Provider<ShipService> shipService,
+                Provider<ShipInteractions> shipInteractions, boolean safe) {
         this.clientManager = clientManager;
         this.objectFactory = objectFactory;
+        this.shipService = shipService;
+        this.shipInteractions = shipInteractions;
         this.safe = safe;
     }
 
@@ -84,9 +89,8 @@ public class Dock implements WorldContent {
     public @NotNull List<SceneSpawn> sceneObjects(@NotNull World world, @NotNull RegionIndex regions) {
         final List<SceneSpawn> sceneObjects = new ArrayList<>();
 
-        final ClansComponent component = JavaPlugin.getPlugin(Clans.class).getComponent();
-        final ShipService shipService = component.shipService();
-        final ShipInteractions shipInteractions = component.shipInteractions();
+        final ShipService shipService = this.shipService.get();
+        final ShipInteractions shipInteractions = this.shipInteractions.get();
 
         for (PointRegion point : regions.find(ShipService.NAVIGATOR_POINT, PointRegion.class)) {
             // Which mooring this navigator works. Resolved when clicked, not now: the ship is moored by a region

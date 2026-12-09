@@ -1,6 +1,9 @@
 package me.mykindos.betterpvp.game.impl.ctf;
 
+import jakarta.inject.Provider;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.game.framework.TeamGame;
+import me.mykindos.betterpvp.game.framework.manager.PlayerListManager;
 import me.mykindos.betterpvp.game.framework.model.player.Participant;
 import me.mykindos.betterpvp.game.framework.model.team.Team;
 import me.mykindos.betterpvp.game.framework.model.team.TeamColorProvider;
@@ -17,7 +20,7 @@ public class CaptureTheFlag extends TeamGame<CTFConfiguration> {
 
     private final CtfMatch.Factory matches;
 
-    public CaptureTheFlag(CtfMatch.Factory matches) {
+    public CaptureTheFlag(CtfMatch.Factory matches, Provider<PlayerListManager> playerListManager, ClientManager clientManager) {
         super(CTFConfiguration.builder()
                 .spawnPointProvider(new TeamSpawnPointProvider())
                 .playerColorProvider(new TeamColorProvider())
@@ -38,7 +41,7 @@ public class CaptureTheFlag extends TeamGame<CTFConfiguration> {
                 .durationBeforeAutoBalance(Duration.ofSeconds(999))
                 .autoBalanceOnDeath(false)
                 .forceBalance(true)
-                .build());
+                .build(), playerListManager, clientManager);
         this.matches = matches;
     }
 

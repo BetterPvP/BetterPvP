@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.core.mailbox;
 
 import me.mykindos.betterpvp.clans.clans.core.menu.CoreMenu;
+import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.locale.Translations;
@@ -31,10 +32,12 @@ public class ClanMailboxButton extends FlashingButton<CoreMenu> {
 
     private final ClanMailbox mailbox;
     private final ItemFactory itemFactory;
+    private final ClanInventories inventories;
     private final Windowed previous;
 
-    public ClanMailboxButton(ClanMailbox mailbox, ItemFactory itemFactory, Windowed previous) {
+    public ClanMailboxButton(ClanMailbox mailbox, ItemFactory itemFactory, ClanInventories inventories, Windowed previous) {
         this.mailbox = mailbox;
+        this.inventories = inventories;
         this.previous = previous;
         this.itemFactory = itemFactory;
         this.setFlashing(!mailbox.getContents().isEmpty());
@@ -58,7 +61,7 @@ public class ClanMailboxButton extends FlashingButton<CoreMenu> {
             return;
         }
 
-        mailbox.show(player, itemFactory, previous);
+        mailbox.show(player, itemFactory, inventories, previous);
         new SoundEffect(Sound.BLOCK_CHEST_OPEN, 0.8F, 0.7F).play(player.getLocation());
     }
 

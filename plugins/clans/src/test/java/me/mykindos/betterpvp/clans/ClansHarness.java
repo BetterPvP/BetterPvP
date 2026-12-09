@@ -4,6 +4,8 @@ import me.mykindos.betterpvp.core.framework.feature.MenuWindows;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
 import me.mykindos.betterpvp.core.loot.serialization.LootEntryRegistry;
 
+import java.util.Optional;
+
 /** Clans booted on its real component, see {@link PluginHarness}. */
 public final class ClansHarness {
 
@@ -22,7 +24,8 @@ public final class ClansHarness {
     public static PluginHarness<Clans, ClansComponent> boot(PluginHarness.Builder<Clans> builder, Class<?>... features) {
         final PluginHarness<Clans, ClansComponent> harness = builder
                 .only(features.length == 0 ? new Class<?>[]{NoFeature.class} : features)
-                .boot((plugin, core) -> DaggerClansComponent.factory().create(plugin, core), ClansComponent::features);
+                .boot((plugin, core) -> DaggerClansComponent.factory().create(plugin, core,
+                        Optional.empty(), Optional.empty(), Optional.empty()), ClansComponent::features);
         MenuWindows.open();
         return harness;
     }

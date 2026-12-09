@@ -42,6 +42,9 @@ dependencies {
     testImplementation(libs.reflections)
     testImplementation(project(":core"))
     testImplementation(project(":sessions"))
+    testImplementation(project(":champions"))
+    testImplementation(project(":progression"))
+    testImplementation(project(":shops"))
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.dagger)
     testImplementation(libs.mapper)
@@ -87,6 +90,9 @@ configurations.named(networkTest.annotationProcessorConfigurationName) {
 dependencies {
     "networkTestImplementation"(project(path = ":core", configuration = "networkTestFixtures"))
     "networkTestImplementation"(project(":core"))
+    // Mocking Clans loads the linked plugins' services its main class names
+    "networkTestImplementation"(project(":champions"))
+    "networkTestImplementation"(project(":progression"))
     "networkTestImplementation"(project(":shops"))
     "networkTestImplementation"(libs.bundles.test)
     "networkTestImplementation"("org.mockito:mockito-core:5.23.0")

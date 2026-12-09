@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.champions.item;
 
 import me.mykindos.betterpvp.champions.Champions;
+import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.champions.item.ability.ArmorStorageEditAbility;
 import me.mykindos.betterpvp.champions.item.ability.PortableClassAbility;
 import me.mykindos.betterpvp.champions.item.component.storage.ArmorStorageComponent;
@@ -23,13 +24,14 @@ public abstract class PortableClassSelectorItem extends BaseItem implements Relo
     private transient final Champions plugin;
     private final PortableClassAbility ability;
 
-    protected PortableClassSelectorItem(Champions champions, ItemFactory itemFactory, Role role, Material material) {
+    protected PortableClassSelectorItem(Champions champions, ItemFactory itemFactory, RoleManager roleManager, Role role,
+                                        Material material) {
         super(Translations.component("champions.item.portable-class-selector.name", role.getDisplayName()),
                 Item.builder(material).maxStackSize(1).build(),
                 ItemGroup.CONSUMABLE,
                 ItemRarity.UNCOMMON);
         this.plugin = champions;
-        this.ability = new PortableClassAbility(role);
+        this.ability = new PortableClassAbility(champions, roleManager, role);
         this.ability.setConsumesItem(true);
         addSerializableComponent(new ArmorStorageComponent(role, false, itemFactory));
         addBaseComponent(InteractionContainerComponent.builder()

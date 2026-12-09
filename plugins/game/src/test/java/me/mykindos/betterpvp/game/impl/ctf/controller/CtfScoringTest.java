@@ -6,6 +6,7 @@ import me.mykindos.betterpvp.core.effects.EffectManager;
 import me.mykindos.betterpvp.core.framework.hat.PacketHatController;
 import me.mykindos.betterpvp.game.framework.ServerController;
 import me.mykindos.betterpvp.game.framework.manager.MapManager;
+import me.mykindos.betterpvp.game.framework.manager.PlayerListManager;
 import me.mykindos.betterpvp.game.framework.model.attribute.bound.AllowLateJoinsAttribute;
 import me.mykindos.betterpvp.game.framework.model.attribute.bound.RespawnsAttribute;
 import me.mykindos.betterpvp.game.framework.model.attribute.team.AutoBalanceOnDeathAttribute;
@@ -70,7 +71,7 @@ class CtfScoringTest {
     void setUp() throws Exception {
         server = MockBukkit.mock();
         // Real teams from the game's own setup, with the attributes a match would inject made here
-        game = spy(new CaptureTheFlag(mock(CtfMatch.Factory.class)));
+        game = spy(new CaptureTheFlag(mock(CtfMatch.Factory.class), () -> mock(PlayerListManager.class), mock(ClientManager.class)));
         doReturn(configuration).when(game).getConfiguration();
         final ScoreToWinAttribute scoreToWin = create(ScoreToWinAttribute.class);
         scoreToWin.setValue(3);

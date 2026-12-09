@@ -3,7 +3,9 @@ package me.mykindos.betterpvp.clans.clans.core.menu;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.core.mailbox.ClanMailbox;
 import me.mykindos.betterpvp.clans.clans.core.mailbox.ClanMailboxButton;
+import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
 import me.mykindos.betterpvp.clans.clans.core.vault.ClanVault;
+import me.mykindos.betterpvp.clans.clans.core.vault.restriction.ClanVaultRestrictions;
 import me.mykindos.betterpvp.clans.clans.menus.buttons.EnergyButton;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
@@ -31,13 +33,18 @@ public class CoreMenu extends AbstractGui implements Windowed {
     private final Player player;
     private final ItemFactory itemFactory;
     private final ClientManager clientManager;
+    private final ClanInventories inventories;
+    private final ClanVaultRestrictions vaultRestrictions;
 
-    public CoreMenu(Clan clan, Player player, ItemFactory itemFactory, ClientManager clientManager) {
+    public CoreMenu(Clan clan, Player player, ItemFactory itemFactory, ClientManager clientManager,
+                    ClanInventories inventories, ClanVaultRestrictions vaultRestrictions) {
         super(9, 3);
         this.clan = clan;
         this.player = player;
         this.itemFactory = itemFactory;
         this.clientManager = clientManager;
+        this.inventories = inventories;
+        this.vaultRestrictions = vaultRestrictions;
         populate();
     }
 
@@ -80,12 +87,12 @@ public class CoreMenu extends AbstractGui implements Windowed {
                 return;
             }
 
-            vault.show(viewer, this);
+            vault.show(viewer, inventories, vaultRestrictions, this);
             new SoundEffect(Sound.BLOCK_CHEST_OPEN, 0.8F, 0.7F).play(viewer.getLocation());
         }));
 
         final ClanMailbox mailbox = clan.getCore().getMailbox();
-        setItem(15, new ClanMailboxButton(mailbox, itemFactory, this));
+        setItem(15, new ClanMailboxButton(mailbox, itemFactory, inventories, this));
 
 
         setBackground(Menu.BACKGROUND_ITEM);

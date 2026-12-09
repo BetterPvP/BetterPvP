@@ -5,6 +5,8 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanRelation;
 import me.mykindos.betterpvp.clans.clans.core.ClanCore;
+import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
+import me.mykindos.betterpvp.clans.clans.core.vault.restriction.ClanVaultRestrictions;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -133,7 +135,8 @@ class ClansWorldPinsTest {
                         items, itemFactory),
                 new ClanWorldEnvironmentListener(clanManager, clientManager, tags, zones, rules, blocks),
                 new ClansWorldListener(clanManager, clientManager, clans,
-                        mock(EffectManager.class), mock(EnergyService.class), itemFactory, zones));
+                        mock(EffectManager.class), mock(EnergyService.class), itemFactory, zones,
+                        mock(ClanInventories.class), mock(ClanVaultRestrictions.class)));
     }
 
     @Test

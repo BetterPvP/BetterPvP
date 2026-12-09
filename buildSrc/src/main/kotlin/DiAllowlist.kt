@@ -3,8 +3,10 @@ import java.io.File
 /**
  * Everything is built by Dagger: no main source imports Guice or Reflections or calls `getInjector()`, except the
  * files listed in `di-allowlist` at the repository root. Nor does it look services up as a locator:
- * `getPlugin(X.class)` followed by `.getServices()`, or a static field set from `getServices()`. Services reach a class
- * through its constructor. A plugin reading its own component in `onEnable` is fine.
+ * `getPlugin(X.class)` followed by `.getServices()`, a static field set from `getServices()`, or a plugin's Dagger
+ * component read outside a plugin's main class (`getPlugin(X.class).getComponent()`, `x.getComponent().foo()`, or a
+ * `...Component` variable set from `x.getComponent()`). Services reach a class through its constructor. A plugin's main
+ * class reading its own component, or another plugin's to pass into its own, is fine.
  * A file that does any of this and isn't listed fails the check.
  * A listed file that is free of them only prints a hint, so pull requests that clean up a file don't all have to
  * edit the one shared list. `-PupdateDiAllowlist` drops those entries. Nothing ever adds one.
@@ -18,6 +20,13 @@ object DiAllowlist {
     /** Matched against the whole file, since a lookup is often wrapped over two lines. */
     private val LOCATOR = Regex("""getPlugin\(\s*[\w.]+\.class\s*\)\s*\.getServices\(\)""" +
             """|\bstatic\s+(final\s+)?[\w.<>, ?]+\s+\w+\s*=[^;]*\.getServices\(\)""")
+
+    /** A plugin's Dagger component used as a locator. Checked only outside a plugin's main class. */
+    private val COMPONENT = Regex("""getPlugin\(\s*[\w.]+\.class\s*\)\s*\.getComponent\(\)""" +
+            """|\.getComponent\(\)\s*\.\s*[a-z]\w*\(\s*\)""" +
+            """|\b\w+Component\s+\w+\s*=\s*\w+\.getComponent\(\)\s*;""")
+
+    private val MAIN_CLASS = Regex("""\bclass\s+\w+\s+extends\s+(BPvPPlugin|JavaPlugin)\b""")
 
     const val FILE = "di-allowlist"
 
@@ -39,7 +48,9 @@ object DiAllowlist {
 
     private fun offends(file: File): Boolean {
         val text = file.readText()
-        return LOCATOR.containsMatchIn(text) || text.lineSequence().any { PATTERN.containsMatchIn(it.trim()) }
+        return LOCATOR.containsMatchIn(text)
+                || (!MAIN_CLASS.containsMatchIn(text) && COMPONENT.containsMatchIn(text))
+                || text.lineSequence().any { PATTERN.containsMatchIn(it.trim()) }
     }
 
     /** Removes the entries that are free of them, keeping every comment and the order of the rest. */

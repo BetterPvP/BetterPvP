@@ -53,7 +53,7 @@ class LocalClanWriterTest {
         territories = harness.getComponent().clanTerritoryStore();
         pillageStore = harness.getComponent().clanPillageStore();
         writer = new LocalClanWriter(repository, members, relations, territories, pillageStore,
-                harness.getComponent()::campPermissions);
+                harness.getComponent()::campPermissions, harness.getComponent().pillageHandler());
         wolves = created(1, "Wolves");
         bears = created(2, "Bears");
     }

@@ -5,6 +5,7 @@ import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
+import me.mykindos.betterpvp.clans.clans.pillage.PillageHandler;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
@@ -19,6 +20,9 @@ import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
 
@@ -32,18 +36,22 @@ public class LocalClanWriter implements ClanWriter {
     private final ClanTerritoryStore territories;
     private final ClanPillageStore pillageStore;
     private final Provider<CampPermissions> campPermissions;
+    private final PillageHandler pillages;
+    /** The pillages this writer started, by pillager and pillaged id. Each ends as its finish time passes. */
+    private final Map<List<Long>, Pillage> started = new HashMap<>();
 
     @Inject
     LocalClanWriter(@NotNull ClanRepository repository, @NotNull ClanMemberStore members,
                     @NotNull ClanRelationStore relations, @NotNull ClanTerritoryStore territories,
                     @NotNull ClanPillageStore pillageStore,
-                    @NotNull Provider<CampPermissions> campPermissions) {
+                    @NotNull Provider<CampPermissions> campPermissions, @NotNull PillageHandler pillages) {
         this.repository = repository;
         this.members = members;
         this.relations = relations;
         this.territories = territories;
         this.pillageStore = pillageStore;
         this.campPermissions = campPermissions;
+        this.pillages = pillages;
     }
 
     @Override
@@ -190,8 +198,20 @@ public class LocalClanWriter implements ClanWriter {
         relations.updateDominance(killer, killerEnemy);
     }
 
+    /**
+     * Refused while a pillage between the two clans is running, as the Clans service does. The start runs a tick later,
+     * so a pillage this writer started is counted as running from the moment it answers.
+     */
     @Override
     public @NotNull CompletableFuture<Boolean> pillage(@NotNull Pillage pillage) {
+        final List<Long> pair = List.of(pillage.getPillager().getId(), pillage.getPillaged().getId());
+        final Pillage running = started.get(pair);
+        final long now = System.currentTimeMillis();
+        if ((running != null && running.getPillageFinishTime() > now)
+                || pillages.isPillaging(pillage.getPillager(), pillage.getPillaged())) {
+            return CompletableFuture.completedFuture(false);
+        }
+        started.put(pair, pillage);
         relations.deleteClanEnemy(pillage.getPillager(), new ClanEnemy(pillage.getPillaged(), 0));
         relations.deleteClanEnemy(pillage.getPillaged(), new ClanEnemy(pillage.getPillager(), 0));
         pillageStore.savePillage(pillage);

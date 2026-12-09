@@ -4,6 +4,7 @@ import jakarta.inject.Provider;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.core.storage.LocalClanInventories;
 import me.mykindos.betterpvp.clans.clans.core.storage.ServiceClanInventories;
+import me.mykindos.betterpvp.clans.clans.pillage.PillageHandler;
 import me.mykindos.betterpvp.clans.clans.repository.ClanMemberStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanPillageStore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
@@ -83,7 +84,7 @@ class ClanWritingTest {
         final ClanRelationStore relations = mock(ClanRelationStore.class);
         final ClanTerritoryStore territories = mock(ClanTerritoryStore.class);
         final LocalClanWriter writer = new LocalClanWriter(repository, mock(ClanMemberStore.class), relations,
-                territories, mock(ClanPillageStore.class), mock(Provider.class));
+                territories, mock(ClanPillageStore.class), mock(Provider.class), mock(PillageHandler.class));
         final Clan clan = clan(1L);
         final ClanEnemy enemy = new ClanEnemy(clan(2L), 40);
 

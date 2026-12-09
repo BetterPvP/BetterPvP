@@ -88,7 +88,8 @@ public class PillageListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPillageStart(PillageStartEvent event) {
-        // The Clans service started it and ended the enmity, and its announcement may have reached this server first
+        // The Clans service started it and ended the enmity, and on a networked server its announcement has usually
+        // made this server track the pillage already
         Pillage pillage = event.getPillage();
         pillageHandler.startPillage(pillage);
 

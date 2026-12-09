@@ -34,6 +34,8 @@ import net.kyori.adventure.text.TranslationArgument;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.metadata.FixedMetadataValue;
@@ -108,6 +110,27 @@ class PillageFlowTest {
         verify(harness.getServices().offlineMessagesHandler()).sendOfflineMessage(eq(defender.getUniqueId()),
                 eq(OfflineMessage.Action.CLAN_PILLAGE), anyString(), any(Object[].class));
         assertTrue(pillage.getSiegedBar().viewers().iterator().hasNext(), "The pillaged clan sees its bar");
+    }
+
+    @Test
+    void twoKillsInOneTickStartThePillageOnce() {
+        final List<PillageStartEvent> started = new ArrayList<>();
+        // A mock listener, so no listener class of the tests sits in the pillage package
+        harness.getServer().getPluginManager().registerEvent(PillageStartEvent.class, mock(Listener.class),
+                EventPriority.MONITOR, (listener, event) -> {
+                    // Every custom event shares one handler list
+                    if (event instanceof PillageStartEvent start) {
+                        started.add(start);
+                    }
+                },
+                harness.getPlugin());
+
+        harness.getComponent().clanDominance().applyDominance(bears, wolves);
+        harness.getComponent().clanDominance().applyDominance(bears, wolves);
+        harness.tick();
+        harness.tick();
+
+        assertEquals(1, started.size(), "Half the bank is taken once");
     }
 
     @Test

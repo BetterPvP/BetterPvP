@@ -276,6 +276,52 @@ class ServiceClanWriterTest {
         assertFalse(writer.pillage(pillage).join());
     }
 
+    @Test
+    void aPillageTheServiceAnsweredTooLateForStartsWhenItWasStored() {
+        final Pillage pillage = new Pillage(clan(1L), clan(2L));
+        pillage.setPillageFinishTime(5000L);
+        bus.answer = null;
+
+        when(feed.isPillageStored(1L, 2L, 5000L)).thenReturn(CompletableFuture.completedFuture(true));
+        assertTrue(writer.pillage(pillage).join(), "It started, so this server runs its start");
+
+        when(feed.isPillageStored(1L, 2L, 5000L)).thenReturn(CompletableFuture.completedFuture(false));
+        assertFalse(writer.pillage(pillage).join());
+    }
+
+    @Test
+    void aCreateTheServiceAnsweredTooLateForIsKeptWhenItWasMade() {
+        final Clan clan = clan(4L);
+        when(clan.getName()).thenReturn("Wolves");
+        bus.answer = null;
+        when(feed.isStored(4L)).thenReturn(CompletableFuture.completedFuture(true));
+
+        assertTrue(writer.create(clan).join());
+        verify(feed, never()).forgetUnmade(clan);
+    }
+
+    @Test
+    void aCreateTheServiceNeverAnsweredAndNeverMadeIsLetGo() {
+        final Clan clan = clan(4L);
+        when(clan.getName()).thenReturn("Wolves");
+        bus.answer = null;
+        when(feed.isStored(4L)).thenReturn(CompletableFuture.completedFuture(false));
+
+        assertFalse(writer.create(clan).join());
+        verify(feed).forgetUnmade(clan);
+    }
+
+    @Test
+    void theServicesAnswerIsTakenAsSoonAsItArrives() {
+        // A transport that only completes a request once its timeout has passed
+        bus.slowRequests = true;
+        final Pillage pillage = new Pillage(clan(1L), clan(2L));
+        pillage.setPillageFinishTime(5000L);
+
+        assertTrue(writer.pillage(pillage).isDone());
+        assertTrue(writer.drainEnergy(clan(1L), 9).isDone());
+    }
+
     private void assertSent(ClanOp op, long clan, Long other, String name, String value) {
         final ClanMutation sent = bus.lastMutation();
         assertEquals(op, sent.getOp());
@@ -309,6 +355,8 @@ class ServiceClanWriterTest {
         private ClanReply answer = ClanReply.applied(1L);
         /** When set, the next request is answered by completing this instead. */
         private CompletableFuture<List<BusMessage>> pending;
+        /** When set, a request never completes, and only an ask is answered. */
+        private boolean slowRequests;
 
         ClanMutation lastMutation() {
             return ClanMutation.fromPayload(requests.getLast().getPayload());
@@ -321,6 +369,9 @@ class ServiceClanWriterTest {
         @Override
         public @NotNull CompletableFuture<List<BusMessage>> request(@NotNull BusMessage message, @NotNull Duration timeout) {
             requests.add(message);
+            if (slowRequests) {
+                return new CompletableFuture<>();
+            }
             if (pending != null) {
                 final CompletableFuture<List<BusMessage>> next = pending;
                 pending = null;
@@ -331,6 +382,16 @@ class ServiceClanWriterTest {
             }
             final Map<String, String> payload = answer.toPayload();
             return CompletableFuture.completedFuture(List.of(message.replyWith(payload)));
+        }
+
+        @Override
+        public @NotNull CompletableFuture<Optional<BusMessage>> ask(@NotNull BusMessage message,
+                                                                   @NotNull Duration timeout) {
+            if (!slowRequests) {
+                return MessageBus.super.ask(message, timeout);
+            }
+            requests.add(message);
+            return CompletableFuture.completedFuture(Optional.of(message.replyWith(answer.toPayload())));
         }
 
         @Override

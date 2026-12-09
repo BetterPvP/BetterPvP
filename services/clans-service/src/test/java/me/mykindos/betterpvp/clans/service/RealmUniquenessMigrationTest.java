@@ -31,7 +31,7 @@ class RealmUniquenessMigrationTest {
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
 
     @Test
-    void duplicatesKeepTheOldestRowAndTheRestAreRecorded() throws Exception {
+    void duplicatesKeepTheLeaderOrTheOldestRowAndTheRestAreRecorded() throws Exception {
         try (Connection connection = DriverManager.getConnection(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(),
                 POSTGRES.getPassword()); Statement statement = connection.createStatement()) {
             // The tables as they were before this migration
@@ -52,12 +52,12 @@ class RealmUniquenessMigrationTest {
             // Each row takes its own clan's realm
             assertEquals("1,1,2", column(statement,
                     "SELECT realm FROM clan_territory ORDER BY clan, chunk"));
-            // The row written first stays: clan 1's claim, and clan 2's membership of p
+            // The claim written first stays, and p stays in the clan they lead
             assertEquals("1:world/0/0,2:world/1/0,3:world/0/0", column(statement,
                     "SELECT clan || ':' || chunk FROM clan_territory ORDER BY clan, chunk"));
-            assertEquals("1:q,2:p,3:p", column(statement,
+            assertEquals("1:p,1:q,3:p", column(statement,
                     "SELECT clan || ':' || member FROM clan_members ORDER BY clan, member"));
-            assertEquals("clan_members:1:p:kept 2,clan_territory:2:world/0/0:kept 1", column(statement,
+            assertEquals("clan_members:2:p:kept 1,clan_territory:2:world/0/0:kept 1", column(statement,
                     "SELECT source || ':' || clan || ':' || value || ':kept ' || kept_clan FROM clan_dropped_duplicates "
                             + "ORDER BY source"));
 
@@ -65,6 +65,35 @@ class RealmUniquenessMigrationTest {
                     "INSERT INTO clan_territory (clan, chunk, realm) VALUES (2, 'world/0/0', 1)"));
             assertThrows(SQLException.class, () -> statement.execute(
                     "INSERT INTO clan_members (clan, member, rank, realm) VALUES (1, 'p', 'MEMBER', 1)"));
+        }
+    }
+
+    @Test
+    void noClanIsLeftWithoutALeaderOrTheChunkItsCoreStandsIn() throws Exception {
+        try (Connection connection = DriverManager.getConnection(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(),
+                POSTGRES.getPassword()); Statement statement = connection.createStatement()) {
+            statement.execute("DROP TABLE IF EXISTS clan_dropped_duplicates, clan_members, clan_territory, clans CASCADE");
+            for (String table : tablesBefore()) {
+                statement.execute(table);
+            }
+            // Bravo's core stands in chunk (-1, 0), which Alpha claimed first. Charlie's is stored badly.
+            // Delta had no leader before the migration, and loses no one to it
+            statement.execute("INSERT INTO clans (id, realm, name, home) VALUES (1, 1, 'Alpha', NULL), "
+                    + "(2, 1, 'Bravo', 'world, -3.5, 64.0, 7.5, 90.0, 0.0'), (3, 1, 'Charlie', 'nowhere'), "
+                    + "(4, 1, 'Delta', NULL)");
+            statement.execute("INSERT INTO clan_territory (clan, chunk) VALUES (1, 'world/ -1/ 0'), "
+                    + "(2, 'world/ -1/ 0'), (3, 'world/ 5/ 5'), (1, 'world/ 5/ 5')");
+            // p leads Alpha and Bravo. t is in Alpha first, but is all of Charlie and its leader.
+            statement.execute("INSERT INTO clan_members (clan, member, rank) VALUES (1, 'p', 'LEADER'), "
+                    + "(1, 'q', 'MEMBER'), (2, 's', 'MEMBER'), (2, 'r', 'ADMIN'), (2, 'p', 'LEADER'), "
+                    + "(1, 't', 'RECRUIT'), (3, 't', 'LEADER'), (4, 'u', 'ADMIN')");
+
+            statement.execute(Files.readString(MIGRATIONS.resolve("V20261130_1__Clan_realm_uniqueness.sql")));
+
+            assertEquals("1:p:LEADER,1:q:MEMBER,2:r:LEADER,2:s:MEMBER,3:t:LEADER,4:u:ADMIN", column(statement,
+                    "SELECT clan || ':' || member || ':' || rank FROM clan_members ORDER BY clan, member"));
+            assertEquals("2:world/ -1/ 0,3:world/ 5/ 5", column(statement,
+                    "SELECT clan || ':' || chunk FROM clan_territory ORDER BY clan, chunk"));
         }
     }
 

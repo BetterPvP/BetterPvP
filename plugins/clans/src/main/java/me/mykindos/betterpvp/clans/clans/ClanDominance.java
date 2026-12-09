@@ -6,6 +6,7 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.events.ClanDominanceChangeEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
+import me.mykindos.betterpvp.clans.clans.pillage.PillageHandler;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRelationStore;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
@@ -31,14 +32,16 @@ public class ClanDominance {
     private final Map<Integer, Double> dominanceScale;
     private final Provider<ClanWriter> writer;
     private final TypedConfig<ClanRulesConfig> rules;
+    private final PillageHandler pillages;
 
     @Inject
     ClanDominance(Clans clans, ClanRelationStore relations, Provider<ClanWriter> writer,
-                  TypedConfig<ClanRulesConfig> rules) {
+                  TypedConfig<ClanRulesConfig> rules, PillageHandler pillages) {
         this.clans = clans;
         this.dominanceScale = relations.getDominanceScale();
         this.writer = writer;
         this.rules = rules;
+        this.pillages = pillages;
     }
 
     /**
@@ -122,7 +125,8 @@ public class ClanDominance {
 
     /**
      * Asks the Clans service to start the pillage, and starts it here only when this request is the one that did. Kills
-     * on two servers at once can both reach full dominance, and the pillage must start once.
+     * on two servers at once can both reach full dominance, and the pillage must start once. The service announces the
+     * pillage before it answers, so this server may already track it, and the start then runs on that one.
      */
     private void startPillage(IClan killer, IClan killed) {
         final Pillage pillage = new Pillage(killer, killed);
@@ -132,7 +136,8 @@ public class ClanDominance {
         pillage.setAbsolutionFinishTime(pillage.getPillageFinishTime());
         writer.get().pillage(pillage).thenAccept(started -> {
             if (started) {
-                UtilServer.runTask(clans, () -> UtilServer.callEvent(new PillageStartEvent(pillage)));
+                UtilServer.runTask(clans, () -> UtilServer.callEvent(new PillageStartEvent(
+                        pillages.getPillage(killer, killed).orElse(pillage))));
             }
         });
     }

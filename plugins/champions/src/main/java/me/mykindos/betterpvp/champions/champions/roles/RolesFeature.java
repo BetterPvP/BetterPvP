@@ -16,24 +16,15 @@ import me.mykindos.betterpvp.champions.item.PortableMageSelector;
 import me.mykindos.betterpvp.champions.item.PortableRangerSelector;
 import me.mykindos.betterpvp.champions.item.PortableWarlockSelector;
 import me.mykindos.betterpvp.champions.item.component.armor.RoleArmorComponentListener;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
-import me.mykindos.betterpvp.core.framework.feature.FeatureContent;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 import me.mykindos.betterpvp.core.item.BaseItem;
-import me.mykindos.betterpvp.core.utilities.model.Reloadable;
-import org.bukkit.event.Listener;
 
-import java.util.Collection;
 import java.util.List;
 
 /**
  * Roles: picking a class from armour, kit selectors and portable selectors, role effects, role stats and {@code /kit}.
  */
-public final class RolesFeature implements Feature {
-
-    private final List<Listener> listeners;
-    private final List<Command> commands;
-    private final List<BaseItem> items;
+public final class RolesFeature extends BaseFeature {
 
     @Inject
     RolesFeature(ClassSelectorListener classSelectorListener,
@@ -51,33 +42,13 @@ public final class RolesFeature implements Feature {
             PortableMageSelector portableMageSelector,
             PortableRangerSelector portableRangerSelector,
             PortableWarlockSelector portableWarlockSelector) {
-        this.listeners = List.of(classSelectorListener, roleArmorListener, roleListener, roleStatListener,
-                roleStatsListener, assassinListener, roleArmorComponentListener, kitSelectorListener);
-        this.commands = List.of(kitCommand);
-        this.items = List.of(portableAssassinSelector, portableBruteSelector, portableKnightSelector,
+        List<BaseItem> items = List.of(portableAssassinSelector, portableBruteSelector, portableKnightSelector,
                 portableMageSelector, portableRangerSelector, portableWarlockSelector);
-    }
-
-    @Override
-    public Collection<Listener> listeners() {
-        return listeners;
-    }
-
-    @Override
-    public Collection<Command> commands() {
-        return commands;
-    }
-
-    @Override
-    public Collection<Reloadable> reloadables() {
-        return items.stream().filter(Reloadable.class::isInstance).map(Reloadable.class::cast).toList();
-    }
-
-    @Override
-    public FeatureContent content() {
-        return FeatureContent.builder()
-                .items(items)
-                .build();
+        listen(classSelectorListener, roleArmorListener, roleListener, roleStatListener, roleStatsListener,
+                assassinListener, roleArmorComponentListener, kitSelectorListener);
+        command(kitCommand);
+        reloadAny(items);
+        provide().items(items);
     }
 
 }

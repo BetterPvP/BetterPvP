@@ -3,34 +3,17 @@ package me.mykindos.betterpvp.champions.achievements;
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.champions.achievements.categories.ChampionsCategory;
 import me.mykindos.betterpvp.champions.achievements.impl.UseAllSkillsAchievement;
-import me.mykindos.betterpvp.core.client.achievements.IAchievement;
-import me.mykindos.betterpvp.core.client.achievements.category.IAchievementCategory;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
-import me.mykindos.betterpvp.core.framework.feature.FeatureContent;
-
-import java.util.List;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
 /**
  * The Champions achievement category and its achievements.
  */
-public final class AchievementsFeature implements Feature {
-
-    private final List<IAchievementCategory> categories;
-    private final List<IAchievement> achievements;
+public final class AchievementsFeature extends BaseFeature {
 
     @Inject
     AchievementsFeature(ChampionsCategory championsCategory,
             UseAllSkillsAchievement useAllSkillsAchievement) {
-        this.categories = List.of(championsCategory);
-        this.achievements = List.of(useAllSkillsAchievement);
-    }
-
-    @Override
-    public FeatureContent content() {
-        return FeatureContent.builder()
-                .achievementCategories(categories)
-                .achievements(achievements)
-                .build();
+        provide().achievementCategories(championsCategory).achievements(useAllSkillsAchievement);
     }
 
 }

@@ -3,9 +3,10 @@ package me.mykindos.betterpvp.service.lease;
 import io.nats.client.Connection;
 import io.nats.client.JetStreamManagement;
 import io.nats.client.Nats;
+import io.nats.client.api.StorageType;
 import io.nats.client.api.StreamConfiguration;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.GenericContainer;
@@ -26,12 +27,12 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 class BucketReplicasClusterTest {
 
     private static final Duration TTL = Duration.ofSeconds(6);
-    private static final List<GenericContainer<?>> NODES = new ArrayList<>();
-    private static Network network;
-    private static Connection connection;
+    private final List<GenericContainer<?>> nodes = new ArrayList<>();
+    private Network network;
+    private Connection connection;
 
-    @BeforeAll
-    static void startCluster() throws Exception {
+    @BeforeEach
+    void startCluster() throws Exception {
         assumeTrue(DockerClientFactory.instance().isDockerAvailable(), "Docker is not running");
         network = Network.newNetwork();
         for (String node : List.of("n1", "n2", "n3")) {
@@ -43,20 +44,20 @@ class BucketReplicasClusterTest {
                             "--routes", "nats://n1:6222,nats://n2:6222,nats://n3:6222")
                     .withExposedPorts(4222)
                     .waitingFor(Wait.forLogMessage(".*Server is ready.*", 1));
-            NODES.add(container);
+            nodes.add(container);
         }
-        NODES.parallelStream().forEach(GenericContainer::start);
-        final GenericContainer<?> first = NODES.getFirst();
+        nodes.parallelStream().forEach(GenericContainer::start);
+        final GenericContainer<?> first = nodes.getFirst();
         connection = Nats.connect("nats://" + first.getHost() + ":" + first.getMappedPort(4222));
-        awaitJetStream(connection.jetStreamManagement());
+        awaitThreeJetStreamPeers(connection.jetStreamManagement());
     }
 
-    @AfterAll
-    static void stopCluster() throws Exception {
+    @AfterEach
+    void stopCluster() throws Exception {
         if (connection != null) {
             connection.close();
         }
-        NODES.forEach(GenericContainer::stop);
+        nodes.forEach(GenericContainer::stop);
         if (network != null) {
             network.close();
         }
@@ -95,16 +96,26 @@ class BucketReplicasClusterTest {
         }
     }
 
-    /** A cluster answers JetStream calls only once it has elected a leader. */
-    private static void awaitJetStream(JetStreamManagement streams) throws InterruptedException {
-        final long deadline = System.currentTimeMillis() + 30_000;
+    /**
+     * A cluster answers JetStream calls once it has a meta leader, but places a stream on three nodes only once all
+     * three have joined it, so a three-replica probe stream is retried until it can be made.
+     */
+    private static void awaitThreeJetStreamPeers(JetStreamManagement streams) throws Exception {
+        final StreamConfiguration probe = StreamConfiguration.builder()
+                .name("probe")
+                .subjects("probe")
+                .storageType(StorageType.Memory)
+                .replicas(3)
+                .build();
+        final long deadline = System.currentTimeMillis() + 60_000;
         while (true) {
             try {
-                streams.getAccountStatistics();
+                streams.addStream(probe);
+                streams.deleteStream("probe");
                 return;
             } catch (Exception notYet) {
                 if (System.currentTimeMillis() > deadline) {
-                    throw new IllegalStateException("The NATS cluster never offered JetStream", notYet);
+                    throw new IllegalStateException("The NATS cluster never had three JetStream peers", notYet);
                 }
                 Thread.sleep(250);
             }

@@ -37,7 +37,7 @@ class AchievementsModuleTest {
                 .filter(type -> !type.isAnnotationPresent(Deprecated.class))
                 .map(Class::getName)
                 .collect(Collectors.toCollection(TreeSet::new));
-        assertEquals(found, parameters("achievements", "loaders"));
+        assertEquals(found, parameters(IAchievement.class, IConfigAchievementLoader.class));
     }
 
     @Test
@@ -47,13 +47,13 @@ class AchievementsModuleTest {
                 .filter(AchievementsModuleTest::concrete)
                 .map(Class::getName)
                 .collect(Collectors.toCollection(TreeSet::new));
-        assertEquals(found, parameters("categories"));
+        assertEquals(found, parameters(IAchievementCategory.class));
     }
 
     @Test
     void eachSubCategoryIsNestedUnderTheCategoryItNames() throws ReflectiveOperationException {
         final Set<IAchievementCategory> categories = new HashSet<>();
-        for (Class<?> type : listed("categories")) {
+        for (Class<?> type : listed(IAchievementCategory.class)) {
             final Constructor<?> constructor = type.getDeclaredConstructor();
             constructor.setAccessible(true);
             categories.add((IAchievementCategory) constructor.newInstance());
@@ -79,16 +79,17 @@ class AchievementsModuleTest {
         return !Modifier.isAbstract(type.getModifiers()) && !type.isInterface();
     }
 
-    private static Set<Class<?>> listed(String... methods) {
-        final Set<String> names = Set.of(methods);
+    // The classes the module binds into the set of each given type
+    private static Set<Class<?>> listed(Class<?>... boundTypes) {
+        final Set<Class<?>> types = Set.of(boundTypes);
         return Arrays.stream(AchievementsModule.class.getDeclaredMethods())
-                .filter(method -> names.contains(method.getName()))
-                .flatMap(method -> Arrays.stream(method.getParameterTypes()))
+                .filter(method -> !method.isSynthetic() && types.contains(method.getReturnType()))
+                .map(method -> method.getParameterTypes()[0])
                 .collect(Collectors.toSet());
     }
 
-    private static Set<String> parameters(String... methods) {
-        return listed(methods).stream().map(Class::getName).collect(Collectors.toCollection(TreeSet::new));
+    private static Set<String> parameters(Class<?>... boundTypes) {
+        return listed(boundTypes).stream().map(Class::getName).collect(Collectors.toCollection(TreeSet::new));
     }
 
 }

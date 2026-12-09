@@ -1,8 +1,8 @@
 package me.mykindos.betterpvp.progression.profession.skill;
 
+import dagger.Binds;
 import dagger.Module;
-import dagger.Provides;
-import dagger.multibindings.ElementsIntoSet;
+import dagger.multibindings.IntoSet;
 import me.mykindos.betterpvp.progression.profession.skill.fishing.aggressiverodder.AggressiveRodder;
 import me.mykindos.betterpvp.progression.profession.skill.fishing.attributes.BaitMultiplierAttribute;
 import me.mykindos.betterpvp.progression.profession.skill.fishing.attributes.BaitRadiusAttribute;
@@ -50,8 +50,6 @@ import me.mykindos.betterpvp.progression.profession.skill.woodcutting.sapling.Pa
 import me.mykindos.betterpvp.progression.profession.skill.woodcutting.sapling.SpruceSaplingSkill;
 import me.mykindos.betterpvp.progression.profession.skill.woodcutting.treecompactor.TreeCompactor;
 
-import java.util.Set;
-
 /**
  * Every profession skill and attribute, so the node registry can look them up by their {@code @NodeId}.
  * A new skill or attribute goes in here, and {@code ProgressionFeatureBindingTest} fails until it does.
@@ -59,54 +57,142 @@ import java.util.Set;
 @Module
 public interface ProfessionNodesModule {
 
-    @Provides
-    @ElementsIntoSet
-    static Set<IProfessionSkill> skills(AcaciaSaplingSkill acaciaSaplingSkill, AggressiveRodder aggressiveRodder,
-            BaseFishing baseFishing, BirchSaplingSkill birchSaplingSkill, BuriedCache buriedCache,
-            CherrySaplingSkill cherrySaplingSkill, DarkOakSaplingSkill darkOakSaplingSkill, ExpertBaiter expertBaiter,
-            GildedDiscovery gildedDiscovery, JungleSaplingSkill jungleSaplingSkill,
-            MangroveSaplingSkill mangroveSaplingSkill, NoMoreMobs noMoreMobs, PaleOakSaplingSkill paleOakSaplingSkill,
-            SpruceSaplingSkill spruceSaplingSkill, Swiftness swiftness, TreeCompactor treeCompactor) {
-        return Set.of(acaciaSaplingSkill, aggressiveRodder, baseFishing, birchSaplingSkill, buriedCache,
-                cherrySaplingSkill, darkOakSaplingSkill, expertBaiter, gildedDiscovery, jungleSaplingSkill,
-                mangroveSaplingSkill, noMoreMobs, paleOakSaplingSkill, spruceSaplingSkill, swiftness, treeCompactor);
-    }
+    @Binds @IntoSet
+    IProfessionSkill acaciaSaplingSkill(AcaciaSaplingSkill skill);
 
-    @Provides
-    @ElementsIntoSet
-    static Set<IProfessionAttribute> attributes(BaitDurationAttribute baitDurationAttribute,
-            BaitMultiplierAttribute baitMultiplierAttribute,
-            BaitNonConsumptionChanceAttribute baitNonConsumptionChanceAttribute, BaitRadiusAttribute baitRadiusAttribute,
-            BarkChanceAttribute barkChanceAttribute, CatchSpeedAttribute catchSpeedAttribute,
-            CatchSpeedNearbyAttribute catchSpeedNearbyAttribute, CatchWeightAttribute catchWeightAttribute,
-            FishingDoubleTreasureChanceAttribute fishingDoubleTreasureChanceAttribute,
-            FishingDurabilityReductionAttribute fishingDurabilityReductionAttribute,
-            FishingIncreasedExperienceAttribute fishingIncreasedExperienceAttribute,
-            FishingTreasureChanceAttribute fishingTreasureChanceAttribute, ForestFlourisher forestFlourisher,
-            FortuneAttribute fortuneAttribute, GoldenChanceAttribute goldenChanceAttribute,
-            GoldenYieldAttribute goldenYieldAttribute,
-            MiningIncreasedExperienceAttribute miningIncreasedExperienceAttribute,
-            MiningPickaxePreservationAttribute miningPickaxePreservationAttribute,
-            OreInfusionAttribute oreInfusionAttribute, SalvagersTouchAttribute salvagersTouchAttribute,
-            StoneEfficiencyAttribute stoneEfficiencyAttribute, TreasureTriggerAttribute treasureTriggerAttribute,
-            TreeFellerCooldownAttribute treeFellerCooldownAttribute,
-            WoodcuttingAutoReplantAttribute woodcuttingAutoReplantAttribute,
-            WoodcuttingBarkMultiplierAttribute woodcuttingBarkMultiplierAttribute,
-            WoodcuttingCompactedLogAttribute woodcuttingCompactedLogAttribute,
-            WoodcuttingDoubleTreasureChanceAttribute woodcuttingDoubleTreasureChanceAttribute,
-            WoodcuttingExtraLogsAttribute woodcuttingExtraLogsAttribute,
-            WoodcuttingIncreasedExperienceAttribute woodcuttingIncreasedExperienceAttribute,
-            WoodcuttingTreasureChanceAttribute woodcuttingTreasureChanceAttribute) {
-        return Set.of(baitDurationAttribute, baitMultiplierAttribute, baitNonConsumptionChanceAttribute,
-                baitRadiusAttribute, barkChanceAttribute, catchSpeedAttribute, catchSpeedNearbyAttribute,
-                catchWeightAttribute, fishingDoubleTreasureChanceAttribute, fishingDurabilityReductionAttribute,
-                fishingIncreasedExperienceAttribute, fishingTreasureChanceAttribute, forestFlourisher,
-                fortuneAttribute, goldenChanceAttribute, goldenYieldAttribute, miningIncreasedExperienceAttribute,
-                miningPickaxePreservationAttribute, oreInfusionAttribute, salvagersTouchAttribute,
-                stoneEfficiencyAttribute, treasureTriggerAttribute, treeFellerCooldownAttribute,
-                woodcuttingAutoReplantAttribute, woodcuttingBarkMultiplierAttribute, woodcuttingCompactedLogAttribute,
-                woodcuttingDoubleTreasureChanceAttribute, woodcuttingExtraLogsAttribute,
-                woodcuttingIncreasedExperienceAttribute, woodcuttingTreasureChanceAttribute);
-    }
+    @Binds @IntoSet
+    IProfessionSkill aggressiveRodder(AggressiveRodder skill);
+
+    @Binds @IntoSet
+    IProfessionSkill baseFishing(BaseFishing skill);
+
+    @Binds @IntoSet
+    IProfessionSkill birchSaplingSkill(BirchSaplingSkill skill);
+
+    @Binds @IntoSet
+    IProfessionSkill buriedCache(BuriedCache skill);
+
+    @Binds @IntoSet
+    IProfessionSkill cherrySaplingSkill(CherrySaplingSkill skill);
+
+    @Binds @IntoSet
+    IProfessionSkill darkOakSaplingSkill(DarkOakSaplingSkill skill);
+
+    @Binds @IntoSet
+    IProfessionSkill expertBaiter(ExpertBaiter skill);
+
+    @Binds @IntoSet
+    IProfessionSkill gildedDiscovery(GildedDiscovery skill);
+
+    @Binds @IntoSet
+    IProfessionSkill jungleSaplingSkill(JungleSaplingSkill skill);
+
+    @Binds @IntoSet
+    IProfessionSkill mangroveSaplingSkill(MangroveSaplingSkill skill);
+
+    @Binds @IntoSet
+    IProfessionSkill noMoreMobs(NoMoreMobs skill);
+
+    @Binds @IntoSet
+    IProfessionSkill paleOakSaplingSkill(PaleOakSaplingSkill skill);
+
+    @Binds @IntoSet
+    IProfessionSkill spruceSaplingSkill(SpruceSaplingSkill skill);
+
+    @Binds @IntoSet
+    IProfessionSkill swiftness(Swiftness skill);
+
+    @Binds @IntoSet
+    IProfessionSkill treeCompactor(TreeCompactor skill);
+
+    @Binds @IntoSet
+    IProfessionAttribute baitDurationAttribute(BaitDurationAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute baitMultiplierAttribute(BaitMultiplierAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute baitNonConsumptionChanceAttribute(BaitNonConsumptionChanceAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute baitRadiusAttribute(BaitRadiusAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute barkChanceAttribute(BarkChanceAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute catchSpeedAttribute(CatchSpeedAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute catchSpeedNearbyAttribute(CatchSpeedNearbyAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute catchWeightAttribute(CatchWeightAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute fishingDoubleTreasureChanceAttribute(FishingDoubleTreasureChanceAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute fishingDurabilityReductionAttribute(FishingDurabilityReductionAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute fishingIncreasedExperienceAttribute(FishingIncreasedExperienceAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute fishingTreasureChanceAttribute(FishingTreasureChanceAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute forestFlourisher(ForestFlourisher attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute fortuneAttribute(FortuneAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute goldenChanceAttribute(GoldenChanceAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute goldenYieldAttribute(GoldenYieldAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute miningIncreasedExperienceAttribute(MiningIncreasedExperienceAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute miningPickaxePreservationAttribute(MiningPickaxePreservationAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute oreInfusionAttribute(OreInfusionAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute salvagersTouchAttribute(SalvagersTouchAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute stoneEfficiencyAttribute(StoneEfficiencyAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute treasureTriggerAttribute(TreasureTriggerAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute treeFellerCooldownAttribute(TreeFellerCooldownAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute woodcuttingAutoReplantAttribute(WoodcuttingAutoReplantAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute woodcuttingBarkMultiplierAttribute(WoodcuttingBarkMultiplierAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute woodcuttingCompactedLogAttribute(WoodcuttingCompactedLogAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute woodcuttingDoubleTreasureChanceAttribute(WoodcuttingDoubleTreasureChanceAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute woodcuttingExtraLogsAttribute(WoodcuttingExtraLogsAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute woodcuttingIncreasedExperienceAttribute(WoodcuttingIncreasedExperienceAttribute attribute);
+
+    @Binds @IntoSet
+    IProfessionAttribute woodcuttingTreasureChanceAttribute(WoodcuttingTreasureChanceAttribute attribute);
 
 }

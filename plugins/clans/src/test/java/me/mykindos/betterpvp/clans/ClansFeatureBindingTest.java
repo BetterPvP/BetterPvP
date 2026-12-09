@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.clans;
 
+import me.mykindos.betterpvp.core.tips.Tip;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
@@ -16,7 +17,7 @@ class ClansFeatureBindingTest {
 
     @Test
     void everyListenerTickerAndCommandBelongsToAFeature() {
-        assertEquals(Set.of(), unboundHandlers(getClass().getPackageName()), "Not bound into any feature");
+        assertEquals(Set.of(), unboundHandlers(getClass().getPackageName(), Tip.class), "Not bound into any feature");
     }
 
     @Test

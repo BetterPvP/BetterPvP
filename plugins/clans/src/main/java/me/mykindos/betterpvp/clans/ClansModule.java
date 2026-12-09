@@ -61,6 +61,7 @@ import me.mykindos.betterpvp.clans.scene.ClansSceneFeature;
 import me.mykindos.betterpvp.clans.scene.ClansTextDisplayFeature;
 import me.mykindos.betterpvp.clans.settings.ClansSettingsFeature;
 import me.mykindos.betterpvp.clans.tips.ClanTipsFeature;
+import me.mykindos.betterpvp.clans.tips.ClanTipsModule;
 import me.mykindos.betterpvp.clans.world.TreeRespawnConfig;
 import me.mykindos.betterpvp.clans.world.TreeRespawnFeature;
 import me.mykindos.betterpvp.clans.world.aldenmark.AldenmarkFeature;
@@ -102,7 +103,7 @@ import me.mykindos.betterpvp.core.framework.feature.Feature;
 /**
  * The features of the Clans plugin and their settings. Each feature is built only on servers it runs on.
  */
-@Module
+@Module(includes = ClanTipsModule.class)
 interface ClansModule {
 
     @Binds

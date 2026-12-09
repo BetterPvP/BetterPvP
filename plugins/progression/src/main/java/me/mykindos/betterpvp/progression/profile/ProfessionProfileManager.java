@@ -51,6 +51,15 @@ public class ProfessionProfileManager extends Manager<String, ProfessionProfile>
         load(uuid, session, 5);
     }
 
+    /**
+     * Loads the profile of a player already here again. Their queued progress is written first, or the next gain would
+     * queue the older stored total over it.
+     */
+    public @NotNull CompletableFuture<Void> reloadProfile(@NotNull UUID uuid) {
+        final Object session = join(uuid);
+        return repository.flush(uuid).thenRunAsync(() -> loadProfile(uuid, session));
+    }
+
     private void load(UUID uuid, Object session, int attempts) {
         final ProfessionProfile profile = repository.loadProfileForGamer(uuid);
         synchronized (this) {

@@ -89,9 +89,6 @@ public class ClanChangeFeed {
         PILLAGES
     }
 
-    /** How many clans' reads are applied in one tick, so reading every clan again does not stall the server. */
-    private static final int APPLIED_PER_TICK = 25;
-
     private final Clans clans;
     private final ClanManager clanManager;
     private final ClanRepository repository;
@@ -280,10 +277,13 @@ public class ClanChangeFeed {
         }
     }
 
-    /** Applies the oldest reads, and comes back next tick for the rest, so every read lands in the order it was taken. */
+    /**
+     * Applies the 25 oldest reads, and comes back next tick for the rest, so reading every clan again does not stall
+     * the server and every read lands in the order it was taken.
+     */
     private void applyPending() {
         applyScheduled = false;
-        for (int i = 0; i < APPLIED_PER_TICK && !pending.isEmpty(); i++) {
+        for (int i = 0; i < 25 && !pending.isEmpty(); i++) {
             pending.poll().run();
         }
         if (!pending.isEmpty()) {

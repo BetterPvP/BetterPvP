@@ -2,12 +2,13 @@ package me.mykindos.betterpvp.service.lease;
 
 import io.nats.client.Connection;
 import io.nats.client.JetStreamApiException;
+import io.nats.client.JetStreamManagement;
 import io.nats.client.KeyValue;
 import io.nats.client.KeyValueManagement;
 import io.nats.client.api.KeyValueConfiguration;
 import io.nats.client.api.KeyValueEntry;
-import io.nats.client.api.KeyValueStatus;
 import io.nats.client.api.StorageType;
+import io.nats.client.api.StreamConfiguration;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -162,41 +163,29 @@ class OwnerLeaseTest {
     @Test
     void openingAnExistingBucketCreatesNothing() throws Exception {
         final Connection connection = mock(Connection.class);
-        final KeyValueManagement management = existing(3);
+        final KeyValueManagement management = mock(KeyValueManagement.class);
         when(connection.keyValueManagement()).thenReturn(management);
+        final JetStreamManagement streams = BucketReplicasTest.stream(connection, "bpvp-sessions-owner", 3);
 
         OwnerLease.open(connection, "bpvp", "sessions", "pod-a", TTL, 3);
 
         verify(management, never()).create(any());
-        verify(management, never()).update(any());
+        verify(streams, never()).updateStream(any());
     }
 
     @Test
-    void openingABucketWithFewerReplicasRaisesThem() throws Exception {
+    void openingABucketWithFewerReplicasRaisesItsStream() throws Exception {
         final Connection connection = mock(Connection.class);
-        final KeyValueManagement management = existing(1);
+        final KeyValueManagement management = mock(KeyValueManagement.class);
         when(connection.keyValueManagement()).thenReturn(management);
+        final JetStreamManagement streams = BucketReplicasTest.stream(connection, "bpvp-sessions-owner", 1);
 
         OwnerLease.open(connection, "bpvp", "sessions", "pod-a", TTL, 3);
 
-        final ArgumentCaptor<KeyValueConfiguration> config = ArgumentCaptor.forClass(KeyValueConfiguration.class);
-        verify(management).update(config.capture());
-        assertEquals("bpvp-sessions-owner", config.getValue().getBucketName());
+        final ArgumentCaptor<StreamConfiguration> config = ArgumentCaptor.forClass(StreamConfiguration.class);
+        verify(streams).updateStream(config.capture());
         assertEquals(3, config.getValue().getReplicas());
-        assertEquals(TTL, config.getValue().getTtl());
-        assertEquals(StorageType.File, config.getValue().getStorageType());
-    }
-
-    @Test
-    void aRaiseNatsRefusesStillOpensTheLease() throws Exception {
-        final Connection connection = mock(Connection.class);
-        final KeyValueManagement management = existing(1);
-        when(connection.keyValueManagement()).thenReturn(management);
-        when(management.update(any())).thenThrow(mock(JetStreamApiException.class));
-        when(connection.keyValue("bpvp-sessions-owner")).thenReturn(bucket);
-
-        assertDoesNotThrow(() -> OwnerLease.open(connection, "bpvp", "sessions", "pod-a", TTL, 3));
-        verify(management, never()).create(any());
+        verify(management, never()).update(any());
     }
 
     @Test
@@ -220,20 +209,6 @@ class OwnerLeaseTest {
         when(management.create(any())).thenThrow(mock(JetStreamApiException.class));
 
         assertThrows(IOException.class, () -> OwnerLease.open(connection, "bpvp", "sessions", "pod-a", TTL, 1));
-    }
-
-    private static KeyValueManagement existing(int replicas) throws Exception {
-        final KeyValueStatus status = mock(KeyValueStatus.class);
-        when(status.getConfiguration()).thenReturn(KeyValueConfiguration.builder()
-                .name("bpvp-sessions-owner")
-                .maxHistoryPerKey(1)
-                .storageType(StorageType.File)
-                .replicas(replicas)
-                .ttl(TTL)
-                .build());
-        final KeyValueManagement management = mock(KeyValueManagement.class);
-        when(management.getStatus("bpvp-sessions-owner")).thenReturn(status);
-        return management;
     }
 
     private void held(String instance, long revision) throws Exception {

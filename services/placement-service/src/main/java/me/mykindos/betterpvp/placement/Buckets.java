@@ -6,14 +6,12 @@ import io.nats.client.KeyValue;
 import io.nats.client.KeyValueManagement;
 import io.nats.client.api.KeyValueConfiguration;
 import io.nats.client.api.StorageType;
-import lombok.extern.java.Log;
+import me.mykindos.betterpvp.service.lease.BucketReplicas;
 
 import java.io.IOException;
 import java.time.Duration;
-import java.util.logging.Level;
 
 /** Opens a JetStream bucket the way the servers do, creating it when nothing has yet. */
-@Log
 final class Buckets {
 
     private Buckets() {
@@ -29,15 +27,8 @@ final class Buckets {
         try {
             final KeyValueManagement management = connection.keyValueManagement();
             try {
-                final KeyValueConfiguration existing = management.getStatus(name).getConfiguration();
-                if (existing.getReplicas() != replicas) {
-                    try {
-                        management.update(KeyValueConfiguration.builder(existing).replicas(replicas).build());
-                    } catch (JetStreamApiException tooFewNodes) {
-                        log.log(Level.WARNING, "Could not give the bucket " + name + " " + replicas
-                                + " replicas, so it keeps " + existing.getReplicas(), tooFewNodes);
-                    }
-                }
+                management.getStatus(name);
+                BucketReplicas.match(connection, name, replicas);
             } catch (JetStreamApiException missing) {
                 final KeyValueConfiguration.Builder config = KeyValueConfiguration.builder()
                         .name(name)

@@ -499,6 +499,32 @@ class SiteInstancesTest {
 
         assertEquals(SiteInstance.State.DORMANT, camp.getState());
         assertEquals(1, instances.forKey(SiteKey.of("camp")).size());
+        assertTrue(camp.isEmpty(), "the party is no longer reserved on a world it never reached");
+        assertTrue(instances.byOccupant(owner).isEmpty());
+    }
+
+    @Test
+    @DisplayName("a party that joined a wake in progress is released when that wake fails")
+    void aFailedWakeReleasesEveryPartyWaitingOnIt() {
+        final UUID owner = UUID.randomUUID();
+        final UUID friend = UUID.randomUUID();
+        final SiteKey key = SiteKey.of("camp", 11L);
+        final SiteInstance camp = instances.locate(key, Party.solo(owner)).join();
+        instances.exit(camp, owner);
+        instances.sleep(camp.getId()).join();
+        final CompletableFuture<World> opening = new CompletableFuture<>();
+        when(worlds.open(any(), anyString(), any())).thenReturn(opening);
+
+        final CompletableFuture<SiteInstance> waking = instances.locate(key, Party.solo(owner));
+        final CompletableFuture<SiteInstance> joined = instances.locate(key, Party.solo(friend));
+        assertEquals(Set.of(owner, friend), camp.getOccupants());
+
+        opening.completeExceptionally(new IllegalStateException("corrupt"));
+
+        assertThrows(CompletionException.class, waking::join);
+        assertThrows(CompletionException.class, joined::join);
+        assertEquals(SiteInstance.State.DORMANT, camp.getState());
+        assertTrue(camp.isEmpty(), "neither party stays reserved on the camp");
     }
 
     @Test

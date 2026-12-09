@@ -262,7 +262,7 @@ public class ClanChangeFeed {
             try {
                 snapshots = read(ids, parts);
             } catch (RuntimeException ex) {
-                log.error("Failed to re-read clans {}, keeping this server's copies", ids, ex).submit();
+                log.error("Failed to read which of clans {} still exist, keeping this server's copies", ids, ex).submit();
                 return;
             }
             final List<Runnable> applies = snapshots.stream().<Runnable>map(read -> () -> apply(read)).toList();
@@ -292,10 +292,29 @@ public class ClanChangeFeed {
         }
     }
 
-    /** Reads each part for every clan in one query. */
+    /**
+     * Reads each part for every clan in one query. A clan no longer stored reads as gone even when a part of the others
+     * fails to read, so a disband is never held back by another clan's read.
+     */
     private @NotNull List<Snapshot> read(@NotNull List<Long> ids, @NotNull Set<Part> parts) {
         final Map<Long, String> names = repository.getNames(ids);
+        final List<Snapshot> snapshots = new ArrayList<>();
+        ids.stream().filter(id -> !names.containsKey(id))
+                .forEach(id -> snapshots.add(Snapshot.builder().id(id).build()));
         final List<Long> stored = ids.stream().filter(names::containsKey).toList();
+        if (stored.isEmpty()) {
+            return snapshots;
+        }
+        try {
+            snapshots.addAll(readStored(stored, names, parts));
+        } catch (RuntimeException ex) {
+            log.error("Failed to re-read clans {}, keeping this server's copies", stored, ex).submit();
+        }
+        return snapshots;
+    }
+
+    private @NotNull List<Snapshot> readStored(@NotNull List<Long> stored, @NotNull Map<Long, String> names,
+                                               @NotNull Set<Part> parts) {
         final Map<Long, List<ClanMember>> memberLists = members.getMembers(stored);
         final Map<Long, Map<Long, Boolean>> alliances = relations.getAllianceIds(stored);
         final Map<Long, Map<Long, Integer>> enemies = relations.getEnemyIds(stored);
@@ -309,12 +328,8 @@ public class ClanChangeFeed {
         final List<StoredPillage> pillages = parts.contains(Part.PILLAGES) ? pillageStore.getActivePillages() : List.of();
 
         final List<Snapshot> snapshots = new ArrayList<>();
-        for (long id : ids) {
+        for (long id : stored) {
             final Snapshot.SnapshotBuilder snapshot = Snapshot.builder().id(id);
-            if (!names.containsKey(id)) {
-                snapshots.add(snapshot.build());
-                continue;
-            }
             snapshot.name(names.get(id))
                     .loaded(clanManager.getClanById(id).isPresent() ? null : loadNew(id))
                     .members(memberLists.getOrDefault(id, List.of()))

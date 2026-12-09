@@ -18,6 +18,7 @@ import me.mykindos.betterpvp.core.framework.net.BusMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.PluginManager;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,6 +38,8 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.LongStream;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -56,8 +59,10 @@ class ClanChangeFeedTest {
 
     private final Map<Long, Clan> held = new ConcurrentHashMap<>();
     private final ClanRepository repository = mock(ClanRepository.class);
+    private final ClanMemberStore members = mock(ClanMemberStore.class);
     private final Clans clans = mock(Clans.class);
     private MockedStatic<Bukkit> bukkit;
+    private Object previousServer;
     private ClanChangeFeed feed;
 
     @BeforeEach
@@ -74,7 +79,7 @@ class ClanChangeFeedTest {
             ask.<Collection<Long>>getArgument(0).forEach(id -> names.put(id, "Clan" + id));
             return names;
         });
-        feed = new ClanChangeFeed(clans, clanManager, repository, mock(ClanMemberStore.class),
+        feed = new ClanChangeFeed(clans, clanManager, repository, members,
                 mock(ClanRelationStore.class), mock(ClanTerritoryStore.class), mock(ClanInsuranceStore.class),
                 mock(ClanPillageStore.class), () -> mock(CampPermissions.class), () -> mock(ClanBank.class));
     }
@@ -164,24 +169,7 @@ class ClanChangeFeedTest {
     @DisplayName("Reading many clans again applies them a few per tick, oldest read first")
     void manyClansAreAppliedAFewPerTick() throws ReflectiveOperationException {
         final List<Runnable> ticks = new ArrayList<>();
-        final BukkitScheduler scheduler = mock(BukkitScheduler.class);
-        when(scheduler.runTask(any(Plugin.class), any(Runnable.class))).thenAnswer(ask -> {
-            ticks.add(ask.getArgument(1));
-            return null;
-        });
-        when(scheduler.runTaskLater(any(Plugin.class), any(Runnable.class), anyLong())).thenAnswer(ask -> {
-            ticks.add(ask.getArgument(1));
-            return null;
-        });
-        // The feed reads on its own thread, which the static mock does not reach
-        final Server server = mock(Server.class);
-        when(server.getScheduler()).thenReturn(scheduler);
-        final Field serverField = Bukkit.class.getDeclaredField("server");
-        serverField.setAccessible(true);
-        final Object previous = serverField.get(null);
-        serverField.set(null, server);
-        bukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
-        when(clans.isEnabled()).thenReturn(true);
+        final BukkitScheduler scheduler = scheduleInto(ticks);
         final List<Long> ids = LongStream.rangeClosed(1, 60).boxed().toList();
         ids.forEach(this::hold);
 
@@ -204,8 +192,90 @@ class ClanChangeFeedTest {
             order.verify(held.get(60L)).setName("Clan60");
             order.verify(held.get(60L)).putProperty(ClanProperty.ENERGY.name(), 640, true);
         } finally {
-            serverField.set(null, previous);
+            releaseScheduler();
         }
+    }
+
+    @Test
+    @DisplayName("A read taken before a disband is applied before it, however many reads wait their tick")
+    void aReadBeforeADisbandNeverBringsTheClanBack() throws ReflectiveOperationException {
+        final List<Runnable> ticks = new ArrayList<>();
+        final BukkitScheduler scheduler = scheduleInto(ticks);
+        final List<Long> ids = LongStream.rangeClosed(1, 60).boxed().toList();
+        ids.forEach(this::hold);
+        final Clan disbanded = held.get(60L);
+
+        try {
+            feed.refresh(ids, EnumSet.of(ClanChangeFeed.Part.CLAN));
+            verify(scheduler, timeout(2_000)).runTask(any(Plugin.class), any(Runnable.class));
+            ticks.removeFirst().run();
+
+            // Clan 60 is disbanded while its earlier read still waits for its tick
+            when(repository.getNames(anyCollection())).thenReturn(Map.of());
+            feed.onChange(BusMessage.of("clans.changed",
+                    new ClanChange(1, ClanOp.DISBAND, List.of(60L)).toPayload()));
+            verify(scheduler, timeout(2_000).times(2)).runTask(any(Plugin.class), any(Runnable.class));
+            while (!ticks.isEmpty()) {
+                ticks.removeFirst().run();
+            }
+
+            verify(disbanded).setName("Clan60");
+            assertFalse(held.containsKey(60L));
+        } finally {
+            releaseScheduler();
+        }
+    }
+
+    @Test
+    @DisplayName("A clan disbanded elsewhere is let go even when the clans read with it fail to read")
+    void aDisbandIsAppliedWhenOtherClansFailToRead() throws ReflectiveOperationException {
+        final List<Runnable> ticks = new ArrayList<>();
+        final BukkitScheduler scheduler = scheduleInto(ticks);
+        when(repository.getNames(anyCollection())).thenReturn(Map.of(2L, "Clan2"));
+        when(members.getMembers(anyCollection())).thenThrow(new IllegalStateException("relation does not exist"));
+
+        try {
+            feed.refresh(List.of(1L, 2L), EnumSet.of(ClanChangeFeed.Part.CLAN));
+            verify(scheduler, timeout(2_000)).runTask(any(Plugin.class), any(Runnable.class));
+            ticks.removeFirst().run();
+
+            assertFalse(held.containsKey(1L));
+            assertTrue(held.containsKey(2L));
+        } finally {
+            releaseScheduler();
+        }
+    }
+
+    /** Runs the feed's main-thread work only when the test runs what lands in {@code ticks}. */
+    private BukkitScheduler scheduleInto(List<Runnable> ticks) throws ReflectiveOperationException {
+        final BukkitScheduler scheduler = mock(BukkitScheduler.class);
+        when(scheduler.runTask(any(Plugin.class), any(Runnable.class))).thenAnswer(ask -> {
+            ticks.add(ask.getArgument(1));
+            return null;
+        });
+        when(scheduler.runTaskLater(any(Plugin.class), any(Runnable.class), anyLong())).thenAnswer(ask -> {
+            ticks.add(ask.getArgument(1));
+            return null;
+        });
+        // The feed reads on its own thread, which the static mock does not reach
+        final Server server = mock(Server.class);
+        final PluginManager plugins = mock(PluginManager.class);
+        when(server.getScheduler()).thenReturn(scheduler);
+        when(server.getPluginManager()).thenReturn(plugins);
+        final Field serverField = Bukkit.class.getDeclaredField("server");
+        serverField.setAccessible(true);
+        previousServer = serverField.get(null);
+        serverField.set(null, server);
+        bukkit.when(Bukkit::getScheduler).thenReturn(scheduler);
+        bukkit.when(Bukkit::getPluginManager).thenReturn(plugins);
+        when(clans.isEnabled()).thenReturn(true);
+        return scheduler;
+    }
+
+    private void releaseScheduler() throws ReflectiveOperationException {
+        final Field serverField = Bukkit.class.getDeclaredField("server");
+        serverField.setAccessible(true);
+        serverField.set(null, previousServer);
     }
 
     private void deliver(long sequence, long clan) {

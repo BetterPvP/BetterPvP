@@ -4,6 +4,7 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.RemovalCause;
 import com.github.benmanes.caffeine.cache.Scheduler;
+import com.github.benmanes.caffeine.cache.Ticker;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
@@ -34,6 +35,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -78,15 +80,23 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
     /** How many times each player has been loaded online, so an old quit can tell it is old. */
     private final Map<UUID, Long> sessions = new ConcurrentHashMap<>();
 
+    /** The save version above every save of the lease this server holds each player under, for as long as it does. */
+    private final Map<UUID, Long> ceilings = new ConcurrentHashMap<>();
     /**
-     * The save version above every save of the lease this server last held each player under. Kept past the release,
-     * so a write queued late still carries it and loses to the next owner's fence.
+     * The ceilings of players this server has released, kept for a while so a write queued late still carries one and
+     * loses to the next owner's fence.
      */
-    private final Cache<UUID, Long> ceilings = Caffeine.newBuilder().expireAfterWrite(10, TimeUnit.MINUTES).build();
+    private final Cache<UUID, Long> releasedCeilings;
 
     @Inject
     ClientManager(Core plugin, ClientSQLLayer sqlLayer, PlayerChanges changes, PlayerDataFlushes flushes) {
+        this(plugin, sqlLayer, changes, flushes, Ticker.systemTicker());
+    }
+
+    /** @param ticker the time fences are aged by */
+    ClientManager(Core plugin, ClientSQLLayer sqlLayer, PlayerChanges changes, PlayerDataFlushes flushes, Ticker ticker) {
         super(plugin);
+        this.releasedCeilings = Caffeine.newBuilder().ticker(ticker).expireAfterWrite(10, TimeUnit.MINUTES).build();
         this.sqlLayer = sqlLayer;
         this.changes = changes;
         flushes.register(this);
@@ -372,7 +382,7 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
     @Override
     public void saveProperty(Client client, String property, Object value) {
         // Does not need to be async as it doesnt actually execute any SQL queries
-        this.sqlLayer.saveProperty(client, property, value, ceilings.getIfPresent(client.getUniqueId()));
+        this.sqlLayer.saveProperty(client, property, value, ceiling(client.getUniqueId()));
         announceIfElsewhere(client.getUniqueId());
     }
 
@@ -381,7 +391,7 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
      */
     public void saveGamerProperty(Gamer gamer, String property, Object value) {
         // Does not need to be async as it doesnt actually execute any SQL queries
-        this.sqlLayer.saveGamerProperty(gamer, property, value, ceilings.getIfPresent(UUID.fromString(gamer.getUuid())));
+        this.sqlLayer.saveGamerProperty(gamer, property, value, ceiling(UUID.fromString(gamer.getUuid())));
     }
 
     /**
@@ -413,9 +423,60 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
      */
     @Override
     public @NotNull CompletableFuture<Void> arrived(@NotNull UUID player, long epoch) {
-        ceilings.put(player, SessionProtocol.firstVersion(epoch + 1));
+        final long ceiling = SessionProtocol.firstVersion(epoch + 1);
+        ceilings.put(player, ceiling);
+        releasedCeilings.invalidate(player);
         return afterFlush(player).thenAcceptAsync(ignored -> this.sqlLayer.getAndUpdate(player)
-                .ifPresent(fresh -> getStoredExact(player).ifPresent(held -> held.copy(fresh))), executor);
+                .ifPresent(fresh -> getStoredExact(player).ifPresent(held -> refresh(held, fresh, ceiling))), executor);
+    }
+
+    @Override
+    public void released(@NotNull UUID player, long epoch) {
+        final long ceiling = SessionProtocol.firstVersion(epoch + 1);
+        // A newer lease on this same server keeps its own ceiling
+        if (ceilings.remove(player, ceiling)) {
+            releasedCeilings.put(player, ceiling);
+        }
+    }
+
+    private @Nullable Long ceiling(@NotNull UUID player) {
+        final Long held = ceilings.get(player);
+        return held != null ? held : releasedCeilings.getIfPresent(player);
+    }
+
+    /**
+     * Replaces what is held with what is stored, except the properties this server changed and has yet to write. Those
+     * are newer, such as the defaults a first login sets before the claim or what changed while the player was handed
+     * over, so they are kept and written again under the new lease, since the old lease's writes now lose to its fence.
+     */
+    private void refresh(@NotNull Client held, @NotNull Client fresh, long ceiling) {
+        final UUID id = held.getUniqueId();
+        final Gamer gamer = held.getGamer();
+        final Map<String, Object> clientPending = unwritten(held.getProperties().getMap(), sqlLayer.pendingClientProperties(id));
+        final Map<String, Object> gamerPending = unwritten(gamer.getProperties().getMap(), sqlLayer.pendingGamerProperties(id));
+        final boolean newClient = held.isNewClient();
+
+        held.copy(fresh);
+        held.setNewClient(newClient || fresh.isNewClient());
+        clientPending.forEach((key, value) -> {
+            held.getProperties().getMap().put(key, value);
+            sqlLayer.saveProperty(held, key, value, ceiling);
+        });
+        gamerPending.forEach((key, value) -> {
+            gamer.getProperties().getMap().put(key, value);
+            sqlLayer.saveGamerProperty(gamer, key, value, ceiling);
+        });
+    }
+
+    private static Map<String, Object> unwritten(Map<String, Object> held, Set<String> pending) {
+        final Map<String, Object> values = new HashMap<>();
+        pending.forEach(key -> {
+            final Object value = held.get(key);
+            if (value != null) {
+                values.put(key, value);
+            }
+        });
+        return values;
     }
 
     /** Completes once every write of the player's queued changes already started has landed. */

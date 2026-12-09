@@ -4,7 +4,7 @@ import com.github.benmanes.caffeine.cache.Cache;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.network.PlayerChanges;
-import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushesFixture;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,7 +31,7 @@ class ClientRelogTest {
         when(client.getUniqueId()).thenReturn(id);
         when(client.isLoaded()).thenReturn(true);
         manager = new ClientManager(mock(Core.class), mock(ClientSQLLayer.class), mock(PlayerChanges.class),
-                new PlayerDataFlushes());
+                PlayerDataFlushesFixture.create());
         final Field store = ClientManager.class.getDeclaredField("store");
         store.setAccessible(true);
         ((Cache<UUID, Client>) store.get(manager)).put(id, client);

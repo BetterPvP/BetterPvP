@@ -8,7 +8,7 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.network.PlayerChange;
 import me.mykindos.betterpvp.core.client.network.PlayerChanges;
 import me.mykindos.betterpvp.core.client.stats.impl.IStat;
-import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushesFixture;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -71,7 +71,7 @@ class ClientManagerTest {
         when(sql.processPropertyUpdates(any(UUID.class), anyBoolean())).thenReturn(CompletableFuture.completedFuture(null));
         when(sql.processStatUpdates(any(), any())).thenReturn(CompletableFuture.completedFuture(null));
         when(sql.save(any())).thenReturn(CompletableFuture.completedFuture(null));
-        manager = new ClientManager(core, sql, changes, new PlayerDataFlushes());
+        manager = new ClientManager(core, sql, changes, PlayerDataFlushesFixture.create());
     }
 
     @AfterEach

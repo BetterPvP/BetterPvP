@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.network;
 
 import me.mykindos.betterpvp.core.client.network.PlayerChange;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushesFixture;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -96,7 +97,7 @@ class PlayerSyncTest {
         final UUID id = UUID.randomUUID();
         final PlayerMock player = from.arrive(id);
         final CompletableFuture<Void> professions = new CompletableFuture<>();
-        final PlayerDataFlushes flushes = new PlayerDataFlushes();
+        final PlayerDataFlushes flushes = PlayerDataFlushesFixture.create();
         flushes.register(leaving -> CompletableFuture.completedFuture(null));
         flushes.register(leaving -> professions);
         from.setFlush(flushes);

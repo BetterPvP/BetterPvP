@@ -80,9 +80,16 @@ public class PlayerHandoffListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(PlayerJoinEvent event) {
-        if (handoff.isActive()) {
-            handoff.join(event.getPlayer());
+        if (!handoff.isActive()) {
+            return;
         }
+        final Player player = event.getPlayer();
+        // Their claim went to another server while they were still connecting, so nothing they do here would be kept
+        if (!handoff.owned().contains(player.getUniqueId())) {
+            player.kick(Translations.component("core.session.held"));
+            return;
+        }
+        handoff.join(player);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

@@ -61,7 +61,17 @@ final class ClientWrites {
 
     /** Client properties of the player written on this server and not yet saved. */
     Set<String> pendingClientProperties(UUID uuid) {
-        final ConcurrentHashMap<String, Query> pending = clientProperties.get().get(uuid.toString());
+        return pending(clientProperties, uuid);
+    }
+
+    /** Gamer properties of the player written on this server and not yet saved. */
+    Set<String> pendingGamerProperties(UUID uuid) {
+        return pending(gamerProperties, uuid);
+    }
+
+    private static Set<String> pending(AtomicReference<ConcurrentHashMap<String, ConcurrentHashMap<String, Query>>> queue,
+                                       UUID uuid) {
+        final ConcurrentHashMap<String, Query> pending = queue.get().get(uuid.toString());
         return pending == null ? Set.of() : Set.copyOf(pending.keySet());
     }
 

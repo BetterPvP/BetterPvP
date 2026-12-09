@@ -27,7 +27,7 @@ public class UpdateEventExecutor {
     public List<UpdateEventContainer> updateEvents = new ArrayList<>();
 
     @Inject
-    public UpdateEventExecutor(Core core, TypedConfig<UpdaterConfig> updaterConfig) {
+    UpdateEventExecutor(Core core, TypedConfig<UpdaterConfig> updaterConfig) {
         this.core = core;
         this.updaterConfig = updaterConfig;
     }

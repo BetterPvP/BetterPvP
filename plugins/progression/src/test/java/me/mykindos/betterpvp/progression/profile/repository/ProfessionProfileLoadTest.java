@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.progression.profile.repository;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.database.Database;
-import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushesFixture;
 import me.mykindos.betterpvp.progression.profile.ProfessionProfile;
 import org.jooq.DSLContext;
 import org.jooq.TableLike;
@@ -32,7 +32,7 @@ class ProfessionProfileLoadTest {
         when(clients.search().online(id)).thenReturn(Optional.of(mock(Client.class)));
 
         final ProfessionProfile profile = new ProfessionProfileRepository(database, clients, () -> null, null,
-                new PlayerDataFlushes()).loadProfileForGamer(id);
+                PlayerDataFlushesFixture.create()).loadProfileForGamer(id);
 
         // A loaded profile with no experience would have its next gain written over the real total
         assertFalse(profile.isLoaded());

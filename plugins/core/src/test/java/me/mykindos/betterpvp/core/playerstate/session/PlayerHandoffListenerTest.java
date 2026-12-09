@@ -110,11 +110,24 @@ class PlayerHandoffListenerTest {
     @Test
     @DisplayName("joining loads the player's state, quitting saves and releases them")
     void joinAndQuit() {
+        when(handoff.owned()).thenReturn(Set.of(player.getUniqueId()));
         listener.onJoin(new PlayerJoinEvent(player, (Component) null));
+        assertTrue(player.isOnline());
         listener.onQuit(quit());
 
         verify(handoff).join(player);
         verify(handoff).quit(player);
+    }
+
+    @Test
+    @DisplayName("a player whose claim was given up while they were still connecting is sent back, not let play unsaved")
+    void joinWithoutClaim() {
+        when(handoff.owned()).thenReturn(Set.of());
+
+        listener.onJoin(new PlayerJoinEvent(player, (Component) null));
+
+        assertFalse(player.isOnline());
+        verify(handoff, never()).join(player);
     }
 
     @Test

@@ -39,7 +39,6 @@ public class HyperAxe extends WeaponItem implements Reloadable {
 
     private static final ItemStack model;
 
-    private transient boolean registered;
     private double attackSpeed;
     private final HyperRushAbility hyperRushAbility;
     private final ItemFactory itemFactory;
@@ -91,8 +90,6 @@ public class HyperAxe extends WeaponItem implements Reloadable {
         final RazorEdge razorEdge = itemRegistry.getItemByClass(RazorEdge.class);
         final OverchargedCrystal overchargedCrystal = itemRegistry.getItemByClass(OverchargedCrystal.class);
         final ElderwoodCore elderwoodCore = itemRegistry.getItemByClass(ElderwoodCore.class);
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 " RO",
                 " SR",

@@ -21,7 +21,7 @@ class WorldLogHandlerTest {
                 .map(Class::getName)
                 .collect(Collectors.toCollection(TreeSet::new));
         final Set<String> listed = WorldLogHandler.FORMATTERS.stream()
-                .map(Class::getName)
+                .map(supplier -> supplier.get().getClass().getName())
                 .collect(Collectors.toCollection(TreeSet::new));
         assertEquals(found, listed);
     }

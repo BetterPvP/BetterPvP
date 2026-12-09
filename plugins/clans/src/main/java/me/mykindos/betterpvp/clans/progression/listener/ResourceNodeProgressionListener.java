@@ -91,6 +91,6 @@ public class ResourceNodeProgressionListener implements Listener, ConfigAccessor
 
     @Override
     public void loadConfig(@NotNull ExtendedYamlConfiguration config) {
-        this.xpMultiplier = config.getOrSaveObject("resourcenodes.xpMultiplier", 5.0d, Double.class);
+        this.xpMultiplier = config.getOrSaveDouble("resourcenodes.xpMultiplier", 5.0d);
     }
 }

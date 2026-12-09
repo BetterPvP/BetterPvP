@@ -15,9 +15,9 @@ public class AgonesConfig {
 
     public static AgonesConfig read(ExtendedYamlConfiguration config) {
         return new AgonesConfig(
-                config.getOrSaveObject("core.agones.campSlots", 6, Integer.class),
-                config.getOrSaveObject("core.agones.drainSeconds", 30, Integer.class),
-                config.getOrSaveObject("core.agones.drainCountdownSeconds", 120, Integer.class));
+                config.getOrSaveInt("core.agones.campSlots", 6),
+                config.getOrSaveInt("core.agones.drainSeconds", 30),
+                config.getOrSaveInt("core.agones.drainCountdownSeconds", 120));
     }
 
 }

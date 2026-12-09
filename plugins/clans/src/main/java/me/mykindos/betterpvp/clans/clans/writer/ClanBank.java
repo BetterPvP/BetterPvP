@@ -19,6 +19,13 @@ import java.util.concurrent.CompletableFuture;
  */
 public interface ClanBank {
 
+    /** Starts hearing what the other servers change. A writer that works alone hears nothing. */
+    default void start() {
+    }
+
+    default void stop() {
+    }
+
     /** Lands every movement or none, with the same meaning of {@code reference} as the ledger. */
     @NotNull CompletableFuture<LedgerReceipt> post(@NotNull List<Movement> movements, @Nullable String reference);
 

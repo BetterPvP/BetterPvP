@@ -37,16 +37,12 @@ public class IronDoor extends BaseItem {
             Material.WARPED_DOOR
     );
 
-    private transient boolean registered;
-
     @Inject
     IronDoor() {
         super(translatableName("clans.item.iron-door.name"), ItemStack.of(Material.IRON_DOOR), ItemGroup.BLOCK, ItemRarity.COMMON);
     }
 
     void registerRecipes(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
 
         for (Material woodenDoor : WOODEN_DOORS) {
             final BaseItem ingredient = itemFactory.getFallbackItem(woodenDoor);

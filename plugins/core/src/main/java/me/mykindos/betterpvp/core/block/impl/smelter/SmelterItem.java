@@ -25,8 +25,6 @@ import me.mykindos.betterpvp.core.block.custom.PlacesBlock;
 public class SmelterItem extends BaseItem implements PlacesBlock {
 
     private static final ItemStack model;
-    private transient boolean registered;
-
     static {
         model = ItemStack.of(Material.PAPER);
         model.editMeta(meta -> {
@@ -48,8 +46,6 @@ public class SmelterItem extends BaseItem implements PlacesBlock {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, CharcoalItem charcoalItem, CutStone cutStone) {
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "CCC",
                 "CFC",

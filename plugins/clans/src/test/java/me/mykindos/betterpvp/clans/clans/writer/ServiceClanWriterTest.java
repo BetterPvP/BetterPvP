@@ -55,7 +55,7 @@ class ServiceClanWriterTest {
 
     @BeforeEach
     void setUp() {
-        writer = new ServiceClanWriter(mock(Clans.class), bus, feed, mock(ClanRepository.class));
+        writer = WriterFixtures.serviceClanWriter(mock(Clans.class), bus, feed, mock(ClanRepository.class));
     }
 
     @Test

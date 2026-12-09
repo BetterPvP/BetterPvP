@@ -7,14 +7,11 @@ import me.mykindos.betterpvp.champions.ChampionsServices;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.core.EnergyItem;
 import me.mykindos.betterpvp.clans.clans.loot.ClanEnergyLoot;
-import me.mykindos.betterpvp.clans.clans.writer.ClanWritingModule;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.command.loader.CommandLoader;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.CurrentMode;
 import me.mykindos.betterpvp.core.framework.ModuleLoadedEvent;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
-import me.mykindos.betterpvp.core.framework.feature.FeatureRegistry;
 import me.mykindos.betterpvp.core.locale.TranslationService;
 import me.mykindos.betterpvp.core.loot.serialization.LootEntryRegistry;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
@@ -42,11 +39,6 @@ public class Clans extends BPvPPlugin {
 
     @Getter
     private ClansComponent component;
-
-    private FeatureRegistry featureRegistry;
-
-    @Getter
-    private CommandLoader commandLoader;
 
     @Override
     public void onLoad() {
@@ -84,17 +76,10 @@ public class Clans extends BPvPPlugin {
 
             final CoreServices services = core.getServices();
             component = DaggerClansComponent.factory().create(this, services, shops(), champions(), progression());
-            if (ClanWritingModule.networked(services.roleGate().getRole())) {
-                // Built before the clans load, so they follow clan changes and clan balances from the first moment
-                component.clanWriter();
-                component.clanBank();
-            }
 
             Bukkit.getPluginManager().callEvent(new ModuleLoadedEvent("Clans"));
 
-            commandLoader = new CommandLoader(this, services.commandManager(), services.clientManager());
-            featureRegistry = new FeatureRegistry(this, commandLoader, services);
-            featureRegistry.enable(component.features());
+            enableFeatures(services, component.features());
 
             clanManager = component.clanManager();
             // Counted from before the read, so a change made while the clans load shows as missed
@@ -104,7 +89,6 @@ public class Clans extends BPvPPlugin {
             component.clanChangeFeed().adoptPillages(component.clanPillageStore().getActivePillages());
             component.clanBank().sync(clanManager.getObjects().values());
 
-            services.updateEventExecutor().loadPlugin(this);
             services.uuidManager().loadObjectsFromNamespace("clans");
             // Writes the defaults the features and commands added
             saveConfig();
@@ -145,9 +129,7 @@ public class Clans extends BPvPPlugin {
 
     @Override
     public void onDisable() {
-        if (featureRegistry != null) {
-            featureRegistry.disable();
-        }
+        disableFeatures();
         if (component != null) {
             // Un-paste every ship before the worlds save. The hulls are drawn fresh each boot from their structures, so
             // letting them reach disk would bake a copy into the map that no longer tracks the structure it came from.

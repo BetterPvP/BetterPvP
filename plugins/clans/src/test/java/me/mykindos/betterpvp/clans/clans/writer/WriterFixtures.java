@@ -55,7 +55,9 @@ public final class WriterFixtures {
     public static @NotNull ServiceClanWriter serviceClanWriter(@NotNull Clans clans, @NotNull MessageBus bus,
                                                                @NotNull ClanChangeFeed feed,
                                                                @NotNull ClanRepository repository) {
-        return new ServiceClanWriter(clans, bus, feed, repository);
+        final ServiceClanWriter writer = new ServiceClanWriter(clans, bus, feed, repository);
+        writer.start();
+        return writer;
     }
 
 }

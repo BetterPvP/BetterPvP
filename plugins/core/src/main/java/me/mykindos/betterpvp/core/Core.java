@@ -6,10 +6,8 @@ import lombok.Setter;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
-import me.mykindos.betterpvp.core.framework.feature.FeatureRegistry;
 import me.mykindos.betterpvp.core.framework.CurrentMode;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
-import me.mykindos.betterpvp.core.framework.updater.UpdateEventExecutor;
 import me.mykindos.betterpvp.core.framework.feature.CoreComponent;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
 import me.mykindos.betterpvp.core.framework.feature.DaggerCoreComponent;
@@ -42,7 +40,6 @@ public class Core extends BPvPPlugin {
 
     private ClientManager clientManager;
 
-    private FeatureRegistry featureRegistry;
 
     @Getter
     private ScoreboardLibrary scoreboardLibrary;
@@ -81,8 +78,7 @@ public class Core extends BPvPPlugin {
         services.serverLabel().claim();
         services.localSiteRecordImport().run();
 
-        featureRegistry = new FeatureRegistry(this, services.coreCommandLoader(), services);
-        featureRegistry.enable(services.features());
+        enableFeatures(services, services.coreCommandLoader(), services.features());
 
         this.registerItems();
 
@@ -97,9 +93,7 @@ public class Core extends BPvPPlugin {
         var ruleManager = services.ruleManager();
         ruleManager.load(this);
 
-        final UpdateEventExecutor updateEventExecutor = services.updateEventExecutor();
-        updateEventExecutor.loadPlugin(this);
-        updateEventExecutor.initialize();
+        services.updateEventExecutor().initialize();
 
         InvUI.getInstance().setPlugin(this);
 
@@ -119,9 +113,6 @@ public class Core extends BPvPPlugin {
 
     private void registerItems() {
         StatTypes.registerAll(services.statTypeRegistry());
-
-        // Built here so its loaders run at startup
-        services.purityReforgeBiasRegistry();
 
         services.imbuementRecipeBootstrap().register();
     }
@@ -146,9 +137,7 @@ public class Core extends BPvPPlugin {
 
         services.serverDrain().closeForShutdown();
 
-        if (featureRegistry != null) {
-            featureRegistry.disable();
-        }
+        disableFeatures();
 
         services.smartBlockDataManager().saveWorlds().join();
         log.info("Saved all cust0om blocks").submit();

@@ -49,7 +49,6 @@ public class ThunderclapAegis extends WeaponItem implements Reloadable {
                 .build());
     }
 
-    private transient boolean registered;
     private final VolticBashAbility volticBashAbility;
 
     @Inject
@@ -83,8 +82,6 @@ public class ThunderclapAegis extends WeaponItem implements Reloadable {
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, ItemRegistry itemRegistry) {
         final StormsteelPlate stormsteelPlate = itemRegistry.getItemByClass(StormsteelPlate.class);
         final VolticShield volticShield = itemRegistry.getItemByClass(VolticShield.class);
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "SSS",
                 "SVS",

@@ -44,7 +44,7 @@ public class Aldenmark {
     /**
      * Adds Aldenmark's dock to the content of its world.
      */
-    void register() {
+    public void register() {
         contentService.register(clans, new WorldContentBinding(sites.selector(SITE), this::content));
     }
 

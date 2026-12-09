@@ -56,7 +56,7 @@ public class TerrainZoneContent implements WorldContent {
     /**
      * Adds terrain zones to every world's content.
      */
-    void register() {
+    public void register() {
         contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this)));
     }
 

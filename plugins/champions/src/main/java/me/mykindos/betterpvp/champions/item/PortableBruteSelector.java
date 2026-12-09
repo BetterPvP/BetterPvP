@@ -20,8 +20,6 @@ import org.bukkit.NamespacedKey;
 @Singleton
 public class PortableBruteSelector extends PortableClassSelectorItem {
 
-    private transient boolean registered;
-
     @Inject
     PortableBruteSelector(Champions champions, ItemFactory itemFactory, RoleManager roleManager) {
         super(champions, itemFactory, roleManager, Role.BRUTE, Material.LIGHT_BLUE_HARNESS);
@@ -30,8 +28,6 @@ public class PortableBruteSelector extends PortableClassSelectorItem {
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, ItemRegistry itemRegistry) {
         final Rope rope = itemRegistry.getItemByClass(Rope.class);
-        if (registered) return;
-        registered = true;
         final BaseItem ore = itemFactory.getFallbackItem(Material.DIAMOND);
         String[] pattern = new String[] {
                 "IRI",

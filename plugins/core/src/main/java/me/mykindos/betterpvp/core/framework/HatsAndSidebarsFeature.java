@@ -19,14 +19,22 @@ import java.util.List;
 public final class HatsAndSidebarsFeature implements Feature {
 
     private final List<Listener> listeners;
+    private final PacketHatController controller;
 
-    /**
-     * Takes the hat controller so it is built: its constructor registers the packet listeners that swap a hat into
-     * the helmet slot others see.
-     */
     @Inject
     HatsAndSidebarsFeature(HatProtocol hats, SidebarController sidebars, PacketHatController controller) {
         this.listeners = List.of(hats, sidebars);
+        this.controller = controller;
+    }
+
+    @Override
+    public void enable() {
+        controller.start();
+    }
+
+    @Override
+    public void disable() {
+        controller.stop();
     }
 
     @Override

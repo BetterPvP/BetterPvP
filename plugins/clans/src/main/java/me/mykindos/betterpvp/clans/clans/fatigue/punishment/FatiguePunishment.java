@@ -7,9 +7,9 @@ import org.bukkit.entity.Player;
  * A consequence applied to a fatigued player <i>when they are released from the
  * respawn hold</i> (or immediately on respawn if their tier requires no hold).
  * <p>
- * Discovered via a Guice {@code Multibinder}; {@code RespawnHoldService} runs
- * every punishment whose {@link #appliesTo(FatigueTier)} accepts the player's
- * tier. Adding a punishment is one binding line — no orchestration code changes.
+ * {@code RespawnHoldService} runs every punishment whose {@link #appliesTo(FatigueTier)}
+ * accepts the player's tier. Adding a punishment is one binding line, with no orchestration
+ * code to change.
  */
 public interface FatiguePunishment {
 

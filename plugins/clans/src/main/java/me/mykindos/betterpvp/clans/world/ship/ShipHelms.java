@@ -94,7 +94,7 @@ public class ShipHelms implements WorldContent {
      * Adds the helms to every world's content. Any world, because a vessel's structure is moored wherever a dock asks
      * for it, including in cloned island instances.
      */
-    void register() {
+    public void register() {
         contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this)));
     }
 

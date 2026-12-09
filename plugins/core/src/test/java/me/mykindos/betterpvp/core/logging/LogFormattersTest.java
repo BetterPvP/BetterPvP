@@ -32,6 +32,7 @@ import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -74,13 +75,7 @@ class LogFormattersTest {
     }
 
     static Stream<ILogFormatter> formatters() {
-        return LoggerFactory.FORMATTERS.stream().map(type -> {
-            try {
-                return type.getConstructor().newInstance();
-            } catch (ReflectiveOperationException e) {
-                throw new IllegalStateException(e);
-            }
-        });
+        return LoggerFactory.FORMATTERS.stream().map(Supplier::get);
     }
 
     @ParameterizedTest(name = "{0}")

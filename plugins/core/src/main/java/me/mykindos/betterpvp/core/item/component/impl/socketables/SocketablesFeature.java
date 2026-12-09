@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.core.item.component.impl.socketables;
 import jakarta.inject.Inject;
 import me.mykindos.betterpvp.core.framework.feature.Feature;
 import me.mykindos.betterpvp.core.framework.feature.FeatureContent;
-import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import org.bukkit.event.Listener;
 
@@ -42,6 +41,6 @@ public final class SocketablesFeature implements Feature {
 
     @Override
     public FeatureContent content() {
-        return FeatureContent.builder().items(items.toArray(BaseItem[]::new)).build();
+        return FeatureContent.builder().items(items).build();
     }
 }

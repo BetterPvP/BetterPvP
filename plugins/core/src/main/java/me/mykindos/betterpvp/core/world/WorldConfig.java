@@ -17,7 +17,7 @@ public class WorldConfig {
         return new WorldConfig(
                 config.getOrSaveBoolean("hunger.enabled", false),
                 config.getOrSaveBoolean("weather.enabled", false),
-                config.getOrSaveObject("core.excursion.gatherSeconds", 20, Integer.class));
+                config.getOrSaveInt("core.excursion.gatherSeconds", 20));
     }
 
 }

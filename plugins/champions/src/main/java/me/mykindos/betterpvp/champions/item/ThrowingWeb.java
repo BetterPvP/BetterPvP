@@ -29,7 +29,6 @@ import org.bukkit.inventory.ItemStack;
 @EqualsAndHashCode(callSuper = false)
 public class ThrowingWeb extends BaseItem implements Reloadable {
 
-    private transient boolean registered;
     private final ThrowingWebAbility throwingWebAbility;
 
     @Inject
@@ -55,8 +54,6 @@ public class ThrowingWeb extends BaseItem implements Reloadable {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
         final BaseItem string = itemFactory.getFallbackItem(Material.STRING);
 
         String[] pattern = new String[] {

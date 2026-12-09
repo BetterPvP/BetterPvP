@@ -31,27 +31,28 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 @Singleton
 @CustomLog
 public class StatBuilder {
     /** Every stat that can be rebuilt from its saved data. {@code StatBuilderTest} fails when one is missing. */
-    static final List<Class<? extends IBuildableStat>> BUILDABLE_STATS = List.of(
-            BossStat.class,
-            ChampionsSkillStat.class,
-            ClanWrapperStat.class,
-            DamageModifierStat.class,
-            DamageStat.class,
-            DungeonNativeStat.class,
-            DungeonWrapperStat.class,
-            EffectDurationStat.class,
-            FieldsInteractableStat.class,
-            GameTeamMapNativeStat.class,
-            GameTeamMapWrapperStat.class,
-            ItemStat.class,
-            LootChestStat.class,
-            MinecraftStat.class,
-            RoleStat.class);
+    static final List<Supplier<IBuildableStat>> BUILDABLE_STATS = List.of(
+            BossStat::new,
+            ChampionsSkillStat::new,
+            ClanWrapperStat::new,
+            DamageModifierStat::new,
+            DamageStat::new,
+            DungeonNativeStat::new,
+            DungeonWrapperStat::new,
+            EffectDurationStat::new,
+            FieldsInteractableStat::new,
+            GameTeamMapNativeStat::new,
+            GameTeamMapWrapperStat::new,
+            ItemStat::new,
+            LootChestStat::new,
+            MinecraftStat::new,
+            RoleStat::new);
 
     private final DamageCauseRegistry damageCauseRegistry;
 
@@ -67,10 +68,11 @@ public class StatBuilder {
 
     public IStat getStatForStatData(@NotNull String statType, JSONObject data) {
         //todo make builder stats a map based on statType
-        for (Class<? extends IBuildableStat> buildableStat : BUILDABLE_STATS) {
+        for (Supplier<IBuildableStat> buildableStat : BUILDABLE_STATS) {
+            // copyFromStatData fills in the stat it is called on, so each attempt needs a fresh one
             IBuildableStat newInstance = null;
             try {
-                newInstance = buildableStat.getConstructor().newInstance();
+                newInstance = buildableStat.get();
                 return newInstance.copyFromStatData(statType, data, this);
             } catch (IllegalArgumentException | JSONException exception) {
                 if (newInstance != null && statType.equals(newInstance.getStatType())) {

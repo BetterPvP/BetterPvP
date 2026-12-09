@@ -26,8 +26,6 @@ import org.bukkit.inventory.meta.trim.TrimPattern;
 @ItemKey("champions:reinforced_brute_chestplate")
 public class ReinforcedBruteChestplate extends ArmorItem {
 
-    private transient boolean registered;
-
     @Inject
     ReinforcedBruteChestplate(Champions champions) {
         super(champions, translatableName("champions.item.reinforced-brute-chestplate.name"), Item.builder(Material.DIAMOND_CHESTPLATE)
@@ -38,8 +36,6 @@ public class ReinforcedBruteChestplate extends ArmorItem {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
         final BaseItem ingot = itemFactory.getFallbackItem(Material.DIAMOND);
         final BaseItem block = itemFactory.getFallbackItem(Material.DIAMOND_BLOCK);
 

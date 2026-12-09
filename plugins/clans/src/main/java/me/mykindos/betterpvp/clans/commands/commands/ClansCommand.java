@@ -81,7 +81,7 @@ public class ClansCommand extends Command implements IConsoleCommand {
             clans.reload();
             clans.getReloadables().forEach(Reloadable::reload);
 
-            clans.getCommandLoader().reload(clans.getClass().getPackageName());
+            clans.reloadCommands();
             tipManager.reloadTips(clans);
 
             clanVaultRestrictions.reload();

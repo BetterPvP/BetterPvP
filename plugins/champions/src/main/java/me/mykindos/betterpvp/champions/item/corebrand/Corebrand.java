@@ -44,8 +44,6 @@ public class Corebrand extends WeaponItem implements Reloadable {
 
     private static final ItemStack model = Item.model("corebrand");
 
-    private transient boolean registered;
-
     private final CascadeAbility cascadeAbility;
     private final FissionLunge fissionLunge;
     private final ItemFactory itemFactory;
@@ -133,8 +131,6 @@ public class Corebrand extends WeaponItem implements Reloadable {
         final ReapersEdge reapersEdge = itemRegistry.getItemByClass(ReapersEdge.class);
         final AetherCore aetherCore = itemRegistry.getItemByClass(AetherCore.class);
         final DurakHandle durakHandle = itemRegistry.getItemByClass(DurakHandle.class);
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "R",
                 "A",

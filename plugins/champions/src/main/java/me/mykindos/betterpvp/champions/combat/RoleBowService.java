@@ -65,7 +65,7 @@ public class RoleBowService implements ConfigAccessor {
 
     @Override
     public void loadConfig(@NotNull ExtendedYamlConfiguration config) {
-        this.baseArrowDamage = config.getOrSaveObject("combat.arrow-base-damage", 6.0, Double.class);
+        this.baseArrowDamage = config.getOrSaveDouble("combat.arrow-base-damage", 6.0);
 
         arrowDamage.clear();
         onlyWhilePrepared.clear();
@@ -73,7 +73,7 @@ public class RoleBowService implements ConfigAccessor {
             if (!role.isUsesBow()) continue;
 
             final String path = "class." + role.name().toLowerCase() + ".bow.";
-            arrowDamage.put(role, config.getOrSaveObject(path + "arrowDamage", baseArrowDamage, Double.class));
+            arrowDamage.put(role, config.getOrSaveDouble(path + "arrowDamage", baseArrowDamage));
             if (config.getOrSaveBoolean(path + "onlyWhilePrepared", false)) {
                 onlyWhilePrepared.add(role);
             }

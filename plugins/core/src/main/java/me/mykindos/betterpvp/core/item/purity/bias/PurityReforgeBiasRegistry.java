@@ -5,6 +5,7 @@ import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.item.component.impl.purity.ItemPurity;
 import me.mykindos.betterpvp.core.item.purity.loader.DatabasePurityReforgeBiasLoader;
+import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -24,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @Singleton
 @CustomLog
-public class PurityReforgeBiasRegistry {
+public class PurityReforgeBiasRegistry implements Reloadable {
 
     private final Map<ItemPurity, PurityReforgeBias> biases = new ConcurrentHashMap<>();
     private final DatabasePurityReforgeBiasLoader loader;
@@ -32,13 +33,13 @@ public class PurityReforgeBiasRegistry {
     @Inject
     PurityReforgeBiasRegistry(DatabasePurityReforgeBiasLoader loader) {
         this.loader = loader;
-        reload();
     }
 
     /**
      * Reloads bias configurations from Supabase.
      * Fills in any missing purities with fallback values.
      */
+    @Override
     public void reload() {
         log.info("Reloading purity reforge biases...").submit();
 

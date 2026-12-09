@@ -51,6 +51,8 @@ class PurityReforgeBiasRegistryTest {
         final PurityReforgeBias published = new PurityReforgeBias(ItemPurity.PERFECT, 9, 1);
         when(loader.loadBiases()).thenReturn(Map.of()).thenReturn(Map.of(ItemPurity.PERFECT, published));
         final PurityReforgeBiasRegistry registry = new PurityReforgeBiasRegistry(loader);
+        // Its feature reloads it once as it enables
+        registry.reload();
 
         assertEquals(ItemPurity.values().length, registry.getAllBiases().size());
         assertEquals(new PurityReforgeBias(ItemPurity.PERFECT, 2.5, 0.5), registry.getBias(ItemPurity.PERFECT));

@@ -15,8 +15,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * {@code /clan} lists its sub-commands by name. Guice attached them in classpath scan order, which was never stable,
- * so help and tab completion now keep one order between boots whatever order the set hands them over in.
+ * {@code /clan} lists its sub-commands by name, so help and tab completion keep one order between boots whatever order
+ * the set hands them over in.
  */
 class ClanCommandOrderTest {
 

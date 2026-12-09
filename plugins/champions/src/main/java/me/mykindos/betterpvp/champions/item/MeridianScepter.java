@@ -32,7 +32,6 @@ import java.util.List;
 @ItemKey("champions:meridian_scepter")
 public class MeridianScepter extends WeaponItem implements Reloadable {
 
-    private transient boolean registered;
     private final HealingNovaAbility healingNovaAbility;
     private final MeridianBeamAbility meridianBeamAbility;
 
@@ -90,8 +89,6 @@ public class MeridianScepter extends WeaponItem implements Reloadable {
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, ItemRegistry itemRegistry) {
         final MeridianOrb orb = itemRegistry.getItemByClass(MeridianOrb.class);
         final DurakHandle durakHandle = itemRegistry.getItemByClass(DurakHandle.class);
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "O",
                 "D",

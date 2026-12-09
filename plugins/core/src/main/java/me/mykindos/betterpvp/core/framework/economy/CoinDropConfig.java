@@ -15,7 +15,7 @@ public class CoinDropConfig {
     public static CoinDropConfig read(ExtendedYamlConfiguration config) {
         return new CoinDropConfig(
                 config.getOrSaveBoolean("clans.coins.dropCoinsOnDeath", true),
-                config.getOrSaveObject("clans.coins.percentCoinsDroppedOnDeath", 0.10, Double.class));
+                config.getOrSaveDouble("clans.coins.percentCoinsDroppedOnDeath", 0.10));
     }
 
 }

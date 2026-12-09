@@ -23,8 +23,6 @@ import me.mykindos.betterpvp.core.block.custom.PlacesBlock;
 public class AnvilItem extends BaseItem implements PlacesBlock {
 
     private static final ItemStack model;
-    private transient boolean registered;
-
     static {
         model = ItemStack.of(Material.PAPER);
         model.editMeta(meta -> {
@@ -46,8 +44,6 @@ public class AnvilItem extends BaseItem implements PlacesBlock {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
 
         final String[] pattern = new String[] {
                 "BBB",

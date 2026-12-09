@@ -83,7 +83,7 @@ public class CampContent {
     /**
      * Adds what stands in a camp to the content of every camp world.
      */
-    void register() {
+    public void register() {
         contentService.register(clans, new WorldContentBinding(sites.selector(Camps.SITE_ID), this::content));
     }
 

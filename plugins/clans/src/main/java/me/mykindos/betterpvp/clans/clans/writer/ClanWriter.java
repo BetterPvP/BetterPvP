@@ -24,6 +24,13 @@ import java.util.concurrent.CompletableFuture;
  */
 public interface ClanWriter {
 
+    /** Starts hearing what the other servers change. A writer that works alone hears nothing. */
+    default void start() {
+    }
+
+    default void stop() {
+    }
+
     /**
      * Persists a new clan together with the leader already in its member list.
      *

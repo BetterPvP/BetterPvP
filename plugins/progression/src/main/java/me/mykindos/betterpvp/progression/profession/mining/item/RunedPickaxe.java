@@ -50,8 +50,6 @@ public class RunedPickaxe extends BaseItem implements Reloadable {
     @EqualsAndHashCode.Exclude
     private final Progression progression;
 
-    private transient boolean registered;
-
     @Inject
     RunedPickaxe(Progression progression,
                          CooldownManager cooldownManager,
@@ -98,8 +96,6 @@ public class RunedPickaxe extends BaseItem implements Reloadable {
         final MagicSeal magicSeal = itemFactory.getItemRegistry().getItemByClass(MagicSeal.class);
         final ElderwoodCore elderwoodCore = itemFactory.getItemRegistry().getItemByClass(ElderwoodCore.class);
         final PolariteChunk polariteChunk = itemFactory.getItemRegistry().getItemByClass(PolariteChunk.class);
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "PPP",
                 "EDS",

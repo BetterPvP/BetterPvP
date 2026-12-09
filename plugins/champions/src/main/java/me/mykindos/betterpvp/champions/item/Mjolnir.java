@@ -40,7 +40,6 @@ import java.util.List;
 @ItemKey("champions:mjolnir")
 public class Mjolnir extends WeaponItem implements Reloadable {
 
-    private transient boolean registered;
     @EqualsAndHashCode.Exclude
     private final SkyforgedAscent skyforgedAscent;
     @EqualsAndHashCode.Exclude
@@ -88,8 +87,6 @@ public class Mjolnir extends WeaponItem implements Reloadable {
         final VoidglassCore voidglassCore = itemRegistry.getItemByClass(VoidglassCore.class);
         final Rope rope = itemRegistry.getItemByClass(Rope.class);
         final DurakHandle durakHandle = itemRegistry.getItemByClass(DurakHandle.class);
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "BBB",
                 "BRB",

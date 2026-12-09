@@ -5,11 +5,8 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.mykindos.betterpvp.core.utilities.UtilMath;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.entity.Player;
-import org.bukkit.util.BlockIterator;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
@@ -82,41 +79,6 @@ public final class BlockShapes {
         }
 
         return false;
-    }
-
-    /**
-     * Retrieves the target block that the player is looking at within a specified range.
-     * The method iterates through the blocks in the player's line of sight and returns
-     * the first non-air block it encounters.
-     *
-     * @param p the player whose line of sight is being traced, must not be null
-     * @param range the maximum distance to search along the player's line of sight
-     * @return the first non-air block within the specified range in the player's line of sight,
-     *         or the last block in the line of sight if no solid block is found
-     */
-    public static final Block getTarget(Player p, int range) {
-        BlockIterator iter = new BlockIterator(p, range);
-        Block lastBlock = iter.next();
-        while (iter.hasNext()) {
-            lastBlock = iter.next();
-            if (lastBlock.getType() == Material.AIR) {
-                continue;
-            }
-            break;
-        }
-        return lastBlock;
-    }
-
-    /**
-     * Retrieves the block located directly beneath the given location by lowering its Y-coordinate by 1.
-     *
-     * @param location the location from which to find the block underneath, must not be null
-     * @return the block located directly below the specified location
-     */
-    public static Block getBlockUnder(Location location) {
-        location.setY(location.getY() - 1);
-
-        return location.getBlock();
     }
 
     /**

@@ -18,10 +18,10 @@ public class EnergyConfig {
     public static EnergyConfig read(ExtendedYamlConfiguration config) {
         return new EnergyConfig(
                 config.getOrSaveBoolean("energy.nerf-energy-regen", false),
-                config.getOrSaveObject("energy.consumption-regen-delay", 0.5, Double.class),
-                config.getOrSaveObject("energy.max-energy", 150.0, Double.class),
-                config.getOrSaveObject("energy.energy-per-second", 15.0, Double.class),
-                config.getOrSaveObject("energy.energy-per-tick-nerfed", 8.0, Double.class));
+                config.getOrSaveDouble("energy.consumption-regen-delay", 0.5),
+                config.getOrSaveDouble("energy.max-energy", 150.0),
+                config.getOrSaveDouble("energy.energy-per-second", 15.0),
+                config.getOrSaveDouble("energy.energy-per-tick-nerfed", 8.0));
     }
 
 }

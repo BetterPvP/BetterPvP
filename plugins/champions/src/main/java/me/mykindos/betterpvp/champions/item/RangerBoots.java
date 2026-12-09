@@ -23,8 +23,6 @@ import org.bukkit.inventory.ItemStack;
 @FallbackItem(value = Material.CHAINMAIL_BOOTS, keepRecipes = true)
 public class RangerBoots extends ArmorItem {
 
-    private transient boolean registered;
-
     @Inject
     RangerBoots(Champions champions) {
         super(champions, translatableName("champions.item.ranger-boots.name"), ItemStack.of(Material.CHAINMAIL_BOOTS), ItemRarity.COMMON);
@@ -33,8 +31,6 @@ public class RangerBoots extends ArmorItem {
 
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
-        if (registered) return;
-        registered = true;
         final BaseItem ingot = itemFactory.getFallbackItem(Material.EMERALD);
 
         final ShapedCraftingRecipe.Builder builder = new ShapedCraftingRecipe.Builder(this, new String[] {

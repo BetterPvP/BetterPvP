@@ -68,9 +68,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 
 | Feature | spawn | resource | camp | dungeon | event | Needs |
 |---|:-:|:-:|:-:|:-:|:-:|---|
-| AldenmarkFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | BattleFatigueFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| CampContentFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | CampHallFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | CampServerLimitFeature |  |  | ✓ |  |  | |
 | CampSettlersFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
@@ -93,7 +91,6 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | ClanTipsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanTransportFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClanWritingFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| ClanZoneContentFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | ClanZonesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClansAdminFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClansCannonFeature | ✓ | ✓ | ✓ | ✓ | ✓ | ModelEngine |
@@ -102,24 +99,18 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | ClansItemsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ClansSceneFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper, ModelEngine |
 | ClansSettingsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| ClansTextDisplayFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
+| ClansWorldContentFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | ExplosionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | MapFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | MapIconsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | PersonalOreViewFeature | ✓ | ✓ | ✓ | ✓ | ✓ | packetevents |
 | PillageFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | ProgressionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Progression |
-| PropsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | ProtectionFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| ResidentsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
-| ResourceNodeContentFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | ResourceNodesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | SailingFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| ShipHelmsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | ShipsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| SpawnFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | TerrainFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| TerrainZonesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | Mapper |
 | TrainingMineFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | TreeRespawnFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | VoidWorldFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |

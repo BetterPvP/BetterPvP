@@ -52,7 +52,7 @@ public class NatsConnection {
 
     /** How many NATS nodes hold a copy of each directory bucket. */
     public int replicas() {
-        return core.getConfig().getOrSaveObject("core.nats.replicas", 1, Integer.class);
+        return core.getConfig().getOrSaveInt("core.nats.replicas", 1);
     }
 
     public synchronized void close() {

@@ -4,11 +4,9 @@ import com.google.common.base.Preconditions;
 import lombok.CustomLog;
 import lombok.Getter;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.command.loader.CommandLoader;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.ModuleLoadedEvent;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
-import me.mykindos.betterpvp.core.framework.feature.FeatureRegistry;
 import me.mykindos.betterpvp.core.locale.TranslationService;
 import me.mykindos.betterpvp.core.loot.serialization.LootEntryRegistry;
 import me.mykindos.betterpvp.progression.profession.fishing.loot.FishLoot;
@@ -22,9 +20,6 @@ public class Progression extends BPvPPlugin {
 
     @Getter
     private ProgressionComponent component;
-
-    private CommandLoader commandLoader;
-    private FeatureRegistry featureRegistry;
 
     @Override
     public void onLoad() {
@@ -63,9 +58,7 @@ public class Progression extends BPvPPlugin {
         // Fish items have to exist before the fishing loot table loads, which happens as the fishing feature enables
         component.fishBootstrap().register();
 
-        commandLoader = new CommandLoader(this, services.commandManager(), services.clientManager());
-        featureRegistry = new FeatureRegistry(this, commandLoader, services);
-        featureRegistry.enable(component.features());
+        enableFeatures(services, component.features());
         saveConfig();
 
         log.info("Progression enabled in {} ms", (System.nanoTime() - start) / 1_000_000).submit();
@@ -73,9 +66,7 @@ public class Progression extends BPvPPlugin {
 
     @Override
     public void onDisable() {
-        if (featureRegistry != null) {
-            featureRegistry.disable();
-        }
+        disableFeatures();
         LootEntryRegistry.unregister("fish");
     }
 
@@ -85,9 +76,5 @@ public class Progression extends BPvPPlugin {
             getWebConfigLoader().resetWebConfigStatus();
         }
         reloadConfig();
-    }
-
-    public void reloadCommands() {
-        commandLoader.reload(getClass().getPackageName());
     }
 }

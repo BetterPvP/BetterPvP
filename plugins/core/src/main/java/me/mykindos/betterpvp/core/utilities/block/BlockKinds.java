@@ -4,7 +4,6 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.AnaloguePowerable;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Lightable;
@@ -13,7 +12,6 @@ import org.bukkit.block.data.Powerable;
 
 import java.util.Arrays;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Set;
 
 /** What kind of block a material or block is: ores, logs, crops, redstone, stone, and blocks a player can use. */
@@ -177,25 +175,6 @@ public final class BlockKinds {
     }
 
     /**
-     * Determines if the specified block is considered a wall. A block is treated as a wall if it satisfies
-     * certain conditions based on its surrounding blocks and its relative position.
-     *
-     * @param block the block to check, must not be null
-     * @return {@code true} if the block is considered a wall, otherwise {@code false}
-     */
-    public static boolean isWall(Block block) {
-        boolean relativeNorth = airFoliage(block.getRelative(BlockFace.NORTH));
-        boolean relativeSouth = airFoliage(block.getRelative(BlockFace.SOUTH));
-        boolean relativeEast = airFoliage(block.getRelative(BlockFace.EAST));
-        boolean relativeWest = airFoliage(block.getRelative(BlockFace.WEST));
-        return !airFoliage(block) || !airFoliage(block.getRelative(BlockFace.UP))
-                || (!relativeWest && !relativeNorth)
-                || (!relativeEast && !relativeNorth)
-                || (!relativeEast && !relativeSouth)
-                || (!relativeWest && !relativeSouth);
-    }
-
-    /**
      * Determines if the specified block is considered water or closely related materials.
      *
      * @param block the block to check, must not be null
@@ -238,31 +217,6 @@ public final class BlockKinds {
                 || material == Material.SWEET_BERRY_BUSH
 
                 || material == Material.SWEET_BERRIES;
-    }
-
-    /**
-     * Determines whether snow can be placed on the specified block.
-     * The method checks various conditions such as whether the block is liquid,
-     * the type of block it is, and its usability for placing snow.
-     *
-     * @param block the block to evaluate for snow placement, must not be null
-     * @return {@code true} if snow can be placed on the block, otherwise {@code false}
-     */
-    public static boolean shouldPlaceSnowOn(Block block) {
-
-        if (block.isLiquid()) return false;
-
-        if (airFoliage(block)) return false;
-
-        if (usable(block)) return false;
-
-        if (isCultivation(block.getType()) || isSeed(block.getType())) return false;
-
-        if (List.of(Material.DIRT_PATH, Material.FARMLAND, Material.RAIL).contains(block.getType())) return false;
-
-        String name = block.getType().name();
-        return !name.contains("STAIRS") && !name.contains("CAMPFIRE") && !name.contains("SLAB") && !name.contains("ICE")
-                && !name.contains("WIRE") && !name.contains("FENCE");
     }
 
     /**

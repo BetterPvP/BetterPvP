@@ -16,9 +16,9 @@ public class FishingConfig {
 
     public static FishingConfig read(ExtendedYamlConfiguration config) {
         return new FishingConfig(
-                config.getOrSaveObject("fishing.minWaitTime", 5.0, Double.class),
-                config.getOrSaveObject("fishing.maxWaitTime", 20.0, Double.class),
-                config.getOrSaveObject("fishing.xpPerPound", 0.10, Double.class));
+                config.getOrSaveDouble("fishing.minWaitTime", 5.0),
+                config.getOrSaveDouble("fishing.maxWaitTime", 20.0),
+                config.getOrSaveDouble("fishing.xpPerPound", 0.10));
     }
 
 }

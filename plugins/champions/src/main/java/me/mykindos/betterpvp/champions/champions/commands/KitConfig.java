@@ -15,7 +15,7 @@ public class KitConfig {
     public static KitConfig read(ExtendedYamlConfiguration config) {
         return new KitConfig(
                 config.getOrSaveBoolean("command.kit.kitCooldown", true),
-                config.getOrSaveObject("command.kit.kitCooldownMinutes", 60.0, Double.class));
+                config.getOrSaveDouble("command.kit.kitCooldownMinutes", 60.0));
     }
 
 }

@@ -17,7 +17,7 @@ public class ClanEnergyConfig {
     public static ClanEnergyConfig read(ExtendedYamlConfiguration config) {
         return new ClanEnergyConfig(
                 config.getOrSaveBoolean("clans.energy.enabled", true),
-                config.getOrSaveObject("clans.energy.energyWarnLevel", 30.0, Double.class),
+                config.getOrSaveDouble("clans.energy.energyWarnLevel", 30.0),
                 config.getOrSaveInt("fields.blocks.energy.minEnergy", 25),
                 config.getOrSaveInt("fields.blocks.energy.maxEnergy", 50));
     }

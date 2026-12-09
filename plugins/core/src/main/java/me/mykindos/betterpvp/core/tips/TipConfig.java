@@ -13,7 +13,7 @@ public class TipConfig {
 
     public static TipConfig read(ExtendedYamlConfiguration config) {
         return new TipConfig(
-                config.getOrSaveObject("core.tips.timeBetweenTips", 150.0, Double.class));
+                config.getOrSaveDouble("core.tips.timeBetweenTips", 150.0));
     }
 
 }

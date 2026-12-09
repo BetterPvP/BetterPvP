@@ -21,8 +21,6 @@ import org.bukkit.NamespacedKey;
 @ItemKey("core:bronze_plate")
 public class BronzePlate extends BaseItem {
 
-    private transient boolean registered;
-
     @Inject
     BronzePlate() {
         super(translatableName("core.item.bronze-plate.name"), Item.model("bronze_plate", 64), ItemGroup.MATERIAL, ItemRarity.UNCOMMON);
@@ -34,8 +32,6 @@ public class BronzePlate extends BaseItem {
                         ItemFactory itemFactory,
                         IronPlate ironPlate,
                         RunicDust runicDust) {
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "DDD",
                 "DPD",

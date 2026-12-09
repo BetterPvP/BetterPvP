@@ -51,8 +51,6 @@ public class OreburstCharge extends BaseItem implements Reloadable {
 
     private final transient Map<Material, Double> oreWeights = new LinkedHashMap<>();
 
-    private transient boolean registered;
-
     @Inject
     OreburstCharge(Progression progression,
                            CooldownManager cooldownManager,
@@ -122,8 +120,6 @@ public class OreburstCharge extends BaseItem implements Reloadable {
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
         final CoalBlockItem coalBlockItem = itemFactory.getItemRegistry().getItemByClass(CoalBlockItem.class);
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "FFF",
                 "FCF",

@@ -15,7 +15,7 @@ public class CoreCrystalConfig {
     public static CoreCrystalConfig read(ExtendedYamlConfiguration config) {
         return new CoreCrystalConfig(
                 config.getOrSaveBoolean("clans.core.crystal-enabled", true),
-                config.getOrSaveObject("clans.core.crystal-health", 200.0, Double.class));
+                config.getOrSaveDouble("clans.core.crystal-health", 200.0));
     }
 
 }

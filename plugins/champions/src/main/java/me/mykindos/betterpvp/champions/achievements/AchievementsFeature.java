@@ -28,8 +28,8 @@ public final class AchievementsFeature implements Feature {
     @Override
     public FeatureContent content() {
         return FeatureContent.builder()
-                .achievementCategories(categories.toArray(IAchievementCategory[]::new))
-                .achievements(achievements.toArray(IAchievement[]::new))
+                .achievementCategories(categories)
+                .achievements(achievements)
                 .build();
     }
 

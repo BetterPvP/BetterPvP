@@ -15,7 +15,7 @@ public class MetricsConfig {
     public static MetricsConfig read(ExtendedYamlConfiguration config) {
         return new MetricsConfig(
                 config.getOrSaveBoolean("core.metrics.enabled", false),
-                config.getOrSaveObject("core.metrics.port", 9464, Integer.class));
+                config.getOrSaveInt("core.metrics.port", 9464));
     }
 
 }

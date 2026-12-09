@@ -1,10 +1,15 @@
 package me.mykindos.betterpvp.core.framework;
 
+import jakarta.inject.Provider;
 import lombok.CustomLog;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
+import me.mykindos.betterpvp.core.command.loader.CommandLoader;
 import me.mykindos.betterpvp.core.config.WebConfigLoader;
+import me.mykindos.betterpvp.core.framework.feature.CoreServices;
+import me.mykindos.betterpvp.core.framework.feature.Feature;
+import me.mykindos.betterpvp.core.framework.feature.FeatureRegistry;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -23,6 +28,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
 
@@ -50,6 +56,12 @@ public abstract class BPvPPlugin extends JavaPlugin {
     /** Commands this plugin registered, reported in the startup summary. */
     @Getter
     private int registeredCommands;
+
+    /** Registers the commands this plugin's features built. Empty until {@link #enableFeatures} runs. */
+    @Getter
+    private CommandLoader commandLoader;
+
+    private FeatureRegistry featureRegistry;
 
     protected BPvPPlugin() {
         this.listeners = new ArrayList<>();
@@ -132,6 +144,19 @@ public abstract class BPvPPlugin extends JavaPlugin {
         });
     }
 
+    /** Saves one config file (named without {@code .yml}), if it has been loaded. */
+    public void saveConfig(String configName) {
+        final ExtendedYamlConfiguration config = configs.get(configName);
+        if (config == null) {
+            return;
+        }
+        try {
+            config.save(new File(getDataFolder(), configName + ".yml"));
+        } catch (IOException e) {
+            log.error("Failed to save config file {}", configName, e).submit();
+        }
+    }
+
     @Override
     public void saveDefaultConfig() {
         try {
@@ -179,6 +204,32 @@ public abstract class BPvPPlugin extends JavaPlugin {
         }
 
         reloadConfig();
+    }
+
+    /** Builds and registers the features that belong on this server, with their commands in this plugin's name. */
+    protected void enableFeatures(@NotNull CoreServices services, @NotNull Map<Class<?>, Provider<Feature>> features) {
+        enableFeatures(services, new CommandLoader(this, services.commandManager(), services.clientManager()), features);
+    }
+
+    protected void enableFeatures(@NotNull CoreServices services, @NotNull CommandLoader commands,
+                                  @NotNull Map<Class<?>, Provider<Feature>> features) {
+        commandLoader = commands;
+        featureRegistry = new FeatureRegistry(this, commands, services);
+        featureRegistry.enable(features);
+    }
+
+    /** Disables what {@link #enableFeatures} enabled. Does nothing if the plugin stopped before it got that far. */
+    protected void disableFeatures() {
+        if (featureRegistry != null) {
+            featureRegistry.disable();
+        }
+    }
+
+    /** Re-reads the enabled flag and required rank of this plugin's commands. */
+    public void reloadCommands() {
+        if (commandLoader != null) {
+            commandLoader.reload(getClass().getPackageName());
+        }
     }
 
     public void recordEnabledFeatures(int count) {

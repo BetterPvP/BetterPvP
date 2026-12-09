@@ -36,7 +36,6 @@ public class DropProtectionController implements Reloadable {
 
     /**
      * Constructs the DropProtectionController with the main plugin Core instance.
-     * This constructor is injected by the dependency injection framework (Guice).
      *
      * @param core the main plugin/core instance used for configuration and services
      */
@@ -59,8 +58,8 @@ public class DropProtectionController implements Reloadable {
      */
     @Override
     public void reload() {
-        this.requiredDrops = core.getConfig().getOrSaveObject("items.drop-protection.required-drops", 5, Integer.class);
-        double duration = core.getConfig().getOrSaveObject("items.drop-protection.expiry-seconds", 2.0, Double.class);
+        this.requiredDrops = core.getConfig().getOrSaveInt("items.drop-protection.required-drops", 5);
+        double duration = core.getConfig().getOrSaveDouble("items.drop-protection.expiry-seconds", 2.0);
         this.statuses = Caffeine.newBuilder()
                 .expireAfterWrite((long) (duration * 1000), TimeUnit.MILLISECONDS)
                 .build();

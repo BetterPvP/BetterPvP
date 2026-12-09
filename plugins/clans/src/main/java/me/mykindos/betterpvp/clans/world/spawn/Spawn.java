@@ -66,7 +66,7 @@ public class Spawn implements WorldContent {
     /**
      * Adds Spawn's content and zones to the worlds of the spawn site.
      */
-    void register() {
+    public void register() {
         contentService.register(clans, new WorldContentBinding(sites.selector(SITE_ID), this::content));
     }
 

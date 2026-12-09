@@ -95,40 +95,7 @@ class FeatureRegistryTest {
     }
 
     @Test
-    void whatTheFeaturesRegisteredIsRecordedForTheScansToSkip() {
-        final Command child = mock(Command.class);
-        final Command parent = mock(Command.class);
-        when(parent.getSubCommands()).thenReturn(List.of(child));
-        final Tip tip = mock(Tip.class);
-        when(tip.getName()).thenReturn("mining");
-        final Reloadable reloadable = () -> {
-        };
-        final Feature feature = new Feature() {
-            @Override
-            public Collection<Command> commands() {
-                return List.of(parent);
-            }
-
-            @Override
-            public Collection<Reloadable> reloadables() {
-                return List.of(reloadable);
-            }
-
-            @Override
-            public FeatureContent content() {
-                return FeatureContent.builder().tips(tip).build();
-            }
-        };
-
-        final FeatureRegistry registry = new FeatureRegistry(plugin, mock(CommandLoader.class), services);
-        registry.enable(Map.of(First.class, () -> feature));
-
-        assertTrue(registry.registeredTypes().containsAll(
-                List.of(parent.getClass(), child.getClass(), reloadable.getClass(), tip.getClass())));
-    }
-
-    @Test
-    void aFeaturesSmartBlocksAreRegisteredAndRecordedForTheBlockScanToSkip() {
+    void aFeaturesSmartBlocksAreRegistered() {
         final SmartBlockRegistry blocks = mock(SmartBlockRegistry.class);
         when(services.smartBlockRegistry()).thenReturn(blocks);
         final SmartBlock block = mock(SmartBlock.class);
@@ -143,11 +110,10 @@ class FeatureRegistryTest {
         registry.enable(Map.of(First.class, () -> feature));
 
         verify(blocks).registerBlock(block);
-        assertTrue(registry.registeredTypes().contains(block.getClass()));
     }
 
     @Test
-    void anAchievementLoadersAchievementsAreRegisteredAndTheLoaderRecordedForTheScanToSkip() {
+    void anAchievementLoadersAchievementsAreRegistered() {
         final IAchievement achievement = mock(IAchievement.class);
         final NamespacedKey key = new NamespacedKey("test", "deaths_10");
         when(achievement.getNamespacedKey()).thenReturn(key);
@@ -173,7 +139,6 @@ class FeatureRegistryTest {
         registry.enable(Map.of(First.class, () -> feature));
 
         verify(achievementManager).addObject(key, achievement, plugin);
-        assertTrue(registry.registeredTypes().contains(loader.getClass()));
     }
 
     @Test

@@ -22,8 +22,6 @@ import org.bukkit.NamespacedKey;
 @ItemKey("core:ichor")
 public class Ichor extends BaseItem {
 
-    private transient boolean registered;
-
     @Inject
     Ichor() {
         super(translatableName("core.item.ichor.name"), Item.model("ichor", 64), ItemGroup.MATERIAL, ItemRarity.MYTHICAL);
@@ -35,8 +33,6 @@ public class Ichor extends BaseItem {
                         ItemFactory itemFactory,
                         AnchorStone anchorStone,
                         RunicDust runicDust) {
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "DDD",
                 "DPD",

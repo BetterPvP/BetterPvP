@@ -48,8 +48,6 @@ public class DeepResonator extends BaseItem implements Reloadable {
 
     @EqualsAndHashCode.Exclude
     private final Progression progression;
-    private transient boolean registered;
-
     @Inject
     DeepResonator(Progression progression, GlobalBlockBreakRules globalRules, RestrictedAccess restrictedAccess) {
         super(translatableName("progression.item.deep-resonator.name"),
@@ -101,8 +99,6 @@ public class DeepResonator extends BaseItem implements Reloadable {
         final VoidSphere voidSphere = itemFactory.getItemRegistry().getItemByClass(VoidSphere.class);
         final ElderwoodCore elderwoodCore = itemFactory.getItemRegistry().getItemByClass(ElderwoodCore.class);
         final OverchargedCrystal overchargedCrystal = itemFactory.getItemRegistry().getItemByClass(OverchargedCrystal.class);
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "VVV",
                 "ADO",

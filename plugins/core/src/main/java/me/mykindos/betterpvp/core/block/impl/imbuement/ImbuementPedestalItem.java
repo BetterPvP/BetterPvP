@@ -27,8 +27,6 @@ import me.mykindos.betterpvp.core.block.custom.PlacesBlock;
 public class ImbuementPedestalItem extends BaseItem implements PlacesBlock {
 
     private static final ItemStack model;
-    private transient boolean registered;
-
     static {
         model = ItemStack.of(Material.PAPER);
         model.editMeta(meta -> {
@@ -51,8 +49,6 @@ public class ImbuementPedestalItem extends BaseItem implements PlacesBlock {
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory, ShadowQuill shadowQuill,
                                 CutStone cutStone, RunicPlate runicPlate, EternalFlame eternalFlame) {
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 " E ",
                 "RSR",

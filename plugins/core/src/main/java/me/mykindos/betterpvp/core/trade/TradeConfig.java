@@ -15,9 +15,9 @@ public class TradeConfig {
 
     public static TradeConfig read(ExtendedYamlConfiguration config) {
         return new TradeConfig(
-                config.getOrSaveObject("trade.negotiation-seconds", 120, Integer.class),
-                config.getOrSaveObject("trade.acknowledge-seconds", 5, Integer.class),
-                config.getOrSaveObject("trade.request-seconds", 60, Integer.class));
+                config.getOrSaveInt("trade.negotiation-seconds", 120),
+                config.getOrSaveInt("trade.acknowledge-seconds", 5),
+                config.getOrSaveInt("trade.request-seconds", 60));
     }
 
 }

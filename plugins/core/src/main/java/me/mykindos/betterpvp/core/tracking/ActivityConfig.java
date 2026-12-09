@@ -21,15 +21,15 @@ public class ActivityConfig {
 
     public static ActivityConfig read(ExtendedYamlConfiguration config) {
         return new ActivityConfig(
-                config.getOrSaveObject("activity.decay.factor", 0.85, Double.class),
-                config.getOrSaveObject("activity.decay.dead-cell", 0.01, Double.class),
-                config.getOrSaveObject("activity.weight.presence", 1.0, Double.class),
-                config.getOrSaveObject("activity.weight.combat", 1.0, Double.class),
-                config.getOrSaveObject("activity.weight.kill", 5.0, Double.class),
-                config.getOrSaveObject("activity.threshold.hotspot", 300.0, Double.class),
-                config.getOrSaveObject("activity.threshold.active", 150.0, Double.class),
-                config.getOrSaveObject("activity.threshold.quiet", 60.0, Double.class),
-                config.getOrSaveObject("activity.min-damage-threshold", 5.0, Double.class));
+                config.getOrSaveDouble("activity.decay.factor", 0.85),
+                config.getOrSaveDouble("activity.decay.dead-cell", 0.01),
+                config.getOrSaveDouble("activity.weight.presence", 1.0),
+                config.getOrSaveDouble("activity.weight.combat", 1.0),
+                config.getOrSaveDouble("activity.weight.kill", 5.0),
+                config.getOrSaveDouble("activity.threshold.hotspot", 300.0),
+                config.getOrSaveDouble("activity.threshold.active", 150.0),
+                config.getOrSaveDouble("activity.threshold.quiet", 60.0),
+                config.getOrSaveDouble("activity.min-damage-threshold", 5.0));
     }
 
 }

@@ -19,8 +19,6 @@ import java.util.Map;
 @ItemKey("core:durak_handle")
 public class DurakHandle extends BaseItem {
 
-    private transient boolean registered;
-
     @Inject
     DurakHandle() {
         super(translatableName("core.item.durak-handle.name"), Item.model("durak_handle"), ItemGroup.MATERIAL, ItemRarity.LEGENDARY);
@@ -29,8 +27,6 @@ public class DurakHandle extends BaseItem {
     @Inject
     void registerRecipe(AnvilRecipeRegistry registry, ItemRegistry itemRegistry, ItemFactory itemFactory,
                         Duskhide duskhide, Blackroot blackroot, MagicSeal magicSeal) {
-        if (registered) return;
-        registered = true;
         final Map<BaseItem, Integer> ingredients = Map.of(
                 duskhide, 3,
                 blackroot, 10,

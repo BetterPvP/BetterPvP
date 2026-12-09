@@ -32,6 +32,6 @@ public final class ItemsFeature implements Feature {
 
     @Override
     public FeatureContent content() {
-        return FeatureContent.builder().items(items.toArray(BaseItem[]::new)).build();
+        return FeatureContent.builder().items(items).build();
     }
 }

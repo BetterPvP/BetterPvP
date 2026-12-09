@@ -6,11 +6,9 @@ import lombok.SneakyThrows;
 import me.mykindos.betterpvp.champions.effects.ChampionsEffectTypes;
 import me.mykindos.betterpvp.champions.item.component.storage.ArmorStorageComponentSerializer;
 import me.mykindos.betterpvp.core.Core;
-import me.mykindos.betterpvp.core.command.loader.CommandLoader;
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.ModuleLoadedEvent;
 import me.mykindos.betterpvp.core.framework.feature.CoreServices;
-import me.mykindos.betterpvp.core.framework.feature.FeatureRegistry;
 import me.mykindos.betterpvp.core.locale.TranslationService;
 import org.bukkit.Bukkit;
 
@@ -21,9 +19,6 @@ public class Champions extends BPvPPlugin {
 
     @Getter
     private ChampionsComponent component;
-
-    private CommandLoader commandLoader;
-    private FeatureRegistry featureRegistry;
 
     @SneakyThrows
     @Override
@@ -50,9 +45,7 @@ public class Champions extends BPvPPlugin {
 
         // Skills come first, because achievements and build menus list them when they are built
         component.skillManager().loadSkills();
-        commandLoader = new CommandLoader(this, services.commandManager(), services.clientManager());
-        featureRegistry = new FeatureRegistry(this, commandLoader, services);
-        featureRegistry.enable(component.features());
+        enableFeatures(services, component.features());
 
         services.guiScreens().load("champions", Champions.class);
         services.uuidManager().loadObjectsFromNamespace("champions");
@@ -65,17 +58,11 @@ public class Champions extends BPvPPlugin {
 
     @Override
     public void onDisable() {
-        if (featureRegistry != null) {
-            featureRegistry.disable();
-        }
+        disableFeatures();
     }
 
     @Override
     public void reload() {
         reloadConfig();
-    }
-
-    public void reloadCommands() {
-        commandLoader.reload(getClass().getPackageName());
     }
 }

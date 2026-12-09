@@ -16,8 +16,7 @@ import java.util.List;
 /**
  * What a feature adds to core's registries. Each object is built already, so core only registers it.
  * <p>
- * Items take their key from {@code @ItemKey} on their class, as they do when core scans for them. Smart blocks take
- * theirs from {@link SmartBlock#getKey()}.
+ * Items take their key from {@code @ItemKey} on their class. Smart blocks take theirs from {@link SmartBlock#getKey()}.
  */
 @Value
 public class FeatureContent {
@@ -50,38 +49,66 @@ public class FeatureContent {
         }
 
         public Builder items(BaseItem... items) {
-            this.items.addAll(List.of(items));
+            return items(List.of(items));
+        }
+
+        public Builder items(Collection<? extends BaseItem> items) {
+            this.items.addAll(items);
             return this;
         }
 
         public Builder leaderboards(Leaderboard<?, ?>... leaderboards) {
-            this.leaderboards.addAll(List.of(leaderboards));
+            return leaderboards(List.of(leaderboards));
+        }
+
+        public Builder leaderboards(Collection<? extends Leaderboard<?, ?>> leaderboards) {
+            this.leaderboards.addAll(leaderboards);
             return this;
         }
 
         public Builder tips(Tip... tips) {
-            this.tips.addAll(List.of(tips));
+            return tips(List.of(tips));
+        }
+
+        public Builder tips(Collection<? extends Tip> tips) {
+            this.tips.addAll(tips);
             return this;
         }
 
         public Builder achievementCategories(IAchievementCategory... categories) {
-            this.achievementCategories.addAll(List.of(categories));
+            return achievementCategories(List.of(categories));
+        }
+
+        public Builder achievementCategories(Collection<? extends IAchievementCategory> categories) {
+            this.achievementCategories.addAll(categories);
             return this;
         }
 
         public Builder achievements(IAchievement... achievements) {
-            this.achievements.addAll(List.of(achievements));
+            return achievements(List.of(achievements));
+        }
+
+        public Builder achievements(Collection<? extends IAchievement> achievements) {
+            this.achievements.addAll(achievements);
             return this;
         }
 
         /** Loaders that build achievements from the settings in {@code achievements.yml}. */
         public Builder achievementLoaders(IConfigAchievementLoader<?>... loaders) {
-            this.achievementLoaders.addAll(List.of(loaders));
+            return achievementLoaders(List.of(loaders));
+        }
+
+        public Builder achievementLoaders(Collection<? extends IConfigAchievementLoader<?>> loaders) {
+            this.achievementLoaders.addAll(loaders);
             return this;
         }
 
         public Builder smartBlocks(SmartBlock... smartBlocks) {
-            this.smartBlocks.addAll(List.of(smartBlocks));
+            return smartBlocks(List.of(smartBlocks));
+        }
+
+        public Builder smartBlocks(Collection<? extends SmartBlock> smartBlocks) {
+            this.smartBlocks.addAll(smartBlocks);
             return this;
         }
 

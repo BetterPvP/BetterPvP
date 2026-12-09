@@ -82,8 +82,8 @@ class NetworkedPillageTest {
                         .service(RoleGate.class, new RoleGate(ServerRole.CAMP))
                         .service(MessageBus.class, service),
                 PillageFeature.class, ClanCoreCrystalFeature.class, ClanDisplayFeature.class);
-        // Built as Clans starts on a networked server, so it hears the service's changes from the first moment
-        harness.getComponent().clanWriter();
+        // Started as the clan writing feature does on a networked server, so it hears the service's changes
+        harness.getComponent().clanWriter().start();
         pillages = harness.getComponent().pillageHandler();
         final var world = harness.getServer().addSimpleWorld("world");
         raider = harness.join("Raider");

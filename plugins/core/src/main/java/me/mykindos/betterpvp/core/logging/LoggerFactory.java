@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.core.logging;
 
 import lombok.CustomLog;
-import lombok.SneakyThrows;
 import me.mykindos.betterpvp.core.logging.formatters.ILogFormatter;
 import me.mykindos.betterpvp.core.logging.formatters.clans.ClanAcceptAllianceLogFormatter;
 import me.mykindos.betterpvp.core.logging.formatters.clans.ClanAcceptNeutralLogFormatter;
@@ -65,60 +64,61 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 
 @CustomLog
 public class LoggerFactory {
 
     /** Every log formatter. {@code LoggerFactoryTest} fails when one is missing. */
-    static final List<Class<? extends ILogFormatter>> FORMATTERS = List.of(
-            AuctionBuyItemLogFormatter.class,
-            AuctionCancelItemLogFormatter.class,
-            AuctionCreateItemLogFormatter.class,
-            BlockDispenseItemLogFormatter.class,
-            BuyItemLogFormatter.class,
-            ClanAcceptAllianceLogFormatter.class,
-            ClanAcceptNeutralLogFormatter.class,
-            ClanAcceptTrustLogFormatter.class,
-            ClanClaimChunkLogFormatter.class,
-            ClanDemoteMemberLogFormatter.class,
-            ClanDestoryCoreLogFormatter.class,
-            ClanEnemyLogFormatter.class,
-            ClanInviteLogFormatter.class,
-            ClanKickMemberLogFormatter.class,
-            ClanPillageLogFormatter.class,
-            ClanPromoteMemberLogFormatter.class,
-            ClanRemoveAllianceLogFormatter.class,
-            ClanRemoveTrustLogFormatter.class,
-            ClanRenameLogFormatter.class,
-            ClanRequestAllianceLogFormatter.class,
-            ClanRequestNeutralLogFormatter.class,
-            ClanRequestTrustLogFormatter.class,
-            ClanSetCoreLogFormatter.class,
-            ClanSetHomeLogFormatter.class,
-            ClanUnclaimChunkLogFormatter.class,
-            ClearItemLogFormatter.class,
-            ContainerBreakLogFormatter.class,
-            ContainerExplodeLogFormatter.class,
-            ContainerStoreItemLogFormatter.class,
-            CreateClanLogFormatter.class,
-            DeathItemLogFormatter.class,
-            DisbandClanLogFormatter.class,
-            DropItemLogFormatter.class,
-            InventoryMoveItemLogFormatter.class,
-            InventoryPickupItemLogFormatter.class,
-            InvseePutItemLogFormatter.class,
-            InvseeRetrieveItemLogFormatter.class,
-            ItemDespawnLogFormatter.class,
-            ItemRetrieveLogFormatter.class,
-            JoinClanLogFormatter.class,
-            LeaveClanLogFormatter.class,
-            LootSpawnItemLogFormatter.class,
-            PlayerDeathItemLogFormatter.class,
-            PlayerLoginLogFormatter.class,
-            PlayerLogoutLogFormatter.class,
-            PlayerPickupItemLogFormatter.class,
-            SellItemLogFormatter.class,
-            SpawnItemLogFormatter.class);
+    static final List<Supplier<ILogFormatter>> FORMATTERS = List.of(
+            AuctionBuyItemLogFormatter::new,
+            AuctionCancelItemLogFormatter::new,
+            AuctionCreateItemLogFormatter::new,
+            BlockDispenseItemLogFormatter::new,
+            BuyItemLogFormatter::new,
+            ClanAcceptAllianceLogFormatter::new,
+            ClanAcceptNeutralLogFormatter::new,
+            ClanAcceptTrustLogFormatter::new,
+            ClanClaimChunkLogFormatter::new,
+            ClanDemoteMemberLogFormatter::new,
+            ClanDestoryCoreLogFormatter::new,
+            ClanEnemyLogFormatter::new,
+            ClanInviteLogFormatter::new,
+            ClanKickMemberLogFormatter::new,
+            ClanPillageLogFormatter::new,
+            ClanPromoteMemberLogFormatter::new,
+            ClanRemoveAllianceLogFormatter::new,
+            ClanRemoveTrustLogFormatter::new,
+            ClanRenameLogFormatter::new,
+            ClanRequestAllianceLogFormatter::new,
+            ClanRequestNeutralLogFormatter::new,
+            ClanRequestTrustLogFormatter::new,
+            ClanSetCoreLogFormatter::new,
+            ClanSetHomeLogFormatter::new,
+            ClanUnclaimChunkLogFormatter::new,
+            ClearItemLogFormatter::new,
+            ContainerBreakLogFormatter::new,
+            ContainerExplodeLogFormatter::new,
+            ContainerStoreItemLogFormatter::new,
+            CreateClanLogFormatter::new,
+            DeathItemLogFormatter::new,
+            DisbandClanLogFormatter::new,
+            DropItemLogFormatter::new,
+            InventoryMoveItemLogFormatter::new,
+            InventoryPickupItemLogFormatter::new,
+            InvseePutItemLogFormatter::new,
+            InvseeRetrieveItemLogFormatter::new,
+            ItemDespawnLogFormatter::new,
+            ItemRetrieveLogFormatter::new,
+            JoinClanLogFormatter::new,
+            LeaveClanLogFormatter::new,
+            LootSpawnItemLogFormatter::new,
+            PlayerDeathItemLogFormatter::new,
+            PlayerLoginLogFormatter::new,
+            PlayerLogoutLogFormatter::new,
+            PlayerPickupItemLogFormatter::new,
+            SellItemLogFormatter::new,
+            SpawnItemLogFormatter::new);
 
     private static final LoggerFactory INSTANCE = new LoggerFactory();
 
@@ -145,12 +145,10 @@ public class LoggerFactory {
         loadFormatters();
     }
 
-    @SneakyThrows
     private void loadFormatters() {
-        for (Class<? extends ILogFormatter> clazz : FORMATTERS) {
-            formatters.add(clazz.getConstructor().newInstance());
+        for (Supplier<ILogFormatter> formatter : FORMATTERS) {
+            formatters.add(formatter.get());
         }
-
     }
 
     public static LoggerFactory getInstance() {

@@ -21,8 +21,6 @@ import org.bukkit.NamespacedKey;
 @ItemKey("core:forge_spike")
 public class ForgeSpike extends BaseItem {
 
-    private transient boolean registered;
-
     @Inject
     ForgeSpike() {
         super(translatableName("core.item.forge-spike.name"), Item.model("forge_spike", 64), ItemGroup.MATERIAL, ItemRarity.EPIC);
@@ -34,8 +32,6 @@ public class ForgeSpike extends BaseItem {
                         ItemFactory itemFactory,
                         TemperedPin temperedPin,
                         RunicDust runicDust) {
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "DDD",
                 "DPD",

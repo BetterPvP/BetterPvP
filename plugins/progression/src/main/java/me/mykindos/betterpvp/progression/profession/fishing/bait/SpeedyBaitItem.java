@@ -27,8 +27,6 @@ import java.util.Set;
 @ItemKey("progression:speedy_bait")
 public class SpeedyBaitItem extends BaitItem {
 
-    private transient boolean registered;
-
     /**
      * Creates a new speedy bait item
      *
@@ -46,8 +44,6 @@ public class SpeedyBaitItem extends BaitItem {
     @Inject
     void registerRecipe(CraftingRecipeRegistry registry, ItemFactory itemFactory) {
         final MagicEssence magicEssence = itemFactory.getItemRegistry().getItemByClass(MagicEssence.class);
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "VAV",
                 "AVA",

@@ -15,7 +15,7 @@ public class CommandsConfig {
 
     public static CommandsConfig read(ExtendedYamlConfiguration config) {
         return new CommandsConfig(
-                config.getOrSaveObject("daily.coinsAmount", 5000, Integer.class),
+                config.getOrSaveInt("daily.coinsAmount", 5000),
                 config.getOrSaveString("discord.invite", "https://discord.gg/betterpvp"),
                 config.getOrSaveBoolean("ping.onlyStaffCanSeeOthers", true));
     }

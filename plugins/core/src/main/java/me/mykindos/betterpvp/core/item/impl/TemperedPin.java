@@ -21,8 +21,6 @@ import org.bukkit.NamespacedKey;
 @ItemKey("core:tempered_pin")
 public class TemperedPin extends BaseItem {
 
-    private transient boolean registered;
-
     @Inject
     TemperedPin() {
         super(translatableName("core.item.tempered-pin.name"), Item.model("tempered_pin", 64), ItemGroup.MATERIAL, ItemRarity.RARE);
@@ -34,8 +32,6 @@ public class TemperedPin extends BaseItem {
                         ItemFactory itemFactory,
                         BronzePlate bronzePlate,
                         RunicDust runicDust) {
-        if (registered) return;
-        registered = true;
         String[] pattern = new String[] {
                 "DDD",
                 "DPD",

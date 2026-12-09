@@ -107,7 +107,7 @@ public class ResourceNodeContent implements WorldContent {
      * Adds resource nodes to every world's content. The node files are dropped on a module reload so edited ones are
      * read again, and every world load in between reuses them.
      */
-    void register() {
+    public void register() {
         contentService.register(clans, new WorldContentBinding(WorldSelector.any(), () -> List.of(this))
                 .withOnReload(() -> definitions = null));
     }

@@ -23,16 +23,24 @@ public final class CannonsFeature implements Feature {
     private final CannonItem cannon;
     private final List<Listener> listeners;
     private final CannonService service;
+    private final CannonFactory factory;
 
-    /**
-     * Takes the cannon factory so it is built at startup: its constructor registers it as the scene factory saved
-     * cannons are re-created through.
-     */
     @Inject
     CannonsFeature(CannonItem cannon, CannonListener listener, CannonService service, CannonFactory factory) {
         this.cannon = cannon;
         this.service = service;
+        this.factory = factory;
         this.listeners = List.of(listener);
+    }
+
+    @Override
+    public void enable() {
+        factory.start();
+    }
+
+    @Override
+    public void disable() {
+        factory.stop();
     }
 
     @Override

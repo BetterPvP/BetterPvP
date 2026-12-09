@@ -46,13 +46,13 @@ public class SightingConfig {
 
     public static SightingConfig read(ExtendedYamlConfiguration config) {
         return new SightingConfig(
-                config.getOrSaveObject("clans.discovery.sighting-rate", 0.03, Double.class),
-                config.getOrSaveObject("clans.discovery.sighting-spawn-min-distance", 600.0, Double.class),
-                config.getOrSaveObject("clans.discovery.sighting-spawn-max-distance", 1_200.0, Double.class),
-                config.getOrSaveObject("clans.discovery.sighting-despawn-distance", 1_500.0, Double.class),
-                config.getOrSaveObject("clans.discovery.sighting-arrival-distance", 100.0, Double.class),
-                config.getOrSaveObject("clans.discovery.sighting-ramp-start-distance", 200.0, Double.class),
-                config.getOrSaveObject("clans.discovery.sighting-pin-distance", 100.0, Double.class));
+                config.getOrSaveDouble("clans.discovery.sighting-rate", 0.03),
+                config.getOrSaveDouble("clans.discovery.sighting-spawn-min-distance", 600.0),
+                config.getOrSaveDouble("clans.discovery.sighting-spawn-max-distance", 1_200.0),
+                config.getOrSaveDouble("clans.discovery.sighting-despawn-distance", 1_500.0),
+                config.getOrSaveDouble("clans.discovery.sighting-arrival-distance", 100.0),
+                config.getOrSaveDouble("clans.discovery.sighting-ramp-start-distance", 200.0),
+                config.getOrSaveDouble("clans.discovery.sighting-pin-distance", 100.0));
     }
 
 }

@@ -28,6 +28,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import static me.mykindos.betterpvp.champions.database.jooq.Tables.CHAMPIONS_BUILDS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENTS;
@@ -181,8 +182,9 @@ public class BuildRepository implements IRepository<RoleBuild> {
     /**
      * Saves the build's skills and name. Which build is active changes only through {@link #activate(RoleBuild)}.
      */
-    public void update(RoleBuild build) {
-        database.getAsyncDslContext().executeAsyncVoid(ctx -> {
+    /** Saves the build. The future fails when the write did, so a caller can try it again. */
+    public CompletableFuture<Void> update(RoleBuild build) {
+        return database.getAsyncDslContext().executeAsyncVoid(ctx -> {
             ctx.insertInto(CHAMPIONS_BUILDS)
                     .set(CHAMPIONS_BUILDS.CLIENT, build.getClientId())
                     .set(CHAMPIONS_BUILDS.ROLE, build.getRole().getName())
@@ -207,9 +209,10 @@ public class BuildRepository implements IRepository<RoleBuild> {
                     .execute();
 
             log.info("Saved build for {} role {}", build.getClientId(), build.getRole().getName()).submit();
-        }).exceptionally(ex -> {
-            log.error("Failed to update build for client " + build.getClientId(), ex).submit();
-            return null;
+        }).whenComplete((ignored, ex) -> {
+            if (ex != null) {
+                log.error("Failed to update build for client " + build.getClientId(), ex).submit();
+            }
         });
     }
 
@@ -217,15 +220,16 @@ public class BuildRepository implements IRepository<RoleBuild> {
      * Makes the build its role's only active one, in a single statement, so a crash or a second server can never
      * leave the role with no active build or two.
      */
-    public void activate(RoleBuild build) {
-        database.getAsyncDslContext().executeAsyncVoid(ctx -> ctx.update(CHAMPIONS_BUILDS)
+    public CompletableFuture<Void> activate(RoleBuild build) {
+        return database.getAsyncDslContext().executeAsyncVoid(ctx -> ctx.update(CHAMPIONS_BUILDS)
                 .set(CHAMPIONS_BUILDS.ACTIVE, DSL.when(CHAMPIONS_BUILDS.ID.eq(build.getId()), 1).otherwise(0))
                 .where(CHAMPIONS_BUILDS.CLIENT.eq(build.getClientId()))
                 // Older rows store the role in upper case
                 .and(CHAMPIONS_BUILDS.ROLE.equalIgnoreCase(build.getRole().getName()))
-                .execute()).exceptionally(ex -> {
-            log.error("Failed to activate build for client " + build.getClientId(), ex).submit();
-            return null;
+                .execute()).whenComplete((ignored, ex) -> {
+            if (ex != null) {
+                log.error("Failed to activate build for client " + build.getClientId(), ex).submit();
+            }
         });
     }
 

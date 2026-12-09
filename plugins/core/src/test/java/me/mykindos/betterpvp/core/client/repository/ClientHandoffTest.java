@@ -29,7 +29,8 @@ import static org.mockito.Mockito.when;
 class ClientHandoffTest {
 
     private final UUID id = UUID.randomUUID();
-    private final ClientSQLLayer layer = mock(ClientSQLLayer.class);
+    private final ClientLoads loads = mock(ClientLoads.class);
+    private final ClientWrites writes = mock(ClientWrites.class);
     private final Client held = mock(Client.class);
     private ClientManager manager;
 
@@ -37,11 +38,11 @@ class ClientHandoffTest {
     @SuppressWarnings("unchecked")
     void setUp() throws ReflectiveOperationException {
         MockBukkit.mock();
-        when(layer.processPropertyUpdates(any(UUID.class), anyBoolean())).thenReturn(CompletableFuture.completedFuture(null));
+        when(writes.flush(any(UUID.class), anyBoolean())).thenReturn(CompletableFuture.completedFuture(null));
         when(held.getUniqueId()).thenReturn(id);
         when(held.getProperties()).thenReturn(new MyConcurrentHashMap<>());
         when(held.getGamer()).thenReturn(new Gamer(1L, id.toString()));
-        manager = new ClientManager(mock(Core.class), layer, mock(PlayerChanges.class), PlayerDataFlushesFixture.create());
+        manager = new ClientManager(mock(Core.class), mock(ClientSQLLayer.class), loads, writes, mock(PlayerChanges.class), PlayerDataFlushesFixture.create());
 
         // Loaded before the claim, as the pre-login chain does
         final Field store = ClientManager.class.getDeclaredField("store");
@@ -57,7 +58,7 @@ class ClientHandoffTest {
     @Test
     void theClientIsReadAgainOnceTheLeaseIsHeld() {
         final Client written = mock(Client.class);
-        when(layer.getAndUpdate(id)).thenReturn(Optional.of(written));
+        when(loads.byUuid(id)).thenReturn(Optional.of(written));
 
         manager.arrived(id, 42).join();
 
@@ -66,11 +67,11 @@ class ClientHandoffTest {
 
     @Test
     void writesCarryTheCeilingOfTheLeaseTheyWereMadeUnder() {
-        when(layer.getAndUpdate(id)).thenReturn(Optional.empty());
+        when(loads.byUuid(id)).thenReturn(Optional.empty());
         manager.arrived(id, 42).join();
 
         manager.saveProperty(held, "CHAT_ENABLED", true);
 
-        verify(layer).saveProperty(eq(held), eq("CHAT_ENABLED"), eq(true), eq(SessionProtocol.firstVersion(43)));
+        verify(writes).saveProperty(eq(held), eq("CHAT_ENABLED"), eq(true), eq(SessionProtocol.firstVersion(43)));
     }
 }

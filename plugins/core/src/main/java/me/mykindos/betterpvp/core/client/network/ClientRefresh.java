@@ -6,7 +6,9 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.properties.ClientPropertyUpdateEvent;
 import me.mykindos.betterpvp.core.client.punishments.Punishment;
+import me.mykindos.betterpvp.core.client.repository.ClientLoads;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.client.repository.ClientWrites;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.jetbrains.annotations.NotNull;
 
@@ -31,9 +33,14 @@ public class ClientRefresh {
 
     private final Core core;
     private final ClientManager clientManager;
+    private final ClientLoads loads;
+    private final ClientWrites writes;
 
     @Inject
-    ClientRefresh(@NotNull Core core, @NotNull ClientManager clientManager, @NotNull PlayerChanges changes) {
+    ClientRefresh(@NotNull Core core, @NotNull ClientManager clientManager, @NotNull ClientLoads loads,
+                  @NotNull ClientWrites writes, @NotNull PlayerChanges changes) {
+        this.loads = loads;
+        this.writes = writes;
         this.core = core;
         this.clientManager = clientManager;
         changes.listen(this::refresh);
@@ -46,7 +53,7 @@ public class ClientRefresh {
 
         // A write of this server's own on its way could otherwise be read back as older than what is held
         clientManager.afterFlush(id).thenRun(() -> UtilServer.runTaskAsync(core, () ->
-                clientManager.getSqlLayer().getClient(id).ifPresent(stored ->
+                loads.byUuid(id).ifPresent(stored ->
                         UtilServer.runTask(core, () -> apply(id, stored, change)))));
     }
 
@@ -72,7 +79,7 @@ public class ClientRefresh {
                         .forEach(punishment -> punishment.getType().onReceive(id, punishment));
             }
             case PROPERTIES -> changed(client.getProperties().getMap(), stored.getProperties().getMap(),
-                    clientManager.getSqlLayer().pendingClientProperties(id)).forEach((key, value) -> {
+                    writes.pendingClientProperties(id)).forEach((key, value) -> {
                 final Object previous = client.getProperty(key).orElse(null);
                 client.putProperty(key, value, true);
                 UtilServer.callEvent(new ClientPropertyUpdateEvent(client, key, value, previous, true));

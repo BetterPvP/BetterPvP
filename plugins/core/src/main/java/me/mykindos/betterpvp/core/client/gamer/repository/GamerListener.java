@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.core.client.events.AsyncClientLoadEvent;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerPropertyUpdateEvent;
+import me.mykindos.betterpvp.core.client.repository.ClientLoads;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
@@ -41,11 +42,13 @@ public class GamerListener implements Listener {
     private final ClientManager manager;
     private final TypedConfig<ClientConfig> clientConfig;
     private final Ledger ledger;
+    private final ClientLoads loads;
 
     @Inject
-    GamerListener(ServerLabel serverLabel, ClientManager manager, Ledger ledger,
+    GamerListener(ServerLabel serverLabel, ClientManager manager, ClientLoads loads, Ledger ledger,
                   TypedConfig<ClientConfig> clientConfig) {
         this.manager = manager;
+        this.loads = loads;
         this.ledger = ledger;
 
         this.header = new PermanentComponent(gamer -> Component.text("BetterPvP ", NamedTextColor.GOLD)
@@ -170,7 +173,7 @@ public class GamerListener implements Listener {
             return;
         }
 
-        if (!manager.getSqlLayer().hasCurrentRealmGamerProperties(client.getId())) {
+        if (!loads.hasCurrentRealmGamerProperties(client.getId())) {
             return;
         }
 

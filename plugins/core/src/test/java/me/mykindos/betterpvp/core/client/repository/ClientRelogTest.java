@@ -13,6 +13,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import java.lang.reflect.Field;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -30,7 +31,8 @@ class ClientRelogTest {
         MockBukkit.mock();
         when(client.getUniqueId()).thenReturn(id);
         when(client.isLoaded()).thenReturn(true);
-        manager = new ClientManager(mock(Core.class), mock(ClientSQLLayer.class), mock(PlayerChanges.class),
+        manager = new ClientManager(mock(Core.class), mock(ClientSQLLayer.class), mock(ClientLoads.class), mock(ClientWrites.class),
+                mock(PlayerChanges.class),
                 PlayerDataFlushesFixture.create());
         final Field store = ClientManager.class.getDeclaredField("store");
         store.setAccessible(true);
@@ -54,5 +56,16 @@ class ClientRelogTest {
         manager.unload(client, session);
 
         assertTrue(manager.getStoredExact(id).isPresent());
+    }
+
+    @Test
+    void aQuitThatUnloadsTheClientForgetsTheirSessionCount() {
+        when(client.isLoaded()).thenReturn(false);
+        manager.loadOnline(id, "Steve").join();
+        final long session = manager.session(id);
+
+        manager.unload(client, session);
+
+        assertEquals(0L, manager.session(id));
     }
 }

@@ -9,7 +9,7 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
 import me.mykindos.betterpvp.core.client.gamer.properties.GamerPropertyUpdateEvent;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.client.repository.ClientSQLLayer;
+import me.mykindos.betterpvp.core.client.repository.ClientLoads;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.economy.ledger.InProcessLedger;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
@@ -61,7 +61,7 @@ class GamerListenerTest {
     private ServerMock server;
     private MockedStatic<JavaPlugin> plugins;
     private ClientManager clients;
-    private ClientSQLLayer sql;
+    private ClientLoads loads;
     private GamerListener listener;
     private PlayerMock player;
     private Client client;
@@ -78,13 +78,12 @@ class GamerListenerTest {
         plugins = Mockito.mockStatic(JavaPlugin.class, Mockito.CALLS_REAL_METHODS);
         plugins.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(mock(Core.class));
         clients = mock(ClientManager.class);
-        sql = mock(ClientSQLLayer.class);
-        when(clients.getSqlLayer()).thenReturn(sql);
+        loads = mock(ClientLoads.class);
         final ServerLabel label = mock(ServerLabel.class);
         when(label.get()).thenReturn("clans-1");
         final TypedConfig<ClientConfig> config = mock(TypedConfig.class);
         when(config.get()).thenReturn(new ClientConfig(true, true, false, 100, "", 5_000, 25, 3_600.0, "shop.example"));
-        listener = new ConstructorGraph(Map.of(ClientManager.class, clients, ServerLabel.class, label,
+        listener = new ConstructorGraph(Map.of(ClientManager.class, clients, ClientLoads.class, loads, ServerLabel.class, label,
                 TypedConfig.class, config, Ledger.class, new InProcessLedger(posting -> {
                 }))).get(GamerListener.class);
 
@@ -130,7 +129,7 @@ class GamerListenerTest {
         final Realm before = Core.getCurrentRealm();
         Core.setCurrentRealm(new Realm(3, new Server(1, "clans-1"), new Season(1, "Season 1", LocalDate.now())));
         try {
-            when(sql.hasCurrentRealmGamerProperties(9)).thenReturn(true);
+            when(loads.hasCurrentRealmGamerProperties(9)).thenReturn(true);
             assertThrows(IllegalStateException.class, () -> listener.onClientLoad(new AsyncClientLoadEvent(client)));
             assertFalse(client.getGamer().getProperty(GamerProperty.BALANCE).isPresent());
 

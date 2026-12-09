@@ -6,7 +6,7 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.ClientConfig;
 import me.mykindos.betterpvp.core.client.events.ClientQuitEvent;
-import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.client.repository.ClientWrites;
 import me.mykindos.betterpvp.core.client.stats.events.StatPropertyUpdateEvent;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import org.bukkit.event.EventHandler;
@@ -19,12 +19,12 @@ import java.util.Set;
 @CustomLog
 public class StatListener implements Listener {
 
-    private final ClientManager clientManager;
+    private final ClientWrites writes;
     private final TypedConfig<ClientConfig> clientConfig;
 
     @Inject
-    StatListener(ClientManager clientManager, TypedConfig<ClientConfig> clientConfig) {
-        this.clientManager = clientManager;
+    StatListener(ClientWrites writes, TypedConfig<ClientConfig> clientConfig) {
+        this.writes = writes;
         this.clientConfig = clientConfig;
     }
 
@@ -42,6 +42,6 @@ public class StatListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onQuit(ClientQuitEvent event) {
         log.debug("process stats on quit").submit();
-        clientManager.getSqlLayer().processStatUpdates(Set.of(event.getClient()), Core.getCurrentRealm());
+        writes.flushStats(Set.of(event.getClient()), Core.getCurrentRealm());
     }
 }

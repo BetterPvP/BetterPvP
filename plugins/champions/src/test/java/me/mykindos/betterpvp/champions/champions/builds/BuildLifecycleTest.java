@@ -6,6 +6,8 @@ import me.mykindos.betterpvp.champions.champions.skills.ChampionsSkillManager;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
+import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushesFixture;
 import me.mykindos.betterpvp.core.utilities.search.SearchEngineBase;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -18,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -29,6 +32,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -39,6 +43,7 @@ class BuildLifecycleTest {
     private final Player player = mock(Player.class);
     private final Champions champions = mock(Champions.class);
     private final BuildRepository repository = mock(BuildRepository.class);
+    private final PlayerDataFlushes flushes = PlayerDataFlushesFixture.create();
     private final BuildManager buildManager = buildManager();
     private MockedStatic<Bukkit> bukkit;
 
@@ -46,6 +51,8 @@ class BuildLifecycleTest {
     void setUp() {
         when(player.getUniqueId()).thenReturn(id);
         when(champions.isEnabled()).thenReturn(true);
+        when(repository.update(any())).thenReturn(CompletableFuture.completedFuture(null));
+        when(repository.activate(any())).thenReturn(CompletableFuture.completedFuture(null));
         // Scheduled tasks never run on their own, so a delayed save stays pending until something flushes it
         final BukkitScheduler scheduler = mock(BukkitScheduler.class);
         when(scheduler.runTaskLater(eq(champions), any(Runnable.class), anyLong())).thenReturn(mock(BukkitTask.class));
@@ -59,15 +66,35 @@ class BuildLifecycleTest {
     }
 
     @Test
-    @DisplayName("an edit waiting to be saved reaches the database when the player quits")
-    void anEditWaitingToBeSavedReachesTheDatabaseWhenThePlayerQuits() {
+    @DisplayName("the flush the next server waits for saves an edit still waiting, and completes once it has landed")
+    void theHandoffFlushWaitsForWaitingEdits() {
         final RoleBuild build = new RoleBuild(7, id, Role.KNIGHT, 1);
         build.setName("Edited");
+        final CompletableFuture<Void> saving = new CompletableFuture<>();
+        when(repository.update(build)).thenReturn(saving);
 
         buildManager.saveSoon(build);
-        buildManager.flushSaves(id);
+        final CompletableFuture<Void> flushed = flushes.flush(id);
 
         verify(repository).update(build);
+        assertFalse(flushed.isDone());
+        saving.complete(null);
+        assertTrue(flushed.isDone());
+    }
+
+    @Test
+    @DisplayName("a build save that fails is tried again by the next flush")
+    void aFailedSaveWaitsForTheNextFlush() {
+        final RoleBuild build = new RoleBuild(7, id, Role.KNIGHT, 1);
+        when(repository.update(build))
+                .thenReturn(CompletableFuture.failedFuture(new IllegalStateException("db down")))
+                .thenReturn(CompletableFuture.completedFuture(null));
+
+        buildManager.saveSoon(build);
+        assertTrue(flushes.flush(id).isCompletedExceptionally());
+        flushes.flush(id).join();
+
+        verify(repository, times(2)).update(build);
     }
 
     @Test
@@ -99,7 +126,7 @@ class BuildLifecycleTest {
         when(search.online(player)).thenReturn(mock(Client.class));
         final ClientManager clientManager = mock(ClientManager.class);
         when(clientManager.search()).thenReturn(search);
-        return new BuildManager(clientManager, repository, champions, mock(ChampionsSkillManager.class));
+        return new BuildManager(clientManager, repository, champions, mock(ChampionsSkillManager.class), flushes);
     }
 
 }

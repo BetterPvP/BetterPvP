@@ -44,6 +44,8 @@ class ClientSQLLayerTest {
     private static Realm previousRealm;
     private static Database database;
     private static ClientSQLLayer layer;
+    private static ClientLoads loads;
+    private static ClientWrites writes;
 
     @BeforeAll
     static void start() {
@@ -53,7 +55,10 @@ class ClientSQLLayerTest {
         previousRealm = Core.getCurrentRealm();
         Core.setCurrentRealm(REALM);
 
-        layer = layer(database, true);
+        writes = writes(database, true);
+        loads = new ClientLoads(database, new PropertyMapper(database), mock(StatBuilder.class), mock(RealmManager.class),
+                mock(PunishmentRepository.class));
+        layer = new ClientSQLLayer(database, writes);
     }
 
     @AfterAll
@@ -61,11 +66,10 @@ class ClientSQLLayerTest {
         Core.setCurrentRealm(previousRealm);
     }
 
-    private static ClientSQLLayer layer(Database database, boolean statsEnabled) {
+    private static ClientWrites writes(Database database, boolean statsEnabled) {
         final ExtendedYamlConfiguration config = new ExtendedYamlConfiguration();
         config.set("stats.enabled", statsEnabled);
-        return new ClientSQLLayer(database, new PropertyMapper(database), mock(StatBuilder.class), mock(RealmManager.class),
-                mock(PunishmentRepository.class), FixedConfig.of(ClientConfig.read(config)));
+        return new ClientWrites(database, FixedConfig.of(ClientConfig.read(config)));
     }
 
     private static Client created(String name) {
@@ -82,21 +86,21 @@ class ClientSQLLayerTest {
         final Client client = created("Alexandra");
 
         assertTrue(client.isNewClient());
-        final Client byUuid = layer.getClient(uuid(client)).orElseThrow();
+        final Client byUuid = loads.byUuid(uuid(client)).orElseThrow();
         assertEquals(client.getId(), byUuid.getId());
         assertEquals("Alexandra", byUuid.getName());
         assertEquals(Rank.PLAYER, byUuid.getRank());
         assertFalse(byUuid.isNewClient());
-        assertEquals(client.getId(), layer.getClient("alexandra").orElseThrow().getId());
+        assertEquals(client.getId(), loads.byName("alexandra").orElseThrow().getId());
     }
 
     @Test
     @DisplayName("an unknown or missing id or name reads as no client")
     void unknownClientsAreEmpty() {
-        assertTrue(layer.getClient(UUID.randomUUID()).isEmpty());
-        assertTrue(layer.getClient("NobodyByThisName").isEmpty());
-        assertTrue(layer.getClient((UUID) null).isEmpty());
-        assertTrue(layer.getClient((String) null).isEmpty());
+        assertTrue(loads.byUuid(UUID.randomUUID()).isEmpty());
+        assertTrue(loads.byName("NobodyByThisName").isEmpty());
+        assertTrue(loads.byUuid((UUID) null).isEmpty());
+        assertTrue(loads.byName((String) null).isEmpty());
     }
 
     @Test
@@ -118,8 +122,8 @@ class ClientSQLLayerTest {
         database.getDslContext().execute("UPDATE clients SET rank = 'MODERATOR' WHERE uuid = ?", moderator.getUuid());
         database.getDslContext().execute("UPDATE clients SET rank = 'NOT_A_RANK' WHERE uuid = ?", unknown.getUuid());
 
-        assertEquals(Rank.MODERATOR, layer.getClient(uuid(moderator)).orElseThrow().getRank());
-        assertEquals(Rank.PLAYER, layer.getClient(uuid(unknown)).orElseThrow().getRank());
+        assertEquals(Rank.MODERATOR, loads.byUuid(uuid(moderator)).orElseThrow().getRank());
+        assertEquals(Rank.PLAYER, loads.byUuid(uuid(unknown)).orElseThrow().getRank());
     }
 
     @Test
@@ -128,8 +132,8 @@ class ClientSQLLayerTest {
         final Client first = created("Takenname");
         final Client second = created("Takenname");
 
-        assertEquals("Takenname", layer.getClient(uuid(second)).orElseThrow().getName());
-        assertTrue(layer.getClient(uuid(first)).orElseThrow().getName().startsWith("Takenname-"));
+        assertEquals("Takenname", loads.byUuid(uuid(second)).orElseThrow().getName());
+        assertTrue(loads.byUuid(uuid(first)).orElseThrow().getName().startsWith("Takenname-"));
     }
 
     @Test
@@ -139,10 +143,10 @@ class ClientSQLLayerTest {
         final Client ignored = created("Ignored");
 
         layer.saveIgnore(client, ignored);
-        assertEquals(Set.of(uuid(ignored)), layer.getClient(uuid(client)).orElseThrow().getIgnores());
+        assertEquals(Set.of(uuid(ignored)), loads.byUuid(uuid(client)).orElseThrow().getIgnores());
 
         layer.removeIgnore(client, ignored);
-        assertEquals(Set.of(), layer.getClient(uuid(client)).orElseThrow().getIgnores());
+        assertEquals(Set.of(), loads.byUuid(uuid(client)).orElseThrow().getIgnores());
     }
 
     @Test
@@ -150,16 +154,16 @@ class ClientSQLLayerTest {
     void clientPropertiesQueueThenWrite() {
         final Client client = created("Propertied");
 
-        layer.saveProperty(client, "TEST_FLAG", false);
-        layer.saveProperty(client, "TEST_FLAG", true);
-        assertEquals(Set.of("TEST_FLAG"), layer.pendingClientProperties(uuid(client)));
+        writes.saveProperty(client, "TEST_FLAG", false, null);
+        writes.saveProperty(client, "TEST_FLAG", true, null);
+        assertEquals(Set.of("TEST_FLAG"), writes.pendingClientProperties(uuid(client)));
         assertEquals(0, database.getDslContext().fetchCount(database.getDslContext()
                 .selectFrom("client_properties").where("client = ?", client.getId())));
 
-        layer.processPropertyUpdates(uuid(client), false).join();
+        writes.flush(uuid(client), false).join();
 
-        assertEquals(Set.of(), layer.pendingClientProperties(uuid(client)));
-        final Client loaded = layer.getClient(uuid(client)).orElseThrow();
+        assertEquals(Set.of(), writes.pendingClientProperties(uuid(client)));
+        final Client loaded = loads.byUuid(uuid(client)).orElseThrow();
         assertEquals(Optional.of(true), loaded.getProperty("TEST_FLAG"));
     }
 
@@ -167,15 +171,15 @@ class ClientSQLLayerTest {
     @DisplayName("gamer properties are written and read for the current realm only")
     void gamerPropertiesArePerRealm() {
         final Client client = created("Realmed");
-        assertFalse(layer.hasCurrentRealmGamerProperties(client.getId()));
+        assertFalse(loads.hasCurrentRealmGamerProperties(client.getId()));
 
-        layer.saveGamerProperty(client.getGamer(), "TEST_COUNT", 5);
-        layer.processPropertyUpdates(false).join();
+        writes.saveGamerProperty(client.getGamer(), "TEST_COUNT", 5, null);
+        writes.flushAll(false).join();
         database.getDslContext().execute("INSERT INTO gamer_properties (client, realm, property, value) VALUES (?, 2, 'TEST_COUNT', '9')",
                 client.getId());
 
-        assertTrue(layer.hasCurrentRealmGamerProperties(client.getId()));
-        final Client loaded = layer.getClient(uuid(client)).orElseThrow();
+        assertTrue(loads.hasCurrentRealmGamerProperties(client.getId()));
+        final Client loaded = loads.byUuid(uuid(client)).orElseThrow();
         assertEquals(Optional.of(5), loaded.getGamer().getProperty("TEST_COUNT"));
     }
 
@@ -186,8 +190,8 @@ class ClientSQLLayerTest {
         final IStat kills = mock(IStat.class);
         when(kills.getStatType()).thenReturn("pin_kills");
 
-        layer.processStatUpdates(Set.of(withGains(client, Map.of(kills, 5L))), REALM).join();
-        layer.processStatUpdates(Set.of(withGains(client, Map.of(kills, 3L))), REALM).join();
+        writes.flushStats(Set.of(withGains(client, Map.of(kills, 5L))), REALM).join();
+        writes.flushStats(Set.of(withGains(client, Map.of(kills, 3L))), REALM).join();
 
         assertEquals(8L, storedStat(client, "pin_kills"));
     }
@@ -199,7 +203,7 @@ class ClientSQLLayerTest {
         final IStat kills = mock(IStat.class);
         when(kills.getStatType()).thenReturn("pin_off_kills");
 
-        layer(database, false).processStatUpdates(Set.of(withGains(client, Map.of(kills, 5L))), REALM).join();
+        writes(database, false).flushStats(Set.of(withGains(client, Map.of(kills, 5L))), REALM).join();
 
         assertEquals(0, database.getDslContext().fetchCount(database.getDslContext()
                 .selectFrom("client_stats").where("client = ?", client.getId())));
@@ -213,9 +217,9 @@ class ClientSQLLayerTest {
 
         layer.updateClientName(client, "Newname");
 
-        assertEquals("Newname", layer.getClient(uuid(client)).orElseThrow().getName());
+        assertEquals("Newname", loads.byUuid(uuid(client)).orElseThrow().getName());
         assertTrue(layer.getPreviousNames(client).contains("Oldname"));
-        assertNotEquals("Newname", layer.getClient(uuid(holder)).orElseThrow().getName());
+        assertNotEquals("Newname", loads.byUuid(uuid(holder)).orElseThrow().getName());
     }
 
     @Test

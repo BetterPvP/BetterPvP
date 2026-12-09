@@ -49,8 +49,8 @@ public class BuildListener implements Listener {
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.MONITOR)
     public void onPlayerQuit(ClientQuitEvent event) {
-        // Before the next server loads the player's builds
-        buildManager.flushSaves(UUID.fromString(event.getClient().getUuid()));
+        // A networked server's handoff flushes them too as it lets the player go, and whichever runs first saves them
+        buildManager.flush(UUID.fromString(event.getClient().getUuid()));
         //cleanup build after a player logouts, ensuring that this is still valid during the full ClientQuitEvent
         UtilServer.runTaskLater(JavaPlugin.getPlugin(Champions.class), () -> {
             buildManager.unload(event.getClient().getUuid());
@@ -77,7 +77,7 @@ public class BuildListener implements Listener {
     public void onDeleteBuild(DeleteBuildEvent event) {
         Optional<GamerBuilds> gamerBuildsOptional = buildManager.getObject(event.getPlayer().getUniqueId().toString());
         if (gamerBuildsOptional.isPresent()) {
-            buildManager.getBuildRepository().update(event.getRoleBuild());
+            buildManager.save(event.getRoleBuild());
         }
     }
 
@@ -85,7 +85,7 @@ public class BuildListener implements Listener {
     public void onApplyBuild(ApplyBuildEvent event) {
         Optional<GamerBuilds> gamerBuildsOptional = buildManager.getObject(event.getPlayer().getUniqueId().toString());
         if (gamerBuildsOptional.isPresent()) {
-            buildManager.getBuildRepository().activate(event.getNewBuild());
+            buildManager.activate(event.getNewBuild());
         }
     }
 

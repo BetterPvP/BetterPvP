@@ -57,6 +57,8 @@ class ClientManagerTest {
     private ServerMock server;
     private MockedStatic<JavaPlugin> plugins;
     private final ClientSQLLayer sql = mock(ClientSQLLayer.class);
+    private final ClientLoads loads = mock(ClientLoads.class);
+    private final ClientWrites writes = mock(ClientWrites.class);
     private final PlayerChanges changes = mock(PlayerChanges.class);
     private final List<Object> events = new CopyOnWriteArrayList<>();
     private ClientManager manager;
@@ -68,10 +70,10 @@ class ClientManagerTest {
         plugins = Mockito.mockStatic(JavaPlugin.class, Mockito.CALLS_REAL_METHODS);
         plugins.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(core);
         server.getPluginManager().registerEvents(new Recorder(), MockBukkit.createMockPlugin());
-        when(sql.processPropertyUpdates(any(UUID.class), anyBoolean())).thenReturn(CompletableFuture.completedFuture(null));
-        when(sql.processStatUpdates(any(), any())).thenReturn(CompletableFuture.completedFuture(null));
+        when(writes.flush(any(UUID.class), anyBoolean())).thenReturn(CompletableFuture.completedFuture(null));
+        when(writes.flushStats(any(), any())).thenReturn(CompletableFuture.completedFuture(null));
         when(sql.save(any())).thenReturn(CompletableFuture.completedFuture(null));
-        manager = new ClientManager(core, sql, changes, PlayerDataFlushesFixture.create());
+        manager = new ClientManager(core, sql, loads, writes, changes, PlayerDataFlushesFixture.create());
     }
 
     @AfterEach
@@ -85,7 +87,7 @@ class ClientManagerTest {
     void aNewPlayerIsCreated() {
         final UUID id = UUID.randomUUID();
         final Client created = client(id, "Steve", Rank.PLAYER);
-        when(sql.getAndUpdate(id)).thenReturn(Optional.empty());
+        when(loads.byUuid(id)).thenReturn(Optional.empty());
         when(sql.create(id, "Steve")).thenReturn(created);
 
         final Client loaded = manager.loadOnline(id, "Steve").join().orElseThrow();
@@ -103,7 +105,7 @@ class ClientManagerTest {
         final UUID id = UUID.randomUUID();
         final Client held = client(id, "Steve", Rank.PLAYER);
         manager.load(held);
-        when(sql.getAndUpdate(id)).thenReturn(Optional.of(client(id, "Steve", Rank.ADMIN)));
+        when(loads.byUuid(id)).thenReturn(Optional.of(client(id, "Steve", Rank.ADMIN)));
 
         final Client loaded = manager.loadOnline(id, "Steve").join().orElseThrow();
 
@@ -119,14 +121,14 @@ class ClientManagerTest {
         manager.load(held);
 
         assertSame(held, manager.loadOnline(player.getUniqueId(), player.getName()).join().orElseThrow());
-        verify(sql, never()).getAndUpdate(any());
+        verify(loads, never()).byUuid(any());
     }
 
     @Test
     @DisplayName("A database failure while joining leaves no client rather than failing the join")
     void aFailedLoadIsEmpty() {
         final UUID id = UUID.randomUUID();
-        when(sql.getAndUpdate(id)).thenThrow(new IllegalStateException("database down"));
+        when(loads.byUuid(id)).thenThrow(new IllegalStateException("database down"));
 
         assertTrue(manager.loadOnline(id, "Steve").join().isEmpty());
         assertTrue(manager.getStoredExact(id).isEmpty());
@@ -145,8 +147,8 @@ class ClientManagerTest {
 
         final UUID otherId = UUID.randomUUID();
         final Client stored = client(otherId, "Alex", Rank.PLAYER);
-        when(sql.getClient(otherId)).thenReturn(Optional.of(stored));
-        when(sql.getClient("Nobody")).thenReturn(Optional.empty());
+        when(loads.byUuid(otherId)).thenReturn(Optional.of(stored));
+        when(loads.byName("Nobody")).thenReturn(Optional.empty());
 
         assertSame(stored, manager.loadOffline(otherId).orElseThrow());
         assertTrue(manager.loadOffline("Nobody").isEmpty());
@@ -209,7 +211,7 @@ class ClientManagerTest {
         manager.saveProperty(here, "CHAT", true);
         manager.saveProperty(away, "CHAT", true);
 
-        verify(sql).saveProperty(here, "CHAT", true, null);
+        verify(writes).saveProperty(here, "CHAT", true, null);
         verify(changes, timeout(2_000)).announce(awayId, PlayerChange.PROPERTIES);
         verify(changes, never()).announce(eq(player.getUniqueId()), any());
     }
@@ -220,15 +222,15 @@ class ClientManagerTest {
         final UUID id = UUID.randomUUID();
         final Client held = client(id, "Steve", Rank.PLAYER);
         manager.load(held);
-        when(sql.getAndUpdate(id)).thenReturn(Optional.of(client(id, "Steve", Rank.MODERATOR)));
+        when(loads.byUuid(id)).thenReturn(Optional.of(client(id, "Steve", Rank.MODERATOR)));
 
         manager.arrived(id, 3).join();
         manager.saveProperty(held, "CHAT", true);
         manager.saveGamerProperty(held.getGamer(), "BALANCE", 5);
 
         assertEquals(Rank.MODERATOR, held.getRank());
-        verify(sql).saveProperty(eq(held), eq("CHAT"), eq(true), notNull());
-        verify(sql).saveGamerProperty(eq(held.getGamer()), eq("BALANCE"), eq(5), notNull());
+        verify(writes).saveProperty(eq(held), eq("CHAT"), eq(true), notNull());
+        verify(writes).saveGamerProperty(eq(held.getGamer()), eq("BALANCE"), eq(5), notNull());
     }
 
     @Test
@@ -260,12 +262,12 @@ class ClientManagerTest {
     @Test
     @DisplayName("Property and stat batches go to the database layer")
     void batchesGoToTheDatabase() {
-        when(sql.processPropertyUpdates(false)).thenReturn(CompletableFuture.completedFuture(null));
+        when(writes.flushAll(false)).thenReturn(CompletableFuture.completedFuture(null));
         manager.processPropertyUpdates(false).join();
         manager.processStatUpdates(null).join();
 
-        verify(sql).processPropertyUpdates(false);
-        verify(sql).processStatUpdates(Set.of(), null);
+        verify(writes).flushAll(false);
+        verify(writes).flushStats(Set.of(), null);
     }
 
     @Test
@@ -282,8 +284,8 @@ class ClientManagerTest {
         manager.incrementStatOffline(id, stat, 2.0);
 
         verify(changes, timeout(2_000)).announce(id, PlayerChange.STATS);
-        verify(sql, timeout(2_000)).processPropertyUpdates(id, true);
-        verify(sql, timeout(2_000)).processStatUpdates(eq(Set.of(stored)), any());
+        verify(writes, timeout(2_000)).flush(id, true);
+        verify(writes, timeout(2_000)).flushStats(eq(Set.of(stored)), any());
     }
 
     private static Client client(UUID id, String name, Rank rank) {

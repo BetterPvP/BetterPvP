@@ -87,223 +87,85 @@ import me.mykindos.betterpvp.core.client.achievements.types.loaded.IConfigAchiev
 @Module
 public interface AchievementsModule {
 
+    @Binds @IntoSet @CoreAchievements IAchievement agility(AgilityAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement castFireball(CastFireball achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement clone(CloneAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement fleshHook(FleshHookAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement jackOfAllTrades(JackOfAllTradesAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement leap(LeapAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement magneticAxe(MagneticAxeAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement cannoneer(CannoneerAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement destroyCore(DestroyCoreAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement pillage(PillageAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement pillaged(PillagedAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement setCore(SetCoreAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement teleportHome(TeleportHomeAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement unclaimOther(UnclaimOtherAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement braewoodCaverns(BraewoodCavernsAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement braewoodCitadelGlobal(BraewoodCitadelGlobalAchievement achievement);
     @Binds @IntoSet @CoreAchievements
-    IAchievement agilityAchievement(AgilityAchievement achievement);
+    IAchievement duskmirePinnacleGlobal(DuskmirePinnacleGlobalAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement oakmistValleyGlobal(OakmistValleyGlobalAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement deepCreatureGlobal(DeepCreatureGlobalAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement dreadbeardGlobal(DreadbeardGlobalAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement skeletonKingGlobal(SkeletonKingGlobalAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement soulKnightGlobal(SoulKnightGlobalAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement zanzulGlobal(ZanzulGlobalAchievement achievement);
+    @Binds @IntoSet @CoreAchievements IAchievement defeatAllBossesOnce(DefeatAllBossesOnceAchievement achievement);
 
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> coreBreaker(CoreBreakerAchievementLoader loader);
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> demolisher(DemolisherAchievementLoader loader);
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> dominator(DominatorAchievementLoader loader);
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> upkeeper(UpkeeperAchievementLoader loader);
     @Binds @IntoSet @CoreAchievements
-    IAchievement castFireball(CastFireball achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement cloneAchievement(CloneAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement fleshHookAchievement(FleshHookAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement jackOfAllTradesAchievement(JackOfAllTradesAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement leapAchievement(LeapAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement magneticAxeAchievement(MagneticAxeAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement cannoneerAchievement(CannoneerAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement destroyCoreAchievement(DestroyCoreAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement pillageAchievement(PillageAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement pillagedAchievement(PillagedAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement setCoreAchievement(SetCoreAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement teleportHomeAchievement(TeleportHomeAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement unclaimOtherAchievement(UnclaimOtherAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement braewoodCavernsAchievement(BraewoodCavernsAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement braewoodCitadelGlobalAchievement(BraewoodCitadelGlobalAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement duskmirePinnacleGlobalAchievement(DuskmirePinnacleGlobalAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement oakmistValleyGlobalAchievement(OakmistValleyGlobalAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement deepCreatureGlobalAchievement(DeepCreatureGlobalAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement dreadbeardGlobalAchievement(DreadbeardGlobalAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement skeletonKingGlobalAchievement(SkeletonKingGlobalAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement soulKnightGlobalAchievement(SoulKnightGlobalAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement zanzulGlobalAchievement(ZanzulGlobalAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievement defeatAllBossesOnceAchievement(DefeatAllBossesOnceAchievement achievement);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> coreBreakerAchievementLoader(CoreBreakerAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> demolisherAchievementLoader(DemolisherAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> dominatorAchievementLoader(DominatorAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> upkeeperAchievementLoader(UpkeeperAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> braewoodCitadelAchievementLoader(BraewoodCitadelAchievementLoader loader);
-
+    IConfigAchievementLoader<?> braewoodCitadel(BraewoodCitadelAchievementLoader loader);
     @Binds @IntoSet @CoreAchievements
     IConfigAchievementLoader<?> braewoodCavernsAchievementLoader(BraewoodCavernsAchievementLoader loader);
-
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> duskmire(DuskmireAchievementLoader loader);
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> oakmist(OakmistAchievementLoader loader);
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> deepCreature(DeepCreatureAchievementLoader loader);
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> dreadbeard(DreadbeardAchievementLoader loader);
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> skeletonKing(SkeletonKingAchievementLoader loader);
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> zanzul(ZanzulAchievementLoader loader);
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> undeadChests(UndeadChestsAchievementLoader loader);
     @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> duskmireAchievementLoader(DuskmireAchievementLoader loader);
+    IConfigAchievementLoader<?> pointsCaptured(PointsCapturedAchievementLoader loader);
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> championsWin(ChampionsWinAchievementLoader loader);
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> damageDealt(DamageDealtAchievementLoader loader);
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> death(DeathAchievementLoader loader);
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> healingDealt(HealingDealtAchievementLoader loader);
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> playerKills(PlayerKillsAchievementLoader loader);
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> fishCaught(FishCaughtAchievementLoader loader);
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> oreMined(OreMinedAchievementLoader loader);
+    @Binds @IntoSet @CoreAchievements IConfigAchievementLoader<?> logChopped(LogChoppedAchievementLoader loader);
 
+    @Binds @IntoSet @CoreAchievements IAchievementCategory clans(ClansCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory combat(CombatCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory dungeons(DungeonsCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory event(EventCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory game(GameCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory progression(ProgressionCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory coreBreakerCategory(CoreBreakerCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory demolisherCategory(DemolisherCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory upkeeperCategory(UpkeeperCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory braewoodCitadelCategory(BraewoodCitadelCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory braewoodCavernsCategory(BraewoodCavernsCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory duskmirePinnacle(DuskmirePinnacleCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory oakmistValley(OakmistValleyCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory deepCreatureKill(DeepCreatureKillCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory dreadbeardKill(DreadbeardKillCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory skeletonKingKill(SkeletonKingKillCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory zanzulKill(ZanzulKillCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory undeadChestsCategory(UndeadChestsCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory pointsCapturedCategory(PointsCapturedCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory championsWins(ChampionsWinsCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory damageDealtCategory(DamageDealtCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory deathCategory(DeathCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory healingDealtCategory(HealingDealtCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory playerKillsCategory(PlayerKillsCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory fishingAchievement(FishingAchievementCategory category);
+    @Binds @IntoSet @CoreAchievements IAchievementCategory miningAchievement(MiningAchievementCategory category);
     @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> oakmistAchievementLoader(OakmistAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> deepCreatureAchievementLoader(DeepCreatureAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> dreadbeardAchievementLoader(DreadbeardAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> skeletonKingAchievementLoader(SkeletonKingAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> zanzulAchievementLoader(ZanzulAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> undeadChestsAchievementLoader(UndeadChestsAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> pointsCapturedAchievementLoader(PointsCapturedAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> championsWinAchievementLoader(ChampionsWinAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> damageDealtAchievementLoader(DamageDealtAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> deathAchievementLoader(DeathAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> healingDealtAchievementLoader(HealingDealtAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> playerKillsAchievementLoader(PlayerKillsAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> fishCaughtAchievementLoader(FishCaughtAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> oreMinedAchievementLoader(OreMinedAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IConfigAchievementLoader<?> logChoppedAchievementLoader(LogChoppedAchievementLoader loader);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory clansCategory(ClansCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory combatCategory(CombatCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory dungeonsCategory(DungeonsCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory eventCategory(EventCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory gameCategory(GameCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory progressionCategory(ProgressionCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory coreBreakerCategory(CoreBreakerCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory demolisherCategory(DemolisherCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory upkeeperCategory(UpkeeperCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory braewoodCitadelCategory(BraewoodCitadelCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory braewoodCavernsCategory(BraewoodCavernsCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory duskmirePinnacleCategory(DuskmirePinnacleCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory oakmistValleyCategory(OakmistValleyCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory deepCreatureKillCategory(DeepCreatureKillCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory dreadbeardKillCategory(DreadbeardKillCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory skeletonKingKillCategory(SkeletonKingKillCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory zanzulKillCategory(ZanzulKillCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory undeadChestsCategory(UndeadChestsCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory pointsCapturedCategory(PointsCapturedCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory championsWinsCategory(ChampionsWinsCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory damageDealtCategory(DamageDealtCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory deathCategory(DeathCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory healingDealtCategory(HealingDealtCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory playerKillsCategory(PlayerKillsCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory fishingAchievementCategory(FishingAchievementCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory miningAchievementCategory(MiningAchievementCategory category);
-
-    @Binds @IntoSet @CoreAchievements
-    IAchievementCategory woodcuttingAchievementCategory(WoodcuttingAchievementCategory category);
+    IAchievementCategory woodcuttingAchievement(WoodcuttingAchievementCategory category);
 
 }

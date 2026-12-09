@@ -79,7 +79,6 @@ class AchievementsModuleTest {
         return !Modifier.isAbstract(type.getModifiers()) && !type.isInterface();
     }
 
-    // The classes the module binds into the set of each given type
     private static Set<Class<?>> listed(Class<?>... boundTypes) {
         final Set<Class<?>> types = Set.of(boundTypes);
         return Arrays.stream(AchievementsModule.class.getDeclaredMethods())

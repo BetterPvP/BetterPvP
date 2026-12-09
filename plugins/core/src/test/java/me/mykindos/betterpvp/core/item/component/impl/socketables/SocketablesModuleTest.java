@@ -36,7 +36,6 @@ class SocketablesModuleTest {
                 .collect(Collectors.toCollection(TreeSet::new));
     }
 
-    // The classes the module binds into the set of the given type
     private static Set<String> listed(Class<?> boundType) {
         return Arrays.stream(SocketablesModule.class.getDeclaredMethods())
                 .filter(method -> !method.isSynthetic() && method.getReturnType() == boundType)

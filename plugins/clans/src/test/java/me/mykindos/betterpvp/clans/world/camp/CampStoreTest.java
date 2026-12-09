@@ -97,6 +97,28 @@ class CampStoreTest {
     }
 
     @Test
+    @DisplayName("loading a camp nobody wrote since it was read checks its version and does not read it whole again")
+    void loadingAnUnchangedCampOnlyChecksItsVersion() {
+        final Versioned storage = new Versioned();
+        final CampStore hosting = CampFixtures.campStore(storage);
+        hosting.load(CLAN).join().setSkin("built");
+        hosting.save(CLAN).join();
+
+        final CampStore here = CampFixtures.campStore(storage);
+        final Camp camp = here.load(CLAN).join();
+        final int reads = storage.reads;
+
+        assertSame(camp, here.load(CLAN).join());
+        assertEquals(reads, storage.reads, "the held copy is as new as the stored one");
+
+        hosting.cached(CLAN).orElseThrow().setSkin("rebuilt");
+        hosting.save(CLAN).join();
+
+        assertEquals("rebuilt", here.load(CLAN).join().getSkin());
+        assertEquals(reads + 1, storage.reads, "a newer record is read once");
+    }
+
+    @Test
     @DisplayName("loading a camp this server changed and has not written keeps the change")
     void loadingAgainKeepsUnwrittenChanges() {
         final Versioned storage = new Versioned();
@@ -245,14 +267,22 @@ class CampStoreTest {
 
         private final Map<SiteKey, SiteRecord> records = new HashMap<>();
         private boolean failNextRead;
+        private int reads;
 
         @Override
         public @NotNull CompletableFuture<Optional<SiteRecord>> read(@NotNull SiteKey key) {
+            reads++;
             if (failNextRead) {
                 failNextRead = false;
                 return CompletableFuture.failedFuture(new IllegalStateException("the database blinked"));
             }
             return CompletableFuture.completedFuture(Optional.ofNullable(records.get(key)));
+        }
+
+        @Override
+        public @NotNull CompletableFuture<Long> version(@NotNull SiteKey key) {
+            final SiteRecord stored = records.get(key);
+            return CompletableFuture.completedFuture(stored == null ? 0L : stored.getVersion());
         }
 
         @Override

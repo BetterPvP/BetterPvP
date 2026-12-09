@@ -26,6 +26,12 @@ dependencies {
     testRuntimeOnly("org.slf4j:slf4j-simple:2.0.16")
 }
 
+// The tests build their schema from the Clans plugin's migrations, so a new migration has to rerun them
+tasks.test {
+    inputs.dir(rootProject.file("plugins/clans/src/main/resources/clans-migrations"))
+        .withPropertyName("clansMigrations").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 application {
     mainClass.set("me.mykindos.betterpvp.clans.service.ClansServiceApplication")
 }

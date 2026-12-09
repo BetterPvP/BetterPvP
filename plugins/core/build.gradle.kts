@@ -182,6 +182,15 @@ publishing {
     }
 }
 
+// LogStatementsSubmitTest reads every plugin's source, and the private plugins' when they are checked out. Without
+// them as inputs, a change to another plugin restores this task from the build cache and the check never runs.
+tasks.test {
+    inputs.files(fileTree(rootProject.file("plugins")) { include("*/src/main/**/*.java") })
+        .withPropertyName("pluginSources").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(fileTree(rootProject.file("private")) { include("**/src/main/**/*.java") })
+        .withPropertyName("privatePluginSources").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 // Cross-service tests against real NATS, Postgres and network services, run by networkTest instead of test
 val networkTest: SourceSet by sourceSets.creating {
     compileClasspath += sourceSets.main.get().output + sourceSets.test.get().output
@@ -214,6 +223,9 @@ tasks.register<Test>("networkTest") {
     classpath = networkTest.runtimeClasspath
     useJUnitPlatform()
     shouldRunAfter(tasks.test)
+    // The network builds the clans schema from the Clans plugin's migrations
+    inputs.dir(rootProject.file("plugins/clans/src/main/resources/clans-migrations"))
+        .withPropertyName("clansMigrations").withPathSensitivity(PathSensitivity.RELATIVE)
     // A failure prints its causes, so a Docker refusal shows its own message
     testLogging {
         events("failed")

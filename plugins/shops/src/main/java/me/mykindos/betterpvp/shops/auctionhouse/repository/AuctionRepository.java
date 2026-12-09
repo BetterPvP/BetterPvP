@@ -225,7 +225,7 @@ public class AuctionRepository implements IRepository<Auction> {
     /**
      * Takes the delivery of the auction's item, so of every server that holds the listing only one hands it over.
      *
-     * @return whether this call took it, false when it was delivered already; fails when the database is unreachable
+     * @return whether this call took it, false when it was delivered already. Fails when the database is unreachable
      */
     public CompletableFuture<Boolean> claimDelivery(Auction auction) {
         return database.getAsyncDslContext().executeAsync(ctx -> ctx.update(AUCTIONS)

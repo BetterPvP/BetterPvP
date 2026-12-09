@@ -171,7 +171,7 @@ public class AuctionManager {
                 }
                 case DUPLICATE -> {
                     // A different payment landed under this listing. Only its claimant pays under it, so this should
-                    // not happen; the listing stays sold and owes no one until someone looks
+                    // not happen. The listing stays sold and owes no one until someone looks
                     log.error("Auction {} was already paid for by someone else", auction.getAuctionID()).submit();
                     buying.remove(auction.getAuctionID());
                     message(player, "shops.auctionhouse.already-sold");

@@ -34,7 +34,7 @@ import net.kyori.adventure.text.TranslationArgument;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.ItemStack;
@@ -115,12 +115,15 @@ class PillageFlowTest {
     @Test
     void twoKillsInOneTickStartThePillageOnce() {
         final List<PillageStartEvent> started = new ArrayList<>();
-        harness.getServer().getPluginManager().registerEvents(new Listener() {
-            @EventHandler
-            public void onStart(PillageStartEvent event) {
-                started.add(event);
-            }
-        }, harness.getPlugin());
+        // A mock listener, so no listener class of the tests sits in the pillage package
+        harness.getServer().getPluginManager().registerEvent(PillageStartEvent.class, mock(Listener.class),
+                EventPriority.MONITOR, (listener, event) -> {
+                    // Every custom event shares one handler list
+                    if (event instanceof PillageStartEvent start) {
+                        started.add(start);
+                    }
+                },
+                harness.getPlugin());
 
         harness.getComponent().clanDominance().applyDominance(bears, wolves);
         harness.getComponent().clanDominance().applyDominance(bears, wolves);

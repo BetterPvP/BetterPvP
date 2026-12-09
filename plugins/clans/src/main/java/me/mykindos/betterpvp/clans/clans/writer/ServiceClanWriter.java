@@ -48,8 +48,6 @@ import java.util.concurrent.ConcurrentHashMap;
 @Singleton
 public class ServiceClanWriter implements ClanWriter {
 
-    private static final Duration ANSWER_TIMEOUT = Duration.ofSeconds(3);
-
     private final Clans clans;
     private final MessageBus bus;
     private final ClanChangeFeed feed;
@@ -208,7 +206,7 @@ public class ServiceClanWriter implements ClanWriter {
                 .value(Long.toString(period))
                 .build();
         // Every server asks and all but one are refused, so a refusal here is the usual answer, not a failed write.
-        return bus.ask(BusMessage.of(ClanTopics.MUTATE, drain.toPayload()), ANSWER_TIMEOUT)
+        return bus.ask(BusMessage.of(ClanTopics.MUTATE, drain.toPayload()), Duration.ofSeconds(3))
                 .handle((answer, error) -> {
                     if (error != null || answer.isEmpty()) {
                         return Map.of();
@@ -344,7 +342,7 @@ public class ServiceClanWriter implements ClanWriter {
                 ? List.of(mutation.getClan())
                 : List.of(mutation.getClan(), mutation.getOther());
 
-        return bus.ask(BusMessage.of(ClanTopics.MUTATE, mutation.toPayload()), ANSWER_TIMEOUT)
+        return bus.ask(BusMessage.of(ClanTopics.MUTATE, mutation.toPayload()), Duration.ofSeconds(3))
                 .handle((message, error) -> {
                     final Optional<ClanReply> answer = error != null
                             ? Optional.empty()

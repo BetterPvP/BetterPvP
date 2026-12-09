@@ -27,7 +27,7 @@ import net.kyori.adventure.text.TranslationArgument;
 import org.bukkit.Location;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.EnderCrystal;
-import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.jetbrains.annotations.NotNull;
@@ -90,12 +90,15 @@ class NetworkedPillageTest {
         bears.getEnemies().add(new ClanEnemy(wolves, 0));
         bears.getCore().setPosition(new Location(world, 8.5, 64, 8.5));
         sql("INSERT INTO clan_enemies (clan, enemy_clan, dominance) VALUES (1, 2, 99), (2, 1, 0)");
-        harness.getServer().getPluginManager().registerEvents(new Listener() {
-            @EventHandler
-            public void onStart(PillageStartEvent event) {
-                started.add(event);
-            }
-        }, harness.getPlugin());
+        // A mock listener, so no listener class of the tests sits in the pillage package
+        harness.getServer().getPluginManager().registerEvent(PillageStartEvent.class, mock(Listener.class),
+                EventPriority.MONITOR, (listener, event) -> {
+                    // Every custom event shares one handler list
+                    if (event instanceof PillageStartEvent start) {
+                        started.add(start);
+                    }
+                },
+                harness.getPlugin());
     }
 
     @AfterEach

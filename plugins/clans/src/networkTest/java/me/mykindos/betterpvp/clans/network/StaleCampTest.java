@@ -8,6 +8,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.mockbukkit.mockbukkit.MockBukkit;
 
 import java.io.InputStream;
@@ -15,11 +16,13 @@ import java.nio.charset.StandardCharsets;
 import java.sql.Statement;
 import java.util.Objects;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @DisplayName("A camp record written by two servers")
+@Timeout(value = 5, unit = TimeUnit.MINUTES)
 class StaleCampTest {
 
     private static final long CLAN = 8000;

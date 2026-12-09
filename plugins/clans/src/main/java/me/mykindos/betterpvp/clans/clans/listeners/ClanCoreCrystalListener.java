@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.clans.clans.core.menu.CoreMenu;
 import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
 import me.mykindos.betterpvp.clans.clans.core.vault.restriction.ClanVaultRestrictions;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
+import me.mykindos.betterpvp.clans.clans.pillage.events.PillageAdoptEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageEndEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
 import me.mykindos.betterpvp.clans.utilities.ClansNamespacedKeys;
@@ -19,6 +20,7 @@ import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.item.ItemFactory;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
@@ -99,7 +101,8 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
             for (final Pillage pillage : this.clanManager.getPillageHandler().getPillagesOn(clan)) {
                 pillage.getPillager().messageClan("clans.core.destroyed-enemy", new Object[]{
                         Component.text(clan.getName(), NamedTextColor.RED),
-                        Component.text("Full block access coreCrystalConfig.get().isEnabled().", NamedTextColor.GREEN).decorate(TextDecoration.BOLD)
+                        Translations.component("clans.core.full-access").color(NamedTextColor.GREEN)
+                                .decorate(TextDecoration.BOLD)
                 }, null, true);
                 clanNames.add(pillage.getPillager().getName());
                 for (final Player player : pillage.getPillager().getMembersAsPlayers()) {
@@ -109,8 +112,9 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
 
             final String names = String.join(", ", clanNames);
             clan.messageClan("clans.core.destroyed-own", new Object[]{
-                    Component.text("Your core has been destroyed.", NamedTextColor.RED),
-                    Component.text("Full block access coreCrystalConfig.get().isEnabled() for " + names + ".", NamedTextColor.GREEN).decorate(TextDecoration.BOLD)
+                    Translations.component("clans.core.own-destroyed").color(NamedTextColor.RED),
+                    Translations.component("clans.core.full-access-for", Component.text(names))
+                            .color(NamedTextColor.GREEN).decorate(TextDecoration.BOLD)
             }, null, true);
             for (final Player player : clan.getMembersAsPlayers()) {
                 sound.play(player);
@@ -173,17 +177,37 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
 
     @EventHandler
     public void onPillageStart(final PillageStartEvent event) {
+        arm(event.getPillage());
+    }
+
+    @EventHandler
+    public void onPillageAdopt(final PillageAdoptEvent event) {
+        arm(event.getPillage());
+    }
+
+    /**
+     * Gives the pillaged clan's core its full health and its crystal, on the server that holds the core's world. A
+     * core another clan is already pillaging, or one armed already, is left as it is.
+     */
+    private void arm(final Pillage pillage) {
         if (!coreCrystalConfig.get().isEnabled()) {
             return;
         }
 
-        final Clan pillaged = (Clan) event.getPillage().getPillaged();
+        final Clan pillaged = (Clan) pillage.getPillaged();
         final ClanCore core = pillaged.getCore();
-        if (core.isSet() && this.clanManager.getPillageHandler().getPillagesOn(pillaged).isEmpty()) {
-            core.setMaxHealth(coreCrystalConfig.get().getHealth());
-            core.setHealth(coreCrystalConfig.get().getHealth());
-            core.spawnCrystal(true);
+        if (!core.isSet() || !core.getPosition().isWorldLoaded()) {
+            return;
         }
+        final boolean armed = core.getCrystal() != null && core.getCrystal().isValid();
+        final boolean pillagedByAnother = this.clanManager.getPillageHandler().getPillagesOn(pillaged).stream()
+                .anyMatch(other -> !other.getPillager().equals(pillage.getPillager()));
+        if (armed || pillagedByAnother) {
+            return;
+        }
+        core.setMaxHealth(coreCrystalConfig.get().getHealth());
+        core.setHealth(coreCrystalConfig.get().getHealth());
+        core.spawnCrystal(true);
     }
 
     @EventHandler

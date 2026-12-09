@@ -34,6 +34,8 @@ import net.kyori.adventure.text.TranslationArgument;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.metadata.FixedMetadataValue;
@@ -108,6 +110,24 @@ class PillageFlowTest {
         verify(harness.getServices().offlineMessagesHandler()).sendOfflineMessage(eq(defender.getUniqueId()),
                 eq(OfflineMessage.Action.CLAN_PILLAGE), anyString(), any(Object[].class));
         assertTrue(pillage.getSiegedBar().viewers().iterator().hasNext(), "The pillaged clan sees its bar");
+    }
+
+    @Test
+    void twoKillsInOneTickStartThePillageOnce() {
+        final List<PillageStartEvent> started = new ArrayList<>();
+        harness.getServer().getPluginManager().registerEvents(new Listener() {
+            @EventHandler
+            public void onStart(PillageStartEvent event) {
+                started.add(event);
+            }
+        }, harness.getPlugin());
+
+        harness.getComponent().clanDominance().applyDominance(bears, wolves);
+        harness.getComponent().clanDominance().applyDominance(bears, wolves);
+        harness.tick();
+        harness.tick();
+
+        assertEquals(1, started.size(), "Half the bank is taken once");
     }
 
     @Test

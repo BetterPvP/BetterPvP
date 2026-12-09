@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
+import me.mykindos.betterpvp.clans.protocol.ClanDrains;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
 import me.mykindos.betterpvp.clans.protocol.ClanRanks;
@@ -24,10 +25,11 @@ import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.OptionalInt;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -36,8 +38,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>
  * The caller's in-memory change shows on this server straight away. The service applies writes in the order it
  * receives them and announces each one, and every server, this one included, re-reads the clans it names through
- * {@link ClanChangeFeed}. A write the service refuses, or never answers, is undone the same way: the clans are re-read
- * and this server's copy goes back to what is stored.
+ * {@link ClanChangeFeed}. A write the service refuses, or does not answer in time, is undone the same way: the clans are
+ * re-read and this server's copy goes back to what is stored, whether or not the unanswered write was applied.
  * <p>
  * Property writes for a clan are gathered for a few ticks and sent together. A clan's balance is never sent: the
  * ledger keeps it.
@@ -45,6 +47,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @CustomLog
 @Singleton
 public class ServiceClanWriter implements ClanWriter {
+
+    private static final Duration ANSWER_TIMEOUT = Duration.ofSeconds(3);
 
     private final Clans clans;
     private final MessageBus bus;
@@ -72,15 +76,20 @@ public class ServiceClanWriter implements ClanWriter {
                 .filter(member -> member.getRank() == ClanMember.MemberRank.LEADER)
                 .findFirst()
                 .ifPresent(leader -> mutation.member(leader.getUuid()));
-        // A refused create made nothing, so there is nothing to read back and nothing was disbanded
-        return send(mutation.build(), false).thenApply(reply -> {
-            if (!reply.isApplied()) {
-                repository.forgetQueuedProperties(clan);
-                queuedProperties.remove(clan.getId());
-                feed.forgetUnmade(clan);
-            }
-            return reply.isApplied();
-        });
+        // A refused create made nothing, so there is nothing to read back and nothing was disbanded. An unanswered one
+        // may have been made, which only Postgres can tell.
+        return send(mutation.build(), false)
+                .thenCompose(answer -> answer.isPresent()
+                        ? CompletableFuture.completedFuture(answer.get().isApplied())
+                        : feed.isStored(clan.getId()))
+                .thenApply(made -> {
+                    if (!made) {
+                        repository.forgetQueuedProperties(clan);
+                        queuedProperties.remove(clan.getId());
+                        feed.forgetUnmade(clan);
+                    }
+                    return made;
+                });
     }
 
     @Override
@@ -189,18 +198,23 @@ public class ServiceClanWriter implements ClanWriter {
     }
 
     @Override
-    public @NotNull CompletableFuture<OptionalInt> drainEnergy(@NotNull Clan clan, long period) {
-        final ClanMutation drain = mutation(ClanOp.ENERGY_DRAIN, clan).value(Long.toString(period)).build();
+    public @NotNull CompletableFuture<Map<Long, Integer>> drainEnergy(@NotNull Collection<Clan> clans, long period) {
+        if (clans.isEmpty()) {
+            return CompletableFuture.completedFuture(Map.of());
+        }
+        final ClanMutation drain = ClanMutation.builder()
+                .op(ClanOp.ENERGY_DRAIN)
+                .clans(clans.stream().map(Clan::getId).toList())
+                .value(Long.toString(period))
+                .build();
         // Every server asks and all but one are refused, so a refusal here is the usual answer, not a failed write.
-        return bus.request(BusMessage.of(ClanTopics.MUTATE, drain.toPayload()), Duration.ofSeconds(3))
-                .handle((replies, error) -> {
-                    if (error != null || replies.isEmpty()) {
-                        return OptionalInt.empty();
+        return bus.ask(BusMessage.of(ClanTopics.MUTATE, drain.toPayload()), ANSWER_TIMEOUT)
+                .handle((answer, error) -> {
+                    if (error != null || answer.isEmpty()) {
+                        return Map.of();
                     }
-                    final ClanReply reply = ClanReply.fromPayload(replies.getFirst().getPayload());
-                    return reply.isApplied() && reply.getValue() != null
-                            ? OptionalInt.of(Integer.parseInt(reply.getValue()))
-                            : OptionalInt.empty();
+                    final ClanReply reply = ClanReply.fromPayload(answer.get().getPayload());
+                    return reply.isApplied() ? ClanDrains.decode(reply.getValue()) : Map.of();
                 });
     }
 
@@ -284,56 +298,69 @@ public class ServiceClanWriter implements ClanWriter {
                 .build());
     }
 
+    /** An unanswered request started the pillage only if Postgres holds one ending when this one asked. */
     @Override
     public @NotNull CompletableFuture<Boolean> pillage(@NotNull Pillage pillage) {
-        return send(ClanMutation.builder().op(ClanOp.PILLAGE).clan(pillage.getPillager().getId())
-                .other(pillage.getPillaged().getId())
-                .value(Long.toString(pillage.getPillageFinishTime()))
+        final long pillager = pillage.getPillager().getId();
+        final long pillaged = pillage.getPillaged().getId();
+        final long finish = pillage.getPillageFinishTime();
+        return send(ClanMutation.builder().op(ClanOp.PILLAGE).clan(pillager)
+                .other(pillaged)
+                .value(Long.toString(finish))
                 .build())
-                .thenApply(ClanReply::isApplied);
+                .thenCompose(answer -> answer.isPresent()
+                        ? CompletableFuture.completedFuture(answer.get().isApplied())
+                        : feed.isPillageStored(pillager, pillaged, finish));
     }
 
     private static @NotNull ClanMutation.ClanMutationBuilder mutation(@NotNull ClanOp op, @NotNull Clan clan) {
         return ClanMutation.builder().op(op).clan(clan.getId());
     }
 
-    /** Completes with the service's answer. A write it refused is undone by reading the clans it touched again. */
-    private @NotNull CompletableFuture<ClanReply> send(@NotNull ClanMutation mutation) {
+    /**
+     * Completes with the service's answer, or empty when none came in time. A write it refused, or did not answer, is
+     * undone by reading the clans it touched again.
+     */
+    private @NotNull CompletableFuture<Optional<ClanReply>> send(@NotNull ClanMutation mutation) {
         return send(mutation, () -> {
         }, true);
     }
 
-    /** @param answered runs once the service answered, or did not in time, before a refused write is re-read */
-    private @NotNull CompletableFuture<ClanReply> send(@NotNull ClanMutation mutation, @NotNull Runnable answered) {
+    /** @param answered runs once the service answered, or did not in time, before an unapplied write is re-read */
+    private @NotNull CompletableFuture<Optional<ClanReply>> send(@NotNull ClanMutation mutation,
+                                                                 @NotNull Runnable answered) {
         return send(mutation, answered, true);
     }
 
-    /** @param rereadOnRefusal whether a refused write is undone by reading the clans it touched again */
-    private @NotNull CompletableFuture<ClanReply> send(@NotNull ClanMutation mutation, boolean rereadOnRefusal) {
+    /** @param reread whether a write the service refused or did not answer is undone by reading its clans again */
+    private @NotNull CompletableFuture<Optional<ClanReply>> send(@NotNull ClanMutation mutation, boolean reread) {
         return send(mutation, () -> {
-        }, rereadOnRefusal);
+        }, reread);
     }
 
-    private @NotNull CompletableFuture<ClanReply> send(@NotNull ClanMutation mutation, @NotNull Runnable answered,
-                                                       boolean rereadOnRefusal) {
+    private @NotNull CompletableFuture<Optional<ClanReply>> send(@NotNull ClanMutation mutation,
+                                                                 @NotNull Runnable answered, boolean reread) {
         final List<Long> affected = mutation.getOther() == null
                 ? List.of(mutation.getClan())
                 : List.of(mutation.getClan(), mutation.getOther());
 
-        return bus.request(BusMessage.of(ClanTopics.MUTATE, mutation.toPayload()), Duration.ofSeconds(3))
-                .handle((replies, error) -> {
-                    final ClanReply reply = error != null || replies.isEmpty()
-                            ? ClanReply.refused("The Clans service did not answer")
-                            : ClanReply.fromPayload(replies.getFirst().getPayload());
+        return bus.ask(BusMessage.of(ClanTopics.MUTATE, mutation.toPayload()), ANSWER_TIMEOUT)
+                .handle((message, error) -> {
+                    final Optional<ClanReply> answer = error != null
+                            ? Optional.empty()
+                            : message.map(reply -> ClanReply.fromPayload(reply.getPayload()));
                     answered.run();
-                    if (!reply.isApplied()) {
+                    if (answer.isEmpty()) {
+                        log.warn("The Clans service did not answer {} to clan {} in time", mutation.getOp(),
+                                mutation.getClan()).submit();
+                    } else if (!answer.get().isApplied()) {
                         log.warn("The Clans service did not apply {} to clan {}: {}", mutation.getOp(),
-                                mutation.getClan(), reply.getError()).submit();
-                        if (rereadOnRefusal) {
-                            feed.refresh(affected, ClanChangeFeed.partsOf(mutation.getOp()));
-                        }
+                                mutation.getClan(), answer.get().getError()).submit();
                     }
-                    return reply;
+                    if (reread && answer.map(reply -> !reply.isApplied()).orElse(true)) {
+                        feed.refresh(affected, ClanChangeFeed.partsOf(mutation.getOp()));
+                    }
+                    return answer;
                 });
     }
 }

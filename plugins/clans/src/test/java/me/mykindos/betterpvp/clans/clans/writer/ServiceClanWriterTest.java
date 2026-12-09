@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
+import me.mykindos.betterpvp.clans.protocol.ClanDrains;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
 import me.mykindos.betterpvp.clans.protocol.ClanRanks;
@@ -27,7 +28,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -251,16 +251,20 @@ class ServiceClanWriterTest {
     }
 
     @Test
-    void theServerWhoseDrainIsAppliedLearnsTheEnergyLeft() {
-        bus.answer = ClanReply.applied(3L, "640");
-        assertEquals(OptionalInt.of(640), writer.drainEnergy(clan(1L), 9).join());
-        assertEquals("9", bus.lastMutation().getValue());
+    void oneDrainAsksForEveryOfflineClanAndTheServerWhoseDrainIsAppliedLearnsWhatIsLeft() {
+        bus.answer = ClanReply.applied(3L, ClanDrains.encode(Map.of(1L, 640, 2L, -20)));
+        assertEquals(Map.of(1L, 640, 2L, -20), writer.drainEnergy(List.of(clan(1L), clan(2L)), 9).join());
+        assertEquals(1, bus.requests.size());
+        final ClanMutation sent = bus.lastMutation();
+        assertEquals(ClanOp.ENERGY_DRAIN, sent.getOp());
+        assertEquals("9", sent.getValue());
+        assertEquals(List.of(1L, 2L), sent.getClans());
 
-        bus.answer = ClanReply.refused("another server drained it");
-        assertEquals(OptionalInt.empty(), writer.drainEnergy(clan(1L), 9).join());
+        bus.answer = ClanReply.refused("another server drained this period");
+        assertEquals(Map.of(), writer.drainEnergy(List.of(clan(1L)), 9).join());
 
         bus.answer = null;
-        assertEquals(OptionalInt.empty(), writer.drainEnergy(clan(1L), 9).join());
+        assertEquals(Map.of(), writer.drainEnergy(List.of(clan(1L)), 9).join());
         verify(feed, never()).refresh(anyCollection(), anySet());
     }
 
@@ -274,6 +278,52 @@ class ServiceClanWriterTest {
 
         bus.answer = ClanReply.refused("already pillaged");
         assertFalse(writer.pillage(pillage).join());
+    }
+
+    @Test
+    void aPillageTheServiceAnsweredTooLateForStartsWhenItWasStored() {
+        final Pillage pillage = new Pillage(clan(1L), clan(2L));
+        pillage.setPillageFinishTime(5000L);
+        bus.answer = null;
+
+        when(feed.isPillageStored(1L, 2L, 5000L)).thenReturn(CompletableFuture.completedFuture(true));
+        assertTrue(writer.pillage(pillage).join(), "It started, so this server runs its start");
+
+        when(feed.isPillageStored(1L, 2L, 5000L)).thenReturn(CompletableFuture.completedFuture(false));
+        assertFalse(writer.pillage(pillage).join());
+    }
+
+    @Test
+    void aCreateTheServiceAnsweredTooLateForIsKeptWhenItWasMade() {
+        final Clan clan = clan(4L);
+        when(clan.getName()).thenReturn("Wolves");
+        bus.answer = null;
+        when(feed.isStored(4L)).thenReturn(CompletableFuture.completedFuture(true));
+
+        assertTrue(writer.create(clan).join());
+        verify(feed, never()).forgetUnmade(clan);
+    }
+
+    @Test
+    void aCreateTheServiceNeverAnsweredAndNeverMadeIsLetGo() {
+        final Clan clan = clan(4L);
+        when(clan.getName()).thenReturn("Wolves");
+        bus.answer = null;
+        when(feed.isStored(4L)).thenReturn(CompletableFuture.completedFuture(false));
+
+        assertFalse(writer.create(clan).join());
+        verify(feed).forgetUnmade(clan);
+    }
+
+    @Test
+    void theServicesAnswerIsTakenAsSoonAsItArrives() {
+        // A transport that only completes a request once its timeout has passed
+        bus.slowRequests = true;
+        final Pillage pillage = new Pillage(clan(1L), clan(2L));
+        pillage.setPillageFinishTime(5000L);
+
+        assertTrue(writer.pillage(pillage).isDone());
+        assertTrue(writer.drainEnergy(List.of(clan(1L)), 9).isDone());
     }
 
     private void assertSent(ClanOp op, long clan, Long other, String name, String value) {
@@ -309,6 +359,8 @@ class ServiceClanWriterTest {
         private ClanReply answer = ClanReply.applied(1L);
         /** When set, the next request is answered by completing this instead. */
         private CompletableFuture<List<BusMessage>> pending;
+        /** When set, a request never completes, and only an ask is answered. */
+        private boolean slowRequests;
 
         ClanMutation lastMutation() {
             return ClanMutation.fromPayload(requests.getLast().getPayload());
@@ -321,6 +373,9 @@ class ServiceClanWriterTest {
         @Override
         public @NotNull CompletableFuture<List<BusMessage>> request(@NotNull BusMessage message, @NotNull Duration timeout) {
             requests.add(message);
+            if (slowRequests) {
+                return new CompletableFuture<>();
+            }
             if (pending != null) {
                 final CompletableFuture<List<BusMessage>> next = pending;
                 pending = null;
@@ -331,6 +386,16 @@ class ServiceClanWriterTest {
             }
             final Map<String, String> payload = answer.toPayload();
             return CompletableFuture.completedFuture(List.of(message.replyWith(payload)));
+        }
+
+        @Override
+        public @NotNull CompletableFuture<Optional<BusMessage>> ask(@NotNull BusMessage message,
+                                                                   @NotNull Duration timeout) {
+            if (!slowRequests) {
+                return MessageBus.super.ask(message, timeout);
+            }
+            requests.add(message);
+            return CompletableFuture.completedFuture(Optional.of(message.replyWith(answer.toPayload())));
         }
 
         @Override

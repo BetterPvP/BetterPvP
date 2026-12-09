@@ -17,6 +17,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -77,6 +78,22 @@ class BucketReplicasTest {
 
         verify(streams, times(4)).updateStream(any());
         assertEquals(List.of(500L, 1_000L, 2_000L), pauses);
+    }
+
+    @Test
+    void aWaitThatIsInterruptedStopsTryingAndKeepsTheInterrupt() throws Exception {
+        final JetStreamManagement streams = stream(connection, "bpvp-sessions-owner", 1);
+        when(streams.updateStream(any())).thenThrow(mock(JetStreamApiException.class));
+
+        try {
+            BucketReplicas.match(connection, "bpvp-sessions-owner", 3, millis -> {
+                throw new InterruptedException();
+            });
+            assertTrue(Thread.currentThread().isInterrupted());
+        } finally {
+            Thread.interrupted();
+        }
+        verify(streams, times(1)).updateStream(any());
     }
 
     @Test

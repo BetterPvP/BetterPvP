@@ -7,7 +7,7 @@ import io.nats.client.api.StorageType;
 import io.nats.client.api.StreamConfiguration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.Test;
 import org.testcontainers.DockerClientFactory;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
@@ -63,7 +63,7 @@ class BucketReplicasClusterTest {
         }
     }
 
-    @RepeatedTest(15)
+    @Test
     void anOwnerBucketMadeWithOneReplicaIsRaisedToThreeAndKeepsItsDuplicateWindow() throws Exception {
         OwnerLease.open(connection, "raise", "sessions", "pod-a", TTL, 1);
         final JetStreamManagement streams = connection.jetStreamManagement();

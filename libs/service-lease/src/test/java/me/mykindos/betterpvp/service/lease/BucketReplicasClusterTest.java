@@ -13,6 +13,7 @@ import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
 
+import java.io.IOException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -73,7 +74,25 @@ class BucketReplicasClusterTest {
         assertEquals(3, raised.getReplicas());
         assertEquals(TTL, raised.getDuplicateWindow());
         assertEquals(TTL, raised.getMaxAge());
-        assertTrue(lease.acquire(), "the raised bucket still holds a lease");
+        assertTrue(acquireOnceSettled(lease), "the raised bucket still holds a lease");
+    }
+
+    /**
+     * Writes time out for a moment after a raise while the stream re-forms on its new replicas. The owner's timer
+     * retries the same way.
+     */
+    private static boolean acquireOnceSettled(OwnerLease lease) throws Exception {
+        final long deadline = System.currentTimeMillis() + 30_000;
+        while (true) {
+            try {
+                return lease.acquire();
+            } catch (IOException settling) {
+                if (System.currentTimeMillis() > deadline) {
+                    throw settling;
+                }
+                Thread.sleep(250);
+            }
+        }
     }
 
     /** A cluster answers JetStream calls only once it has elected a leader. */

@@ -8,7 +8,6 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanRepository;
-import me.mykindos.betterpvp.clans.protocol.ClanDrains;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
 import me.mykindos.betterpvp.clans.protocol.ClanRanks;
@@ -25,11 +24,11 @@ import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
 import java.time.Duration;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -196,23 +195,18 @@ public class ServiceClanWriter implements ClanWriter {
     }
 
     @Override
-    public @NotNull CompletableFuture<Map<Long, Integer>> drainEnergy(@NotNull Collection<Clan> clans, long period) {
-        if (clans.isEmpty()) {
-            return CompletableFuture.completedFuture(Map.of());
-        }
-        final ClanMutation drain = ClanMutation.builder()
-                .op(ClanOp.ENERGY_DRAIN)
-                .clans(clans.stream().map(Clan::getId).toList())
-                .value(Long.toString(period))
-                .build();
+    public @NotNull CompletableFuture<OptionalInt> drainEnergy(@NotNull Clan clan, long period) {
+        final ClanMutation drain = mutation(ClanOp.ENERGY_DRAIN, clan).value(Long.toString(period)).build();
         // Every server asks and all but one are refused, so a refusal here is the usual answer, not a failed write.
         return bus.ask(BusMessage.of(ClanTopics.MUTATE, drain.toPayload()), Duration.ofSeconds(3))
                 .handle((answer, error) -> {
                     if (error != null || answer.isEmpty()) {
-                        return Map.of();
+                        return OptionalInt.empty();
                     }
                     final ClanReply reply = ClanReply.fromPayload(answer.get().getPayload());
-                    return reply.isApplied() ? ClanDrains.decode(reply.getValue()) : Map.of();
+                    return reply.isApplied() && reply.getValue() != null
+                            ? OptionalInt.of(Integer.parseInt(reply.getValue()))
+                            : OptionalInt.empty();
                 });
     }
 

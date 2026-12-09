@@ -14,9 +14,7 @@ import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.sessions.PlayerWhereabouts;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -24,9 +22,9 @@ import java.util.stream.Collectors;
 /**
  * Drains the energy of every clan with nobody online anywhere on the network.
  * <p>
- * Every server holds every clan and runs this, so each asks the writer once to drain its offline clans for the current
- * period, and the Clans service drains each once. Only the server whose request drained a clan hears the energy left,
- * and that server alone disbands a clan that ran out.
+ * Every server holds every clan and runs this, so each asks the writer to drain a clan for the current period and the
+ * Clans service drains it once. Only the server whose request drained it hears the energy left, and that server alone
+ * disbands a clan that ran out.
  */
 @CustomLog
 @Singleton
@@ -60,24 +58,14 @@ public class ClanEnergyDrain {
         });
     }
 
-    /** Asks once for every clan with nobody online, so the service drains them all in one go. */
     private void drainOffline(@NotNull Set<UUID> online, long period) {
-        final Map<Long, Clan> offline = new HashMap<>();
         for (Clan clan : List.copyOf(clanManager.getObjects().values())) {
-            if (clan.getMembers().stream().noneMatch(member -> online.contains(member.getUuid()))) {
-                offline.put(clan.getId(), clan);
+            if (clan.getMembers().stream().anyMatch(member -> online.contains(member.getUuid()))) {
+                continue;
             }
+            writer.drainEnergy(clan, period).thenAccept(left -> left.ifPresent(energy ->
+                    UtilServer.runTask(clans, () -> settle(clan, energy))));
         }
-        if (offline.isEmpty()) {
-            return;
-        }
-        writer.drainEnergy(List.copyOf(offline.values()), period).thenAccept(drained -> UtilServer.runTask(clans, () ->
-                drained.forEach((id, energy) -> {
-                    final Clan clan = offline.get(id);
-                    if (clan != null) {
-                        settle(clan, energy);
-                    }
-                })));
     }
 
     private void settle(@NotNull Clan clan, int energy) {

@@ -5,13 +5,10 @@ import lombok.Value;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Arrays;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 /**
  * One change to a clan, as a flat map of strings so any bus can carry it. Which fields an op reads is up to the op:
@@ -40,8 +37,6 @@ public class ClanMutation {
     @Nullable String value;
     /** The properties a {@link ClanOp#PROPERTIES} sets, by name. */
     @Nullable Map<String, String> properties;
-    /** The clans an {@link ClanOp#ENERGY_DRAIN} drains. */
-    @Nullable List<Long> clans;
 
     public @NotNull Map<String, String> toPayload() {
         final Map<String, String> payload = new HashMap<>();
@@ -56,9 +51,6 @@ public class ClanMutation {
         putIfPresent(payload, "scope", scope);
         putIfPresent(payload, "action", action);
         putIfPresent(payload, "value", value);
-        if (clans != null) {
-            payload.put("clans", clans.stream().map(String::valueOf).collect(Collectors.joining(",")));
-        }
         if (properties != null) {
             properties.forEach((property, propertyValue) -> payload.put(PROPERTY_PREFIX + property, propertyValue));
         }
@@ -85,12 +77,7 @@ public class ClanMutation {
                 .action(payload.get("action"))
                 .value(payload.get("value"))
                 .properties(properties.isEmpty() ? null : Map.copyOf(properties))
-                .clans(Optional.ofNullable(payload.get("clans")).map(ClanMutation::ids).orElse(null))
                 .build();
-    }
-
-    private static @NotNull List<Long> ids(@NotNull String joined) {
-        return Arrays.stream(joined.split(",")).filter(id -> !id.isBlank()).map(Long::parseLong).toList();
     }
 
     private static void putIfPresent(@NotNull Map<String, String> payload, @NotNull String key, @Nullable Object value) {

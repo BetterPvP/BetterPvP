@@ -4,10 +4,8 @@ import io.nats.client.Connection;
 import io.nats.client.Dispatcher;
 import io.nats.client.Message;
 import me.mykindos.betterpvp.clans.protocol.ClanChange;
-import me.mykindos.betterpvp.clans.protocol.ClanDrains;
 import me.mykindos.betterpvp.clans.protocol.ClanMembership;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
-import me.mykindos.betterpvp.clans.protocol.ClanOp;
 import me.mykindos.betterpvp.clans.protocol.ClanReply;
 import me.mykindos.betterpvp.clans.protocol.ClanTopics;
 import me.mykindos.betterpvp.network.protocol.EnvelopeCodec;
@@ -123,14 +121,9 @@ public class ClanService {
             return ClanReply.refused("The clan store failed");
         }
 
-        final List<Long> clans;
-        if (mutation.getOp() == ClanOp.ENERGY_DRAIN) {
-            clans = List.copyOf(ClanDrains.decode(applied.getValue()).keySet());
-        } else if (mutation.getOther() != null) {
-            clans = List.of(mutation.getClan(), mutation.getOther());
-        } else {
-            clans = List.of(mutation.getClan());
-        }
+        final List<Long> clans = mutation.getOther() != null
+                ? List.of(mutation.getClan(), mutation.getOther())
+                : List.of(mutation.getClan());
         final ClanChange change = new ClanChange(applied.getSequence(), mutation.getOp(), clans);
         final NetworkEnvelope announcement = new NetworkEnvelope(ClanTopics.CHANGED, origin, null, false,
                 change.toPayload());

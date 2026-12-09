@@ -18,6 +18,7 @@ import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -76,17 +77,16 @@ class ClanCountersTest {
         assertTrue(first.server.mutate(ClanMutation.builder().op(ClanOp.PROPERTIES).clan(id)
                 .properties(Map.of("ENERGY", "1000")).build()).isApplied());
 
-        final CompletableFuture<Map<Long, Integer>> fromFirst = first.writer.drainEnergy(List.of(first.hold(id, 0)), 77);
-        final CompletableFuture<Map<Long, Integer>> fromSecond = second.writer.drainEnergy(List.of(second.hold(id, 0)),
-                77);
-        final List<Map<Long, Integer>> answers = List.of(fromFirst.get(), fromSecond.get());
+        final CompletableFuture<OptionalInt> fromFirst = first.writer.drainEnergy(first.hold(id, 0), 77);
+        final CompletableFuture<OptionalInt> fromSecond = second.writer.drainEnergy(second.hold(id, 0), 77);
+        final List<OptionalInt> answers = List.of(fromFirst.get(), fromSecond.get());
 
         // A clan with no territory drains 25 / 12 a period, and only one server hears what was left
-        assertEquals(1, answers.stream().filter(answer -> !answer.isEmpty()).count());
-        assertEquals(Map.of(id, 998), answers.stream().filter(answer -> !answer.isEmpty()).findFirst().orElseThrow());
+        assertEquals(1, answers.stream().filter(OptionalInt::isPresent).count());
+        assertEquals(998, answers.stream().filter(OptionalInt::isPresent).findFirst().orElseThrow().getAsInt());
         assertEquals("998", stored(id, "ENERGY"));
 
-        assertEquals(Map.of(id, 996), first.writer.drainEnergy(List.of(first.hold(id, 0)), 78).get());
+        assertEquals(OptionalInt.of(996), first.writer.drainEnergy(first.hold(id, 0), 78).get());
     }
 
     private static void change(ClanServer server, long id, int energy, double experience, int points) {

@@ -24,6 +24,7 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -176,10 +177,11 @@ class LocalClanWriterTest {
         wolves.setEnergy(1000);
         wolves.getTerritory().add(new ClanTerritory("world/ 0/ 0"));
 
-        final Map<Long, Integer> left = writer.drainEnergy(List.of(wolves), 1).join();
+        final OptionalInt left = writer.drainEnergy(wolves, 1).join();
 
-        assertTrue(left.get(1L) < 1000, "Left " + left);
-        assertEquals(left.get(1L), wolves.getEnergy());
+        assertTrue(left.isPresent());
+        assertTrue(left.getAsInt() < 1000, "Left " + left.getAsInt());
+        assertEquals(left.getAsInt(), wolves.getEnergy());
     }
 
     @Test

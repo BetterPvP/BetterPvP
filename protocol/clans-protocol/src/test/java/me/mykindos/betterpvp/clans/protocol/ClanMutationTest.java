@@ -40,19 +40,6 @@ class ClanMutationTest {
     }
 
     @Test
-    void aDrainOfManyClansAndWhatItLeftSurviveTheWire() {
-        final ClanMutation mutation = ClanMutation.builder()
-                .op(ClanOp.ENERGY_DRAIN)
-                .clans(List.of(4L, 9L, 12L))
-                .value("77")
-                .build();
-        assertEquals(mutation, ClanMutation.fromPayload(mutation.toPayload()));
-
-        assertEquals(Map.of(4L, 998, 12L, -3), ClanDrains.decode(ClanDrains.encode(Map.of(4L, 998, 12L, -3))));
-        assertEquals(Map.of(), ClanDrains.decode(null));
-    }
-
-    @Test
     void aBalanceSurvivesTheWire() {
         final ClanBalance balance = new ClanBalance(42L, 900L, 17L);
         assertEquals(balance, ClanBalance.fromPayload(balance.toPayload()));

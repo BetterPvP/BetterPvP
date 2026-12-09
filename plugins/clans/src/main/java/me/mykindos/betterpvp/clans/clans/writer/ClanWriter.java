@@ -12,8 +12,6 @@ import org.jetbrains.annotations.NotNull;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.OptionalInt;
-import java.util.Collection;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -87,11 +85,11 @@ public interface ClanWriter {
     void addToProperty(@NotNull Clan clan, @NotNull String property, @NotNull BigDecimal amount);
 
     /**
-     * Drains the energy of each clan for one drain period, once for the whole network however many servers ask.
+     * Drains the clan's energy for one drain period, once for the whole network however many servers ask.
      *
-     * @return the energy left of each clan this call drained, by clan id. Clans another server drained are left out.
+     * @return the energy left, when this call is the one that drained it, and empty otherwise
      */
-    @NotNull CompletableFuture<Map<Long, Integer>> drainEnergy(@NotNull Collection<Clan> clans, long period);
+    @NotNull CompletableFuture<OptionalInt> drainEnergy(@NotNull Clan clan, long period);
 
     /** Writes every property still waiting. */
     void flushProperties(boolean async);

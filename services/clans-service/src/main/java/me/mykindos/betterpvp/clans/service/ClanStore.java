@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.clans.service;
 
 import lombok.Value;
 import me.mykindos.betterpvp.clans.protocol.ClanCounters;
-import me.mykindos.betterpvp.clans.protocol.ClanDrains;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
 import me.mykindos.betterpvp.clans.protocol.ClanRanks;
@@ -15,9 +14,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalLong;
@@ -44,7 +40,8 @@ public class ClanStore {
             try {
                 final String result;
                 if (mutation.getOp() == ClanOp.ENERGY_DRAIN) {
-                    result = drainEnergy(connection, required(mutation.getClans()), required(mutation.getValue()));
+                    requireClan(connection, mutation.getClan());
+                    result = drainEnergy(connection, mutation.getClan(), required(mutation.getValue()));
                 } else {
                     write(connection, mutation);
                     result = null;
@@ -163,52 +160,35 @@ public class ClanStore {
         }
     }
 
-    /**
-     * Drains each clan once for {@code period}, and answers with the energy left of the ones this call drained. Each
-     * clan is claimed for the period on its own, so a clan one server saw offline later than another is still drained
-     * once. Clans that no longer exist are skipped.
-     */
-    private @NotNull String drainEnergy(@NotNull Connection connection, @NotNull List<Long> clans,
-                                        @NotNull String period) throws ClanRefusal, SQLException {
+    /** Drains the clan once for {@code period}, and answers with the energy left. */
+    private @NotNull String drainEnergy(@NotNull Connection connection, long clan, @NotNull String period)
+            throws ClanRefusal, SQLException {
         final long drainPeriod;
         try {
             drainPeriod = Long.parseLong(period);
         } catch (NumberFormatException ex) {
             throw new ClanRefusal("Drain period " + period + " is not a number");
         }
-        final List<Long> claimed = new ArrayList<>();
-        try (PreparedStatement statement = prepare(connection, """
-                INSERT INTO clan_energy_drains (clan, period) SELECT id, ? FROM clans WHERE id = ANY(?)
+        final int claimed = update(connection, """
+                INSERT INTO clan_energy_drains (clan, period) VALUES (?, ?)
                 ON CONFLICT (clan) DO UPDATE SET period = EXCLUDED.period
-                WHERE clan_energy_drains.period < EXCLUDED.period
-                RETURNING clan""", drainPeriod, connection.createArrayOf("bigint", clans.toArray()));
-             ResultSet result = statement.executeQuery()) {
-            while (result.next()) {
-                claimed.add(result.getLong(1));
-            }
-        }
-        if (claimed.isEmpty()) {
-            throw new ClanRefusal("Every clan asked for was already drained for period " + drainPeriod);
+                WHERE clan_energy_drains.period < EXCLUDED.period""", clan, drainPeriod);
+        if (claimed == 0) {
+            throw new ClanRefusal("Clan " + clan + " was already drained for period " + drainPeriod);
         }
 
-        final Map<Long, Integer> left = new HashMap<>();
-        for (long clan : claimed) {
-            final int territory = Integer.parseInt(text(connection,
-                    "SELECT COUNT(*) FROM clan_territory WHERE clan = ?", clan));
-            final String stored = text(connection,
-                    "SELECT value FROM clan_properties WHERE clan = ? AND property = ? FOR UPDATE", clan,
-                    ClanCounters.ENERGY);
-            final int energy = stored == null || stored.isEmpty()
-                    ? ClanCounters.DEFAULT_ENERGY
-                    : new BigDecimal(stored).intValue();
-            final int remaining = energy - ClanCounters.energyDrain(territory);
-            update(connection, """
-                    INSERT INTO clan_properties (clan, property, value) VALUES (?, ?, ?)
-                    ON CONFLICT (clan, property) DO UPDATE SET value = EXCLUDED.value""", clan, ClanCounters.ENERGY,
-                    Integer.toString(remaining));
-            left.put(clan, remaining);
-        }
-        return ClanDrains.encode(left);
+        final int territory = Integer.parseInt(text(connection,
+                "SELECT COUNT(*) FROM clan_territory WHERE clan = ?", clan));
+        final String stored = text(connection,
+                "SELECT value FROM clan_properties WHERE clan = ? AND property = ? FOR UPDATE", clan, ClanCounters.ENERGY);
+        final int energy = stored == null || stored.isEmpty()
+                ? ClanCounters.DEFAULT_ENERGY
+                : new BigDecimal(stored).intValue();
+        final String left = Integer.toString(energy - ClanCounters.energyDrain(territory));
+        update(connection, """
+                INSERT INTO clan_properties (clan, property, value) VALUES (?, ?, ?)
+                ON CONFLICT (clan, property) DO UPDATE SET value = EXCLUDED.value""", clan, ClanCounters.ENERGY, left);
+        return left;
     }
 
     private void claim(@NotNull Connection connection, long clan, @NotNull String chunk)

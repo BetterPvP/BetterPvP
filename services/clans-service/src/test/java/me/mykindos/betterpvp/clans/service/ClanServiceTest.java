@@ -7,7 +7,6 @@ import io.nats.client.Dispatcher;
 import io.nats.client.Message;
 import io.nats.client.Nats;
 import me.mykindos.betterpvp.clans.protocol.ClanChange;
-import me.mykindos.betterpvp.clans.protocol.ClanDrains;
 import me.mykindos.betterpvp.clans.protocol.ClanMembership;
 import me.mykindos.betterpvp.clans.protocol.ClanMutation;
 import me.mykindos.betterpvp.clans.protocol.ClanOp;
@@ -43,7 +42,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
@@ -268,51 +266,18 @@ class ClanServiceTest {
                     .build()).isApplied());
         }
 
-        final ClanReply drained = send(server, drain("40", 1L));
-        final ClanReply again = send(server(), drain("40", 1L));
-        final ClanReply earlier = send(server, drain("39", 1L));
+        final ClanReply drained = send(server, drain(1L, "40"));
+        final ClanReply again = send(server(), drain(1L, "40"));
+        final ClanReply earlier = send(server, drain(1L, "39"));
 
         // Three chunks drain 3 * 25 / 12 from the energy a clan has before any is stored
         assertTrue(drained.isApplied());
-        assertEquals(Map.of(1L, 9993), ClanDrains.decode(drained.getValue()));
+        assertEquals("9993", drained.getValue());
         assertFalse(again.isApplied(), "A second server asking for the same period drains nothing");
         assertFalse(earlier.isApplied());
         assertEquals("9993", text("SELECT value FROM clan_properties WHERE clan = 1 AND property = 'ENERGY'"));
-        assertEquals(Map.of(1L, 9987), ClanDrains.decode(send(server, drain("41", 1L)).getValue()));
-        assertFalse(send(server, drain("soon", 1L)).isApplied());
-    }
-
-    @Test
-    void oneDrainRequestDrainsEveryClanItNamesAndAnnouncesThemTogether() throws Exception {
-        final Connection first = server();
-        final Connection second = server();
-        assertTrue(send(first, create(1L, "Alpha", UUID.randomUUID())).isApplied());
-        assertTrue(send(first, create(2L, "Bravo", UUID.randomUUID())).isApplied());
-        assertTrue(send(first, create(3L, "Charlie", UUID.randomUUID())).isApplied());
-        // Clan 3 was drained already this period, by a server that saw it offline first
-        assertTrue(send(first, drain("50", 3L)).isApplied());
-
-        final List<ClanChange> drains = new CopyOnWriteArrayList<>();
-        final Dispatcher dispatcher = second.createDispatcher(message -> {
-            final ClanChange change = change(message);
-            if (change.getOp() == ClanOp.ENERGY_DRAIN) {
-                drains.add(change);
-            }
-        });
-        dispatcher.subscribe(Subjects.bus(PREFIX, ClanTopics.CHANGED));
-        second.flush(Duration.ofSeconds(2));
-
-        // Clan 4 was disbanded since the server looked
-        final ClanReply drained = send(first, drain("50", 1L, 2L, 3L, 4L));
-        final ClanReply again = send(second, drain("50", 1L, 2L, 3L, 4L));
-
-        assertTrue(drained.isApplied());
-        assertEquals(Map.of(1L, 9997, 2L, 9997), ClanDrains.decode(drained.getValue()));
-        assertFalse(again.isApplied(), "Every clan it names was drained this period");
-        Thread.sleep(500);
-        assertEquals(1, drains.size(), drains.toString());
-        assertEquals(Set.of(1L, 2L), Set.copyOf(drains.getFirst().getClans()));
-        second.closeDispatcher(dispatcher);
+        assertEquals("9987", send(server, drain(1L, "41")).getValue());
+        assertFalse(send(server, drain(1L, "soon")).isApplied());
     }
 
     @Test
@@ -714,8 +679,8 @@ class ClanServiceTest {
         return ClanMutation.builder().op(ClanOp.PROPERTIES_ADD).clan(clan).properties(amounts).build();
     }
 
-    private static ClanMutation drain(String period, Long... clans) {
-        return ClanMutation.builder().op(ClanOp.ENERGY_DRAIN).clans(List.of(clans)).value(period).build();
+    private static ClanMutation drain(long clan, String period) {
+        return ClanMutation.builder().op(ClanOp.ENERGY_DRAIN).clan(clan).value(period).build();
     }
 
     private static ClanMutation pillage(long pillager, long pillaged, String finish) {

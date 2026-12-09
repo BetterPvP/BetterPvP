@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.shops.auctionhouse;
 
+import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
@@ -21,9 +22,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Field;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -50,6 +53,8 @@ public final class AuctionFixture {
     public volatile boolean proceedsLand = true;
     public final ControlledLedger ledger = new ControlledLedger();
     public final AtomicReference<String> row = new AtomicReference<>(OPEN);
+    /** The row's delivered flag, which every server holding the listing shares. */
+    public final AtomicBoolean deliveredRow = new AtomicBoolean();
     public final ClientManager clientManager = mock(ClientManager.class, RETURNS_DEEP_STUBS);
     public final Player buyer = mock(Player.class);
     public final Player sellerPlayer = mock(Player.class);
@@ -64,8 +69,17 @@ public final class AuctionFixture {
         final Gamer gamer = mock(Gamer.class);
         when(gamer.getUniqueId()).thenReturn(buyerId);
         when(clientManager.search().online(buyer).getGamer()).thenReturn(gamer);
+        final Client buyerClient = mock(Client.class);
+        when(buyerClient.getGamer()).thenReturn(gamer);
+        when(clientManager.search().offline(buyerId))
+                .thenAnswer(call -> CompletableFuture.completedFuture(Optional.of(buyerClient)));
 
-        when(repository.claimSale(any())).thenAnswer(call -> CompletableFuture.completedFuture(row.compareAndSet(OPEN, SOLD)));
+        when(repository.claimSale(any(), any())).thenAnswer(call -> CompletableFuture.completedFuture(row.compareAndSet(OPEN, SOLD)));
+        when(repository.claimDelivery(any())).thenAnswer(call -> CompletableFuture.completedFuture(deliveredRow.compareAndSet(false, true)));
+        when(repository.releaseDelivery(any())).thenAnswer(call -> {
+            deliveredRow.set(false);
+            return CompletableFuture.completedFuture(null);
+        });
         when(repository.claimCancel(any())).thenAnswer(call -> CompletableFuture.completedFuture(row.compareAndSet(OPEN, CANCELLED)));
         when(repository.releaseSale(any())).thenAnswer(call -> {
             row.compareAndSet(SOLD, OPEN);

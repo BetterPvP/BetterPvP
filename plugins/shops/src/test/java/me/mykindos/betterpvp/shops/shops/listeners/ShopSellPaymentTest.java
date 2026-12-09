@@ -1,7 +1,9 @@
 package me.mykindos.betterpvp.shops.shops.listeners;
 
+import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.client.rewards.RewardBox;
 import me.mykindos.betterpvp.core.components.shops.ShopCurrency;
 import me.mykindos.betterpvp.core.components.shops.events.PlayerSellItemEvent;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
@@ -30,14 +32,18 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -49,6 +55,8 @@ class ShopSellPaymentTest {
     private final PlayerInventory pocket = mock(PlayerInventory.class);
     private final DynamicShopItem diamonds = mock(DynamicShopItem.class);
     private final ItemStack stack = mock(ItemStack.class);
+    private final UUID seller = UUID.randomUUID();
+    private final ClientManager clients = mock(ClientManager.class, RETURNS_DEEP_STUBS);
     private ShopListener listener;
     private PlayerSellItemEvent sale;
 
@@ -67,6 +75,8 @@ class ShopSellPaymentTest {
     @BeforeEach
     void setUp() {
         when(player.getInventory()).thenReturn(pocket);
+        when(player.getUniqueId()).thenReturn(seller);
+        when(Bukkit.getServer().getPlayer(seller)).thenReturn(player);
         final ShopItemSellService sells = mock(ShopItemSellService.class);
         when(sells.canSellItem(any(), any())).thenReturn(true);
         when(sells.getItemName(any())).thenReturn("Diamond");
@@ -79,7 +89,7 @@ class ShopSellPaymentTest {
         when(storage.getSize()).thenReturn(1);
         when(storage.getItem(0)).thenReturn(stack);
 
-        listener = new ShopListener(mock(ItemRegistry.class), mock(ItemFactory.class), mock(ClientManager.class), sells,
+        listener = new ShopListener(mock(ItemRegistry.class), mock(ItemFactory.class), clients, sells,
                 mock(ShopManager.class), ledger, mock(Shops.class));
         // A lost answer is asked about again at once, so the test answers each attempt in turn
         listener.retryDelay = Runnable::run;
@@ -104,6 +114,24 @@ class ShopSellPaymentTest {
 
         verify(pocket).addItem(stack);
         verify(diamonds, never()).setCurrentStock(anyInt());
+    }
+
+    @Test
+    void aSaleTurnedDownAfterTheSellerLeftPutsTheItemsInTheirRewardBox() {
+        final Client client = mock(Client.class);
+        final RewardBox box = new RewardBox();
+        when(clients.search().offline(seller)).thenReturn(CompletableFuture.completedFuture(Optional.of(client)));
+        when(clients.getSqlLayer().getRewardBox(client)).thenReturn(box);
+        when(clients.getSqlLayer().updateClientRewards(client, box)).thenReturn(CompletableFuture.completedFuture(1));
+
+        listener.onFinalSellItem(sale);
+        ledger.answer(LedgerStatus.UNAVAILABLE);
+        when(Bukkit.getServer().getPlayer(seller)).thenReturn(null);
+        ledger.answer(LedgerStatus.INVALID);
+
+        verify(clients.getSqlLayer(), timeout(2_000)).updateClientRewards(client, box);
+        assertEquals(List.of(stack), box.getContents());
+        verify(pocket, never()).addItem(any(ItemStack[].class));
     }
 
     @Test

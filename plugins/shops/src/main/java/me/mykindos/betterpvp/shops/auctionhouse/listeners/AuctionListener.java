@@ -42,6 +42,11 @@ public class AuctionListener implements Listener {
             if (auctionManager.isBuying(auction)) {
                 continue;
             }
+            // A sale a restart interrupted is finished before anyone is paid or handed anything
+            if (auction.isSold() && !auction.isPaymentPosted()) {
+                auctionManager.resumePurchase(auction);
+                continue;
+            }
             // A sold listing belongs to its buyer, expired or not
             if (auction.isSold()) {
                 if (auction.getTransaction() != null) {

@@ -23,6 +23,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Listing, buying and cancelling an auction through the real auction manager, its database and the ledger. */
@@ -132,6 +133,54 @@ class AuctionFlowTest {
 
         assertEquals((int) (PRICE * 0.95), proceeds.get(seller.getUniqueId()));
         assertTrue(storedListing().isEmpty(), "a delivered and paid sale is off the books");
+    }
+
+    @Test
+    void aClaimedSaleNamesItsBuyerAndOwesNoOneUntilItsPaymentPosts() {
+        assertTrue(auctions.getAuctionRepository().claimSale(auction, buyer.getUniqueId()).join());
+
+        final Auction stored = storedListing().orElseThrow();
+        assertTrue(stored.isSold());
+        assertEquals(buyer.getUniqueId(), stored.getTransaction().getBuyer());
+        assertFalse(stored.isPaymentPosted());
+    }
+
+    @Test
+    void aRestartBetweenTheClaimAndThePaymentFinishesTheSaleOnce() {
+        auctions.getAuctionRepository().claimSale(auction, buyer.getUniqueId()).join();
+        // What a restarted server holds
+        final Auction stored = storedListing().orElseThrow();
+        auctions.getActiveAuctions().clear();
+        auctions.getActiveAuctions().add(stored);
+
+        auctions.resumePurchase(stored);
+        harness.await(stored::isDelivered);
+        harness.tick();
+
+        assertEquals(1000 - PRICE, buyerGamer.getBalance());
+        assertEquals(List.of(buyer.getUniqueId()), itemsDeliveredTo);
+        assertEquals((int) (PRICE * 0.95), proceeds.get(seller.getUniqueId()));
+    }
+
+    @Test
+    void aReleasedSaleForgetsItsBuyer() {
+        auctions.getAuctionRepository().claimSale(auction, buyer.getUniqueId()).join();
+        auctions.getAuctionRepository().releaseSale(auction).join();
+
+        final Auction stored = storedListing().orElseThrow();
+        assertFalse(stored.isSold());
+        assertNull(stored.getTransaction());
+    }
+
+    @Test
+    void aDeliveryIsTakenOnceUntilItIsGivenBack() {
+        auctions.getAuctionRepository().claimCancel(auction).join();
+
+        assertTrue(auctions.getAuctionRepository().claimDelivery(auction).join());
+        assertFalse(auctions.getAuctionRepository().claimDelivery(auction).join(), "a second server took it too");
+
+        auctions.getAuctionRepository().releaseDelivery(auction).join();
+        assertTrue(auctions.getAuctionRepository().claimDelivery(auction).join());
     }
 
     private Optional<Auction> storedListing() {

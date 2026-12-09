@@ -93,6 +93,8 @@ public class AuctionRepository implements IRepository<Auction> {
                 auction.setCancelled(cancelled);
                 auction.setDelivered(delivered);
                 auction.setProceedsPaid(proceedsPaid);
+                // A sale is paid out and handed over only after its buyer's payment posted
+                auction.setPaymentPosted(sold && (proceedsPaid || delivered));
 
                 String buyer = result.get(CLIENTS.as("buyer_clients").UUID);
                 if (buyer != null) {
@@ -148,60 +150,99 @@ public class AuctionRepository implements IRepository<Auction> {
         });
     }
 
-    public void saveAuctionTransaction(UUID buyer, Auction auction) {
-        database.getAsyncDslContext().executeAsyncVoid(ctx -> {
-            ctx.insertInto(AUCTION_TRANSACTION_HISTORY)
-                    .set(AUCTION_TRANSACTION_HISTORY.AUCTION_ID, auction.getAuctionID())
-                    .set(AUCTION_TRANSACTION_HISTORY.BUYER, ctx.select(CLIENTS.ID).from(CLIENTS).where(CLIENTS.UUID.eq(buyer.toString())))
-                    .set(AUCTION_TRANSACTION_HISTORY.TIME_SOLD, Instant.now().toEpochMilli())
-                    .execute();
-        }).exceptionally(throwable -> {
-            log.error("Failed to save auction transaction to database", throwable).submit();
-            return null;
-        });
-    }
-
     /**
-     * Marks the auction sold if it is still open, so a buy and a cancel on any server cannot both win it.
+     * Marks the auction sold to {@code buyer} if it is still open, so a buy and a cancel on any server cannot both win
+     * it. The buyer is written with the claim, so a purchase a restart interrupts can still be finished for them.
      *
      * @return whether this call is the one that took it, false when it was sold, cancelled or unreachable
      */
-    public CompletableFuture<Boolean> claimSale(Auction auction) {
-        return claim(auction, AUCTIONS.SOLD);
+    public CompletableFuture<Boolean> claimSale(Auction auction, UUID buyer) {
+        return database.getAsyncDslContext().executeAsync(ctx -> ctx.transactionResult(config -> {
+            final DSLContext tx = DSL.using(config);
+            // The seller is owed from the claim, but paid only once the buyer's payment is seen to post
+            if (!claim(tx, auction, AUCTIONS.SOLD, false)) {
+                return false;
+            }
+            final var buyerId = tx.select(CLIENTS.ID).from(CLIENTS).where(CLIENTS.UUID.eq(buyer.toString()));
+            final long now = Instant.now().toEpochMilli();
+            tx.insertInto(AUCTION_TRANSACTION_HISTORY)
+                    .set(AUCTION_TRANSACTION_HISTORY.AUCTION_ID, auction.getAuctionID())
+                    .set(AUCTION_TRANSACTION_HISTORY.BUYER, buyerId)
+                    .set(AUCTION_TRANSACTION_HISTORY.TIME_SOLD, now)
+                    .onConflict(AUCTION_TRANSACTION_HISTORY.AUCTION_ID).doUpdate()
+                    .set(AUCTION_TRANSACTION_HISTORY.BUYER, buyerId)
+                    .set(AUCTION_TRANSACTION_HISTORY.TIME_SOLD, now)
+                    .execute();
+            return true;
+        })).exceptionally(throwable -> {
+            log.error("Failed to claim auction {}", auction.getAuctionID(), throwable).submit();
+            return false;
+        });
     }
 
     /** Marks the auction cancelled if it is still open, the counterpart of {@link #claimSale}. */
     public CompletableFuture<Boolean> claimCancel(Auction auction) {
-        return claim(auction, AUCTIONS.CANCELLED);
+        return database.getAsyncDslContext().executeAsync(ctx -> claim(ctx, auction, AUCTIONS.CANCELLED, true))
+                .exceptionally(throwable -> {
+                    log.error("Failed to claim auction {}", auction.getAuctionID(), throwable).submit();
+                    return false;
+                });
     }
 
-    /** Opens a sale claimed by {@link #claimSale} again, for a payment that did not land. */
+    /** Opens a sale claimed by {@link #claimSale} again, and forgets its buyer, for a payment that did not land. */
     public CompletableFuture<Void> releaseSale(Auction auction) {
-        return database.getAsyncDslContext().executeAsyncVoid(ctx -> ctx.update(AUCTIONS)
-                .set(AUCTIONS.SOLD, false)
-                .set(PROCEEDS_PAID, true)
-                .where(AUCTIONS.ID.eq(auction.getAuctionID()))
-                .and(AUCTIONS.SOLD.isTrue())
-                .and(AUCTIONS.DELIVERED.isFalse())
-                .execute()).exceptionally(throwable -> {
+        return database.getAsyncDslContext().executeAsyncVoid(ctx -> ctx.transaction(config -> {
+            final DSLContext tx = DSL.using(config);
+            final int released = tx.update(AUCTIONS)
+                    .set(AUCTIONS.SOLD, false)
+                    .set(PROCEEDS_PAID, true)
+                    .where(AUCTIONS.ID.eq(auction.getAuctionID()))
+                    .and(AUCTIONS.SOLD.isTrue())
+                    .and(AUCTIONS.DELIVERED.isFalse())
+                    .execute();
+            if (released == 1) {
+                tx.deleteFrom(AUCTION_TRANSACTION_HISTORY)
+                        .where(AUCTION_TRANSACTION_HISTORY.AUCTION_ID.eq(auction.getAuctionID()))
+                        .execute();
+            }
+        })).exceptionally(throwable -> {
             log.error("Failed to reopen auction {} after its payment failed", auction.getAuctionID(), throwable).submit();
             return null;
         });
     }
 
-    private CompletableFuture<Boolean> claim(Auction auction, TableField<?, Boolean> state) {
-        // A sale owes the seller from the moment it is claimed, so a crash before payment still leaves it owed
-        final boolean sale = state == AUCTIONS.SOLD;
-        return database.getAsyncDslContext().executeAsync(ctx -> ctx.update(AUCTIONS)
+    private static boolean claim(DSLContext ctx, Auction auction, TableField<?, Boolean> state, boolean proceedsPaid) {
+        return ctx.update(AUCTIONS)
                 .set(state, true)
-                .set(PROCEEDS_PAID, !sale)
+                .set(PROCEEDS_PAID, proceedsPaid)
                 .where(AUCTIONS.ID.eq(auction.getAuctionID()))
                 .and(AUCTIONS.SOLD.isFalse())
                 .and(AUCTIONS.CANCELLED.isFalse())
                 .and(AUCTIONS.DELIVERED.isFalse())
-                .execute() == 1).exceptionally(throwable -> {
-            log.error("Failed to claim auction {}", auction.getAuctionID(), throwable).submit();
-            return false;
+                .execute() == 1;
+    }
+
+    /**
+     * Takes the delivery of the auction's item, so of every server that holds the listing only one hands it over.
+     *
+     * @return whether this call took it, false when it was delivered already. Fails when the database is unreachable
+     */
+    public CompletableFuture<Boolean> claimDelivery(Auction auction) {
+        return database.getAsyncDslContext().executeAsync(ctx -> ctx.update(AUCTIONS)
+                .set(AUCTIONS.DELIVERED, true)
+                .where(AUCTIONS.ID.eq(auction.getAuctionID()))
+                .and(AUCTIONS.DELIVERED.isFalse())
+                .execute() == 1);
+    }
+
+    /** Gives back a delivery taken by {@link #claimDelivery} whose item did not reach anyone. */
+    public CompletableFuture<Void> releaseDelivery(Auction auction) {
+        return database.getAsyncDslContext().executeAsyncVoid(ctx -> ctx.update(AUCTIONS)
+                .set(AUCTIONS.DELIVERED, false)
+                .where(AUCTIONS.ID.eq(auction.getAuctionID()))
+                .execute()).exceptionally(throwable -> {
+            log.error("Failed to release the delivery of auction {}", auction.getAuctionID(), throwable).submit();
+            return null;
         });
     }
 
@@ -212,18 +253,6 @@ public class AuctionRepository implements IRepository<Auction> {
                 .where(AUCTIONS.ID.eq(auction.getAuctionID()))
                 .execute()).exceptionally(throwable -> {
             log.error("Failed to mark auction {} proceeds as paid", auction.getAuctionID(), throwable).submit();
-            return null;
-        });
-    }
-
-    public void setDelivered(Auction auction, boolean delivered) {
-        database.getAsyncDslContext().executeAsyncVoid(ctx -> {
-            ctx.update(AUCTIONS)
-                    .set(AUCTIONS.DELIVERED, delivered)
-                    .where(AUCTIONS.ID.eq(auction.getAuctionID()))
-                    .execute();
-        }).exceptionally(throwable -> {
-            log.error("Failed to update auction delivered status in database", throwable).submit();
             return null;
         });
     }

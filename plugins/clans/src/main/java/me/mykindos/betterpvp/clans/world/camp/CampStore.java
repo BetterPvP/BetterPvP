@@ -66,8 +66,8 @@ public class CampStore {
      * should ask well before it does.
      * <p>
      * A camp read before is read again when another server has written it since, which only its version needs to say.
-     * Members join every server, so most loads find nothing new. The newer record replaces the held one only while this
-     * server has nothing of its own still to write, since that would be lost.
+     * The newer record replaces the held one only while this server has nothing of its own still to write, since that
+     * would be lost.
      */
     public @NotNull CompletableFuture<Camp> load(long clanId) {
         final Long held = records.containsKey(clanId) ? versions.get(clanId) : null;

@@ -1,4 +1,4 @@
-package me.mykindos.betterpvp.placement;
+package me.mykindos.betterpvp.service.lease;
 
 import io.nats.client.Connection;
 import io.nats.client.JetStreamApiException;
@@ -6,13 +6,14 @@ import io.nats.client.KeyValue;
 import io.nats.client.KeyValueManagement;
 import io.nats.client.api.KeyValueConfiguration;
 import io.nats.client.api.StorageType;
-import me.mykindos.betterpvp.service.lease.BucketReplicas;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.time.Duration;
 
-/** Opens a JetStream bucket the way the servers do, creating it when nothing has yet. */
-final class Buckets {
+/** Opens a JetStream bucket the way every server and service does, creating it when nothing has yet. */
+public final class Buckets {
 
     private Buckets() {
     }
@@ -22,8 +23,8 @@ final class Buckets {
      *
      * @param ttl how long an entry lives, or null for ever
      */
-    static KeyValue open(Connection connection, String name, Duration ttl, StorageType storage, int replicas)
-            throws IOException {
+    public static @NotNull KeyValue open(@NotNull Connection connection, @NotNull String name, @Nullable Duration ttl,
+                                         @NotNull StorageType storage, int replicas) throws IOException {
         try {
             final KeyValueManagement management = connection.keyValueManagement();
             try {

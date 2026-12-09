@@ -67,15 +67,13 @@ public class SessionEndpoint implements AutoCloseable {
         this.workers = workers;
         this.maxWaitMillis = maxWaitMillis;
         this.lease = owner;
-        this.owner = new SoleOwner(owner, workers, this::serve, () -> {
-            depose();
-            onDeposed.run();
-        }, nanos);
+        this.owner = new SoleOwner(owner, workers, this::serve, onDeposed, nanos);
     }
 
     /** Answers at once if this instance can take the lease, and keeps trying to take it otherwise. */
     public void start() {
         dispatcher = connection.createDispatcher(message -> workers.execute(() -> handle(message)));
+        owner.answerOn(dispatcher, ORIGIN, TOPICS.stream().map(topic -> Subjects.bus(prefix, topic)).toList());
         owner.start();
     }
 
@@ -97,23 +95,10 @@ public class SessionEndpoint implements AutoCloseable {
         if (lease.followsEarlierOwner()) {
             book.takeOver();
         }
-        for (String topic : TOPICS) {
-            dispatcher.subscribe(Subjects.bus(prefix, topic), ORIGIN);
-        }
-    }
-
-    private void depose() {
-        for (String topic : TOPICS) {
-            dispatcher.unsubscribe(Subjects.bus(prefix, topic));
-        }
     }
 
     private void handle(@NotNull Message message) {
-        if (!answering()) {
-            if (owner.isServing()) {
-                // The first requests after an outage find the lease stale, so renew it now rather than on the timer
-                workers.execute(this::keepOwnership);
-            }
+        if (!owner.admit()) {
             return;
         }
         final NetworkEnvelope request;

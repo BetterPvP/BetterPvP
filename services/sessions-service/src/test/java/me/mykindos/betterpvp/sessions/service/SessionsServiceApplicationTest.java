@@ -38,15 +38,6 @@ class SessionsServiceApplicationTest {
     }
 
     @Test
-    void aSettingFallsBackWhenUnsetOrBlank() {
-        final Map<String, String> settings = Map.of("SET", "15", "BLANK", "  ");
-
-        assertEquals("15", SessionsServiceApplication.setting(settings::get, "SET", "1"));
-        assertEquals("1", SessionsServiceApplication.setting(settings::get, "BLANK", "1"));
-        assertEquals("1", SessionsServiceApplication.setting(settings::get, "MISSING", "1"));
-    }
-
-    @Test
     void theOwnerLeaseIsKeptOnEveryNatsNodeUnlessSetOtherwise() {
         assertEquals(3, SessionsServiceApplication.ownerReplicas(key -> null));
         assertEquals(1, SessionsServiceApplication.ownerReplicas(Map.of("SESSIONS_OWNER_REPLICAS", "1")::get));

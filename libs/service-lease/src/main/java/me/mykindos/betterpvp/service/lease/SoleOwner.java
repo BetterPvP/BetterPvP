@@ -1,8 +1,10 @@
 package me.mykindos.betterpvp.service.lease;
 
+import io.nats.client.Dispatcher;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -13,6 +15,8 @@ import java.util.function.LongSupplier;
  * renews it every quarter of its TTL, and stops answering once its last renewal is two thirds of a TTL old, because by
  * the time the key expires another instance may hold it. An owner that finds another instance holding the key stops
  * for good, since that instance may have decided things this one never heard of.
+ * <p>
+ * Given subjects to {@link #answerOn answer on}, it subscribes to them while it serves and unsubscribes once deposed.
  */
 public class SoleOwner implements AutoCloseable {
 
@@ -28,10 +32,13 @@ public class SoleOwner implements AutoCloseable {
     private boolean deposed;
     private boolean closed;
     private ScheduledFuture<?> ticking;
+    private volatile Dispatcher dispatcher;
+    private volatile String queue;
+    private volatile List<String> subjects = List.of();
 
     /**
-     * @param onServe   runs once this instance holds the lease, to start answering
-     * @param onDeposed runs once, when another instance holds the lease
+     * @param onServe   runs once this instance holds the lease, before it subscribes to what it answers on
+     * @param onDeposed runs once, when another instance holds the lease, after it has unsubscribed
      */
     public SoleOwner(@NotNull OwnerLease lease, @NotNull ScheduledExecutorService timer, @NotNull Runnable onServe,
                      @NotNull Runnable onDeposed) {
@@ -55,6 +62,30 @@ public class SoleOwner implements AutoCloseable {
         ticking = timer.scheduleAtFixedRate(this::keep, period, period, TimeUnit.MILLISECONDS);
     }
 
+    /**
+     * Subscribes {@code subjects} on {@code dispatcher}, in the queue group {@code queue}, whenever this instance
+     * serves, and unsubscribes them when it is deposed. Call it before {@link #start}.
+     */
+    public void answerOn(@NotNull Dispatcher dispatcher, @NotNull String queue, @NotNull List<String> subjects) {
+        this.dispatcher = dispatcher;
+        this.queue = queue;
+        this.subjects = List.copyOf(subjects);
+    }
+
+    /**
+     * Whether a request that just arrived may be answered. One that finds a held lease stale is dropped, and the lease
+     * is renewed on the timer rather than on the request's thread, so the next request finds it fresh.
+     */
+    public boolean admit() {
+        if (answering()) {
+            return true;
+        }
+        if (serving) {
+            timer.execute(this::keep);
+        }
+        return false;
+    }
+
     public boolean isServing() {
         return serving;
     }
@@ -71,6 +102,10 @@ public class SoleOwner implements AutoCloseable {
      */
     public void keep() {
         if (keepLocked()) {
+            final Dispatcher answering = dispatcher;
+            if (answering != null) {
+                subjects.forEach(answering::unsubscribe);
+            }
             onDeposed.run();
         }
     }
@@ -88,6 +123,10 @@ public class SoleOwner implements AutoCloseable {
                     serving = true;
                     LOG.log(System.Logger.Level.INFO, "Instance " + lease.instance() + " holds the owner lease");
                     onServe.run();
+                    final Dispatcher answering = dispatcher;
+                    if (answering != null) {
+                        subjects.forEach(subject -> answering.subscribe(subject, queue));
+                    }
                 }
             } else if (lease.renew()) {
                 renewedAt = now;

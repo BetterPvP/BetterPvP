@@ -1,9 +1,13 @@
 package me.mykindos.betterpvp.service.lease;
 
+import io.nats.client.Dispatcher;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -16,9 +20,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 /** Only the holder of a recent lease answers, a deposed owner stops for good, and closing hands the lease back. */
@@ -130,6 +137,70 @@ class SoleOwnerTest {
         exiting.keep();
 
         assertFalse(hook.get().isAlive(), "the close waited on the lock the deposing thread still held");
+    }
+
+    @Test
+    void itSubscribesWhatItAnswersOnOnlyOnceItServes() {
+        final Dispatcher dispatcher = mock(Dispatcher.class);
+        lease.holder = "other";
+        owner.answerOn(dispatcher, "sessions", List.of("bpvp.a", "bpvp.b"));
+        owner.start();
+        verify(dispatcher, never()).subscribe(anyString(), anyString());
+
+        lease.holder = null;
+        owner.keep();
+
+        verify(dispatcher).subscribe("bpvp.a", "sessions");
+        verify(dispatcher).subscribe("bpvp.b", "sessions");
+    }
+
+    @Test
+    void aDeposedOwnerUnsubscribesBeforeItSaysSo() {
+        final Dispatcher dispatcher = mock(Dispatcher.class);
+        final List<String> order = new ArrayList<>();
+        doAnswer(call -> {
+            order.add("unsubscribe " + call.getArgument(0));
+            return dispatcher;
+        }).when(dispatcher).unsubscribe(anyString());
+        final SoleOwner watched = new SoleOwner(lease, timer, () -> { }, () -> order.add("deposed"), now::get);
+        watched.answerOn(dispatcher, "sessions", List.of("bpvp.a"));
+        watched.start();
+        lease.holder = "other";
+
+        watched.keep();
+
+        assertEquals(List.of("unsubscribe bpvp.a", "deposed"), order);
+    }
+
+    @Test
+    void aRequestOnAFreshLeaseIsAdmitted() {
+        owner.start();
+
+        assertTrue(owner.admit());
+        verify(timer, never()).execute(any());
+    }
+
+    @Test
+    void aRequestOnAStaleLeaseIsDroppedAndTheLeaseRenewedOnTheTimer() {
+        owner.start();
+        now.addAndGet(TTL.toNanos());
+
+        assertFalse(owner.admit());
+
+        final ArgumentCaptor<Runnable> renewal = ArgumentCaptor.forClass(Runnable.class);
+        verify(timer).execute(renewal.capture());
+        renewal.getValue().run();
+        assertTrue(owner.admit(), "the renewal made the lease fresh again");
+    }
+
+    @Test
+    void aRequestToAnOwnerThatDoesNotServeStartsNoRenewal() {
+        // Taking the lease is the timer's job, so a stray request does not add attempts
+        lease.holder = "other";
+        owner.start();
+
+        assertFalse(owner.admit());
+        verify(timer, never()).execute(any());
     }
 
     @Test

@@ -2,20 +2,20 @@ package me.mykindos.betterpvp.ledger.service;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
-import io.micrometer.core.instrument.Tags;
 import io.nats.client.Connection;
 import io.nats.client.Nats;
 import io.nats.client.Options;
 import me.mykindos.betterpvp.metrics.MetricsExporter;
 import me.mykindos.betterpvp.metrics.NatsMetrics;
+import me.mykindos.betterpvp.metrics.ServiceMain;
 import me.mykindos.betterpvp.network.protocol.Subjects;
 import org.flywaydb.core.Flyway;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.function.Function;
 
+import static me.mykindos.betterpvp.metrics.ServiceMain.setting;
 /**
  * The ledger service: the only writer of balances, reached over NATS.
  * <p>
@@ -32,13 +32,8 @@ public final class LedgerServiceApplication {
 
     public static void main(String[] args) throws Exception {
         final Running running = start(System::getenv);
-        final CountDownLatch stopped = new CountDownLatch(1);
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            running.close();
-            stopped.countDown();
-        }));
         LOG.log(System.Logger.Level.INFO, "Ledger service is answering on NATS");
-        stopped.await();
+        ServiceMain.runUntilStopped("ledger-service", running);
     }
 
     /**
@@ -56,8 +51,7 @@ public final class LedgerServiceApplication {
                 .server(setting(settings, "LEDGER_NATS_URL", Options.DEFAULT_URL))
                 .maxReconnects(-1)
                 .build());
-        final MetricsExporter metrics = new MetricsExporter(
-                Integer.parseInt(setting(settings, "METRICS_PORT", "9464")), Tags.of("service", "ledger-service"));
+        final MetricsExporter metrics = MetricsExporter.forService("ledger-service", settings);
         new NatsMetrics(nats).bindTo(metrics.getRegistry());
         final NatsLedgerEndpoint endpoint = new NatsLedgerEndpoint(nats,
                 setting(settings, "LEDGER_NATS_PREFIX", Subjects.DEFAULT_PREFIX),
@@ -82,15 +76,6 @@ public final class LedgerServiceApplication {
                 .locations("classpath:db/ledger")
                 .load()
                 .migrate();
-    }
-
-    /**
-     * The value of {@code key} in {@code settings}, or {@code fallback} when it is unset or blank.
-     */
-    static @NotNull String setting(@NotNull Function<String, String> settings, @NotNull String key,
-                                   @NotNull String fallback) {
-        final String value = settings.apply(key);
-        return value == null || value.isBlank() ? fallback : value;
     }
 
     /**

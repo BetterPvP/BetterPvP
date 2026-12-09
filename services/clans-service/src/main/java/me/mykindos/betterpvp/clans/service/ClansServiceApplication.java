@@ -7,12 +7,12 @@ import io.nats.client.Nats;
 import io.nats.client.Options;
 import me.mykindos.betterpvp.metrics.MetricsExporter;
 import me.mykindos.betterpvp.metrics.NatsMetrics;
+import me.mykindos.betterpvp.metrics.ServiceMain;
 import me.mykindos.betterpvp.network.protocol.Subjects;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.time.Duration;
-import java.util.concurrent.CountDownLatch;
 
 /**
  * Starts the Clans service from environment variables: {@code NATS_URL}, {@code NATS_TOKEN} (optional),
@@ -45,7 +45,7 @@ public final class ClansServiceApplication {
             options.token(token.toCharArray());
         }
         final Connection nats = Nats.connect(options.build());
-        final MetricsExporter metrics = MetricsExporter.forService("clans-service");
+        final MetricsExporter metrics = MetricsExporter.forService("clans-service", System::getenv);
         new NatsMetrics(nats).bindTo(metrics.getRegistry());
 
         final String prefix = System.getenv().getOrDefault("NATS_PREFIX", Subjects.DEFAULT_PREFIX);
@@ -53,19 +53,12 @@ public final class ClansServiceApplication {
         service.start();
         LOG.log(System.Logger.Level.INFO, "Clans service answering on " + nats.getConnectedUrl());
 
-        final CountDownLatch stopped = new CountDownLatch(1);
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+        ServiceMain.runUntilStopped("clans-service", () -> {
             service.stop();
-            try {
-                nats.close();
-            } catch (InterruptedException ex) {
-                Thread.currentThread().interrupt();
-            }
+            nats.close();
             dataSource.close();
             metrics.close();
-            stopped.countDown();
-        }, "clans-service-shutdown"));
-        stopped.await();
+        });
     }
 
     private static @NotNull String required(@NotNull String variable) {

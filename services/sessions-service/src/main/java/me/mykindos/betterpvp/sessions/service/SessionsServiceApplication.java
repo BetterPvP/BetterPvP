@@ -1,21 +1,21 @@
 package me.mykindos.betterpvp.sessions.service;
 
-import io.micrometer.core.instrument.Tags;
 import io.nats.client.Connection;
 import io.nats.client.Nats;
 import io.nats.client.Options;
 import me.mykindos.betterpvp.metrics.MetricsExporter;
 import me.mykindos.betterpvp.metrics.NatsMetrics;
+import me.mykindos.betterpvp.metrics.ServiceMain;
 import me.mykindos.betterpvp.network.protocol.Subjects;
 import me.mykindos.betterpvp.service.lease.OwnerLease;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
 import java.util.UUID;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.function.Function;
 
+import static me.mykindos.betterpvp.metrics.ServiceMain.setting;
 /**
  * The sessions service. It decides which server owns each player and which proxy each account is on, reached over
  * NATS.
@@ -35,13 +35,8 @@ public final class SessionsServiceApplication {
     public static void main(String[] args) throws Exception {
         // A deposed instance's book is out of date, so it exits and comes back as a fresh standby
         final Running running = start(System::getenv, () -> System.exit(1));
-        final CountDownLatch stopped = new CountDownLatch(1);
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            running.close();
-            stopped.countDown();
-        }));
         LOG.log(System.Logger.Level.INFO, "Sessions service is answering on NATS");
-        stopped.await();
+        ServiceMain.runUntilStopped("sessions-service", running);
     }
 
     /**
@@ -58,8 +53,7 @@ public final class SessionsServiceApplication {
             options.token(token.toCharArray());
         }
         final Connection nats = Nats.connect(options.build());
-        final MetricsExporter metrics = new MetricsExporter(
-                Integer.parseInt(setting(settings, "METRICS_PORT", "9464")), Tags.of("service", "sessions-service"));
+        final MetricsExporter metrics = MetricsExporter.forService("sessions-service", settings);
         new NatsMetrics(nats).bindTo(metrics.getRegistry());
 
         final LeaseBook book = new LeaseBook(Long.parseLong(setting(settings, "SESSIONS_LEASE_MILLIS", "15000")),
@@ -82,15 +76,6 @@ public final class SessionsServiceApplication {
      */
     static int ownerReplicas(@NotNull Function<String, String> settings) {
         return Integer.parseInt(setting(settings, "SESSIONS_OWNER_REPLICAS", "3"));
-    }
-
-    /**
-     * The value of {@code key} in {@code settings}, or {@code fallback} when it is unset or blank.
-     */
-    static @NotNull String setting(@NotNull Function<String, String> settings, @NotNull String key,
-                                   @NotNull String fallback) {
-        final String value = settings.apply(key);
-        return value == null || value.isBlank() ? fallback : value;
     }
 
     /**

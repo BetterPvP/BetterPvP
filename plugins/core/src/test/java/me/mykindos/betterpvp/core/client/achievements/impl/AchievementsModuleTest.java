@@ -3,6 +3,9 @@ package me.mykindos.betterpvp.core.client.achievements.impl;
 import me.mykindos.betterpvp.core.client.achievements.IAchievement;
 import me.mykindos.betterpvp.core.client.achievements.category.IAchievementCategory;
 import me.mykindos.betterpvp.core.client.achievements.category.SubCategory;
+import me.mykindos.betterpvp.core.client.achievements.commands.AchievementsCommand;
+import me.mykindos.betterpvp.core.client.achievements.listener.AchievementListener;
+import me.mykindos.betterpvp.core.client.achievements.repository.AchievementManager;
 import me.mykindos.betterpvp.core.client.achievements.types.loaded.IConfigAchievementLoader;
 import me.mykindos.betterpvp.core.utilities.model.NoReflection;
 import org.junit.jupiter.api.Test;
@@ -19,6 +22,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 class AchievementsModuleTest {
 
@@ -59,7 +63,8 @@ class AchievementsModuleTest {
             categories.add((IAchievementCategory) constructor.newInstance());
         }
 
-        new AchievementsFeature(Set.of(), Set.of(), categories, null, null, null);
+        new AchievementsFeature(Set.of(), Set.of(), categories, mock(AchievementListener.class),
+                mock(AchievementsCommand.class), mock(AchievementManager.class));
 
         for (IAchievementCategory category : categories) {
             final SubCategory sub = category.getClass().getAnnotation(SubCategory.class);

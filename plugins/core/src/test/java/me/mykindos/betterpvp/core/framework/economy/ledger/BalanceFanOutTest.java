@@ -9,14 +9,19 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Every server's cached player balance follows postings made on any server (CLANS-181). */
-@DisplayName("A player's balance on every server")
+/** Every server's cached player and clan balances follow postings made on any server (CLANS-181). */
+@DisplayName("A held balance on every server")
 class BalanceFanOutTest {
 
     private final LostAnswerTransport service = new LostAnswerTransport();
@@ -77,6 +82,45 @@ class BalanceFanOutTest {
     }
 
     @Test
+    @DisplayName("a clan's balance posted on one server shows on a server that holds the clan")
+    void aClanBalanceElsewhereShowsHere() throws Exception {
+        final String clan = LedgerAccounts.clan(7);
+        final ServiceLedger spawn = ledger(new HashMap<>());
+        final ServiceLedger camp = ledger(new HashMap<>());
+        final Cached onCamp = new Cached(200);
+        camp.hold(account -> clan.equals(account) ? onCamp : null);
+        camp.open(LedgerParty.held(clan, onCamp)).join();
+
+        spawn.move(LedgerParty.system(LedgerAccounts.AUCTION_HOUSE), LedgerParty.held(clan, new Cached(200)), 25,
+                "auction.proceeds").join();
+
+        awaitBalance(onCamp, 225);
+    }
+
+    @Test
+    @DisplayName("an announcement is applied on the main thread, and one for an account held elsewhere costs it nothing")
+    void announcementsAreCheckedBeforeTheMainThread() throws Exception {
+        final List<Runnable> mainThread = new CopyOnWriteArrayList<>();
+        final Cached cached = new Cached(70);
+        final ServiceLedger camp = new ServiceLedger(service, mainThread::add, Runnable::run, bus,
+                account -> steve.equals(account) ? cached : null);
+        camp.open(LedgerParty.held(steve, cached));
+        mainThread.forEach(Runnable::run);
+        // The open announces the balance it answered with too
+        delivered();
+        mainThread.clear();
+
+        bus.publish(ServiceLedger.balanceMessage(LedgerAccounts.player(UUID.randomUUID()), 5, 50));
+        bus.publish(ServiceLedger.balanceMessage(steve, 90, 51));
+        delivered();
+
+        assertEquals(1, mainThread.size(), "only the account held here is handed to the main thread");
+        assertEquals(70, cached.get());
+        mainThread.forEach(Runnable::run);
+        assertEquals(90, cached.get());
+    }
+
+    @Test
     @DisplayName("an announcement that cannot be read changes nothing")
     void anUnreadableAnnouncementIsIgnored() throws Exception {
         final Map<String, LedgerBalance> held = new HashMap<>();
@@ -88,6 +132,14 @@ class BalanceFanOutTest {
         Thread.sleep(200);
 
         assertEquals(70, cached.get());
+    }
+
+    /** Waits until the bus has delivered everything published so far, since it delivers in order on one thread. */
+    private void delivered() throws InterruptedException {
+        final CountDownLatch reached = new CountDownLatch(1);
+        bus.subscribe("test.delivered", message -> reached.countDown());
+        bus.publish(BusMessage.of("test.delivered", Map.of()));
+        assertTrue(reached.await(2, TimeUnit.SECONDS));
     }
 
     private ServiceLedger ledger(Map<String, LedgerBalance> held) {

@@ -28,8 +28,6 @@ import org.bukkit.event.player.PlayerMoveEvent;
 
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 
 @Singleton
 @CustomLog
@@ -143,22 +141,10 @@ public class GamerListener implements Listener {
             gamer.saveProperty(GamerProperty.PREFERRED_SPAWN, "");
         }
 
-        openBalance(gamer, 5);
+        // Reads the balance the ledger has, so the player sees what other servers posted. If it does not answer,
+        // the first posting this server makes for them opens it
+        ledger.open(gamer);
 
-    }
-
-    /**
-     * Reads the player's balance from the ledger, asking again until it answers while they are online. Until it does,
-     * this server leaves their cached balance alone, so they see and spend a stale one.
-     */
-    private void openBalance(Gamer gamer, int attempts) {
-        ledger.open(gamer).thenAccept(receipt -> {
-            // The first few tries cover a client that loads before its player has joined
-            if (!receipt.isPosted() && (attempts > 1 || gamer.isOnline())) {
-                CompletableFuture.delayedExecutor(5, TimeUnit.SECONDS)
-                        .execute(() -> openBalance(gamer, Math.max(1, attempts - 1)));
-            }
-        });
     }
 
     private void validateExistingClientDefaults(Client client, Gamer gamer) {

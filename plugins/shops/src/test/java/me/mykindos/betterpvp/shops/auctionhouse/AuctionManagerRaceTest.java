@@ -45,10 +45,9 @@ class AuctionManagerRaceTest {
     }
 
     @Test
-    void aBuyWhoseAnswerWasLostKeepsTheListingAndCompletesWhenTheLedgerAnswers() {
+    void aBuyStillWaitingOnTheLedgerKeepsTheListingAndCompletesWhenTheLedgerAnswers() {
         house.manager.buyAuction(house.buyer, house.auction);
-        // The payment may have landed, so the listing stays the buyer's and is asked for again
-        house.ledger.answer(LedgerStatus.UNAVAILABLE);
+        // The ledger sends the payment again while its answer is lost, so the listing stays the buyer's
         assertEquals(SOLD, house.row.get());
 
         house.manager.cancelAuction(house.sellerPlayer, house.auction);
@@ -56,6 +55,14 @@ class AuctionManagerRaceTest {
 
         house.ledger.answer(LedgerStatus.POSTED);
         assertEquals(List.of(house.buyerId), house.deliveredTo);
+    }
+
+    @Test
+    void aBuyTheLedgerCouldNotBeAskedAboutOpensTheListingAgain() {
+        house.manager.buyAuction(house.buyer, house.auction);
+        house.ledger.answer(LedgerStatus.UNAVAILABLE);
+
+        assertEquals(OPEN, house.row.get());
     }
 
     @Test

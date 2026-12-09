@@ -53,12 +53,6 @@ class ClanMutationTest {
     }
 
     @Test
-    void aBalanceSurvivesTheWire() {
-        final ClanBalance balance = new ClanBalance(42L, 900L, 17L);
-        assertEquals(balance, ClanBalance.fromPayload(balance.toPayload()));
-    }
-
-    @Test
     void unusedFieldsStayOffTheWire() {
         final ClanMutation mutation = ClanMutation.builder().op(ClanOp.DISBAND).clan(7L).build();
 

@@ -85,7 +85,7 @@ public class Clans extends BPvPPlugin {
             final CoreServices services = core.getServices();
             component = DaggerClansComponent.factory().create(this, services, shops(), champions(), progression());
             if (ClanWritingModule.networked(services.roleGate().getRole())) {
-                // Built now, so they hear clan and coin changes from the first moment
+                // Built before the clans load, so they follow clan changes and clan balances from the first moment
                 component.clanWriter();
                 component.clanBank();
             }

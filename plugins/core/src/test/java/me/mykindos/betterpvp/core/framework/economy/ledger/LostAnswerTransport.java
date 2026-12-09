@@ -11,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -29,6 +30,11 @@ public final class LostAnswerTransport implements LedgerTransport {
     /** A ledger over this service that answers and retries on the calling thread, so a test sees every answer at once. */
     public ServiceLedger ledger() {
         return new ServiceLedger(this, Runnable::run, Runnable::run);
+    }
+
+    /** A ledger over this service that answers on the calling thread and runs each retry on {@code retryDelay}. */
+    public ServiceLedger ledger(@NotNull Executor retryDelay) {
+        return new ServiceLedger(this, Runnable::run, retryDelay);
     }
 
     /** How many postings moved coins. */

@@ -38,6 +38,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
@@ -91,17 +92,15 @@ class ShopSellPaymentTest {
 
         listener = new ShopListener(mock(ItemRegistry.class), mock(ItemFactory.class), clients, sells,
                 mock(ShopManager.class), ledger, mock(Shops.class));
-        // A lost answer is asked about again at once, so the test answers each attempt in turn
-        listener.retryDelay = Runnable::run;
         sale = new PlayerSellItemEvent(player, mock(Gamer.class), diamonds, storage, ShopCurrency.COINS);
         sale.setRequestedAmount(5);
     }
 
     @Test
-    void aSaleWhoseAnswerIsLostChangesNoStockUntilTheLedgerAnswers() {
+    void aSaleStillWaitingOnTheLedgerChangesNoStockAndKeepsTheItems() {
         listener.onFinalSellItem(sale);
-        ledger.answer(LedgerStatus.UNAVAILABLE);
 
+        assertNotNull(ledger.stillWaiting, "the seller is told when the payment is still going through");
         verify(diamonds, never()).setCurrentStock(anyInt());
         verify(pocket, never()).addItem(any(ItemStack[].class));
     }
@@ -109,7 +108,6 @@ class ShopSellPaymentTest {
     @Test
     void aSaleTheLedgerTurnsDownHandsTheItemsBack() {
         listener.onFinalSellItem(sale);
-        ledger.answer(LedgerStatus.UNAVAILABLE);
         ledger.answer(LedgerStatus.INVALID);
 
         verify(pocket).addItem(stack);
@@ -125,13 +123,21 @@ class ShopSellPaymentTest {
         when(clients.getSqlLayer().updateClientRewards(client, box)).thenReturn(CompletableFuture.completedFuture(1));
 
         listener.onFinalSellItem(sale);
-        ledger.answer(LedgerStatus.UNAVAILABLE);
         when(Bukkit.getServer().getPlayer(seller)).thenReturn(null);
         ledger.answer(LedgerStatus.INVALID);
 
         verify(clients.getSqlLayer(), timeout(2_000)).updateClientRewards(client, box);
         assertEquals(List.of(stack), box.getContents());
         verify(pocket, never()).addItem(any(ItemStack[].class));
+    }
+
+    @Test
+    void aSaleTheLedgerCouldNotBeAskedAboutHandsTheItemsBack() {
+        listener.onFinalSellItem(sale);
+        ledger.answer(LedgerStatus.UNAVAILABLE);
+
+        verify(pocket).addItem(stack);
+        verify(diamonds, never()).setCurrentStock(anyInt());
     }
 
     @Test
@@ -147,6 +153,7 @@ class ShopSellPaymentTest {
     private static final class ControlledLedger implements Ledger {
 
         private final List<CompletableFuture<LedgerReceipt>> pending = new CopyOnWriteArrayList<>();
+        private volatile Runnable stillWaiting;
 
         void answer(LedgerStatus status) {
             pending.stream().filter(future -> !future.isDone()).findFirst()
@@ -158,6 +165,13 @@ class ShopSellPaymentTest {
             final CompletableFuture<LedgerReceipt> future = new CompletableFuture<>();
             pending.add(future);
             return future;
+        }
+
+        @Override
+        public @NotNull CompletableFuture<LedgerReceipt> post(@NotNull List<Movement> movements, @Nullable String reference,
+                                                              @Nullable Runnable stillWaiting) {
+            this.stillWaiting = stillWaiting;
+            return post(movements, reference);
         }
 
         @Override

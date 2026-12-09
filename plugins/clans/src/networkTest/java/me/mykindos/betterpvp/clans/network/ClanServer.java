@@ -71,7 +71,7 @@ final class ClanServer {
         when(clanManager.getObjects()).thenReturn(held);
         when(clanManager.getPillageHandler()).thenReturn(pillages);
         when(clanManager.getClanById(any())).thenAnswer(ask -> Optional.ofNullable(held.get(ask.<Long>getArgument(0))));
-        bank = WriterFixtures.serviceClanBank(clans, server.getLedger(), server.getBus(), clanManager);
+        bank = WriterFixtures.serviceClanBank(clans, server.getLedger(), clanManager);
         feed = WriterFixtures.clanChangeFeed(clans, clanManager, repository,
                 RepositoryFixtures.clanMemberStore(database), RepositoryFixtures.clanRelationStore(database),
                 RepositoryFixtures.clanTerritoryStore(database), RepositoryFixtures.clanInsuranceStore(database),

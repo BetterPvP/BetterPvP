@@ -6,7 +6,6 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.core.mailbox.ClanMailbox;
 import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
 import me.mykindos.betterpvp.clans.clans.writer.ClanBank;
-import me.mykindos.betterpvp.clans.economy.PostingRetry;
 import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerParty;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Movement;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -116,8 +115,8 @@ public class ClansAuctionDeliveryService implements IAuctionDeliveryService {
     }
 
     /**
-     * Pays the seller's clan once the ledger lands it. While the ledger cannot be reached the payment is sent again
-     * under its reference, so it lands once however many times it is sent.
+     * Pays the seller's clan once the ledger lands it. The ledger sends the payment again while its answer is lost, and
+     * one it refuses is paid on a later pass under the same reference, so it lands once.
      */
     @Override
     public CompletableFuture<Boolean> deliverCurrency(UUID target, int amount, String reference) {
@@ -130,13 +129,6 @@ public class ClansAuctionDeliveryService implements IAuctionDeliveryService {
         final Movement proceeds = new Movement(LedgerParty.system(LedgerAccounts.AUCTION_HOUSE), payee,
                 amount, "auction.proceeds");
         return bank.post(List.of(proceeds), reference)
-                .thenCompose(receipt -> {
-                    if (receipt.getStatus() != LedgerStatus.UNAVAILABLE) {
-                        return CompletableFuture.completedFuture(receipt);
-                    }
-                    log.warn("The ledger did not answer auction proceeds {}, asking again", reference).submit();
-                    return PostingRetry.untilAnswered(() -> bank.post(List.of(proceeds), reference));
-                })
                 .thenApply(receipt -> {
                     // Paid under this reference already, to the seller's clan or account as it was then
                     if (receipt.getStatus() == LedgerStatus.DUPLICATE) {

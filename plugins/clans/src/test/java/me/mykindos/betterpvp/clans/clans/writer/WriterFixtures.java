@@ -26,9 +26,8 @@ public final class WriterFixtures {
     }
 
     public static @NotNull ServiceClanBank serviceClanBank(@NotNull Clans clans, @NotNull Ledger ledger,
-                                                           @NotNull MessageBus bus,
                                                            @NotNull ClanManager clanManager) {
-        return new ServiceClanBank(clans, ledger, bus, clanManager);
+        return new ServiceClanBank(clans, ledger, clanManager);
     }
 
     public static @NotNull ClanChangeFeed clanChangeFeed(@NotNull Clans clans, @NotNull ClanManager clanManager,

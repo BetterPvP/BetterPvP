@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.clans.clans.leveling.ClanPerkManager;
 import me.mykindos.betterpvp.clans.clans.leveling.perk.model.ClanVaultSlot;
 import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
 import me.mykindos.betterpvp.clans.clans.core.storage.LockAnswer;
+import me.mykindos.betterpvp.clans.clans.core.vault.restriction.ClanVaultRestrictions;
 import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.menu.Windowed;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
@@ -71,10 +72,9 @@ public final class ClanVault {
     }
 
     /** Shows the vault once no one else has it open, here or on another server. */
-    public void show(Player player, Windowed previous) throws IllegalStateException {
+    public void show(Player player, ClanInventories inventories, ClanVaultRestrictions restrictions, Windowed previous) throws IllegalStateException {
         Preconditions.checkState(!isLocked(), "Clan vault is locked");
         lockedBy = player.getName();
-        final ClanInventories inventories = clans.getComponent().clanInventories();
         inventories.open(clan, ClanInventories.Inventory.VAULT, player.getName()).thenAccept(answer -> {
             if (!answer.isTaken()) {
                 lockedBy = null;
@@ -86,7 +86,7 @@ public final class ClanVault {
                 inventories.close(clan, ClanInventories.Inventory.VAULT);
                 return;
             }
-            new GuiClanVault(player, this, previous).show(player).addCloseHandler(() -> {
+            new GuiClanVault(player, this, restrictions, previous).show(player).addCloseHandler(() -> {
                 lockedBy = null;
                 inventories.close(clan, ClanInventories.Inventory.VAULT);
             });
@@ -102,7 +102,7 @@ public final class ClanVault {
         }
     }
 
-    public void show(Player player) throws IllegalStateException {
-        show(player, null);
+    public void show(Player player, ClanInventories inventories, ClanVaultRestrictions restrictions) throws IllegalStateException {
+        show(player, inventories, restrictions, null);
     }
 }

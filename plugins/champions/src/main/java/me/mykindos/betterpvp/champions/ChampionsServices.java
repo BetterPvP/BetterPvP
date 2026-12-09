@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.champions;
 
 import me.mykindos.betterpvp.champions.champions.builds.BuildManager;
 import me.mykindos.betterpvp.champions.champions.builds.screen.SkillScreens;
+import me.mykindos.betterpvp.champions.champions.npc.KitSelectorListener;
 import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 
 /**
@@ -15,5 +16,7 @@ public interface ChampionsServices {
     BuildManager buildManager();
 
     SkillScreens skillScreens();
+
+    KitSelectorListener kitSelectorListener();
 
 }

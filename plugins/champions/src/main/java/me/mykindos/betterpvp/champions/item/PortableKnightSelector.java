@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.champions.item;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
+import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -22,8 +23,8 @@ public class PortableKnightSelector extends PortableClassSelectorItem {
     private transient boolean registered;
 
     @Inject
-    PortableKnightSelector(Champions champions, ItemFactory itemFactory) {
-        super(champions, itemFactory, Role.KNIGHT, Material.WHITE_HARNESS);
+    PortableKnightSelector(Champions champions, ItemFactory itemFactory, RoleManager roleManager) {
+        super(champions, itemFactory, roleManager, Role.KNIGHT, Material.WHITE_HARNESS);
     }
 
     @Inject

@@ -35,7 +35,6 @@ import org.bukkit.event.entity.EntityTeleportEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
@@ -54,11 +53,11 @@ public class PortableClassAbility extends AbstractInteraction implements Listene
     private final Champions champions;
     private final WeakHashMap<Player, Data> tasks = new WeakHashMap<>();
 
-    public PortableClassAbility(Role role) {
+    public PortableClassAbility(Champions champions, RoleManager roleManager, Role role) {
         super("equip");
         this.role = role;
-        this.champions = JavaPlugin.getPlugin(Champions.class);
-        this.roleManager = champions.getComponent().roleManager();
+        this.champions = champions;
+        this.roleManager = roleManager;
         Bukkit.getPluginManager().registerEvents(this, champions);
         UtilServer.runTaskTimer(champions, this::onTick, 0L, 1L);
     }

@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.clans.progression.listener;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.clans.progression.ProgressionAdapter;
 import me.mykindos.betterpvp.clans.world.resource.event.ResourceHarvestEvent;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.utilities.model.ConfigAccessor;
@@ -29,7 +28,7 @@ import java.util.Locale;
  *   scaled by {@code resourcenodes.xpMultiplier} — exactly how Fields ore mining was rewarded.</li>
  *   <li><b>Woodcutting / Fishing</b>: grants the node's flat {@code xp} value.</li>
  * </ul>
- * Loaded only when Progression is present (discovered by {@link ProgressionAdapter}), so the resource system stays
+ * Loaded only when Progression is present (its feature is gated on the plugin), so the resource system stays
  * decoupled from professions.
  */
 @Singleton
@@ -42,10 +41,11 @@ public class ResourceNodeProgressionListener implements Listener, ConfigAccessor
     private final FishingHandler fishingHandler;
 
     @Inject
-    ResourceNodeProgressionListener(ProgressionAdapter adapter) {
-        this.miningHandler = adapter.getProgression().getComponent().miningHandler();
-        this.woodcuttingHandler = adapter.getProgression().getComponent().woodcuttingHandler();
-        this.fishingHandler = adapter.getProgression().getComponent().fishingHandler();
+    ResourceNodeProgressionListener(MiningHandler miningHandler, WoodcuttingHandler woodcuttingHandler,
+                                    FishingHandler fishingHandler) {
+        this.miningHandler = miningHandler;
+        this.woodcuttingHandler = woodcuttingHandler;
+        this.fishingHandler = fishingHandler;
     }
 
     @EventHandler

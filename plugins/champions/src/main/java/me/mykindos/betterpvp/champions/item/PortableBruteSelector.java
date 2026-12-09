@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.champions.item;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
+import me.mykindos.betterpvp.champions.champions.roles.RoleManager;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.item.BaseItem;
 import me.mykindos.betterpvp.core.item.ItemFactory;
@@ -22,8 +23,8 @@ public class PortableBruteSelector extends PortableClassSelectorItem {
     private transient boolean registered;
 
     @Inject
-    PortableBruteSelector(Champions champions, ItemFactory itemFactory) {
-        super(champions, itemFactory, Role.BRUTE, Material.LIGHT_BLUE_HARNESS);
+    PortableBruteSelector(Champions champions, ItemFactory itemFactory, RoleManager roleManager) {
+        super(champions, itemFactory, roleManager, Role.BRUTE, Material.LIGHT_BLUE_HARNESS);
     }
 
     @Inject

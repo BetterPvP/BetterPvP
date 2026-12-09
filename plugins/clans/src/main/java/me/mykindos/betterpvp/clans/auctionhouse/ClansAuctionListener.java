@@ -14,7 +14,6 @@ import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.world.zone.Zones;
-import me.mykindos.betterpvp.shops.Shops;
 import me.mykindos.betterpvp.shops.auctionhouse.AuctionManager;
 import me.mykindos.betterpvp.shops.auctionhouse.events.AuctionBuyEvent;
 import me.mykindos.betterpvp.shops.auctionhouse.events.AuctionCancelEvent;
@@ -23,7 +22,6 @@ import me.mykindos.betterpvp.shops.auctionhouse.events.PlayerPrepareListingEvent
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -38,10 +36,10 @@ public class ClansAuctionListener implements Listener {
 
     @Inject
     ClansAuctionListener(ClanManager clanManager, ClientManager clientManager, ItemFactory itemFactory,
-                         ClanInventories inventories, ClanBank bank) {
+                         ClanInventories inventories, ClanBank bank, AuctionManager auctionManager) {
         this.clanManager = clanManager;
         this.clientManager = clientManager;
-        this.auctionManager = JavaPlugin.getPlugin(Shops.class).getComponent().auctionManager();
+        this.auctionManager = auctionManager;
         this.auctionManager.setDeliveryService(new ClansAuctionDeliveryService(clanManager, itemFactory, inventories, bank));
     }
 
@@ -62,7 +60,6 @@ public class ClansAuctionListener implements Listener {
             event.cancel("You must be in a clan to create an auction.");
             return;
         }
-
 
         final Clan clan = clanByPlayerOptional.get();
         final boolean inOwnTerritory = clanManager.getClanByLocation(event.getPlayer().getLocation())

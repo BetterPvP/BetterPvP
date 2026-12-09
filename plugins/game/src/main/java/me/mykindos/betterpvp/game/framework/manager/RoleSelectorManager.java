@@ -10,6 +10,7 @@ import lombok.Getter;
 import me.mykindos.betterpvp.champions.champions.builds.screen.BuildExtra;
 import me.mykindos.betterpvp.champions.champions.builds.screen.SkillScreens;
 import me.mykindos.betterpvp.champions.champions.npc.KitSelector;
+import me.mykindos.betterpvp.champions.champions.npc.KitSelectorListener;
 import me.mykindos.betterpvp.core.components.champions.Role;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.game.framework.model.setting.hotbar.HotBarLayout;
@@ -38,10 +39,12 @@ public class RoleSelectorManager {
     @Getter
     private final Multimap<MappedWorld, KitSelector> kitSelectors = ArrayListMultimap.create();
     private final SkillScreens skillScreens;
+    private final KitSelectorListener kitSelectorListener;
 
     @Inject
-    RoleSelectorManager(SkillScreens skillScreens) {
+    RoleSelectorManager(SkillScreens skillScreens, KitSelectorListener kitSelectorListener) {
         this.skillScreens = skillScreens;
+        this.kitSelectorListener = kitSelectorListener;
     }
 
     public void selectRole(Player player, Role role) {
@@ -79,7 +82,7 @@ public class RoleSelectorManager {
             for (PerspectiveRegion region : regions) {
                 Location location = region.getLocation();
                 // Create the selector, make sure they can edit their hotbar
-                KitSelector selector = new KitSelector(role, false, true);
+                KitSelector selector = new KitSelector(kitSelectorListener, role, false, true);
                 selector.setBuildExtra(hotbarExtra(role, inventoryProvider, hotBarLayoutManager, itemFactory));
 
                 // Spawn it and log it

@@ -1,11 +1,14 @@
 package me.mykindos.betterpvp.game.framework;
 
 import jakarta.inject.Inject;
+import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.game.GamePlugin;
 import me.mykindos.betterpvp.game.framework.event.GameChangeEvent;
 import me.mykindos.betterpvp.game.framework.event.PreGameChangeEvent;
+import me.mykindos.betterpvp.game.framework.manager.PlayerListManager;
 import me.mykindos.betterpvp.game.framework.state.GameState;
 import me.mykindos.betterpvp.game.impl.ctf.CaptureTheFlag;
 import me.mykindos.betterpvp.game.impl.ctf.CtfMatch;
@@ -41,7 +44,8 @@ public class GameRegistry implements Listener {
 
     @Inject
     GameRegistry(GamePlugin plugin, ServerController serverController, CtfMatch.Factory ctfMatches,
-                 DominationMatch.Factory dominationMatches) {
+                 DominationMatch.Factory dominationMatches, Provider<PlayerListManager> playerListManager,
+                 ClientManager clientManager) {
         this.plugin = plugin;
         this.serverController = serverController;
 
@@ -49,8 +53,8 @@ public class GameRegistry implements Listener {
             serverController.getStateMachine().addEnterHandler(state, oldState -> handleStateChange(state, oldState));
         }
 
-        registeredGames.put(new CaptureTheFlag(ctfMatches), "CTF");
-        registeredGames.put(new Domination(dominationMatches), "DOM");
+        registeredGames.put(new CaptureTheFlag(ctfMatches, playerListManager, clientManager), "CTF");
+        registeredGames.put(new Domination(dominationMatches, playerListManager, clientManager), "DOM");
     }
 
     public Set<AbstractGame<?, ?>> getRegisteredGames() {

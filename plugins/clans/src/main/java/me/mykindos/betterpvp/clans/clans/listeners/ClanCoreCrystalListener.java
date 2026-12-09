@@ -8,6 +8,8 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.core.ClanCore;
 import me.mykindos.betterpvp.clans.clans.core.events.ClanCoreDestroyedEvent;
 import me.mykindos.betterpvp.clans.clans.core.menu.CoreMenu;
+import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
+import me.mykindos.betterpvp.clans.clans.core.vault.restriction.ClanVaultRestrictions;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageEndEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.events.PillageStartEvent;
@@ -46,12 +48,17 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
     private final TypedConfig<CoreCrystalConfig> coreCrystalConfig;
 
     private final ItemFactory itemFactory;
+    private final ClanInventories clanInventories;
+    private final ClanVaultRestrictions clanVaultRestrictions;
 
     @Inject
     ClanCoreCrystalListener(final ClanManager clanManager, final ClientManager clientManager, ItemFactory itemFactory,
-                            TypedConfig<CoreCrystalConfig> coreCrystalConfig) {
+                            TypedConfig<CoreCrystalConfig> coreCrystalConfig, ClanInventories clanInventories,
+                            ClanVaultRestrictions clanVaultRestrictions) {
         super(clanManager, clientManager);
         this.itemFactory = itemFactory;
+        this.clanInventories = clanInventories;
+        this.clanVaultRestrictions = clanVaultRestrictions;
         this.coreCrystalConfig = coreCrystalConfig;
     }
 
@@ -152,7 +159,7 @@ public class ClanCoreCrystalListener extends ClanListener implements Listener {
             return;
         }
 
-        new CoreMenu(clan, event.getPlayer(), itemFactory, clientManager).show(event.getPlayer());
+        new CoreMenu(clan, event.getPlayer(), itemFactory, clientManager, clanInventories, clanVaultRestrictions).show(event.getPlayer());
     }
 
     @EventHandler

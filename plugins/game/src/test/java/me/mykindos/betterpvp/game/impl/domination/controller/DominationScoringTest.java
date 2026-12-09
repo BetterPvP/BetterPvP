@@ -4,6 +4,7 @@ import dev.brauw.mapper.region.CuboidRegion;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.game.framework.ServerController;
 import me.mykindos.betterpvp.game.framework.manager.MapManager;
+import me.mykindos.betterpvp.game.framework.manager.PlayerListManager;
 import me.mykindos.betterpvp.game.framework.model.stats.StatManager;
 import me.mykindos.betterpvp.game.framework.model.team.Team;
 import me.mykindos.betterpvp.game.framework.state.GameState;
@@ -54,7 +55,7 @@ class DominationScoringTest {
     @BeforeEach
     void setUp() throws Exception {
         MockBukkit.mock();
-        game = spy(new Domination(mock(DominationMatch.Factory.class)));
+        game = spy(new Domination(mock(DominationMatch.Factory.class), () -> mock(PlayerListManager.class), mock(ClientManager.class)));
         doReturn(configuration).when(game).getConfiguration();
         final Constructor<ScoreToWinAttribute> constructor = ScoreToWinAttribute.class.getDeclaredConstructor();
         constructor.setAccessible(true);

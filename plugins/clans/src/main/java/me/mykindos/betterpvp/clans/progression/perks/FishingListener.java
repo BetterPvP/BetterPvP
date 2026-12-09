@@ -5,17 +5,14 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
-import me.mykindos.betterpvp.progression.Progression;
 import me.mykindos.betterpvp.progression.profession.fishing.event.PlayerStartFishingEvent;
 import me.mykindos.betterpvp.progression.profession.skill.ProfessionNode;
 import me.mykindos.betterpvp.progression.profession.skill.ProfessionNodeManager;
 import me.mykindos.betterpvp.progression.profile.ProfessionProfileManager;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
-import java.util.Objects;
 import java.util.Optional;
 
 @Singleton
@@ -26,11 +23,11 @@ public class FishingListener implements Listener {
     private final ProfessionNodeManager progressionSkillManager;
 
     @Inject
-    FishingListener(ClanManager clanManager) {
+    FishingListener(ClanManager clanManager, ProfessionProfileManager professionProfileManager,
+                    ProfessionNodeManager professionNodeManager) {
         this.clanManager = clanManager;
-        final Progression progression = Objects.requireNonNull((Progression) Bukkit.getPluginManager().getPlugin("Progression"));
-        this.professionProfileManager = progression.getComponent().professionProfileManager();
-        this.progressionSkillManager = progression.getComponent().professionNodeManager();
+        this.professionProfileManager = professionProfileManager;
+        this.progressionSkillManager = professionNodeManager;
     }
 
     @EventHandler

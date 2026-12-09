@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.loot;
 
 import lombok.EqualsAndHashCode;
+import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.core.EnergyItem;
 import me.mykindos.betterpvp.core.loot.Loot;
 import me.mykindos.betterpvp.core.loot.LootContext;
@@ -10,6 +11,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 @EqualsAndHashCode(callSuper = true)
 public abstract class ClanEnergyLoot<R> extends Loot<Integer, R> {
@@ -46,12 +48,12 @@ public abstract class ClanEnergyLoot<R> extends Loot<Integer, R> {
         return getClass().getSimpleName() + "{energyType=" + energyType + ", min=" + minAmount + ", max=" + maxAmount + "}";
     }
 
-    public static GivenClanEnergyLoot given(EnergyItem energyType, int minAmount, int maxAmount) {
-        return new GivenClanEnergyLoot(energyType, ReplacementStrategy.UNSET, context -> true, minAmount, maxAmount, false);
+    public static GivenClanEnergyLoot given(Supplier<ClanManager> clanManager, EnergyItem energyType, int minAmount, int maxAmount) {
+        return new GivenClanEnergyLoot(clanManager, energyType, ReplacementStrategy.UNSET, context -> true, minAmount, maxAmount, false);
     }
 
-    public static GivenClanEnergyLoot given(EnergyItem energyType, ReplacementStrategy replacementStrategy, int minAmount, int maxAmount, boolean autoDeposit) {
-        return new GivenClanEnergyLoot(energyType, replacementStrategy, context -> true, minAmount, maxAmount, autoDeposit);
+    public static GivenClanEnergyLoot given(Supplier<ClanManager> clanManager, EnergyItem energyType, ReplacementStrategy replacementStrategy, int minAmount, int maxAmount, boolean autoDeposit) {
+        return new GivenClanEnergyLoot(clanManager, energyType, replacementStrategy, context -> true, minAmount, maxAmount, autoDeposit);
     }
 
     public static DroppedClanEnergyLoot dropped(EnergyItem energyType, int minAmount, int maxAmount) {

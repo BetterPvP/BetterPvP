@@ -1,7 +1,9 @@
 package me.mykindos.betterpvp.game.framework.listener.team;
 
+import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.game.framework.ServerController;
 import me.mykindos.betterpvp.game.framework.TestServerControllers;
+import me.mykindos.betterpvp.game.framework.manager.PlayerListManager;
 import me.mykindos.betterpvp.game.framework.model.player.Participant;
 import me.mykindos.betterpvp.game.framework.model.player.PlayerController;
 import me.mykindos.betterpvp.game.framework.model.player.event.ParticipantStartSpectatingEvent;
@@ -43,7 +45,7 @@ class TeamGameEndingTest {
     void setUp() {
         server = MockBukkit.mock();
         // Real teams, while the attributes a match would inject and the tab list are stubbed
-        game = spy(new Domination(mock(DominationMatch.Factory.class)));
+        game = spy(new Domination(mock(DominationMatch.Factory.class), () -> mock(PlayerListManager.class), mock(ClientManager.class)));
         doReturn(configuration).when(game).getConfiguration();
         when(configuration.getRespawnsAttribute().getValue()).thenReturn(true);
         doAnswer(invocation -> {

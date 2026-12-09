@@ -5,11 +5,9 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.listeners.ClansWorldListener;
-import me.mykindos.betterpvp.progression.Progression;
 import me.mykindos.betterpvp.progression.profession.skill.ProfessionNode;
 import me.mykindos.betterpvp.progression.profession.skill.ProfessionNodeManager;
 import me.mykindos.betterpvp.progression.profile.ProfessionProfileManager;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -17,7 +15,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.metadata.FixedMetadataValue;
 
-import java.util.Objects;
 import java.util.Optional;
 
 @Singleton
@@ -29,13 +26,13 @@ public class AggressiveRodderListener implements Listener {
     private final ProfessionNodeManager progressionSkillManager;
 
     @Inject
-    AggressiveRodderListener(final Clans clans, final ClanManager clanManager) {
+    AggressiveRodderListener(final Clans clans, final ClanManager clanManager,
+                             final ProfessionProfileManager professionProfileManager,
+                             final ProfessionNodeManager professionNodeManager) {
         this.clans = clans;
         this.clanManager = clanManager;
-
-        final Progression progression = Objects.requireNonNull((Progression) Bukkit.getPluginManager().getPlugin("Progression"));
-        this.professionProfileManager = progression.getComponent().professionProfileManager();
-        this.progressionSkillManager = progression.getComponent().professionNodeManager();
+        this.professionProfileManager = professionProfileManager;
+        this.progressionSkillManager = professionNodeManager;
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)

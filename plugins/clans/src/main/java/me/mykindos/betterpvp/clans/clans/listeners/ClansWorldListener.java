@@ -9,6 +9,8 @@ import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanRelation;
 import me.mykindos.betterpvp.clans.clans.core.ClanCore;
 import me.mykindos.betterpvp.clans.clans.core.menu.CoreMenu;
+import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
+import me.mykindos.betterpvp.clans.clans.core.vault.restriction.ClanVaultRestrictions;
 import me.mykindos.betterpvp.clans.clans.events.ChunkClaimEvent;
 import me.mykindos.betterpvp.clans.clans.events.ChunkUnclaimEvent;
 import me.mykindos.betterpvp.clans.utilities.ClansNamespacedKeys;
@@ -81,18 +83,23 @@ public class ClansWorldListener extends ClanListener {
     private final EnergyService energyService;
     private final ItemFactory itemFactory;
     private final ZoneManager zoneManager;
+    private final ClanInventories clanInventories;
+    private final ClanVaultRestrictions clanVaultRestrictions;
     public static final String AGGRESSIVE_RODDER_UNLOCKED = "aggressive_rodder_unlocked";
 
     @Inject
     ClansWorldListener(final ClanManager clanManager, final ClientManager clientManager, final Clans clans,
                        final EffectManager effectManager, final EnergyService energyService,
-                       final ItemFactory itemFactory, final ZoneManager zoneManager) {
+                       final ItemFactory itemFactory, final ZoneManager zoneManager,
+                       final ClanInventories clanInventories, final ClanVaultRestrictions clanVaultRestrictions) {
         super(clanManager, clientManager);
         this.clans = clans;
         this.effectManager = effectManager;
         this.energyService = energyService;
         this.itemFactory = itemFactory;
         this.zoneManager = zoneManager;
+        this.clanInventories = clanInventories;
+        this.clanVaultRestrictions = clanVaultRestrictions;
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -174,7 +181,7 @@ public class ClansWorldListener extends ClanListener {
             return;
         }
 
-        new CoreMenu(clan, event.getPlayer(), itemFactory, clientManager).show(event.getPlayer());
+        new CoreMenu(clan, event.getPlayer(), itemFactory, clientManager, clanInventories, clanVaultRestrictions).show(event.getPlayer());
     }
 
     /*

@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.clans.progression.listener;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.clans.progression.ProgressionAdapter;
 import me.mykindos.betterpvp.clans.world.resource.event.ResourceHarvestAttemptEvent;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -25,7 +24,7 @@ import java.util.Locale;
  * documents. It listens to the attempt event (fired by {@code ResourceNodeManager}) and cancels it, with a denial
  * message, when the player's level in the node's profession is below the node's required level. Without this listener
  * the attempt fires into the void and harvesting is ungated, so it is loaded only when Progression is present
- * (discovered by {@link ProgressionAdapter}) — fail-open if Progression is absent, exactly as the event specifies.
+ * (its feature is gated on the plugin) — fail-open if Progression is absent, exactly as the event specifies.
  * <p>
  * Administrating players bypass the gate so they can build and test nodes in-world, mirroring {@code ResourceNodeRule}.
  */
@@ -39,11 +38,12 @@ public class ResourceNodeGateListener implements Listener {
     private final FishingHandler fishingHandler;
 
     @Inject
-    ResourceNodeGateListener(ProgressionAdapter adapter, ClientManager clientManager) {
+    ResourceNodeGateListener(ClientManager clientManager, MiningHandler miningHandler,
+                             WoodcuttingHandler woodcuttingHandler, FishingHandler fishingHandler) {
         this.clientManager = clientManager;
-        this.miningHandler = adapter.getProgression().getComponent().miningHandler();
-        this.woodcuttingHandler = adapter.getProgression().getComponent().woodcuttingHandler();
-        this.fishingHandler = adapter.getProgression().getComponent().fishingHandler();
+        this.miningHandler = miningHandler;
+        this.woodcuttingHandler = woodcuttingHandler;
+        this.fishingHandler = fishingHandler;
     }
 
     @EventHandler

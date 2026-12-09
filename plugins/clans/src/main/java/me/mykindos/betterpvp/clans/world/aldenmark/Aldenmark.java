@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.world.aldenmark;
 
 import jakarta.inject.Inject;
+import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
@@ -9,6 +10,8 @@ import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSites;
 import me.mykindos.betterpvp.clans.world.model.Dock;
+import me.mykindos.betterpvp.clans.world.ship.ShipInteractions;
+import me.mykindos.betterpvp.clans.world.ship.ShipService;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import org.jetbrains.annotations.NotNull;
 
@@ -30,8 +33,9 @@ public class Aldenmark {
 
     @Inject
     Aldenmark(@NotNull WorldContentService contentService, @NotNull Clans clans, @NotNull WorldSites sites,
-              @NotNull ClientManager clientManager, @NotNull ClansSceneObjectFactory clansSceneFactory) {
-        this.dock = new Dock(clientManager, clansSceneFactory);
+              @NotNull ClientManager clientManager, @NotNull ClansSceneObjectFactory clansSceneFactory,
+              @NotNull Provider<ShipService> shipService, @NotNull Provider<ShipInteractions> shipInteractions) {
+        this.dock = new Dock(clientManager, clansSceneFactory, shipService, shipInteractions);
         this.contentService = contentService;
         this.clans = clans;
         this.sites = sites;

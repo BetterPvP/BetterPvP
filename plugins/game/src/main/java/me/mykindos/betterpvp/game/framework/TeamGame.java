@@ -1,11 +1,11 @@
 package me.mykindos.betterpvp.game.framework;
 
 import com.google.common.base.Preconditions;
+import jakarta.inject.Provider;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.chat.channels.ChatChannel;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.game.GamePlugin;
 import me.mykindos.betterpvp.game.framework.configuration.TeamGameConfiguration;
 import me.mykindos.betterpvp.game.framework.manager.PlayerListManager;
 import me.mykindos.betterpvp.game.framework.model.player.Participant;
@@ -17,7 +17,6 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,9 +35,15 @@ import java.util.WeakHashMap;
 public abstract non-sealed class TeamGame<C extends TeamGameConfiguration> extends AbstractGame<C, Team> {
 
     private final Map<TeamProperties, Team> teams = new HashMap<>();
+    // A provider, since the list manager is built after the games and only needed once players join a team
+    private final Provider<PlayerListManager> playerListManager;
+    private final ClientManager clientManager;
 
-    protected TeamGame(@NotNull C configuration) {
+    protected TeamGame(@NotNull C configuration, @NotNull Provider<PlayerListManager> playerListManager,
+                       @NotNull ClientManager clientManager) {
         super(configuration);
+        this.playerListManager = playerListManager;
+        this.clientManager = clientManager;
         initializeTeams();
     }
 
@@ -86,7 +91,7 @@ public abstract non-sealed class TeamGame<C extends TeamGameConfiguration> exten
         }
 
         // Update player tab color
-        JavaPlugin.getPlugin(GamePlugin.class).getComponent().playerListManager().updatePlayerTabColor(participant.getPlayer());
+        playerListManager.get().updatePlayerTabColor(participant.getPlayer());
         return true;
     }
 
@@ -98,8 +103,7 @@ public abstract non-sealed class TeamGame<C extends TeamGameConfiguration> exten
      */
     @Nullable
     public Team removePlayerFromTeam(Participant participant) {
-        final PlayerListManager playerListManager = JavaPlugin.getPlugin(GamePlugin.class).getComponent().playerListManager();
-        final ClientManager clientManager = JavaPlugin.getPlugin(GamePlugin.class).getComponent().clientManager();
+        final PlayerListManager playerListManager = this.playerListManager.get();
         for (Team team : teams.values()) {
             if (team.getParticipants().remove(participant)) {
                 // Update player tab color
@@ -120,8 +124,7 @@ public abstract non-sealed class TeamGame<C extends TeamGameConfiguration> exten
      */
     public void resetTeams() {
         teams.values().forEach(team -> team.getParticipants().clear());
-        final PlayerListManager playerListManager = JavaPlugin.getPlugin(GamePlugin.class).getComponent().playerListManager();
-        final ClientManager clientManager = JavaPlugin.getPlugin(GamePlugin.class).getComponent().clientManager();
+        final PlayerListManager playerListManager = this.playerListManager.get();
 
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
             playerListManager.updatePlayerTabColor(onlinePlayer);

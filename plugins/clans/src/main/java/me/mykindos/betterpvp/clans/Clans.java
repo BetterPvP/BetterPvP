@@ -2,6 +2,8 @@ package me.mykindos.betterpvp.clans;
 
 import lombok.CustomLog;
 import lombok.Getter;
+import me.mykindos.betterpvp.champions.Champions;
+import me.mykindos.betterpvp.champions.ChampionsServices;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.core.EnergyItem;
 import me.mykindos.betterpvp.clans.clans.loot.ClanEnergyLoot;
@@ -17,12 +19,18 @@ import me.mykindos.betterpvp.core.locale.TranslationService;
 import me.mykindos.betterpvp.core.loot.serialization.LootEntryRegistry;
 import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import me.mykindos.betterpvp.core.world.model.BPvPWorld;
+import me.mykindos.betterpvp.progression.Progression;
+import me.mykindos.betterpvp.progression.ProgressionServices;
+import me.mykindos.betterpvp.shops.Shops;
+import me.mykindos.betterpvp.shops.ShopsServices;
 import org.bukkit.Bukkit;
 import org.bukkit.GameRules;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 @CustomLog
@@ -47,7 +55,7 @@ public class Clans extends BPvPPlugin {
             int minAmount = obj.get("minAmount").getAsInt();
             int maxAmount = obj.get("maxAmount").getAsInt();
             boolean autoDeposit = obj.has("autoDeposit") && obj.get("autoDeposit").getAsBoolean();
-            return ClanEnergyLoot.given(energyType, strategy, minAmount, maxAmount, autoDeposit);
+            return ClanEnergyLoot.given(() -> component.clanManager(), energyType, strategy, minAmount, maxAmount, autoDeposit);
         });
 
         LootEntryRegistry.register("dropped_clan_energy", (obj, strategy) -> {
@@ -75,7 +83,7 @@ public class Clans extends BPvPPlugin {
             core.getServices().database().getConnection().runDatabaseMigrations(getClass().getClassLoader(), "classpath:clans-migrations/postgres/", "clans");
 
             final CoreServices services = core.getServices();
-            component = DaggerClansComponent.factory().create(this, services);
+            component = DaggerClansComponent.factory().create(this, services, shops(), champions(), progression());
             if (ClanWritingModule.networked(services.roleGate().getRole())) {
                 // Built now, so they hear clan and coin changes from the first moment
                 component.clanWriter();
@@ -101,6 +109,22 @@ public class Clans extends BPvPPlugin {
             // Writes the defaults the features and commands added
             saveConfig();
         }
+    }
+
+    // Each optional plugin is looked up by name first, so its classes are only loaded when it is installed
+    private static Optional<ShopsServices> shops() {
+        return Bukkit.getPluginManager().isPluginEnabled("Shops")
+                ? Optional.ofNullable(JavaPlugin.getPlugin(Shops.class).getComponent()) : Optional.empty();
+    }
+
+    private static Optional<ChampionsServices> champions() {
+        return Bukkit.getPluginManager().isPluginEnabled("Champions")
+                ? Optional.ofNullable(JavaPlugin.getPlugin(Champions.class).getComponent()) : Optional.empty();
+    }
+
+    private static Optional<ProgressionServices> progression() {
+        return Bukkit.getPluginManager().isPluginEnabled("Progression")
+                ? Optional.ofNullable(JavaPlugin.getPlugin(Progression.class).getComponent()) : Optional.empty();
     }
 
     private static void setupVoidWorld() {

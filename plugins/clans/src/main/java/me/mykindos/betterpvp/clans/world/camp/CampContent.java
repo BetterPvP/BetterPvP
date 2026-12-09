@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.world.camp;
 
 import jakarta.inject.Inject;
+import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.scene.ClansSceneObjectFactory;
@@ -19,6 +20,8 @@ import me.mykindos.betterpvp.clans.world.camp.structure.CampStructures;
 import me.mykindos.betterpvp.clans.world.camp.structure.StartingCamp;
 import me.mykindos.betterpvp.clans.world.camp.upgrade.DeputySteward;
 import me.mykindos.betterpvp.clans.world.model.Dock;
+import me.mykindos.betterpvp.clans.world.ship.ShipInteractions;
+import me.mykindos.betterpvp.clans.world.ship.ShipService;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import org.jetbrains.annotations.NotNull;
 
@@ -36,6 +39,8 @@ public class CampContent {
 
     private final ClientManager clientManager;
     private final ClansSceneObjectFactory clansSceneFactory;
+    private final Provider<ShipService> shipService;
+    private final Provider<ShipInteractions> shipInteractions;
     private final WorldContent structures;
     private final WorldContent settlers;
     private final StarterCrew starterCrew;
@@ -56,9 +61,12 @@ public class CampContent {
                 @NotNull CampStructures campStructures, @NotNull StartingCamp startingCamp,
                 @NotNull CampGrounds grounds, @NotNull SettlerPresence settlerPresence,
                 @NotNull StarterCrew starterCrew, @NotNull Steward steward,
-                @NotNull DockArrivals arrivals, @NotNull DeputySteward deputy) {
+                @NotNull DockArrivals arrivals, @NotNull DeputySteward deputy,
+                @NotNull Provider<ShipService> shipService, @NotNull Provider<ShipInteractions> shipInteractions) {
         this.clientManager = clientManager;
         this.clansSceneFactory = clansSceneFactory;
+        this.shipService = shipService;
+        this.shipInteractions = shipInteractions;
         this.structures = views.content();
         this.settlers = settlerPresence.content();
         this.starterCrew = starterCrew;
@@ -80,7 +88,7 @@ public class CampContent {
     }
 
     private @NotNull List<WorldContent> content() {
-        return List.of(grounds, new Dock(clientManager, clansSceneFactory, false), buildZones, startingCamp, starterCrew,
+        return List.of(grounds, new Dock(clientManager, clansSceneFactory, shipService, shipInteractions, false), buildZones, startingCamp, starterCrew,
                 structures, settlers, steward, arrivals, deputy);
     }
 }

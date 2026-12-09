@@ -76,7 +76,7 @@ class AuctionRulesFlowTest {
         assertEquals(PRICE - 1, buyerGamer.getBalance());
         assertFalse(auction.isSold());
         assertTrue(itemsDeliveredTo.isEmpty());
-        harness.await(() -> !auctions.isBuying(auction));
+        harness.await(() -> !auctions.isBusy(auction));
 
         // The released listing can still be bought by someone who can pay
         buyerGamer.saveProperty(GamerProperty.BALANCE, PRICE);

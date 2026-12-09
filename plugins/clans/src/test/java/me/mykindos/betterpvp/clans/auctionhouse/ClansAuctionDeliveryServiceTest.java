@@ -8,6 +8,7 @@ import me.mykindos.betterpvp.clans.clans.core.storage.LockAnswer;
 import me.mykindos.betterpvp.clans.clans.writer.ClanBank;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.shops.auctionhouse.Auction;
+import me.mykindos.betterpvp.shops.auctionhouse.AuctionState;
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
 import org.bukkit.inventory.ItemStack;
@@ -62,7 +63,7 @@ class ClansAuctionDeliveryServiceTest {
         delivery = new ClansAuctionDeliveryService(clans, mock(ItemFactory.class), inventories, mock(ClanBank.class),
                 Runnable::run);
         auction = new Auction(1L, UUID.randomUUID(), item);
-        auction.setSold(true);
+        auction.setState(AuctionState.PAID);
     }
 
     @AfterEach

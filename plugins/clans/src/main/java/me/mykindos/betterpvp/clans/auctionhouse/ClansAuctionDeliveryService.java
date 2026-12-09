@@ -57,7 +57,7 @@ public class ClansAuctionDeliveryService implements IAuctionDeliveryService {
     @Override
     public CompletableFuture<Boolean> deliverAuction(UUID target, Auction auction) {
 
-        if (auction.isDelivered()) {
+        if (auction.getState().isHandedOver()) {
             log.error("Tried to re-deliver an already delivered auction?").submit();
             return CompletableFuture.completedFuture(true);
         }

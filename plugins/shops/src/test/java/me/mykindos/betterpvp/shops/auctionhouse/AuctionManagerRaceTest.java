@@ -5,9 +5,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static me.mykindos.betterpvp.shops.auctionhouse.AuctionFixture.CANCELLED;
-import static me.mykindos.betterpvp.shops.auctionhouse.AuctionFixture.OPEN;
-import static me.mykindos.betterpvp.shops.auctionhouse.AuctionFixture.SOLD;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** A buy waiting on the ledger and a cancel by the seller must not both hand the item over. */
@@ -26,7 +23,7 @@ class AuctionManagerRaceTest {
 
     @Test
     void aBuyOfAnAuctionCancelledOnAnotherServerTakesNoPayment() {
-        house.row.set(CANCELLED);
+        house.row.set(AuctionState.WITHDRAWN);
 
         house.manager.buyAuction(house.buyer, house.auction);
 
@@ -38,7 +35,7 @@ class AuctionManagerRaceTest {
     void aPaymentThatFailsLeavesTheAuctionOpenForItsSeller() {
         house.manager.buyAuction(house.buyer, house.auction);
         house.ledger.answer(LedgerStatus.INSUFFICIENT_FUNDS);
-        assertEquals(OPEN, house.row.get());
+        assertEquals(AuctionState.LISTED, house.row.get());
 
         house.manager.cancelAuction(house.sellerPlayer, house.auction);
         assertEquals(List.of(house.seller), house.deliveredTo);
@@ -48,7 +45,7 @@ class AuctionManagerRaceTest {
     void aBuyStillWaitingOnTheLedgerKeepsTheListingAndCompletesWhenTheLedgerAnswers() {
         house.manager.buyAuction(house.buyer, house.auction);
         // The ledger sends the payment again while its answer is lost, so the listing stays the buyer's
-        assertEquals(SOLD, house.row.get());
+        assertEquals(AuctionState.CLAIMED, house.row.get());
 
         house.manager.cancelAuction(house.sellerPlayer, house.auction);
         assertEquals(List.of(), house.deliveredTo);
@@ -62,7 +59,7 @@ class AuctionManagerRaceTest {
         house.manager.buyAuction(house.buyer, house.auction);
         house.ledger.answer(LedgerStatus.UNAVAILABLE);
 
-        assertEquals(OPEN, house.row.get());
+        assertEquals(AuctionState.LISTED, house.row.get());
     }
 
     @Test
@@ -72,6 +69,6 @@ class AuctionManagerRaceTest {
         house.manager.buyAuction(house.buyer, house.auction);
 
         assertEquals(0, house.ledger.pending.size());
-        assertEquals(OPEN, house.row.get());
+        assertEquals(AuctionState.LISTED, house.row.get());
     }
 }

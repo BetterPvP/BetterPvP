@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.shops.auctionhouse.listeners;
 
 import me.mykindos.betterpvp.ledger.LedgerStatus;
 import me.mykindos.betterpvp.shops.auctionhouse.AuctionFixture;
+import me.mykindos.betterpvp.shops.auctionhouse.AuctionState;
 import me.mykindos.betterpvp.shops.auctionhouse.IAuctionDeliveryService;
 import me.mykindos.betterpvp.shops.auctionhouse.Auction;
 import me.mykindos.betterpvp.shops.auctionhouse.AuctionTransaction;
@@ -89,7 +90,7 @@ class AuctionListenerTest {
 
         assertEquals(List.of(), house.proceedsPaidTo);
         assertEquals(List.of(), house.deliveredTo);
-        assertEquals(AuctionFixture.OPEN, house.row.get());
+        assertEquals(AuctionState.LISTED, house.row.get());
         assertFalse(house.auction.isSold());
     }
 
@@ -100,7 +101,7 @@ class AuctionListenerTest {
         listener.processAuctions();
         // The payment may have landed before the restart, so the listing is not opened again
         house.ledger.answer(LedgerStatus.UNAVAILABLE);
-        assertEquals(AuctionFixture.SOLD, house.row.get());
+        assertEquals(AuctionState.CLAIMED, house.row.get());
         assertEquals(List.of(), house.proceedsPaidTo);
 
         listener.processAuctions();
@@ -112,14 +113,12 @@ class AuctionListenerTest {
 
     @Test
     void anItemAnotherServerDeliveredIsNotDeliveredAgain() {
-        house.row.set(AuctionFixture.CANCELLED);
-        house.auction.setCancelled(true);
-        house.deliveredRow.set(true);
+        house.row.set(AuctionState.RETURNED);
+        house.auction.setState(AuctionState.WITHDRAWN);
 
         listener.processAuctions();
 
         assertEquals(List.of(), house.deliveredTo);
-        assertTrue(house.auction.isDelivered());
         assertFalse(house.manager.getActiveAuctions().contains(house.auction));
     }
 
@@ -136,23 +135,22 @@ class AuctionListenerTest {
                 return CompletableFuture.completedFuture(true);
             }
         });
-        house.row.set(AuctionFixture.CANCELLED);
-        house.auction.setCancelled(true);
+        house.row.set(AuctionState.WITHDRAWN);
+        house.auction.setState(AuctionState.WITHDRAWN);
 
         listener.processAuctions();
-        assertFalse(house.deliveredRow.get(), "a failed delivery keeps the claim");
+        assertEquals(AuctionState.WITHDRAWN, house.row.get(), "a failed delivery kept the claim");
 
         locked[0] = false;
         listener.processAuctions();
         assertEquals(List.of(house.seller), house.deliveredTo);
-        assertTrue(house.deliveredRow.get());
+        assertEquals(AuctionState.RETURNED, house.row.get());
     }
 
     /** What a server reads back after a restart between claiming the sale and seeing the payment post. */
     private void restartedMidPurchase() {
-        house.row.set(AuctionFixture.SOLD);
-        house.auction.setSold(true);
-        house.auction.setProceedsPaid(false);
+        house.row.set(AuctionState.CLAIMED);
+        house.auction.setState(AuctionState.CLAIMED);
         house.auction.setTransaction(new AuctionTransaction(house.auction.getAuctionID(), house.buyerId));
     }
 
@@ -164,6 +162,6 @@ class AuctionListenerTest {
         listener.processAuctions();
 
         assertEquals(List.of(house.seller), house.deliveredTo);
-        assertEquals(AuctionFixture.CANCELLED, house.row.get());
+        assertEquals(AuctionState.RETURNED, house.row.get());
     }
 }

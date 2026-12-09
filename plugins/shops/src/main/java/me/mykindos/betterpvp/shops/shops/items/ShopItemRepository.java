@@ -7,10 +7,8 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.components.shops.IShopItem;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.shops.shops.items.data.PolynomialData;
-import org.jooq.Field;
 import org.jooq.Query;
 import org.jooq.impl.DSL;
-import org.jooq.impl.SQLDataType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -23,8 +21,6 @@ import static me.mykindos.betterpvp.shops.database.jooq.Tables.*;
 @Singleton
 @CustomLog
 public class ShopItemRepository {
-
-    private static final Field<Long> STOCK_DRIFTED_TIME = DSL.field(DSL.name("stock_drifted_time"), SQLDataType.BIGINT);
 
     private final Database database;
 
@@ -140,9 +136,9 @@ public class ShopItemRepository {
                                 DSL.least(table.MAX_STOCK, table.CURRENT_STOCK.plus(step)))
                         .when(table.CURRENT_STOCK.gt(table.BASE_STOCK), table.CURRENT_STOCK.minus(step))
                         .otherwise(table.CURRENT_STOCK))
-                .set(STOCK_DRIFTED_TIME, nowMillis)
+                .set(table.STOCK_DRIFTED_TIME, nowMillis)
                 .where(table.REALM.eq(Core.getCurrentRealm().getServer().getId()))
-                .and(STOCK_DRIFTED_TIME.le(nowMillis - periodMillis))
+                .and(table.STOCK_DRIFTED_TIME.le(nowMillis - periodMillis))
                 .returning(table.SHOP_ITEM_ID, table.CURRENT_STOCK)
                 .fetch()
                 .intoMap(table.SHOP_ITEM_ID, table.CURRENT_STOCK));

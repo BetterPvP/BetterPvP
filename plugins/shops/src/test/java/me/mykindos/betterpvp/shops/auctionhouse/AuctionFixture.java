@@ -26,7 +26,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -36,13 +35,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * One listing on an auction house whose database row, ledger and deliveries are under the test's control. The row
- * behaves as the real claim does: the first claim of an open auction wins it.
+ * behaves as the real one does: a move happens only from the state it leaves.
  */
 public final class AuctionFixture {
-
-    public static final String OPEN = "open";
-    public static final String SOLD = "sold";
-    public static final String CANCELLED = "cancelled";
 
     public final UUID seller = UUID.randomUUID();
     public final UUID buyerId = UUID.randomUUID();
@@ -52,9 +47,8 @@ public final class AuctionFixture {
     /** Whether a proceeds payment lands, as when the seller's account cannot be found. */
     public volatile boolean proceedsLand = true;
     public final ControlledLedger ledger = new ControlledLedger();
-    public final AtomicReference<String> row = new AtomicReference<>(OPEN);
-    /** The row's delivered flag, which every server holding the listing shares. */
-    public final AtomicBoolean deliveredRow = new AtomicBoolean();
+    /** The row's state, which every server holding the listing shares. */
+    public final AtomicReference<AuctionState> row = new AtomicReference<>(AuctionState.LISTED);
     public final ClientManager clientManager = mock(ClientManager.class, RETURNS_DEEP_STUBS);
     public final Player buyer = mock(Player.class);
     public final Player sellerPlayer = mock(Player.class);
@@ -74,17 +68,12 @@ public final class AuctionFixture {
         when(clientManager.search().offline(buyerId))
                 .thenAnswer(call -> CompletableFuture.completedFuture(Optional.of(buyerClient)));
 
-        when(repository.claimSale(any(), any())).thenAnswer(call -> CompletableFuture.completedFuture(row.compareAndSet(OPEN, SOLD)));
-        when(repository.claimDelivery(any())).thenAnswer(call -> CompletableFuture.completedFuture(deliveredRow.compareAndSet(false, true)));
-        when(repository.releaseDelivery(any())).thenAnswer(call -> {
-            deliveredRow.set(false);
-            return CompletableFuture.completedFuture(null);
-        });
-        when(repository.claimCancel(any())).thenAnswer(call -> CompletableFuture.completedFuture(row.compareAndSet(OPEN, CANCELLED)));
-        when(repository.releaseSale(any())).thenAnswer(call -> {
-            row.compareAndSet(SOLD, OPEN);
-            return CompletableFuture.completedFuture(null);
-        });
+        when(repository.claimSale(any(), any())).thenAnswer(call ->
+                CompletableFuture.completedFuture(row.compareAndSet(AuctionState.LISTED, AuctionState.CLAIMED)));
+        when(repository.releaseSale(any())).thenAnswer(call ->
+                CompletableFuture.completedFuture(row.compareAndSet(AuctionState.CLAIMED, AuctionState.LISTED)));
+        when(repository.move(any(), any(), any())).thenAnswer(call -> CompletableFuture.completedFuture(
+                row.compareAndSet(call.getArgument(1), call.getArgument(2))));
 
         // A plugin that is not enabled runs main-thread tasks in place
         manager = new AuctionManager(mock(ItemRegistry.class), mock(ItemFactory.class), clientManager, repository, ledger,

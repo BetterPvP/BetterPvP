@@ -123,9 +123,7 @@ class AuctionFlowTest {
 
         // What a restart reads, through the repository and the database rather than this server's memory
         final Auction stored = storedListing().orElseThrow(() -> new AssertionError("the unpaid sale was not loaded"));
-        assertTrue(stored.isSold());
-        assertTrue(stored.isDelivered());
-        assertFalse(stored.isProceedsPaid());
+        assertEquals(AuctionState.DELIVERED, stored.getState());
 
         proceedsLand = true;
         auctions.payProceeds(auction);
@@ -140,9 +138,8 @@ class AuctionFlowTest {
         assertTrue(auctions.getAuctionRepository().claimSale(auction, buyer.getUniqueId()).join());
 
         final Auction stored = storedListing().orElseThrow();
-        assertTrue(stored.isSold());
+        assertEquals(AuctionState.CLAIMED, stored.getState());
         assertEquals(buyer.getUniqueId(), stored.getTransaction().getBuyer());
-        assertFalse(stored.isPaymentPosted());
     }
 
     @Test
@@ -154,7 +151,7 @@ class AuctionFlowTest {
         auctions.getActiveAuctions().add(stored);
 
         auctions.resumePurchase(stored);
-        harness.await(stored::isDelivered);
+        harness.await(() -> stored.getState() == AuctionState.SETTLED);
         harness.tick();
 
         assertEquals(1000 - PRICE, buyerGamer.getBalance());
@@ -173,14 +170,17 @@ class AuctionFlowTest {
     }
 
     @Test
-    void aDeliveryIsTakenOnceUntilItIsGivenBack() {
-        auctions.getAuctionRepository().claimCancel(auction).join();
+    void aMoveHappensOnlyFromTheStateItLeaves() {
+        final var repository = auctions.getAuctionRepository();
+        assertTrue(repository.move(auction, AuctionState.LISTED, AuctionState.WITHDRAWN).join());
 
-        assertTrue(auctions.getAuctionRepository().claimDelivery(auction).join());
-        assertFalse(auctions.getAuctionRepository().claimDelivery(auction).join(), "a second server took it too");
+        assertTrue(repository.move(auction, AuctionState.WITHDRAWN, AuctionState.RETURNED).join());
+        assertFalse(repository.move(auction, AuctionState.WITHDRAWN, AuctionState.RETURNED).join(),
+                "a second server took it too");
 
-        auctions.getAuctionRepository().releaseDelivery(auction).join();
-        assertTrue(auctions.getAuctionRepository().claimDelivery(auction).join());
+        assertTrue(repository.move(auction, AuctionState.RETURNED, AuctionState.WITHDRAWN).join());
+        assertTrue(repository.move(auction, AuctionState.WITHDRAWN, AuctionState.RETURNED).join());
+        assertTrue(storedListing().isEmpty(), "a returned listing is off the books");
     }
 
     private Optional<Auction> storedListing() {

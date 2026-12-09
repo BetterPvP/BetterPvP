@@ -19,17 +19,20 @@ public class Auction {
     private int sellPrice;
     private ListingDuration listingDuration = ListingDuration.THREE_DAYS;
     private long expiryTime;
-    private boolean sold;
-    private boolean cancelled;
-    private boolean delivered;
-    /** Whether the seller has had the proceeds of the sale. True until the auction is sold. */
-    private boolean proceedsPaid = true;
-    /** Whether this server has seen the buyer's payment post. Until then the seller is owed nothing. */
-    private boolean paymentPosted;
+    /** This server's copy of the state the database holds. */
+    private AuctionState state = AuctionState.LISTED;
     private AuctionTransaction transaction;
 
     public Auction(UUID seller, ItemStack itemStack) {
         this(ID_GENERATOR.nextId(), seller, itemStack);
+    }
+
+    public boolean isSold() {
+        return state.isSold();
+    }
+
+    public boolean isCancelled() {
+        return state.isWithdrawn();
     }
 
     public boolean hasExpired() {

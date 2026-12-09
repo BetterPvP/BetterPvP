@@ -124,55 +124,10 @@ public class AuctionsRecord extends UpdatableRecordImpl<AuctionsRecord> {
     }
 
     /**
-     * Setter for <code>public.auctions.sold</code>.
-     */
-    public AuctionsRecord setSold(Boolean value) {
-        set(7, value);
-        return this;
-    }
-
-    /**
-     * Getter for <code>public.auctions.sold</code>.
-     */
-    public Boolean getSold() {
-        return (Boolean) get(7);
-    }
-
-    /**
-     * Setter for <code>public.auctions.cancelled</code>.
-     */
-    public AuctionsRecord setCancelled(Boolean value) {
-        set(8, value);
-        return this;
-    }
-
-    /**
-     * Getter for <code>public.auctions.cancelled</code>.
-     */
-    public Boolean getCancelled() {
-        return (Boolean) get(8);
-    }
-
-    /**
-     * Setter for <code>public.auctions.delivered</code>.
-     */
-    public AuctionsRecord setDelivered(Boolean value) {
-        set(9, value);
-        return this;
-    }
-
-    /**
-     * Getter for <code>public.auctions.delivered</code>.
-     */
-    public Boolean getDelivered() {
-        return (Boolean) get(9);
-    }
-
-    /**
      * Setter for <code>public.auctions.created_time</code>.
      */
     public AuctionsRecord setCreatedTime(Long value) {
-        set(10, value);
+        set(7, value);
         return this;
     }
 
@@ -180,14 +135,14 @@ public class AuctionsRecord extends UpdatableRecordImpl<AuctionsRecord> {
      * Getter for <code>public.auctions.created_time</code>.
      */
     public Long getCreatedTime() {
-        return (Long) get(10);
+        return (Long) get(7);
     }
 
     /**
      * Setter for <code>public.auctions.updated_time</code>.
      */
     public AuctionsRecord setUpdatedTime(Long value) {
-        set(11, value);
+        set(8, value);
         return this;
     }
 
@@ -195,22 +150,22 @@ public class AuctionsRecord extends UpdatableRecordImpl<AuctionsRecord> {
      * Getter for <code>public.auctions.updated_time</code>.
      */
     public Long getUpdatedTime() {
-        return (Long) get(11);
+        return (Long) get(8);
     }
 
     /**
-     * Setter for <code>public.auctions.proceeds_paid</code>.
+     * Setter for <code>public.auctions.state</code>.
      */
-    public AuctionsRecord setProceedsPaid(Boolean value) {
-        set(12, value);
+    public AuctionsRecord setState(String value) {
+        set(9, value);
         return this;
     }
 
     /**
-     * Getter for <code>public.auctions.proceeds_paid</code>.
+     * Getter for <code>public.auctions.state</code>.
      */
-    public Boolean getProceedsPaid() {
-        return (Boolean) get(12);
+    public String getState() {
+        return (String) get(9);
     }
 
     // -------------------------------------------------------------------------
@@ -236,7 +191,7 @@ public class AuctionsRecord extends UpdatableRecordImpl<AuctionsRecord> {
     /**
      * Create a detached, initialised AuctionsRecord
      */
-    public AuctionsRecord(Long id, Integer realm, Long client, String itemName, String item, Integer price, Long expiry, Boolean sold, Boolean cancelled, Boolean delivered, Long createdTime, Long updatedTime, Boolean proceedsPaid) {
+    public AuctionsRecord(Long id, Integer realm, Long client, String itemName, String item, Integer price, Long expiry, Long createdTime, Long updatedTime, String state) {
         super(Auctions.AUCTIONS);
 
         setId(id);
@@ -246,12 +201,9 @@ public class AuctionsRecord extends UpdatableRecordImpl<AuctionsRecord> {
         setItem(item);
         setPrice(price);
         setExpiry(expiry);
-        setSold(sold);
-        setCancelled(cancelled);
-        setDelivered(delivered);
         setCreatedTime(createdTime);
         setUpdatedTime(updatedTime);
-        setProceedsPaid(proceedsPaid);
+        setState(state);
         resetChangedOnNotNull();
     }
 }

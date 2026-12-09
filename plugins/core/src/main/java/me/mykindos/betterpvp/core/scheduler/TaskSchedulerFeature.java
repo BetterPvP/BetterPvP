@@ -1,25 +1,15 @@
 package me.mykindos.betterpvp.core.scheduler;
 
 import jakarta.inject.Inject;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
-
-import java.util.Collection;
-import java.util.List;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
 /**
  * Running the tasks queued on the task scheduler.
  */
-public final class TaskSchedulerFeature implements Feature {
-
-    private final TaskListener taskListener;
+public final class TaskSchedulerFeature extends BaseFeature {
 
     @Inject
     TaskSchedulerFeature(TaskListener taskListener) {
-        this.taskListener = taskListener;
-    }
-
-    @Override
-    public Collection<Object> tickers() {
-        return List.of(taskListener);
+        tick(taskListener);
     }
 }

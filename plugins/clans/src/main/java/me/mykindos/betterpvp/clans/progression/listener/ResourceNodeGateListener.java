@@ -24,7 +24,7 @@ import java.util.Locale;
  * documents. It listens to the attempt event (fired by {@code ResourceNodeManager}) and cancels it, with a denial
  * message, when the player's level in the node's profession is below the node's required level. Without this listener
  * the attempt fires into the void and harvesting is ungated, so it is loaded only when Progression is present
- * (its feature is gated on the plugin) — fail-open if Progression is absent, exactly as the event specifies.
+ * (its feature is gated on the plugin). Without Progression, harvesting is not gated.
  * <p>
  * Administrating players bypass the gate so they can build and test nodes in-world, mirroring {@code ResourceNodeRule}.
  */

@@ -36,7 +36,7 @@ public class Dock implements WorldContent {
 
     private final ClientManager clientManager;
     private final SceneObjectFactory objectFactory;
-    // Providers, so the ship services are only built once a navigator is spawned, as before.
+    // Providers, so the ship services are only built once a navigator is spawned
     private final Provider<ShipService> shipService;
     private final Provider<ShipInteractions> shipInteractions;
     private final boolean safe;

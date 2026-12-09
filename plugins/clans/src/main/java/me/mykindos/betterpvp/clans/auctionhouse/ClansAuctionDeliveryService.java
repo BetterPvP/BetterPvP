@@ -30,6 +30,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
 @CustomLog
 public class ClansAuctionDeliveryService implements IAuctionDeliveryService {
@@ -38,16 +39,22 @@ public class ClansAuctionDeliveryService implements IAuctionDeliveryService {
     private final ItemFactory itemFactory;
     private final ClanInventories inventories;
     private final ClanBank bank;
+    private final Executor mainThread;
 
+    /** @param mainThread runs the end of a delivery, which touches the mailbox and the player */
     public ClansAuctionDeliveryService(ClanManager clanManager, ItemFactory itemFactory, ClanInventories inventories,
-                                       ClanBank bank) {
+                                       ClanBank bank, Executor mainThread) {
         this.clanManager = clanManager;
         this.itemFactory = itemFactory;
         this.inventories = inventories;
         this.bank = bank;
+        this.mainThread = mainThread;
     }
 
-    /** Puts the item in the target's clan mailbox once no one has the mailbox open, here or on another server. */
+    /**
+     * Puts the item in the target's clan mailbox once no one has the mailbox open, here or on another server. Answers
+     * true only once the mailbox is stored, so a save that fails leaves the item out and the delivery is tried again.
+     */
     @Override
     public CompletableFuture<Boolean> deliverAuction(UUID target, Auction auction) {
 
@@ -67,35 +74,45 @@ public class ClansAuctionDeliveryService implements IAuctionDeliveryService {
         }
 
         final String holder = Objects.requireNonNullElse(Bukkit.getOfflinePlayer(target).getName(), target.toString());
-        return inventories.open(clan, ClanInventories.Inventory.MAILBOX, holder).thenApply(answer -> {
+        final ItemStack item = auction.getItemStack();
+        return inventories.open(clan, ClanInventories.Inventory.MAILBOX, holder).thenCompose(answer -> {
             if (!answer.isTaken()) {
-                return false;
+                return CompletableFuture.completedFuture(false);
             }
-            if (!mailbox.getContents().add(auction.getItemStack())) {
+            if (!mailbox.getContents().add(item)) {
                 log.error("Failed to add items to clan mailbox").submit();
                 inventories.close(clan, ClanInventories.Inventory.MAILBOX);
-                return false;
+                return CompletableFuture.completedFuture(false);
             }
-
-            inventories.close(clan, ClanInventories.Inventory.MAILBOX);
-
-            Player player = Bukkit.getPlayer(target);
-            if (player != null) {
-                final ItemStack itemStack = auction.getItemStack();
-                final ItemInstance instance = itemFactory.fromItemStack(itemStack).orElseThrow();
-                final Component name = instance.getBaseItem().getItemNameRenderer().createName(instance);
-                if (auction.isCancelled()) {
-                    UtilMessage.message(player, "core.prefix.auction-house", "clans.auction.listing-cancelled", name);
-                } else if (auction.hasExpired()) {
-                    UtilMessage.message(player, "core.prefix.auction-house", "clans.auction.listing-expired", name);
-                } else {
-                    UtilMessage.message(player, "core.prefix.auction-house", "clans.auction.purchase-delivered");
-                    UtilSound.playSound(player, Sound.BLOCK_NOTE_BLOCK_BELL, 2f, 1f, false);
+            return inventories.close(clan, ClanInventories.Inventory.MAILBOX).handleAsync((unused, error) -> {
+                if (error != null) {
+                    // Not stored, so this copy comes out again and the next try puts it back once
+                    mailbox.getContents().remove(item);
+                    log.warn("Auction {} did not reach clan {}'s mailbox, trying again later", auction.getAuctionID(),
+                            clan.getId(), error).submit();
+                    return false;
                 }
-            }
-
-            return true;
+                tellDelivered(target, auction);
+                return true;
+            }, mainThread);
         });
+    }
+
+    private void tellDelivered(UUID target, Auction auction) {
+        Player player = Bukkit.getPlayer(target);
+        if (player != null) {
+            final ItemStack itemStack = auction.getItemStack();
+            final ItemInstance instance = itemFactory.fromItemStack(itemStack).orElseThrow();
+            final Component name = instance.getBaseItem().getItemNameRenderer().createName(instance);
+            if (auction.isCancelled()) {
+                UtilMessage.message(player, "core.prefix.auction-house", "clans.auction.listing-cancelled", name);
+            } else if (auction.hasExpired()) {
+                UtilMessage.message(player, "core.prefix.auction-house", "clans.auction.listing-expired", name);
+            } else {
+                UtilMessage.message(player, "core.prefix.auction-house", "clans.auction.purchase-delivered");
+                UtilSound.playSound(player, Sound.BLOCK_NOTE_BLOCK_BELL, 2f, 1f, false);
+            }
+        }
     }
 
     /**

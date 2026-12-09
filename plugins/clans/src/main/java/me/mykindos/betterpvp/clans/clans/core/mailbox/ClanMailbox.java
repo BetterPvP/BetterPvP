@@ -78,9 +78,8 @@ public final class ClanMailbox {
         inventories.close(clan, ClanInventories.Inventory.MAILBOX).whenComplete((unused, throwable) -> {
             if (throwable != null) {
                 log.error("Failed to update clan mailbox", throwable).submit();
-                return;
             }
-
+            // The lock is let go of either way, so a failed save does not keep the mailbox shut
             lockedBy = null;
         });
     }

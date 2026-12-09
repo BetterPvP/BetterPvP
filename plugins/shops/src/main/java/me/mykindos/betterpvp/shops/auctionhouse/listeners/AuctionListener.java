@@ -14,7 +14,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 
 @Singleton
 public class AuctionListener implements Listener {
@@ -31,42 +30,19 @@ public class AuctionListener implements Listener {
     @UpdateEvent(delay = 10000)
     public void processAuctions() {
         for (Auction auction : List.copyOf(auctionManager.getActiveAuctions())) {
-            auctionManager.payProceeds(auction);
-            if (auction.isDelivered()) {
-                if (auction.isProceedsPaid()) {
-                    auctionManager.getActiveAuctions().remove(auction);
+            switch (auction.getState()) {
+                case LISTED -> {
+                    if (auction.hasExpired()) {
+                        auctionManager.expire(auction);
+                    }
                 }
-                continue;
-            }
-            // Returning it to the seller now would hand it over a second time when the buyer's payment lands
-            if (auctionManager.isBuying(auction)) {
-                continue;
-            }
-            // A sale a restart interrupted is finished before anyone is paid or handed anything
-            if (auction.isSold() && !auction.isPaymentPosted()) {
-                auctionManager.resumePurchase(auction);
-                continue;
-            }
-            // A sold listing belongs to its buyer, expired or not
-            if (auction.isSold()) {
-                if (auction.getTransaction() != null) {
-                    removeOnceDelivered(auction,
-                            auctionManager.deliverAuction(auction.getTransaction().getBuyer(), auction));
-                }
-            } else if (auction.isCancelled()) {
-                removeOnceDelivered(auction, auctionManager.deliverAuction(auction.getSeller(), auction));
-            } else if (auction.hasExpired()) {
-                auctionManager.expire(auction);
+                case CLAIMED -> auctionManager.resumePurchase(auction);
+                case PAID -> auctionManager.deliverToBuyer(auction);
+                case DELIVERED -> auctionManager.payProceeds(auction);
+                case WITHDRAWN -> auctionManager.returnToSeller(auction);
+                case SETTLED, RETURNED -> auctionManager.getActiveAuctions().remove(auction);
             }
         }
-    }
-
-    private void removeOnceDelivered(Auction auction, CompletableFuture<Boolean> delivery) {
-        delivery.thenAccept(delivered -> {
-            if (delivered && auction.isProceedsPaid()) {
-                auctionManager.getActiveAuctions().remove(auction);
-            }
-        });
     }
 
     @EventHandler
@@ -97,7 +73,7 @@ public class AuctionListener implements Listener {
 
     @EventHandler
     public void onCancel(AuctionCancelEvent event) {
-        if (event.getAuction().isDelivered()) {
+        if (event.getAuction().getState().isHandedOver()) {
             event.cancel("shops.listener.auctionhouse.already-delivered");
         }
     }

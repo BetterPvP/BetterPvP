@@ -44,9 +44,6 @@ import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_PROPERTIES;
 @Singleton
 public class ClanRepository implements IRepository<Clan> {
 
-    /** Territory and member rows carry their clan's realm, which the realm-wide unique indexes need. */
-    static final Field<Integer> REALM = DSL.field(DSL.name("realm"), Integer.class);
-
     private final Database database;
     private final PropertyMapper propertyMapper;
     private final ClanMemberStore members;

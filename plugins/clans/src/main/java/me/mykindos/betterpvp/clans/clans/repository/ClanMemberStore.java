@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import static me.mykindos.betterpvp.clans.clans.repository.ClanRepository.REALM;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_MEMBERS;
 import static me.mykindos.betterpvp.core.database.jooq.Tables.CLIENTS;
 
@@ -36,7 +35,7 @@ public class ClanMemberStore {
                         .set(CLAN_MEMBERS.CLAN, clan.getId())
                         .set(CLAN_MEMBERS.MEMBER, member.getUuid().toString())
                         .set(CLAN_MEMBERS.RANK, member.getRank().name())
-                        .set(REALM, Core.getCurrentRealm().getId())
+                        .set(CLAN_MEMBERS.REALM, Core.getCurrentRealm().getId())
                         .execute())
                 .exceptionally(ex -> {
                     log.error("Failed to save clan member {} for clan {}", member.getUuid(), clan.getId(), ex).submit();

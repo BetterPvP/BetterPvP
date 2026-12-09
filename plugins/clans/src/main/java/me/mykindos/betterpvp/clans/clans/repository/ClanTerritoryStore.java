@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.database.Database;
 import java.util.ArrayList;
 import java.util.List;
 
-import static me.mykindos.betterpvp.clans.clans.repository.ClanRepository.REALM;
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_TERRITORY;
 
 /**
@@ -34,7 +33,7 @@ public class ClanTerritoryStore {
                 .executeAsyncVoid(ctx -> ctx.insertInto(CLAN_TERRITORY)
                         .set(CLAN_TERRITORY.CLAN, clan.getId())
                         .set(CLAN_TERRITORY.CHUNK, chunk)
-                        .set(REALM, Core.getCurrentRealm().getId())
+                        .set(CLAN_TERRITORY.REALM, Core.getCurrentRealm().getId())
                         .execute())
                 .exceptionally(ex -> {
                     log.error("Failed to save clan territory for clan: {}", clan.getName(), ex).submit();

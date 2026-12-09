@@ -5,54 +5,58 @@ import me.mykindos.betterpvp.clans.ClansComponent;
 import me.mykindos.betterpvp.clans.ClansHarness;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
-import me.mykindos.betterpvp.clans.protocol.ClanBalance;
-import me.mykindos.betterpvp.clans.protocol.ClanTopics;
-import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
 import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerParty;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Movement;
+import me.mykindos.betterpvp.core.framework.economy.ledger.ServiceLedger;
 import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
 import me.mykindos.betterpvp.core.framework.net.BusMessage;
 import me.mykindos.betterpvp.core.framework.net.LocalMessageBus;
 import me.mykindos.betterpvp.ledger.LedgerAccounts;
+import me.mykindos.betterpvp.ledger.LedgerEntry;
+import me.mykindos.betterpvp.ledger.LedgerPosting;
+import me.mykindos.betterpvp.ledger.LedgerProtocol;
 import me.mykindos.betterpvp.ledger.LedgerReceipt;
 import me.mykindos.betterpvp.ledger.LedgerStatus;
+import me.mykindos.betterpvp.ledger.LedgerTransport;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A networked server's clan coins: accounts opened once before a posting, postings refused while an account can't be
- * opened, and balances announced and followed across servers by ledger sequence.
+ * A networked server's clan coins go through the one ledger path: the ledger opens a clan's account before its first
+ * posting, and follows the clan balances other servers post to the clans this server has loaded.
  */
 class ServiceClanBankTest {
 
     private PluginHarness<Clans, ClansComponent> harness;
     private ClanManager manager;
     private LocalMessageBus bus;
-    private FakeLedger ledger;
+    private FakeService service;
     private ServiceClanBank bank;
     private Clan clan;
-    private final List<ClanBalance> announced = new CopyOnWriteArrayList<>();
 
     @BeforeEach
     void setUp() {
         harness = ClansHarness.boot();
         manager = harness.getComponent().clanManager();
         bus = new LocalMessageBus(() -> "test");
-        ledger = new FakeLedger();
-        bank = new ServiceClanBank(harness.getPlugin(), ledger, bus, manager);
-        bus.subscribe(ClanTopics.BALANCE, message -> announced.add(ClanBalance.fromPayload(message.getPayload())));
+        service = new FakeService();
+        final ServiceLedger ledger = new ServiceLedger(service, Runnable::run, bus, account -> null);
+        bank = new ServiceClanBank(harness.getPlugin(), ledger, manager);
         clan = new Clan(7);
         clan.setName("Wolves");
         manager.addObject(clan.getId(), clan);
@@ -65,116 +69,117 @@ class ServiceClanBankTest {
     }
 
     @Test
-    void aClanAccountIsOpenedOnceThenPostedAndItsBalanceAnnounced() {
-        ledger.answer = new LedgerReceipt(LedgerStatus.POSTED, Map.of(LedgerAccounts.clan(7), 40L), 5);
+    void aClanAccountIsOpenedOnceBeforeItsFirstPosting() {
+        clan.setBalance(100);
 
-        final LedgerReceipt receipt = bank.post(List.of(fromClan(10)), "upkeep:1").join();
-        bank.post(List.of(fromClan(10)), "upkeep:2").join();
+        assertTrue(bank.post(List.of(fromClan(10)), "upkeep:1").join().isPosted());
+        assertTrue(bank.post(List.of(fromClan(10)), "upkeep:2").join().isPosted());
 
-        assertTrue(receipt.isPosted());
-        assertEquals(1, ledger.opened.size(), "Opened on the first posting only");
-        assertEquals(List.of("upkeep:1", "upkeep:2"), ledger.references);
-        harness.await(() -> announced.size() == 2);
-        assertEquals(new ClanBalance(7, 40, 5), announced.getFirst());
+        assertEquals(1, service.opens);
+        assertEquals(80, service.balances.get(LedgerAccounts.clan(7)));
+        assertEquals(80, clan.getBalance());
     }
 
     @Test
-    void nothingIsPostedForAClanWhoseAccountCannotBeOpened() {
-        ledger.openStatus = LedgerStatus.UNAVAILABLE;
+    void coinsPostedToAClanBeforeItsAccountOpensHereAddToItsBalance() {
+        clan.setBalance(100);
+        // Another server pays the clan before this one has opened its account
+        service.balances.put(LedgerAccounts.clan(7), 25L);
+        bus.publish(announcement(7, 25, 4));
+        delivered();
+        assertEquals(100, clan.getBalance(), "an account not opened here keeps its own balance");
 
-        final LedgerReceipt receipt = bank.post(List.of(fromClan(10)), null).join();
+        bank.sync(List.of(clan));
 
-        assertEquals(LedgerStatus.UNAVAILABLE, receipt.getStatus());
-        assertTrue(ledger.references.isEmpty(), "A posting would open the account empty");
+        harness.await(() -> clan.getBalance() == 125);
+        assertEquals(125, service.balances.get(LedgerAccounts.clan(7)));
     }
 
     @Test
-    void aPostingBetweenSystemAccountsOpensNothing() {
-        ledger.answer = new LedgerReceipt(LedgerStatus.POSTED, Map.of(), 1);
+    void aBalanceAnotherServerPostsReachesALoadedClanByLedgerSequence() {
+        bank.sync(List.of(clan));
 
-        bank.post(List.of(new Movement(LedgerParty.system("mint"), LedgerParty.system("sink"), 5, "test")), null).join();
-
-        assertTrue(ledger.opened.isEmpty());
-        assertEquals(1, ledger.references.size());
-    }
-
-    @Test
-    void aNewerBalanceFromAnotherServerIsKeptAndAnOlderOneIgnored() {
-        arrive(new ClanBalance(7, 70, 10));
+        bus.publish(announcement(7, 70, 10));
         harness.await(() -> clan.getBalance() == 70);
 
-        arrive(new ClanBalance(7, 5, 9));
-        arrive(BusMessage.of(ClanTopics.BALANCE, "clan", "not a number"));
-        arrive(new ClanBalance(7, 90, 11));
+        bus.publish(announcement(7, 5, 9));
+        bus.publish(announcement(7, 90, 11));
         harness.await(() -> clan.getBalance() == 90);
     }
 
     @Test
-    void aBalanceOlderThanThisServersOwnPostingIsIgnored() {
-        ledger.answer = new LedgerReceipt(LedgerStatus.POSTED, Map.of(LedgerAccounts.clan(7), 40L), 20);
-        bank.post(List.of(fromClan(10)), null).join();
-        clan.setBalance(40);
-
-        arrive(new ClanBalance(7, 1, 19));
-        arrive(new ClanBalance(7, 41, 21));
-
-        harness.await(() -> clan.getBalance() == 41);
+    void onlyClansThisServerHasLoadedAreHeldHere() {
+        assertEquals(LedgerAccounts.clan(7), LedgerParty.held(LedgerAccounts.clan(7),
+                bank.heldHere(LedgerAccounts.clan(7))).getAccount());
+        assertNull(bank.heldHere(LedgerAccounts.clan(99)));
+        assertNull(bank.heldHere(LedgerAccounts.player(UUID.randomUUID())));
     }
 
     @Test
-    void loadedClansHaveTheirAccountsOpenedAndAFailedOneIsTriedAgainLater() {
-        ledger.openStatus = LedgerStatus.UNAVAILABLE;
+    void aLoadedClanWhoseAccountCouldNotBeOpenedIsTriedAgainLater() {
+        service.open = LedgerStatus.UNAVAILABLE;
 
         bank.sync(List.of(clan));
-        assertEquals(1, ledger.opened.size());
+        assertEquals(1, service.opens);
 
-        ledger.openStatus = LedgerStatus.POSTED;
+        service.open = LedgerStatus.POSTED;
         harness.getServer().getScheduler().performTicks(20L * 30);
-        harness.await(() -> ledger.opened.size() == 2);
+        harness.await(() -> service.opens == 2);
+    }
 
-        bank.sync(List.of(clan));
-        assertEquals(2, ledger.opened.size(), "An opened account isn't opened again");
-        assertFalse(ledger.opened.stream().anyMatch(party -> !party.getAccount().equals(LedgerAccounts.clan(7))));
+    /** Waits until the bus has delivered everything published so far, since it delivers in order on one thread. */
+    private void delivered() {
+        final AtomicBoolean reached = new AtomicBoolean();
+        bus.subscribe("test.delivered", message -> reached.set(true));
+        bus.publish(BusMessage.of("test.delivered", Map.of()));
+        harness.await(reached::get);
     }
 
     private Movement fromClan(long amount) {
         return new Movement(bank.account(clan), LedgerParty.system("upkeep"), amount, "upkeep");
     }
 
-    private void arrive(ClanBalance balance) {
-        arrive(BusMessage.of(ClanTopics.BALANCE, balance.toPayload()));
+    private static BusMessage announcement(long clan, long balance, long sequence) {
+        return BusMessage.of(LedgerProtocol.BALANCE,
+                LedgerProtocol.encodeBalance(LedgerAccounts.clan(clan), balance, sequence));
     }
 
-    private void arrive(BusMessage message) {
-        bus.publish(message);
-    }
+    /** The ledger service: the first open of an account adds its opening balance to anything already posted there. */
+    private static final class FakeService implements LedgerTransport {
 
-    /** Answers as the ledger service would, and remembers what it was asked. */
-    private static final class FakeLedger implements Ledger {
-
-        private LedgerStatus openStatus = LedgerStatus.POSTED;
-        private LedgerReceipt answer = LedgerReceipt.of(LedgerStatus.POSTED);
-        private final List<LedgerParty> opened = new CopyOnWriteArrayList<>();
-        private final List<String> references = new CopyOnWriteArrayList<>();
+        private final Map<String, Long> balances = new HashMap<>();
+        private final Set<String> opened = new HashSet<>();
+        private LedgerStatus open = LedgerStatus.POSTED;
+        private volatile int opens;
+        private long sequence;
 
         @Override
-        public @NotNull CompletableFuture<LedgerReceipt> post(@NotNull List<Movement> movements,
-                                                              @Nullable String reference) {
-            references.add(reference == null ? "" : reference);
-            return CompletableFuture.completedFuture(answer);
-        }
-
-        @Override
-        public @NotNull CompletableFuture<LedgerReceipt> open(@NotNull LedgerParty party) {
-            opened.add(party);
-            return CompletableFuture.completedFuture(new LedgerReceipt(openStatus, Map.of(), 3));
+        public synchronized @NotNull CompletableFuture<LedgerReceipt> ask(@NotNull String topic,
+                                                                         @NotNull Map<String, String> payload) {
+            if (LedgerProtocol.OPEN.equals(topic)) {
+                opens++;
+                if (open != LedgerStatus.POSTED) {
+                    return CompletableFuture.completedFuture(LedgerReceipt.of(open));
+                }
+                final String account = LedgerProtocol.openAccount(payload);
+                if (opened.add(account)) {
+                    balances.merge(account, LedgerProtocol.openingBalance(payload), Long::sum);
+                }
+                return CompletableFuture.completedFuture(
+                        new LedgerReceipt(LedgerStatus.POSTED, Map.of(account, balances.get(account)), ++sequence));
+            }
+            final LedgerPosting posting = LedgerProtocol.decodePosting(payload);
+            final Map<String, Long> moved = new HashMap<>();
+            for (LedgerEntry entry : posting.getEntries()) {
+                moved.put(entry.getFrom(), balances.merge(entry.getFrom(), -entry.getAmount(), Long::sum));
+                moved.put(entry.getTo(), balances.merge(entry.getTo(), entry.getAmount(), Long::sum));
+            }
+            return CompletableFuture.completedFuture(new LedgerReceipt(LedgerStatus.POSTED, moved, ++sequence));
         }
 
         @Override
         public boolean isAvailable() {
             return true;
         }
-
     }
-
 }

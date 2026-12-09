@@ -20,6 +20,8 @@ import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -43,6 +45,8 @@ class CoinPickupListenerTest {
     private final LostAnswerTransport service = new LostAnswerTransport();
     private final Item coin = mock(Item.class);
     private final Player player = mock(Player.class);
+    /** Retries after a lost answer, held until the test runs them. */
+    private final List<Runnable> retries = new ArrayList<>();
     private CoinPickupListener listener;
 
     @BeforeEach
@@ -52,7 +56,7 @@ class CoinPickupListenerTest {
         when(gamer.getUniqueId()).thenReturn(playerId);
         when(clients.search().online(player).getGamer()).thenReturn(gamer);
         when(player.isOnline()).thenReturn(false);
-        listener = new CoinPickupListener(clients, service.ledger());
+        listener = new CoinPickupListener(clients, service.ledger(retries::add));
 
         final ItemStack stack = mock(ItemStack.class);
         final ItemMeta meta = mock(ItemMeta.class);
@@ -67,25 +71,34 @@ class CoinPickupListenerTest {
     }
 
     @Test
-    void aCoinWhoseCreditIsUnconfirmedStaysOnTheGround() {
-        service.loseAnswers = Integer.MAX_VALUE;
+    void aCoinWhoseCreditIsUnconfirmedStaysOnTheGroundUntilTheLedgerAnswers() {
+        service.loseAnswers = 1;
 
         listener.onPlayerPickup(new EntityPickupItemEvent(player, coin, 0));
 
-        // The coins may have landed, but the item is still there to be picked up again
+        // The coins may have landed, but the item is still there until the ledger says so
         verify(coin, never()).remove();
+        retry();
+        verify(coin).remove();
+        assertEquals(5, service.balance(LedgerAccounts.player(playerId)));
     }
 
     @Test
     void pickingTheSameCoinAgainCreditsItOnce() {
-        service.loseAnswers = Integer.MAX_VALUE;
+        service.loseAnswers = 1;
+        listener.onPlayerPickup(new EntityPickupItemEvent(player, coin, 0));
         listener.onPlayerPickup(new EntityPickupItemEvent(player, coin, 0));
 
-        service.loseAnswers = 0;
-        listener.onPlayerPickup(new EntityPickupItemEvent(player, coin, 0));
+        retry();
 
         verify(coin, times(1)).remove();
         assertEquals(5, service.balance(LedgerAccounts.player(playerId)));
+    }
+
+    private void retry() {
+        final List<Runnable> due = List.copyOf(retries);
+        retries.clear();
+        due.forEach(Runnable::run);
     }
 
     @Test

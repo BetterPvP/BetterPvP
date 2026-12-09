@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.framework.economy.ledger;
 
 import io.nats.client.Connection;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
@@ -18,6 +19,7 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -95,7 +97,9 @@ class LedgerModuleTest {
             final Gamer gamer = mock(Gamer.class);
             when(gamer.getBalance()).thenReturn(42);
             final ClientManager clients = mock(ClientManager.class, RETURNS_DEEP_STUBS);
-            when(clients.search().online(online).getGamer()).thenReturn(gamer);
+            final Client client = mock(Client.class);
+            when(client.getGamer()).thenReturn(gamer);
+            when(clients.search().online(online.getUniqueId())).thenReturn(Optional.of(client));
 
             assertNull(LedgerModule.heldHere(clients, LedgerAccounts.clan(7)));
             assertNull(LedgerModule.heldHere(clients, LedgerAccounts.player(UUID.randomUUID())));

@@ -3,7 +3,6 @@ package me.mykindos.betterpvp.clans.world.camp.settler.recruit;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
-import me.mykindos.betterpvp.clans.economy.PostingRetry;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Ledger;
@@ -11,7 +10,6 @@ import me.mykindos.betterpvp.core.framework.economy.ledger.LedgerParty;
 import me.mykindos.betterpvp.core.framework.economy.ledger.Movement;
 import me.mykindos.betterpvp.ledger.LedgerAccounts;
 import me.mykindos.betterpvp.ledger.LedgerReceipt;
-import me.mykindos.betterpvp.ledger.LedgerStatus;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -23,8 +21,8 @@ import java.util.concurrent.CompletableFuture;
  * A player's coins, for anything in a camp that costs them.
  * <p>
  * A payment counts once the ledger has taken it, and anything bought with it is granted only then. A ledger that
- * answers at once answers in the same tick. A payment the ledger could not be asked about is refused, then sent again
- * under its reference until the ledger answers, and handed back if it turns out to have landed.
+ * answers at once answers in the same tick. The ledger sends a payment again while its answer is lost, so each one
+ * ends posted or refused.
  */
 @Singleton
 @CustomLog
@@ -56,12 +54,7 @@ public class CampCoins {
         final Movement payment = new Movement(LedgerParty.of(gamer), LedgerParty.system(LedgerAccounts.CAMP), amount,
                 reason);
         final String reference = reason + ":" + UUID.randomUUID();
-        return ledger.post(List.of(payment), reference).thenApply(receipt -> {
-            if (receipt.getStatus() == LedgerStatus.UNAVAILABLE) {
-                settle(player, gamer, payment, reference);
-            }
-            return receipt.isPosted();
-        });
+        return ledger.post(List.of(payment), reference).thenApply(LedgerReceipt::isPosted);
     }
 
     /** Hands {@code amount} back, such as when what it paid for fell through. */
@@ -74,24 +67,8 @@ public class CampCoins {
                 "camp.refund"), "camp.refund:" + UUID.randomUUID());
     }
 
-    private void settle(@NotNull Player player, @NotNull Gamer gamer, @NotNull Movement payment,
-                        @NotNull String reference) {
-        log.warn("The ledger did not answer a camp payment {} of {} for {}, asking again", reference,
-                payment.getAmount(), player.getName()).submit();
-        PostingRetry.untilAnswered(() -> ledger.post(List.of(payment), reference)).thenAccept(receipt -> {
-            if (receipt.isPosted()) {
-                refund(player, new Movement(LedgerParty.system(LedgerAccounts.CAMP), LedgerParty.of(gamer),
-                        payment.getAmount(), "camp.refund"), reference + ":refund");
-            }
-        });
-    }
-
     private void refund(@NotNull Player player, @NotNull Movement refund, @NotNull String reference) {
-        final CompletableFuture<LedgerReceipt> answer = ledger.post(List.of(refund), reference)
-                .thenCompose(receipt -> receipt.getStatus() == LedgerStatus.UNAVAILABLE
-                        ? PostingRetry.untilAnswered(() -> ledger.post(List.of(refund), reference))
-                        : CompletableFuture.completedFuture(receipt));
-        answer.thenAccept(receipt -> {
+        ledger.post(List.of(refund), reference).thenAccept(receipt -> {
             if (!receipt.isPosted()) {
                 log.error("The ledger refused a camp refund {} of {} for {}: {}", reference, refund.getAmount(),
                         player.getName(), receipt.getStatus()).submit();

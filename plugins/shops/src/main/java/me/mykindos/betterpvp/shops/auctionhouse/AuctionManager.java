@@ -126,7 +126,7 @@ public class AuctionManager {
                 return;
             }
             auction.setTransaction(new AuctionTransaction(auction.getAuctionID(), player.getUniqueId()));
-            pay(player.getUniqueId(), LedgerParty.of(buyer.getGamer()), auction);
+            pay(player.getUniqueId(), LedgerParty.of(buyer.getGamer()), auction, false);
         }));
     }
 
@@ -148,26 +148,33 @@ public class AuctionManager {
                 buying.remove(auction.getAuctionID());
                 return;
             }
-            pay(transaction.getBuyer(), LedgerParty.of(client.get().getGamer()), auction);
+            pay(transaction.getBuyer(), LedgerParty.of(client.get().getGamer()), auction, true);
         }));
     }
 
-    private void pay(UUID buyerId, LedgerParty buyer, Auction auction) {
+    /**
+     * Sends the buyer's payment. The ledger sends it again while its answer is lost, so the buyer is told it is still
+     * going through.
+     *
+     * @param resuming whether an earlier attempt, from before a restart, may have landed. A resumed payment the ledger
+     *                 could not be asked about keeps the listing this buyer's, and the next pass asks again.
+     */
+    private void pay(UUID buyerId, LedgerParty buyer, Auction auction, boolean resuming) {
         // The reference makes the listing sell once across every server.
         final Movement payment = new Movement(buyer, LedgerParty.system(LedgerAccounts.AUCTION_HOUSE),
                 auction.getSellPrice(), "auction.buy");
-        ledger.post(List.of(payment), "auction:" + auction.getAuctionID()).thenAccept(receipt -> {
+        ledger.post(List.of(payment), "auction:" + auction.getAuctionID(),
+                () -> message(Bukkit.getPlayer(buyerId), "core.ledger.waiting")).thenAccept(receipt -> {
             final Player player = Bukkit.getPlayer(buyerId);
+            if (resuming && receipt.getStatus() == LedgerStatus.UNAVAILABLE) {
+                resumed.remove(auction.getAuctionID());
+                buying.remove(auction.getAuctionID());
+                return;
+            }
             switch (receipt.getStatus()) {
                 case POSTED -> {
                     completePurchase(buyerId, auction);
                     buying.remove(auction.getAuctionID());
-                }
-                case UNAVAILABLE -> {
-                    // The payment may have landed, so the listing stays this buyer's and the same posting is sent
-                    // again, which lands it at most once
-                    message(player, "core.ledger.unavailable");
-                    UtilServer.runTaskLater(plugin, () -> pay(buyerId, buyer, auction), 600L); // half a minute
                 }
                 case DUPLICATE -> {
                     // A different payment landed under this listing. Only its claimant pays under it, so this should

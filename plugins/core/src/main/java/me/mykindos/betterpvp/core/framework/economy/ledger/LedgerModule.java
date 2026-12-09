@@ -18,12 +18,12 @@ import me.mykindos.betterpvp.ledger.LedgerStatus;
 import me.mykindos.betterpvp.ledger.LedgerTransport;
 import me.mykindos.betterpvp.ledger.NatsLedgerTransport;
 import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -61,21 +61,25 @@ public final class LedgerModule {
                 account -> heldHere(clients.get(), account));
     }
 
-    /** The cached balance of a player online on this server, which follows the ledger wherever they are paid. */
+    /**
+     * The cached balance of a player online on this server, which follows the ledger wherever they are paid. Asked on
+     * the bus thread, so it only reads.
+     */
     static @Nullable LedgerBalance heldHere(@NotNull ClientManager clients, @NotNull String account) {
         if (!LedgerAccounts.isPlayer(account)) {
             return null;
         }
-        final Player player;
+        final UUID player;
         try {
-            player = Bukkit.getPlayer(LedgerAccounts.playerOf(account));
+            player = LedgerAccounts.playerOf(account);
         } catch (IllegalArgumentException ex) {
             return null;
         }
-        if (player == null) {
+        if (Bukkit.getPlayer(player) == null) {
             return null;
         }
-        return LedgerParty.of(clients.search().online(player).getGamer()).getBalance();
+        return clients.search().online(player).map(client -> LedgerParty.of(client.getGamer()).getBalance())
+                .orElse(null);
     }
 
     private static @NotNull LedgerTransport unreachable() {

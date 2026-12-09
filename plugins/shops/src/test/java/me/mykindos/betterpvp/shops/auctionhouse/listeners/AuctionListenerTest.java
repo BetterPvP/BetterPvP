@@ -94,6 +94,23 @@ class AuctionListenerTest {
     }
 
     @Test
+    void aSaleARestartInterruptedStaysTheBuyersWhileTheLedgerCannotBeAskedAndFinishesOnALaterPass() {
+        restartedMidPurchase();
+
+        listener.processAuctions();
+        // The payment may have landed before the restart, so the listing is not opened again
+        house.ledger.answer(LedgerStatus.UNAVAILABLE);
+        assertEquals(AuctionFixture.SOLD, house.row.get());
+        assertEquals(List.of(), house.proceedsPaidTo);
+
+        listener.processAuctions();
+        house.ledger.answer(LedgerStatus.POSTED);
+
+        assertEquals(List.of(house.seller), house.proceedsPaidTo);
+        assertEquals(List.of(house.buyerId), house.deliveredTo);
+    }
+
+    @Test
     void anItemAnotherServerDeliveredIsNotDeliveredAgain() {
         house.row.set(AuctionFixture.CANCELLED);
         house.auction.setCancelled(true);

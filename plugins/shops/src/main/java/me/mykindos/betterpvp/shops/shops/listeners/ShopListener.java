@@ -52,8 +52,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
 @Singleton
@@ -67,8 +65,6 @@ public class ShopListener implements Listener {
     private final ShopManager shopManager;
     private final Ledger ledger;
     private final Shops plugin;
-    /** Runs a payment sent again after the ledger's answer was lost. */
-    Executor retryDelay = CompletableFuture.delayedExecutor(30, TimeUnit.SECONDS);
 
     @Inject
     ShopListener(ItemRegistry registry, ItemFactory itemFactory, ClientManager clientManager,
@@ -260,28 +256,21 @@ public class ShopListener implements Listener {
     }
 
     /**
-     * Pays for a sale and finishes it once the ledger answers. While the answer is lost the same payment is sent again
-     * under the sale's reference, so it lands once. A sale the ledger turns down hands the items back.
+     * Pays for a sale and finishes it once the ledger answers. The ledger sends the payment again while its answer is
+     * lost, so the seller is told it is still going through. A sale the ledger turns down hands the items back.
      */
     private void settle(Sale sale) {
         final Movement payment = new Movement(LedgerParty.system(LedgerAccounts.SHOP), LedgerParty.of(sale.event.getGamer()),
                 sale.earned, "shop.sell");
-        ledger.post(List.of(payment), sale.reference).thenAccept(receipt -> {
-            switch (receipt.getStatus()) {
-                case POSTED -> complete(sale);
-                case UNAVAILABLE -> {
-                    if (!sale.waiting) {
-                        sale.waiting = true;
-                        UtilMessage.message(sale.player, "shops.prefix", "core.ledger.unavailable");
-                    }
-                    CompletableFuture.runAsync(() -> settle(sale), retryDelay);
-                }
-                default -> {
-                    log.error("{} sold {}x {} but the ledger refused their {} coins: {}", sale.player.getName(),
-                            sale.amount, sale.itemName, sale.earned, receipt.getStatus()).submit();
-                    handBack(sale);
-                }
+        ledger.post(List.of(payment), sale.reference,
+                () -> UtilMessage.message(sale.player, "shops.prefix", "core.ledger.waiting")).thenAccept(receipt -> {
+            if (receipt.isPosted()) {
+                complete(sale);
+                return;
             }
+            log.error("{} sold {}x {} but the ledger refused their {} coins: {}", sale.player.getName(),
+                    sale.amount, sale.itemName, sale.earned, receipt.getStatus()).submit();
+            handBack(sale);
         });
     }
 
@@ -347,8 +336,6 @@ public class ShopListener implements Listener {
         private final int earned;
         private final String itemName;
         private final String reference;
-        /** Whether the player was told the payment is waiting on the ledger. */
-        private boolean waiting;
     }
 
     @UpdateEvent(delay = 180_000) // 3 minutes

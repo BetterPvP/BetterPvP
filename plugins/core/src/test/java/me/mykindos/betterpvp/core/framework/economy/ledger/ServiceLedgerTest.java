@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -37,25 +38,43 @@ class ServiceLedgerTest {
         service.answers.add(posted(0, Map.of(ALICE, 100L)));
         ledger.open(party()).join();
         service.asked = 0;
+        service.topics.clear();
+        service.payloads.clear();
     }
 
     @Test
-    void aPostingBeforeTheFirstOpenLeavesTheBalanceTheAccountOpensWith() {
+    void aPostingOpensEachHeldAccountOnceBeforeItIsSent() {
         final ServiceLedger unopened = new ServiceLedger(service, Runnable::run, Runnable::run);
         final Balance bob = new Balance(80_000);
         final LedgerParty bobParty = LedgerParty.held(BOB, bob);
-        service.answers.add(LedgerReceipt.of(LedgerStatus.UNAVAILABLE));
-        assertFalse(unopened.open(bobParty).join().isPosted());
+        // Another server paid Bob 50 before this one opened his account, so the open adds his old balance to it
+        service.answers.add(posted(11, Map.of(BOB, 80_050L)));
+        service.answers.add(posted(12, Map.of(BOB, 80_100L)));
 
-        // A coin drop reaches the account before it is open: the service creates it with 50
-        service.answers.add(posted(11, Map.of(BOB, 50L)));
         assertTrue(unopened.move(LedgerParty.system(LedgerAccounts.SHOP), bobParty, 50, "coins").join().isPosted());
-        assertEquals(80_000, bob.value, "the old balance is what the account still has to open with");
 
-        service.answers.add(posted(12, Map.of(BOB, 80_050L)));
-        assertTrue(unopened.open(bobParty).join().isPosted());
-        assertEquals("80000", service.lastPayload.get("opening"));
-        assertEquals(80_050, bob.value);
+        assertEquals(List.of(LedgerProtocol.OPEN, LedgerProtocol.POST), service.topics);
+        assertEquals("80000", service.payloads.getFirst().get("opening"));
+        assertEquals(80_100, bob.value);
+
+        service.answers.add(posted(13, Map.of(BOB, 80_150L)));
+        assertTrue(unopened.move(LedgerParty.system(LedgerAccounts.SHOP), bobParty, 50, "coins").join().isPosted());
+        assertEquals(List.of(LedgerProtocol.OPEN, LedgerProtocol.POST, LedgerProtocol.POST), service.topics,
+                "an opened account is not opened again");
+    }
+
+    @Test
+    void aPostingWhoseAccountCannotBeOpenedIsNotSent() {
+        final ServiceLedger unopened = new ServiceLedger(service, Runnable::run, Runnable::run);
+        final Balance bob = new Balance(80_000);
+        service.answers.add(LedgerReceipt.of(LedgerStatus.INVALID));
+
+        final LedgerReceipt receipt = unopened.post(List.of(new Movement(LedgerParty.system(LedgerAccounts.SHOP),
+                LedgerParty.held(BOB, bob), 50, "coins")), null).join();
+
+        assertEquals(LedgerStatus.INVALID, receipt.getStatus());
+        assertEquals(List.of(LedgerProtocol.OPEN), service.topics, "a posting would open the account empty");
+        assertEquals(80_000, bob.value);
     }
 
     @Test
@@ -130,14 +149,28 @@ class ServiceLedgerTest {
     }
 
     @Test
-    void aReferencedPostingGivesUpAfterFourLostAnswers() {
+    void aReferencedPostingIsAskedUntilTheLedgerAnswersAndSaysOnceThatItIsWaiting() {
         for (int i = 0; i < 6; i++) {
             service.answers.add(LedgerReceipt.of(LedgerStatus.UNAVAILABLE));
         }
+        service.answers.add(posted(3, Map.of(ALICE, 90L)));
+        final AtomicInteger told = new AtomicInteger();
+
+        final LedgerReceipt receipt = ledger.post(List.of(new Movement(party(), LedgerParty.system(LedgerAccounts.SHOP),
+                10, "shop.buy")), "sale:1", told::incrementAndGet).join();
+
+        assertTrue(receipt.isPosted());
+        assertEquals(7, service.asked);
+        assertEquals(1, told.get());
+        assertEquals(90, alice.value);
+    }
+
+    @Test
+    void aReferencedPostingIsRefusedAtOnceWhenTheLedgerCannotBeReached() {
+        service.available = false;
 
         assertEquals(LedgerStatus.UNAVAILABLE, move(10).getStatus());
-        assertEquals(4, service.asked);
-        assertEquals(100, alice.value);
+        assertEquals(0, service.asked, "nothing was sent, so nothing can have landed");
     }
 
     @Test
@@ -172,8 +205,8 @@ class ServiceLedgerTest {
 
         assertTrue(ledger.open(party()).join().isPosted());
 
-        assertEquals(LedgerProtocol.OPEN, service.lastTopic);
-        assertEquals("100", service.lastPayload.get("opening"));
+        assertEquals(List.of(LedgerProtocol.OPEN), service.topics);
+        assertEquals("100", service.payloads.getLast().get("opening"));
         assertEquals(250, alice.value);
     }
 
@@ -223,16 +256,16 @@ class ServiceLedgerTest {
     /** Answers each ask with the next scripted receipt. */
     private static final class ScriptedTransport implements LedgerTransport {
         final Deque<LedgerReceipt> answers = new ArrayDeque<>();
+        final List<String> topics = new ArrayList<>();
+        final List<Map<String, String>> payloads = new ArrayList<>();
         int asked;
         boolean available = true;
-        String lastTopic;
-        Map<String, String> lastPayload;
 
         @Override
         public @NotNull CompletableFuture<LedgerReceipt> ask(@NotNull String topic, @NotNull Map<String, String> payload) {
             asked++;
-            lastTopic = topic;
-            lastPayload = payload;
+            topics.add(topic);
+            payloads.add(payload);
             return CompletableFuture.completedFuture(answers.isEmpty() ? LedgerReceipt.of(LedgerStatus.UNAVAILABLE) : answers.poll());
         }
 

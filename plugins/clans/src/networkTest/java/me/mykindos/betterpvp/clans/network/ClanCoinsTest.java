@@ -20,6 +20,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.mockbukkit.mockbukkit.MockBukkit;
 
 import java.time.Duration;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,6 +42,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @DisplayName("Clan and camp coins across servers and outages")
+@Timeout(value = 5, unit = TimeUnit.MINUTES)
 class ClanCoinsTest {
 
     private static final Duration OUTAGE = Duration.ofSeconds(4);
@@ -92,21 +95,22 @@ class ClanCoinsTest {
     }
 
     @Test
-    @DisplayName("a camp purchase the ledger cannot answer is refused, and anything it took is handed back")
-    void anUnansweredPurchaseLosesNothing() throws Exception {
+    @DisplayName("a camp purchase the ledger cannot answer waits through the outage, then is paid for once")
+    void anUnansweredPurchaseWaitsAndLandsOnce() throws Exception {
         final UUID player = UUID.randomUUID();
         final ClanServer server = new ClanServer(network, "camp-3");
         final CampCoins coins = coins(server, player, 100);
 
         network.stopPostgres();
         final CompletableFuture<Boolean> purchase = coins.take(mock(Player.class), 60);
-        assertFalse(purchase.join(), "a purchase the ledger did not confirm went through");
         Thread.sleep(OUTAGE.toMillis());
+        assertFalse(purchase.isDone(), "a purchase was settled before the ledger answered");
         network.startPostgres();
 
-        Network.await("the purchase to be settled", () -> balance(server, player) == 100);
+        assertTrue(purchase.join());
+        assertEquals(40, balance(server, player));
         Thread.sleep(2_000);
-        assertEquals(100, balance(server, player));
+        assertEquals(40, balance(server, player), "the purchase was paid for twice");
     }
 
     @Test

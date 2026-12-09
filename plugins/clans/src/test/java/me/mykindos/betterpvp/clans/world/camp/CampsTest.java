@@ -72,7 +72,8 @@ class CampsTest {
         when(store.cached(anyLong())).thenReturn(Optional.empty());
 
         instances = mock(SiteInstances.class);
-        camps = new Camps(clanManager, store, instances, new SiteOwners(), defaultServerConfig());
+        camps = new Camps(clanManager, store, instances, new SiteOwners(), defaultServerConfig(),
+                mock(CampPermissions.class));
     }
 
     @SuppressWarnings("unchecked")

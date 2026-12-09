@@ -33,9 +33,9 @@ class CampHandoffTest {
     @DisplayName("the camp is written down before the hand-off goes on, and the next server reads it whole")
     void theNextServerReadsWhatWasSaved() {
         final Delayed storage = new Delayed();
-        final CampStore here = new CampStore(storage);
+        final CampStore here = CampFixtures.campStore(storage);
         final Camps camps = new Camps(mock(ClanManager.class), here, mock(SiteInstances.class), new SiteOwners(),
-                CampsTest.defaultServerConfig());
+                CampsTest.defaultServerConfig(), mock(CampPermissions.class));
         here.load(CLAN).join().setSkin("shore");
         here.changed(CLAN);
 
@@ -48,7 +48,7 @@ class CampHandoffTest {
         storage.finish();
         assertTrue(saved.isDone());
 
-        assertEquals("shore", new CampStore(storage).load(CLAN).join().getSkin());
+        assertEquals("shore", CampFixtures.campStore(storage).load(CLAN).join().getSkin());
         assertTrue(here.cached(CLAN).isEmpty(), "this server lets go of the camp");
         here.flush().join();
         assertEquals(1, storage.writes, "nothing here writes it again");
@@ -58,7 +58,7 @@ class CampHandoffTest {
     @DisplayName("a write that fails holds the hand-off back, and the camp stays here to be written again")
     void aFailedWriteHoldsTheHandoffBack() {
         final Delayed storage = new Delayed();
-        final CampStore here = new CampStore(storage);
+        final CampStore here = CampFixtures.campStore(storage);
         here.load(CLAN).join().setSkin("shore");
         storage.failWith(new IllegalStateException("the database blinked"));
 
@@ -73,7 +73,7 @@ class CampHandoffTest {
     @DisplayName("a write refused as stale holds the hand-off back")
     void aStaleWriteHoldsTheHandoffBack() {
         final Delayed storage = new Delayed();
-        final CampStore here = new CampStore(storage);
+        final CampStore here = CampFixtures.campStore(storage);
         here.load(CLAN).join().setSkin("shore");
         storage.records.put(Camps.keyFor(CLAN), new SiteRecord(new byte[]{'{', '}'}, 4));
 
@@ -86,7 +86,7 @@ class CampHandoffTest {
 
     private static CompletableFuture<Void> handOff(CampStore store) {
         final Camps camps = new Camps(mock(ClanManager.class), store, mock(SiteInstances.class), new SiteOwners(),
-                CampsTest.defaultServerConfig());
+                CampsTest.defaultServerConfig(), mock(CampPermissions.class));
         final SiteInstanceHandoffEvent event = new SiteInstanceHandoffEvent(
                 new SiteInstance(UUID.randomUUID(), Camps.keyFor(CLAN), "camps/7", SiteInstance.State.RELEASING), false);
         camps.onHandoff(event);

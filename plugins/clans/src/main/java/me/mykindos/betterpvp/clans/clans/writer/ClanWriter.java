@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.core.utilities.UtilWorld;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
 
@@ -64,6 +65,14 @@ public interface ClanWriter {
      * updated by the writer, not the caller.
      */
     void setCampPermission(long clanId, @NotNull CampGrant grant);
+
+    /**
+     * The camp permissions stored for a clan apart from its camp record, for the server opening the camp to apply. A
+     * writer that keeps them only in the record has none.
+     */
+    default @NotNull CompletableFuture<List<CampGrant>> campGrants(long clanId) {
+        return CompletableFuture.completedFuture(List.of());
+    }
 
     /** Persists a property the clan already holds. Writes may wait for {@link #flushProperties(boolean)}. */
     void saveProperty(@NotNull Clan clan, @NotNull String property, @NotNull Object value);

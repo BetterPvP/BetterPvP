@@ -51,14 +51,17 @@ public class Camps implements Listener, SiteOwnership {
     private final ClanManager clanManager;
     private final CampStore store;
     private final SiteInstances instances;
+    private final CampPermissions permissions;
 
     @Inject
     Camps(@NotNull ClanManager clanManager, @NotNull CampStore store, @NotNull SiteInstances instances,
-          @NotNull SiteOwners owners, @NotNull TypedConfig<CampServerConfig> config) {
+          @NotNull SiteOwners owners, @NotNull TypedConfig<CampServerConfig> config,
+          @NotNull CampPermissions permissions) {
         this.config = config;
         this.clanManager = clanManager;
         this.store = store;
         this.instances = instances;
+        this.permissions = permissions;
 
         owners.register(SITE_ID, this);
         Admission.register("clan", (key, occupants, party) -> admits(key, party.getMembers()));
@@ -109,10 +112,13 @@ public class Camps implements Listener, SiteOwnership {
                 .map(skin -> config.get().getSkinFolder() + skin);
     }
 
-    /** A camp world is only opened once its record is read, since everything that fills it reads that record. */
+    /**
+     * A camp world is only opened once its record is read, since everything that fills it reads that record, and the
+     * permissions stored apart from it are applied.
+     */
     @Override
     public @NotNull CompletableFuture<Void> prepare(@NotNull SiteKey key) {
-        return store.load(key.getOwnerId()).thenAccept(camp -> {});
+        return store.load(key.getOwnerId()).thenCompose(camp -> permissions.applyStored(key.getOwnerId()));
     }
 
     /**

@@ -120,7 +120,8 @@ public class LocalClanWriter implements ClanWriter {
 
     @Override
     public void setCampPermission(long clanId, @NotNull CampGrant grant) {
-        campPermissions.get().apply(clanId, grant);
+        // The only server, so there is no host to race and the grant is written wherever the camp is
+        campPermissions.get().applyAndWrite(clanId, grant);
     }
 
     @Override

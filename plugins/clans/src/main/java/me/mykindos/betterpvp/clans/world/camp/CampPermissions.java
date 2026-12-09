@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.clans.world.camp;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import lombok.CustomLog;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.writer.CampGrant;
@@ -13,15 +14,18 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * What each rank of a clan may do in its camp. A camp uses the configured defaults until the clan changes something,
  * after which it keeps its own copy.
  */
 @Singleton
+@CustomLog
 public class CampPermissions {
 
     private final ClanManager clanManager;
@@ -129,30 +133,62 @@ public class CampPermissions {
         writer.setCampPermission(clanId, new CampGrant(CampGrant.Scope.RANK_CONSTRUCTION, rank, action.name(), allowed));
     }
 
-    /** Writes {@code grant} into camp {@code clanId}'s record, when this server holds the camp. */
+    /**
+     * Applies {@code grant} to this server's copy of camp {@code clanId}, and writes it into the record only when this
+     * server hosts the camp. Every server hears of a grant, but a copy written anywhere else would race the host's.
+     */
     public void apply(long clanId, @NotNull CampGrant grant) {
-        store.cached(clanId).ifPresent(camp -> {
-            switch (grant.getScope()) {
-                case RANK_CONSTRUCTION -> toggle(camp.ownPermissions(config.defaultPermissions())
-                                .get(Objects.requireNonNull(grant.getRank())),
-                        ConstructionAction.valueOf(grant.getAction()), grant.isAllowed());
-                case RANK_SETTLER -> toggle(camp.ownSettlerPermissions(config.defaultSettlerPermissions())
-                                .computeIfAbsent(Objects.requireNonNull(grant.getRank()),
-                                        unused -> EnumSet.noneOf(SettlerAction.class)),
-                        SettlerAction.valueOf(grant.getAction()), grant.isAllowed());
-                case ALLY_CONSTRUCTION -> toggle(camp.ownAllyActions(config.defaultAllyActions()),
-                        ConstructionAction.valueOf(grant.getAction()), grant.isAllowed());
-                case ALLY_CONTAINERS -> camp.setAllyContainers(grant.isAllowed());
-            }
+        if (change(clanId, grant) && store.hostedHere(clanId)) {
             store.changed(clanId);
-        });
+        }
     }
 
-    private static <T> void toggle(@NotNull Set<T> actions, @NotNull T action, boolean allowed) {
-        if (allowed) {
-            actions.add(action);
-        } else {
-            actions.remove(action);
+    /** Applies {@code grant} and writes it, for the only server on a network, which nothing else can race. */
+    public void applyAndWrite(long clanId, @NotNull CampGrant grant) {
+        if (change(clanId, grant)) {
+            store.changed(clanId);
         }
+    }
+
+    /**
+     * Applies the grants stored apart from camp {@code clanId}'s record, for the server opening it. Grants made while
+     * no server hosted the camp reach its record this way.
+     */
+    public @NotNull CompletableFuture<Void> applyStored(long clanId) {
+        return writer.campGrants(clanId)
+                .exceptionally(ex -> {
+                    log.error("Could not read the stored camp permissions for clan {}", clanId, ex).submit();
+                    return List.of();
+                })
+                .thenAccept(grants -> grants.forEach(grant -> apply(clanId, grant)));
+    }
+
+    /** Whether applying {@code grant} changed the held camp. */
+    private boolean change(long clanId, @NotNull CampGrant grant) {
+        final Optional<Camp> held = store.cached(clanId);
+        if (held.isEmpty()) {
+            return false;
+        }
+        final Camp camp = held.get();
+        return switch (grant.getScope()) {
+            case RANK_CONSTRUCTION -> toggle(camp.ownPermissions(config.defaultPermissions())
+                            .get(Objects.requireNonNull(grant.getRank())),
+                    ConstructionAction.valueOf(grant.getAction()), grant.isAllowed());
+            case RANK_SETTLER -> toggle(camp.ownSettlerPermissions(config.defaultSettlerPermissions())
+                            .computeIfAbsent(Objects.requireNonNull(grant.getRank()),
+                                    unused -> EnumSet.noneOf(SettlerAction.class)),
+                    SettlerAction.valueOf(grant.getAction()), grant.isAllowed());
+            case ALLY_CONSTRUCTION -> toggle(camp.ownAllyActions(config.defaultAllyActions()),
+                    ConstructionAction.valueOf(grant.getAction()), grant.isAllowed());
+            case ALLY_CONTAINERS -> {
+                final boolean changed = !Boolean.valueOf(grant.isAllowed()).equals(camp.getAllyContainers());
+                camp.setAllyContainers(grant.isAllowed());
+                yield changed;
+            }
+        };
+    }
+
+    private static <T> boolean toggle(@NotNull Set<T> actions, @NotNull T action, boolean allowed) {
+        return allowed ? actions.add(action) : actions.remove(action);
     }
 }

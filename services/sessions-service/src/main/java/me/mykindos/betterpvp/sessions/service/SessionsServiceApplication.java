@@ -68,12 +68,20 @@ public final class SessionsServiceApplication {
         final OwnerLease owner = OwnerLease.open(nats, prefix, "sessions",
                 setting(settings, "HOSTNAME", UUID.randomUUID().toString()),
                 Duration.ofMillis(Long.parseLong(setting(settings, "SESSIONS_OWNER_TTL_MILLIS", "6000"))),
-                Integer.parseInt(setting(settings, "SESSIONS_OWNER_REPLICAS", "1")));
+                ownerReplicas(settings));
         final SessionEndpoint endpoint = new SessionEndpoint(nats, prefix, book,
                 Executors.newScheduledThreadPool(Integer.parseInt(setting(settings, "SESSIONS_THREADS", "4"))),
                 Long.parseLong(setting(settings, "SESSIONS_MAX_WAIT_MILLIS", "30000")), owner, onDeposed);
         endpoint.start();
         return new Running(endpoint, nats, metrics);
+    }
+
+    /**
+     * How many NATS nodes keep the owner lease. It defaults to the cluster's three, because a bucket on one node stops
+     * every request while that node restarts.
+     */
+    static int ownerReplicas(@NotNull Function<String, String> settings) {
+        return Integer.parseInt(setting(settings, "SESSIONS_OWNER_REPLICAS", "3"));
     }
 
     /**

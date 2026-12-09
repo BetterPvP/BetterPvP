@@ -16,7 +16,7 @@ The proxies, the Paper servers and the services only talk to each other over NAT
 4. Placement answers with the player's clan camp, or a Spawn server if they're in no clan.
 5. The proxy connects the player to that server.
 6. The server claims the player's lease, so only one server saves their data at a time.
-7. `sessions-service` grants it once no other server holds it. A lease lasts past the server's last heartbeat, so a server that stops answering loses its players.
+7. `sessions-service` grants it once no other server holds it. A lease lasts past the server's last heartbeat, so a server that stops answering loses its players. A lease the server's heartbeats stop listing is dropped after 90 seconds, in case its release was lost.
 
 When a player's server drains or drops, the proxy asks Placement again and moves them. If Placement has nowhere to put them, the player is turned away with a message.
 

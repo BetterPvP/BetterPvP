@@ -238,6 +238,8 @@ class PlacementServiceTest {
         Files.writeString(config, String.join("\n",
                 "nats_url = \"" + url + "\"",
                 "prefix = \"" + prefix + "\"",
+                // One NATS node here, where the cluster's three replicas cannot be placed
+                "replicas = 1",
                 "kubernetes_url = \"" + kubernetes.url() + "\"",
                 "namespace = \"games\"",
                 "token_file = \"" + token.toString().replace("\\", "\\\\") + "\"",

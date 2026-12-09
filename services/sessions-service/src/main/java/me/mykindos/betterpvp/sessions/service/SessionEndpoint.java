@@ -137,8 +137,15 @@ public class SessionEndpoint implements AutoCloseable {
                     reply(message, request, Map.of(SessionProtocol.RESULT,
                             released ? SessionProtocol.RELEASED : SessionProtocol.STALE));
                 }
-                case SessionProtocol.HEARTBEAT -> book.heartbeat(payload.get(SessionProtocol.SERVER),
-                        SessionProtocol.decodeLeases(payload.getOrDefault(SessionProtocol.LEASES, "")));
+                case SessionProtocol.HEARTBEAT -> {
+                    final String server = payload.get(SessionProtocol.SERVER);
+                    // A server from before held lists lists nothing, which would read as holding nobody
+                    if (payload.containsKey(SessionProtocol.LEASES)) {
+                        book.heartbeat(server, SessionProtocol.decodeLeases(payload.get(SessionProtocol.LEASES)));
+                    } else {
+                        book.heartbeat(server);
+                    }
+                }
                 case SessionProtocol.LOGIN -> {
                     final boolean accepted = book.login(player(payload),
                             payload.getOrDefault(SessionProtocol.NAME, payload.get(SessionProtocol.PLAYER)),

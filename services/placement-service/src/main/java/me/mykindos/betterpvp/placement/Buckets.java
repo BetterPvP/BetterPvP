@@ -6,23 +6,38 @@ import io.nats.client.KeyValue;
 import io.nats.client.KeyValueManagement;
 import io.nats.client.api.KeyValueConfiguration;
 import io.nats.client.api.StorageType;
+import lombok.extern.java.Log;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.util.logging.Level;
 
 /** Opens a JetStream bucket the way the servers do, creating it when nothing has yet. */
+@Log
 final class Buckets {
 
     private Buckets() {
     }
 
-    /** @param ttl how long an entry lives, or null for ever */
+    /**
+     * A bucket made with fewer replicas is raised to {@code replicas}.
+     *
+     * @param ttl how long an entry lives, or null for ever
+     */
     static KeyValue open(Connection connection, String name, Duration ttl, StorageType storage, int replicas)
             throws IOException {
         try {
             final KeyValueManagement management = connection.keyValueManagement();
             try {
-                management.getStatus(name);
+                final KeyValueConfiguration existing = management.getStatus(name).getConfiguration();
+                if (existing.getReplicas() != replicas) {
+                    try {
+                        management.update(KeyValueConfiguration.builder(existing).replicas(replicas).build());
+                    } catch (JetStreamApiException tooFewNodes) {
+                        log.log(Level.WARNING, "Could not give the bucket " + name + " " + replicas
+                                + " replicas, so it keeps " + existing.getReplicas(), tooFewNodes);
+                    }
+                }
             } catch (JetStreamApiException missing) {
                 final KeyValueConfiguration.Builder config = KeyValueConfiguration.builder()
                         .name(name)

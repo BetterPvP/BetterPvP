@@ -38,6 +38,7 @@ import java.util.function.Function;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
@@ -78,9 +79,9 @@ class InFlightMembershipTest {
         when(clan.getMemberByUUID(any(UUID.class))).thenAnswer(ask -> members.stream()
                 .filter(member -> member.getUuid().equals(ask.getArgument(0))).findFirst());
         held.put(1L, clan);
-        when(repository.getName(1L)).thenReturn(Optional.of("Wolves"));
+        when(repository.getNames(anyCollection())).thenReturn(Map.of(1L, "Wolves"));
         // Postgres does not have the join yet
-        when(memberStore.getMembers(1L)).thenReturn(List.of());
+        when(memberStore.getMembers(anyCollection())).thenReturn(Map.of(1L, List.of()));
         feed = new ClanChangeFeed(mock(Clans.class), clanManager, repository, memberStore, relations,
                 mock(ClanTerritoryStore.class), mock(ClanInsuranceStore.class), mock(ClanPillageStore.class),
                 () -> mock(CampPermissions.class), () -> mock(ClanBank.class));
@@ -120,7 +121,7 @@ class InFlightMembershipTest {
     @Test
     @DisplayName("A member who just left here stays gone while another change re-reads the clan")
     void aLeaveInFlightSurvivesARereadOfTheClan() throws Exception {
-        when(memberStore.getMembers(1L)).thenReturn(List.of(joining));
+        when(memberStore.getMembers(anyCollection())).thenReturn(Map.of(1L, List.of(joining)));
         writer.removeMember(clan, joining);
 
         reread();
@@ -132,7 +133,7 @@ class InFlightMembershipTest {
     private void reread() throws InterruptedException {
         clearInvocations(repository, relations);
         feed.refresh(List.of(1L), EnumSet.of(ClanChangeFeed.Part.CLAN));
-        verify(relations, timeout(2_000).atLeastOnce()).getEnemyIds(1L);
+        verify(relations, timeout(2_000).atLeastOnce()).getEnemyIds(anyCollection());
         Thread.sleep(200);
     }
 

@@ -9,7 +9,10 @@ import me.mykindos.betterpvp.core.components.clans.data.ClanMember;
 import me.mykindos.betterpvp.core.database.Database;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static me.mykindos.betterpvp.clans.database.jooq.Tables.CLAN_MEMBERS;
@@ -66,15 +69,20 @@ public class ClanMemberStore {
 
     /** Reads a clan's members, failing rather than answering empty when the read fails. */
     public List<ClanMember> getMembers(long clanId) {
-        List<ClanMember> members = new ArrayList<>();
+        return getMembers(List.of(clanId)).getOrDefault(clanId, new ArrayList<>());
+    }
+
+    /** Reads the members of the clans that have any, by clan, failing rather than answering empty when the read fails. */
+    public Map<Long, List<ClanMember>> getMembers(Collection<Long> clanIds) {
+        final Map<Long, List<ClanMember>> members = new HashMap<>();
         // Named columns, since clan_members has a realm column the generated table doesn't, and a * would shift the
         // columns read after it
         var records = database.getDslContext()
-                .select(CLAN_MEMBERS.RANK, CLIENTS.NAME, CLIENTS.UUID)
+                .select(CLAN_MEMBERS.CLAN, CLAN_MEMBERS.RANK, CLIENTS.NAME, CLIENTS.UUID)
                 .from(CLAN_MEMBERS)
                 .innerJoin(CLIENTS)
                 .on(CLIENTS.UUID.eq(CLAN_MEMBERS.MEMBER))
-                .where(CLAN_MEMBERS.CLAN.eq(clanId))
+                .where(CLAN_MEMBERS.CLAN.in(clanIds))
                 .fetch();
 
         for (var memberRecord : records) {
@@ -82,7 +90,8 @@ public class ClanMemberStore {
             ClanMember.MemberRank rank = ClanMember.MemberRank.valueOf(memberRecord.get(CLAN_MEMBERS.RANK));
             String name = memberRecord.get(CLIENTS.NAME);
 
-            members.add(new ClanMember(UUID.fromString(uuid), rank, name));
+            members.computeIfAbsent(memberRecord.get(CLAN_MEMBERS.CLAN), id -> new ArrayList<>())
+                    .add(new ClanMember(UUID.fromString(uuid), rank, name));
         }
         return members;
     }

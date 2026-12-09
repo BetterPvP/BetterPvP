@@ -42,6 +42,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jooq.Record2;
 import org.jooq.Result;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumSet;
@@ -50,6 +51,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -66,7 +68,8 @@ import java.util.concurrent.atomic.AtomicLong;
  * reference. Each change re-reads only the {@link Part}s its op touches.
  * <p>
  * Announcements are not guaranteed to arrive, so the feed counts them. A change whose number skips one, or a stored
- * number that runs ahead of the last one heard, means a change was missed, and every clan is read again.
+ * number that runs ahead of the last one heard, means a change was missed, and every clan is read again. Each part is
+ * read for all of them in one query, and what was read is applied a few clans per tick.
  */
 @CustomLog
 @Singleton
@@ -109,6 +112,10 @@ public class ClanChangeFeed {
      */
     private final Map<Long, Map<UUID, ClanMember>> joining = new ConcurrentHashMap<>();
     private final Map<Long, Set<UUID>> leaving = new ConcurrentHashMap<>();
+
+    /** What was read and not yet applied, in the order it was read. Touched only on the main thread. */
+    private final Queue<Runnable> pending = new ArrayDeque<>();
+    private boolean applyScheduled;
 
     @Inject
     ClanChangeFeed(@NotNull Clans clans, @NotNull ClanManager clanManager, @NotNull ClanRepository repository,
@@ -165,10 +172,14 @@ public class ClanChangeFeed {
         refresh(change.getClans(), partsOf(change.getOp()));
     }
 
-    /** Sets the energy a drain left, which its announcement carries, after any read already on its way. */
+    /**
+     * Sets the energy a drain left, which its announcement carries, after any read already on its way, so a read taken
+     * before the drain never puts the old energy back.
+     */
     private void takeEnergy(@NotNull Map<Long, Integer> left) {
-        reader.execute(() -> UtilServer.runTask(clans, () -> left.forEach((id, energy) -> clanManager.getClanById(id)
-                .ifPresent(clan -> clan.putProperty(ClanProperty.ENERGY.name(), energy, true)))));
+        reader.execute(() -> UtilServer.runTask(clans, () -> enqueue(List.of(() -> left.forEach((id, energy) ->
+                clanManager.getClanById(id).ifPresent(clan ->
+                        clan.putProperty(ClanProperty.ENERGY.name(), energy, true)))))));
     }
 
     /**
@@ -195,7 +206,10 @@ public class ClanChangeFeed {
         }
     }
 
-    /** Reads every clan of this realm again, those this server holds and any it never heard were made. */
+    /**
+     * Reads every clan of this realm again, those this server holds and any it never heard were made. Vaults and
+     * mailboxes are left out, since they are read again when opened.
+     */
     private void resync() {
         reader.execute(() -> {
             final Set<Long> ids = new HashSet<>(clanManager.getObjects().keySet());
@@ -204,7 +218,7 @@ public class ClanChangeFeed {
             } catch (RuntimeException ex) {
                 log.error("Failed to list the clans, reading only those held here", ex).submit();
             }
-            refresh(ids, EnumSet.allOf(Part.class));
+            refresh(ids, EnumSet.complementOf(EnumSet.of(Part.VAULT, Part.MAILBOX)));
         });
     }
 
@@ -244,53 +258,106 @@ public class ClanChangeFeed {
     public void refresh(@NotNull Collection<Long> clanIds, @NotNull Set<Part> parts) {
         final List<Long> ids = List.copyOf(clanIds);
         reader.execute(() -> {
-            final List<Snapshot> snapshots = new ArrayList<>();
-            for (long id : ids) {
-                try {
-                    snapshots.add(read(id, parts));
-                } catch (RuntimeException ex) {
-                    log.error("Failed to re-read clan {}, keeping this server's copy", id, ex).submit();
-                }
+            final List<Snapshot> snapshots;
+            try {
+                snapshots = read(ids, parts);
+            } catch (RuntimeException ex) {
+                log.error("Failed to read which of clans {} still exist, keeping this server's copies", ids, ex).submit();
+                return;
             }
-            UtilServer.runTask(clans, () -> snapshots.forEach(this::apply));
+            final List<Runnable> applies = snapshots.stream().<Runnable>map(read -> () -> apply(read)).toList();
+            UtilServer.runTask(clans, () -> enqueue(applies));
         });
     }
 
-    private @NotNull Snapshot read(long id, @NotNull Set<Part> parts) {
-        final Optional<String> name = repository.getName(id);
-        final Snapshot.SnapshotBuilder snapshot = Snapshot.builder().id(id);
-        if (name.isEmpty()) {
-            return snapshot.build();
+    private void enqueue(@NotNull List<Runnable> applies) {
+        pending.addAll(applies);
+        if (!applyScheduled) {
+            applyPending();
         }
-        snapshot.name(name.get())
-                .loaded(clanManager.getClanById(id).isPresent() ? null : loadNew(id))
-                .members(members.getMembers(id))
-                .alliances(relations.getAllianceIds(id))
-                .enemies(relations.getEnemyIds(id));
-        if (parts.contains(Part.CAMP)) {
-            snapshot.grants(repository.getCampGrants(id));
+    }
+
+    /**
+     * Applies the 25 oldest reads, and comes back next tick for the rest, so reading every clan again does not stall
+     * the server and every read lands in the order it was taken.
+     */
+    private void applyPending() {
+        applyScheduled = false;
+        for (int i = 0; i < 25 && !pending.isEmpty(); i++) {
+            pending.poll().run();
         }
-        if (parts.contains(Part.PROPERTIES)) {
-            snapshot.properties(repository.getProperties(id));
+        if (!pending.isEmpty()) {
+            applyScheduled = true;
+            UtilServer.runTaskLater(clans, this::applyPending, 1L);
         }
-        if (parts.contains(Part.HOME)) {
-            snapshot.home(repository.getHome(id));
+    }
+
+    /**
+     * Reads each part for every clan in one query. A clan no longer stored reads as gone even when a part of the others
+     * fails to read, so a disband is never held back by another clan's read.
+     */
+    private @NotNull List<Snapshot> read(@NotNull List<Long> ids, @NotNull Set<Part> parts) {
+        final Map<Long, String> names = repository.getNames(ids);
+        final List<Snapshot> snapshots = new ArrayList<>();
+        ids.stream().filter(id -> !names.containsKey(id))
+                .forEach(id -> snapshots.add(Snapshot.builder().id(id).build()));
+        final List<Long> stored = ids.stream().filter(names::containsKey).toList();
+        if (stored.isEmpty()) {
+            return snapshots;
         }
-        if (parts.contains(Part.BANNER) || parts.contains(Part.VAULT) || parts.contains(Part.MAILBOX)) {
-            final ClanMetadataRecord metadata = repository.getMetadata(id);
-            if (metadata != null) {
-                snapshot.banner(parts.contains(Part.BANNER) ? metadata.getBanner() : null)
-                        .vault(parts.contains(Part.VAULT) ? metadata.getVault() : null)
-                        .mailbox(parts.contains(Part.MAILBOX) ? metadata.getMailbox() : null);
+        try {
+            snapshots.addAll(readStored(stored, names, parts));
+        } catch (RuntimeException ex) {
+            log.error("Failed to re-read clans {}, keeping this server's copies", stored, ex).submit();
+        }
+        return snapshots;
+    }
+
+    private @NotNull List<Snapshot> readStored(@NotNull List<Long> stored, @NotNull Map<Long, String> names,
+                                               @NotNull Set<Part> parts) {
+        final Map<Long, List<ClanMember>> memberLists = members.getMembers(stored);
+        final Map<Long, Map<Long, Boolean>> alliances = relations.getAllianceIds(stored);
+        final Map<Long, Map<Long, Integer>> enemies = relations.getEnemyIds(stored);
+        final Map<Long, List<CampGrant>> grants = parts.contains(Part.CAMP) ? repository.getCampGrants(stored) : Map.of();
+        final Map<Long, Result<Record2<String, String>>> properties = parts.contains(Part.PROPERTIES)
+                ? repository.getProperties(stored) : Map.of();
+        final Map<Long, String> homes = parts.contains(Part.HOME) ? repository.getHomes(stored) : Map.of();
+        final Map<Long, String> banners = parts.contains(Part.BANNER) ? repository.getBanners(stored) : Map.of();
+        final Map<Long, List<String>> territory = parts.contains(Part.TERRITORY)
+                ? territories.getTerritoryChunks(stored) : Map.of();
+        final List<StoredPillage> pillages = parts.contains(Part.PILLAGES) ? pillageStore.getActivePillages() : List.of();
+
+        final List<Snapshot> snapshots = new ArrayList<>();
+        for (long id : stored) {
+            final Snapshot.SnapshotBuilder snapshot = Snapshot.builder().id(id);
+            snapshot.name(names.get(id))
+                    .loaded(clanManager.getClanById(id).isPresent() ? null : loadNew(id))
+                    .members(memberLists.getOrDefault(id, List.of()))
+                    .alliances(alliances.getOrDefault(id, Map.of()))
+                    .enemies(enemies.getOrDefault(id, Map.of()))
+                    .grants(grants.getOrDefault(id, List.of()))
+                    .properties(properties.get(id))
+                    .banner(banners.get(id))
+                    .pillages(pillages.stream()
+                            .filter(pillage -> pillage.getPillager() == id || pillage.getPillaged() == id)
+                            .toList());
+            if (parts.contains(Part.HOME)) {
+                snapshot.home(homes.getOrDefault(id, ""));
             }
+            if (parts.contains(Part.TERRITORY)) {
+                snapshot.territory(territory.getOrDefault(id, List.of()));
+            }
+            if (parts.contains(Part.VAULT) || parts.contains(Part.MAILBOX)) {
+                // Only a vault or mailbox change asks for these, and it names one clan
+                final ClanMetadataRecord metadata = repository.getMetadata(id);
+                if (metadata != null) {
+                    snapshot.vault(parts.contains(Part.VAULT) ? metadata.getVault() : null)
+                            .mailbox(parts.contains(Part.MAILBOX) ? metadata.getMailbox() : null);
+                }
+            }
+            snapshots.add(snapshot.build());
         }
-        if (parts.contains(Part.TERRITORY)) {
-            snapshot.territory(territories.getTerritoryChunks(id));
-        }
-        if (parts.contains(Part.PILLAGES)) {
-            snapshot.pillages(pillageStore.getActivePillages(id));
-        }
-        return snapshot.build();
+        return snapshots;
     }
 
     private @Nullable Clan loadNew(long id) {

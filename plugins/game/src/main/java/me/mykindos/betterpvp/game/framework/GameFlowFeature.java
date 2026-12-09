@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.game.framework;
 
 import jakarta.inject.Inject;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 import me.mykindos.betterpvp.game.framework.listener.state.EndingStateHandler;
 import me.mykindos.betterpvp.game.framework.listener.state.GameMapHandler;
 import me.mykindos.betterpvp.game.framework.listener.state.GameMapStatWrappedListener;
@@ -19,17 +19,14 @@ import me.mykindos.betterpvp.game.framework.model.attribute.GameAttributeManager
 import me.mykindos.betterpvp.game.framework.model.attribute.global.CurrentMapAttribute;
 import me.mykindos.betterpvp.game.framework.model.attribute.global.StartPausedAttribute;
 import me.mykindos.betterpvp.game.framework.model.attribute.global.StartingCountdownAttribute;
-import org.bukkit.event.Listener;
 
-import java.util.Collection;
 import java.util.List;
 
 /**
  * Choosing a game and map, moving through the game states, teams, stats and the attributes that tune a game.
  */
-public final class GameFlowFeature implements Feature {
+public final class GameFlowFeature extends BaseFeature {
 
-    private final List<Listener> listeners;
     private final GameAttributeManager attributeManager;
     private final List<GameAttribute<?>> globalAttributes;
 
@@ -53,16 +50,11 @@ public final class GameFlowFeature implements Feature {
             StartPausedAttribute startPausedAttribute,
             CurrentMapAttribute currentMapAttribute) {
         // The map, ending and capabilities handlers hook the state machine when built, so taking them is all they need
-        this.listeners = List.of(gameRegistry, transitionHandler, teamBalancerHandler, attributeManager,
-                attributeConfigLoader, gameStartHandler, gameStatListener, gameMapStatWrappedListener,
-                teamDamageListener, teamJoinQuitListener, worldListener);
+        listen(gameRegistry, transitionHandler, teamBalancerHandler, attributeManager, attributeConfigLoader,
+                gameStartHandler, gameStatListener, gameMapStatWrappedListener, teamDamageListener,
+                teamJoinQuitListener, worldListener);
         this.attributeManager = attributeManager;
         this.globalAttributes = List.of(startingCountdownAttribute, startPausedAttribute, currentMapAttribute);
-    }
-
-    @Override
-    public Collection<Listener> listeners() {
-        return listeners;
     }
 
     @Override

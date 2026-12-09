@@ -1,8 +1,7 @@
 package me.mykindos.betterpvp.progression.profession.skill.fishing;
 
 import jakarta.inject.Inject;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
-import me.mykindos.betterpvp.core.utilities.model.Reloadable;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 import me.mykindos.betterpvp.progression.profession.skill.fishing.attributes.baitduration.BaitDurationAttributeListener;
 import me.mykindos.betterpvp.progression.profession.skill.fishing.attributes.baitnonconsumptionchance.BaitNonConsumptionChanceAttributeListener;
 import me.mykindos.betterpvp.progression.profession.skill.fishing.attributes.catchspeed.CatchSpeedAttributeListener;
@@ -14,18 +13,11 @@ import me.mykindos.betterpvp.progression.profession.skill.fishing.attributes.fis
 import me.mykindos.betterpvp.progression.profession.skill.fishing.attributes.fishingtreasurechance.TreasureChanceListener;
 import me.mykindos.betterpvp.progression.profession.skill.fishing.nomoremobs.NoMoreMobsListener;
 import me.mykindos.betterpvp.progression.profession.skill.fishing.swiftness.SwiftnessListener;
-import org.bukkit.event.Listener;
-
-import java.util.Collection;
-import java.util.List;
 
 /**
  * What the fishing skills and attributes do.
  */
-public final class FishingSkillsFeature implements Feature {
-
-    private final List<Listener> listeners;
-    private final List<Reloadable> reloadables;
+public final class FishingSkillsFeature extends BaseFeature {
 
     @Inject
     FishingSkillsFeature(BaitDurationAttributeListener baitDurationAttributeListener,
@@ -38,22 +30,12 @@ public final class FishingSkillsFeature implements Feature {
                          FishingIncreasedExperienceAttributeListener fishingIncreasedExperienceAttributeListener,
                          TreasureChanceListener treasureChanceListener, NoMoreMobsListener noMoreMobsListener,
                          SwiftnessListener swiftnessListener) {
-        this.listeners = List.of(baitDurationAttributeListener, baitNonConsumptionChanceAttributeListener,
+        listen(baitDurationAttributeListener, baitNonConsumptionChanceAttributeListener,
                 catchSpeedAttributeListener, catchSpeedNearbyAttributeListener, catchWeightAttributeListener,
                 doubleTreasureChanceListener, fishingDurabilityReductionAttributeListener,
                 fishingIncreasedExperienceAttributeListener, treasureChanceListener, noMoreMobsListener,
                 swiftnessListener);
-        this.reloadables = List.of(treasureChanceListener);
-    }
-
-    @Override
-    public Collection<Listener> listeners() {
-        return listeners;
-    }
-
-    @Override
-    public Collection<Reloadable> reloadables() {
-        return reloadables;
+        reload(treasureChanceListener);
     }
 
 }

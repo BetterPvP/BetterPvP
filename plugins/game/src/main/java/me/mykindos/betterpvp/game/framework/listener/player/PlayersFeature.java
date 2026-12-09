@@ -1,18 +1,12 @@
 package me.mykindos.betterpvp.game.framework.listener.player;
 
 import jakarta.inject.Inject;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
-import org.bukkit.event.Listener;
-
-import java.util.Collection;
-import java.util.List;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 
 /**
  * What participants and spectators may do: chat, damage, interaction, inventory, location and respawning.
  */
-public final class PlayersFeature implements Feature {
-
-    private final List<Listener> listeners;
+public final class PlayersFeature extends BaseFeature {
 
     @Inject
     PlayersFeature(ParticipantRespawnHandler participantRespawnHandler,
@@ -23,14 +17,8 @@ public final class PlayersFeature implements Feature {
             PlayerInteractionListener playerInteractionListener,
             PlayerInventoryListener playerInventoryListener,
             PlayerLocationListener playerLocationListener) {
-        this.listeners = List.of(participantRespawnHandler, participantStateListener, playerChatListener,
-                playerControllerListener, playerDamageListener, playerInteractionListener, playerInventoryListener,
-                playerLocationListener);
-    }
-
-    @Override
-    public Collection<Listener> listeners() {
-        return listeners;
+        listen(participantRespawnHandler, participantStateListener, playerChatListener, playerControllerListener,
+                playerDamageListener, playerInteractionListener, playerInventoryListener, playerLocationListener);
     }
 
 }

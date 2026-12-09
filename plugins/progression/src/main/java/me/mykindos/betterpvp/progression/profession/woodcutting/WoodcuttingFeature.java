@@ -1,11 +1,8 @@
 package me.mykindos.betterpvp.progression.profession.woodcutting;
 
 import jakarta.inject.Inject;
-import me.mykindos.betterpvp.core.command.Command;
-import me.mykindos.betterpvp.core.framework.feature.Feature;
-import me.mykindos.betterpvp.core.framework.feature.FeatureContent;
+import me.mykindos.betterpvp.core.framework.feature.BaseFeature;
 import me.mykindos.betterpvp.core.item.impl.interaction.TreeFellerInteraction;
-import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import me.mykindos.betterpvp.progression.profession.skill.woodcutting.attributes.treefellercooldown.TreeFellerCooldownAttribute;
 import me.mykindos.betterpvp.progression.profession.woodcutting.commands.TreeCompactorCommand;
 import me.mykindos.betterpvp.progression.profession.woodcutting.commands.WoodcuttingCommand;
@@ -20,20 +17,12 @@ import me.mykindos.betterpvp.progression.profession.woodcutting.listener.Woodcut
 import me.mykindos.betterpvp.progression.profession.woodcutting.listener.WoodcuttingLogDropLootListener;
 import me.mykindos.betterpvp.progression.profession.woodcutting.repository.WoodcuttingRepository;
 import me.mykindos.betterpvp.progression.tips.tips.WoodcuttingExperienceTip;
-import org.bukkit.event.Listener;
-
-import java.util.Collection;
-import java.util.List;
 
 /**
  * Woodcutting: logs, saplings, woodcutting items, its commands and leaderboard.
  */
-public final class WoodcuttingFeature implements Feature {
+public final class WoodcuttingFeature extends BaseFeature {
 
-    private final List<Listener> listeners;
-    private final List<Command> commands;
-    private final List<Reloadable> reloadables;
-    private final FeatureContent content;
     private final TreeFellerInteraction treeFeller;
     private final TreeFellerCooldownAttribute treeFellerCooldown;
     private final WoodcuttingRepository woodcuttingRepository;
@@ -48,38 +37,15 @@ public final class WoodcuttingFeature implements Feature {
                        TreeBark treeBark, WillwoodAxe willwoodAxe, WoodcuttingExperienceTip woodcuttingExperienceTip,
                        WoodcuttingHandler woodcuttingHandler, TreeFellerInteraction treeFeller,
                        TreeFellerCooldownAttribute treeFellerCooldown, WoodcuttingRepository woodcuttingRepository) {
-        this.listeners = List.of(propaguleListener, saplingGrowListener, woodcuttingListener,
-                woodcuttingLogDropLootListener);
-        this.commands = List.of(treeCompactorCommand, woodcuttingCommand, woodcuttingExperienceCommand);
-        this.reloadables = List.of(woodcuttingHandler);
-        this.content = FeatureContent.builder()
-                .items(compactedLog, treeBark, willwoodAxe)
+        listen(propaguleListener, saplingGrowListener, woodcuttingListener, woodcuttingLogDropLootListener);
+        command(treeCompactorCommand, woodcuttingCommand, woodcuttingExperienceCommand);
+        reload(woodcuttingHandler);
+        provide().items(compactedLog, treeBark, willwoodAxe)
                 .leaderboards(totalLogsChoppedLeaderboard)
-                .tips(woodcuttingExperienceTip)
-                .build();
+                .tips(woodcuttingExperienceTip);
         this.treeFeller = treeFeller;
         this.treeFellerCooldown = treeFellerCooldown;
         this.woodcuttingRepository = woodcuttingRepository;
-    }
-
-    @Override
-    public Collection<Listener> listeners() {
-        return listeners;
-    }
-
-    @Override
-    public Collection<Command> commands() {
-        return commands;
-    }
-
-    @Override
-    public Collection<Reloadable> reloadables() {
-        return reloadables;
-    }
-
-    @Override
-    public FeatureContent content() {
-        return content;
     }
 
     @Override

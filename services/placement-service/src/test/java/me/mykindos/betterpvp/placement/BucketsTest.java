@@ -2,13 +2,16 @@ package me.mykindos.betterpvp.placement;
 
 import io.nats.client.Connection;
 import io.nats.client.JetStreamApiException;
+import io.nats.client.JetStreamManagement;
 import io.nats.client.KeyValue;
 import io.nats.client.KeyValueManagement;
-import io.nats.client.api.KeyValueConfiguration;
-import io.nats.client.api.KeyValueStatus;
 import io.nats.client.api.StorageType;
+import io.nats.client.api.StreamConfiguration;
+import io.nats.client.api.StreamInfo;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+
+import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -18,55 +21,64 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** A bucket another version made with fewer replicas is raised to the replicas asked for. */
+/** A bucket another version made with fewer replicas has its stream raised, keeping its duplicate window. */
 class BucketsTest {
+
+    private static final Duration TTL = Duration.ofSeconds(30);
 
     private final Connection connection = mock(Connection.class);
     private final KeyValueManagement management = mock(KeyValueManagement.class);
+    private final JetStreamManagement streams = mock(JetStreamManagement.class);
     private final KeyValue bucket = mock(KeyValue.class);
 
     @Test
     void aBucketWithFewerReplicasIsRaised() throws Exception {
         existing(1);
 
-        Buckets.open(connection, "bpvp-leases", null, StorageType.File, 3);
+        Buckets.open(connection, "bpvp-arrivals", TTL, StorageType.Memory, 3);
 
-        final ArgumentCaptor<KeyValueConfiguration> config = ArgumentCaptor.forClass(KeyValueConfiguration.class);
-        verify(management).update(config.capture());
-        assertEquals("bpvp-leases", config.getValue().getBucketName());
+        final ArgumentCaptor<StreamConfiguration> config = ArgumentCaptor.forClass(StreamConfiguration.class);
+        verify(streams).updateStream(config.capture());
+        assertEquals("KV_bpvp-arrivals", config.getValue().getName());
         assertEquals(3, config.getValue().getReplicas());
-        assertEquals(StorageType.File, config.getValue().getStorageType());
+        assertEquals(TTL, config.getValue().getDuplicateWindow());
+        assertEquals(StorageType.Memory, config.getValue().getStorageType());
+        verify(management, never()).update(any());
     }
 
     @Test
     void aBucketWithTheRightReplicasIsLeftAlone() throws Exception {
         existing(3);
 
-        Buckets.open(connection, "bpvp-leases", null, StorageType.File, 3);
+        Buckets.open(connection, "bpvp-arrivals", TTL, StorageType.Memory, 3);
 
-        verify(management, never()).update(any());
+        verify(streams, never()).updateStream(any());
         verify(management, never()).create(any());
     }
 
     @Test
     void aRaiseNatsRefusesStillOpensTheBucket() throws Exception {
         existing(1);
-        when(management.update(any())).thenThrow(mock(JetStreamApiException.class));
+        when(streams.updateStream(any())).thenThrow(mock(JetStreamApiException.class));
 
-        assertSame(bucket, Buckets.open(connection, "bpvp-leases", null, StorageType.File, 3));
+        assertSame(bucket, Buckets.open(connection, "bpvp-arrivals", TTL, StorageType.Memory, 3));
         verify(management, never()).create(any());
     }
 
     private void existing(int replicas) throws Exception {
-        final KeyValueStatus status = mock(KeyValueStatus.class);
-        when(status.getConfiguration()).thenReturn(KeyValueConfiguration.builder()
-                .name("bpvp-leases")
-                .maxHistoryPerKey(1)
-                .storageType(StorageType.File)
+        final StreamInfo info = mock(StreamInfo.class);
+        when(info.getConfiguration()).thenReturn(StreamConfiguration.builder()
+                .name("KV_bpvp-arrivals")
+                .subjects("$KV.bpvp-arrivals.>")
+                .maxMessagesPerSubject(1)
+                .storageType(StorageType.Memory)
                 .replicas(replicas)
+                .maxAge(TTL)
+                .duplicateWindow(TTL)
                 .build());
         when(connection.keyValueManagement()).thenReturn(management);
-        when(management.getStatus("bpvp-leases")).thenReturn(status);
-        when(connection.keyValue("bpvp-leases")).thenReturn(bucket);
+        when(connection.jetStreamManagement()).thenReturn(streams);
+        when(streams.getStreamInfo("KV_bpvp-arrivals")).thenReturn(info);
+        when(connection.keyValue("bpvp-arrivals")).thenReturn(bucket);
     }
 }

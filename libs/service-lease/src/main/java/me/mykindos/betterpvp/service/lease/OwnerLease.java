@@ -20,7 +20,6 @@ import java.time.Duration;
  */
 public class OwnerLease {
 
-    private static final System.Logger LOG = System.getLogger(OwnerLease.class.getName());
     private static final String KEY = "owner";
 
     private final KeyValue bucket;
@@ -48,15 +47,8 @@ public class OwnerLease {
         try {
             final KeyValueManagement management = connection.keyValueManagement();
             try {
-                final KeyValueConfiguration existing = management.getStatus(name).getConfiguration();
-                if (existing.getReplicas() != replicas) {
-                    try {
-                        management.update(KeyValueConfiguration.builder(existing).replicas(replicas).build());
-                    } catch (JetStreamApiException tooFewNodes) {
-                        LOG.log(System.Logger.Level.WARNING, "Could not give the bucket " + name + " " + replicas
-                                + " replicas, so it keeps " + existing.getReplicas(), tooFewNodes);
-                    }
-                }
+                management.getStatus(name);
+                BucketReplicas.match(connection, name, replicas);
             } catch (JetStreamApiException missing) {
                 try {
                     management.create(KeyValueConfiguration.builder()

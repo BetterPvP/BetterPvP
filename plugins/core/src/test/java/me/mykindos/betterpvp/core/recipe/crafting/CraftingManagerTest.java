@@ -172,6 +172,24 @@ class CraftingManagerTest {
         assertSame(registry, manager.getRegistry());
     }
 
+    @Test
+    @DisplayName("a vanilla recipe from the defaults can be crafted by a player")
+    void vanillaDefaultsCanBeCrafted() {
+        final NamespacedKey key = NamespacedKey.minecraft("gold_block");
+        doAnswer(invocation -> {
+            final Map<NamespacedKey, CraftingRecipe> defaults = invocation.getArgument(0);
+            defaults.put(key, shaped);
+            return null;
+        }).when(adapter).registerDefaults(any());
+        when(access.isAllowed(any(), any(), any(), any())).thenReturn(true);
+
+        registry.registerMinecraftDefaults();
+
+        assertEquals(Optional.of(shaped), registry.getRecipe(key));
+        assertTrue(shaped.canCraft(player));
+        verify(access).isAllowed(any(), any(), any(), any());
+    }
+
     private Map<Integer, ItemInstance> square() {
         return new HashMap<>(Map.of(0, gold(1), 1, gold(1), 3, gold(1), 4, gold(1)));
     }

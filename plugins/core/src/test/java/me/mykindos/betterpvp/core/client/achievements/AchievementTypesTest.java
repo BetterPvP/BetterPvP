@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.client.achievements;
 
-import dagger.Provides;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
@@ -33,7 +32,6 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import java.io.InputStreamReader;
-import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -81,11 +79,11 @@ class AchievementTypesTest {
 
         final ConstructorGraph graph = new ConstructorGraph(Map.of(Core.class, core));
         achievements = new ArrayList<>();
-        for (Class<?> type : listed("achievements")) {
+        for (Class<?> type : listed(IAchievement.class)) {
             achievements.add((IAchievement) graph.get(type));
         }
         final ExtendedYamlConfiguration config = shippedConfig();
-        for (Class<?> type : listed("loaders")) {
+        for (Class<?> type : listed(IConfigAchievementLoader.class)) {
             final List<? extends IAchievement> built = new ArrayList<>(
                     ((IConfigAchievementLoader<?>) graph.get(type)).loadAchievements(config));
             loaded += built.size();
@@ -169,12 +167,14 @@ class AchievementTypesTest {
         return config;
     }
 
-    private static List<Class<?>> listed(String method) {
-        for (Method provider : AchievementsModule.class.getDeclaredMethods()) {
-            if (provider.getName().equals(method) && provider.isAnnotationPresent(Provides.class)) {
-                return Arrays.asList(provider.getParameterTypes());
-            }
+    private static List<Class<?>> listed(Class<?> boundType) {
+        final List<Class<?>> bound = Arrays.stream(AchievementsModule.class.getDeclaredMethods())
+                .filter(method -> !method.isSynthetic() && method.getReturnType() == boundType)
+                .<Class<?>>map(method -> method.getParameterTypes()[0])
+                .toList();
+        if (bound.isEmpty()) {
+            throw new IllegalStateException("Nothing bound as " + boundType.getSimpleName());
         }
-        throw new IllegalStateException("No provider " + method);
+        return bound;
     }
 }

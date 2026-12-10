@@ -245,6 +245,16 @@ On a box where `up.sh` ran as root, systemd keeps four port forwards on the box'
 
 `ARGOCD_PORT`, `GRAFANA_PORT`, `HEADLAMP_PORT` and `FILES_PORT` change the ports.
 
+### Over NetBird
+
+When the box is on NetBird, Argo CD, Grafana and Headlamp also listen on its NetBird address, on the same ports. From a NetBird peer, open `http://<box's NetBird name or address>:8080`, `:3300` and `:4466`, with no SSH. NetBird's access policies decide which peers get in, so give the box a group and allow only staff to reach it on those ports. They listen only on that address, never on the box's public one.
+
+The files page has no login, so it stays on `127.0.0.1` and needs SSH.
+
+The forwards use the interface `wt0`, NetBird's default. `NETBIRD_INTERFACE` names another, and `NETBIRD_INTERFACE=` keeps them on `127.0.0.1`. A forward started before NetBird connected, such as at boot, starts again once the interface has an address, and again whenever that address changes.
+
+### Over SSH
+
 One SSH connection opens all four on your machine:
 
 ```bash
@@ -263,7 +273,11 @@ Host bpvp-uis
   LocalForward 4477 127.0.0.1:4477
 ```
 
-Then open `localhost:8080`, `localhost:3300`, `localhost:4466` and `localhost:4477`. `deploy/logins.sh` on the box prints every login:
+Then open `localhost:8080`, `localhost:3300`, `localhost:4466` and `localhost:4477`.
+
+### Logins
+
+`deploy/logins.sh` on the box prints every login, and the box's NetBird address:
 
 | UI | Login |
 |---|---|

@@ -4,8 +4,15 @@ kind: Deployment
 metadata:
   name: sessions-service
   namespace: bpvp
+  annotations:
+    # Argo applies server-side, which can't drop the rollingUpdate block the API server filled in while these ran
+    # as RollingUpdate, so the switch to Recreate is rejected. Replacing the object writes the whole spec instead.
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
+  # Leases live in memory, so the old pod stops before the new one starts. OwnerLease fences any overlap left.
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: sessions-service
@@ -31,6 +38,9 @@ spec:
               value: nats://nats:4222
             - name: SESSIONS_NATS_PREFIX
               value: bpvp
+            # One owner-lease replica on each NATS node, so a node restart does not stop logins
+            - name: SESSIONS_OWNER_REPLICAS
+              value: "3"
           resources:
             requests:
               memory: 128Mi

@@ -43,7 +43,7 @@ Run it again only to change a setting below. A setting given once stays until a 
 
 | Variable | Default | What it is |
 |---|---|---|
-| `BPVP_TAG` | the commit CI pushed last | Pins every image to one tag CI pushed, such as a commit. `ci` follows CI again |
+| `BPVP_TAG` | the commit CI pushed last | Pins every image to one tag CI pushed. A full commit SHA (`git rev-parse <commit>`) also renders the charts from that commit, and a short SHA is refused. `ci` follows CI again and puts the charts back on the revision the box followed before |
 | `BPVP_REVISION` | `camps/main` | The branch Argo CD follows. A pushed branch, to try its manifests |
 | `BPVP_REPO` | `https://github.com/BetterPvP/BetterPvP.git` | The repository Argo CD follows |
 | `SERVICES` | `placement-service clans-service ledger-service sessions-service` | The services to run |
@@ -123,6 +123,8 @@ BPVP_BUILD_LOCAL=1 PLUGIN_DIR=~/Downloads/plugins deploy/up.sh
 `deploy/build-local.sh` builds the suite, the proxy and every service with Gradle, then their images, and the cluster runs those under a new tag each time. It needs no registry and no secrets. `BPVP_TAG=ci` goes back to the images CI pushed.
 
 The manifests still come from git. To try a change to them, push the branch and run `BPVP_REVISION=<branch> deploy/up.sh`, then `BPVP_REVISION=camps/main deploy/up.sh` to go back.
+
+To run a box on one commit as a whole, use `deploy/pin.sh <commit>`. It resolves the full SHA, pins the images and the charts to it, and adds a worktree of that commit beside the checkout (`pin-<sha>`), so its own `deploy/check.sh` checks it while the shared checkout stays where it is. `deploy/pin.sh ci` goes back to CI's images and the revision the box followed before, and removes those worktrees. The commit has to be pushed and built by CI.
 
 ### Managed Postgres
 
@@ -243,6 +245,16 @@ On a box where `up.sh` ran as root, systemd keeps four port forwards on the box'
 
 `ARGOCD_PORT`, `GRAFANA_PORT`, `HEADLAMP_PORT` and `FILES_PORT` change the ports.
 
+### Over NetBird
+
+When the box is on NetBird, Argo CD, Grafana and Headlamp also listen on its NetBird address, on the same ports. From a NetBird peer, open `http://<box's NetBird name or address>:8080`, `:3300` and `:4466`, with no SSH. NetBird's access policies decide which peers get in, so give the box a group and allow only staff to reach it on those ports. They listen only on that address, never on the box's public one.
+
+The files page has no login, so it stays on `127.0.0.1` and needs SSH.
+
+The forwards use the interface `wt0`, NetBird's default. `NETBIRD_INTERFACE` names another, and `NETBIRD_INTERFACE=` keeps them on `127.0.0.1`. A forward started before NetBird connected, such as at boot, starts again once the interface has an address, and again whenever that address changes.
+
+### Over SSH
+
 One SSH connection opens all four on your machine:
 
 ```bash
@@ -261,7 +273,11 @@ Host bpvp-uis
   LocalForward 4477 127.0.0.1:4477
 ```
 
-Then open `localhost:8080`, `localhost:3300`, `localhost:4466` and `localhost:4477`. `deploy/logins.sh` on the box prints every login:
+Then open `localhost:8080`, `localhost:3300`, `localhost:4466` and `localhost:4477`.
+
+### Logins
+
+`deploy/logins.sh` on the box prints every login, and the box's NetBird address:
 
 | UI | Login |
 |---|---|

@@ -57,8 +57,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
-          cache-read-only: ${{ github.event_name != 'push' }}
+          cache-disabled: true
+
+      - name: Restore Gradle dependencies
+        uses: ./.github/actions/gradle-dependencies
 
       - name: Build the suite
         run: ./gradlew shadowJar --console=plain
@@ -105,7 +107,8 @@ jobs:
           tags: ${{ env.TAGS }}
           build-args: REVISION=${{ env.SHA }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Builds of other branches would fill the shared cache budget and push out the Gradle dependencies
+          cache-to: ${{ github.ref == 'refs/heads/camps/main' && 'type=gha,mode=max' || '' }}
 
       - name: Summary
         run: |

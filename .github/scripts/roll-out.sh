@@ -7,7 +7,7 @@ file=deploy/network/image.yaml
 
 images=(server proxy)
 for service in placement-service clans-service ledger-service sessions-service files-service; do
-  [[ -f $service/build.gradle.kts ]] && images+=("$service")
+  [[ -f services/$service/build.gradle.kts ]] && images+=("$service")
 done
 pushed() {
   local image
@@ -31,8 +31,9 @@ else
 fi
 echo "images are pushed for $(git log -1 --format='%h %s' "$SHA")"
 
-git config user.name "github-actions[bot]"
-git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+# Env vars rather than git config, so a local run doesn't change the repo's identity.
+export GIT_AUTHOR_NAME="github-actions[bot]" GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
+export GIT_COMMITTER_NAME=$GIT_AUTHOR_NAME GIT_COMMITTER_EMAIL=$GIT_AUTHOR_EMAIL
 for attempt in 1 2 3 4 5; do
   git fetch -q origin "$BRANCH"
   git reset -q --hard "origin/$BRANCH"

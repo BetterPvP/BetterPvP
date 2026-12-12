@@ -16,7 +16,7 @@ The proxies, the Paper servers and the services only talk to each other over NAT
 4. Placement answers with the player's clan camp, or a Spawn server if they're in no clan.
 5. The proxy connects the player to that server.
 6. The server claims the player's lease, so only one server saves their data at a time.
-7. `sessions-service` grants it once no other server holds it. A lease lasts past the server's last heartbeat, so a server that stops answering loses its players.
+7. `sessions-service` grants it once no other server holds it. A lease lasts past the server's last heartbeat, so a server that stops answering loses its players. A lease the server's heartbeats stop listing is dropped after 90 seconds, in case its release was lost.
 
 When a player's server drains or drops, the proxy asks Placement again and moves them. If Placement has nowhere to put them, the player is turned away with a message.
 
@@ -44,7 +44,7 @@ The numbers come from `fleets` in `deploy/network/values.yaml`.
 | Service | What it does | Stores |
 |---|---|---|
 | `placement-service` | Picks the server for each join and camp, allocates spares through Agones, and announces outdated servers during a rollout | NATS key-value |
-| `sessions-service` | Keeps the lease on which server owns each player, and which proxy each account is on | in memory, rebuilt from heartbeats |
+| `sessions-service` | Keeps the lease on which server owns each player, and which proxy each account is on. Only the instance holding the `<prefix>-sessions-owner` key answers, and rollouts replace the pod instead of overlapping two | in memory, rebuilt from heartbeats |
 | `clans-service` | Applies clan changes one at a time and announces each one. Runs as a single replica to keep that order | `betterpvp` database |
 | `ledger-service` | Keeps balances and postings. Each call is all or nothing | `ledger` database |
 

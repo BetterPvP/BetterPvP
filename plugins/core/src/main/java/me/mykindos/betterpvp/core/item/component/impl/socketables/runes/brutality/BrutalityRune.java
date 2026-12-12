@@ -1,0 +1,77 @@
+package me.mykindos.betterpvp.core.item.component.impl.socketables.runes.brutality;
+
+import jakarta.inject.Inject;
+import jakarta.inject.Provider;
+import jakarta.inject.Singleton;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.Socketable;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableGroup;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableGroups;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.RuneLore;
+import me.mykindos.betterpvp.core.item.config.Config;
+import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.utilities.model.Reloadable;
+import net.kyori.adventure.text.Component;
+import org.bukkit.NamespacedKey;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+
+@Singleton
+@EqualsAndHashCode
+public class BrutalityRune implements Socketable, Reloadable {
+
+    public static final NamespacedKey KEY = new NamespacedKey("core", "brutality");
+    private final Provider<BrutalityRuneItem> itemProvider;
+
+    @Getter
+    private double damageIncrease = 1.0;
+
+    @Inject
+    BrutalityRune(Provider<BrutalityRuneItem> itemProvider) {
+        this.itemProvider = itemProvider;
+    }
+
+    @Override
+    public @NotNull String getName() {
+        return "Rune of Brutality";
+    }
+
+    @Override
+    public @NotNull Component getDisplayName() {
+        return Translations.component("core.item.rune.brutality.name");
+    }
+
+    @Override
+    public @NotNull String getDescription() {
+        return String.format(
+                "Increases damage dealt by <damage>%.1f</damage>.", damageIncrease
+                );
+    }
+
+    @Override
+    public @NotNull List<Component> getDescriptionLines() {
+        return Arrays.asList(Translations.componentLines("core.item.rune.brutality.lore",
+                RuneLore.damage(String.format("%.1f", damageIncrease))));
+    }
+
+    @Override
+    public @NotNull NamespacedKey getKey() {
+        return KEY;
+    }
+
+    @Override
+    public @NotNull Collection <@NotNull SocketableGroup> getGroups() {
+        return List.of(SocketableGroups.MELEE_WEAPON, SocketableGroups.BOW);
+    }
+
+    @Override
+    public void reload() {
+        final Config config = Config.item(Core.class, itemProvider.get());
+        this.damageIncrease = config.getConfig("damageIncrease", 1.0, Double.class);
+    }
+}

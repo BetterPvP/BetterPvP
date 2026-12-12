@@ -1,0 +1,148 @@
+package me.mykindos.betterpvp.core.item.component.impl.socketables;
+
+import dagger.Binds;
+import dagger.Module;
+import dagger.multibindings.IntoSet;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.gems.diamond.DiamondGem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.gems.diamond.DiamondGemHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.gems.diamond.DiamondGemItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.gems.emerald.EmeraldGem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.gems.emerald.EmeraldGemHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.gems.emerald.EmeraldGemItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.gems.ruby.RubyGem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.gems.ruby.RubyGemItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.gems.sapphire.SapphireGem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.gems.sapphire.SapphireGemHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.gems.sapphire.SapphireGemItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.attraction.AttractionRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.attraction.AttractionRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.attraction.AttractionRuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.brutality.BrutalityRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.brutality.BrutalityRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.brutality.BrutalityRuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.detonation.DetonationRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.detonation.DetonationRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.detonation.DetonationRuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.essence.EssenceRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.essence.EssenceRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.essence.EssenceRuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.ferocity.FerocityRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.ferocity.FerocityRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.ferocity.FerocityRuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.flameguard.FlameguardRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.flameguard.FlameguardRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.flameguard.FlameguardRuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.forestwright.ForestwrightRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.forestwright.ForestwrightRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.forestwright.ForestwrightRuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.greed.GreedRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.greed.GreedRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.greed.GreedRuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.hookmaster.HookmasterRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.hookmaster.HookmasterRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.hookmaster.HookmasterRuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.momentum.MomentumRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.momentum.MomentumRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.momentum.MomentumRuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.moonseer.MoonseerRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.moonseer.MoonseerRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.moonseer.MoonseerRuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.recovery.RecoveryRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.recovery.RecoveryRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.recovery.RecoveryRuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.scorching.ScorchingRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.scorching.ScorchingRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.scorching.ScorchingRuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.slayer.SlayerRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.slayer.SlayerRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.slayer.SlayerRuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.stonecaller.StonecallerRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.stonecaller.StonecallerRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.stonecaller.StonecallerRuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.unbreaking.UnbreakingRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.unbreaking.UnbreakingRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.unbreaking.UnbreakingRuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.vampirism.VampirismRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.vampirism.VampirismRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.vampirism.VampirismRuneItem;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.wanderer.WandererRune;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.wanderer.WandererRuneHandler;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.wanderer.WandererRuneItem;
+import org.bukkit.event.Listener;
+
+/**
+ * Every rune and gem, its item and its handler. A new socketable is added here, and {@code SocketablesModuleTest}
+ * fails until it is.
+ */
+@Module
+public interface SocketablesModule {
+
+    @Binds @IntoSet Socketable diamondGem(DiamondGem socketable);
+    @Binds @IntoSet Socketable emeraldGem(EmeraldGem socketable);
+    @Binds @IntoSet Socketable rubyGem(RubyGem socketable);
+    @Binds @IntoSet Socketable sapphireGem(SapphireGem socketable);
+    @Binds @IntoSet Socketable attractionRune(AttractionRune socketable);
+    @Binds @IntoSet Socketable brutalityRune(BrutalityRune socketable);
+    @Binds @IntoSet Socketable detonationRune(DetonationRune socketable);
+    @Binds @IntoSet Socketable essenceRune(EssenceRune socketable);
+    @Binds @IntoSet Socketable ferocityRune(FerocityRune socketable);
+    @Binds @IntoSet Socketable flameguardRune(FlameguardRune socketable);
+    @Binds @IntoSet Socketable forestwrightRune(ForestwrightRune socketable);
+    @Binds @IntoSet Socketable greedRune(GreedRune socketable);
+    @Binds @IntoSet Socketable hookmasterRune(HookmasterRune socketable);
+    @Binds @IntoSet Socketable momentumRune(MomentumRune socketable);
+    @Binds @IntoSet Socketable moonseerRune(MoonseerRune socketable);
+    @Binds @IntoSet Socketable recoveryRune(RecoveryRune socketable);
+    @Binds @IntoSet Socketable scorchingRune(ScorchingRune socketable);
+    @Binds @IntoSet Socketable slayerRune(SlayerRune socketable);
+    @Binds @IntoSet Socketable stonecallerRune(StonecallerRune socketable);
+    @Binds @IntoSet Socketable unbreakingRune(UnbreakingRune socketable);
+    @Binds @IntoSet Socketable vampirismRune(VampirismRune socketable);
+    @Binds @IntoSet Socketable wandererRune(WandererRune socketable);
+
+    @Binds @IntoSet SocketableItem diamondGemItem(DiamondGemItem socketableItem);
+    @Binds @IntoSet SocketableItem emeraldGemItem(EmeraldGemItem socketableItem);
+    @Binds @IntoSet SocketableItem rubyGemItem(RubyGemItem socketableItem);
+    @Binds @IntoSet SocketableItem sapphireGemItem(SapphireGemItem socketableItem);
+    @Binds @IntoSet SocketableItem attractionRuneItem(AttractionRuneItem socketableItem);
+    @Binds @IntoSet SocketableItem brutalityRuneItem(BrutalityRuneItem socketableItem);
+    @Binds @IntoSet SocketableItem detonationRuneItem(DetonationRuneItem socketableItem);
+    @Binds @IntoSet SocketableItem essenceRuneItem(EssenceRuneItem socketableItem);
+    @Binds @IntoSet SocketableItem ferocityRuneItem(FerocityRuneItem socketableItem);
+    @Binds @IntoSet SocketableItem flameguardRuneItem(FlameguardRuneItem socketableItem);
+    @Binds @IntoSet SocketableItem forestwrightRuneItem(ForestwrightRuneItem socketableItem);
+    @Binds @IntoSet SocketableItem greedRuneItem(GreedRuneItem socketableItem);
+    @Binds @IntoSet SocketableItem hookmasterRuneItem(HookmasterRuneItem socketableItem);
+    @Binds @IntoSet SocketableItem momentumRuneItem(MomentumRuneItem socketableItem);
+    @Binds @IntoSet SocketableItem moonseerRuneItem(MoonseerRuneItem socketableItem);
+    @Binds @IntoSet SocketableItem recoveryRuneItem(RecoveryRuneItem socketableItem);
+    @Binds @IntoSet SocketableItem scorchingRuneItem(ScorchingRuneItem socketableItem);
+    @Binds @IntoSet SocketableItem slayerRuneItem(SlayerRuneItem socketableItem);
+    @Binds @IntoSet SocketableItem stonecallerRuneItem(StonecallerRuneItem socketableItem);
+    @Binds @IntoSet SocketableItem unbreakingRuneItem(UnbreakingRuneItem socketableItem);
+    @Binds @IntoSet SocketableItem vampirismRuneItem(VampirismRuneItem socketableItem);
+    @Binds @IntoSet SocketableItem wandererRuneItem(WandererRuneItem socketableItem);
+
+    @Binds @IntoSet @SocketableHandlers Listener diamondGemHandler(DiamondGemHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener emeraldGemHandler(EmeraldGemHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener sapphireGemHandler(SapphireGemHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener attractionRuneHandler(AttractionRuneHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener brutalityRuneHandler(BrutalityRuneHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener detonationRuneHandler(DetonationRuneHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener essenceRuneHandler(EssenceRuneHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener ferocityRuneHandler(FerocityRuneHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener flameguardRuneHandler(FlameguardRuneHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener forestwrightRuneHandler(ForestwrightRuneHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener greedRuneHandler(GreedRuneHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener hookmasterRuneHandler(HookmasterRuneHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener momentumRuneHandler(MomentumRuneHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener moonseerRuneHandler(MoonseerRuneHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener recoveryRuneHandler(RecoveryRuneHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener scorchingRuneHandler(ScorchingRuneHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener slayerRuneHandler(SlayerRuneHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener stonecallerRuneHandler(StonecallerRuneHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener unbreakingRuneHandler(UnbreakingRuneHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener vampirismRuneHandler(VampirismRuneHandler listener);
+    @Binds @IntoSet @SocketableHandlers Listener wandererRuneHandler(WandererRuneHandler listener);
+
+}

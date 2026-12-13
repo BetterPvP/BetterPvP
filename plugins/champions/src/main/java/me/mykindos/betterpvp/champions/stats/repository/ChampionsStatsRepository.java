@@ -56,8 +56,8 @@ public class ChampionsStatsRepository extends StatsRepository<RoleStatistics> {
                 data.setKills(result.getKills());
                 data.setDeaths(result.getDeaths());
                 data.setAssists(result.getAssists());
-                data.setKillStreak(data.getKillStreak());
-                data.setHighestKillStreak(data.getHighestKillStreak());
+                data.setKillStreak(result.getKillstreak());
+                data.setHighestKillStreak(result.getHighestKillstreak());
 
                 int rating = result.getRating();
                 data.setRating(rating);

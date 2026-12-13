@@ -70,7 +70,7 @@ public class AuctionListingMenu extends AbstractPagedGui<Item> implements Window
         final String queryLower = nameSearch == null ? null : nameSearch.toLowerCase(Locale.ROOT);
 
         List<Item> activeAuctions = auctionManager.getActiveAuctions().stream()
-                .filter(auctionFilter != null ? auctionFilter : auction -> true)
+                .filter(auctionFilter != null ? auctionFilter : Auction::isForSale)
                 .filter(auction -> {
                     if (raritySearch == null) return true;
                     return auctionManager.getItemFactory()

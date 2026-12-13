@@ -10,6 +10,7 @@ import me.mykindos.betterpvp.shops.ShopsComponent;
 import me.mykindos.betterpvp.shops.ShopsHarness;
 import me.mykindos.betterpvp.shops.auctionhouse.Auction;
 import me.mykindos.betterpvp.shops.auctionhouse.AuctionManager;
+import me.mykindos.betterpvp.shops.auctionhouse.AuctionState;
 import me.mykindos.betterpvp.shops.auctionhouse.IAuctionDeliveryService;
 import me.mykindos.betterpvp.shops.auctionhouse.menu.buttons.AuctionButton;
 import org.bukkit.Material;
@@ -18,7 +19,6 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
@@ -127,7 +127,18 @@ class AuctionMenusFlowTest {
                 auction -> auction.getSeller().equals(seller.getUniqueId()))));
     }
 
-    @Disabled("CLANS-269 The listings show a sold listing that is waiting to pay its seller, and it can't be bought")
+    @Test
+    void anExpiredOrCancelledListingIsNoLongerShownForSaleButStaysInMyListings() {
+        final Auction expired = list(seller, Material.DIAMOND, 100, -1_000);
+        final Auction open = list(seller, Material.EMERALD, 100, 60_000);
+        final Auction cancelled = list(seller, Material.GOLD_INGOT, 100, 30_000);
+        cancelled.setState(AuctionState.WITHDRAWN);
+
+        assertEquals(List.of(open), listed(new AuctionListingMenu(auctions, null, buyer, null)));
+        assertEquals(List.of(open, cancelled, expired), listed(new AuctionListingMenu(auctions, null, seller,
+                auction -> auction.getSeller().equals(seller.getUniqueId()))));
+    }
+
     @Test
     void aSoldListingIsNoLongerShownForSale() {
         final Auction sold = list(seller, Material.DIAMOND, 100, 60_000);

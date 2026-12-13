@@ -1,0 +1,27 @@
+name: Pull the test images
+description: >
+  Pulls the images the Testcontainers tests start from Google's mirror of Docker Hub, with retries, and tags them with
+  the names the tests ask for, so Testcontainers finds them on the runner and never pulls from Docker Hub itself.
+
+runs:
+  using: composite
+  steps:
+    - name: Pull the test images
+      shell: bash
+      run: |
+        for image in postgres:16-alpine nats:2.11-alpine nats:2.10-alpine; do
+          for attempt in 1 2 3 4 5; do
+            if docker pull -q "mirror.gcr.io/library/$image" >/dev/null \
+                && docker tag "mirror.gcr.io/library/$image" "$image"; then
+              echo "pulled $image"
+              break
+            fi
+            if (( attempt == 5 )); then
+              # Docker Hub itself as a last try. If that fails too, Testcontainers tries again in the test.
+              docker pull -q "$image" >/dev/null && echo "pulled $image from Docker Hub" \
+                || echo "::warning::Could not pull $image"
+              break
+            fi
+            sleep $(( attempt * 5 ))
+          done
+        done

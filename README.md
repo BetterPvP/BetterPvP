@@ -1,7 +1,7 @@
-Repository containing all of BetterPvP's plugins for 1.21.11
+Repository containing all of BetterPvP's plugins and services. [AGENTS.md](AGENTS.md) covers the build and how to work here.
 
 ## Dependencies:
-- [Java 21](https://www.oracle.com/java/technologies/downloads/#java21)
+- [Java 25](https://www.oracle.com/java/technologies/downloads/#java25)
 - [PaperSpigot](https://papermc.io/downloads)
 - [Docker](https://www.docker.com/) or for Windows and Mac users [Docker Desktop](https://www.docker.com/products/docker-desktop)
 - [LibsDisguises](https://www.spigotmc.org/resources/libs-disguises.32453)

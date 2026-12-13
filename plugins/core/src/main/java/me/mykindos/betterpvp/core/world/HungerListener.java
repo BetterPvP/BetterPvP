@@ -1,0 +1,51 @@
+package me.mykindos.betterpvp.core.world;
+
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.config.TypedConfig;
+import me.mykindos.betterpvp.core.utilities.UtilServer;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
+
+@Singleton
+public class HungerListener implements Listener {
+
+    private final Core core;
+    private final TypedConfig<WorldConfig> worldConfig;
+
+    @Inject
+    HungerListener(Core core, TypedConfig<WorldConfig> worldConfig) {
+        this.core = core;
+        this.worldConfig = worldConfig;
+    }
+
+    @EventHandler
+    public void onFoodLevelChange(FoodLevelChangeEvent event) {
+        if(!worldConfig.get().isHungerEnabled()) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        if(!worldConfig.get().isHungerEnabled()) {
+            event.getPlayer().setFoodLevel(20);
+            event.getPlayer().setSaturation(0);
+        }
+    }
+
+    @EventHandler
+    public void onRespawn(PlayerRespawnEvent event) {
+        if (!worldConfig.get().isHungerEnabled()) {
+            UtilServer.runTaskLater(core, () -> {
+                event.getPlayer().setSaturation(0);
+                event.getPlayer().setFoodLevel(20);
+            }, 1L);
+        }
+    }
+
+}

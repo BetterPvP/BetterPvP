@@ -83,7 +83,9 @@ elif [[ $(jq -r '.revision // ""' <<<"$settings") == network/preview ]]; then
 fi
 
 # BPVP_BUILD_LOCAL=1 builds every image from this checkout (deploy/build-local.sh) and imports it into the cluster.
-# BPVP_TAG pins every image to one tag, and BPVP_TAG=ci goes back to the commit CI pushed last.
+# BPVP_TAG pins every image to one tag, and BPVP_TAG=ci goes back to the commit CI pushed last. A full commit SHA also
+# pins the charts Argo CD renders to that commit, so the box runs one commit as a whole, and ci restores the revision
+# the box followed before. A short SHA is refused, since Argo CD cannot always resolve one.
 if [[ ${BPVP_BUILD_LOCAL:-} == 1 ]]; then
   if [[ ${BPVP_SKIP_BUILD:-} == 1 ]]; then
     TAG=${BPVP_TAG:-$(jq -r '.network.image.tag // "local"' <<<"$settings")}
@@ -94,8 +96,25 @@ if [[ ${BPVP_BUILD_LOCAL:-} == 1 ]]; then
   set_value .network.image "$(jq -n --arg t "$TAG" '{registry: "bpvp.local", tag: $t, pullPolicy: "Never"}')"
 elif [[ ${BPVP_TAG:-} == ci ]]; then
   settings=$(jq 'del(.network.image)' <<<"$settings")
+  pinned_from=$(jq -r '.pinnedFrom // empty' <<<"$settings")
+  if [[ -n $pinned_from && -z ${BPVP_REVISION:-} ]]; then
+    echo "the charts follow $pinned_from again"
+    set_string .revision "$pinned_from"
+  fi
+  settings=$(jq 'del(.pinnedFrom)' <<<"$settings")
 elif [[ -n ${BPVP_TAG:-} ]]; then
+  if [[ $BPVP_TAG =~ ^[0-9a-f]{7,39}$ ]]; then
+    echo "BPVP_TAG=$BPVP_TAG looks like a short commit. Pin the full one: BPVP_TAG=\$(git rev-parse $BPVP_TAG)" >&2
+    exit 1
+  fi
   set_value .network.image "$(jq -n --arg t "$BPVP_TAG" '{tag: $t}')"
+  if [[ $BPVP_TAG =~ ^[0-9a-f]{40}$ && -z ${BPVP_REVISION:-} ]]; then
+    # Remember what the box followed before the first pin, so BPVP_TAG=ci can go back to it
+    [[ -n $(jq -r '.pinnedFrom // empty' <<<"$settings") ]] ||
+      set_string .pinnedFrom "$(jq -r '.revision // "camps/main"' <<<"$settings")"
+    set_string .revision "$BPVP_TAG"
+    echo "the charts are rendered from $BPVP_TAG too"
+  fi
 elif [[ $(jq -r '.network.image.registry // ""' <<<"$settings") == bpvp.local ]]; then
   echo "still running the images built here, BPVP_TAG=ci follows CI again"
 fi

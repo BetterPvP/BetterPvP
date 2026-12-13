@@ -1,0 +1,26 @@
+name: Gradle build cache
+description: >
+  Restores Gradle's build cache from the newest run of a job, so tasks whose inputs did not change, such as compiling a
+  module a pull request leaves alone or running its tests, come from the cache. Kept apart from the dependencies, which
+  gradle-dependencies restores. The job that saves it uses the key output.
+
+inputs:
+  job:
+    description: The job whose build cache to restore
+    required: true
+
+outputs:
+  key:
+    description: The key a job saves its build cache under
+    value: ${{ steps.restore.outputs.cache-primary-key }}
+
+runs:
+  using: composite
+  steps:
+    # Every run saves a new entry, and the closest older one is restored. Gradle drops entries no build used for a week.
+    - id: restore
+      uses: actions/cache/restore@v4
+      with:
+        path: ~/.gradle/caches/build-cache-1
+        key: gradle-build-cache-${{ inputs.job }}-${{ github.sha }}
+        restore-keys: gradle-build-cache-${{ inputs.job }}-

@@ -27,7 +27,7 @@ docker build -q -t "bpvp.local/proxy:$tag" "$work/proxy"
 
 for service in $services; do
   docker build -q -f docker/service/Dockerfile --build-arg SERVICE="$service" -t "bpvp.local/$service:$tag" \
-    "$service/build/install/$service"
+    "services/$service/build/install/$service"
 done
 
 docker images --format '{{.Repository}}:{{.Tag}}  {{.Size}}' | grep "^bpvp.local/.*:$tag "

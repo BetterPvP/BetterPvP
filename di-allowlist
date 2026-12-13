@@ -1,0 +1,5 @@
+# Main sources allowed to import Guice or Reflections or call getInjector(). Checked by ./gradlew diAllowlist.
+# Never add a file: use Dagger.
+
+# Velocity injects a proxy plugin's entry point with Guice, so the proxy's entry point keeps it for good.
+plugins/proxy/src/main/java/me/mykindos/betterpvp/proxy/BetterPvPProxyPlugin.java

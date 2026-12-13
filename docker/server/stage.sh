@@ -11,7 +11,7 @@
 set -euo pipefail
 out=${1:?usage: stage.sh <context-dir>}
 here=$(cd "$(dirname "$0")" && pwd)
-list=${PLUGINS_LIST:-plugins.json}
+list=${PLUGINS_LIST:-docker/server/plugins.json}
 jars=${JARS_DIR:-build/clans}
 skip=" compatability "
 assets_version=${ASSETS_VERSION:-v1.1.0}

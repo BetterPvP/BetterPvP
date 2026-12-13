@@ -1,12 +1,12 @@
 [Unit]
-Description=BetterPvP %i on 127.0.0.1
-After=network-online.target docker.service k3s.service
+Description=BetterPvP %i port forward
+After=network-online.target docker.service k3s.service netbird.service
 Wants=network-online.target
 
 [Service]
 EnvironmentFile=/etc/bpvp/forward-%i.env
 Environment=KUBECONFIG=/etc/bpvp/kubeconfig
-ExecStart=/usr/local/lib/bpvp/bpvp-forward ${NAMESPACE} ${SERVICE} ${PORT} ${TARGET_PORT}
+ExecStart=/usr/local/lib/bpvp/bpvp-forward ${NAMESPACE} ${SERVICE} ${PORT} ${TARGET_PORT} ${NETBIRD_INTERFACE}
 Restart=always
 RestartSec=5
 

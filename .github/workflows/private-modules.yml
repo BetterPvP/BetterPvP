@@ -1,0 +1,139 @@
+name: Private modules
+
+# Public CI builds without private/, so a change that breaks the private modules, or that brings Guice back through
+# them, passes there. This job checks both with BetterPvP-Private checked out.
+on:
+  pull_request:
+    branches: [ "camps/health" ]
+  merge_group:
+    branches: [ "camps/health" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  private:
+    # The name a branch rule requires
+    name: Private modules
+    concurrency:
+      group: private-modules-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # Pull requests from forks get no secrets, so they cannot see the private modules. A pull request builds private
+      # camps/health with its own same-named private branch, its twin, merged in. A merge queue group holds several
+      # pull requests whose twins aren't in camps/health yet, so it merges each of their twins in.
+      - name: Pick the private branches
+        id: private
+        env:
+          DEPLOY_KEY: ${{ secrets.PRIVATE_DEPLOY_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          # A group stacks on the groups ahead of it, so its own base_sha would hide their pull requests. Comparing
+          # with the target branch lists every pull request not merged yet.
+          BASE_REF: ${{ github.event.merge_group.base_ref }}
+          HEAD_SHA: ${{ github.event.merge_group.head_sha }}
+        run: |
+          if [[ -z $DEPLOY_KEY ]]; then
+            echo "::warning::No PRIVATE_DEPLOY_KEY, so the private modules are not checked"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          key=$(mktemp) && printf '%s\n' "$DEPLOY_KEY" > "$key" && chmod 600 "$key"
+          export GIT_SSH_COMMAND="ssh -i $key -o StrictHostKeyChecking=accept-new"
+          exists() { git ls-remote --exit-code --heads git@github.com:BetterPvP/BetterPvP-Private.git "$1" >/dev/null; }
+          branch=camps/health
+          twins=""
+          if [[ $EVENT == merge_group ]]; then
+            # Each squash commit in the group ends with its pull request's number
+            for pr in $(gh api "repos/$GITHUB_REPOSITORY/compare/${BASE_REF#refs/heads/}...$HEAD_SHA" \
+                  --jq '.commits[].commit.message | split("\n")[0] | capture("[(]#(?<n>[0-9]+)[)]$") | .n'); do
+              head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq .head.ref)
+              if [[ $head != camps/health ]] && exists "$head"; then twins="$twins $head"; fi
+            done
+          elif [[ $EVENT == pull_request ]]; then
+            # The public side is the pull request merged into camps/health, so the private side is the twin merged
+            # into camps/health too. A twin cut before later twins landed would otherwise miss their changes.
+            if exists "$BRANCH"; then twins=" $BRANCH"; fi
+          elif exists "$BRANCH"; then
+            branch=$BRANCH
+          fi
+          rm -f "$key"
+          echo "private branch: $branch${twins:+, with twins:$twins}"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "twins=$twins" >> "$GITHUB_OUTPUT"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.private.outputs.ready == 'true'
+        with:
+          repository: BetterPvP/BetterPvP-Private
+          ref: ${{ steps.private.outputs.branch }}
+          path: private
+          ssh-key: ${{ secrets.PRIVATE_DEPLOY_KEY }}
+          fetch-depth: 0
+
+      - name: Merge the queued pull requests' private twins
+        if: steps.private.outputs.ready == 'true' && steps.private.outputs.twins != ''
+        working-directory: private
+        env:
+          TWINS: ${{ steps.private.outputs.twins }}
+        run: |
+          git config user.name ci && git config user.email ci@localhost
+          for twin in $TWINS; do
+            git fetch -q origin "$twin"
+            if ! git merge -q --no-edit FETCH_HEAD; then
+              echo "::error::The private twin $twin conflicts with camps/health or an earlier twin in this group"
+              exit 1
+            fi
+            echo "merged twin $twin"
+          done
+
+      - uses: actions/setup-java@v4
+        if: steps.private.outputs.ready == 'true'
+        with:
+          java-version: '25'
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@v6
+        if: steps.private.outputs.ready == 'true'
+        with:
+          cache-disabled: true
+
+      - name: Restore Gradle dependencies
+        if: steps.private.outputs.ready == 'true'
+        uses: ./.github/actions/gradle-dependencies
+
+      # Gradle's output stays in a file, since compiler errors quote private source. Only the failing tests'
+      # messages and the compiler's error lines are printed, never a source excerpt, and nothing is uploaded.
+      - name: Compile the private modules and check Guice stays out
+        if: steps.private.outputs.ready == 'true'
+        run: |
+          tasks=$(grep -oE 'include\(":private:[A-Za-z-]+"\)' settings.gradle.kts | sed -E 's/include\("(.*)"\)/\1:compileJava/')
+          out=$(mktemp)
+          if ./gradlew --console=plain --continue :core:test --tests '*NoGuiceTest*' $tasks > "$out" 2>&1; then
+            echo "The private modules compile and Guice is not on the classpath"
+            exit 0
+          fi
+          echo "::group::What failed"
+          grep -E '^> Task .* FAILED|^\S+\.java:[0-9]+: error: ' "$out" | sed -E 's#^.*/private/#private/#' | head -60
+          # Gradle's own account, for a failure that is neither a compile error nor the Guice test. It names tasks and
+          # causes, not source, and paths into private/ are shortened.
+          awk '/^\* What went wrong:/ {show = 1} /^\* Try:/ {show = 0} show' "$out" | sed -E 's#[^ ]*/private/#private/#g' | head -80
+          grep -E 'NoGuiceTest > .* FAILED' "$out" | head -10
+          # Gradle's console leaves the assertion out, so it is read from the report.
+          python3 - <<'PY'
+          import glob, html, re
+          for report in glob.glob('plugins/core/build/test-results/test/*NoGuiceTest*.xml'):
+              for message in re.findall(r'<failure message="([^"]*)"', open(report, encoding='utf-8').read()):
+                  print(html.unescape(message)[:1500])
+          PY
+          echo "::endgroup::"
+          rm -f "$out"
+          exit 1

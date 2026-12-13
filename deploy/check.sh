@@ -102,13 +102,29 @@ echo "ok: every proxy runs the BetterPvP plugin on the network"
 # The question a proxy asks Placement when a player joins. A player in no clan is sent to a Spawn server.
 player=$(cat /proc/sys/kernel/random/uuid)
 request='{"v":1,"topic":"placement.join","origin":"deploy-check","correlationId":"deploy-check","reply":false,"payload":{"player":"'"$player"'","asker":"deploy-check"}}'
-answer=$(kubectl -n "$NS" run "placement-check-$RANDOM" --rm -i --restart=Never --quiet --image=natsio/nats-box:0.18.1 --command -- nats req -s nats://nats:4222 --timeout 10s bpvp.bus.placement.join "$request" 2>&1 | grep '^{' || true)
-spawn=$(jq -r '.payload.server // empty' <<<"$answer" 2>/dev/null | tr -d '\r')
-site=$(jq -r '.payload.site // empty' <<<"$answer" 2>/dev/null | tr -d '\r')
-if [[ -z $spawn || $site != spawn ]]; then
-  echo "FAIL: Placement did not send a new player to Spawn: ${answer:-no answer}" >&2
+# kubectl copies the pod's stdout and stderr as separate streams, so nats' log lines on stderr can land in the
+# middle of the reply. Only stdout is parsed, and stderr is kept for the failure message.
+errors=$(mktemp)
+reply=$(kubectl -n "$NS" run "placement-check-$RANDOM" --rm -i --restart=Never --quiet --image=natsio/nats-box:0.18.1 --command -- nats req -s nats://nats:4222 --timeout 10s bpvp.bus.placement.join "$request" 2>"$errors" || true)
+# nats req prints the first reply and exits, so it never prints two. kubectl run --rm -i can print a fast pod's output
+# twice, once attached and once from its logs, so identical answers count once. Two different answers would mean two
+# Placement instances answered, which only one may (CLANS-183).
+answers=$(jq -Rc 'fromjson? | select(type == "object" and (.payload | type) == "object")' <<<"$reply" | sort -u)
+if (( $(grep -c . <<<"$answers") > 1 )); then
+  echo "FAIL: Placement answered one question with different answers:" >&2
+  echo "$answers" >&2
   exit 1
 fi
+answer=$(head -n 1 <<<"$answers")
+spawn=$(jq -r '.payload.server // empty' <<<"$answer" 2>/dev/null)
+site=$(jq -r '.payload.site // empty' <<<"$answer" 2>/dev/null)
+if [[ -z $spawn || $site != spawn ]]; then
+  echo "FAIL: Placement did not send a new player to Spawn: ${answer:-no answer}" >&2
+  echo "$reply" >&2
+  cat "$errors" >&2
+  exit 1
+fi
+rm -f "$errors"
 for pod in $(kubectl -n "$NS" get pods -l app.kubernetes.io/component=proxy -o name); do
   grep -q "Added server '$spawn'" <(kubectl -n "$NS" logs "$pod" -c proxy) || { echo "FAIL: $pod does not know $spawn" >&2; exit 1; }
 done

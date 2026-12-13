@@ -21,7 +21,6 @@ import org.bukkit.entity.Zombie;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
@@ -94,7 +93,6 @@ class DominationKillScoringTest {
     }
 
     @Test
-    @Disabled("CLANS-230: the kill points stat is recorded against the player killed")
     @DisplayName("credits the kill points stat to the killer")
     void creditsTheKillPointsStatToTheKiller() {
         final PlayerMock killer = server.addPlayer();

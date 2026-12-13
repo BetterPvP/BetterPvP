@@ -175,7 +175,7 @@ public class EndingStateHandler {
             } else {
                 embedBuilder.field(EmbedField.builder()
                         .name("👥 Total Players")
-                        .value(String.valueOf(game.getParticipants().size()))
+                        .value(String.valueOf(winnerNames.size() + loserNames.size()))
                         .inline(true)
                         .build());
             }
@@ -208,7 +208,6 @@ public class EndingStateHandler {
 
             // Add footer
             embedBuilder.footer(new EmbedFooter("Champions Game Results", ""));
-            embedBuilder.color(Color.GREEN);
 
             // Send the webhook
             webhook.send(DiscordMessage.builder()

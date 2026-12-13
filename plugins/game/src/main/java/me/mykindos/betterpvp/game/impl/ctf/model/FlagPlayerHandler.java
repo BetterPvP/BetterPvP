@@ -70,16 +70,7 @@ public class FlagPlayerHandler implements HatProvider, ItemProvider, Lifecycled 
     }
     
     public void drop(Player holder) {
-        // Hotbar
-        cache.refundInventory(holder);
-
-        // Hat
-        hatController.broadcast(holder, true);
-
-        // Effect
-        effectManager.removeEffect(holder, EffectTypes.SLOWNESS, "FlagSlowness");
-        effectManager.removeEffect(holder, EffectTypes.SILENCE, "FlagSilence");
-        effectManager.removeEffect(holder, EffectTypes.GLOWING, "FlagGlowing");
+        release(holder);
 
         final GameTeamMapNativeStat.GameTeamMapNativeStatBuilder<?, ?> builder =  GameTeamMapNativeStat.builder()
                 .action(GameTeamMapNativeStat.Action.FLAG_DROP);
@@ -107,8 +98,22 @@ public class FlagPlayerHandler implements HatProvider, ItemProvider, Lifecycled 
     public void tearDown() {
         hatController.removeProvider(this);
 
+        // A match that ends mid-carry gives the carrier back what drop() would, without counting a drop.
         if (flag.getHolder() != null) {
-            effectManager.removeEffect(flag.getHolder(), EffectTypes.SLOWNESS, "Flag");
+            release(flag.getHolder());
         }
+    }
+
+    private void release(Player holder) {
+        // Hotbar
+        cache.refundInventory(holder);
+
+        // Hat
+        hatController.broadcast(holder, true);
+
+        // Effect
+        effectManager.removeEffect(holder, EffectTypes.SLOWNESS, "FlagSlowness");
+        effectManager.removeEffect(holder, EffectTypes.SILENCE, "FlagSilence");
+        effectManager.removeEffect(holder, EffectTypes.GLOWING, "FlagGlowing");
     }
 }

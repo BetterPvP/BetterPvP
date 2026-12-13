@@ -1,0 +1,177 @@
+package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.passives;
+
+import me.mykindos.betterpvp.champions.Champions;
+import me.mykindos.betterpvp.champions.champions.ChampionsManager;
+import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
+import me.mykindos.betterpvp.core.combat.events.DamageEvent;
+import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
+import me.mykindos.betterpvp.core.effects.EffectManager;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.entity.Arrow;
+import org.bukkit.entity.Player;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.mockito.Answers;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/**
+ * Barbed Arrows: an arrow marks whoever it hits, and the ranger's next melee hit on that target deals bonus damage and
+ * slows it, once. A mark fades if it isn't spent in time.
+ */
+@DisplayName("Barbed Arrows")
+class BarbedArrowsTest {
+
+    private static final double MELEE = 4.0;
+
+    private final ChampionsManager manager = mock(ChampionsManager.class);
+    private final EffectManager effects = mock(EffectManager.class);
+    private final ExtendedYamlConfiguration config = new ExtendedYamlConfiguration();
+    private ServerMock server;
+    private MockedStatic<JavaPlugin> plugin;
+    private PlayerMock ranger;
+    private PlayerMock target;
+    private BarbedArrows barbed;
+
+    @BeforeEach
+    void setUp() {
+        server = MockBukkit.mock();
+        // The slowness effect type looks Core up when it is first loaded
+        plugin = Mockito.mockStatic(JavaPlugin.class);
+        plugin.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(mock(Core.class, Answers.RETURNS_DEEP_STUBS));
+        when(manager.getEffects()).thenReturn(effects);
+        ranger = server.addPlayer();
+        target = server.addPlayer();
+        barbed = barbed(2);
+    }
+
+    @AfterEach
+    void tearDown() {
+        plugin.close();
+        MockBukkit.unmock();
+    }
+
+    @Test
+    @DisplayName("deals 1 bonus damage at level 1 and half a point more each level, with the defaults")
+    void defaultNumbers() {
+        assertEquals(1.0, barbed.getDamage(1));
+        assertEquals(1.5, barbed.getDamage(2));
+        assertEquals(4.0, barbed.getDamageResetTime(2));
+        assertEquals(1.5, barbed.getSlowDuration(2));
+    }
+
+    @Test
+    @DisplayName("a melee hit on a target an arrow marked deals the bonus and slows it")
+    void theMarkedTargetTakesTheBonus() {
+        barbed.onProjectileHit(arrowHit(target, ranger));
+
+        final DamageEvent hit = melee(target, ranger);
+        barbed.onHit(hit);
+
+        assertEquals(MELEE + barbed.getDamage(2), hit.getModifiedDamage(), 1e-9);
+        // Slowness I. Its length isn't pinned: the 1.5 second default is cut to 1 second (CLANS-233)
+        verify(effects).addEffect(eq(target), any(), eq(1), anyLong());
+    }
+
+    @Test
+    @DisplayName("the mark is spent by the first hit")
+    void theMarkIsSpentOnce() {
+        barbed.onProjectileHit(arrowHit(target, ranger));
+        barbed.onHit(melee(target, ranger));
+
+        final DamageEvent second = melee(target, ranger);
+        barbed.onHit(second);
+
+        assertEquals(MELEE, second.getModifiedDamage(), 1e-9);
+        verify(effects, times(1)).addEffect(any(), any(), anyInt(), anyLong());
+    }
+
+    @Test
+    @DisplayName("a hit on someone else, or without an arrow first, adds nothing")
+    void onlyTheMarkedTargetTakesIt() {
+        final PlayerMock bystander = server.addPlayer();
+        final DamageEvent unmarked = melee(target, ranger);
+        barbed.onHit(unmarked);
+
+        barbed.onProjectileHit(arrowHit(target, ranger));
+        final DamageEvent other = melee(bystander, ranger);
+        barbed.onHit(other);
+
+        assertEquals(MELEE, unmarked.getModifiedDamage(), 1e-9);
+        assertEquals(MELEE, other.getModifiedDamage(), 1e-9);
+        verify(effects, never()).addEffect(any(), any(), anyInt(), anyLong());
+    }
+
+    @Test
+    @DisplayName("a mark fades once its time is up")
+    void aMarkFades() throws InterruptedException {
+        config.set("skills.ranger.barbedarrows.damageResetTime", 0.0);
+        barbed = barbed(2);
+        barbed.onProjectileHit(arrowHit(target, ranger));
+
+        Thread.sleep(5);
+        barbed.updateBarbedData();
+        final DamageEvent hit = melee(target, ranger);
+        barbed.onHit(hit);
+
+        assertEquals(MELEE, hit.getModifiedDamage(), 1e-9);
+    }
+
+    @Test
+    @DisplayName("without the skill an arrow marks nobody")
+    void withoutTheSkillNothingIsMarked() {
+        barbed = barbed(0);
+        barbed.onProjectileHit(arrowHit(target, ranger));
+
+        final DamageEvent hit = melee(target, ranger);
+        barbed.onHit(hit);
+
+        assertEquals(MELEE, hit.getModifiedDamage(), 1e-9);
+    }
+
+    private BarbedArrows barbed(int level) {
+        final Champions champions = mock(Champions.class);
+        when(champions.getConfig("skills/skills")).thenReturn(config);
+        final BarbedArrows skill = new BarbedArrows(champions, manager) {
+            @Override
+            protected int getLevel(Player player) {
+                return level;
+            }
+        };
+        skill.loadConfig();
+        return skill;
+    }
+
+    private static DamageEvent arrowHit(Player damagee, Player shooter) {
+        final Arrow arrow = mock(Arrow.class);
+        final DamageSource source = mock(DamageSource.class);
+        when(source.isIndirect()).thenReturn(true);
+        when(source.getDirectEntity()).thenReturn(arrow);
+        return new DamageEvent(damagee, shooter, arrow, source,
+                new VanillaDamageCause(EntityDamageEvent.DamageCause.PROJECTILE), 6.0);
+    }
+
+    private static DamageEvent melee(Player damagee, Player damager) {
+        return new DamageEvent(damagee, damager, null,
+                new VanillaDamageCause(EntityDamageEvent.DamageCause.ENTITY_ATTACK), MELEE, "Melee");
+    }
+}

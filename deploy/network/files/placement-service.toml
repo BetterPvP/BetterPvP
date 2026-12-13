@@ -2,7 +2,8 @@
 nats_url = "nats://nats:4222"
 nats_token = ""
 prefix = "bpvp"
-replicas = 1
+# One copy of each bucket on every NATS node, so a node restart does not stop placement
+replicas = 3
 lease_ttl_seconds = 60
 default_role = "camp"
 kubernetes_url = "https://kubernetes.default.svc"

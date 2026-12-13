@@ -1,0 +1,90 @@
+name: Smoke test
+
+on:
+  pull_request:
+    branches: [ "camps/main", "camps/health" ]
+    # edited covers a stacked pull request that GitHub moves onto one of those branches when its base merges
+    types: [ opened, synchronize, reopened, edited ]
+  # The merge queue runs the bots on each queued group before it lands on camps/health
+  merge_group:
+    branches: [ "camps/health" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Bots on a real server
+    # An edit runs the suite only when it changed the base, not the title or description
+    if: github.event.action != 'edited' || github.event.changes.base != null
+    # On the job, so a skipped run from an edit never cancels one in progress
+    concurrency:
+      group: smoke-test-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # The image needs the paid jars in the plugin store. Pull requests from forks get no secrets.
+      - name: Check the plugin store
+        id: store
+        env:
+          KEY: ${{ secrets.PLUGIN_STORE_AWS_ACCESS_KEY_ID }}
+        run: |
+          if [[ -z $KEY ]]; then
+            echo "::warning::No plugin store credentials, so the smoke test is skipped. See tests/smoke-test/README.md"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-java@v4
+        if: steps.store.outputs.ready == 'true'
+        with:
+          java-version: '25'
+          distribution: temurin
+
+      - uses: gradle/actions/setup-gradle@v6
+        if: steps.store.outputs.ready == 'true'
+        with:
+          cache-disabled: true
+
+      - name: Restore Gradle dependencies
+        if: steps.store.outputs.ready == 'true'
+        uses: ./.github/actions/gradle-dependencies
+
+      # Without the private modules, so the suite builds on any branch
+      - name: Build the plugins
+        if: steps.store.outputs.ready == 'true'
+        run: ./gradlew shadowJar :smoke-test:smokeTestClasses --console=plain
+
+      - name: Stage the image
+        if: steps.store.outputs.ready == 'true'
+        env:
+          PLUGIN_STORE_BUCKET: ${{ vars.PLUGIN_STORE_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.PLUGIN_STORE_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.PLUGIN_STORE_AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.PLUGIN_STORE_REGION || 'us-east-2' }}
+        run: docker/server/stage.sh "$RUNNER_TEMP/image"
+
+      - name: Build the image
+        if: steps.store.outputs.ready == 'true'
+        run: docker build -q -t bpvp-server:smoke --build-arg "REVISION=$GITHUB_SHA" "$RUNNER_TEMP/image"
+
+      - name: Run the bots
+        if: steps.store.outputs.ready == 'true'
+        env:
+          SMOKE_IMAGE: bpvp-server:smoke
+        run: ./gradlew :smoke-test:smokeTest --console=plain
+
+      - name: Upload the server log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-server-log
+          path: |
+            tests/smoke-test/build/smoke-logs/
+            tests/smoke-test/build/reports/tests/
+          retention-days: 14

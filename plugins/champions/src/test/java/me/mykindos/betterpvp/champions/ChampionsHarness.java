@@ -1,0 +1,31 @@
+package me.mykindos.betterpvp.champions;
+
+import me.mykindos.betterpvp.core.framework.feature.MockBukkitGaps;
+import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
+
+/** Champions booted on its real component, see {@link PluginHarness}. */
+public final class ChampionsHarness {
+
+    private ChampionsHarness() {
+    }
+
+    /**
+     * Champions with only {@code features} enabled. With none, nothing is enabled, and a test reaches the services it
+     * needs through the component.
+     */
+    public static PluginHarness<Champions, ChampionsComponent> boot(Class<?>... features) {
+        // Several skills build item views as they are created
+        MockBukkitGaps.fillDefaultAttributeModifiers();
+        return PluginHarness.of(Champions.class)
+                .migrations("classpath:champions-migrations/postgres/", "champions")
+                .translations("translations.champions")
+                .only(features.length == 0 ? new Class<?>[]{NoFeature.class} : features)
+                .boot((plugin, core) -> DaggerChampionsComponent.factory().create(plugin, core),
+                        ChampionsComponent::features);
+    }
+
+    /** Matches no feature, so {@link PluginHarness.Builder#only} enables none. */
+    private static final class NoFeature {
+    }
+
+}

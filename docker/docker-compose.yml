@@ -39,6 +39,8 @@ services:
     command: ["java", "-jar", "/app/sessions-service.jar"]
     environment:
       SESSIONS_NATS_URL: nats://nats:4222
+      # One NATS node here, so the owner lease can only have one replica
+      SESSIONS_OWNER_REPLICAS: "1"
     volumes:
       - ../build/sessions-service.jar:/app/sessions-service.jar:ro
     depends_on:

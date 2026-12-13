@@ -1,0 +1,124 @@
+package me.mykindos.betterpvp.shops.shops.listeners;
+
+import me.mykindos.betterpvp.core.client.gamer.Gamer;
+import me.mykindos.betterpvp.core.client.gamer.properties.GamerProperty;
+import me.mykindos.betterpvp.core.components.shops.IShopItem;
+import me.mykindos.betterpvp.core.components.shops.ShopCurrency;
+import me.mykindos.betterpvp.core.components.shops.events.PlayerBuyItemEvent;
+import me.mykindos.betterpvp.core.components.shops.events.PlayerSellItemEvent;
+import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
+import me.mykindos.betterpvp.core.inventory.inventory.ReferencingInventory;
+import me.mykindos.betterpvp.shops.Shops;
+import me.mykindos.betterpvp.shops.ShopsComponent;
+import me.mykindos.betterpvp.shops.ShopsHarness;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Buying and selling at a shopkeeper reach the ledger and the player's inventory through the real listener. */
+class ShopListenerFlowTest {
+
+    private PluginHarness<Shops, ShopsComponent> harness;
+    private PlayerMock player;
+    private Gamer gamer;
+    private IShopItem cobblestone;
+
+    @BeforeEach
+    void setUp() {
+        harness = ShopsHarness.boot();
+        player = harness.join("Mason");
+        gamer = harness.client(player).getGamer();
+        // Fails with the load's own cause, rather than a null from a shop that was never filled
+        harness.getComponent().shopManager().whenLoaded().join();
+        cobblestone = harness.getComponent().shopManager().getShopItems("Block Merchant").stream()
+                .filter(item -> item.getItemKey().equals("minecraft:cobblestone"))
+                .findFirst().orElseThrow();
+    }
+
+    @AfterEach
+    void tearDown() {
+        if (harness != null) {
+            harness.close();
+        }
+    }
+
+    @Test
+    void buyingTakesTheCoinsAndHandsOverTheItems() {
+        gamer.saveProperty(GamerProperty.BALANCE, 100);
+
+        final PlayerBuyItemEvent event = buy(2);
+
+        assertFalse(event.isCancelled());
+        assertEquals(100 - 2 * cobblestone.getBuyPrice(), gamer.getBalance());
+        assertEquals(2, count(Material.COBBLESTONE));
+    }
+
+    @Test
+    void buyingWithoutEnoughCoinsChangesNothing() {
+        gamer.saveProperty(GamerProperty.BALANCE, cobblestone.getBuyPrice() - 1);
+
+        final PlayerBuyItemEvent event = buy(1);
+
+        assertTrue(event.isCancelled());
+        assertEquals("shops.purchase.insufficient-funds", event.getCancelReason());
+        assertEquals(cobblestone.getBuyPrice() - 1, gamer.getBalance());
+        assertEquals(0, count(Material.COBBLESTONE));
+    }
+
+    @Test
+    void sellingTakesTheItemsAndPaysForThem() {
+        player.getInventory().addItem(new ItemStack(Material.COBBLESTONE, 10));
+
+        final PlayerSellItemEvent event = sell(4);
+
+        assertFalse(event.isCancelled());
+        assertEquals(4 * cobblestone.getSellPrice(), gamer.getBalance());
+        assertEquals(6, count(Material.COBBLESTONE));
+    }
+
+    @Test
+    void sellingMoreThanThePlayerHasIsRefused() {
+        player.getInventory().addItem(new ItemStack(Material.COBBLESTONE, 3));
+
+        final PlayerSellItemEvent event = sell(4);
+
+        assertTrue(event.isCancelled());
+        assertEquals("shops.sell.not_enough_items", event.getCancelReason());
+        assertEquals(0, gamer.getBalance());
+        assertEquals(3, count(Material.COBBLESTONE));
+    }
+
+    private PlayerBuyItemEvent buy(int amount) {
+        final PlayerBuyItemEvent event = new PlayerBuyItemEvent(player, gamer, cobblestone,
+                new ItemStack(Material.COBBLESTONE), ShopCurrency.COINS);
+        event.setRequestedAmount(amount);
+        event.callEvent();
+        return event;
+    }
+
+    private PlayerSellItemEvent sell(int amount) {
+        final PlayerSellItemEvent event = new PlayerSellItemEvent(player, gamer, cobblestone,
+                ReferencingInventory.fromStorageContents(player.getInventory()), ShopCurrency.COINS);
+        event.setRequestedAmount(amount);
+        event.callEvent();
+        return event;
+    }
+
+    private int count(Material material) {
+        int total = 0;
+        for (ItemStack item : player.getInventory().getStorageContents()) {
+            if (item != null && item.getType() == material) {
+                total += item.getAmount();
+            }
+        }
+        return total;
+    }
+
+}

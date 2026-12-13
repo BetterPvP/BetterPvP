@@ -32,7 +32,8 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
-          cache-read-only: ${{ github.event_name != 'push' }}
+          cache-disabled: true
+      - name: Restore Gradle dependencies
+        uses: ./.github/actions/gradle-dependencies
       - name: Build with Gradle
         run: ./gradlew build

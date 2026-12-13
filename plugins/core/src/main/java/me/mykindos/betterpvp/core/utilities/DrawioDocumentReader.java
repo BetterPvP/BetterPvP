@@ -9,10 +9,12 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 
 public final class DrawioDocumentReader {
@@ -100,31 +102,36 @@ public final class DrawioDocumentReader {
         byte[] compressed = Base64.getDecoder().decode(trimmed);
 
         String result = tryInflate(compressed, true);
-        if (!result.isEmpty()) {
-            return result;
+        if (result.isEmpty()) {
+            result = tryInflate(compressed, false);
         }
-
-        result = tryInflate(compressed, false);
         if (!result.isEmpty()) {
-            return result;
+            // draw.io URL-encodes the graph (encodeURIComponent) before deflating it
+            return result.startsWith("<") ? result : URLDecoder.decode(result, StandardCharsets.UTF_8);
         }
 
         throw new IllegalArgumentException("Could not decompress draw.io diagram");
     }
 
-    private static String tryInflate(byte[] compressed, boolean nowrap) throws Exception {
+    /** The inflated text, or empty when the bytes aren't deflate data of this kind. */
+    private static String tryInflate(byte[] compressed, boolean nowrap) {
         Inflater inflater = new Inflater(nowrap);
         inflater.setInput(compressed);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buf = new byte[4096];
-        int n;
-        while (!inflater.finished() && !inflater.needsInput()) {
-            n = inflater.inflate(buf);
-            if (n > 0) {
-                out.write(buf, 0, n);
+        try {
+            while (!inflater.finished() && !inflater.needsInput()) {
+                int n = inflater.inflate(buf);
+                if (n > 0) {
+                    out.write(buf, 0, n);
+                }
             }
+            // Data that stops short of its end isn't a whole deflate stream of this kind
+            return inflater.finished() ? out.toString(StandardCharsets.UTF_8) : "";
+        } catch (DataFormatException e) {
+            return "";
+        } finally {
+            inflater.end();
         }
-        inflater.end();
-        return out.toString(StandardCharsets.UTF_8);
     }
 }

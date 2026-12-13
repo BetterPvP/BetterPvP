@@ -234,7 +234,7 @@ public class SmelterProcessingEngine {
     private boolean canAddResultItem(@NotNull ItemInstance result) {
         List<ItemInstance> currentResults = resultItems.getContent();
 
-        if (currentResults.stream().noneMatch(Objects::isNull)) {
+        if (currentResults.stream().noneMatch(Objects::nonNull)) {
             return true; // Empty, can add
         }
 

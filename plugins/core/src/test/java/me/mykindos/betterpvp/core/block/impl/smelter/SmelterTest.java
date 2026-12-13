@@ -19,7 +19,6 @@ import org.bukkit.World;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
@@ -184,7 +183,6 @@ class SmelterTest {
     }
 
     @Test
-    @Disabled("CLANS-256: a cast into a result slot holding another item adds to that item instead")
     @DisplayName("a cast waits while the result slot holds a different item")
     void aCastWaitsForADifferentItemToBeTaken() {
         final CastingMoldRecipeRegistry molds = mock(CastingMoldRecipeRegistry.class);

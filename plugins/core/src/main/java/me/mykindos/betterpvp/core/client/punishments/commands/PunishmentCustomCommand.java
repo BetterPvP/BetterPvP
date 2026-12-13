@@ -42,7 +42,7 @@ public class PunishmentCustomCommand extends Command implements IConsoleCommand 
         this.clientManager = clientManager;
         this.ruleManager = ruleManager;
         this.punishmentRepository = punishmentRepository;
-        aliases.add("a");
+        aliases.add("c");
     }
 
     @Override

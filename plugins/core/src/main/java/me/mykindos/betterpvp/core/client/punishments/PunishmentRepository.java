@@ -98,7 +98,7 @@ public class PunishmentRepository implements IRepository<Punishment> {
                 long punishedClientId = punishmentRecord.get(PUNISHMENTS.CLIENT);
                 UUID punishedClientUUID = UUID.fromString(punishmentRecord.get(CLIENTS.UUID));
                 IPunishmentType type = PunishmentTypes.getPunishmentType(punishmentRecord.get(PUNISHMENTS.TYPE));
-                Rule rule = ruleManager.getOrCustom(punishmentRecord.get(PUNISHMENTS.RULE).toLowerCase().replace('_', ' '));
+                Rule rule = ruleManager.getOrCustom(punishmentRecord.get(PUNISHMENTS.RULE).toLowerCase());
                 long applyTime = punishmentRecord.get(PUNISHMENTS.APPLY_TIME);
                 long expiryTime = punishmentRecord.get(PUNISHMENTS.EXPIRY_TIME);
                 String reason = punishmentRecord.get(PUNISHMENTS.REASON);

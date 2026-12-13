@@ -87,14 +87,14 @@ public class WeighedList<T> implements Iterable<T>{
     public T random(int weight) {
         Multimap<Integer, T> multimap = map.get(weight);
 
-        int totalWeight = multimap.keySet().stream().mapToInt(Integer::intValue).sum();
+        // Every element counts at its own weight, even when it shares that weight with others
+        int totalWeight = multimap.keys().stream().mapToInt(Integer::intValue).sum();
         int random = rnd.nextInt(totalWeight);
-        for (int key : multimap.keySet()) {
-            if (random <= key) {
-                final Object[] pool = multimap.get(key).toArray();
-                return (T) pool[rnd.nextInt(pool.length)];
+        for (Map.Entry<Integer, T> entry : multimap.entries()) {
+            if (random < entry.getKey()) {
+                return entry.getValue();
             }
-            random -= key;
+            random -= entry.getKey();
         }
         return null;
     }

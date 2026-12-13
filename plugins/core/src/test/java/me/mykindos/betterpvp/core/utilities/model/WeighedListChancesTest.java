@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.core.utilities.model;
 
 import me.mykindos.betterpvp.core.framework.customtypes.KeyValue;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.lang.ref.WeakReference;
@@ -111,7 +110,6 @@ class WeighedListChancesTest {
     }
 
     @Test
-    @Disabled("CLANS-264: random(weight) compares with <=, so the first weight it checks wins one roll too many")
     void elementsInACategoryAreDrawnInProportionToTheirWeights() {
         final WeighedList<String> list = new WeighedList<>();
         list.add(1, 1, "light");
@@ -124,7 +122,6 @@ class WeighedListChancesTest {
     }
 
     @Test
-    @Disabled("CLANS-264: elements sharing a weight split one share of it instead of each having it")
     void elementsWithTheSameWeightEachGetThatWeight() {
         final WeighedList<String> list = new WeighedList<>();
         list.add(1, 1, "a");

@@ -61,9 +61,16 @@ public class UpdateEventExecutor {
     }
 
     private void executeUpdateEvents() {
+        runDue(Bukkit.getCurrentTick());
+    }
 
+    /**
+     * Runs every ticker due at {@code currentTick}. Without rollover a ticker that fell behind runs once and its next
+     * run is counted from now, so the intervals it missed are skipped. With rollover its next run is counted from when
+     * it was due, so it runs again on each pass until it has caught up.
+     */
+    void runDue(int currentTick) {
         var updateTimers = new HashMap<Long, Integer>();
-        int currentTick = Bukkit.getCurrentTick();
         final boolean allowRollover = updaterConfig.get().isAllowRollover();
 
         for(var entry : updateEvents) {
@@ -73,16 +80,7 @@ public class UpdateEventExecutor {
             if (lastRunTick != null) {
                 if (lastRunTick <= currentTick) {
                     callUpdater(event, entry.getMethod(), entry.getInstance());
-
-                    // Depending on server performance, an update event running every tick may skip an interval.
-                    // Rollover lets the event carry on into the next interval.
-                    if (allowRollover) {
-                        updateTimers.put(event.delay(), currentTick + tickDelay);
-                    } else {
-                        if (!updateTimers.containsKey(event.delay())) {
-                            updateTimers.put(event.delay(), currentTick + tickDelay);
-                        }
-                    }
+                    updateTimers.put(event.delay(), (allowRollover ? lastRunTick : currentTick) + tickDelay);
                 }
             } else {
                 lastRunTimers.put(event.delay(), currentTick + tickDelay);

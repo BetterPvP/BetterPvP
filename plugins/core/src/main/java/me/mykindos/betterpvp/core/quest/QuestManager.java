@@ -152,7 +152,9 @@ public class QuestManager implements PlayerDataFlush {
     public List<QuestInstance> activeFor(Player player) {
         List<QuestInstance> result = new ArrayList<>();
         for (QuestInstance instance : active) {
-            if (scopeResolver.participates(player, instance.getScopeType(), instance.getScopeId())) {
+            // A completed instance stays in the list until it's saved and unloaded, but it's no longer active
+            if (instance.getStatus().equals(QuestInstance.STATUS_ACTIVE)
+                    && scopeResolver.participates(player, instance.getScopeType(), instance.getScopeId())) {
                 result.add(instance);
             }
         }
@@ -167,10 +169,7 @@ public class QuestManager implements PlayerDataFlush {
             return;
         }
 
-        final ScopeKey scope = scopeResolver.resolve(player, maybe.get().getScope());
-        final QuestInstance instance = findActive(questId, scope).orElseThrow();
-        completeQuest(player, instance, maybe.get());
-//        beginQuest(player, maybe.get(), true);
+        beginQuest(player, maybe.get(), true);
     }
 
     /**

@@ -36,7 +36,7 @@ public class GuiCreateWorld extends AbstractGui implements Windowed {
 
         setItem(10, new SetSeedButton());
         setItem(12, new VoidButton());
-        setItem(14, new CycleButton<>(World.Environment.values(), type -> switch (type) {
+        final CycleButton<World.Environment> dimension = new CycleButton<>(World.Environment.values(), type -> switch (type) {
             case NORMAL -> Material.GRASS_BLOCK;
             case NETHER -> Material.NETHERRACK;
             case THE_END -> Material.END_STONE;
@@ -46,8 +46,8 @@ public class GuiCreateWorld extends AbstractGui implements Windowed {
             case NETHER -> Component.text("Nether", TextColor.color(214, 92, 92));
             case THE_END -> Component.text("The End", TextColor.color(223, 224, 119));
             case CUSTOM -> Component.text("None", TextColor.color(82, 135, 209));
-        }), creator::environment));
-        setItem(16, new CycleButton<>(TYPES, type -> switch (type) {
+        }), creator::environment);
+        final CycleButton<WorldType> worldType = new CycleButton<>(TYPES, type -> switch (type) {
             case FLAT -> Material.SMALL_AMETHYST_BUD;
             case NORMAL -> Material.MEDIUM_AMETHYST_BUD;
             case LARGE_BIOMES -> Material.LARGE_AMETHYST_BUD;
@@ -59,7 +59,12 @@ public class GuiCreateWorld extends AbstractGui implements Windowed {
             case LARGE_BIOMES -> Component.text("Large Biomes", TextColor.color(245, 174, 113));
             case AMPLIFIED -> Component.text("Amplified", TextColor.color(247, 101, 82));
             default -> throw new IllegalArgumentException("World type not offered: " + type);
-        }), creator::type));
+        }), creator::type);
+        // A button only tells the creator on a click, so start the creator on what the buttons show
+        creator.environment(dimension.getCurrent());
+        creator.type(worldType.getCurrent());
+        setItem(14, dimension);
+        setItem(16, worldType);
         setItem(29, new StructuresButton());
         setItem(31, new HardcoreButton());
         setItem(36, new BackButton(previous));

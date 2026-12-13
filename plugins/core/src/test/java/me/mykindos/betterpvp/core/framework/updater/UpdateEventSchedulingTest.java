@@ -79,8 +79,8 @@ class UpdateEventSchedulingTest {
     }
 
     @Test
-    @DisplayName("Allowing rollover doesn't change when tickers run")
-    void rolloverMakesNoDifference() {
+    @DisplayName("On a server keeping up, allowing rollover doesn't change when tickers run")
+    void rolloverMakesNoDifferenceWithoutLag() {
         when(config.get()).thenReturn(new UpdaterConfig(true));
         final Recorder recorder = new Recorder();
         executor.register(recorder);
@@ -89,6 +89,39 @@ class UpdateEventSchedulingTest {
         server.getScheduler().performTicks(12);
 
         assertEquals(List.of(6, 10), recorder.everyFourTicks);
+    }
+
+    @Test
+    @DisplayName("Without rollover, a ticker that fell behind runs once and skips the intervals it missed")
+    void withoutRolloverALateTickerSkipsWhatItMissed() {
+        final Recorder recorder = new Recorder();
+        executor.register(recorder);
+
+        executor.runDue(1);
+        executor.runDue(17);
+        executor.runDue(18);
+        executor.runDue(19);
+        server.getScheduler().performOneTick();
+
+        assertEquals(1, recorder.everyFourTicks.size());
+    }
+
+    @Test
+    @DisplayName("With rollover, a ticker that fell behind runs again on each pass until it has caught up")
+    void withRolloverALateTickerCatchesUp() {
+        when(config.get()).thenReturn(new UpdaterConfig(true));
+        final Recorder recorder = new Recorder();
+        executor.register(recorder);
+
+        // By tick 17 it was due at 5, 9, 13 and 17, so the passes at 17 to 20 run one each and it's caught up
+        executor.runDue(1);
+        executor.runDue(17);
+        executor.runDue(18);
+        executor.runDue(19);
+        executor.runDue(20);
+        server.getScheduler().performOneTick();
+
+        assertEquals(4, recorder.everyFourTicks.size());
     }
 
     @Test

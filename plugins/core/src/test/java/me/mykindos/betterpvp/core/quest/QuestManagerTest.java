@@ -31,7 +31,6 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.plugin.PluginManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -146,7 +145,7 @@ class QuestManagerTest {
 
         manager.recordEvent(player, "trigger.talk", ANY, 1);
         assertEquals(List.of("hunt-done", "report-done", "reward"), ranIds());
-        assertEquals(QuestInstance.STATUS_COMPLETED, manager.activeFor(player).getFirst().getStatus());
+        assertTrue(manager.activeFor(player).isEmpty(), "a finished quest is no longer listed as active");
         verify(player, atLeastOnce()).sendMessage(any(Component.class));
     }
 
@@ -234,7 +233,7 @@ class QuestManagerTest {
         manager.recordEvent(player, "trigger.arrive", ANY, 1);
         gates.get(1).complete(true);
         assertEquals(List.of("after-gate", "reward"), ranIds());
-        assertEquals(QuestInstance.STATUS_COMPLETED, manager.activeFor(player).getFirst().getStatus());
+        assertTrue(manager.activeFor(player).isEmpty(), "a finished quest is no longer listed as active");
     }
 
     @Test
@@ -331,7 +330,6 @@ class QuestManagerTest {
     }
 
     @Test
-    @Disabled("CLANS-240: /quest start completes an active quest instead of starting one")
     @DisplayName("starting a quest by command starts it")
     void startingAQuestStartsIt() {
         load(quest("wolves", stage("hunt", objective("kill", "trigger.kill", 3))));
@@ -351,7 +349,6 @@ class QuestManagerTest {
     }
 
     @Test
-    @Disabled("CLANS-241: a finished quest stays in the player's active list until they rejoin")
     @DisplayName("a finished quest leaves the player's active list")
     void aFinishedQuestLeavesTheActiveList() {
         load(quest("once", stage("go", objective("step", "trigger.step", 1))));

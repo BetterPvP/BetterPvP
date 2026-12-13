@@ -68,7 +68,9 @@ public final class CompositeMatcher implements BlockMatcher {
     public @NotNull Set<Material> knownMaterials() {
         return switch (op) {
             case AND -> {
-                final Set<Material> acc = EnumSet.copyOf(children.get(0).knownMaterials());
+                // EnumSet.copyOf refuses an empty collection that isn't an EnumSet, so start empty and add
+                final Set<Material> acc = EnumSet.noneOf(Material.class);
+                acc.addAll(children.get(0).knownMaterials());
                 for (int i = 1; i < children.size(); i++) acc.retainAll(children.get(i).knownMaterials());
                 yield Set.copyOf(acc);
             }

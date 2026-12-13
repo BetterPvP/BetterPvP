@@ -186,9 +186,14 @@ public class WebConfigLoader {
 
         try {
             return future.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
-        } catch (InterruptedException | ExecutionException | TimeoutException e) {
-            log.error("Error or timeout when fetching config {}", configName, e).submit();
+        } catch (InterruptedException e) {
+            log.error("Interrupted while fetching config {}", configName, e).submit();
             Thread.currentThread().interrupt();
+            future.cancel(true);
+            return null;
+        } catch (ExecutionException | TimeoutException e) {
+            // The caller is usually the main thread, so a slow server must not leave it interrupted
+            log.error("Error or timeout when fetching config {}", configName, e).submit();
             future.cancel(true);
             return null;
         }

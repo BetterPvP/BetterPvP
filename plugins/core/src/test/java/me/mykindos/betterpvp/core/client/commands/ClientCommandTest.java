@@ -163,15 +163,29 @@ class ClientCommandTest {
     }
 
     @Test
-    @DisplayName("A non-operator admin can only move ranks above their own, so promoting a helper is refused")
-    void adminsAreRefusedBelowTheirRank() {
-        // The check is client rank < new rank, so an admin may only grant Developer and nothing below it
+    @DisplayName("A non-operator admin can move ranks below their own, but not grant their own rank or above")
+    void adminsMoveRanksBelowTheirOwn() {
         sub("promote").execute(staff, staffClient, "Target");
-        awaitKeys(staff, "core.command.client.promote.not_allowed");
-        assertEquals(Rank.HELPER, target.getRank());
+        awaitKeys(staff, "core.command.client.promote.success");
+        assertEquals(Rank.TRIAL_MOD, target.getRank());
 
         sub("demote").execute(staff, staffClient, "Target");
+        awaitKeys(staff, "core.command.client.demote.success");
+        assertEquals(Rank.HELPER, target.getRank());
+    }
+
+    @Test
+    @DisplayName("A non-operator admin can't make someone an admin, nor demote someone of their own rank")
+    void adminsAreRefusedAtOrAboveTheirRank() {
+        target.setRank(Rank.MODERATOR);
+        sub("promote").execute(staff, staffClient, "Target");
+        awaitKeys(staff, "core.command.client.promote.not_allowed");
+        assertEquals(Rank.MODERATOR, target.getRank());
+
+        target.setRank(Rank.ADMIN);
+        sub("demote").execute(staff, staffClient, "Target");
         awaitKeys(staff, "core.command.client.demote.not_allowed");
+        assertEquals(Rank.ADMIN, target.getRank());
         verify(clients, never()).save(target);
     }
 

@@ -8,7 +8,6 @@ import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
@@ -83,7 +82,6 @@ class SmelterFuelManagerTest {
     }
 
     @Test
-    @Disabled("CLANS-257: the last piece of fuel burns without heating the smelter")
     @DisplayName("the last piece of fuel still heats the smelter while it burns")
     void theLastPieceHeats() {
         final SmelterFuelManager fuel = new SmelterFuelManager(itemFactory, 60_000);
@@ -94,6 +92,22 @@ class SmelterFuelManagerTest {
         fuel.updatePerTick();
 
         assertEquals(2f, fuel.getTemperature());
+    }
+
+    @Test
+    @DisplayName("the smelter heats toward the burning piece's maximum, not the next piece's")
+    void heatsTowardTheBurningPiece() {
+        final SmelterFuelManager fuel = new SmelterFuelManager(itemFactory, 60_000);
+        fuel.getFuelItems().setContent(List.of(fuel(stack(1), 1_000, 5)));
+        assertTrue(fuel.tryConsumeFuel(location));
+        fuel.getFuelItems().setContent(List.of(fuel(stack(1), 1_000, 100)));
+
+        fuel.updatePerTick();
+        fuel.updatePerTick();
+        fuel.updatePerTick();
+        fuel.updatePerTick();
+
+        assertEquals(5f, fuel.getTemperature());
     }
 
     private ItemInstance fuel(ItemStack stack, long burnTime, float maxTemperature) {

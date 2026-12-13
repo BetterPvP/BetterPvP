@@ -149,8 +149,8 @@ class WebConfigLoaderTest {
     }
 
     @Test
-    @DisplayName("A fetch slower than the timeout leaves the local file, and the calling thread is left interrupted")
-    void aSlowServerTimesOutAndInterruptsTheCaller() {
+    @DisplayName("A fetch slower than the timeout leaves the local file, and the calling thread isn't interrupted")
+    void aSlowServerTimesOutWithoutInterruptingTheCaller() {
         answers.put("/configs/clans-1/shops.yml", "tax: 7\n");
         // A fetch that never runs is as slow as a fetch can be, so only the timeout can end the wait
         final Executor neverRuns = task -> { };
@@ -160,7 +160,7 @@ class WebConfigLoaderTest {
         final ExtendedYamlConfiguration config = loader.loadConfig("shops", local);
 
         assertEquals(5, config.getInt("tax"));
-        assertTrue(Thread.currentThread().isInterrupted());
+        assertFalse(Thread.currentThread().isInterrupted());
     }
 
     private WebConfigLoader loader(String path) {

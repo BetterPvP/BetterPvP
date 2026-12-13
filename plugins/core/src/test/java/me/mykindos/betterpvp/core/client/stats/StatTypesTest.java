@@ -4,6 +4,7 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.stats.impl.ClientStat;
+import me.mykindos.betterpvp.core.client.stats.impl.GenericStat;
 import me.mykindos.betterpvp.core.client.stats.impl.IStat;
 import me.mykindos.betterpvp.core.client.stats.impl.champions.ChampionsSkillStat;
 import me.mykindos.betterpvp.core.client.stats.impl.champions.RoleStat;
@@ -114,7 +115,7 @@ class StatTypesTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("samples")
-    @DisplayName("A stat saved as its type and JSON data is read back as an equal stat, except a clan stat's id")
+    @DisplayName("A stat saved as its type and JSON data is read back as an equal stat")
     void aSavedStatIsReadBack(IStat stat) {
         final JSONObject saved = new JSONObject(stat.getJsonData().toString());
         if (stat instanceof GameTeamMapStat game) {
@@ -124,16 +125,8 @@ class StatTypesTest {
 
         final IStat read = builder.getStatForStatData(stat.getStatType(), saved);
 
-        assertEquals(afterLoad(stat), read, saved + " read as " + read.getJsonData());
+        assertEquals(stat, read, saved + " read as " + read.getJsonData());
         assertEquals(stat.getStatType(), read.getStatType());
-    }
-
-    /** What reading a stat back gives today: a clan stat loses its clan id (CLANS-252). */
-    private static IStat afterLoad(IStat stat) {
-        if (stat instanceof ClanWrapperStat clan) {
-            return ClanWrapperStat.builder().clanName(clan.getClanName()).wrappedStat(clan.getWrappedStat()).build();
-        }
-        return stat;
     }
 
     @ParameterizedTest(name = "{0}")
@@ -145,9 +138,7 @@ class StatTypesTest {
         assertFalse(stat.getSimpleName().isBlank());
         assertFalse(stat.getQualifiedName().isBlank());
         assertTrue(stat.containsStat(stat));
-        // A generic damage or effect stat needs the cause or effect name it leaves out, so covers nothing (CLANS-253)
-        final boolean coveredToday = !(stat instanceof DamageStat || stat instanceof EffectDurationStat);
-        assertEquals(coveredToday, stat.getGenericStat().containsStat(stat), stat.getGenericStat().getQualifiedName());
+        assertTrue(stat.getGenericStat().containsStat(stat), stat.getGenericStat().getQualifiedName());
     }
 
     @ParameterizedTest(name = "{0}")
@@ -178,6 +169,25 @@ class StatTypesTest {
         // A composite stat (Healing Dealt) is made of others and isn't one of its own parts
         assertEquals(stat.isSavable(), stat.getGenericStat().containsStat(stat));
         assertTrue(stat.getStat(container, StatFilterType.ALL, null) >= (stat.isSavable() ? 2_000L : 0L));
+    }
+
+    @Test
+    @DisplayName("A damage dealt achievement's stat covers a hit of any cause, but not damage taken")
+    void aGenericDamageStatCoversEveryCause() {
+        final GenericStat watched = new GenericStat(DamageStat.builder().relation(Relation.DEALT).type(Type.AMOUNT).build());
+
+        assertTrue(watched.containsStat(DamageStat.builder().relation(Relation.DEALT).type(Type.AMOUNT).damageCause(FALL).build()));
+        assertFalse(watched.containsStat(DamageStat.builder().relation(Relation.RECEIVED).type(Type.AMOUNT).damageCause(FALL).build()));
+    }
+
+    @Test
+    @DisplayName("A generic effect stat covers every effect name of its type, and a named one only its own")
+    void aGenericEffectStatCoversEveryName() {
+        final EffectDurationStat cut = EffectDurationStat.builder().relation(Relation.DEALT).effectType("BLEED").effectName("Cut").build();
+        final EffectDurationStat gash = EffectDurationStat.builder().relation(Relation.DEALT).effectType("BLEED").effectName("Gash").build();
+
+        assertTrue(cut.getGenericStat().containsStat(gash));
+        assertFalse(cut.containsStat(gash));
     }
 
     @Test

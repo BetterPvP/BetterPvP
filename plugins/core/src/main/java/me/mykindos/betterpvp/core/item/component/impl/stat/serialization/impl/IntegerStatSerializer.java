@@ -143,8 +143,8 @@ public class IntegerStatSerializer implements StatSerializer<ItemStat<Integer>>,
         Integer effectiveMin = handler.add(baseRangeMin, modifier);
         Integer range = handler.subtract(rangeMax, effectiveMin);
 
-        // value = effectiveMin + (relativeValue * range)
-        Integer delta = handler.fromDouble(handler.toDouble(range) * relativeValue);
+        // value = effectiveMin + (relativeValue * range), rounded so floating-point error can't lower it by one
+        Integer delta = handler.fromDouble(Math.round(handler.toDouble(range) * relativeValue));
         return handler.add(effectiveMin, delta);
     }
 } 

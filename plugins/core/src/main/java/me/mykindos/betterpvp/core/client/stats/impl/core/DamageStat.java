@@ -139,7 +139,8 @@ public class DamageStat implements IBuildableStat {
     public boolean containsStat(IStat otherStat) {
         if (!(otherStat instanceof DamageStat other)) return false;
         if ((relation != other.relation) || (type != other.type)) return false;
-        return (damageCause != null && damageCause.equals(other.damageCause));
+        // A stat with no cause is the generic one and covers every cause
+        return damageCause == null || damageCause.equals(other.damageCause);
     }
 
     /**

@@ -105,7 +105,7 @@ class AchievementCompletionsTest {
     }
 
     @Test
-    @DisplayName("A change to a watched stat finds the achievement, and a damage stat finds no damage achievement (CLANS-253)")
+    @DisplayName("A change to a watched stat finds the achievement, and damage of any cause finds the damage achievement")
     void theManagerFindsAchievementsByStat() {
         final PlayerKillsAchievement kills = registered(new PlayerKillsAchievement("kills_index", 5));
         final DamageDealtAchievement damage = registered(new DamageDealtAchievement("damage_index", 100));
@@ -113,7 +113,7 @@ class AchievementCompletionsTest {
         assertEquals(Set.of(kills), manager.getAchievementsForStat(ClientStat.PLAYER_KILLS));
         final DamageStat dealt = DamageStat.builder().relation(Relation.DEALT).type(Type.AMOUNT)
                 .damageCause(mock(DamageCause.class)).build();
-        assertTrue(manager.getAchievementsForStat(dealt).isEmpty(), damage.getName());
+        assertEquals(Set.of(damage), manager.getAchievementsForStat(dealt));
     }
 
     @Test

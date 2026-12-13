@@ -141,7 +141,8 @@ public class EffectDurationStat implements IBuildableStat {
     public boolean containsStat(IStat otherStat) {
         if (!(otherStat instanceof EffectDurationStat other)) return false;
         if ((relation != other.relation) || (!effectType.equals(other.effectType))) return false;
-        return (!Strings.isNullOrEmpty(effectName) && effectName.equals(other.effectName));
+        // A stat with no effect name is the generic one and covers every name
+        return Strings.isNullOrEmpty(effectName) || effectName.equals(other.effectName);
     }
 
     /**

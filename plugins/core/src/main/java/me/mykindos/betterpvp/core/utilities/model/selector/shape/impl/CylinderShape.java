@@ -68,6 +68,11 @@ public record CylinderShape(
         Vector originPos = origin.getPosition();
         Vector axis = getAxisDirection(origin);
 
+        // A box wholly past the flat top or bottom is outside, however close it is to the axis
+        if (!overlapsAlongAxis(box, originPos, axis)) {
+            return false;
+        }
+
         // The cylinder's axis segment endpoints
         Vector axisStart = originPos.clone().subtract(axis.clone().multiply(halfHeight));
         Vector axisEnd = originPos.clone().add(axis.clone().multiply(halfHeight));
@@ -79,15 +84,24 @@ public record CylinderShape(
         Vector relative = closestOnBox.clone().subtract(originPos);
         double heightOnAxis = relative.dot(axis);
 
-        // Clamp height to cylinder bounds
-        double clampedHeight = Math.max(-halfHeight, Math.min(halfHeight, heightOnAxis));
+        // The box reaches into the height of the cylinder, so only the distance from the axis decides
+        Vector perpendicular = relative.clone().subtract(axis.clone().multiply(heightOnAxis));
+        return perpendicular.lengthSquared() <= radius * radius;
+    }
 
-        // Find the closest point on the axis segment to the box point
-        Vector closestOnAxis = originPos.clone().add(axis.clone().multiply(clampedHeight));
-
-        // Check if the distance is within radius
-        double distanceSquared = closestOnBox.distanceSquared(closestOnAxis);
-        return distanceSquared <= radius * radius;
+    private boolean overlapsAlongAxis(BoundingBox box, Vector originPos, Vector axis) {
+        double min = Double.POSITIVE_INFINITY;
+        double max = Double.NEGATIVE_INFINITY;
+        for (double x : new double[]{box.getMinX(), box.getMaxX()}) {
+            for (double y : new double[]{box.getMinY(), box.getMaxY()}) {
+                for (double z : new double[]{box.getMinZ(), box.getMaxZ()}) {
+                    double height = new Vector(x, y, z).subtract(originPos).dot(axis);
+                    min = Math.min(min, height);
+                    max = Math.max(max, height);
+                }
+            }
+        }
+        return max >= -halfHeight && min <= halfHeight;
     }
 
     /**

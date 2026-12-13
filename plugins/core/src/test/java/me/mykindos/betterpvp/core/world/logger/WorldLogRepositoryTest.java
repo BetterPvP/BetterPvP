@@ -10,7 +10,6 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -117,7 +116,6 @@ class WorldLogRepositoryTest {
     }
 
     @Test
-    @Disabled("CLANS-259: a log with no metadata stops the inspected list at that row")
     @DisplayName("a log with no metadata still shows, along with the older logs after it")
     void aLogWithoutMetadataStillShows() {
         final Instant now = Instant.now();

@@ -12,7 +12,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
@@ -145,9 +144,15 @@ class WorldLogFormattersTest {
     }
 
     @Test
-    @Disabled("CLANS-289: despawns are logged under ITEM_DEPSAWN, which no formatter reads")
     @DisplayName("a despawn is logged under the action its formatter reads")
     void despawnActionMatches() {
-        assertEquals(new ItemDespawnWorldLogFormatter().requiredAction(), WorldLogAction.ITEM_DEPSAWN.name());
+        assertEquals(new ItemDespawnWorldLogFormatter().requiredAction(), WorldLogAction.ITEM_DESPAWN.name());
+    }
+
+    @Test
+    @DisplayName("a despawn saved under the old misspelt action reads back as a despawn")
+    void misspeltDespawnReadsBack() {
+        assertEquals(WorldLogAction.ITEM_DESPAWN, WorldLogAction.fromStored("ITEM_DEPSAWN"));
+        assertEquals(WorldLogAction.BLOCK_PLACE, WorldLogAction.fromStored("BLOCK_PLACE"));
     }
 }

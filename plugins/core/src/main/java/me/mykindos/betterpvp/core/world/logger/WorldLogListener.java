@@ -209,7 +209,7 @@ public class WorldLogListener implements Listener {
         WorldLog log = WorldLog.builder()
                 .location(event.getLocation())
                 .material(itemStack.getType())
-                .action(WorldLogAction.ITEM_DEPSAWN)
+                .action(WorldLogAction.ITEM_DESPAWN)
                 .itemMetadata(itemStack)
                 .build();
 
@@ -268,6 +268,7 @@ public class WorldLogListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onInventoryMove(InventoryClickEvent event) {
+        if (event.isCancelled()) return;
         if (event.getWhoClicked() instanceof Player player) {
             if (event.getAction().name().contains("PLACE") && !event.getSlotType().equals(InventoryType.SlotType.FUEL) && event.getClickedInventory() != null) {
                 placeItemLogic(player, Objects.requireNonNull(event.getClickedInventory()), event.getCursor());

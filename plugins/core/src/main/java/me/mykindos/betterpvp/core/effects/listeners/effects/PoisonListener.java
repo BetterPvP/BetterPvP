@@ -75,12 +75,12 @@ public class PoisonListener implements Listener {
                 data.setNextTick(System.currentTimeMillis() + interval);
 
                 if (damagee.getHealth() <= 2) {
-                    return;
+                    continue;
                 }
 
                 final Effect poison = effectManager.getEffect(damagee, EffectTypes.POISON).orElse(null);
                 if (poison == null) {
-                    return;
+                    continue;
                 }
 
                 double damage = EffectTypes.POISON.getDamage(amplifier);

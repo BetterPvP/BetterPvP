@@ -6,7 +6,7 @@ How the network on `camps/main` fits together. Setup and operations are in `depl
 
 ![Runtime: proxies, Paper fleets, NATS, services, Postgres and Agones](images/network-runtime.png)
 
-The proxies, the Paper servers and the services only talk to each other over NATS. The direct links are Placement to the Agones API, and the servers, `clans-service` and `ledger-service` to Postgres. Everything except the Paper servers runs on core nodes, in the `bpvp` namespace.
+The proxies, the Paper servers and the services only talk to each other over NATS. The direct links are Placement to the Agones API, `files-service` to the Kubernetes API, and the servers, `clans-service` and `ledger-service` to Postgres. Everything except the Paper servers runs on core nodes, in the `bpvp` namespace.
 
 ## A player joining
 
@@ -47,6 +47,7 @@ The numbers come from `fleets` in `deploy/network/values.yaml`.
 | `sessions-service` | Keeps the lease on which server owns each player, and which proxy each account is on. Only the instance holding the `<prefix>-sessions-owner` key answers, and rollouts replace the pod instead of overlapping two | in memory, rebuilt from heartbeats |
 | `clans-service` | Applies clan changes one at a time and announces each one. Runs as a single replica to keep that order | `betterpvp` database |
 | `ledger-service` | Keeps balances and postings. Each call is all or nothing | `ledger` database |
+| `files-service` | A web page to browse, download and upload files in any running pod, such as a log or a world saved in game. It runs commands in the pod through the Kubernetes API, and listens only on its own 127.0.0.1, so only a port-forward reaches it | nothing |
 
 ## Shared state on NATS
 
@@ -63,4 +64,4 @@ The numbers come from `fleets` in `deploy/network/values.yaml`.
 | `game` | `betterpvp.net/game=true` | Paper servers, about 2.5 GB each, on ports 7000 to 8000 |
 | `all` | both | Everything, for a small cluster or a local k3d box |
 
-Prometheus scrapes port 9464 on every server and service, and Alloy sends every pod's log to Loki. Grafana and Headlamp run alongside them in the `monitoring` namespace.
+Prometheus scrapes port 9464 on every server and service, and Alloy sends every pod's log to Loki. Grafana and Headlamp run alongside them in the `monitoring` namespace. The web pages, including the files page on port 4477, are reached through port-forwards, as `deploy/README.md` (Web UIs) describes.

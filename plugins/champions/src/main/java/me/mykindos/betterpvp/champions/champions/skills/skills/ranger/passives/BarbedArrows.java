@@ -154,7 +154,7 @@ public class BarbedArrows extends Skill implements PassiveSkill, DamageSkill {
 
             double extraDamage = barbedData.damage;
             event.addModifier(new SkillDamageModifier.Flat(this, extraDamage));
-            championsManager.getEffects().addEffect(damagee, EffectTypes.SLOWNESS, slownessStrength, (long) slowDuration * 1000L);
+            championsManager.getEffects().addEffect(damagee, EffectTypes.SLOWNESS, slownessStrength, (long) (slowDuration * 1000L));
 
             UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.ranger.barbed-arrows.extra-damage", getDisplayName().color(NamedTextColor.GREEN), Component.text(String.valueOf(extraDamage), NamedTextColor.YELLOW));
             player.playSound(player.getLocation(), Sound.ENTITY_BREEZE_JUMP, 1.0f, 1.0f);

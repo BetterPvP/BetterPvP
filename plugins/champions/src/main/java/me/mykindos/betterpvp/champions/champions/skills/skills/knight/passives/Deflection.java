@@ -108,7 +108,7 @@ public class Deflection extends Skill implements PassiveSkill, DefensiveSkill {
         int level = getLevel(player);
         if (level > 0) {
             int charge = charges.remove(player.getUniqueId());
-            event.addModifier(new SkillDamageModifier.Flat(this, -charge));;
+            event.addModifier(new SkillDamageModifier.Flat(this, -charge * getDamageReductionPerCharge(level)));
 
         }
     }
@@ -121,8 +121,8 @@ public class Deflection extends Skill implements PassiveSkill, DefensiveSkill {
             if (level > 0) {
                 if (charges.containsKey(cur.getUniqueId())) {
                     Gamer gamer = championsManager.getClientManager().search().online(cur).getGamer();
-                    if (UtilTime.elapsed(gamer.getLastDamaged(), (long) getTimeOutOfCombat(level) * 1000)) {
-                        if (!championsManager.getCooldowns().use(cur, getName(), getTimeBetweenCharges(level), false)) return;
+                    if (UtilTime.elapsed(gamer.getLastDamaged(), (long) (getTimeOutOfCombat(level) * 1000))) {
+                        if (!championsManager.getCooldowns().use(cur, getName(), getTimeBetweenCharges(level), false)) continue;
                         int charge = charges.get(cur.getUniqueId());
                         if (charge < getMaxCharges(level)) {
                             charge = Math.min(getMaxCharges(level), charge + 1);

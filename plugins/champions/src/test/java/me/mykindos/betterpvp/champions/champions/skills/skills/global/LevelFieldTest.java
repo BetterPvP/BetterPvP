@@ -31,7 +31,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * Level Field: a player fighting outnumbered within 6 blocks deals 1 more damage and takes 1 less for each enemy
+ * Level Field: a player fighting outnumbered within 6 blocks, and 2 more each level, deals 1 more damage and takes 1 less for each enemy
  * more than their side has, up to 2 enemies at level 1 and one more each level. Mobs count as half an enemy.
  */
 @DisplayName("Level Field")
@@ -142,6 +142,21 @@ class LevelFieldTest {
         player(-10);
 
         assertEquals(HIT, attack(enemy), 1e-9);
+    }
+
+    @Test
+    @DisplayName("each level counts enemies 2 blocks further out, as the description and action bar show (CLANS-234)")
+    void radiusGrowsWithLevel() {
+        final Player enemy = player(2);
+        player(7);
+        player(-7);
+
+        assertEquals(HIT, attack(enemy), 1e-9);
+
+        field = field(2);
+        assertEquals(8.0, field.getRadius(2));
+        assertEquals(HIT + 2, attack(enemy), 1e-9);
+        assertEquals(HIT - 2, defend(enemy), 1e-9);
     }
 
     @Test

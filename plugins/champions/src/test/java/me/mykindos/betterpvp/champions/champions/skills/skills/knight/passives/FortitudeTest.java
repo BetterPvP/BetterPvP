@@ -85,6 +85,24 @@ class FortitudeTest {
     }
 
     @Test
+    @DisplayName("a hit that isn't a multiple of 2.5 is healed back exactly, the last step healing only what is left (CLANS-254)")
+    void healsNoMoreThanTheHit() throws InterruptedException {
+        knight.setHealth(10);
+        fortitude.onHit(hit(6.0));
+
+        healTicks(5);
+
+        assertEquals(16.0, knight.getHealth(), 1e-9);
+
+        knight.setHealth(10);
+        fortitude.onHit(hit(1.0));
+
+        healTicks(3);
+
+        assertEquals(11.0, knight.getHealth(), 1e-9);
+    }
+
+    @Test
     @DisplayName("a hit bigger than the cap is only healed up to the cap")
     void capped() throws InterruptedException {
         knight.setHealth(5);

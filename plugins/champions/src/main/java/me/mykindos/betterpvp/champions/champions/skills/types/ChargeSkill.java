@@ -49,8 +49,10 @@ public abstract class ChargeSkill extends ChannelSkill {
 
             // Check if they still are blocking and charge
             if (shouldCancelCharge(player, charge, level)) {
-                cancel(player);
+                // Through the iterator first, since cancel's own removal would break this loop
                 iterator.remove();
+                cancel(player);
+                continue;
             }
             switch (getTickBehavior(player, charge, level)) {
                 case TICK -> {

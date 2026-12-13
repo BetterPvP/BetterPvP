@@ -61,16 +61,21 @@ class DefensiveStanceTest {
         when(manager.getEnergy()).thenReturn(energy);
         when(clients.search().online(knight).getGamer()).thenReturn(gamer);
         when(gamer.isHoldingRightClick()).thenReturn(true);
+        stance = stance(new ExtendedYamlConfiguration());
+    }
+
+    private DefensiveStance stance(ExtendedYamlConfiguration config) {
         final Champions champions = mock(Champions.class);
-        when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        stance = new DefensiveStance(champions, manager, processor) {
+        when(champions.getConfig("skills/skills")).thenReturn(config);
+        final DefensiveStance skill = new DefensiveStance(champions, manager, processor) {
             @Override
             protected int getLevel(Player player) {
                 return 1;
             }
         };
-        stance.loadConfig();
-        stance.activate(knight, 1);
+        skill.loadConfig();
+        skill.activate(knight, 1);
+        return skill;
     }
 
     @AfterEach
@@ -102,6 +107,40 @@ class DefensiveStanceTest {
 
         assertEquals(HIT, hit.getModifiedDamage(), 1e-9);
         verify(processor, never()).processDamageEvent(any());
+    }
+
+    @Test
+    @DisplayName("the default 180° arc blocks a hit from 75° to the side, and not one from 100° (CLANS-237)")
+    void theArcIsTheConfiguredAngle() {
+        final DamageEvent side = melee(attackerAround(75));
+        stance.onDamage(side);
+        assertEquals(0.0, side.getModifiedDamage(), 1e-9);
+
+        final DamageEvent behindTheSide = melee(attackerAround(100));
+        stance.onDamage(behindTheSide);
+        assertEquals(HIT, behindTheSide.getModifiedDamage(), 1e-9);
+    }
+
+    @Test
+    @DisplayName("set to block melee and arrows, it blocks both and nothing else (CLANS-237)")
+    void meleeAndArrows() {
+        final ExtendedYamlConfiguration config = new ExtendedYamlConfiguration();
+        config.set("skills.knight.defensivestance.blocksArrow", true);
+        stance = stance(config);
+
+        final DamageEvent hit = melee(attackerAt(0.5, 3.5));
+        stance.onDamage(hit);
+        assertEquals(0.0, hit.getModifiedDamage(), 1e-9);
+
+        final DamageEvent arrow = new DamageEvent(knight, attackerAt(0.5, 3.5), null,
+                new VanillaDamageCause(EntityDamageEvent.DamageCause.PROJECTILE), HIT, "Arrow");
+        stance.onDamage(arrow);
+        assertEquals(0.0, arrow.getModifiedDamage(), 1e-9);
+
+        final DamageEvent fall = new DamageEvent(knight, attackerAt(0.5, 3.5), null,
+                new VanillaDamageCause(EntityDamageEvent.DamageCause.FALL), HIT, "Fall");
+        stance.onDamage(fall);
+        assertEquals(HIT, fall.getModifiedDamage(), 1e-9);
     }
 
     @Test
@@ -147,6 +186,12 @@ class DefensiveStanceTest {
         final PlayerMock attacker = server.addPlayer();
         attacker.teleport(new Location(knight.getWorld(), x, 64, z));
         return attacker;
+    }
+
+    /** An attacker 3 blocks away, the given number of degrees off the knight's facing. */
+    private PlayerMock attackerAround(double degrees) {
+        final double radians = Math.toRadians(degrees);
+        return attackerAt(0.5 + 3 * Math.sin(radians), 0.5 + 3 * Math.cos(radians));
     }
 
     private DamageEvent melee(Player attacker) {

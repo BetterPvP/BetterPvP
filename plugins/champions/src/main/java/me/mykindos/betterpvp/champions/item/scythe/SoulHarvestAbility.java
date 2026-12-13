@@ -461,7 +461,7 @@ public class SoulHarvestAbility extends AbstractInteraction implements Listener,
         if (lastDamager.getDamager() instanceof Player attacker && cause.getCategories().contains(DamageCauseCategory.MELEE) && scythe.isHoldingWeapon(attacker)
                 && event.getEntity() instanceof Player) {
             final ScytheData data = playerData.get(attacker.getUniqueId());
-            final boolean success = data.gainSoul(soulCount);
+            final boolean success = data != null && data.gainSoul(soulCount);
             if (success) {
                 data.playHarvest(null);
             }
@@ -492,8 +492,12 @@ public class SoulHarvestAbility extends AbstractInteraction implements Listener,
         itemFactory.fromItemStack(damager.getInventory().getItemInMainHand()).ifPresent(item -> {
             if (item.getBaseItem() != scythe) return;
 
+            // A restricted use drops the wielder's data while they keep holding the scythe, so they have no souls
+            final ScytheData data = getPlayerData().get(damager.getUniqueId());
+            if (data == null) return;
+
             // Apply bonus damage based on soul count
-            double soulCount =  getPlayerData().get(damager.getUniqueId()).getSoulCount();
+            double soulCount = data.getSoulCount();
             double maxSouls = getMaxSouls();
 
             // Calculate and apply bonus damage

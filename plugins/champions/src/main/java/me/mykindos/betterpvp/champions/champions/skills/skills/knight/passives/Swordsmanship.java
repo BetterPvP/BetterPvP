@@ -127,8 +127,8 @@ public class Swordsmanship extends Skill implements PassiveSkill, OffensiveSkill
             if (level > 0) {
                 if (charges.containsKey(cur)) {
                     Gamer gamer = championsManager.getClientManager().search().online(cur).getGamer();
-                    if (UtilTime.elapsed(gamer.getLastDamaged(), (long) getTimeOutOfCombat(level))) {
-                        if (!championsManager.getCooldowns().use(cur, getName(), timeBetweenCharges, false)) return;
+                    if (UtilTime.elapsed(gamer.getLastDamaged(), (long) (getTimeOutOfCombat(level) * 1000))) {
+                        if (!championsManager.getCooldowns().use(cur, getName(), timeBetweenCharges, false)) continue;
                         int charge = charges.get(cur);
                         if (charge < level) {
                             charge = Math.min(level, charge + 1);

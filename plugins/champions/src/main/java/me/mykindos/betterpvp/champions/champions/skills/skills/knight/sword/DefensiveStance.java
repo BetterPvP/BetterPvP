@@ -119,7 +119,8 @@ public class DefensiveStance extends ChannelSkill implements CooldownSkill, Inte
     public void onDamage(DamageEvent event) {
         if (event.isCancelled()) return;
         if (blocksMelee && blocksArrow) {
-            if (!(event.getBukkitCause() == DamageCause.ENTITY_ATTACK || event.getBukkitCause() != DamageCause.PROJECTILE)) return;
+            if (!(event.getCause().getCategories().contains(DamageCauseCategory.MELEE)
+                    || event.getBukkitCause() == DamageCause.PROJECTILE)) return;
         } else if (blocksMelee) {
             if (!event.getCause().getCategories().contains(DamageCauseCategory.MELEE)) return;
         } else if (blocksArrow) {
@@ -139,11 +140,9 @@ public class DefensiveStance extends ChannelSkill implements CooldownSkill, Inte
             look.normalize();
 
             Vector from = UtilVelocity.getTrajectory(player, event.getDamager());
-            from.normalize();
 
-            //frontal block angle is in total, divide in half to get side
-            double threshold = 1 - Math.cos(Math.toRadians(getFrontalBlockAngle(level) / 2));
-            if (look.subtract(from).length() > threshold) {
+            // The frontal block angle is the whole arc, so half of it lies on each side of the facing
+            if (look.angle(from) > Math.toRadians(getFrontalBlockAngle(level) / 2)) {
                 return;
             }
 

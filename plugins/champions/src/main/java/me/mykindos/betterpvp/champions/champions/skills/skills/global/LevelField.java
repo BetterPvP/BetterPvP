@@ -174,10 +174,10 @@ public class LevelField extends Skill implements PassiveSkill, DefensiveSkill, O
     }
 
     private void processLevelFieldSkill(Player relevantPlayer, DamageEvent event, boolean isAttacker, int level) {
-        List<LivingEntity> nearbyEnemiesList = UtilEntity.getNearbyEnemies(relevantPlayer, relevantPlayer.getLocation(), radius);
+        List<LivingEntity> nearbyEnemiesList = UtilEntity.getNearbyEnemies(relevantPlayer, relevantPlayer.getLocation(), getRadius(level));
         nearbyEnemiesList.removeIf(e -> e instanceof Chicken || e.hasMetadata("AlmPet") || UtilEntity.isPlayerSpawned(e) || e.getPersistentDataContainer().has(CoreNamespaceKeys.OWNER, CustomDataType.UUID));
         int nearbyEnemies = getEffectiveNearbyEnemies(nearbyEnemiesList);;
-        int nearbyAllies = UtilPlayer.getNearbyAllies(relevantPlayer, relevantPlayer.getLocation(), radius).size() + 1;
+        int nearbyAllies = UtilPlayer.getNearbyAllies(relevantPlayer, relevantPlayer.getLocation(), getRadius(level)).size() + 1;
         int nearbyDifference = nearbyEnemies - nearbyAllies;
 
         if (nearbyDifference < 1) return;

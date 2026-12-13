@@ -25,7 +25,6 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
@@ -115,7 +114,6 @@ class BlockTaggingTest {
     }
 
     @Test
-    @Disabled("CLANS-280: a load that finishes inside computeIfAbsent hands back a map the cache never sees")
     void aTagAddedToAChunkNotYetLoadedIsKept() {
         final Block block = world.getBlockAt(6, 64, 6);
         final String placer = player.getUniqueId().toString();

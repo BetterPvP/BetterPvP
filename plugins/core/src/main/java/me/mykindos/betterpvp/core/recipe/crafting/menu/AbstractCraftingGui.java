@@ -5,8 +5,8 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.client.stats.impl.core.item.ItemStat;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
+import me.mykindos.betterpvp.core.inventory.inventory.Inventory;
 import me.mykindos.betterpvp.core.inventory.inventory.VirtualInventory;
-import me.mykindos.betterpvp.core.inventory.inventory.event.ItemPreUpdateEvent;
 import me.mykindos.betterpvp.core.inventory.inventory.event.PlayerUpdateReason;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
@@ -109,11 +109,12 @@ public abstract class AbstractCraftingGui extends AbstractGui {
                                 event.setCancelled(true);
                                 return;
 
-                            // Merging with cursor item
+                            // Taking the result onto an empty cursor crafts it. Placing a different item there
+                            // is refused; the same item is crafted onto the cursor by handleInvLeftClick.
                             case LEFT:
                                 if (event.getNewItem() != null) {
-                                    handleCursorMerge(player, result, clickEvent.getCursor(), event, clickEvent);
                                     event.setCancelled(true);
+                                    player.updateInventory();
                                     return;
                                 }
                                 break;
@@ -188,39 +189,32 @@ public abstract class AbstractCraftingGui extends AbstractGui {
     }
 
     /**
-     * Handles merging a crafted item with an item in the player's cursor.
+     * A left click on the result while holding the same item crafts it onto the cursor. It is handled here rather
+     * than through the result slot's update, because InvUI's generic put would set the cursor back to what
+     * didn't fit into the slot afterwards, undoing the merge.
      */
-    protected void handleCursorMerge(Player player, ItemStack resultItem, ItemStack cursorItem, ItemPreUpdateEvent updateEvent, InventoryClickEvent clickEvent) {
-        if (player == null || resultItem == null || cursorItem == null || clickEvent == null) {
+    @Override
+    protected void handleInvLeftClick(InventoryClickEvent event, Inventory inventory, int slot, Player player,
+                                      ItemStack clicked, ItemStack cursor) {
+        if (inventory != resultInventory || clicked == null || cursor == null || !cursor.isSimilar(clicked)) {
+            super.handleInvLeftClick(event, inventory, slot, player, clicked, cursor);
             return;
         }
 
-        if (!resultItem.isSimilar(cursorItem)) {
-            // If the cursor item is not the same as the result item, do nothing
-            return;
-        }
-        
-        int maxStackSize = cursorItem.getMaxStackSize();
-        int cursorAmount = cursorItem.getAmount();
-        int resultAmount = resultItem.getAmount();
-        int totalAmount = cursorAmount + resultAmount;
-
-        // If the combined amount exceeds max stack size
-        if (totalAmount > maxStackSize) {
-            updateEvent.setCancelled(true);
+        final int total = cursor.getAmount() + clicked.getAmount();
+        if (blocked || total > cursor.getMaxStackSize()) {
             SoundEffect.WRONG_ACTION.play(player);
             return;
         }
-
-        // Craft the item and update the result slot
-        if (craft(player)) {
-            cursorItem.setAmount(totalAmount);
-            updateEvent.setCancelled(true);
-            clickEvent.getView().setCursor(cursorItem);
-            updateEvent.setNewItem(ItemStack.of(Material.AIR));
-            resultInventory.setItemSilently(0, processResult(player, craftingMatrix.getItems()));
-            playCrafted(player);
+        if (!craft(player)) {
+            return;
         }
+
+        final ItemStack merged = cursor.clone();
+        merged.setAmount(total);
+        event.setCursor(merged);
+        resultInventory.setItemSilently(0, processResult(player, craftingMatrix.getItems()));
+        playCrafted(player);
     }
 
     /**

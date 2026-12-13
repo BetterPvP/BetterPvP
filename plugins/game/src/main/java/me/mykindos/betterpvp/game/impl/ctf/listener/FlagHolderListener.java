@@ -63,7 +63,9 @@ public class FlagHolderListener implements Listener {
         if (!(event.getKilled() instanceof final Player player)) {
             return;
         }
-        dropFlag(player);
+        if (!dropFlag(player)) {
+            return;
+        }
         GameTeamMapNativeStat.GameTeamMapNativeStatBuilder<?, ?> victimBuilder =  GameTeamMapNativeStat.builder()
                 .action(GameTeamMapNativeStat.Action.FLAG_CARRIER_DEATHS);
         statManager.incrementGameMapStat(player.getUniqueId(), victimBuilder, 1);
@@ -100,15 +102,17 @@ public class FlagHolderListener implements Listener {
      * Drops the {@link Flag} if the {@link Player} was holding one and
      * reduces the {@link Flag#getReturnCountdown() return cooldown} by one
      * @param player the {@link Player} to drop the {@link Flag} from
+     * @return whether the player was holding a flag
      */
-    private void dropFlag(Player player) {
+    private boolean dropFlag(Player player) {
         for (Flag flag : gameController.getFlags().values()) {
             if (player.equals(flag.getHolder())) {
                 flag.drop(player.getLocation());
                 flag.setReturnCountdown(flag.getReturnCountdown() - 1);
-                break;
+                return true;
             }
         }
+        return false;
     }
     
     private boolean isHoldingFlag(Player player) {

@@ -15,7 +15,6 @@ import org.bukkit.Location;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
@@ -118,7 +117,6 @@ class FlagHolderListenerTest {
     }
 
     @Test
-    @Disabled("CLANS-231: every death and kill in Capture the Flag counts as a flag carrier's")
     @DisplayName("a death without a flag counts no carrier stats")
     void aDeathWithoutAFlagCountsNothing() {
         listener.onPlayerDeath(death(other, carrier));

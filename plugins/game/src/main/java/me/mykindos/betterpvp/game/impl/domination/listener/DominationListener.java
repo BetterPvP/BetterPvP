@@ -98,6 +98,6 @@ public class DominationListener implements Listener {
         gameController.addPoints(team, killScoreAttribute.getValue());
         final GameTeamMapNativeStat.GameTeamMapNativeStatBuilder<?, ?> builder =  GameTeamMapNativeStat.builder()
                 .action(GameTeamMapNativeStat.Action.POINTS_KILLS);
-        statManager.incrementGameMapStat(killed.getUniqueId(), builder, killScoreAttribute.getValue());
+        statManager.incrementGameMapStat(killer.getUniqueId(), builder, killScoreAttribute.getValue());
     }
 }

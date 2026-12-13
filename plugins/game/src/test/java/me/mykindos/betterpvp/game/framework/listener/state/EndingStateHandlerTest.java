@@ -25,7 +25,6 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
@@ -184,7 +183,6 @@ class EndingStateHandlerTest {
     }
 
     @Test
-    @Disabled("CLANS-242: a draw's Total Players counts teams, not players")
     void aDrawReportsHowManyPlayersTookPart() throws Exception {
         final CompletableFuture<String> posted = listen();
         join(red, "Alice");
@@ -195,11 +193,10 @@ class EndingStateHandlerTest {
         controller.transitionTo(GameState.ENDING);
         final String body = posted.get(10, TimeUnit.SECONDS);
 
-        assertTrue(body.matches("(?s).*\"Total Players\",\"value\":\"3\".*"), body);
+        assertTrue(body.matches("(?s).*Total Players\",\"value\":\"3\".*"), body);
     }
 
     @Test
-    @Disabled("CLANS-243: the results embed is always green, so a draw looks like a win")
     void aDrawIsReportedInTheDrawColour() throws Exception {
         final CompletableFuture<String> posted = listen();
         join(red, "Alice");

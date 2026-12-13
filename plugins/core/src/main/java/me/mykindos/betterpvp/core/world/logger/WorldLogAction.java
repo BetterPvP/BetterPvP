@@ -15,7 +15,7 @@ public enum WorldLogAction {
     CONTAINER_WITHDRAW_ITEM;
 
     /**
-     * Reads an action as stored in world_logs. Despawns were once saved as ITEM_DEPSAWN, and those rows stay until the
+     * Reads an action as stored in world_logs, where a despawn may be stored under the misspelt ITEM_DEPSAWN until the
      * logs are purged.
      */
     public static WorldLogAction fromStored(String action) {

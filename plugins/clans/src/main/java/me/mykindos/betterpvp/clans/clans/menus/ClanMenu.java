@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.menus;
 
 
+import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.menus.buttons.ClanCoreButton;
 import me.mykindos.betterpvp.clans.clans.menus.buttons.ClanDetailsButton;
@@ -48,13 +49,15 @@ public class ClanMenu extends AbstractGui implements Windowed {
     private final Clan viewerClan;
     private final Clan clan;
     private final ClientManager clientManager;
+    private final Clans clans;
 
-    public ClanMenu(Player viewer, Clan viewerClan, Clan clan, ClientManager clientManager) {
+    public ClanMenu(Player viewer, Clan viewerClan, Clan clan, ClientManager clientManager, Clans clans) {
         super(9, 5);
         this.viewerClan = viewerClan;
         this.clan = clan;
         this.viewer = viewer;
         this.clientManager = clientManager;
+        this.clans = clans;
 
         populate();
     }
@@ -65,11 +68,11 @@ public class ClanMenu extends AbstractGui implements Windowed {
         boolean leader = ownClan && viewerClan.getMemberByUUID(viewer.getUniqueId()).map(member -> member.getRank().hasRank(ClanMember.MemberRank.LEADER)).orElse(false);
 
         // Top row global buttons
-        setItem(0, new ViewEnemiesButton(clan, this, viewerClan, clientManager));
+        setItem(0, new ViewEnemiesButton(clan, this, viewerClan, clientManager, clans));
         setItem(2, new ClanProgressionButton(clan));
         setItem(4, new TerritoryButton(admin, clan));
         setItem(6, new EnergyButton(clan, false, this, clientManager));
-        setItem(8, new ViewAlliancesButton(clan, this, viewerClan, clientManager));
+        setItem(8, new ViewAlliancesButton(clan, this, viewerClan, clientManager, clans));
 
         // Middle row - member and clan information
         setItem(18, new ClanDetailsButton(admin, clan, viewerClan, clan.getRelation(viewerClan)));
@@ -100,7 +103,7 @@ public class ClanMenu extends AbstractGui implements Windowed {
                 final OfflinePlayer player = members.get(member);
                 final boolean canEdit = admin && member.getRank().getPrivilege() < optRank.orElseThrow().getPrivilege();
 
-                setItem(slot, new ClanMemberButton(clan, member, player, detailed, canEdit, clientManager));
+                setItem(slot, new ClanMemberButton(clan, member, player, detailed, canEdit, clientManager, clans));
             }
         }
     }

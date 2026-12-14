@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.clans.clans.menus.buttons;
 
+import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.menus.ClanMenu;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -22,13 +23,15 @@ public class ViewClanButton extends SimpleItem {
     private final Clan viewerClan;
     private final Clan clan;
     private final ClientManager clientManager;
+    private final Clans clans;
 
-    public ViewClanButton(@NotNull Clan viewerClan, @NotNull Clan clan, @NotNull ClientManager clientManager) {
-        this(viewerClan, clan, new ArrayList<>(), clientManager);
+    public ViewClanButton(@NotNull Clan viewerClan, @NotNull Clan clan, @NotNull ClientManager clientManager,
+                          @NotNull Clans clans) {
+        this(viewerClan, clan, new ArrayList<>(), clientManager, clans);
     }
 
     public ViewClanButton(@NotNull Clan viewerClan, @NotNull Clan clan, @NotNull List<Component> extraLore,
-                          @NotNull ClientManager clientManager) {
+                          @NotNull ClientManager clientManager, @NotNull Clans clans) {
         super(ItemView.of(clan.getBanner().get()).toBuilder()
                 .displayName(Component.text(clan.getName(), NamedTextColor.GREEN))
                 .lore(new ArrayList<>(extraLore))
@@ -41,11 +44,12 @@ public class ViewClanButton extends SimpleItem {
         this.viewerClan = viewerClan;
         this.clan = clan;
         this.clientManager = clientManager;
+        this.clans = clans;
     }
 
     @Override
     public void handleClick(@NotNull ClickType clickType, @NotNull Player player, @NotNull InventoryClickEvent event) {
-        new ClanMenu(player, viewerClan, clan, clientManager).show(player);
+        new ClanMenu(player, viewerClan, clan, clientManager, clans).show(player);
     }
 
 }

@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.clans.world.veloran.gateway;
 
 import dev.brauw.mapper.region.CuboidRegion;
 import lombok.Getter;
+import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.scene.prop.Prop;
 import me.mykindos.betterpvp.core.scene.SceneObjectFactory;
@@ -28,13 +29,15 @@ import org.joml.Vector3f;
 @Getter
 public class GatewayProp extends Prop {
 
+    private final Clans clans;
     private final ClientManager clientManager;
     private final Location portalMarker;
     private final CuboidRegion portalRegion;
     private final Component label;
 
-    public GatewayProp(SceneObjectFactory factory, ClientManager clientManager, Location portalMarker, CuboidRegion portalRegion, Component label) {
+    public GatewayProp(SceneObjectFactory factory, Clans clans, ClientManager clientManager, Location portalMarker, CuboidRegion portalRegion, Component label) {
         super(factory);
+        this.clans = clans;
         this.clientManager = clientManager;
         this.portalMarker = portalMarker;
         this.portalRegion = portalRegion;
@@ -64,6 +67,6 @@ public class GatewayProp extends Prop {
 
         addBehavior(new GatewayParticleBehavior(portalRegion, portalMarker.getDirection()));
         addBehavior(new GatewayAmbientSoundBehavior(portalRegion, 1.0f));
-        addBehavior(new GatewayTeleportBehavior(clientManager, portalRegion));
+        addBehavior(new GatewayTeleportBehavior(clans, clientManager, portalRegion));
     }
 }

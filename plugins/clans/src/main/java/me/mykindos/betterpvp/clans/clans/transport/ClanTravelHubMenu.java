@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.clans.clans.transport;
 
-import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
 import me.mykindos.betterpvp.core.client.Client;
@@ -23,7 +22,6 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -116,7 +114,7 @@ public class ClanTravelHubMenu extends AbstractGui implements Windowed {
         refreshBufferItems(button);
         new SoundEffect(Sound.BLOCK_BEACON_POWER_SELECT, 1F, 1F).play(player, player);
 
-        UtilServer.runTaskLater(JavaPlugin.getPlugin(Clans.class), () -> {
+        UtilServer.runTaskLater(hub.getClans(), () -> {
             teleporting = false;
             activeButton = null;
             refreshBufferItems(button);

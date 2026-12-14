@@ -5,6 +5,7 @@ import dev.brauw.mapper.region.PerspectiveRegion;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.zone.ClanZones;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
@@ -58,11 +59,13 @@ public class SunderedGate implements WorldContent {
     /** Ominous label rendered floating above the portal. */
     public static final Component LABEL = Component.text("The Sundered Gate", NamedTextColor.DARK_PURPLE, TextDecoration.BOLD);
 
+    private final Clans clans;
     private final GatewayPropFactory propFactory;
     private final ClientManager clientManager;
 
     @Inject
-    SunderedGate(GatewayPropFactory propFactory, ClientManager clientManager) {
+    SunderedGate(Clans clans, GatewayPropFactory propFactory, ClientManager clientManager) {
+        this.clans = clans;
         this.propFactory = propFactory;
         this.clientManager = clientManager;
     }
@@ -93,6 +96,7 @@ public class SunderedGate implements WorldContent {
 
         final Location markerLocation = markerRegion.get().getLocation();
         final GatewayProp prop = new GatewayProp(propFactory,
+                clans,
                 clientManager,
                 markerLocation,
                 portalRegion.get(),

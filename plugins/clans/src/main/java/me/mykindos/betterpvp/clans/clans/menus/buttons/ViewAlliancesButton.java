@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.clans.clans.menus.buttons;
 
+import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.components.clans.data.ClanAlliance;
@@ -26,13 +27,15 @@ public class ViewAlliancesButton extends ViewClanCollectionButton {
     private final Clan clan;
     private final Clan viewerClan;
     private final ClientManager clientManager;
+    private final Clans clans;
 
-    public ViewAlliancesButton(Clan clan, Windowed parent, Clan viewerClan, ClientManager clientManager) {
+    public ViewAlliancesButton(Clan clan, Windowed parent, Clan viewerClan, ClientManager clientManager, Clans clans) {
         super(ItemView.builder().material(Material.PAPER).itemModel(Key.key("betterpvp", "menu/icon/regular/shield_icon")).build(),
                 "Alliances", parent);
         this.clan = clan;
         this.viewerClan = viewerClan;
         this.clientManager = clientManager;
+        this.clans = clans;
     }
 
     @Override
@@ -47,7 +50,7 @@ public class ViewAlliancesButton extends ViewClanCollectionButton {
             final TextColor color = alliance.isTrusted() ? NamedTextColor.GREEN : NamedTextColor.RED;
             final List<Component> lore = List.of(Translations.component("clans.menu.clan.button.alliance.lore.trusted").color(NamedTextColor.GRAY)
                     .appendSpace().append(Component.text(alliance.isTrusted(), color)));
-            return (Item) new ViewClanButton(viewerClan, alliedClan, lore, clientManager);
+            return (Item) new ViewClanButton(viewerClan, alliedClan, lore, clientManager, clans);
         }).toList();
 
         new ViewCollectionMenu(collectionName, alliances, parent).show(player);

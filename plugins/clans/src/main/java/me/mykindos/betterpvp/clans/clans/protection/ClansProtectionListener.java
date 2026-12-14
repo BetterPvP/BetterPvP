@@ -3,7 +3,7 @@ package me.mykindos.betterpvp.clans.clans.protection;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
-import me.mykindos.betterpvp.champions.Champions;
+import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanClaimRules;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
@@ -28,11 +28,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.plugin.java.JavaPlugin;
 
 @Slf4j
 @Singleton
 public class ClansProtectionListener implements Listener {
+    private final Clans clans;
     private final ClientManager clientManager;
     private final ClanManager clanManager;
     private final EffectManager effectManager;
@@ -41,8 +41,9 @@ public class ClansProtectionListener implements Listener {
     private final ClanClaimRules claims;
 
     @Inject
-    ClansProtectionListener(ClientManager clientManager, ClanManager clanManager, EffectManager effectManager,
+    ClansProtectionListener(Clans clans, ClientManager clientManager, ClanManager clanManager, EffectManager effectManager,
                             ZoneManager zoneManager, TypedConfig<ClansProtectionConfig> config, ClanClaimRules claims) {
+        this.clans = clans;
         this.config = config;
         this.clientManager = clientManager;
         this.clanManager = clanManager;
@@ -61,7 +62,7 @@ public class ClansProtectionListener implements Listener {
         gamer.setLastSafeNow();
         final long remainingProtection = gamer.getLongProperty(GamerProperty.REMAINING_PVP_PROTECTION);
         if (remainingProtection > 0) {
-            UtilServer.runTask(JavaPlugin.getPlugin(Champions.class), () -> {
+            UtilServer.runTask(clans, () -> {
                 effectManager.removeEffect(event.getPlayer(), EffectTypes.PROTECTION, false);
                 effectManager.addEffect(event.getPlayer(), EffectTypes.PROTECTION, remainingProtection);
             });
@@ -83,7 +84,7 @@ public class ClansProtectionListener implements Listener {
             UtilMessage.message(event.getPlayer(), "core.prefix.protection", "clans.protection.timer-paused");
             UtilMessage.message(event.getPlayer(), "core.prefix.protection", "clans.protection.remaining-current",
                     Component.text(UtilTime.getTime(remainingProtection, 1), NamedTextColor.GREEN));
-            UtilServer.runTask(JavaPlugin.getPlugin(Champions.class), () -> {
+            UtilServer.runTask(clans, () -> {
                 effectManager.removeEffect(event.getPlayer(), EffectTypes.PROTECTION, false);
                 effectManager.addEffect(event.getPlayer(), EffectTypes.PROTECTION, 100_000L * 1000L);
             });

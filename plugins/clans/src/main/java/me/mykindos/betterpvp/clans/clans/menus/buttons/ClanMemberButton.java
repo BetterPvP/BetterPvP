@@ -24,7 +24,6 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -38,6 +37,7 @@ public class ClanMemberButton extends AbstractItem {
     private final boolean detailed;
     private final boolean canEdit;
     private final ClientManager clientManager;
+    private final Clans clans;
     private String name;
 
     @SneakyThrows
@@ -118,6 +118,6 @@ public class ClanMemberButton extends AbstractItem {
             player.closeInventory();
         }
 
-        UtilServer.runTaskLater(JavaPlugin.getPlugin(Clans.class), this::notifyWindows, 2);
+        UtilServer.runTaskLater(clans, this::notifyWindows, 2);
     }
 }

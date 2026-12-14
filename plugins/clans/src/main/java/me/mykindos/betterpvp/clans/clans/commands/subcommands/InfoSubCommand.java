@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
@@ -17,9 +18,12 @@ import java.util.Optional;
 @Singleton
 public class InfoSubCommand extends ClanSubCommand {
 
+    private final Clans clans;
+
     @Inject
-    InfoSubCommand(ClanManager clanManager, ClientManager clientManager) {
+    InfoSubCommand(Clans clans, ClanManager clanManager, ClientManager clientManager) {
         super(clanManager, clientManager);
+        this.clans = clans;
     }
 
     @Override
@@ -53,7 +57,7 @@ public class InfoSubCommand extends ClanSubCommand {
 
         Clan target = clanOptional.get();
         Clan playerClan = clanManager.getClanByPlayer(player).orElse(null);
-        new ClanMenu(player, playerClan, target, clientManager).show(player);
+        new ClanMenu(player, playerClan, target, clientManager, clans).show(player);
 
         //ClanRelation clanRelation = clanManager.getRelation(playerClan, target);
         //Component component = Component.text(target.getName() + " Information: ", clanRelation.getPrimary()).appendNewline()

@@ -1,7 +1,7 @@
 package me.mykindos.betterpvp.clans.world.veloran.gateway;
 
 import dev.brauw.mapper.region.CuboidRegion;
-import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.scene.behavior.SceneBehavior;
@@ -19,7 +19,6 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 
@@ -40,11 +39,13 @@ public class GatewayTeleportBehavior implements SceneBehavior {
 
     private static final NamespacedKey ATTRIBUTE_KEY = new NamespacedKey("betterpvp", "veloran_teleport");
 
+    private final Clans clans;
     private final ClientManager clientManager;
     private final CuboidRegion region;
     private final Set<UUID> inside = new HashSet<>();
 
-    public GatewayTeleportBehavior(ClientManager clientManager, CuboidRegion region) {
+    public GatewayTeleportBehavior(Clans clans, ClientManager clientManager, CuboidRegion region) {
+        this.clans = clans;
         this.clientManager = clientManager;
         this.region = region;
     }
@@ -95,7 +96,7 @@ public class GatewayTeleportBehavior implements SceneBehavior {
         new SoundEffect("betterpvp", "mob.enchanted_woods.cast_cue", 0.4f, 1f).play(player, player);
 
         // delayed teleport
-        UtilServer.runTaskLater(JavaPlugin.getPlugin(Core.class), () -> {
+        UtilServer.runTaskLater(clans, () -> {
             if (!player.isOnline()) {
                 return;
             }

@@ -122,12 +122,12 @@ public class PacketHatController {
                     .append(Objects.requireNonNull(displayName).decoration(TextDecoration.ITALIC, false))
                     .append(Component.text(") ", NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false)));
             newMeta.lore(lore);
-            itemStack.setItemMeta(newMeta);
 
             // Set hat metadata so we can identify it later
-            final PersistentDataContainer pdc = itemStack.getItemMeta().getPersistentDataContainer();
+            final PersistentDataContainer pdc = newMeta.getPersistentDataContainer();
             pdc.set(CoreNamespaceKeys.HATS_IS_HAT, PersistentDataType.BOOLEAN, true);
             pdc.set(CoreNamespaceKeys.ORIGINAL_OWNER, CustomDataType.UUID, player.getUniqueId());
+            itemStack.setItemMeta(newMeta);
         }
         return Optional.ofNullable(itemStack);
     }

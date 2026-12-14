@@ -15,7 +15,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
@@ -104,7 +103,6 @@ class PacketHatControllerTest {
     }
 
     @Test
-    @Disabled("CLANS-279: the hat marker and owner are written to a copy of the item meta that is never set back")
     void theHatShownCarriesItsMarkerSoAClickMapsBackToTheHelmet() {
         controller.addProvider(1, p -> named(Material.WHITE_BANNER, "Flag"));
         final ItemStack shown = controller.getHatItem(player).orElseThrow();

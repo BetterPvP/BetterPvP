@@ -50,14 +50,16 @@ public class BlockTagManager {
             return CompletableFuture.completedFuture(cached);
         }
 
-        return inFlightLoads.computeIfAbsent(chunkIdentifier, k -> {
-            return blockTagRepository.getBlockTagsForChunk(chunk, TAG_LOAD_EXECUTOR)
+        final CompletableFuture<Map<Long, Map<String, BlockTag>>> load = inFlightLoads.computeIfAbsent(chunkIdentifier,
+                k -> blockTagRepository.getBlockTagsForChunk(chunk, TAG_LOAD_EXECUTOR)
                     .thenApply(tags -> {
                         BLOCKTAG_CACHE.put(chunkIdentifier, tags);
                         return tags;
-                    })
-                    .whenComplete((res, ex) -> inFlightLoads.remove(chunkIdentifier));
-        }).exceptionally(e -> {
+                    }));
+        // Attached outside computeIfAbsent: a load that has already finished would otherwise remove its own key
+        // inside the map update, which ConcurrentHashMap rejects as a recursive update.
+        load.whenComplete((res, ex) -> inFlightLoads.remove(chunkIdentifier, load));
+        return load.exceptionally(e -> {
             log.error("Failed to get block tags for chunk {}: {}", chunkIdentifier, e).submit();
             return new ConcurrentHashMap<>();
         });

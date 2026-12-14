@@ -16,6 +16,7 @@ import org.mockbukkit.mockbukkit.world.WorldMock;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -131,6 +132,31 @@ class LightManagerTest {
         lights.removeAllLights(carrier.getUniqueId());
 
         assertEquals(Material.AIR, watcher.seen.get(carrier.getLocation().toBlockLocation()).getMaterial());
+    }
+
+    @Test
+    @DisplayName("a player who quits leaves no light of theirs behind")
+    void quitClearsTheLights() {
+        lights.setLight(carrier, "torch", 10);
+        lights.setLight(carrier, "hat", 6);
+        lights.setLight(watcher, "torch", 8);
+
+        lights.removeAllLights(carrier.getUniqueId());
+
+        assertTrue(lights.getLightsOfPlayer(carrier.getUniqueId()).isEmpty());
+        assertEquals(1, lights.getObjects().size());
+    }
+
+    @Test
+    @DisplayName("a player's lights are found by an equal id, not only the same id object")
+    void foundByAnEqualId() {
+        lights.setLight(carrier, "hat", 6);
+        final UUID id = carrier.getUniqueId();
+        final UUID rejoined = new UUID(id.getMostSignificantBits(), id.getLeastSignificantBits());
+
+        assertEquals(1, lights.getLightsOfPlayer(rejoined).size());
+        lights.removeAllLights(rejoined);
+        assertTrue(lights.getObjects().isEmpty());
     }
 
     /** A player that remembers the last fake block shown at each place. */

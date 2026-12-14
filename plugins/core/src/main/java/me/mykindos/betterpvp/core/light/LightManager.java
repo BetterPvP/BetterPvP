@@ -30,7 +30,7 @@ public class LightManager extends Manager<String, BPvPLight> {
 
     public List<BPvPLight> getLightsOfPlayer(UUID playerID) {
         return getObjects().values().stream()
-                .filter(bPvPLight -> bPvPLight.getPlayerID() == playerID)
+                .filter(bPvPLight -> bPvPLight.getPlayerID().equals(playerID))
                 .sorted(Comparator.comparingInt(BPvPLight::getLevel).reversed())
                 .collect(Collectors.toList());
     }
@@ -90,7 +90,7 @@ public class LightManager extends Manager<String, BPvPLight> {
 
     public void removeAllLights(UUID playerID) {
         Player player = Bukkit.getPlayer(playerID);
-        objects.remove(playerID.toString());
+        objects.values().removeIf(light -> light.getPlayerID().equals(playerID));
         if (player != null) {
             removeLight(player.getLocation());
         }

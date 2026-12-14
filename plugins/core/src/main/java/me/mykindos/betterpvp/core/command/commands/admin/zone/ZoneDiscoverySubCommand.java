@@ -5,7 +5,6 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
 import me.mykindos.betterpvp.core.command.ICommand;
-import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -37,12 +36,12 @@ public class ZoneDiscoverySubCommand extends Command {
 
     @Override
     public String getDescription() {
-        return "Manage players' zone discoveries";
+        return "core.command.zone.discovery.description";
     }
 
     @Override
     public void execute(Player player, Client client, String... args) {
-        UtilMessage.message(player, "Zones", "<yellow>Usage:</yellow> /zone discovery <list|add|remove|reset> <player>");
+        ZoneCommand.usage(player, "/zone discovery <list|add|remove|reset> <player>");
     }
 
     @Override

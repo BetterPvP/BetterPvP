@@ -11,11 +11,9 @@ import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import me.mykindos.betterpvp.core.world.zone.discovery.ZoneDiscoveryRecord;
 import me.mykindos.betterpvp.core.world.zone.discovery.ZoneDiscoveryService;
 import net.kyori.adventure.key.Key;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TranslatableComponent;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.command.CommandSender;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -24,7 +22,6 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -58,6 +55,11 @@ class ZoneDiscoveryCommandsTest {
     private ZoneDiscoveryRemoveSubCommand remove;
     private ZoneDiscoveryResetSubCommand reset;
     private ZoneDiscoverySubCommand discovery;
+
+    @BeforeAll
+    static void registerBundle() {
+        ZoneReplies.registerBundle();
+    }
 
     @BeforeEach
     void setUp() {
@@ -190,28 +192,8 @@ class ZoneDiscoveryCommandsTest {
         return new Client(1, new Gamer(1, id.toString()), id.toString(), name, Rank.ADMIN);
     }
 
-    /**
-     * The text of each reply, tags stripped. The replies pass their English text as a translation key, which no bundle
-     * has, so the text is read from the key.
-     */
+    /** The English text of each reply, without the {@code Zones>} prefix. */
     private List<String> lines() {
-        final List<String> lines = new ArrayList<>();
-        Component message;
-        while ((message = admin.nextComponentMessage()) != null) {
-            lines.add(MiniMessage.miniMessage().stripTags(text(message)));
-        }
-        return lines;
-    }
-
-    private static String text(Component component) {
-        String text = component instanceof TranslatableComponent translatable && !translatable.key().equals("Zones")
-                ? translatable.key() : null;
-        for (Component child : component.children()) {
-            final String found = text(child);
-            if (found != null) {
-                text = found;
-            }
-        }
-        return text;
+        return ZoneReplies.lines(admin).stream().map(line -> line.substring("Zones> ".length())).toList();
     }
 }

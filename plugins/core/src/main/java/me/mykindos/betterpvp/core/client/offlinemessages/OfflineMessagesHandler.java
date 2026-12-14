@@ -14,17 +14,18 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
 import java.util.UUID;
 
 @Singleton
 public class OfflineMessagesHandler {
+    private final Core plugin;
     private final OfflineMessagesRepository offlineMessagesRepository;
 
     @Inject
-    OfflineMessagesHandler(OfflineMessagesRepository offlineMessagesRepository) {
+    OfflineMessagesHandler(Core plugin, OfflineMessagesRepository offlineMessagesRepository) {
+        this.plugin = plugin;
         this.offlineMessagesRepository = offlineMessagesRepository;
     }
 
@@ -86,7 +87,7 @@ public class OfflineMessagesHandler {
                 return;
             }
 
-            UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> {
+            UtilServer.runTask(plugin, () -> {
                 getOfflineMessagesMenu(client.getName(), messages).show(player);
             });
         });

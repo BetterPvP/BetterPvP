@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.trade;
 
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
@@ -45,7 +46,7 @@ class TradeManagerTest {
         bobGamer = fixture.gamer(bob, 100);
         @SuppressWarnings("unchecked") final TypedConfig<TradeConfig> config = mock(TypedConfig.class);
         when(config.get()).thenReturn(new TradeConfig(120, 5, 60));
-        manager = new TradeManager(new TradeSettlement(fixture.clientManager), fixture.clientManager,
+        manager = new TradeManager(mock(Core.class), new TradeSettlement(fixture.clientManager), fixture.clientManager,
                 mock(TradeCurrencyRegistry.class), mock(SceneInteractionRegistry.class), config);
     }
 

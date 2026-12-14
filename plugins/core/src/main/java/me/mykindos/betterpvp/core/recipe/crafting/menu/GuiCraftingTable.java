@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.recipe.crafting.menu;
 
 import jakarta.inject.Inject;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.inventory.gui.structure.Structure;
 import me.mykindos.betterpvp.core.inventory.window.Window;
@@ -19,8 +20,8 @@ import me.mykindos.betterpvp.core.resourcepack.Glyphs;
 public class GuiCraftingTable extends AbstractCraftingGui implements Windowed {
 
     @Inject
-    GuiCraftingTable(CraftingManager craftingManager, ItemFactory itemFactory, ClientManager clientManager) {
-        super(craftingManager, itemFactory,clientManager, 9, 5);
+    GuiCraftingTable(Core plugin, CraftingManager craftingManager, ItemFactory itemFactory, ClientManager clientManager) {
+        super(plugin, craftingManager, itemFactory, clientManager, 9, 5);
         
         applyStructure(new Structure(
                 "000000000",

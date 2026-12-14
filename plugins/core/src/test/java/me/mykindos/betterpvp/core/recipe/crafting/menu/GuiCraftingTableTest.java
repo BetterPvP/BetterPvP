@@ -95,7 +95,7 @@ class GuiCraftingTableTest {
         });
         clients = mock(ClientManager.class);
 
-        table = new GuiCraftingTable(crafting, items.factory(), clients);
+        table = new GuiCraftingTable(core, crafting, items.factory(), clients);
         table.show(player);
     }
 

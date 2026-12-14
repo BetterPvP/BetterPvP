@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.scene.mob;
 
+import me.mykindos.betterpvp.core.Core;
 import com.destroystokyo.paper.entity.Pathfinder;
 import com.destroystokyo.paper.entity.ai.MobGoals;
 import com.github.retrooper.packetevents.PacketEvents;
@@ -222,9 +223,9 @@ public final class MobFixture implements AutoCloseable {
     /** A real scene registry, built with PacketEvents stubbed out. */
     public static SceneObjectRegistry registry() {
         try (MockedStatic<PacketEvents> ignored = mockStatic(PacketEvents.class, RETURNS_DEEP_STUBS)) {
-            final Constructor<SceneObjectRegistry> constructor = SceneObjectRegistry.class.getDeclaredConstructor();
+            final Constructor<SceneObjectRegistry> constructor = SceneObjectRegistry.class.getDeclaredConstructor(Core.class);
             constructor.setAccessible(true);
-            return constructor.newInstance();
+            return constructor.newInstance(mock(Core.class));
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException(exception);
         }

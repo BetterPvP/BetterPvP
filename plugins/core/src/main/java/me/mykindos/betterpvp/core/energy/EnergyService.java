@@ -21,7 +21,6 @@ import org.bukkit.Effect;
 import org.bukkit.GameMode;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Iterator;
 import java.util.Map;
@@ -31,6 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Singleton
 public class EnergyService {
 
+    private final Core plugin;
     private final TypedConfig<EnergyConfig> energyConfig;
 
     @Getter
@@ -38,7 +38,8 @@ public class EnergyService {
     private final CooldownManager cooldownManager;
 
     @Inject
-    EnergyService(CooldownManager cooldownManager, TypedConfig<EnergyConfig> energyConfig) {
+    EnergyService(Core plugin, CooldownManager cooldownManager, TypedConfig<EnergyConfig> energyConfig) {
+        this.plugin = plugin;
         this.energyConfig = energyConfig;
         this.cooldownManager = cooldownManager;
     }
@@ -161,7 +162,7 @@ public class EnergyService {
      * @param player the player to update the max energy for
      */
     public void updateMax(Player player) {
-        UtilServer.runTaskAsync(JavaPlugin.getPlugin(Core.class), () -> {
+        UtilServer.runTaskAsync(plugin, () -> {
             final double configuredMax = energyConfig.get().getMaxEnergy();
             final UpdateMaxEnergyEvent event = new UpdateMaxEnergyEvent(player, configuredMax);
             double max = event.callEvent() ? event.getNewMax() : configuredMax;

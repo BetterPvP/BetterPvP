@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.core.trade;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.config.TypedConfig;
@@ -50,6 +51,7 @@ public class TradeManager {
 
     private static final long NUDGE_COOLDOWN_MILLIS = 3000L;
 
+    private final Core plugin;
     private final TradeSettlement settlement;
     private final ClientManager clientManager;
     private final TradeCurrencyRegistry currencyRegistry;
@@ -75,8 +77,9 @@ public class TradeManager {
     private final Map<UUID, Consumer<Boolean>> waiters = new HashMap<>();
 
     @Inject
-    TradeManager(TradeSettlement settlement, ClientManager clientManager, TradeCurrencyRegistry currencyRegistry,
+    TradeManager(Core plugin, TradeSettlement settlement, ClientManager clientManager, TradeCurrencyRegistry currencyRegistry,
                  SceneInteractionRegistry sceneInteractions, TypedConfig<TradeConfig> tradeConfig) {
+        this.plugin = plugin;
         this.settlement = settlement;
         this.clientManager = clientManager;
         this.currencyRegistry = currencyRegistry;
@@ -101,7 +104,7 @@ public class TradeManager {
             UtilMessage.message(player, "Trade", Translations.component("core.trade.already-trading").color(NamedTextColor.RED));
             return;
         }
-        new TradeBrowserMenu(this, player).show(player);
+        new TradeBrowserMenu(plugin, this, player).show(player);
     }
 
     public void addBrowser(@NotNull UUID player, @NotNull Runnable onChanged) {

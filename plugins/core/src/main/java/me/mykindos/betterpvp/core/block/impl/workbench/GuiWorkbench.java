@@ -20,7 +20,6 @@ import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.ref.WeakReference;
@@ -37,6 +36,7 @@ public class GuiWorkbench extends AbstractTabGui implements Windowed {
     protected final GuiCraftingTableAdvanced craftingGui;
     protected final GuiQuickCraftViewer quickCraftGui;
     private final List<List<SlotElement>> linkingElements;
+    private final Core plugin;
     private final ClientManager clientManager;
     private final CraftingManager craftingManager;
     protected final ItemFactory itemFactory;
@@ -45,7 +45,7 @@ public class GuiWorkbench extends AbstractTabGui implements Windowed {
     private Window window;
     private final WeakReference<Player> playerRef;
 
-    public GuiWorkbench(Player player, CraftingManager craftingManager, ItemFactory itemFactory, ClientManager clientManager) {
+    public GuiWorkbench(Core plugin, Player player, CraftingManager craftingManager, ItemFactory itemFactory, ClientManager clientManager) {
         super(9, 6, 2, new Structure(
                 "xxxxxxxxx",
                 "xxxxxxxxx",
@@ -54,12 +54,13 @@ public class GuiWorkbench extends AbstractTabGui implements Windowed {
                 "xxxxxxxxx",
                 "xxxxxxxxx"
         ).addIngredient('x', Markers.CONTENT_LIST_SLOT_HORIZONTAL));
+        this.plugin = plugin;
         this.clientManager = clientManager;
 
         this.playerRef = new WeakReference<>(player);
         this.craftingManager = craftingManager;
         this.itemFactory = itemFactory;
-        this.craftingGui = new GuiCraftingTableAdvanced(this, craftingManager, itemFactory, clientManager);
+        this.craftingGui = new GuiCraftingTableAdvanced(plugin, this, craftingManager, itemFactory, clientManager);
         this.quickCraftGui = new GuiQuickCraftViewer(this);
         this.linkingElements = List.of(
                 getLinkingElements(craftingGui),
@@ -83,7 +84,7 @@ public class GuiWorkbench extends AbstractTabGui implements Windowed {
                     this.quickCrafts = result;
 
                     // switch back to main thread for GUI updates
-                    UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> {
+                    UtilServer.runTask(plugin, () -> {
                         this.craftingGui.updateControlItems();
                         this.quickCraftGui.refresh();
                     });

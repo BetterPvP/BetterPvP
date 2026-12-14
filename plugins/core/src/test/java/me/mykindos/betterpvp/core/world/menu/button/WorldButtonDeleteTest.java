@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.world.menu.button;
 
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.chat.ChatCallbacks;
 import me.mykindos.betterpvp.core.framework.feature.MenuWindows;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
@@ -39,7 +40,7 @@ class WorldButtonDeleteTest {
         admin = server.addPlayer();
         // Unloaded, as drawing a loaded world's button reads force-loaded chunks, which MockBukkit doesn't have
         world = new BPvPWorld("arena");
-        new Manager(new WorldButton(world, mock(ChatCallbacks.class), handler)).show(admin);
+        new Manager(new WorldButton(mock(Core.class), world, mock(ChatCallbacks.class), handler)).show(admin);
     }
 
     @AfterEach

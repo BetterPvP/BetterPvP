@@ -73,7 +73,7 @@ final class CutsceneCamera {
         player.teleport(start);
         player.setGameMode(GameMode.SPECTATOR);
 
-        final CameraMarker marker = new CameraMarker(start);
+        final CameraMarker marker = new CameraMarker(core, start);
         session.attachCamera(cinematic, poses, marker);
         session.enterBeat(0);
 

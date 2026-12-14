@@ -6,6 +6,7 @@ import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.PacketEventsAPI;
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.block.SmartBlockFactory;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
@@ -102,7 +103,7 @@ class InteractionListenerTest {
         previousPackets = PacketEvents.getAPI();
         // The listener also watches attack packets, so it signs up with PacketEvents when built
         PacketEvents.setAPI(mock(PacketEventsAPI.class, RETURNS_DEEP_STUBS));
-        listener = new InteractionListener(itemFactory, smartBlocks, states, executor, active, holds);
+        listener = new InteractionListener(mock(Core.class), itemFactory, smartBlocks, states, executor, active, holds);
 
         wand = new ItemStack(Material.BLAZE_ROD);
         when(itemFactory.fromItemStack(any())).thenReturn(Optional.empty());

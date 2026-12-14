@@ -50,6 +50,7 @@ class OfflineMessagesTest {
 
     private ServerMock server;
     private MockedStatic<JavaPlugin> plugins;
+    private final Core core = mock(Core.class);
     private OfflineMessagesRepository repository;
     private OfflineMessagesHandler handler;
     private PlayerMock player;
@@ -65,9 +66,9 @@ class OfflineMessagesTest {
         server = MockBukkit.mock();
         MenuWindows.open();
         plugins = Mockito.mockStatic(JavaPlugin.class, Mockito.CALLS_REAL_METHODS);
-        plugins.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(mock(Core.class));
+        plugins.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(core);
         repository = new OfflineMessagesRepository(database);
-        handler = new OfflineMessagesHandler(repository);
+        handler = new OfflineMessagesHandler(core, repository);
         player = server.addPlayer("Alex");
         final long id = IDS.incrementAndGet();
         final String uuid = player.getUniqueId().toString();
@@ -158,7 +159,7 @@ class OfflineMessagesTest {
         when(broken.getOfflineMessagesForClient(client.getId(), 0))
                 .thenReturn(CompletableFuture.failedFuture(new IllegalStateException("database down")));
 
-        new OfflineMessagesHandler(broken).showMenuForMessagesForClientAfterTime(player, client, 0);
+        new OfflineMessagesHandler(core, broken).showMenuForMessagesForClientAfterTime(player, client, 0);
 
         assertEquals("core.client.offlinemessages.error", key(player.nextComponentMessage()));
     }

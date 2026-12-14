@@ -23,7 +23,6 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -31,12 +30,14 @@ import java.util.Objects;
 @Getter
 public class WorldButton extends DescriptionButton {
 
+    private final Core plugin;
     private final BPvPWorld world;
     private final ChatCallbacks chatCallbacks;
     private final WorldHandler worldHandler;
 
-    public WorldButton(BPvPWorld world, ChatCallbacks chatCallbacks, WorldHandler worldHandler) {
+    public WorldButton(Core plugin, BPvPWorld world, ChatCallbacks chatCallbacks, WorldHandler worldHandler) {
         super(world::getDescription);
+        this.plugin = plugin;
         this.world = world;
         this.chatCallbacks = chatCallbacks;
         this.worldHandler = worldHandler;
@@ -85,7 +86,7 @@ public class WorldButton extends DescriptionButton {
     private void duplicateWorld(Player player) {
         player.closeInventory();
         UtilMessage.message(player, "core.prefix.world", "core.world.enter_name");
-        this.chatCallbacks.listen(player, message -> UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> {
+        this.chatCallbacks.listen(player, message -> UtilServer.runTask(plugin, () -> {
             final String worldName = (message instanceof TextComponent textComponent) ? textComponent.content() : message.toString();
             if (isWorldNameValid(worldName, player)) {
                 createDuplicateWorld(worldName, player);
@@ -114,7 +115,7 @@ public class WorldButton extends DescriptionButton {
         newWorld.createWorld();
         UtilMessage.message(player, "core.prefix.world", "core.world.duplicated");
         SoundEffect.HIGH_PITCH_PLING.play(player);
-        new GuiWorldManager(worldHandler, chatCallbacks, null).show(player);
+        new GuiWorldManager(plugin, worldHandler, chatCallbacks, null).show(player);
     }
 
     private void teleportPlayer(Player player) {

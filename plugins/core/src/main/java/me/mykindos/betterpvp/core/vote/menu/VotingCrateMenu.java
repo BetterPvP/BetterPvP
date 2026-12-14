@@ -45,12 +45,14 @@ public class VotingCrateMenu extends AbstractGui {
     private final LootTable lootTable;
     private final List<RollItem> rollItems = new ArrayList<>();
     private final Random random = new Random();
+    private final Core plugin;
     private final ItemRegistry itemRegistry;
     private final ItemFactory itemFactory;
 
 
-    public VotingCrateMenu(ItemFactory itemFactory, ItemRegistry itemRegistry, LootTableRegistry lootTableRegistry) {
+    public VotingCrateMenu(Core plugin, ItemFactory itemFactory, ItemRegistry itemRegistry, LootTableRegistry lootTableRegistry) {
         super(COLUMNS, ROWS);
+        this.plugin = plugin;
         this.itemRegistry = itemRegistry;
         this.lootTable = lootTableRegistry.loadLootTable("voting_crate");
         this.itemFactory = itemFactory;
@@ -181,7 +183,7 @@ public class VotingCrateMenu extends AbstractGui {
                     cancel();
                 }
             }
-        }.runTaskTimer(Core.getPlugin(Core.class), 0, 1);
+        }.runTaskTimer(plugin, 0, 1);
     }
 
     private void roll() {

@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.menu.listener;
 
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.framework.feature.MenuWindows;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
@@ -50,7 +51,7 @@ import static org.mockito.Mockito.when;
 class MenuListenerTest {
 
     private final CooldownManager cooldowns = mock(CooldownManager.class);
-    private final MenuListener listener = new MenuListener(cooldowns);
+    private final MenuListener listener = new MenuListener(mock(Core.class), cooldowns);
     private final AtomicInteger presses = new AtomicInteger();
     private ServerMock server;
     private PlayerMock player;

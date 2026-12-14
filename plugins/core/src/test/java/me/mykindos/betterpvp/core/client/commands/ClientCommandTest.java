@@ -63,14 +63,15 @@ class ClientCommandTest {
     void setUp() {
         server = MockBukkit.mock();
         plugins = Mockito.mockStatic(JavaPlugin.class, Mockito.CALLS_REAL_METHODS);
-        plugins.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(mock(Core.class));
+        final Core core = mock(Core.class);
+        plugins.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(core);
         clients = mock(ClientManager.class);
         sql = mock(ClientSQLLayer.class);
         when(clients.getSqlLayer()).thenReturn(sql);
         search = mock(SearchEngineHuman.class);
         when(clients.search(any())).thenReturn(search);
         when(search.offline(anyString())).thenReturn(inline(Optional.empty()));
-        command = new ConstructorGraph(Map.of(ClientManager.class, clients)).get(ClientCommand.class);
+        command = new ConstructorGraph(Map.of(Core.class, core, ClientManager.class, clients)).get(ClientCommand.class);
 
         staff = server.addPlayer("Staff");
         staffClient = client("Staff", staff.getUniqueId(), Rank.ADMIN);

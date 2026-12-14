@@ -84,7 +84,7 @@ class GuiWorkbenchTest {
         items.add(Material.PAPER, ItemRarity.RARE, new BlueprintComponent(new ArrayList<>(List.of(recipe))));
         quickCrafts.add(recipe);
 
-        workbench = new GuiWorkbench(player, crafting(), items.factory(), mock(ClientManager.class));
+        workbench = new GuiWorkbench(core, player, crafting(), items.factory(), mock(ClientManager.class));
         workbench.show(player);
         server.getScheduler().performTicks(1);
     }

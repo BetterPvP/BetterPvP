@@ -2,6 +2,7 @@ package me.mykindos.betterpvp.core.item.impl.buildersbox;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.interaction.component.InteractionContainerComponent;
 import me.mykindos.betterpvp.core.interaction.input.InteractionInputs;
 import me.mykindos.betterpvp.core.item.BaseItem;
@@ -19,10 +20,10 @@ public class BuildersBox extends BaseItem {
     private final LootTableRegistry lootTableRegistry;
 
     @Inject
-    BuildersBox(LootTableRegistry lootTableRegistry) {
+    BuildersBox(Core plugin, LootTableRegistry lootTableRegistry) {
         super(translatableName("core.item.builders-box.name"), Item.model("builders_box", 1), ItemGroup.MISC, ItemRarity.LEGENDARY);
         this.lootTableRegistry = lootTableRegistry;
-        final BuildersBoxAbility ability = new BuildersBoxAbility(this::getLootTable, "Builder's Box");
+        final BuildersBoxAbility ability = new BuildersBoxAbility(plugin, this::getLootTable, "Builder's Box");
         ability.setConsumesItem(true);
         addBaseComponent(InteractionContainerComponent.builder()
                 .root(InteractionInputs.RIGHT_CLICK, ability)

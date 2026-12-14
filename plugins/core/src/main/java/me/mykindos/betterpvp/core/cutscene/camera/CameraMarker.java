@@ -7,7 +7,6 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
@@ -39,10 +38,12 @@ public class CameraMarker {
     /** Smooths the gap between consecutive server ticks without taking over the easing curve. */
     private static final int INTERPOLATION_TICKS = 1;
 
+    private final Core plugin;
     private final ItemDisplay camera;
     private boolean released;
 
-    public CameraMarker(@NotNull Location start) {
+    public CameraMarker(@NotNull Core plugin, @NotNull Location start) {
+        this.plugin = plugin;
         final World world = start.getWorld();
         this.camera = world.spawn(start, ItemDisplay.class, display -> {
             display.setPersistent(false);
@@ -91,7 +92,7 @@ public class CameraMarker {
 
     private void spectate(@NonNull Player viewer) {
         viewer.teleport(camera.getLocation());
-        UtilServer.runTaskLater(JavaPlugin.getPlugin(Core.class), () -> {
+        UtilServer.runTaskLater(plugin, () -> {
             if (viewer.getGameMode() == GameMode.SPECTATOR) {
                 viewer.setSpectatorTarget(camera);
             }

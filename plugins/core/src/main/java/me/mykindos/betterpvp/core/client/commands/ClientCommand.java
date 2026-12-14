@@ -18,7 +18,6 @@ import me.mykindos.betterpvp.core.locale.Translations;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -310,10 +309,12 @@ public class ClientCommand extends Command {
     @Singleton
     static final class CountSubCommand extends Command {
 
+        private final Core plugin;
         private final ClientManager clientManager;
 
         @Inject
-        CountSubCommand(ClientManager clientManager) {
+        CountSubCommand(Core plugin, ClientManager clientManager) {
+            this.plugin = plugin;
             this.clientManager = clientManager;
         }
 
@@ -329,7 +330,7 @@ public class ClientCommand extends Command {
 
         @Override
         public void execute(Player player, Client client, String... args) {
-            UtilServer.runTaskAsync(JavaPlugin.getPlugin(Core.class), () -> {
+            UtilServer.runTaskAsync(plugin, () -> {
                 UtilMessage.message(player, COMMAND_PREFIX, "core.command.client.count",
                         Component.text(clientManager.getSqlLayer().getTotalClients(), NamedTextColor.YELLOW));
             });

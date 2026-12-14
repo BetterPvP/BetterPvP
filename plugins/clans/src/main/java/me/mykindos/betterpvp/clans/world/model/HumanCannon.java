@@ -62,7 +62,8 @@ public class HumanCannon implements WorldContent {
 
     /** Adds the cannons to the worlds of the spawn site. */
     public void register() {
-        contentService.register(clans, new WorldContentBinding(sites.selector(Spawn.SITE_ID), () -> List.of(this)));
+        contentService.register(clans, new WorldContentBinding(sites.selector(Spawn.SITE_ID), () -> List.of(this))
+                .withRequiresModels(true));
     }
 
     @Override

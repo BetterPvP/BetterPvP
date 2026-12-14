@@ -15,7 +15,6 @@ import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
@@ -150,7 +149,6 @@ class WorldLogDisplayTest {
     }
 
     @Test
-    @Disabled("CLANS-267: a block's last page of logs can't be opened")
     @DisplayName("the last page of a block's logs can be opened")
     void theLastPageOpens() {
         save(12);

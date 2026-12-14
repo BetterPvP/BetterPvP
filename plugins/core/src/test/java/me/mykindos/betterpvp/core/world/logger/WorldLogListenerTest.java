@@ -159,7 +159,7 @@ class WorldLogListenerTest {
         listener.onEntityPickupItem(pickup);
 
         final WorldLog despawnLog = logs().get(0);
-        assertEquals("ITEM_DEPSAWN", despawnLog.getAction());
+        assertEquals("ITEM_DESPAWN", despawnLog.getAction());
         assertEquals("BREAD", despawnLog.getMaterial());
         assertEquals(7, despawnLog.getBlockX());
 
@@ -288,6 +288,19 @@ class WorldLogListenerTest {
                 item(Material.DIAMOND), null);
         when(shift.isCancelled()).thenReturn(true);
         listener.onMoveToOtherInventory(shift);
+
+        assertTrue(logs().isEmpty());
+    }
+
+    @Test
+    @DisplayName("an item taken from a chest and placed by a cancelled click logs no move")
+    void cancelledPlace() {
+        final ItemStack gold = item(Material.GOLD_INGOT);
+        listener.onInventoryPickup(click(InventoryAction.PICKUP_ALL, chest, chest, gold, null));
+        final InventoryClickEvent place = click(InventoryAction.PLACE_ALL, chest, own, null, gold);
+        when(place.isCancelled()).thenReturn(true);
+
+        listener.onInventoryMove(place);
 
         assertTrue(logs().isEmpty());
     }

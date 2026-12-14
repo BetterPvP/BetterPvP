@@ -196,10 +196,12 @@ public class WorldLogRepository {
                 String blockData = logRecord.get(GET_WORLD_LOGS_FOR_BLOCK.BLOCK_DATA);
                 byte[] itemStack = logRecord.get(GET_WORLD_LOGS_FOR_BLOCK.ITEMSTACK);
                 Instant time = Instant.ofEpochMilli(logRecord.get(GET_WORLD_LOGS_FOR_BLOCK.TIME_VAL));
-                String metadataJson = logRecord.get(GetWorldLogsForBlock.GET_WORLD_LOGS_FOR_BLOCK.METADATA).data();
+                // A log with no metadata comes back as NULL from the function's json_agg.
+                var metadataValue = logRecord.get(GetWorldLogsForBlock.GET_WORLD_LOGS_FOR_BLOCK.METADATA);
+                String metadataJson = metadataValue == null ? null : metadataValue.data();
                 long count = logRecord.get(GetWorldLogsForBlock.GET_WORLD_LOGS_FOR_BLOCK.TOTAL);
 
-                session.setPages((int) Math.ceil(count / 10.0) - 1);
+                session.setPages((int) Math.ceil(count / 10.0));
 
                 HashMap<String, String> metadata = new HashMap<>();
                 // Parse metadata
@@ -216,7 +218,7 @@ public class WorldLogRepository {
                 WorldLog log = WorldLog.builder()
                         .world(world)
                         .blockX(x).blockY(y).blockZ(z)
-                        .action(WorldLogAction.valueOf(action))
+                        .action(WorldLogAction.fromStored(action))
                         .material(material)
                         .metadata(metadata)
                         .time(time)

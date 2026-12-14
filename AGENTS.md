@@ -62,6 +62,8 @@ Modules are grouped by kind. Each keeps its Gradle name wherever its folder is, 
 - Floors only rise. When the table says a floor can rise, raise it in the same pull request. Lowering a floor needs a reason in the pull request description.
 - `./gradlew diAllowlist` fails when a main source imports `com.google.inject` or `org.reflections`, calls `getInjector()`, or looks services up as a locator (`getPlugin(X.class).getServices()`, a static field set from `getServices()`, or a plugin's Dagger component read outside its main class, such as `getPlugin(X.class).getComponent()`), and isn't listed in `di-allowlist` at the repository root. Pass services through constructors instead. A plugin uses another plugin through its `<Plugin>Services` interface, which the main class passes into its component's factory. The list holds only the proxy's Velocity entry point: never add to it. It also fails when a main source other than a plugin's main class looks a plugin up with `getPlugin(X.class)` or `JavaPlugin.getPlugin(...)` and isn't listed in `plugin-lookup-allowlist`. Take the plugin through the constructor. That list only shrinks. CI runs it on every pull request.
 - On Windows, git needs `core.longpaths` set to check out the whole tree.
+- In a new git worktree, run `bash scripts/setup-worktree.sh` once. It copies the main checkout's `.claude/settings.local.json` and checks out `private/` when the main checkout has it. Tools that create worktrees can run it as their setup command.
+- For Claude Code, `.claude/settings.json` adds a Stop hook that compiles the source sets you changed. It needs only bash, which Git for Windows provides.
 
 ## Code conventions
 

@@ -10,7 +10,7 @@ import org.gradle.api.tasks.UntrackedTask
 import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.named
 import org.gradle.kotlin.dsl.register
-import java.nio.file.FileAlreadyExistsException
+import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.zip.ZipEntry
@@ -60,8 +60,12 @@ abstract class ServerClassesForTests : DefaultTask() {
             }
             try {
                 Files.move(partial, target.toPath(), StandardCopyOption.ATOMIC_MOVE)
-            } catch (e: FileAlreadyExistsException) {
-                // Another build wrote it first, from the same server jar.
+            } catch (e: FileSystemException) {
+                // Another build wrote it first, from the same server jar, and Windows won't replace it while a test
+                // JVM has it open.
+                if (!target.isFile) {
+                    throw e
+                }
             }
         } finally {
             Files.deleteIfExists(partial)

@@ -4,7 +4,10 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 
 /**
@@ -13,6 +16,8 @@ import org.bukkit.entity.Player;
  */
 @Singleton
 public class ZoneCommand extends Command {
+
+    static final String PREFIX = "core.prefix.zones";
 
     @Inject
     ZoneCommand(ZoneListSubCommand list, ZoneDiscoverySubCommand discovery) {
@@ -27,12 +32,22 @@ public class ZoneCommand extends Command {
 
     @Override
     public String getDescription() {
-        return "Zone management and discovery tooling";
+        return "core.command.zone.description";
     }
 
     @Override
     public void execute(Player player, Client client, String... args) {
-        UtilMessage.message(player, "Zones", "<yellow>Usage:</yellow> /zone <list|discovery>");
+        usage(player, "/zone <list|discovery>");
+    }
+
+    static void usage(Player player, String syntax) {
+        UtilMessage.message(player, PREFIX, Translations.component("core.command.zone.usage", Component.text(syntax)));
+    }
+
+    /** A red reply naming what went wrong in yellow, such as an unknown zone or player. */
+    static void error(Player player, String key, String subject) {
+        UtilMessage.message(player, PREFIX,
+                Translations.component(key, Component.text(subject, NamedTextColor.YELLOW)).color(NamedTextColor.RED));
     }
 
     @Override

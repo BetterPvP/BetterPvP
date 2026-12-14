@@ -10,6 +10,8 @@ import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import me.mykindos.betterpvp.core.world.zone.discovery.ZoneDiscoveryRecord;
 import me.mykindos.betterpvp.core.world.zone.discovery.ZoneDiscoveryService;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 
 import java.time.format.DateTimeFormatter;
@@ -36,21 +38,21 @@ public class ZoneDiscoveryListSubCommand extends AbstractZoneDiscoverySubCommand
 
     @Override
     public String getDescription() {
-        return "List the zones a player has discovered";
+        return "core.command.zone.discovery.list.description";
     }
 
     @Override
     public void execute(Player player, Client client, String... args) {
         final String[] stripped = stripName(args);
         if (stripped.length < 1) {
-            UtilMessage.message(player, "Zones", "<yellow>Usage:</yellow> /zone discovery list <player>");
+            ZoneCommand.usage(player, "/zone discovery list <player>");
             return;
         }
 
         final String targetName = stripped[0];
         clientManager.search(player).offline(targetName).thenAccept(result -> {
             if (result.isEmpty()) {
-                UtilServer.runTask(core, () -> UtilMessage.message(player, "Zones", "<red>Player <yellow>%s</yellow> was not found.", targetName));
+                UtilServer.runTask(core, () -> ZoneCommand.error(player, "core.command.zone.player_not_found", targetName));
                 return;
             }
             final Client target = result.get();
@@ -60,14 +62,18 @@ public class ZoneDiscoveryListSubCommand extends AbstractZoneDiscoverySubCommand
     }
 
     private void printDiscoveries(Player player, Client target, List<ZoneDiscoveryRecord> records) {
+        final Component name = Component.text(target.getName(), NamedTextColor.YELLOW);
         if (records.isEmpty()) {
-            UtilMessage.message(player, "Zones", "<yellow>%s</yellow> has not discovered any zones.", target.getName());
+            UtilMessage.message(player, ZoneCommand.PREFIX, "core.command.zone.discovery.list.none", name);
             return;
         }
-        UtilMessage.message(player, "Zones", "<yellow>%s</yellow> has discovered <yellow>%s</yellow> zone(s):", target.getName(), records.size());
+        UtilMessage.message(player, ZoneCommand.PREFIX, "core.command.zone.discovery.list.header",
+                name, Component.text(records.size(), NamedTextColor.YELLOW));
         for (ZoneDiscoveryRecord record : records) {
-            UtilMessage.message(player, "Zones", "  <white>%s</white> <dark_gray>(%s) <gray>%s",
-                    record.getDisplayName(), record.getZoneKey(), TIMESTAMP_FORMAT.format(record.getDiscoveredAt()));
+            UtilMessage.message(player, ZoneCommand.PREFIX, Component.text("  ")
+                    .append(Component.text(record.getDisplayName(), NamedTextColor.WHITE))
+                    .append(Component.text(" (" + record.getZoneKey() + ") ", NamedTextColor.DARK_GRAY))
+                    .append(Component.text(TIMESTAMP_FORMAT.format(record.getDiscoveredAt()), NamedTextColor.GRAY)));
         }
     }
 

@@ -5,7 +5,6 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
@@ -31,33 +30,32 @@ public class ZoneDiscoveryAddSubCommand extends AbstractZoneDiscoverySubCommand 
 
     @Override
     public String getDescription() {
-        return "Manually record a zone discovery for a player";
+        return "core.command.zone.discovery.add.description";
     }
 
     @Override
     public void execute(Player player, Client client, String... args) {
         final String[] stripped = stripName(args);
         if (stripped.length < 2) {
-            UtilMessage.message(player, "Zones", "<yellow>Usage:</yellow> /zone discovery add <player> <zoneKey>");
+            ZoneCommand.usage(player, "/zone discovery add <player> <zoneKey>");
             return;
         }
 
         final String targetName = stripped[0];
         final Zone zone = resolveZone(stripped[1]);
         if (zone == null) {
-            UtilMessage.message(player, "Zones", "<red>Unknown zone <yellow>%s</yellow>.", stripped[1]);
+            ZoneCommand.error(player, "core.command.zone.unknown_zone", stripped[1]);
             return;
         }
 
         clientManager.search(player).offline(targetName).thenAccept(result -> {
             if (result.isEmpty()) {
-                UtilServer.runTask(core, () -> UtilMessage.message(player, "Zones", "<red>Player <yellow>%s</yellow> was not found.", targetName));
+                UtilServer.runTask(core, () -> ZoneCommand.error(player, "core.command.zone.player_not_found", targetName));
                 return;
             }
             final Client target = result.get();
             discoveryService.addManual(target, zone).thenRun(() -> UtilServer.runTask(core, () ->
-                    UtilMessage.message(player, "Zones", "<green>Added</green> discovery <white>%s</white> to <yellow>%s</yellow>.",
-                            zone.getKey().asString(), target.getName())));
+                    success(player, "core.command.zone.discovery.add.success", zone, target)));
         });
     }
 

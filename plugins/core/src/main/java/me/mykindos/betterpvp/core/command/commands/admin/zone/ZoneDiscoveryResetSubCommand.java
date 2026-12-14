@@ -5,10 +5,13 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import me.mykindos.betterpvp.core.world.zone.discovery.ZoneDiscoveryService;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 
 /**
@@ -31,26 +34,27 @@ public class ZoneDiscoveryResetSubCommand extends AbstractZoneDiscoverySubComman
 
     @Override
     public String getDescription() {
-        return "Wipe all of a player's zone discoveries";
+        return "core.command.zone.discovery.reset.description";
     }
 
     @Override
     public void execute(Player player, Client client, String... args) {
         final String[] stripped = stripName(args);
         if (stripped.length < 1) {
-            UtilMessage.message(player, "Zones", "<yellow>Usage:</yellow> /zone discovery reset <player>");
+            ZoneCommand.usage(player, "/zone discovery reset <player>");
             return;
         }
 
         final String targetName = stripped[0];
         clientManager.search(player).offline(targetName).thenAccept(result -> {
             if (result.isEmpty()) {
-                UtilServer.runTask(core, () -> UtilMessage.message(player, "Zones", "<red>Player <yellow>%s</yellow> was not found.", targetName));
+                UtilServer.runTask(core, () -> ZoneCommand.error(player, "core.command.zone.player_not_found", targetName));
                 return;
             }
             final Client target = result.get();
             discoveryService.reset(target).thenRun(() -> UtilServer.runTask(core, () ->
-                    UtilMessage.message(player, "Zones", "<green>Reset</green> all zone discoveries for <yellow>%s</yellow>.", target.getName())));
+                    UtilMessage.message(player, ZoneCommand.PREFIX, Translations.component("core.command.zone.discovery.reset.success",
+                            Component.text(target.getName(), NamedTextColor.YELLOW)).color(NamedTextColor.GREEN))));
         });
     }
 

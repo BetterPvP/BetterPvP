@@ -7,8 +7,8 @@ import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -35,6 +35,11 @@ class ZoneListSubCommandTest {
     private PlayerMock admin;
     private final List<Zone> zones = new ArrayList<>();
     private ZoneListSubCommand command;
+
+    @BeforeAll
+    static void registerBundle() {
+        ZoneReplies.registerBundle();
+    }
 
     @BeforeEach
     void setUp() {
@@ -119,11 +124,6 @@ class ZoneListSubCommandTest {
     }
 
     private List<String> lines() {
-        final List<String> lines = new ArrayList<>();
-        Component message;
-        while ((message = admin.nextComponentMessage()) != null) {
-            lines.add(PlainTextComponentSerializer.plainText().serialize(message));
-        }
-        return lines;
+        return ZoneReplies.lines(admin);
     }
 }

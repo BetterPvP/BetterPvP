@@ -1,12 +1,17 @@
 package me.mykindos.betterpvp.core.command.commands.admin.zone;
 
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.locale.Translations;
+import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import me.mykindos.betterpvp.core.world.zone.discovery.ZoneDiscoveryService;
 import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -74,6 +79,13 @@ abstract class AbstractZoneDiscoverySubCommand extends Command {
         } catch (Exception ex) {
             return null;
         }
+    }
+
+    /** A green reply naming the zone in white and the player in yellow. */
+    protected static void success(Player player, String key, Zone zone, Client target) {
+        UtilMessage.message(player, ZoneCommand.PREFIX, Translations.component(key,
+                Component.text(zone.getKey().asString(), NamedTextColor.WHITE),
+                Component.text(target.getName(), NamedTextColor.YELLOW)).color(NamedTextColor.GREEN));
     }
 
     protected String zoneArgType() {

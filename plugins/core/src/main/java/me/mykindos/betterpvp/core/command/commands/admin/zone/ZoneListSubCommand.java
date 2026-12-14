@@ -4,10 +4,12 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.world.zone.Zone;
 import me.mykindos.betterpvp.core.world.zone.ZoneManager;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -44,7 +46,7 @@ public class ZoneListSubCommand extends Command {
 
     @Override
     public String getDescription() {
-        return "List all registered zones, grouped by namespace";
+        return "core.command.zone.list.description";
     }
 
     @Override
@@ -57,18 +59,23 @@ public class ZoneListSubCommand extends Command {
         }
 
         if (byNamespace.isEmpty()) {
-            UtilMessage.simpleMessage(player, "Zones", "No zones are registered.");
+            UtilMessage.message(player, ZoneCommand.PREFIX, "core.command.zone.list.none");
             return;
         }
 
         if (filter != null && !byNamespace.containsKey(filter)) {
-            UtilMessage.simpleMessage(player, "Zones", "<red>No zones in namespace <yellow>%s</yellow>.", filter);
+            ZoneCommand.error(player, "core.command.zone.list.namespace_empty", filter);
             return;
         }
 
         final int total = byNamespace.values().stream().mapToInt(List::size).sum();
-        UtilMessage.simpleMessage(player, "Zones", "<yellow>%s</yellow> zones across <yellow>%s</yellow> namespace(s)%s",
-                total, byNamespace.size(), filter != null ? " <gray>(filtered: " + filter + ")" : "");
+        Component summary = Translations.component("core.command.zone.list.summary",
+                Component.text(total, NamedTextColor.YELLOW), Component.text(byNamespace.size(), NamedTextColor.YELLOW));
+        if (filter != null) {
+            summary = summary.append(Component.space())
+                    .append(Translations.component("core.command.zone.list.filtered", Component.text(filter)));
+        }
+        UtilMessage.message(player, ZoneCommand.PREFIX, summary);
 
         for (Map.Entry<String, List<Zone>> entry : byNamespace.entrySet()) {
             final String namespace = entry.getKey();
@@ -78,19 +85,22 @@ public class ZoneListSubCommand extends Command {
 
             final List<Zone> zones = entry.getValue();
             if (filter == null && zones.size() > FOLD_THRESHOLD) {
-                UtilMessage.simpleMessage(player, "Zones", "<aqua>%s</aqua> <gray>— %s zones <dark_gray>(/zone list %s to expand)",
-                        namespace, zones.size(), namespace);
+                UtilMessage.message(player, ZoneCommand.PREFIX, "core.command.zone.list.folded",
+                        Component.text(namespace, NamedTextColor.AQUA), Component.text(zones.size()), Component.text(namespace));
                 continue;
             }
 
-            UtilMessage.simpleMessage(player, "Zones", "<aqua>%s</aqua> <gray>(%s)", namespace, zones.size());
+            UtilMessage.message(player, ZoneCommand.PREFIX, Component.text(namespace, NamedTextColor.AQUA)
+                    .append(Component.text(" (" + zones.size() + ")", NamedTextColor.GRAY)));
             zones.sort(Comparator.comparing(zone -> zone.getKey().value()));
             for (Zone zone : zones) {
-                final String marker = zone.isDiscoverable() ? "<gold>✦</gold> " : "";
-                final String tags = zone.getTags().isEmpty() ? "" : " <dark_gray>" + zone.getTags();
-                final String world = zone.getWorld() != null ? " <dark_gray>(" + zone.getWorld().getName() + ")" : "";
-                UtilMessage.simpleMessage(player, "Zones", "  %s<white>%s</white> <gray>%s%s%s",
-                        marker, zone.getKey().value(), plain(zone.getDisplayName()), tags, world);
+                final String tags = zone.getTags().isEmpty() ? "" : " " + zone.getTags();
+                final String world = zone.getWorld() != null ? " (" + zone.getWorld().getName() + ")" : "";
+                UtilMessage.message(player, ZoneCommand.PREFIX, Component.text("  ")
+                        .append(zone.isDiscoverable() ? Component.text("✦ ", NamedTextColor.GOLD) : Component.empty())
+                        .append(Component.text(zone.getKey().value(), NamedTextColor.WHITE))
+                        .append(Component.text(" " + plain(zone.getDisplayName()), NamedTextColor.GRAY))
+                        .append(Component.text(tags + world, NamedTextColor.DARK_GRAY)));
             }
         }
     }

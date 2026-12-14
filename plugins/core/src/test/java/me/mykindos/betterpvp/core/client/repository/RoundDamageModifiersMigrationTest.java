@@ -131,9 +131,9 @@ class RoundDamageModifiersMigrationTest {
     void newHitsAddToTheMergedTotal() {
         final int rowsBefore = ctx.fetchCount(DSL.table("client_stat_totals"), DSL.condition("client = 104"));
 
-        ClientSQLLayer.addStats(ctx, List.of(
-                new ClientSQLLayer.StatGain(104, 1, overwhelm(0.2849), 1),
-                new ClientSQLLayer.StatGain(104, 1, inDungeon(0.70000001), 2)));
+        ClientWrites.addStats(ctx, List.of(
+                new ClientWrites.StatGain(104, 1, overwhelm(0.2849), 1),
+                new ClientWrites.StatGain(104, 1, inDungeon(0.70000001), 2)));
 
         assertEquals(rowsBefore, ctx.fetchCount(DSL.table("client_stat_totals"), DSL.condition("client = 104")));
         assertEquals(11L, total(104, 1, overwhelm(0.28)));
@@ -218,7 +218,7 @@ class RoundDamageModifiersMigrationTest {
         final IStat stat = mock(IStat.class);
         when(stat.getStatType()).thenReturn(type);
         when(stat.getJsonData()).thenReturn(new JSONObject(data));
-        ClientSQLLayer.addStats(ctx, List.of(new ClientSQLLayer.StatGain(client, realm, stat, amount)));
+        ClientWrites.addStats(ctx, List.of(new ClientWrites.StatGain(client, realm, stat, amount)));
     }
 
     /** The stored total of {@code stat} as the game keys it now. */

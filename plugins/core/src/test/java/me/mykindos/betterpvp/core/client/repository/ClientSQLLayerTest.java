@@ -209,8 +209,8 @@ class ClientSQLLayerTest {
         when(kills.getStatType()).thenReturn("pin_keyed_kills");
         when(kills.getJsonData()).thenReturn(new JSONObject().put("clanName", "Red").put("clanId", 5));
 
-        layer.processStatUpdates(Set.of(withGains(first, Map.of(kills, 2L)), withGains(second, Map.of(kills, 6L))), REALM).join();
-        layer.processStatUpdates(Set.of(withGains(first, Map.of(kills, 1L))), REALM).join();
+        writes.flushStats(Set.of(withGains(first, Map.of(kills, 2L)), withGains(second, Map.of(kills, 6L))), REALM).join();
+        writes.flushStats(Set.of(withGains(first, Map.of(kills, 1L))), REALM).join();
 
         assertEquals(3L, storedStat(first, "pin_keyed_kills"));
         assertEquals(6L, storedStat(second, "pin_keyed_kills"));
@@ -227,18 +227,18 @@ class ClientSQLLayerTest {
         for (int i = 0; i < 30; i++) {
             final Client client = created("Batched" + i);
             clients.add(client);
-            layer.saveProperty(client, "TEST_FLAG", i % 2 == 0);
-            layer.saveProperty(client, "TEST_NOTE", "note " + i);
-            layer.saveGamerProperty(client.getGamer(), "TEST_COUNT", i);
+            writes.saveProperty(client, "TEST_FLAG", i % 2 == 0, null);
+            writes.saveProperty(client, "TEST_NOTE", "note " + i, null);
+            writes.saveGamerProperty(client.getGamer(), "TEST_COUNT", i, null);
             expected.put(client.getId() + "/TEST_FLAG", String.valueOf(i % 2 == 0));
             expected.put(client.getId() + "/TEST_NOTE", "note " + i);
             expected.put(client.getId() + "/1/TEST_COUNT", String.valueOf(i));
         }
         // An earlier value is overwritten, not added alongside
-        layer.saveProperty(clients.getFirst(), "TEST_NOTE", "changed");
+        writes.saveProperty(clients.getFirst(), "TEST_NOTE", "changed", null);
         expected.put(clients.getFirst().getId() + "/TEST_NOTE", "changed");
 
-        layer.processPropertyUpdates(false).join();
+        writes.flushAll(false).join();
 
         final List<Long> ids = clients.stream().map(Client::getId).toList();
         final Map<String, String> stored = new HashMap<>();
@@ -262,7 +262,7 @@ class ClientSQLLayerTest {
         when(reordered.getStatType()).thenReturn("pin_twice");
         when(reordered.getJsonData()).thenReturn(new JSONObject("{\"b\": 2, \"a\": 1}"));
 
-        layer.processStatUpdates(Set.of(withGains(client, Map.of(first, 2L, reordered, 3L))), REALM).join();
+        writes.flushStats(Set.of(withGains(client, Map.of(first, 2L, reordered, 3L))), REALM).join();
 
         assertEquals(5L, storedStat(client, "pin_twice"));
     }

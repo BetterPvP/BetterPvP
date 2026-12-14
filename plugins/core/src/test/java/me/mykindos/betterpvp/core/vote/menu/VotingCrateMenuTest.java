@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.vote.menu;
 
+import me.mykindos.betterpvp.core.Core;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
 import me.mykindos.betterpvp.core.framework.feature.MockBukkitGaps;
@@ -78,7 +79,7 @@ class VotingCrateMenuTest {
     @Test
     @DisplayName("makes only the item won, so a spin gives out one item id")
     void makesOnlyTheItemWon() {
-        final VotingCrateMenu menu = new VotingCrateMenu(itemFactory, itemRegistry, lootTables);
+        final VotingCrateMenu menu = new VotingCrateMenu(mock(Core.class), itemFactory, itemRegistry, lootTables);
         for (int roll = 0; roll < ROLLS; roll++) {
             menu.roll();
         }

@@ -16,7 +16,7 @@ public final class RecordedItemTrail {
 
     /** Steps started from an item instance take their key from {@code registry}. */
     public RecordedItemTrail(ItemRegistry registry) {
-        this.trail = new ItemTrail(new ItemEventRepository(null) {
+        this.trail = new ItemTrail(new ItemEventRepository(null, null) {
             @Override
             public void insert(List<ItemEvent> events) {
                 stored.addAll(events);

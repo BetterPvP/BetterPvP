@@ -102,9 +102,9 @@ public class SearchCommand extends Command {
                 return;
             }
 
-            logRepository.runAsync(() -> {
+            itemEvents.runAsync(() -> {
                 final List<ItemEventRepository.ItemMatch> matches = itemEvents.findItems(part, MAX_MATCHES + 1);
-                logRepository.runSync(() -> {
+                itemEvents.runSync(() -> {
                     if (player.isOnline()) {
                         show(player, part, matches);
                     }
@@ -122,7 +122,7 @@ public class SearchCommand extends Command {
             if (matches.size() == 1) {
                 final ItemEventRepository.ItemMatch match = matches.getFirst();
                 final String title = Objects.requireNonNullElse(match.name(), match.id());
-                new ItemTrailMenu(title, LogContext.ITEM, match.id(), JavaPlugin.getPlugin(Core.class), itemEvents, null)
+                new ItemTrailMenu(title, LogContext.ITEM, match.id(), itemEvents, null)
                         .show(player);
                 return;
             }
@@ -156,7 +156,8 @@ public class SearchCommand extends Command {
         private final ItemEventRepository itemEvents;
 
         @Inject
-        SearchPlayerSubCommand(ClientManager clientManager, ItemEventRepository itemEvents) {
+        SearchPlayerSubCommand(Core plugin, ClientManager clientManager, ItemEventRepository itemEvents) {
+            this.plugin = plugin;
             this.clientManager = clientManager;
             this.itemEvents = itemEvents;
         }
@@ -191,8 +192,8 @@ public class SearchCommand extends Command {
 
                     Client targetClient = clientOptional.get();
                     ItemTrailMenu trail = new ItemTrailMenu(targetClient.getName(), LogContext.CLIENT,
-                            targetClient.getUniqueId().toString(), JavaPlugin.getPlugin(Core.class), itemEvents, null);
-                    UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> {
+                            targetClient.getUniqueId().toString(), itemEvents, null);
+                    UtilServer.runTask(plugin, () -> {
                         trail.show(player);
                     });
                 });

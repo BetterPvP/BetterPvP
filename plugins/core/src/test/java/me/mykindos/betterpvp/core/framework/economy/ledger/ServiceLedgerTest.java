@@ -219,7 +219,7 @@ class ServiceLedgerTest {
                 "minecraft:cobblestone", 3)).join();
 
         assertEquals(new LedgerEntry(ALICE, LedgerAccounts.SHOP, 30, "shop.buy",
-                "minecraft:cobblestone", 3), LedgerProtocol.decodePosting(service.lastPayload).getEntries().getFirst());
+                "minecraft:cobblestone", 3), LedgerProtocol.decodePosting(service.payloads.getLast()).getEntries().getFirst());
     }
 
     @Test

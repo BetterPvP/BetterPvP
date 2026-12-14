@@ -18,24 +18,22 @@ public abstract class ItemTrailButton extends AbstractItem implements Previousab
     protected final String name;
     private final String key;
     private final String value;
-    private final BPvPPlugin plugin;
     private final ItemEventRepository itemEvents;
     @Setter
     private Windowed previous;
 
-    protected ItemTrailButton(String name, String key, String value, BPvPPlugin plugin, ItemEventRepository itemEvents,
+    protected ItemTrailButton(String name, String key, String value, ItemEventRepository itemEvents,
                               Windowed previous) {
         this.name = name;
         this.key = key;
         this.value = value;
-        this.plugin = plugin;
         this.itemEvents = itemEvents;
         this.previous = previous;
     }
 
     @Override
     public void handleClick(@NotNull ClickType clickType, @NotNull Player player, @NotNull InventoryClickEvent event) {
-        new ItemTrailMenu(name, key, value, plugin, itemEvents, previous).show(player);
+        new ItemTrailMenu(name, key, value, itemEvents, previous).show(player);
 
     }
 }

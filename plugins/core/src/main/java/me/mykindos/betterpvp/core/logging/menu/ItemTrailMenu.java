@@ -55,13 +55,12 @@ public class ItemTrailMenu extends AbstractPagedGui<Item> implements Windowed {
     private final String title;
     private final String key;
     private final String value;
-    private final BPvPPlugin plugin;
     private final ItemEventRepository itemEvents;
     private IContextFilterButton<StringContext> actionButton;
     private IContextFilterButton<StringContext> categoryButton;
     private IStringFilterValueButton valueButton;
 
-    public ItemTrailMenu(@NotNull String title, String key, String value, BPvPPlugin plugin, ItemEventRepository itemEvents,
+    public ItemTrailMenu(@NotNull String title, String key, String value, ItemEventRepository itemEvents,
                          Windowed previous) {
         super(9, 5, false, new Structure(
                 "# # # # # # A C V",
@@ -104,7 +103,6 @@ public class ItemTrailMenu extends AbstractPagedGui<Item> implements Windowed {
         this.title = title;
         this.key = key;
         this.value = value;
-        this.plugin = plugin;
         this.itemEvents = itemEvents;
         setContent(List.of(new SimpleItem(ItemView.builder()
                 .material(Material.PAPER)
@@ -160,7 +158,7 @@ public class ItemTrailMenu extends AbstractPagedGui<Item> implements Windowed {
                     })
                     .map(step -> new ItemTrailStepButton(step, itemEvents, this))
                     .map(Item.class::cast).toList();
-        }, logRepository::runAsync);
+        }, itemEvents::runAsync);
         future = future.exceptionally((throwable -> {
             log.error("Error loading cached logs", throwable).submit();
             return List.of(new SimpleItem(ItemView.builder()
@@ -171,7 +169,7 @@ public class ItemTrailMenu extends AbstractPagedGui<Item> implements Windowed {
         }));
         // Windows are built on the main thread, and content set from another thread while one opens never reaches it
         final CompletableFuture<Boolean> shown = new CompletableFuture<>();
-        future.thenAccept(items -> logRepository.runSync(() -> {
+        future.thenAccept(items -> itemEvents.runSync(() -> {
             try {
                 setContent(items);
                 shown.complete(true);

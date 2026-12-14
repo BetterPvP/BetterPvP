@@ -88,6 +88,15 @@ class ItemTrailMenuTest {
         server = MockBukkit.mock();
         plugins = Mockito.mockStatic(JavaPlugin.class, Mockito.CALLS_REAL_METHODS);
         plugins.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(core);
+        // The repository schedules the menu's loads, on a core that runs them straight away
+        doAnswer(call -> {
+            UtilServer.runTaskAsync(core, call.<Runnable>getArgument(0));
+            return null;
+        }).when(repository).runAsync(Mockito.any());
+        doAnswer(call -> {
+            UtilServer.runTask(core, call.<Runnable>getArgument(0));
+            return null;
+        }).when(repository).runSync(Mockito.any());
         MenuWindows.open();
         final WorldMock world = server.addSimpleWorld("logs");
         staff = server.addPlayer();
@@ -254,7 +263,7 @@ class ItemTrailMenuTest {
 
     @Test
     void aStepWithNoPlayerOrWorldSaysSo() {
-        final PlayerItemButton nobody = new PlayerItemButton("NULL", null, "Player", null, repository,
+        final PlayerItemButton nobody = new PlayerItemButton("NULL", null, "Player", repository,
                 mock(Windowed.class));
         final LocationButton unloaded = new LocationButton(new Location(null, 1, 2, 3), true, mock(Windowed.class));
 
@@ -263,14 +272,14 @@ class ItemTrailMenuTest {
     }
 
     private void open() {
-        new ItemTrailMenu("Sword", LogContext.ITEM, ITEM, core, repository, null).show(staff);
+        new ItemTrailMenu("Sword", LogContext.ITEM, ITEM, repository, null).show(staff);
     }
 
     private void showStepMenu() {
         final Windowed previous = mock(Windowed.class);
         new ItemStepMenu("Item", List.of(
-                new UUIDItemButton("Sword", ITEM, core, repository, previous),
-                new PlayerItemButton("Alice", ALICE, "Player", core, repository, previous),
+                new UUIDItemButton("Sword", ITEM, repository, previous),
+                new PlayerItemButton("Alice", ALICE, "Player", repository, previous),
                 new LocationButton(new Location(staff.getWorld(), 4, 64, 5), true, previous)),
                 previous).show(staff);
     }

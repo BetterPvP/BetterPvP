@@ -75,7 +75,7 @@ public final class WriterFixtures {
     public static @NotNull LocalClanWriter localClanWriter(@NotNull ClansComponent component) {
         return new LocalClanWriter(component.clanRepository(), component.clanMemberStore(),
                 component.clanRelationStore(), component.clanTerritoryStore(), component.clanPillageStore(),
-                component::campPermissions, component.clanEventStore());
+                component::campPermissions, component.pillageHandler(), component.clanEventStore());
     }
 
 }

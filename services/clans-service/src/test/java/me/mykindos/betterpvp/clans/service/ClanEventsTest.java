@@ -120,7 +120,7 @@ class ClanEventsTest {
 
         apply(op(ClanOp.PROPERTIES, 1).properties(Map.of("POINTS", "3")));
         apply(op(ClanOp.PROPERTIES_ADD, 1).properties(Map.of("ENERGY", "5")));
-        apply(op(ClanOp.ENERGY_DRAIN, 1).value("1"));
+        apply(op(ClanOp.ENERGY_DRAIN, 1).clans(List.of(1L)).value("1"));
         apply(op(ClanOp.BANNER, 1).value("banner"));
         apply(op(ClanOp.VAULT, 1).value("vault"));
         apply(op(ClanOp.MAILBOX, 1).value("mailbox"));

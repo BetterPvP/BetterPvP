@@ -503,6 +503,14 @@ public class ClanStore {
         }
     }
 
+    private static @Nullable String text(@NotNull Connection connection, @NotNull String sql, Object... arguments)
+            throws SQLException {
+        try (PreparedStatement statement = prepare(connection, sql, arguments);
+             ResultSet result = statement.executeQuery()) {
+            return result.next() ? result.getString(1) : null;
+        }
+    }
+
     private static int update(@NotNull Connection connection, @NotNull String sql, Object... arguments)
             throws SQLException {
         try (PreparedStatement statement = prepare(connection, sql, arguments)) {

@@ -33,3 +33,8 @@ build/
 
 # Runtime logs from test servers
 logs/
+
+# Agent files that stay on each machine
+.claude/settings.local.json
+.claude/worktrees/
+.claude/.compile-stamp

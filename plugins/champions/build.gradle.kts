@@ -1,5 +1,3 @@
-import org.gradle.kotlin.dsl.support.serviceOf
-
 plugins {
     id("org.flywaydb.flyway")
     id("io.papermc.paperweight.userdev")
@@ -53,19 +51,10 @@ tasks.test {
 }
 
 // The server is only compiled against, as in Clans. Some skills load its game classes, but its service files would
-// replace MockBukkit's, so the server jar is unpacked without them and put after MockBukkit.
+// replace MockBukkit's, so they go on the test classpath without them, after MockBukkit (see ServerClassesForTests in buildSrc).
 val serverForTests: Configuration by configurations.creating
 paperweight {
     addServerDependencyTo = configurations.named(JavaPlugin.COMPILE_ONLY_CONFIGURATION_NAME)
         .zip(configurations.named("serverForTests")) { compile, tests -> setOf(compile, tests) }
 }
-val serverClassesForTests = tasks.register<Sync>("serverClassesForTests") {
-    val archives = project.serviceOf<ArchiveOperations>()
-    val server = configurations.getByName("serverForTests").elements
-    from(server.map { jars -> jars.filter { it.asFile.name == "mappedServerJar.jar" }.map { archives.zipTree(it) } })
-    exclude("META-INF/**")
-    into(layout.buildDirectory.dir("server-classes-for-tests"))
-}
-tasks.test {
-    classpath += files(serverClassesForTests)
-}
+serverClassesForTests(serverForTests, libs.versions.paper.get())

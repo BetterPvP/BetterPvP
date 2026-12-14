@@ -5,6 +5,7 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.logging.LogContext;
+import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.jetbrains.annotations.Nullable;
 import org.jooq.Field;
 import org.jooq.InsertValuesStepN;
@@ -48,10 +49,22 @@ public class ItemEventRepository {
     private static final Field<String> DETAIL = DSL.field(DSL.name("detail"), SQLDataType.CLOB);
 
     private final Database database;
+    private final Core core;
 
     @Inject
-    ItemEventRepository(Database database) {
+    ItemEventRepository(Database database, Core core) {
         this.database = database;
+        this.core = core;
+    }
+
+    /** Runs {@code task} off the main thread, where reading the trail belongs. */
+    public void runAsync(Runnable task) {
+        UtilServer.runTaskAsync(core, task);
+    }
+
+    /** Runs {@code task} on the main thread, where trail menus are built. */
+    public void runSync(Runnable task) {
+        UtilServer.runTask(core, task);
     }
 
     /** Stores the events. */

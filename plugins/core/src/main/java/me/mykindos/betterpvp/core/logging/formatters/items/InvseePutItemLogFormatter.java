@@ -61,9 +61,9 @@ public class InvseePutItemLogFormatter implements ILogFormatter {
         );
 
         List<? extends PreviousableButton> buttons = List.of(
-                new UUIDItemButton(context.get(LogContext.ITEM_NAME), context.get(LogContext.ITEM), JavaPlugin.getPlugin(Core.class), itemEvents, previous),
-                new PlayerItemButton(context.get(LogContext.CLIENT_NAME), context.get(LogContext.CLIENT), "Putter", JavaPlugin.getPlugin(Core.class), itemEvents, previous),
-                new PlayerItemButton(context.get(LogContext.TARGET_CLIENT_NAME), context.get(LogContext.TARGET_CLIENT), "Reciever", JavaPlugin.getPlugin(Core.class), itemEvents, previous)
+                new UUIDItemButton(context.get(LogContext.ITEM_NAME), context.get(LogContext.ITEM), itemEvents, previous),
+                new PlayerItemButton(context.get(LogContext.CLIENT_NAME), context.get(LogContext.CLIENT), "Putter", itemEvents, previous),
+                new PlayerItemButton(context.get(LogContext.TARGET_CLIENT_NAME), context.get(LogContext.TARGET_CLIENT), "Reciever", itemEvents, previous)
         );
 
         ItemProvider itemProvider = ItemView.builder()

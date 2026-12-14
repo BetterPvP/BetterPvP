@@ -61,7 +61,7 @@ public class InventoryMoveItemLogFormatter implements ILogFormatter {
         );
 
         List<? extends PreviousableButton> buttons = List.of(
-                new UUIDItemButton(context.get(LogContext.ITEM_NAME), context.get(LogContext.ITEM), JavaPlugin.getPlugin(Core.class), itemEvents, previous),
+                new UUIDItemButton(context.get(LogContext.ITEM_NAME), context.get(LogContext.ITEM), itemEvents, previous),
                 new LocationButton(UtilWorld.stringToLocation(context.get(LogContext.CURRENT_LOCATION)), true, previous),
                 new LocationButton(UtilWorld.stringToLocation(context.get(LogContext.NEW_LOCATION)), true, previous)
         );

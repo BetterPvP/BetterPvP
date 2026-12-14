@@ -47,31 +47,31 @@ import java.util.function.Supplier;
 public class LoggerFactory {
 
     /** Every log formatter. {@code LoggerFactoryTest} fails when one is missing. */
-    static final List<Class<? extends ILogFormatter>> FORMATTERS = List.of(
-            AuctionBuyItemLogFormatter.class,
-            AuctionCancelItemLogFormatter.class,
-            AuctionCreateItemLogFormatter.class,
-            BlockDispenseItemLogFormatter.class,
-            BuyItemLogFormatter.class,
-            ClearItemLogFormatter.class,
-            ContainerBreakLogFormatter.class,
-            ContainerExplodeLogFormatter.class,
-            ContainerStoreItemLogFormatter.class,
-            DeathItemLogFormatter.class,
-            DropItemLogFormatter.class,
-            InventoryMoveItemLogFormatter.class,
-            InventoryPickupItemLogFormatter.class,
-            InvseePutItemLogFormatter.class,
-            InvseeRetrieveItemLogFormatter.class,
-            ItemDespawnLogFormatter.class,
-            ItemRetrieveLogFormatter.class,
-            LootSpawnItemLogFormatter.class,
-            PlayerDeathItemLogFormatter.class,
-            PlayerLoginLogFormatter.class,
-            PlayerLogoutLogFormatter.class,
-            PlayerPickupItemLogFormatter.class,
-            SellItemLogFormatter.class,
-            SpawnItemLogFormatter.class);
+    static final List<Supplier<ILogFormatter>> FORMATTERS = List.of(
+            AuctionBuyItemLogFormatter::new,
+            AuctionCancelItemLogFormatter::new,
+            AuctionCreateItemLogFormatter::new,
+            BlockDispenseItemLogFormatter::new,
+            BuyItemLogFormatter::new,
+            ClearItemLogFormatter::new,
+            ContainerBreakLogFormatter::new,
+            ContainerExplodeLogFormatter::new,
+            ContainerStoreItemLogFormatter::new,
+            DeathItemLogFormatter::new,
+            DropItemLogFormatter::new,
+            InventoryMoveItemLogFormatter::new,
+            InventoryPickupItemLogFormatter::new,
+            InvseePutItemLogFormatter::new,
+            InvseeRetrieveItemLogFormatter::new,
+            ItemDespawnLogFormatter::new,
+            ItemRetrieveLogFormatter::new,
+            LootSpawnItemLogFormatter::new,
+            PlayerDeathItemLogFormatter::new,
+            PlayerLoginLogFormatter::new,
+            PlayerLogoutLogFormatter::new,
+            PlayerPickupItemLogFormatter::new,
+            SellItemLogFormatter::new,
+            SpawnItemLogFormatter::new);
 
     private static final LoggerFactory INSTANCE = new LoggerFactory();
 

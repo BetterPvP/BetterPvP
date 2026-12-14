@@ -112,7 +112,7 @@ class ItemTrailTest {
     @DisplayName("steps are stored together on the next flush, and a step never recorded is not stored")
     void stepsAreStoredOnFlush() {
         final List<List<ItemEvent>> batches = new ArrayList<>();
-        final ItemTrail trail = new ItemTrail(new ItemEventRepository(null) {
+        final ItemTrail trail = new ItemTrail(new ItemEventRepository(null, null) {
             @Override
             public void insert(List<ItemEvent> events) {
                 batches.add(events);
@@ -134,7 +134,7 @@ class ItemTrailTest {
     @DisplayName("a batch the database refuses is dropped, not retried forever")
     void aRefusedBatchIsDropped() {
         final List<Integer> attempts = new ArrayList<>();
-        final ItemTrail trail = new ItemTrail(new ItemEventRepository(null) {
+        final ItemTrail trail = new ItemTrail(new ItemEventRepository(null, null) {
             @Override
             public void insert(List<ItemEvent> events) {
                 attempts.add(events.size());

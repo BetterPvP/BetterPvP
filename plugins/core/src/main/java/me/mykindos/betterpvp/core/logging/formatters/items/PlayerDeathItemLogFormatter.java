@@ -65,9 +65,9 @@ public class PlayerDeathItemLogFormatter implements ILogFormatter {
         );
 
         List<? extends PreviousableButton> buttons = List.of(
-                new UUIDItemButton(context.get(LogContext.ITEM_NAME), context.get(LogContext.ITEM), JavaPlugin.getPlugin(Core.class), itemEvents, previous),
-                new PlayerItemButton(context.get(LogContext.VICTIM), context.get(LogContext.CLIENT), "Victim", JavaPlugin.getPlugin(Core.class), itemEvents, previous),
-                new PlayerItemButton(context.get(LogContext.KILLER), context.get(LogContext.TARGET_CLIENT), "Killer", JavaPlugin.getPlugin(Core.class), itemEvents, previous),
+                new UUIDItemButton(context.get(LogContext.ITEM_NAME), context.get(LogContext.ITEM), itemEvents, previous),
+                new PlayerItemButton(context.get(LogContext.VICTIM), context.get(LogContext.CLIENT), "Victim", itemEvents, previous),
+                new PlayerItemButton(context.get(LogContext.KILLER), context.get(LogContext.TARGET_CLIENT), "Killer", itemEvents, previous),
                 new LocationButton(UtilWorld.stringToLocation(context.get(LogContext.LOCATION)), true, previous)
         );
 

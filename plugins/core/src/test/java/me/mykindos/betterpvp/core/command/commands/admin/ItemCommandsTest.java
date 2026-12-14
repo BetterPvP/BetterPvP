@@ -161,9 +161,9 @@ class ItemCommandsTest {
     @DisplayName("Searching shows usage, rejects a short or impossible id, says when nothing matches, and asks who holds tracked items")
     void search() {
         final UUIDController controller = mock(UUIDController.class);
-        final ItemEventRepository events = mock(ItemEventRepository.class);
+        final ItemEventRepository events = inlineEvents();
         final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(events);
-        final SearchCommand.SearchPlayerSubCommand byPlayer = new SearchCommand.SearchPlayerSubCommand(clientManager, events);
+        final SearchCommand.SearchPlayerSubCommand byPlayer = new SearchCommand.SearchPlayerSubCommand(mock(Core.class), clientManager, events);
         final SearchCommand.SearchOnlineSubCommand online = new SearchCommand.SearchOnlineSubCommand(clientManager, controller);
         final SearchCommand command = new SearchCommand(item, byPlayer, online);
         final PlayerMock mod = join("Moderator", Rank.MODERATOR);
@@ -197,7 +197,7 @@ class ItemCommandsTest {
     @Test
     @DisplayName("An id that matches one item in the trail opens its history, titled with its name, and a full id does too")
     void searchOneMatch() {
-        final ItemEventRepository events = mock(ItemEventRepository.class);
+        final ItemEventRepository events = inlineEvents();
         final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(events);
         final PlayerMock mod = join("Moderator", Rank.MODERATOR);
         final String id = UUID.randomUUID().toString();
@@ -210,7 +210,7 @@ class ItemCommandsTest {
                     (menu, context) -> {
                         assertEquals(List.of("champions:giants_broadsword", LogContext.ITEM, id),
                                 context.arguments().subList(0, 3));
-                        assertSame(events, context.arguments().get(4));
+                        assertSame(events, context.arguments().get(3));
                         opened.add(menu);
                     })) {
                 item.execute(mod, client(mod), typed);
@@ -225,7 +225,7 @@ class ItemCommandsTest {
     @Test
     @DisplayName("An id that matches several items lists them to click, and says when there are more than it shows")
     void searchSeveralMatches() {
-        final ItemEventRepository events = mock(ItemEventRepository.class);
+        final ItemEventRepository events = inlineEvents();
         final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(events);
         final PlayerMock mod = join("Moderator", Rank.MODERATOR);
         final List<ItemEventRepository.ItemMatch> eleven = new ArrayList<>();
@@ -249,14 +249,14 @@ class ItemCommandsTest {
     @Test
     @DisplayName("The item id is not completed, since that would read the trail on every key")
     void searchCompletion() {
-        final ItemEventRepository events = mock(ItemEventRepository.class);
+        final ItemEventRepository events = inlineEvents();
         final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(events);
         final PlayerMock mod = join("Moderator", Rank.MODERATOR);
 
         assertEquals(List.of(), item.processTabComplete(mod, new String[]{"ABC"}));
         assertEquals("NONE", item.getArgumentType(1));
         Mockito.verifyNoInteractions(events);
-        assertEquals("PLAYER", new SearchCommand.SearchPlayerSubCommand(clientManager, null).getArgumentType(1));
+        assertEquals("PLAYER", new SearchCommand.SearchPlayerSubCommand(mock(Core.class), clientManager, null).getArgumentType(1));
     }
 
     @Test
@@ -304,9 +304,9 @@ class ItemCommandsTest {
         return sword;
     }
 
-    /** A log repository whose off-thread and main-thread hops run at once, so a search answers before it returns. */
-    private static LogRepository inlineLogs() {
-        final LogRepository logs = mock(LogRepository.class);
+    /** An item event repository whose off-thread and main-thread hops run at once, so a search answers before it returns. */
+    private static ItemEventRepository inlineEvents() {
+        final ItemEventRepository logs = mock(ItemEventRepository.class);
         Mockito.doAnswer(call -> {
             call.<Runnable>getArgument(0).run();
             return null;

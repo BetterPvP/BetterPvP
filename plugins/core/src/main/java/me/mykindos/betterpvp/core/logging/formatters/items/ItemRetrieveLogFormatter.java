@@ -66,8 +66,8 @@ public class ItemRetrieveLogFormatter implements ILogFormatter {
         );
 
         List<? extends PreviousableButton> buttons = List.of(
-                new UUIDItemButton(context.get(LogContext.ITEM_NAME), context.get(LogContext.ITEM), JavaPlugin.getPlugin(Core.class), itemEvents, previous),
-                new PlayerItemButton(context.get(LogContext.CLIENT_NAME), context.get(LogContext.CLIENT), "Retriever", JavaPlugin.getPlugin(Core.class), itemEvents, previous),
+                new UUIDItemButton(context.get(LogContext.ITEM_NAME), context.get(LogContext.ITEM), itemEvents, previous),
+                new PlayerItemButton(context.get(LogContext.CLIENT_NAME), context.get(LogContext.CLIENT), "Retriever", itemEvents, previous),
                 new LocationButton(UtilWorld.stringToLocation(context.get(LogContext.LOCATION)), true, previous)
         );
 

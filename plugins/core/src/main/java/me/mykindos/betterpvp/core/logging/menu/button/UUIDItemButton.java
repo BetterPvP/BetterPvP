@@ -15,8 +15,8 @@ import java.util.List;
 public class UUIDItemButton extends ItemTrailButton {
     private final String uuid;
 
-    public UUIDItemButton(String name, String uuid, BPvPPlugin plugin, ItemEventRepository itemEvents, Windowed previous) {
-        super(name, LogContext.ITEM, uuid, plugin, itemEvents, previous);
+    public UUIDItemButton(String name, String uuid, ItemEventRepository itemEvents, Windowed previous) {
+        super(name, LogContext.ITEM, uuid, itemEvents, previous);
         this.uuid = uuid;
     }
 

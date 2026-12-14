@@ -44,7 +44,7 @@ class ItemEventRepositoryTest {
         originalRealm = Core.getCurrentRealm();
         Core.setCurrentRealm(new Realm(REALM, new Server(1, "camp-1"), new Season(1, "test", LocalDate.now())));
         database = TestPostgres.create(null, "item_events");
-        repository = new ItemEventRepository(database);
+        repository = new ItemEventRepository(database, null);
         database.getDslContext().execute("INSERT INTO clients (id, uuid, name) VALUES (101, ?, 'Alice'), (102, ?, 'Bob')",
                 ALICE.toString(), BOB.toString());
     }

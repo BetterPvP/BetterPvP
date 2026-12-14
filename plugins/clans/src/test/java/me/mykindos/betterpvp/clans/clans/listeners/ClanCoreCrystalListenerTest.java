@@ -2,6 +2,8 @@ package me.mykindos.betterpvp.clans.clans.listeners;
 
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
+import me.mykindos.betterpvp.clans.clans.core.storage.ClanInventories;
+import me.mykindos.betterpvp.clans.clans.core.vault.restriction.ClanVaultRestrictions;
 import me.mykindos.betterpvp.clans.clans.core.ClanCore;
 import me.mykindos.betterpvp.clans.clans.repository.ClanEventEntry;
 import me.mykindos.betterpvp.clans.clans.writer.ClanWriter;
@@ -73,7 +75,7 @@ class ClanCoreCrystalListenerTest {
         when(config.get()).thenReturn(CoreCrystalConfig.read(new ExtendedYamlConfiguration()));
         final ClanCoreCrystalListener listener = new ClanCoreCrystalListener(clanManager,
                 mock(ClientManager.class, RETURNS_DEEP_STUBS), mock(ItemFactory.class), mock(ItemTrail.class), config,
-                writer);
+                mock(ClanInventories.class), mock(ClanVaultRestrictions.class), writer);
 
         final DamageEvent hit = hit(pillager);
         listener.onDamage(hit);

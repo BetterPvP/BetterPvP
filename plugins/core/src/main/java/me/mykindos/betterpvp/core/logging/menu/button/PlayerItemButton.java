@@ -17,8 +17,8 @@ public class PlayerItemButton extends ItemTrailButton {
     private final String uuid;
     private final String relation;
 
-    public PlayerItemButton(String name, @Nullable String uuid, String relation, BPvPPlugin plugin, ItemEventRepository itemEvents, Windowed previous) {
-        super(name, LogContext.CLIENT, uuid, plugin, itemEvents, previous);
+    public PlayerItemButton(String name, @Nullable String uuid, String relation, ItemEventRepository itemEvents, Windowed previous) {
+        super(name, LogContext.CLIENT, uuid, itemEvents, previous);
         this.uuid = uuid;
         this.relation = relation;
     }

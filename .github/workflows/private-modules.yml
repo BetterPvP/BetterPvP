@@ -110,6 +110,20 @@ jobs:
         if: steps.private.outputs.ready == 'true'
         uses: ./.github/actions/gradle-dependencies
 
+      # From the unit tests' newest push: the rest shard's compiles every public module, and core's has core's tests.
+      # Entries are files named by their key, so the second adds to the first. It saves nothing.
+      - name: Restore the build cache
+        if: steps.private.outputs.ready == 'true'
+        uses: ./.github/actions/gradle-build-cache
+        with:
+          job: unit-rest
+
+      - name: Restore core's build cache
+        if: steps.private.outputs.ready == 'true'
+        uses: ./.github/actions/gradle-build-cache
+        with:
+          job: unit-core
+
       # Gradle's output stays in a file, since compiler errors quote private source. Only the failing tests'
       # messages and the compiler's error lines are printed, never a source excerpt, and nothing is uploaded.
       - name: Compile the private modules and check Guice stays out

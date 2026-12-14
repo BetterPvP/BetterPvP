@@ -62,8 +62,15 @@ jobs:
       - name: Restore Gradle dependencies
         uses: ./.github/actions/gradle-dependencies
 
+      # The unit tests' newest push compiled every public module, so only what changed compiles again. It saves nothing.
+      - name: Restore the build cache
+        uses: ./.github/actions/gradle-build-cache
+        with:
+          job: unit-rest
+
+      # Only the jars the image holds
       - name: Build the suite
-        run: ./gradlew shadowJar --console=plain
+        run: ./gradlew clansJars --console=plain
 
       - name: Install restic
         if: vars.ASSETS_BUCKET != ''

@@ -55,10 +55,18 @@ jobs:
         if: steps.store.outputs.ready == 'true'
         uses: ./.github/actions/gradle-dependencies
 
-      # Without the private modules, so the suite builds on any branch
+      # The unit tests' newest push compiled every module, so only what this change touches compiles again. It saves
+      # nothing.
+      - name: Restore the build cache
+        if: steps.store.outputs.ready == 'true'
+        uses: ./.github/actions/gradle-build-cache
+        with:
+          job: unit-rest
+
+      # Without the private modules, so the suite builds on any branch. Only the jars the image holds.
       - name: Build the plugins
         if: steps.store.outputs.ready == 'true'
-        run: ./gradlew shadowJar :smoke-test:smokeTestClasses --console=plain
+        run: ./gradlew clansJars :smoke-test:smokeTestClasses --console=plain
 
       - name: Stage the image
         if: steps.store.outputs.ready == 'true'

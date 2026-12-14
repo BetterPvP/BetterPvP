@@ -1,0 +1,38 @@
+name: Save the Gradle build cache
+description: >
+  Saves the build cache with only the entries this job's build loaded or stored. Gradle tracks which entries are used
+  in a journal the cache doesn't carry, so it never dropped old ones and each saved cache held every entry since the
+  first, growing by tens of megabytes a push. Without the trace from gradle-build-cache's trace output, it saves the
+  cache as it is.
+
+inputs:
+  key:
+    description: The key output of gradle-build-cache
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Keep the entries this build used
+      shell: bash
+      run: |
+        cache=~/.gradle/caches/build-cache-1
+        trace="$RUNNER_TEMP/build-cache-trace-log.txt"
+        keep=$(mktemp)
+        if [[ -f $trace ]]; then
+          grep -oE '"cacheKey":"[0-9a-f]+"' "$trace" | cut -d'"' -f4 | sort -u > "$keep" || true
+        fi
+        if [[ ! -s $keep ]]; then
+          echo "::warning::No cache keys in the build's trace, so the whole build cache is saved"
+          exit 0
+        fi
+        before=$(du -sm "$cache" | cut -f1)
+        # Entries are named by their key. The lock and gc.properties stay.
+        find "$cache" -maxdepth 1 -type f -regextype posix-extended -regex '.*/[0-9a-f]{32,}' -printf '%f\n' \
+          | sort | comm -23 - "$keep" | sed "s#^#$cache/#" | xargs -r rm -f
+        echo "build cache: ${before} MB before, $(du -sm "$cache" | cut -f1) MB kept for $(wc -l < "$keep") entries"
+
+    - uses: actions/cache/save@v4
+      with:
+        path: ~/.gradle/caches/build-cache-1
+        key: ${{ inputs.key }}

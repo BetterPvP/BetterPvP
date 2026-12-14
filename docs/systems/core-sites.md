@@ -14,7 +14,7 @@ and `Placement` decides which of them hosts each instance.
 | How is a world cloned, adopted, woken, deleted? | `SiteWorlds` |
 | How is a world built in memory? | `SlimeWorlds` + `SlimeWorldLoader` (`PolarWorldLoader`) |
 | What survives a restart? | `SiteInstanceStore` (interface, `DatabaseSiteInstanceStore`) + `SiteRecovery` |
-| Where does a player appear on login? | `Residency` |
+| Where does a player appear on login? | `Arrivals`, then `Residency` for a player nobody sent |
 | Whose instance of an owned site is this? | `SiteOwners` + `SiteOwnership` |
 | Where is a site's record kept? | `SiteStorage`, bound to `DatabaseSiteStorage` in `SiteModule` |
 | Does this run on another server? | `Placement`, and nowhere else |
@@ -117,5 +117,5 @@ the next server opens it whole.
 
 **A host dying.** A server that dies stops advertising its instances, and its leases lapse within a minute. The next
 ask for one of its sites places it somewhere else, which opens it from Postgres. `Residency` sends a player who
-reconnects after that back to their site. It does so only when the residence was recorded on another server and the
+reconnects after that with no arrival back to their site. It does so only when the residence was recorded on another server and the
 instance is not held here, so a reconnect to the same server is unchanged.

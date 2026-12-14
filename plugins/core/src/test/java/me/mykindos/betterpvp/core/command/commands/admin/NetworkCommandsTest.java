@@ -8,7 +8,9 @@ import me.mykindos.betterpvp.core.client.punishments.rules.RuleManager;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
 import me.mykindos.betterpvp.core.command.loader.CoreCommandLoader;
 import me.mykindos.betterpvp.core.content.manifest.ManifestPublisher;
+import me.mykindos.betterpvp.core.framework.net.Arrival;
 import me.mykindos.betterpvp.core.framework.net.LabelLeases;
+import me.mykindos.betterpvp.core.framework.net.LocalSiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.NetworkLayer;
 import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.net.ServerLabel;
@@ -218,9 +220,10 @@ class NetworkCommandsTest {
     }
 
     @Test
-    @DisplayName("Going to a server allocates it first, then sends the player, and says when it's here or unavailable")
+    @DisplayName("Going to a server allocates it first, then sends the player marked as direct, and says when it's here or unavailable")
     void serverCommand() throws IOException {
-        final ServerCommand command = new ServerCommand(core, serverLabel, hosts, transfer, completions);
+        final LocalSiteDirectory directory = new LocalSiteDirectory();
+        final ServerCommand command = new ServerCommand(core, serverLabel, hosts, directory, transfer, completions);
         final PlayerMock mod = join("Moderator", Rank.MODERATOR);
         when(serverLabel.resolve("here")).thenReturn("clans-1");
         when(serverLabel.get()).thenReturn("clans-one");
@@ -242,6 +245,9 @@ class NetworkCommandsTest {
 
         command.execute(mod, client(mod), "hub");
         eventually(() -> verify(transfer).transfer(mod, "hub-server"));
+        final Arrival marked = directory.claimArrival(mod.getUniqueId()).join().orElseThrow();
+        assertTrue(marked.isDirect(), "the target must put staff nowhere but on the server");
+        assertEquals("hub-server", marked.getInstance().getServer());
         assertEquals(List.of("core.command.server.sending"), keys(mod));
         assertEquals(Rank.HELPER, command.getRequiredRank());
         when(completions.labels("h")).thenReturn(List.of("hub"));

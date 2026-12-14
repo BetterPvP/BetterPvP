@@ -65,13 +65,14 @@ class DrainRouteTest {
     }
 
     @Test
-    @DisplayName("a camp server's players go to another camp server")
-    void campStaysOnCamp() {
-        when(hosts.hostForRole("camp", "here")).thenReturn(CompletableFuture.completedFuture(Optional.of("camp-2")));
+    @DisplayName("a camp server sends its players home through Placement, so each arrives with an arrival recorded")
+    void campGoesHome() {
+        when(hosts.homeFor(player.getUniqueId(), "here")).thenReturn(CompletableFuture.completedFuture(Optional.of("camp-2")));
 
         on(ServerRole.CAMP).sendOn(List.of(player)).join();
 
-        verify(transfers).transferAll(List.of(player), "camp-2");
+        verify(hosts, never()).hostForRole(anyString(), anyString());
+        verify(transfers).transfer(player, "camp-2");
     }
 
     @Test
@@ -102,7 +103,7 @@ class DrainRouteTest {
     void noRoleServerGoesHome() {
         when(hosts.homeFor(player.getUniqueId(), "here")).thenReturn(CompletableFuture.completedFuture(Optional.of("spawn-1")));
 
-        on(ServerRole.CAMP).sendOn(List.of(player)).join();
+        on(ServerRole.RESOURCE).sendOn(List.of(player)).join();
 
         verify(transfers).transfer(player, "spawn-1");
         verify(player, never()).kick(any(Component.class), any(PlayerKickEvent.Cause.class));
@@ -126,7 +127,7 @@ class DrainRouteTest {
     void nowhereKicksAsClosing() {
         when(hosts.hostForRole(anyString(), anyString())).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("down")));
 
-        on(ServerRole.CAMP).sendOn(List.of(player)).join();
+        on(ServerRole.SPAWN).sendOn(List.of(player)).join();
 
         verifyKickedAsClosing();
     }

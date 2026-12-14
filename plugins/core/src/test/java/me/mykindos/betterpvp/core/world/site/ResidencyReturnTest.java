@@ -147,7 +147,7 @@ class ResidencyReturnTest {
 
     private void join() {
         residency.loginLocation(PLAYER);
-        residency.onJoin(new ClientJoinEvent(client, player));
+        residency.rejoin(player);
     }
 
     @Test
@@ -195,7 +195,7 @@ class ResidencyReturnTest {
         verify(player).teleportAsync(spawn);
 
         when(placement.locate(eq(CAMP), any())).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("no host")));
-        residency.onJoin(new ClientJoinEvent(client, player));
+        join();
         verify(player, Mockito.times(2)).teleportAsync(spawn);
     }
 
@@ -208,7 +208,7 @@ class ResidencyReturnTest {
                 CompletableFuture.completedFuture(true));
 
         assertTrue(residency.loginLocation(PLAYER).isEmpty(), "nothing is chosen until it is open");
-        residency.onJoin(new ClientJoinEvent(client, player));
+        residency.rejoin(player);
 
         verify(placement).locate(eq(SiteKey.of("trial")), any());
         verify(player, never()).teleportAsync(any());
@@ -227,7 +227,7 @@ class ResidencyReturnTest {
                 CompletableFuture.completedFuture(true));
 
         assertTrue(residency.loginLocation(PLAYER).isEmpty());
-        residency.onJoin(new ClientJoinEvent(client, player));
+        residency.rejoin(player);
 
         verify(placement).locate(eq(SiteKey.of("outpost")), any());
         verify(player, never()).teleportAsync(any());
@@ -260,6 +260,7 @@ class ResidencyReturnTest {
         leftCampElsewhere();
 
         residency.onJoin(new ClientJoinEvent(client, player));
+        residency.rejoin(player);
 
         verify(store).load(CLIENT_ID);
         verify(placement, never()).locate(any(), any());

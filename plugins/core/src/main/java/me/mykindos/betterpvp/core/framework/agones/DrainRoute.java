@@ -24,10 +24,10 @@ import java.util.concurrent.CompletableFuture;
 /**
  * Where a draining server sends the players that no site moved with it.
  * <p>
- * Players keep their role: a spawn, resource or camp server sends them to another server of its role, and a dungeon or
- * event server to a resource server. When no such server is found each player goes where they would land joining the
- * network. Anyone still without a server is kicked as {@link ServerKicks#CLOSING}, which the proxy answers by moving
- * them on.
+ * Players keep their role: a spawn or resource server sends them to another server of its role, and a dungeon or
+ * event server to a resource server. A camp server sends each player where they would land joining the network, which
+ * Placement records an arrival for, and so does any server that finds no server of the role. Anyone still without a
+ * server is kicked as {@link ServerKicks#CLOSING}, which the proxy answers by moving them on.
  */
 @Singleton
 public class DrainRoute {
@@ -54,9 +54,9 @@ public class DrainRoute {
 
         final String here = Core.getCurrentRealm().getServer().getName();
         final CompletableFuture<Optional<String>> sameRole = switch (role) {
-            case SPAWN, RESOURCE, CAMP -> hosts.hostForRole(role.getId(), here);
+            case SPAWN, RESOURCE -> hosts.hostForRole(role.getId(), here);
             case DUNGEON, EVENT -> hosts.hostForRole(ServerRole.RESOURCE.getId(), here);
-            case ALL -> CompletableFuture.completedFuture(Optional.empty());
+            case CAMP, ALL -> CompletableFuture.completedFuture(Optional.empty());
         };
 
         return sameRole

@@ -111,7 +111,14 @@ locating resolves an instance this server holds, then one another server holds w
 server `SiteHosts` picks. An owned site goes wherever `SiteHosts` says holds it. `service` asks the Placement service
 and is chosen when NATS is up. `directory` is the sticky host and the emptiest server. An empty answer means nobody
 could decide, and the party stays put. Sending across servers records the arrival in the directory and hands the
-player to the proxy, and `NetworkPlacement` meets them on the other side.
+player to the proxy.
+
+`Arrivals` decides what happens to every player who joins a server, from the arrival the sender recorded. A direct
+arrival, which `/server` writes, leaves staff on the server and opens nothing. An arrival for an unowned site on this
+server opens it here. Any other arrival goes through `Placement.locate`, so a camp always opens on the server holding
+its lease and a stale or misdirected arrival moves the player there instead. A player who cannot be put where their
+arrival says is sent home through `placement.join`. On a camp server of a network, a player with no arrival is sent
+home the same way. Everywhere else a player with no arrival is left to `Residency`.
 
 ## NATS wire format
 
@@ -155,7 +162,7 @@ valid answer.
 | `<prefix>-instances` | `<site>.<owner>.<instance uuid>` | id, site, owner, server, world, ready, occupants | 30s after the last heartbeat |
 | `<prefix>-servers` | `<server>` | server, players | 30s after the last heartbeat |
 | `<prefix>-reserved` | `<instance uuid>` | seats | 60s after the last change |
-| `<prefix>-arrivals` | `<player uuid>` | instance, site, owner, server, world, landing | 60s |
+| `<prefix>-arrivals` | `<player uuid>` | instance, site, owner, server, world, landing, seated, direct | 60s |
 | `<prefix>-hosts` | `<site>.<owner>` | server | never |
 | `<prefix>-leases` | `<site>.<owner>` | server, placed | see Placement |
 
@@ -323,6 +330,9 @@ environment variables.
 - A drain starts on SIGTERM or `ServerDrain.drain()`. It refuses logins, fires `ServerDrainEvent` (save here), saves,
   sends everyone left to `core.agones.drainTarget` (`hub`), then shuts down once empty or after
   `core.agones.drainSeconds` (30).
+- `DrainRoute` sends on the players no listener claimed. A spawn or resource server sends them to another server of its
+  role, and a dungeon or event server to a resource server. A camp server sends each one home through
+  `placement.join`, so they arrive with an arrival recorded.
 - A listener claims players on `ServerDrainEvent` to move them itself, and the drain leaves those out. That is how a
   camp server hands its camps and their players to another server, described in `docs/systems/core-sites.md`.
 

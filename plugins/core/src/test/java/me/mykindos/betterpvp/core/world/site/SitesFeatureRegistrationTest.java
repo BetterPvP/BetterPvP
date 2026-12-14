@@ -18,7 +18,7 @@ class SitesFeatureRegistrationTest {
     void registersWhatItIsGiven() {
         final SiteRegistry registry = mock(SiteRegistry.class);
         final SiteInstances instances = mock(SiteInstances.class);
-        final NetworkPlacement placement = mock(NetworkPlacement.class);
+        final Arrivals arrivals = mock(Arrivals.class);
         final Residency residency = mock(Residency.class);
         final HostedSiteSlots slots = mock(HostedSiteSlots.class);
         final SiteAdvertiser advertiser = mock(SiteAdvertiser.class);
@@ -29,10 +29,10 @@ class SitesFeatureRegistrationTest {
         final SiteCommand site = mock(SiteCommand.class);
         final SiteLeaveCommand leave = mock(SiteLeaveCommand.class);
 
-        final SitesFeature feature = new SitesFeature(registry, instances, placement, residency, slots, advertiser,
+        final SitesFeature feature = new SitesFeature(registry, instances, arrivals, residency, slots, advertiser,
                 occupancy, presence, drain, unowned, site, leave);
 
-        assertEquals(List.of(instances, placement, residency, occupancy, presence, drain, unowned),
+        assertEquals(List.of(instances, arrivals, residency, occupancy, presence, drain, unowned),
                 List.copyOf(feature.listeners()));
         assertEquals(List.of(slots, advertiser), List.copyOf(feature.tickers()));
         assertEquals(List.of(site, leave), List.copyOf(feature.commands()));

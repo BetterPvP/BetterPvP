@@ -23,8 +23,9 @@ import static org.junit.jupiter.api.Assertions.fail;
  * What the server registers at startup, against {@code startup-baseline.properties}.
  * <p>
  * Each BetterPvP plugin's features, listeners and commands, and the items and recipes of each registry, may not drop
- * below the baseline. Dependency-injection errors and "already registered" warnings may not rise above it. A pull
- * request that means to drop a count lowers it in the baseline, so the change shows in review.
+ * below the baseline. Dependency-injection errors, reads of tables that are not migrated yet and "already registered"
+ * warnings may not rise above it. A pull request that means to drop a count lowers it in the baseline, so the change
+ * shows in review.
  */
 class StartupTest {
 
@@ -35,8 +36,10 @@ class StartupTest {
             + "|Error injecting");
     /** Lines where something registered a key that was taken, such as a duplicate recipe. */
     private static final Pattern DUPLICATE = Pattern.compile("already registered|already has a fallback item registered");
+    /** Lines where something read a table before the migrations that make it had run. */
+    private static final Pattern MISSING_TABLE = Pattern.compile("relation \"[^\"]+\" does not exist");
     /** Keys that may not rise above the baseline. Every other key may not drop below it. */
-    private static final Set<String> CEILINGS = Set.of("errors.di", "duplicates");
+    private static final Set<String> CEILINGS = Set.of("errors.di", "errors.missing_table", "duplicates");
 
     private static SmokeServer server;
 
@@ -104,11 +107,16 @@ class StartupTest {
         }
         counts.put("errors.di", (int) log.stream().filter(line -> DI_ERROR.matcher(line).find()).count());
         counts.put("duplicates", (int) log.stream().filter(line -> DUPLICATE.matcher(line).find()).count());
+        counts.put("errors.missing_table", (int) log.stream().filter(line -> MISSING_TABLE.matcher(line).find()).count());
         return counts;
     }
 
     private static String examples(List<String> log, String key) {
-        final Pattern pattern = key.equals("errors.di") ? DI_ERROR : DUPLICATE;
+        final Pattern pattern = switch (key) {
+            case "errors.di" -> DI_ERROR;
+            case "errors.missing_table" -> MISSING_TABLE;
+            default -> DUPLICATE;
+        };
         return log.stream().filter(line -> pattern.matcher(line).find()).limit(3).map(String::strip).toList().toString();
     }
 

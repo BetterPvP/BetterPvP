@@ -9,6 +9,7 @@ import me.mykindos.betterpvp.core.logging.menu.button.PlayerItemButton;
 import me.mykindos.betterpvp.core.logging.menu.button.UUIDItemButton;
 import me.mykindos.betterpvp.core.logging.repository.LogRepository;
 import me.mykindos.betterpvp.core.menu.Windowed;
+import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.ClickType;
@@ -38,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -86,6 +88,14 @@ class CachedLogMenuTest {
         staff.teleport(new Location(world, 0, 64, 0));
         stored.add(log("CLAN_JOIN", ALICE, "Alice", 200));
         stored.add(log("CLAN_LEAVE", BOB, "Bob", 100));
+        doAnswer(call -> {
+            UtilServer.runTaskAsync(core, call.getArgument(0));
+            return null;
+        }).when(repository).runAsync(any());
+        doAnswer(call -> {
+            UtilServer.runTask(core, call.getArgument(0));
+            return null;
+        }).when(repository).runSync(any());
         when(repository.getLogsWithContextAndAction(eq(LogContext.CLAN), eq(CLAN), any()))
                 .thenAnswer(call -> new ArrayList<>(stored));
         when(repository.getLogsWithContextAndAction(eq(LogContext.TARGET_CLAN), eq(CLAN), any()))
@@ -249,7 +259,7 @@ class CachedLogMenuTest {
 
     @Test
     void aLogWithNoPlayerOrWorldSaysSo() {
-        final PlayerItemButton nobody = new PlayerItemButton("NULL", null, "Player", null, repository,
+        final PlayerItemButton nobody = new PlayerItemButton("NULL", null, "Player", repository,
                 mock(Windowed.class));
         final LocationButton unloaded = new LocationButton(new Location(null, 1, 2, 3), true, mock(Windowed.class));
 
@@ -258,15 +268,15 @@ class CachedLogMenuTest {
     }
 
     private void open() {
-        new CachedLogMenu("Clan history", LogContext.CLAN, CLAN, "CLAN_", CachedLogMenu.CLANS_ADMIN, core, repository,
+        new CachedLogMenu("Clan history", LogContext.CLAN, CLAN, "CLAN_", CachedLogMenu.CLANS_ADMIN, repository,
                 null).show(staff);
     }
 
     private void showRepositoryMenu() {
         final Windowed previous = mock(Windowed.class);
         new LogRepositoryMenu("Item", List.of(
-                new UUIDItemButton("Sword", "item-1", core, repository, previous),
-                new PlayerItemButton("Alice", ALICE, "Player", core, repository, previous),
+                new UUIDItemButton("Sword", "item-1", repository, previous),
+                new PlayerItemButton("Alice", ALICE, "Player", repository, previous),
                 new LocationButton(new Location(staff.getWorld(), 4, 64, 5), true, previous)),
                 previous).show(staff);
     }

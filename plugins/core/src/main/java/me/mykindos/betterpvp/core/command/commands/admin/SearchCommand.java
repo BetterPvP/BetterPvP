@@ -98,7 +98,7 @@ public class SearchCommand extends Command {
             }
 
             UUIDItem uuidItem = uuidItemOptional.get();
-            new CachedLogMenu(uuidItem.getIdentifier(), LogContext.ITEM, uuid.toString(), "ITEM_", CachedLogMenu.ITEM, JavaPlugin.getPlugin(Core.class), logRepository, null).show(player);
+            new CachedLogMenu(uuidItem.getIdentifier(), LogContext.ITEM, uuid.toString(), "ITEM_", CachedLogMenu.ITEM, logRepository, null).show(player);
         }
 
         @Override
@@ -166,7 +166,7 @@ public class SearchCommand extends Command {
                     }
 
                     Client targetClient = clientOptional.get();
-                    CachedLogMenu cachedLogMenu = new CachedLogMenu(targetClient.getName(), LogContext.CLIENT, targetClient.getUniqueId().toString(), "ITEM_", CachedLogMenu.ITEM, JavaPlugin.getPlugin(Core.class), logRepository, null);
+                    CachedLogMenu cachedLogMenu = new CachedLogMenu(targetClient.getName(), LogContext.CLIENT, targetClient.getUniqueId().toString(), "ITEM_", CachedLogMenu.ITEM, logRepository, null);
                     UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> {
                         cachedLogMenu.show(player);
                     });

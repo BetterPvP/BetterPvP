@@ -1,7 +1,6 @@
 package me.mykindos.betterpvp.core.logging.menu;
 
 import lombok.CustomLog;
-import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractPagedGui;
 import me.mykindos.betterpvp.core.inventory.gui.SlotElement;
 import me.mykindos.betterpvp.core.inventory.gui.structure.Markers;
@@ -25,7 +24,6 @@ import me.mykindos.betterpvp.core.menu.button.PageBackwardButton;
 import me.mykindos.betterpvp.core.menu.button.PageForwardButton;
 import me.mykindos.betterpvp.core.menu.button.filter.IContextFilterButton;
 import me.mykindos.betterpvp.core.menu.button.filter.StringContext;
-import me.mykindos.betterpvp.core.utilities.UtilServer;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -68,13 +66,12 @@ public class CachedLogMenu extends AbstractPagedGui<Item> implements Windowed {
     private final String key;
     private final String value;
     private final @Nullable String actionFilter;
-    private final BPvPPlugin plugin;
     private final LogRepository logRepository;
     private IContextFilterButton<StringContext> actionButton;
     private IContextFilterButton<StringContext> categoryButton;
     private IStringFilterValueButton valueButton;
 
-    public CachedLogMenu(@NotNull String title, String key, String value, @Nullable String actionFilter, List<String> contexts, BPvPPlugin plugin, LogRepository logRepository, Windowed previous) {
+    public CachedLogMenu(@NotNull String title, String key, String value, @Nullable String actionFilter, List<String> contexts, LogRepository logRepository, Windowed previous) {
         super(9, 5, false, new Structure(
                 "# # # # # # A C V",
                 "# x x x x x x x #",
@@ -117,7 +114,6 @@ public class CachedLogMenu extends AbstractPagedGui<Item> implements Windowed {
         this.key = key;
         this.value = value;
         this.actionFilter = actionFilter;
-        this.plugin = plugin;
         this.logRepository = logRepository;
         setContent(List.of(new SimpleItem(ItemView.builder()
                 .material(Material.PAPER)
@@ -173,7 +169,7 @@ public class CachedLogMenu extends AbstractPagedGui<Item> implements Windowed {
                     })
                     .map(cachedLog -> new CachedLogButton(cachedLog, logRepository, this))
                     .map(Item.class::cast).toList();
-        }, task -> UtilServer.runTaskAsync(plugin, task));
+        }, logRepository::runAsync);
         future = future.exceptionally((throwable -> {
             log.error("Error loading cached logs", throwable).submit();
             return List.of(new SimpleItem(ItemView.builder()
@@ -184,7 +180,7 @@ public class CachedLogMenu extends AbstractPagedGui<Item> implements Windowed {
         }));
         // Windows are built on the main thread, and content set from another thread while one opens never reaches it
         final CompletableFuture<Boolean> shown = new CompletableFuture<>();
-        future.thenAccept(items -> UtilServer.runTask(plugin, () -> {
+        future.thenAccept(items -> logRepository.runSync(() -> {
             try {
                 setContent(items);
                 shown.complete(true);

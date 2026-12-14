@@ -14,6 +14,7 @@ import me.mykindos.betterpvp.core.utilities.events.FetchNearbyEntityEvent;
 import org.bukkit.Location;
 import org.bukkit.entity.Bat;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Zombie;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -32,6 +33,7 @@ import org.mockito.Mockito;
 import java.util.Collection;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -186,6 +188,46 @@ class SwarmTest {
         swarm.destroyBats();
 
         assertTrue(bats().isEmpty());
+    }
+
+    @Test
+    @DisplayName("a spent bat hits nothing more, even a mob that has no hit cooldown (CLANS-271)")
+    void aSpentBatIsDone() {
+        enemy.teleport(here.clone().add(20, 0, 0));
+        here.getWorld().spawn(here.clone().add(0.3, 0, 0), Zombie.class);
+        swarm.activate(mage, 1);
+        swarm.checkChannelling();
+
+        swarm.batHit();
+        swarm.batHit();
+        swarm.batHit();
+
+        verify(damage, times(1)).processDamageEvent(any());
+    }
+
+    @Test
+    @DisplayName("a bat lasts the whole configured lifespan, fractions of a second included (CLANS-271)")
+    void lifespanKeepsFractions() throws InterruptedException {
+        config.set("skills.mage.swarm.batLifespan", 0.5);
+        swarm = swarm(1);
+        swarm.activate(mage, 1);
+        swarm.checkChannelling();
+
+        Thread.sleep(2);
+        swarm.destroyBats();
+
+        assertEquals(1, bats().size());
+    }
+
+    @Test
+    @DisplayName("a bat reaches 0.8 blocks out, and 1.2 blocks when it is between the target's feet and eyes (CLANS-272)")
+    void reach() {
+        final Location feet = enemy.getLocation();
+        assertTrue(swarm.hitPlayer(feet.clone().add(0.7, 3, 0), enemy));
+        assertTrue(swarm.hitPlayer(feet.clone().add(1.0, 1, 0), enemy));
+        assertFalse(swarm.hitPlayer(feet.clone().add(1.0, 3, 0), enemy));
+        assertFalse(swarm.hitPlayer(feet.clone().add(1.0, -0.5, 0), enemy));
+        assertFalse(swarm.hitPlayer(feet.clone().add(1.5, 1, 0), enemy));
     }
 
     private Collection<Bat> bats() {

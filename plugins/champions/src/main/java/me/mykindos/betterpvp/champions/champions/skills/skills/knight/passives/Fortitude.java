@@ -104,7 +104,9 @@ public class Fortitude extends Skill implements PassiveSkill, Listener, Defensiv
             }
 
             if (UtilTime.elapsed(last.get(player), (long) (healInterval * 1000))) {
-                health.put(player, health.get(player) - healRate);
+                // The last step heals only what is left, so the total matches the hit
+                final double step = Math.min(healRate, health.get(player));
+                health.put(player, health.get(player) - step);
                 last.put(player, System.currentTimeMillis());
 
                 boolean hasAntiHeal = championsManager.getEffects().hasEffect(player, EffectTypes.ANTI_HEAL);
@@ -114,7 +116,7 @@ public class Fortitude extends Skill implements PassiveSkill, Listener, Defensiv
 
                 if (!hasAntiHeal) {
                     player.getWorld().spawnParticle(Particle.HEART, player.getLocation().add(0, 2, 0), 1, 0.2, 0.2, 0.2, 0);
-                    double actualHeal = UtilEntity.health(player, healRate);
+                    double actualHeal = UtilEntity.health(player, step);
                     championsManager.getClientManager().search().online(player).getStatContainer().incrementStat(ClientStat.HEAL_FORTITUDE, actualHeal);
                 }
             }

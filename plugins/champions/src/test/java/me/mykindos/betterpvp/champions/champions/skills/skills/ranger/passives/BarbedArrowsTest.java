@@ -80,7 +80,7 @@ class BarbedArrowsTest {
     }
 
     @Test
-    @DisplayName("a melee hit on a target an arrow marked deals the bonus and slows it")
+    @DisplayName("a melee hit on a target an arrow marked deals the bonus and slows it for the whole 1.5 seconds")
     void theMarkedTargetTakesTheBonus() {
         barbed.onProjectileHit(arrowHit(target, ranger));
 
@@ -88,8 +88,7 @@ class BarbedArrowsTest {
         barbed.onHit(hit);
 
         assertEquals(MELEE + barbed.getDamage(2), hit.getModifiedDamage(), 1e-9);
-        // Slowness I. Its length isn't pinned: the 1.5 second default is cut to 1 second (CLANS-233)
-        verify(effects).addEffect(eq(target), any(), eq(1), anyLong());
+        verify(effects).addEffect(eq(target), any(), eq(1), eq(1500L));
     }
 
     @Test

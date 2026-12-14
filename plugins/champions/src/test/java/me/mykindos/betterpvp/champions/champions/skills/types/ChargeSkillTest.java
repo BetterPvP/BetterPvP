@@ -30,6 +30,7 @@ import org.mockito.Mockito;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -38,8 +39,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * A charge skill fills from 0 to 1 at its level's rate per second while it ticks, can pause or be used, and ends when
- * the player loses the skill, dies, leaves, or is silenced, stunned or lifted. A charge the skill calls off itself
- * throws today (CLANS-244), so it isn't pinned here.
+ * the player loses the skill, dies, leaves, or is silenced, stunned or lifted, or when the skill calls it off.
  */
 @DisplayName("Charge skills")
 class ChargeSkillTest {
@@ -159,6 +159,24 @@ class ChargeSkillTest {
         assertFalse(skill.isCharging());
     }
 
+    @Test
+    @DisplayName("a charge the skill calls off itself is cancelled once, and the others keep charging (CLANS-244)")
+    void theSkillCallsItsOwnChargeOff() {
+        final PlayerMock other = new ConnectedPlayer(server, "Other");
+        server.addPlayer(other);
+        skill.activate(player, 2);
+        skill.activate(other, 2);
+        skill.calledOff = player;
+
+        assertDoesNotThrow(() -> tick(1));
+
+        assertFalse(skill.isCharging());
+        assertEquals(1, skill.cancels);
+        // Only the player still charging ticked
+        assertEquals(1, skill.ticks);
+        assertTrue(skill.charging.containsKey(other));
+    }
+
     private EffectReceiveEvent receive(EffectType type) {
         final Effect effect = mock(Effect.class);
         when(effect.getEffectType()).thenReturn(type);
@@ -181,7 +199,11 @@ class ChargeSkillTest {
     static final class ConnectedPlayer extends PlayerMock {
 
         ConnectedPlayer(ServerMock server) {
-            super(server, "Charger");
+            this(server, "Charger");
+        }
+
+        ConnectedPlayer(ServerMock server, String name) {
+            super(server, name);
         }
 
         @Override
@@ -197,10 +219,16 @@ class ChargeSkillTest {
         private TickBehavior behavior = TickBehavior.TICK;
         private int ticks;
         private int cancels;
+        private Player calledOff;
         private final List<Float> used = new ArrayList<>();
 
         TestCharge() {
             super(champions(), mock(ChampionsManager.class));
+        }
+
+        @Override
+        boolean shouldCancelCharge(Player player, ChargeData chargeData, int level) {
+            return player == calledOff;
         }
 
         ChargeData charge() {

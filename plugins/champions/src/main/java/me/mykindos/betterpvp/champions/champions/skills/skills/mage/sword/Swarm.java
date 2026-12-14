@@ -93,15 +93,12 @@ public class Swarm extends ChannelSkill implements InteractSkill, EnergyChannelS
 
 
     public boolean hitPlayer(Location loc, LivingEntity player) {
-        if (loc.add(0, -loc.getY(), 0).toVector().subtract(player.getLocation()
-                .add(0, -player.getLocation().getY(), 0).toVector()).length() < 0.8D) {
+        final Location feet = player.getLocation();
+        final double horizontal = Math.hypot(loc.getX() - feet.getX(), loc.getZ() - feet.getZ());
+        if (horizontal < 0.8D) {
             return true;
         }
-        if (loc.add(0, -loc.getY(), 0).toVector().subtract(player.getLocation()
-                .add(0, -player.getLocation().getY(), 0).toVector()).length() < 1.2) {
-            return (loc.getY() > player.getLocation().getY()) && (loc.getY() < player.getEyeLocation().getY());
-        }
-        return false;
+        return horizontal < 1.2D && loc.getY() > feet.getY() && loc.getY() < player.getEyeLocation().getY();
     }
 
 
@@ -149,6 +146,8 @@ public class Swarm extends ChannelSkill implements InteractSkill, EnergyChannelS
         for (Player player : batData.keySet()) {
             for (BatData batData : batData.get(player)) {
                 Bat bat = batData.getBat();
+                // A spent bat stays listed until destroyBats clears it, but must not hit again
+                if (bat == null || !bat.isValid()) continue;
                 Vector rand = new Vector((Math.random() - 0.5D) / 3.0D, (Math.random() - 0.5D) / 3.0D, (Math.random() - 0.5D) / 3.0D);
                 bat.setVelocity(batData.getLoc().getDirection().clone().multiply(0.5D).add(rand));
 
@@ -183,6 +182,7 @@ public class Swarm extends ChannelSkill implements InteractSkill, EnergyChannelS
                     }
 
                     bat.remove();
+                    break;
                 }
             }
         }
@@ -204,7 +204,7 @@ public class Swarm extends ChannelSkill implements InteractSkill, EnergyChannelS
                     continue;
                 }
 
-                if (UtilTime.elapsed(bat.getTimer(), (long) batLifespan * 1000)) {
+                if (UtilTime.elapsed(bat.getTimer(), (long) (batLifespan * 1000))) {
                     bat.getBat().remove();
                     batIt.remove();
 

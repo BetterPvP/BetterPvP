@@ -22,7 +22,6 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockito.ArgumentCaptor;
@@ -192,13 +191,30 @@ class ScytheSoulsTest {
         assertEquals(0, ability.getPlayerData().get(wielder.getUniqueId()).getSoulCount(), 1e-6);
     }
 
-    @Disabled("CLANS-245 A scythe hit by a wielder whose soul data was dropped, as a restricted use drops it, throws")
     @Test
     void aHitFromAWielderWithNoSoulDataAddsNothingRatherThanFailing() {
         // Holding the scythe, but not tracked
         final DamageEvent hit = meleeHitBy(wielder);
 
         assertDoesNotThrow(() -> ability.onDamage(hit));
+        verify(hit, never()).addModifier(any());
+    }
+
+    @Test
+    void aScytheKillByAWielderWithNoSoulDataGivesNothingRatherThanFailing() {
+        // Holding the scythe, but not tracked
+        when(scythe.isHoldingWeapon(wielder)).thenReturn(true);
+        final Player victim = mock(Player.class, RETURNS_DEEP_STUBS);
+        when(victim.getUniqueId()).thenReturn(UUID.randomUUID());
+        final DamageLog log = mock(DamageLog.class);
+        when(log.getDamager()).thenReturn(wielder);
+        final DamageCause melee = mock(DamageCause.class);
+        when(melee.getCategories()).thenReturn(List.of(DamageCauseCategory.MELEE));
+        when(log.getDamageCause()).thenReturn(melee);
+        when(damageLogs.getLastDamager(victim)).thenReturn(log);
+
+        assertDoesNotThrow(() -> ability.onDeath(new EntityDeathEvent(victim, mock(DamageSource.class), List.of())));
+        assertFalse(ability.getPlayerData().containsKey(wielder.getUniqueId()));
     }
 
     /** Tracks the wielder as holding the scythe with {@code souls} souls. */

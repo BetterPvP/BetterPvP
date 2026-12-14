@@ -82,6 +82,11 @@ another server since is never overwritten. `LocalSiteRecordImport` moves records
 into the table on the first start and renames the folder to `sites.imported`. Like every store, it is an interface
 bound in `SiteModule`, and another network swaps the binding. No registries or config keys choose stores.
 
+`SiteOpenTimer` times every provision and wake in three stages: `prepare` (the owner's `prepare`), `world` (building
+or loading the world) and `content` (the world's `WorldLoadEvent`, where world content is installed). Each open logs
+one line with the three times and records them in the `bpvp.site.open` timer, tagged `site` and `stage`, which
+Prometheus scrapes as `bpvp_site_open_seconds` once `ServerMetrics` is serving.
+
 `SiteInstanceDormantEvent` fires once an instance's world has closed, which is the last moment anything inside it
 can have changed and therefore where a record gets written down.
 

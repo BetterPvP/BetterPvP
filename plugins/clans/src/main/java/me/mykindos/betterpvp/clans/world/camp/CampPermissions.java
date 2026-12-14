@@ -149,16 +149,21 @@ public class CampPermissions {
     }
 
     /**
-     * Applies the grants stored apart from camp {@code clanId}'s record, for the server opening it. Grants made while
-     * no server hosted the camp reach its record this way.
+     * The grants stored apart from camp {@code clanId}'s record, for the server opening it to {@link #applyAll apply}.
+     * Grants made while no server hosted the camp reach its record this way. Fails when they cannot be read, so the
+     * camp is not opened without them.
      */
-    public @NotNull CompletableFuture<Void> applyStored(long clanId) {
-        return writer.campGrants(clanId)
-                .exceptionally(ex -> {
-                    log.error("Could not read the stored camp permissions for clan {}", clanId, ex).submit();
-                    return List.of();
-                })
-                .thenAccept(grants -> grants.forEach(grant -> apply(clanId, grant)));
+    public @NotNull CompletableFuture<List<CampGrant>> storedGrants(long clanId) {
+        return writer.campGrants(clanId).whenComplete((grants, ex) -> {
+            if (ex != null) {
+                log.error("Could not read the stored camp permissions for clan {}", clanId, ex).submit();
+            }
+        });
+    }
+
+    /** Applies each of {@code grants} to this server's copy of camp {@code clanId}, which must already be read. */
+    public void applyAll(long clanId, @NotNull List<CampGrant> grants) {
+        grants.forEach(grant -> apply(clanId, grant));
     }
 
     /** Whether applying {@code grant} changed the held camp. */

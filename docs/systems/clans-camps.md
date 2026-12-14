@@ -12,6 +12,8 @@ clan id, so the site framework works in numbers throughout.
   at the version the record was read at. A write another server got in first is refused and logged. A record is read
   once, on join. When the server drains, `Camps.onHandoff` writes each camp down before it moves and then forgets it here. Anything that changes a camp calls `changed(clanId)`, `Camps` flushes changed records
   every 5 seconds, and `Clans.onDisable` waits for a final flush.
+- `Camps.prepare` runs before a camp world opens. It loads the record and reads the permission grants stored apart
+  from it at the same time, then applies the grants to the record. If either read fails, the camp does not open.
 - `CampConstruction`: the camp's `ConstructionSite`: holding, ledger, permissions, the tier gate (tier N needs a
   Great Hall at version N, versions counting from 0) and the overflow drop after a demolish.
 - `CampConfig`: `configs/camps.yml`: chest capacity, deposit values by item key, overflow items, claim layers and

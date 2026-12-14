@@ -257,6 +257,13 @@ class WorldMenusTest {
         }
 
         @Test
+        @DisplayName("before any click, the world type it would create is the one its button shows")
+        void theWorldTypeMatchesTheButtonBeforeAnyClick() {
+            assertEquals(WorldType.FLAT, menu.getCreator().type());
+            assertTrue(plain(menu.getItem(16)).contains("Flat"), plain(menu.getItem(16)));
+        }
+
+        @Test
         @DisplayName("the toggles switch void, structures and hardcore on and back off")
         void toggles() {
             click(menu, 12, ClickType.LEFT);

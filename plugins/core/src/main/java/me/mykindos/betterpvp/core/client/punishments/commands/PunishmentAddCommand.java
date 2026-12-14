@@ -114,6 +114,7 @@ public class PunishmentAddCommand extends Command implements IConsoleCommand {
 
         if (rule.getKey().equalsIgnoreCase("custom")) {
             UtilMessage.message(sender, "core.prefix.command", "core.command.punishment.rule.reserved");
+            return;
         }
 
         String reason = String.join(" ", Arrays.copyOfRange(args, 2, args.length));

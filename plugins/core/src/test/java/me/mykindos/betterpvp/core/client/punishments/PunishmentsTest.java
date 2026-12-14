@@ -187,12 +187,12 @@ class PunishmentsTest {
     }
 
     @Test
-    @DisplayName("A rule whose key has a space comes back from the database as the custom rule")
-    void aMultiWordRuleReloadsAsCustom() {
-        handler.punish(staffClient, targetClient, "unapproved", rules.getObject("unapproved_mods").orElseThrow());
+    @DisplayName("A rule whose key has a space comes back from the database as that rule, so repeat offences escalate")
+    void aMultiWordRuleReloadsAsItself() {
+        final Rule rule = rules.getObject("unapproved_mods").orElseThrow();
+        handler.punish(staffClient, targetClient, "unapproved", rule);
 
-        // Saved as unapproved_mods, looked up as "unapproved mods", which is not how the rule was registered
-        assertEquals("CUSTOM", repository.getPunishmentsForClient(targetClient).getFirst().getRule().getKey());
+        assertSame(rule, repository.getPunishmentsForClient(targetClient).getFirst().getRule());
     }
 
     @Test

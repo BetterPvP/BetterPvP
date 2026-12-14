@@ -194,7 +194,7 @@ public class ClientCommand extends Command {
                     Client targetClient = targetOptional.get();
                     Rank targetRank = Rank.getRank(targetClient.getRank().getId() + 1);
                     if (targetRank != null) {
-                        if (client.getRank().getId() < targetRank.getId() || player.isOp()) {
+                        if (targetRank.getId() < client.getRank().getId() || player.isOp()) {
                             targetClient.setRank(targetRank);
                             if (targetRank.equals(Rank.ADMIN)) {
                                 targetClient.saveProperty(ClientProperty.SHOW_TAG, Rank.ShowTag.NONE.name());
@@ -277,7 +277,7 @@ public class ClientCommand extends Command {
                     return;
                 }
 
-                if (client.getRank().getId() < targetRank.getId() || player.isOp()) {
+                if (targetClient.getRank().getId() < client.getRank().getId() || player.isOp()) {
                     targetClient.setRank(targetRank);
                     if (targetRank.equals(Rank.ADMIN)) {
                         targetClient.saveProperty(ClientProperty.SHOW_TAG, Rank.ShowTag.NONE.name());

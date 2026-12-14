@@ -22,7 +22,6 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
@@ -163,7 +162,6 @@ class DisplayEditingTest {
     }
 
     @Test
-    @Disabled("CLANS-278: an unknown seventh word reads args[7] and throws")
     void anUnknownLastWordIsReportedNotThrown() {
         summoned();
         final DisplayRotateSubCommand rotate = graph.get(DisplayRotateSubCommand.class);

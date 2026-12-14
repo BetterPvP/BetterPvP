@@ -12,7 +12,6 @@ import org.bukkit.GameMode;
 import org.bukkit.event.player.PlayerExpChangeEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
@@ -77,11 +76,21 @@ class EnergyServiceTest {
     }
 
     @Test
-    @Disabled("CLANS-275: a player's first energy read on the main thread fires the async UpdateMaxEnergyEvent there")
     void aPlayersEnergyCanFirstBeReadOnTheMainThread() {
         final PlayerMock newcomer = server.addPlayer();
 
         assertEquals(MAX, energy.getEnergy(newcomer.getUniqueId()));
+    }
+
+    @Test
+    void changingEnergyBeforeItWasReadStartsFromFull() {
+        final PlayerMock newcomer = server.addPlayer();
+
+        energy.reduceEnergy(newcomer.getUniqueId(), 10);
+        energy.addEnergyCooldown(newcomer);
+
+        assertEquals(MAX - 10, energy.getEnergy(newcomer.getUniqueId()));
+        assertTrue(energy.isOnRegenCooldown(newcomer));
     }
 
     @Test

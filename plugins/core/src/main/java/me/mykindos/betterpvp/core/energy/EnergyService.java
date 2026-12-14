@@ -59,20 +59,20 @@ public class EnergyService {
     }
 
     public void addEnergyCooldown(Player player) {
-        energyMap.get(player.getUniqueId()).setLastUse(System.currentTimeMillis());
+        getEnergyObject(player.getUniqueId()).setLastUse(System.currentTimeMillis());
     }
 
     public boolean isOnRegenCooldown(Player player) {
-        long lastUsed = energyMap.get(player.getUniqueId()).getLastUse();
+        long lastUsed = getEnergyObject(player.getUniqueId()).getLastUse();
         return !UtilTime.elapsed(lastUsed, (long) (energyConfig.get().getConsumptionRegenDelay() * 1000L));
     }
 
     public void reduceEnergy(UUID id, double energy) {
-        energyMap.get(id).reduceEnergy(energy);
+        getEnergyObject(id).reduceEnergy(energy);
     }
 
     public void addEnergy(UUID id, double energy) {
-        energyMap.get(id).addEnergy(energy);
+        getEnergyObject(id).addEnergy(energy);
     }
 
     public double getMax(UUID id) {
@@ -165,7 +165,7 @@ public class EnergyService {
             final double configuredMax = energyConfig.get().getMaxEnergy();
             final UpdateMaxEnergyEvent event = new UpdateMaxEnergyEvent(player, configuredMax);
             double max = event.callEvent() ? event.getNewMax() : configuredMax;
-            energyMap.get(player.getUniqueId()).setMax(max);
+            getEnergyObject(player.getUniqueId()).setMax(max);
         });
 
     }

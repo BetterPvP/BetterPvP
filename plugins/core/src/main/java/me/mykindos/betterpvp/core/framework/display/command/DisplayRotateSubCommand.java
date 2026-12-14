@@ -104,7 +104,7 @@ public class DisplayRotateSubCommand extends Command {
         boolean pivot = args.length == 7 && args[6].equalsIgnoreCase("pivot");
         if (args.length == 7 && !pivot) {
             UtilMessage.message(player, "core.prefix.display", "core.display.rotate.invalid_argument",
-                    Component.text(args[7]));
+                    Component.text(args[6]));
             return;
         } else if (pivot) {
             x += permutated.getTranslation().x + permutated.getScale().x / 2;

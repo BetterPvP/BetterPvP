@@ -37,6 +37,9 @@ public class SmelterFuelManager {
     private long burnTime = 0L; // Millis
     private long lastBurnTime = -1L; // Millis
     private float temperature = 0.0f; // Celsius
+    // The piece burning has already left the fuel slot, so its maximum is kept here. Negative until a piece is lit
+    // in this session, since the serializer doesn't store it.
+    private float burningMaxTemperature = -1f;
 
     public SmelterFuelManager(@NotNull ItemFactory itemFactory, long maxBurnTime) {
         this.itemFactory = itemFactory;
@@ -106,6 +109,7 @@ public class SmelterFuelManager {
             // Add burn time
             setBurnTime(fuelBurnTime);
             lastBurnTime = fuelBurnTime;
+            burningMaxTemperature = fuelComponent.getMaxTemperature();
 
             // Play sound effect
             new SoundEffect(Sound.BLOCK_LAVA_EXTINGUISH, FUEL_CONSUME_VOLUME, FUEL_CONSUME_PITCH).play(location);
@@ -135,16 +139,18 @@ public class SmelterFuelManager {
     }
 
     /**
-     * Increases temperature towards the fuel's target temperature.
+     * Increases temperature towards the burning fuel's maximum temperature.
      */
     private void increaseFuelTemperature() {
-        Optional<FuelComponent> fuelComponentOpt = getFuel();
-        if (fuelComponentOpt.isEmpty()) {
-            return; // No fuel available
+        float targetTemperature = burningMaxTemperature;
+        if (targetTemperature < 0) {
+            // Burning since before a reload: the slot's fuel is the best guess left
+            Optional<FuelComponent> fuelComponentOpt = getFuel();
+            if (fuelComponentOpt.isEmpty()) {
+                return;
+            }
+            targetTemperature = fuelComponentOpt.get().getMaxTemperature();
         }
-
-        FuelComponent fuelComponent = fuelComponentOpt.get();
-        float targetTemperature = fuelComponent.getMaxTemperature();
 
         // Gradually increase temperature towards the fuel's max temperature
         if (temperature < targetTemperature) {

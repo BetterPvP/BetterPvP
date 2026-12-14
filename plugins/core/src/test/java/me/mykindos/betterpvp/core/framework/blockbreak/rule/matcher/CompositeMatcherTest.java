@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.core.framework.blockbreak.rule.matcher;
 
 import org.bukkit.Material;
 import org.bukkit.block.Block;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
@@ -74,7 +73,6 @@ class CompositeMatcherTest {
     }
 
     @Test
-    @Disabled("CLANS-266: EnumSet.copyOf throws on the first child's empty, non-EnumSet material set")
     void anAndWhoseFirstChildKnowsNoMaterialsKnowsNoneEither() {
         final CompositeMatcher nothing = CompositeMatcher.and(MaterialSetMatcher.of(), ores);
 

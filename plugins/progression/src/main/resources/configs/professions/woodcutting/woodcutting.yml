@@ -23,18 +23,6 @@ nodes:
     - attribute: WOODCUTTING_AUTO_REPLANT
       base: 1.0
       per_level: 1.0
-  tree_feller:
-    enabled: true
-    maxlevel: 25
-    class: me.mykindos.betterpvp.progression.profession.skill.woodcutting.treefeller.TreeFellerSkill
-    dependencies:
-      nodes: []
-      levelsRequired: 1
-      requiredLevel: 40
-    displayName: Tree Feller
-    cooldown: 30.0
-    cooldownDecreasePerLevel: 1.0
-    maxBlocksThatCanBeFelled: 25
   # Tree Planting Skills
 
   unlock_dark_oak:

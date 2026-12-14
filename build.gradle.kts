@@ -132,6 +132,9 @@ subprojects {
             // Each booted test server holds MockBukkit's 26.3 registries, and Clans boots hundreds of them in one JVM,
             // which outgrows Gradle's 512 MB default
             maxHeapSize = "2g"
+            // A test JVM lives a minute or two, mostly loading classes and booting servers, and the optimising
+            // compiler's work never pays back in that time. Clans' tests ran about a tenth faster without it.
+            jvmArgs("-XX:TieredStopAtLevel=1")
             // Core and Clans have the most tests and finish last, so each runs them in two JVMs, or in -PtestForks,
             // which CI raises on the runners that test one of them alone. One when the feature doc is being
             // rewritten, so two JVMs don't write it at once.

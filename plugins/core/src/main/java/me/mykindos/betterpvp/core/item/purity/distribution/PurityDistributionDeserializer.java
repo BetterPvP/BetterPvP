@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Gson deserializer for PurityDistribution objects from Supabase JSON.
+ * Gson deserializer for PurityDistribution objects from the database JSON.
  * Expected JSON format:
  * <code>
  *  {

@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Registry for purity distributions loaded from Supabase.
+ * Registry for purity distributions loaded from the database.
  * Caches distributions in memory for performance.
  */
 @Singleton
@@ -30,7 +30,7 @@ public class PurityDistributionRegistry {
     }
 
     /**
-     * Reloads distributions from Supabase.
+     * Reloads distributions from the database.
      */
     public void reload() {
         log.info("Reloading purity distributions...").submit();
@@ -46,7 +46,7 @@ public class PurityDistributionRegistry {
         defaultDistribution = distributions.getOrDefault("default", createFallbackDistribution());
 
         if (distributions.isEmpty()) {
-            log.warn("No purity distributions loaded from Supabase, using fallback distribution").submit();
+            log.warn("No purity distributions loaded from the database, using fallback distribution").submit();
         } else {
             log.info("Loaded {} purity distributions", distributions.size()).submit();
         }
@@ -84,7 +84,7 @@ public class PurityDistributionRegistry {
     }
 
     /**
-     * Creates a hardcoded fallback distribution if Supabase is unavailable.
+     * Creates a hardcoded fallback distribution if the database has none.
      * Bell curve distribution: prioritizes Fragile/Moderate, Perfect extremely rare.
      *
      * @return Fallback PurityDistribution

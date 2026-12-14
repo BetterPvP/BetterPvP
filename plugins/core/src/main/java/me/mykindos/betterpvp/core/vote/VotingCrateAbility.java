@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.vote;
 
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.locale.Translations;
 
 import jakarta.inject.Inject;
@@ -23,13 +24,15 @@ import org.jetbrains.annotations.Nullable;
 @Singleton
 public class VotingCrateAbility extends AbstractInteraction implements DisplayedInteraction {
 
+    private final Core plugin;
     private final ItemFactory itemFactory;
     private final ItemRegistry itemRegistry;
     private final LootTableRegistry lootTableRegistry;
 
     @Inject
-    VotingCrateAbility(ItemFactory itemFactory, ItemRegistry itemRegistry, LootTableRegistry lootTableRegistry) {
+    VotingCrateAbility(Core plugin, ItemFactory itemFactory, ItemRegistry itemRegistry, LootTableRegistry lootTableRegistry) {
         super("Open Voting Crate");
+        this.plugin = plugin;
         this.itemFactory = itemFactory;
         this.itemRegistry = itemRegistry;
         this.lootTableRegistry = lootTableRegistry;
@@ -50,7 +53,7 @@ public class VotingCrateAbility extends AbstractInteraction implements Displayed
     @Override
     protected @NotNull InteractionResult doExecute(@NotNull InteractionActor actor, @NotNull InteractionContext context, @Nullable ItemInstance itemInstance, @Nullable ItemStack itemStack) {
         if (actor.getEntity() instanceof Player player) {
-            new VotingCrateMenu(itemFactory, itemRegistry, lootTableRegistry).show(player);
+            new VotingCrateMenu(plugin, itemFactory, itemRegistry, lootTableRegistry).show(player);
             return InteractionResult.Success.ADVANCE;
         }
 

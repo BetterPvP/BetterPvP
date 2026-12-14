@@ -24,7 +24,6 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,12 +35,14 @@ import java.util.Set;
 
 public class GuiWorldManager extends ViewCollectionMenu {
 
+    private final Core plugin;
     private final WorldHandler worldHandler;
     private final ChatCallbacks chatCallbacks;
     private String currentPath = "";
 
-    public GuiWorldManager(@NotNull WorldHandler worldHandler, @NotNull ChatCallbacks chatCallbacks, @Nullable Windowed previous) {
+    public GuiWorldManager(@NotNull Core plugin, @NotNull WorldHandler worldHandler, @NotNull ChatCallbacks chatCallbacks, @Nullable Windowed previous) {
         super("World Manager", new ArrayList<>(), previous);
+        this.plugin = plugin;
         this.chatCallbacks = chatCallbacks;
         this.worldHandler = worldHandler;
 
@@ -83,12 +84,12 @@ public class GuiWorldManager extends ViewCollectionMenu {
         }
 
         for (BPvPWorld world : worldsInPath) {
-            items.add(new WorldButton(world, chatCallbacks, worldHandler) {
+            items.add(new WorldButton(plugin, world, chatCallbacks, worldHandler) {
                 @Override
                 public void handleClick(@NotNull ClickType clickType, @NotNull Player player, @NotNull InventoryClickEvent inventoryClickEvent) {
                     super.handleClick(clickType, player, inventoryClickEvent);
                     if (!clickType.isLeftClick() || clickType.isShiftClick()) {
-                        UtilServer.runTaskLater(JavaPlugin.getPlugin(Core.class), () -> {
+                        UtilServer.runTaskLater(plugin, () -> {
                             refresh();
                             notifyWindows();
                         }, 1L);
@@ -122,7 +123,7 @@ public class GuiWorldManager extends ViewCollectionMenu {
     private void createWorld(Player player) {
         player.closeInventory();
         UtilMessage.message(player, "core.prefix.world", "core.world.enter_name");
-        this.chatCallbacks.listen(player, message -> UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> {
+        this.chatCallbacks.listen(player, message -> UtilServer.runTask(plugin, () -> {
             final String worldName = (message instanceof TextComponent textComponent) ? textComponent.content() : message.toString();
             final NamespacedKey namespace = NamespacedKey.fromString(worldName.toLowerCase().replace(" ", "_"));
             if (namespace == null) {

@@ -27,7 +27,6 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -35,8 +34,6 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import java.util.Optional;
 import java.util.Set;
@@ -63,6 +60,7 @@ class ItemAccessListenerTest {
 
     private static final NamespacedKey SWORD = new NamespacedKey("betterpvp", "ancient_sword");
 
+    private final Core core = mock(Core.class);
     private final ItemAccessService access = mock(ItemAccessService.class);
     private final ItemFactory items = mock(ItemFactory.class);
     private final ItemRegistry registry = mock(ItemRegistry.class);
@@ -91,7 +89,7 @@ class ItemAccessListenerTest {
         when(clients.search().online(player).getGamer()).thenReturn(gamer);
         when(access.firstBlocker(eq(player), eq(sword), eq(Key.key("betterpvp", "ancient_sword")), any()))
                 .thenReturn(Optional.of(locked));
-        listener = new ItemAccessListener(clients, access, items, registry);
+        listener = new ItemAccessListener(core, clients, access, items, registry);
     }
 
     @AfterEach
@@ -143,12 +141,8 @@ class ItemAccessListenerTest {
         when(equip.getOldItem()).thenReturn(old);
         when(equip.getSlotType()).thenReturn(PlayerArmorChangeEvent.SlotType.HEAD);
 
-        try (MockedStatic<JavaPlugin> plugin = Mockito.mockStatic(JavaPlugin.class)) {
-            final Core core = mock(Core.class);
-            when(core.isEnabled()).thenReturn(true);
-            plugin.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(core);
-            listener.onArmorChange(equip);
-        }
+        when(core.isEnabled()).thenReturn(true);
+        listener.onArmorChange(equip);
 
         assertEquals(Material.LEATHER_HELMET, player.getInventory().getHelmet().getType());
     }

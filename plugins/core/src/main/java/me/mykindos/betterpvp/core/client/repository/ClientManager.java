@@ -19,7 +19,6 @@ import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.client.network.PlayerChange;
 import me.mykindos.betterpvp.core.client.network.PlayerChanges;
 import me.mykindos.betterpvp.core.client.stats.impl.IStat;
-import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlush;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerDataFlushes;
 import me.mykindos.betterpvp.core.playerstate.session.PlayerWriteChain;
@@ -593,7 +592,7 @@ public class ClientManager extends PlayerManager<Client> implements PlayerDataFl
      */
     public void incrementStatOffline(UUID id, IStat iStat, long amount) {
         search().offline(id).thenAccept(clientOptional -> {
-            UtilServer.runTask(BPvPPlugin.getPlugin(Core.class), () -> {
+            UtilServer.runTask(plugin, () -> {
                 clientOptional.ifPresent(client -> {
                     client.getStatContainer().incrementStat(iStat, amount);
                     // The server holding the player only sees the addition once it is written

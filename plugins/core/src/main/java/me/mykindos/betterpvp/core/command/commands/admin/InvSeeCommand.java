@@ -15,17 +15,18 @@ import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.craftbukkit.inventory.CraftInventoryPlayer;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 @Singleton
 public class InvSeeCommand extends Command {
 
+    private final Core plugin;
     private final ClientManager clientManager;
     private final ItemRegistry registry;
     private final ComponentLookupService lookupService;
 
     @Inject
-    InvSeeCommand(ClientManager clientManager, ItemRegistry registry, ComponentLookupService lookupService) {
+    InvSeeCommand(Core plugin, ClientManager clientManager, ItemRegistry registry, ComponentLookupService lookupService) {
+        this.plugin = plugin;
         this.clientManager = clientManager;
         this.registry = registry;
         this.lookupService = lookupService;
@@ -59,14 +60,14 @@ public class InvSeeCommand extends Command {
             final Gamer targetGamer = target.getGamer();
             final Player targetPlayer = targetGamer.getPlayer();
             if (targetPlayer != null) {
-                UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> {
+                UtilServer.runTask(plugin, () -> {
                     new PlayerInventoryMenu(registry, lookupService, targetPlayer, targetPlayer.getName(), targetPlayer.getUniqueId(), (CraftInventoryPlayer) targetPlayer.getInventory(), false).show(player);
                 });
                 return;
             }
 
             CraftInventoryPlayer playerInventory = UtilInventory.getOfflineInventory(target.getName(), target.getUniqueId());
-            UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> {
+            UtilServer.runTask(plugin, () -> {
                 new PlayerInventoryMenu(registry, lookupService, null, target.getName(), target.getUniqueId(), playerInventory, true).show(player);
             });
 

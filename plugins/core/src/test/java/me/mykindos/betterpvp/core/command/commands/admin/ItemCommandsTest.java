@@ -157,7 +157,7 @@ class ItemCommandsTest {
         final UUIDController controller = mock(UUIDController.class);
         final LogRepository logs = mock(LogRepository.class);
         final SearchCommand.SearchItemSubCommand item = new SearchCommand.SearchItemSubCommand(uuids, logs);
-        final SearchCommand.SearchPlayerSubCommand byPlayer = new SearchCommand.SearchPlayerSubCommand(clientManager, logs);
+        final SearchCommand.SearchPlayerSubCommand byPlayer = new SearchCommand.SearchPlayerSubCommand(mock(Core.class), clientManager, logs);
         final SearchCommand.SearchOnlineSubCommand online = new SearchCommand.SearchOnlineSubCommand(clientManager, controller);
         final SearchCommand command = new SearchCommand(item, byPlayer, online);
         final PlayerMock mod = join("Moderator", Rank.MODERATOR);
@@ -201,7 +201,7 @@ class ItemCommandsTest {
         assertEquals(List.of("abc-123"), item.processTabComplete(mod, new String[]{"ABC"}));
         assertEquals("ITEMUUID", item.getArgumentType(1));
         assertEquals("NONE", item.getArgumentType(2));
-        assertEquals("PLAYER", new SearchCommand.SearchPlayerSubCommand(clientManager, null).getArgumentType(1));
+        assertEquals("PLAYER", new SearchCommand.SearchPlayerSubCommand(mock(Core.class), clientManager, null).getArgumentType(1));
     }
 
     @Test
@@ -221,7 +221,7 @@ class ItemCommandsTest {
     @Test
     @DisplayName("Viewing an inventory needs a name, and an unknown player is reported")
     void invSee() {
-        final InvSeeCommand command = new InvSeeCommand(clientManager, registry, mock(ComponentLookupService.class));
+        final InvSeeCommand command = new InvSeeCommand(mock(Core.class), clientManager, registry, mock(ComponentLookupService.class));
         final PlayerMock admin = join("Admin", Rank.ADMIN);
 
         command.execute(admin, client(admin));

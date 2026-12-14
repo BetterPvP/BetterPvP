@@ -22,7 +22,6 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -38,6 +37,7 @@ public class TradeWaitingMenu extends AbstractGui implements Windowed {
     /** How long the red failure state is left on screen before the broker list comes back. */
     private static final long FAILURE_TICKS = 60L;
 
+    private final Core plugin;
     private final TradeManager tradeManager;
     private final Player viewer;
     private final Player trader;
@@ -45,8 +45,9 @@ public class TradeWaitingMenu extends AbstractGui implements Windowed {
     private boolean failed;
     private boolean closed;
 
-    public TradeWaitingMenu(@NotNull TradeManager tradeManager, @NotNull Player viewer, @NotNull Player trader) {
+    public TradeWaitingMenu(@NotNull Core plugin, @NotNull TradeManager tradeManager, @NotNull Player viewer, @NotNull Player trader) {
         super(9, 5);
+        this.plugin = plugin;
         this.tradeManager = tradeManager;
         this.viewer = viewer;
         this.trader = trader;
@@ -84,7 +85,7 @@ public class TradeWaitingMenu extends AbstractGui implements Windowed {
         render(ItemView.builder().material(Material.RED_STAINED_GLASS_PANE).displayName(reason).build(), reason);
         new SoundEffect(Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f).play(viewer);
 
-        UtilServer.runTaskLater(JavaPlugin.getPlugin(Core.class), () -> {
+        UtilServer.runTaskLater(plugin, () -> {
             // Closing the screen is a decision to stop trading, so it beats the scheduled return.
             if (!closed && viewer.isOnline()) {
                 tradeManager.openBroker(viewer);

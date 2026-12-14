@@ -70,6 +70,7 @@ class WorldMenusTest {
     private final ChatCallbacks chat = mock(ChatCallbacks.class);
     private ServerMock server;
     private MockedStatic<JavaPlugin> plugin;
+    private final Core core = mock(Core.class);
     private PlayerMock admin;
 
     @BeforeAll
@@ -93,7 +94,7 @@ class WorldMenusTest {
         admin = server.addPlayer();
         // A Core that isn't enabled runs the menus' tasks straight away
         plugin = mockStatic(JavaPlugin.class);
-        plugin.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(mock(Core.class));
+        plugin.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(core);
     }
 
     @AfterEach
@@ -111,7 +112,7 @@ class WorldMenusTest {
         void rootLevel() {
             worlds("spawn", "camps/camp_1", "arena", "builds/old/fort", "camps/camp_2");
 
-            final GuiWorldManager menu = new GuiWorldManager(handler, chat, null);
+            final GuiWorldManager menu = new GuiWorldManager(core, handler, chat, null);
 
             assertEquals(List.of("folder builds", "folder camps", "world spawn", "world arena"), contents(menu));
         }
@@ -120,7 +121,7 @@ class WorldMenusTest {
         @DisplayName("opening a folder shows what's inside it, and back goes up a level at a time")
         void folders() {
             worlds("spawn", "builds/old/fort", "builds/keep");
-            final GuiWorldManager menu = new GuiWorldManager(handler, chat, null);
+            final GuiWorldManager menu = new GuiWorldManager(core, handler, chat, null);
 
             click(menu, CONTENT[0], ClickType.LEFT);
             assertEquals(List.of("folder old", "world builds/keep"), contents(menu));
@@ -138,7 +139,7 @@ class WorldMenusTest {
         void createAsksForAName() {
             worlds("spawn");
             server.addSimpleWorld("taken");
-            final GuiWorldManager menu = new GuiWorldManager(handler, chat, null);
+            final GuiWorldManager menu = new GuiWorldManager(core, handler, chat, null);
 
             click(menu, menu.getSize() - 1, ClickType.LEFT);
 
@@ -154,7 +155,7 @@ class WorldMenusTest {
         void loadsAWorld() {
             final Set<BPvPWorld> worlds = worlds("spawn");
             final BPvPWorld spawn = worlds.iterator().next();
-            final GuiWorldManager menu = new GuiWorldManager(handler, chat, null);
+            final GuiWorldManager menu = new GuiWorldManager(core, handler, chat, null);
 
             click(menu, CONTENT[0], ClickType.RIGHT);
 
@@ -174,7 +175,7 @@ class WorldMenusTest {
         void button() {
             world = mock(BPvPWorld.class);
             when(world.getName()).thenReturn("arena");
-            button = new WorldButton(world, chat, handler);
+            button = new WorldButton(core, world, chat, handler);
         }
 
         @Test
@@ -221,13 +222,13 @@ class WorldMenusTest {
         @Test
         @DisplayName("its item offers teleport only for a loaded world")
         void actions() {
-            final String unloaded = clickActions(new WorldButton(new BPvPWorld("nowhere"), chat, handler));
+            final String unloaded = clickActions(new WorldButton(core, new BPvPWorld("nowhere"), chat, handler));
             // MockBukkit has no force-loaded chunks, view distance or world folder, which a loaded world describes
             final WorldMock somewhere = spy(server.addSimpleWorld("somewhere"));
             doReturn(List.of()).when(somewhere).getForceLoadedChunks();
             doReturn(10).when(somewhere).getViewDistance();
             doReturn(folder).when(somewhere).getWorldPath();
-            final String loaded = clickActions(new WorldButton(new BPvPWorld(somewhere), chat, handler));
+            final String loaded = clickActions(new WorldButton(core, new BPvPWorld(somewhere), chat, handler));
 
             assertTrue(loaded.contains("core.menu.world.button.teleport.action"), loaded);
             assertTrue(loaded.contains("core.menu.world.button.unload.action"), loaded);

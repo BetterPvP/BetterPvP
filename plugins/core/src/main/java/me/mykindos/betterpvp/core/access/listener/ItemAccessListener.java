@@ -32,7 +32,6 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.time.Duration;
 import java.util.Optional;
@@ -54,6 +53,7 @@ public class ItemAccessListener implements Listener {
     /** Milliseconds between repeated denial notifications for the same (player, item) pair. */
     private static final long DENIAL_FEEDBACK_THROTTLE_MS = 1500L;
 
+    private final Core plugin;
     private final ClientManager clientManager;
     private final ItemAccessService itemAccessService;
     private final ItemFactory itemFactory;
@@ -67,8 +67,9 @@ public class ItemAccessListener implements Listener {
             .build();
 
     @Inject
-    ItemAccessListener(ClientManager clientManager, ItemAccessService itemAccessService, ItemFactory itemFactory,
+    ItemAccessListener(Core plugin, ClientManager clientManager, ItemAccessService itemAccessService, ItemFactory itemFactory,
                        ItemRegistry itemRegistry) {
+        this.plugin = plugin;
         this.clientManager = clientManager;
         this.itemAccessService = itemAccessService;
         this.itemFactory = itemFactory;
@@ -151,7 +152,7 @@ public class ItemAccessListener implements Listener {
                     case FEET -> inv.setBoots(oldItem);
                 }
 
-                Bukkit.getScheduler().runTask(JavaPlugin.getPlugin(Core.class), player::updateInventory);
+                Bukkit.getScheduler().runTask(plugin, player::updateInventory);
             }
         });
     }

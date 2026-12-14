@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.energy;
 
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.cooldowns.CooldownManager;
 import me.mykindos.betterpvp.core.effects.Effect;
@@ -55,7 +56,7 @@ class EnergyServiceTest {
         final TypedConfig<EnergyConfig> typed = mock(TypedConfig.class);
         when(typed.get()).thenAnswer(call -> config);
         when(effects.getEffect(any(), eq(EffectTypes.ENERGY_REDUCTION))).thenReturn(Optional.empty());
-        energy = new EnergyService(cooldowns, typed);
+        energy = new EnergyService(mock(Core.class), cooldowns, typed);
         handler = new EnergyHandler(energy, effects);
         server.getPluginManager().registerEvents(handler, MockBukkit.createMockPlugin());
         // The first read asks listeners for the max through an async event, so it happens off the main thread

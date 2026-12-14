@@ -80,7 +80,7 @@ public class Workbench extends SmartBlock implements Listener, FurnitureBlock, D
         }
 
         // Open the workbench GUI
-        final GuiWorkbench gui = new GuiWorkbench(player, craftingManager, itemFactory, clientManager);
+        final GuiWorkbench gui = new GuiWorkbench(core, player, craftingManager, itemFactory, clientManager);
         gui.show(player);
         return true;
     }

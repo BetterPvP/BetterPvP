@@ -18,7 +18,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.lang.ref.WeakReference;
 import java.time.Duration;
@@ -27,11 +26,13 @@ import java.util.concurrent.ConcurrentLinkedDeque;
 @Singleton
 public class DamageLogListener implements Listener {
 
+    private final Core plugin;
     private final DamageLogManager damageLogManager;
     private final TypedConfig<CombatConfig> combatConfig;
 
     @Inject
-    DamageLogListener(DamageLogManager damageLogManager, TypedConfig<CombatConfig> combatConfig) {
+    DamageLogListener(Core plugin, DamageLogManager damageLogManager, TypedConfig<CombatConfig> combatConfig) {
+        this.plugin = plugin;
         this.damageLogManager = damageLogManager;
         this.combatConfig = combatConfig;
     }
@@ -104,7 +105,7 @@ public class DamageLogListener implements Listener {
         UtilMessage.message(event.getPlayer(), "core.prefix.death", component);
 
         // Clear the damage logs for this player after this death
-        UtilServer.runTaskLater(JavaPlugin.getPlugin(Core.class), () -> {
+        UtilServer.runTaskLater(plugin, () -> {
             damageLogManager.getObjects().remove(event.getPlayer().getUniqueId().toString());
         }, 1L);
     }

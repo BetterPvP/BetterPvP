@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.trade.menu.button;
 
 import lombok.RequiredArgsConstructor;
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.profiles.PlayerProfiles;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.inventory.item.impl.AbstractItem;
@@ -28,6 +29,7 @@ import org.jetbrains.annotations.NotNull;
 @RequiredArgsConstructor
 public class TraderButton extends AbstractItem {
 
+    private final Core plugin;
     private final TradeManager tradeManager;
     private final Player viewer;
     private final Player trader;
@@ -60,6 +62,6 @@ public class TraderButton extends AbstractItem {
 
         tradeManager.request(viewer, trader);
         new SoundEffect(Sound.UI_BUTTON_CLICK, 1.2f, 1.0f).play(player);
-        new TradeWaitingMenu(tradeManager, viewer, trader).show(viewer);
+        new TradeWaitingMenu(plugin, tradeManager, viewer, trader).show(viewer);
     }
 }

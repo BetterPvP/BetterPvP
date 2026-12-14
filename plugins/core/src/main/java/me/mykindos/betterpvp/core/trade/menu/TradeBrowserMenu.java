@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.core.trade.menu;
 
 import lombok.NonNull;
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
 import me.mykindos.betterpvp.core.inventory.item.Item;
 import me.mykindos.betterpvp.core.inventory.window.Window;
@@ -33,6 +34,7 @@ public class TradeBrowserMenu extends AbstractGui implements Windowed {
 
     private static final int SEARCH_SLOT = 13;
 
+    private final Core plugin;
     private final TradeManager tradeManager;
     private final Player viewer;
 
@@ -41,8 +43,9 @@ public class TradeBrowserMenu extends AbstractGui implements Windowed {
 
     private String nameSearch;
 
-    public TradeBrowserMenu(@NotNull TradeManager tradeManager, @NotNull Player viewer) {
+    public TradeBrowserMenu(@NotNull Core plugin, @NotNull TradeManager tradeManager, @NotNull Player viewer) {
         super(9, 6);
+        this.plugin = plugin;
         this.tradeManager = tradeManager;
         this.viewer = viewer;
 
@@ -78,7 +81,7 @@ public class TradeBrowserMenu extends AbstractGui implements Windowed {
             if (query != null && !trader.getName().toLowerCase(Locale.ROOT).contains(query)) {
                 continue;
             }
-            traders.add(new TraderButton(tradeManager, viewer, trader));
+            traders.add(new TraderButton(plugin, tradeManager, viewer, trader));
         }
         traderBand.setItems(traders);
     }

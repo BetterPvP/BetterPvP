@@ -32,7 +32,6 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -56,6 +55,7 @@ import java.util.Set;
 @CustomLog
 public class TreeFellerInteraction extends CooldownInteraction implements DisplayedInteraction {
 
+    private final Core plugin;
     private final BlockTagManager blockTagManager;
     private final EffectManager effectManager;
     private final ItemFactory itemFactory;
@@ -71,10 +71,11 @@ public class TreeFellerInteraction extends CooldownInteraction implements Displa
     private TreeFellerCooldownModifier cooldownModifier;
 
     @Inject
-    TreeFellerInteraction(BlockTagManager blockTagManager, EffectManager effectManager,
+    TreeFellerInteraction(Core plugin, BlockTagManager blockTagManager, EffectManager effectManager,
                           CooldownManager cooldownManager, ItemFactory itemFactory,
                           TypedConfig<TreeFellerConfig> treeFellerConfig) {
         super("Tree Feller", cooldownManager);
+        this.plugin = plugin;
         this.blockTagManager = blockTagManager;
         this.effectManager = effectManager;
         this.itemFactory = itemFactory;
@@ -137,7 +138,7 @@ public class TreeFellerInteraction extends CooldownInteraction implements Displa
             Block blockToFell = blocksToFell.get(i);
             Location fellLocation = blockToFell.getLocation();
             blocksBeingFelled.add(fellLocation);
-            UtilServer.runTaskLater(JavaPlugin.getPlugin(Core.class), () -> {
+            UtilServer.runTaskLater(plugin, () -> {
                 final ItemStack mainHand = player.getInventory().getItemInMainHand();
                 if (itemInstance != null && !itemFactory.isItemOfType(mainHand, itemInstance.getBaseItem())) {
                     blocksBeingFelled.remove(fellLocation);

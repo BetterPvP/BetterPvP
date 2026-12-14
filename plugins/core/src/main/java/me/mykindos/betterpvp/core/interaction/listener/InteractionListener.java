@@ -54,7 +54,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -79,6 +78,7 @@ public class InteractionListener implements Listener, PacketListener {
 
     private static final long ATTACK_COOLDOWN_MS = 50; // Rate limit attack packets (~20/sec max)
 
+    private final Core plugin;
     private final ItemFactory itemFactory;
     private final SmartBlockFactory smartBlockFactory;
     private final InteractionStateManager stateManager;
@@ -88,9 +88,10 @@ public class InteractionListener implements Listener, PacketListener {
     private final Map<UUID, Long> lastAttackTime = new ConcurrentHashMap<>();
 
     @Inject
-    InteractionListener(ItemFactory itemFactory, SmartBlockFactory smartBlockFactory,
+    InteractionListener(Core plugin, ItemFactory itemFactory, SmartBlockFactory smartBlockFactory,
                         InteractionStateManager stateManager, InteractionExecutor executor,
                         ActiveInteractionTracker activeInteractionTracker, HoldTracker holdTracker) {
+        this.plugin = plugin;
         this.itemFactory = itemFactory;
         this.smartBlockFactory = smartBlockFactory;
         this.stateManager = stateManager;
@@ -157,7 +158,7 @@ public class InteractionListener implements Listener, PacketListener {
             if (processInput(damager, input, ctx.itemInstance(), ctx.itemStack(), dataSetup)) {
                 event.setCancelled(true);
             }
-        }, Bukkit.getScheduler().getMainThreadExecutor(JavaPlugin.getPlugin(Core.class)))
+        }, Bukkit.getScheduler().getMainThreadExecutor(plugin))
                 .orTimeout(100, TimeUnit.MILLISECONDS)
                 .exceptionally(e -> {
                     log.error("Error processing interaction input", e).submit();

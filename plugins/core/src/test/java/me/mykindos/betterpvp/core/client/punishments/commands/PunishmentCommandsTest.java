@@ -156,7 +156,7 @@ class PunishmentCommandsTest {
         final long now = System.currentTimeMillis();
         target.getPunishments().add(punishment(target, now - 1_000, now + 60_000, staff.getUniqueId()));
         target.getPunishments().add(punishment(target, now - 1_000, -1, null));
-        final PunishmentHistoryCommand history = new PunishmentHistoryCommand(clients, handler);
+        final PunishmentHistoryCommand history = new PunishmentHistoryCommand(core, clients, handler);
         final ConsoleCommandSender console = mock(ConsoleCommandSender.class);
 
         history.execute(console, new String[0]);

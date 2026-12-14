@@ -26,7 +26,6 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,11 +35,13 @@ import java.util.function.Consumer;
 @Slf4j
 public class MenuListener implements Listener {
 
+    private final Core plugin;
     private final CooldownManager cooldownManager;
     private final List<Gui> frozen = new ArrayList<>();
 
     @Inject
-    MenuListener(CooldownManager cooldownManager) {
+    MenuListener(Core plugin, CooldownManager cooldownManager) {
+        this.plugin = plugin;
         this.cooldownManager = cooldownManager;
     }
 
@@ -110,12 +111,12 @@ public class MenuListener implements Listener {
 
     @EventHandler()
     public void onInventoryInteract(InventoryClickEvent event) {
-        UtilServer.runTaskAsync(JavaPlugin.getPlugin(Core.class), ()-> {
+        UtilServer.runTaskAsync(plugin, ()-> {
             if (event.getWhoClicked() instanceof Player player) {
                 for (Window window : WindowManager.getInstance().getWindows()) {
                     if (window instanceof AbstractSingleWindow abstractSingleWindow) {
                         if (abstractSingleWindow.getGui() instanceof PlayerInventoryMenu playerInventory && (player == playerInventory.getPlayer())) {
-                            UtilServer.runTaskLaterAsync(JavaPlugin.getPlugin(Core.class),
+                            UtilServer.runTaskLaterAsync(plugin,
                                     playerInventory::updateInventories,
                                     1L);
                             return;
@@ -129,12 +130,12 @@ public class MenuListener implements Listener {
 
     @EventHandler()
     public void onInventoryDrag(InventoryDragEvent event) {
-        UtilServer.runTaskAsync(JavaPlugin.getPlugin(Core.class), ()-> {
+        UtilServer.runTaskAsync(plugin, ()-> {
             if (event.getWhoClicked() instanceof Player player) {
                 for (Window window : WindowManager.getInstance().getWindows()) {
                     if (window instanceof AbstractSingleWindow abstractSingleWindow) {
                         if (abstractSingleWindow.getGui() instanceof PlayerInventoryMenu playerInventory && (player == playerInventory.getPlayer())) {
-                            UtilServer.runTaskLaterAsync(JavaPlugin.getPlugin(Core.class),
+                            UtilServer.runTaskLaterAsync(plugin,
                                     playerInventory::updateInventories,
                                     1L);
                             return;

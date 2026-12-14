@@ -51,7 +51,8 @@ class ScriptEffectBehaviorTest {
         MockBukkit.mock();
         plugins = mockStatic(JavaPlugin.class);
         // An unenabled plugin makes the effect run straight away instead of on the next tick.
-        plugins.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(mock(Core.class));
+        final Core core = mock(Core.class);
+        plugins.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(core);
         // "mark" records where it played, and a sound without its key can't be read.
         final SceneEffect mark = played::add;
         final SceneEffectRegistry registry = mock(SceneEffectRegistry.class);
@@ -70,7 +71,7 @@ class ScriptEffectBehaviorTest {
         when(model.getBones()).thenReturn(bones);
         when(model.getBone(anyString())).thenAnswer(invocation -> Optional.ofNullable(bones.get(invocation.<String>getArgument(0))));
         when(model.getBlueprint().getName()).thenReturn("test_model");
-        behavior = new ScriptEffects(() -> dispatcher, registry).on(owner, model);
+        behavior = new ScriptEffects(core, () -> dispatcher, registry).on(owner, model);
     }
 
     @AfterEach

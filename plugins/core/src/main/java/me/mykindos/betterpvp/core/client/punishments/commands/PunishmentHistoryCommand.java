@@ -17,7 +17,6 @@ import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Comparator;
 import java.util.List;
@@ -26,11 +25,13 @@ import java.util.List;
 @CustomLog
 public class PunishmentHistoryCommand extends Command implements IConsoleCommand {
 
+    private final Core plugin;
     private final ClientManager clientManager;
     private final PunishmentHandler punishmentHandler;
 
     @Inject
-    PunishmentHistoryCommand(ClientManager clientManager, PunishmentHandler punishmentHandler) {
+    PunishmentHistoryCommand(Core plugin, ClientManager clientManager, PunishmentHandler punishmentHandler) {
+        this.plugin = plugin;
         this.clientManager = clientManager;
         this.punishmentHandler = punishmentHandler;
         aliases.add("h");
@@ -71,7 +72,7 @@ public class PunishmentHistoryCommand extends Command implements IConsoleCommand
                                 null))
                         .map(Item.class::cast).toList();
                 // Note: Menu title currently requires a String; leaving literal until API accepts translated Components
-                UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> new ViewCollectionMenu(target.getName() + "'s Punish History", items, null).show(player));
+                UtilServer.runTask(plugin, () -> new ViewCollectionMenu(target.getName() + "'s Punish History", items, null).show(player));
 
             } else {
                 UtilMessage.message(player, "core.prefix.command", "core.command.punishment.client.not_found");

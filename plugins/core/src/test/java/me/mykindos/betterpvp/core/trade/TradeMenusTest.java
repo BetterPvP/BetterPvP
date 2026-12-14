@@ -1,5 +1,6 @@
 package me.mykindos.betterpvp.core.trade;
 
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.feature.MenuWindows;
 import me.mykindos.betterpvp.core.scene.interaction.SceneInteractionRegistry;
@@ -69,7 +70,7 @@ class TradeMenusTest {
         when(config.get()).thenReturn(new TradeConfig(120, 5, 60));
         final TradeCurrencyRegistry currencies = mock(TradeCurrencyRegistry.class);
         when(currencies.all()).thenReturn(List.of(fixture.coins));
-        manager = new TradeManager(new TradeSettlement(fixture.clientManager), fixture.clientManager, currencies,
+        manager = new TradeManager(mock(Core.class), new TradeSettlement(fixture.clientManager), fixture.clientManager, currencies,
                 mock(SceneInteractionRegistry.class), config);
     }
 

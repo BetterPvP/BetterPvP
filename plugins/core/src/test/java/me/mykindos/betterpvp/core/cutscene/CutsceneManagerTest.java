@@ -61,9 +61,9 @@ class CutsceneManagerTest {
         player.teleport(origin);
         player.setGameMode(GameMode.SURVIVAL);
 
-        // The real marker spawns a display entity and looks the plugin up by class, neither of which a test server has
+        // The real marker spawns a display entity, which a test server can't show
         markers = Mockito.mockConstruction(CameraMarker.class, (marker, context) ->
-                when(marker.getLocation()).thenAnswer(invocation -> ((Location) context.arguments().getFirst()).clone()));
+                when(marker.getLocation()).thenAnswer(invocation -> ((Location) context.arguments().get(1)).clone()));
 
         final Core core = mock(Core.class);
         when(core.isEnabled()).thenReturn(true);

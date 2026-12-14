@@ -20,7 +20,6 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -128,11 +127,13 @@ public class SearchCommand extends Command {
     @Singleton
     public static class SearchPlayerSubCommand extends Command {
 
+        private final Core plugin;
         private final ClientManager clientManager;
         private final LogRepository logRepository;
 
         @Inject
-        SearchPlayerSubCommand(ClientManager clientManager, LogRepository logRepository) {
+        SearchPlayerSubCommand(Core plugin, ClientManager clientManager, LogRepository logRepository) {
+            this.plugin = plugin;
             this.clientManager = clientManager;
             this.logRepository = logRepository;
         }
@@ -158,7 +159,7 @@ public class SearchCommand extends Command {
                 return;
             }
 
-            UtilServer.runTaskAsync(JavaPlugin.getPlugin(Core.class), () -> {
+            UtilServer.runTaskAsync(plugin, () -> {
                 clientManager.search().offline(args[0]).thenAcceptAsync(clientOptional -> {
                     if (clientOptional.isEmpty()) {
                         UtilMessage.message(player, "core.prefix.search", "core.command.search.player.invalid_player", Component.text(args[0]));
@@ -167,7 +168,7 @@ public class SearchCommand extends Command {
 
                     Client targetClient = clientOptional.get();
                     CachedLogMenu cachedLogMenu = new CachedLogMenu(targetClient.getName(), LogContext.CLIENT, targetClient.getUniqueId().toString(), "ITEM_", CachedLogMenu.ITEM, logRepository, null);
-                    UtilServer.runTask(JavaPlugin.getPlugin(Core.class), () -> {
+                    UtilServer.runTask(plugin, () -> {
                         cachedLogMenu.show(player);
                     });
                 });

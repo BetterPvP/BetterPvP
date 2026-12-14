@@ -4,6 +4,7 @@ import com.ticxo.modelengine.api.model.ActiveModel;
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.scene.SceneEntity;
 import me.mykindos.betterpvp.core.scene.effect.SceneEffectRegistry;
 import org.jetbrains.annotations.NotNull;
@@ -15,17 +16,19 @@ import org.jetbrains.annotations.NotNull;
 @Singleton
 public class ScriptEffects {
 
+    private final Core plugin;
     private final Provider<ModelEngineScriptDispatcher> dispatcher;
     private final SceneEffectRegistry registry;
 
     @Inject
-    ScriptEffects(Provider<ModelEngineScriptDispatcher> dispatcher, SceneEffectRegistry registry) {
+    ScriptEffects(Core plugin, Provider<ModelEngineScriptDispatcher> dispatcher, SceneEffectRegistry registry) {
+        this.plugin = plugin;
         this.dispatcher = dispatcher;
         this.registry = registry;
     }
 
     /** A behavior that plays {@code model}'s script keyframes as scene effects around {@code owner}. */
     public @NotNull ScriptEffectBehavior on(@NotNull SceneEntity owner, @NotNull ActiveModel model) {
-        return new ScriptEffectBehavior(owner, model, dispatcher.get(), registry);
+        return new ScriptEffectBehavior(plugin, owner, model, dispatcher.get(), registry);
     }
 }

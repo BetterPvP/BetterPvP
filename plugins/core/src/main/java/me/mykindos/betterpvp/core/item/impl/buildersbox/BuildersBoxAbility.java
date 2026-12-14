@@ -35,7 +35,6 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
@@ -51,11 +50,13 @@ import java.util.function.Supplier;
  */
 public class BuildersBoxAbility extends AbstractInteraction implements DisplayedInteraction {
 
+    private final Core plugin;
     private final Supplier<LootTable> lootTableSupplier;
     private final String source;
 
-    public BuildersBoxAbility(Supplier<LootTable> lootTableSupplier, String source) {
+    public BuildersBoxAbility(Core plugin, Supplier<LootTable> lootTableSupplier, String source) {
         super("open_builders_box");
+        this.plugin = plugin;
         this.lootTableSupplier = lootTableSupplier;
         this.source = source;
         this.setConsumesItem(true);
@@ -115,7 +116,7 @@ public class BuildersBoxAbility extends AbstractInteraction implements Displayed
         final AnimationHandler animationHandler = activeModel.getAnimationHandler();
         animationHandler.playAnimation("fall", 0, 0, 1, true);
         Objects.requireNonNull(animationHandler.getAnimation("fall")).setForceLoopMode(BlueprintAnimation.LoopMode.HOLD);
-        UtilServer.runTaskLater(JavaPlugin.getPlugin(Core.class), () -> {
+        UtilServer.runTaskLater(plugin, () -> {
             animationHandler.playAnimation("open", 0, 0, 1, true);
             Objects.requireNonNull(animationHandler.getAnimation("open")).setForceLoopMode(BlueprintAnimation.LoopMode.HOLD);
         }, fallDuration + 2L);
@@ -165,7 +166,7 @@ public class BuildersBoxAbility extends AbstractInteraction implements Displayed
                             new SoundEffect(Sound.BLOCK_BEEHIVE_EXIT, 2f, 1f).play(location);
                         }
                     }
-                }.runTaskTimer(JavaPlugin.getPlugin(Core.class), openDuration + fallDuration + 20L, 1L);
+                }.runTaskTimer(plugin, openDuration + fallDuration + 20L, 1L);
             }
         });
         bundle.award();
@@ -174,7 +175,6 @@ public class BuildersBoxAbility extends AbstractInteraction implements Displayed
     }
 
     private void queueEffects(Location location, long jumpDelay) {
-        Core plugin = JavaPlugin.getPlugin(Core.class);
         // Initial appearance
         new SoundEffect(Sound.ENTITY_PLAYER_TELEPORT, 1.4F, 1.2F).play(location);
         Particle.POOF.builder()

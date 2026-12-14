@@ -28,7 +28,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -42,6 +41,7 @@ import java.util.UUID;
 @CustomLog
 public abstract class AbstractCraftingGui extends AbstractGui {
 
+    protected final Core plugin;
     protected final CraftingManager craftingManager;
     protected final ItemFactory itemFactory;
     protected final ClientManager clientManager;
@@ -50,8 +50,9 @@ public abstract class AbstractCraftingGui extends AbstractGui {
     protected boolean blocked = false;
     private BukkitTask pendingUpdateTask = null;
 
-    protected AbstractCraftingGui(CraftingManager craftingManager, ItemFactory itemFactory, ClientManager clientManager, int width, int height) {
+    protected AbstractCraftingGui(Core plugin, CraftingManager craftingManager, ItemFactory itemFactory, ClientManager clientManager, int width, int height) {
         super(width, height);
+        this.plugin = plugin;
         this.craftingManager = craftingManager;
         this.itemFactory = itemFactory;
         this.clientManager = clientManager;
@@ -74,7 +75,7 @@ public abstract class AbstractCraftingGui extends AbstractGui {
             // This allows rapid item movements to be batched together
             final Player finalPlayer = player;
             pendingUpdateTask = Bukkit.getScheduler().runTaskLater(
-                JavaPlugin.getPlugin(Core.class),
+                plugin,
                 () -> updateResultSlot(finalPlayer),
                 2L
             );

@@ -12,7 +12,6 @@ import me.mykindos.betterpvp.core.scene.effect.ScriptSpec;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 
@@ -66,11 +65,11 @@ public class ScriptEffectBehavior extends ModelEngineScriptBehavior {
     /** Bone names already reported as missing, so a broken anchor is one log line, not one per frame. */
     private final Set<String> missingBones = ConcurrentHashMap.newKeySet();
 
-    ScriptEffectBehavior(@NotNull SceneEntity owner, @NotNull ActiveModel model,
+    ScriptEffectBehavior(@NotNull Core plugin, @NotNull SceneEntity owner, @NotNull ActiveModel model,
                          @NotNull ModelEngineScriptDispatcher dispatcher, @NotNull SceneEffectRegistry registry) {
         super(model, dispatcher);
         this.owner = owner;
-        this.plugin = JavaPlugin.getPlugin(Core.class);
+        this.plugin = plugin;
         this.registry = registry;
     }
 

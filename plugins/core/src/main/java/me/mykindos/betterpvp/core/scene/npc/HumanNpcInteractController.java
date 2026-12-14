@@ -10,7 +10,6 @@ import me.mykindos.betterpvp.core.scene.SceneObjectInteractEvent;
 import me.mykindos.betterpvp.core.scene.SceneObjectRegistry;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Bridges client right-clicks on packet-only {@link HumanNPC}s into the scene interaction seam.
@@ -24,9 +23,11 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 public class HumanNpcInteractController implements PacketListener {
 
+    private final Core plugin;
     private final SceneObjectRegistry registry;
 
-    public HumanNpcInteractController(SceneObjectRegistry registry) {
+    public HumanNpcInteractController(Core plugin, SceneObjectRegistry registry) {
+        this.plugin = plugin;
         this.registry = registry;
     }
 
@@ -56,7 +57,7 @@ public class HumanNpcInteractController implements PacketListener {
 
         final HumanNPC clicked = npc;
         final Player player = (Player) event.getPlayer();
-        UtilServer.runTask(JavaPlugin.getPlugin(Core.class),
+        UtilServer.runTask(plugin,
                 () -> UtilServer.callEvent(new SceneObjectInteractEvent(player, clicked)));
     }
 }

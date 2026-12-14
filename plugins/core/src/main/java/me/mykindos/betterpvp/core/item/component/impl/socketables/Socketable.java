@@ -7,10 +7,13 @@ import me.mykindos.betterpvp.core.item.component.impl.socketables.runes.RuneItem
 import me.mykindos.betterpvp.core.item.component.impl.stat.ItemStat;
 import me.mykindos.betterpvp.core.utilities.ComponentWrapper;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -85,6 +88,108 @@ public interface Socketable {
      */
     default @NotNull List<Component> getDescriptionLines() {
         return ComponentWrapper.wrapLine(miniMessage.deserialize("<gray>" + getDescription()));
+    }
+
+    /**
+     * The lines shown on the item this socketable comes as, such as a rune or an Augment Crystal, above the list of
+     * items it fits. Defaults to {@link #getDescriptionLines()}; a socketable that has more to say about itself before
+     * it is socketed, such as an augment's kind, tiers and targets, overrides this.
+     *
+     * @return The lines of the socketable's own item
+     */
+    default @NotNull List<Component> getItemDescriptionLines() {
+        return getDescriptionLines();
+    }
+
+    /**
+     * Gets the description of {@code count} copies of this socketable, socketed on one item. An item's socket lore
+     * shows copies as one entry, so a socketable whose copies stack shows their combined effect here.
+     *
+     * <p>Defaults to {@link #getDescriptionLines()}, which is right for socketables that don't
+     * {@link #allowsDuplicates() allow duplicates} and for those whose copies don't stack.</p>
+     *
+     * @param count how many copies the item holds, at least 1
+     * @return The description lines of that many copies
+     */
+    default @NotNull List<Component> getDescriptionLines(int count) {
+        return getDescriptionLines();
+    }
+
+    /**
+     * Whether an item may hold more than one copy of this socketable. Runes and gems are unique on an item, so this
+     * is false by default. Skill augments allow duplicates.
+     *
+     * @return true if an item may hold several copies of this socketable
+     */
+    default boolean allowsDuplicates() {
+        return false;
+    }
+
+    /**
+     * Why this socketable can't join an item that already holds {@code socketed}, beyond the checks every socketable
+     * gets (a matching group, a free socket and duplicates). Skill augments use it to refuse a second behaviour
+     * override on one item.
+     *
+     * @param socketed the socketables the item already holds, in socket order
+     * @return a localised reason to show the player, or null if this socketable may join them
+     */
+    default @Nullable Component getSocketRefusal(@NotNull List<Socketable> socketed) {
+        return null;
+    }
+
+    /**
+     * Why this socketable can't be socketed into anything, whatever the item, such as a skill augment whose behaviour
+     * isn't in the game yet. The pedestal refuses it as soon as it is placed, even with no item to socket it into.
+     *
+     * @return a localised reason to show the player, or null if some item may take this socketable
+     */
+    default @Nullable Component getStandaloneRefusal() {
+        return null;
+    }
+
+    /**
+     * Why this socketable can't join {@code target}, an item it otherwise fits, that already holds {@code socketed}.
+     * Skill augments use it to refuse an item none of whose skills they could change. Defaults to
+     * {@link #getSocketRefusal(List)}, which doesn't need the item.
+     *
+     * @param target   the item it would join
+     * @param socketed the socketables the item already holds, in socket order
+     * @return a localised reason to show the player, or null if this socketable may join it
+     */
+    default @Nullable Component getSocketRefusal(@NotNull Item target, @NotNull List<Socketable> socketed) {
+        return getSocketRefusal(socketed);
+    }
+
+    /**
+     * Lines shown to the player before they confirm socketing this, and in its imbuement recipes. Empty for no
+     * warning, which means the pedestal sockets it on the first right-click.
+     *
+     * @return localised warning lines, such as that the socketable is used up and can't be removed
+     */
+    default @NotNull List<Component> getSocketWarning() {
+        return Collections.emptyList();
+    }
+
+    /**
+     * The name shown for this socketable in an item's socket lore, rendered per viewer at the packet boundary.
+     *
+     * <p>Defaults to {@link #getDisplayName()}. A socketable whose display name describes the item it comes as (such
+     * as an Augment Crystal) overrides this with the name of the effect alone.</p>
+     *
+     * @return The name shown in a filled socket
+     */
+    default @NotNull Component getSocketedName() {
+        return getDisplayName();
+    }
+
+    /**
+     * The colour of this socketable's name in an item's socket lore. Runes and gems are green; augments use their
+     * rarity colour so the two are easy to tell apart.
+     *
+     * @return The colour of the socketed name
+     */
+    default @NotNull TextColor getSocketColor() {
+        return NamedTextColor.GREEN;
     }
 
     /**

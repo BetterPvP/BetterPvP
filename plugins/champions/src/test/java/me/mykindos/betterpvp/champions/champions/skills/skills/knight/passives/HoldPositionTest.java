@@ -7,11 +7,14 @@ import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.effects.EffectManager;
-import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.ToggleDrops;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
+import me.mykindos.betterpvp.core.interaction.context.InteractionContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -47,6 +50,7 @@ class HoldPositionTest {
     private MockedStatic<JavaPlugin> plugin;
     private PlayerMock knight;
     private HoldPosition hold;
+    private HoldPositionInteraction interaction;
 
     @BeforeEach
     void setUp() {
@@ -59,18 +63,10 @@ class HoldPositionTest {
         when(champions.isEnabled()).thenReturn(true);
         when(champions.getName()).thenReturn("Champions");
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        hold = new HoldPosition(champions, manager) {
-            @Override
-            protected int getLevel(Player player) {
-                return 2;
-            }
-
-            @Override
-            public boolean hasSkill(Player player) {
-                return true;
-            }
-        };
+        hold = new HoldPosition(champions, manager);
         hold.loadConfig();
+        interaction = new HoldPositionInteraction(hold, InteractionRuns.levels(2), mock(SkillCosts.class), champions,
+                effects, mock(ToggleDrops.class));
     }
 
     @AfterEach
@@ -93,7 +89,7 @@ class HoldPositionTest {
     void plantingTheFeet() {
         knight.setSprinting(true);
 
-        hold.toggle(knight, 2);
+        interaction.start(knight, 2, new InteractionContext());
 
         // Effect types made without a running Core can't be told apart, so they're checked by strength and count
         verify(effects).addEffect(eq(knight), eq(knight), any(), eq(2), eq(5000L));
@@ -106,12 +102,12 @@ class HoldPositionTest {
     @DisplayName("a knight with Resistance isn't knocked back, one without is")
     void resistanceStopsKnockback() {
         final DamageEvent unresisted = hit();
-        hold.onDamage(unresisted);
+        interaction.steadfast(knight, unresisted);
         assertTrue(unresisted.isKnockback());
 
         knight.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 100, 1));
         final DamageEvent resisted = hit();
-        hold.onDamage(resisted);
+        interaction.steadfast(knight, resisted);
         assertFalse(resisted.isKnockback());
     }
 

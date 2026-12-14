@@ -4,11 +4,11 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.traits.Trait;
-import me.mykindos.betterpvp.champions.champions.skills.types.BuffSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DefensiveSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.effects.events.EffectReceiveEvent;
 import me.mykindos.betterpvp.core.utilities.UtilEffect;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
@@ -25,7 +25,8 @@ import org.jetbrains.annotations.NotNull;
 import java.lang.ref.WeakReference;
 
 @Singleton
-public class Resilience extends Trait implements PassiveSkill, BuffSkill, DefensiveSkill {
+@SkillTags({SkillTag.BUFF, SkillTag.DEFENSIVE})
+public class Resilience extends Trait implements PassiveSkill {
 
     private double durationReduction;
 

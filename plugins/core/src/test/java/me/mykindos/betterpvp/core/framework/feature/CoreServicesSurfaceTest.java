@@ -4,6 +4,7 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.interaction.executor.InteractionExecutor;
 import me.mykindos.betterpvp.core.interaction.state.InteractionStateManager;
 import me.mykindos.betterpvp.core.interaction.tracker.ActiveInteractionTracker;
+import me.mykindos.betterpvp.core.item.component.impl.socketables.SocketableRegistry;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -60,5 +61,14 @@ class CoreServicesSurfaceTest {
                 .filter(name -> !core.contains("services." + name + "()"))
                 .collect(Collectors.toCollection(TreeSet::new));
         assertEquals(Set.of(), uncalled);
+    }
+
+    /**
+     * A plugin registers its socketables with core's registry. With its own copy, items holding them load with them as
+     * unknown runes, and the pedestal never offers to socket them.
+     */
+    @Test
+    void pluginsShareCoresSocketableRegistry() throws NoSuchMethodException {
+        assertEquals(SocketableRegistry.class, CoreServices.class.getMethod("socketableRegistry").getReturnType());
     }
 }

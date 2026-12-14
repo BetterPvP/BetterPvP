@@ -2,6 +2,10 @@ package me.mykindos.betterpvp.champions.champions.skills.skills.ranger.passives;
 
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.TestProjectiles;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
 import me.mykindos.betterpvp.core.combat.cause.VanillaDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.components.champions.events.PlayerCanUseSkillEvent;
@@ -9,11 +13,9 @@ import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import org.bukkit.Location;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.Arrow;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.EntityShootBowEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -38,7 +40,8 @@ class LongshotTest {
     private PlayerMock ranger;
     private PlayerMock target;
     private Location origin;
-    private Longshot longshot;
+    private Longshot skill;
+    private LongshotInteraction longshot;
     private boolean blockSkills;
 
     @BeforeEach
@@ -47,7 +50,7 @@ class LongshotTest {
         ranger = server.addPlayer();
         target = server.addPlayer();
         origin = new Location(ranger.getWorld(), 0, 64, 0);
-        longshot = longshot(2);
+        longshot = longshot();
     }
 
     @AfterEach
@@ -58,10 +61,10 @@ class LongshotTest {
     @Test
     @DisplayName("adds 3 at level 1 and 1.5 more each level, from 24 blocks at every level")
     void defaultNumbers() {
-        assertEquals(3.0, longshot.getDamage(1));
-        assertEquals(4.5, longshot.getDamage(2));
-        assertEquals(24.0, longshot.getDistance(1));
-        assertEquals(24.0, longshot.getDistance(3));
+        assertEquals(3.0, skill.getDamage(1));
+        assertEquals(4.5, skill.getDamage(2));
+        assertEquals(24.0, skill.getDistance(1));
+        assertEquals(24.0, skill.getDistance(3));
     }
 
     @Test
@@ -90,7 +93,7 @@ class LongshotTest {
     }
 
     @Test
-    @DisplayName("an arrow shot while skills are blocked, or without the skill, gets nothing")
+    @DisplayName("an arrow shot while skills are blocked gets nothing")
     void blockedOrUnskilledShotsDont() {
         server.getPluginManager().registerEvent(PlayerCanUseSkillEvent.class, mock(Listener.class),
                 EventPriority.NORMAL, (listener, event) -> ((PlayerCanUseSkillEvent) event).setCancelled(blockSkills),
@@ -98,20 +101,13 @@ class LongshotTest {
         blockSkills = true;
         final Arrow blocked = shoot();
         assertEquals(ARROW, hitAt(blocked, 30), 1e-9);
-
-        blockSkills = false;
-        longshot = longshot(0);
-        final Arrow unskilled = shoot();
-        assertEquals(ARROW, hitAt(unskilled, 30), 1e-9);
     }
 
     private Arrow shoot() {
         final Arrow arrow = mock(Arrow.class);
         when(arrow.getLocation()).thenReturn(origin.clone());
-        final EntityShootBowEvent shot = mock(EntityShootBowEvent.class);
-        when(shot.getEntity()).thenReturn(ranger);
-        when(shot.getProjectile()).thenReturn(arrow);
-        longshot.onShoot(shot);
+        when(arrow.isValid()).thenReturn(true);
+        longshot.shoot(ranger, arrow);
         return arrow;
     }
 
@@ -122,20 +118,18 @@ class LongshotTest {
         when(source.getDirectEntity()).thenReturn(arrow);
         final DamageEvent damage = new DamageEvent(target, ranger, arrow, source,
                 new VanillaDamageCause(EntityDamageEvent.DamageCause.PROJECTILE), ARROW);
-        longshot.onDamage(damage);
+        longshot.hit(ranger, 2, damage);
         return damage.getModifiedDamage();
     }
 
-    private Longshot longshot(int level) {
+    private LongshotInteraction longshot() {
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        final Longshot skill = new Longshot(champions, mock(ChampionsManager.class)) {
-            @Override
-            protected int getLevel(Player player) {
-                return level;
-            }
-        };
+        final ChampionsManager manager = mock(ChampionsManager.class);
+        when(manager.getSkillStats()).thenReturn(SkillStatService.unmodified());
+        skill = new Longshot(champions, manager);
         skill.loadConfig();
-        return skill;
+        return new LongshotInteraction(skill, InteractionRuns.levels(2), mock(SkillCosts.class),
+                TestProjectiles.of(InteractionRuns.levels(2)));
     }
 }

@@ -11,6 +11,7 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -157,6 +158,16 @@ public class RoleBuild {
     }
 
     public Component getBuildSkillComponent(SkillType type) {
+        return getBuildSkillComponent(type, null);
+    }
+
+    /**
+     * @param player the player whose bonus levels (booster weapon, skill boosts, level augments) the skill shows, or
+     *               null for the build's own levels
+     * @return the skill in {@code type}'s slot as {@code Name (level)}, with its description on hover, or nothing if
+     * the slot is empty
+     */
+    public Component getBuildSkillComponent(SkillType type, @Nullable Player player) {
         Skill skill;
         BuildSkill buildSkill = null;
         switch (type) {
@@ -172,19 +183,18 @@ public class RoleBuild {
             return Component.empty();
         }
         skill = buildSkill.getSkill();
-        Component descriptionComponent = Component.empty()
-                .append(skill.getDisplayName().color(NamedTextColor.YELLOW))
-                .append(Component.text(" ("))
-                .append(Component.text(buildSkill.getLevel(), NamedTextColor.GREEN))
-                .append(Component.text(")"));
+        final int bonusLevels = player == null ? 0 : skill.getBonusLevels(player);
+        final int level = buildSkill.getLevel() + bonusLevels;
+        Component descriptionComponent = buildSkill.getComponent(bonusLevels);
 
-        for (Component component : skill.getDescription(buildSkill.getLevel())) {
+        final Component[] description = player == null ? skill.getDescription(level) : skill.getDescription(player, level);
+        for (Component component : description) {
             // Apply default styling if absent
             Component styled = component.colorIfAbsent(NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false);
             descriptionComponent = descriptionComponent.appendNewline().append(styled);
         }
-        return buildSkill.getComponent()
-                .clickEvent(ClickEvent.runCommand("/skilldescription " + skill.getName().replace(" ", "_") + " " + buildSkill.getLevel()))
+        return buildSkill.getComponent(bonusLevels)
+                .clickEvent(ClickEvent.runCommand("/skilldescription " + skill.getName().replace(" ", "_") + " " + level))
                 .hoverEvent(HoverEvent.showText(descriptionComponent));
     }
 
@@ -192,12 +202,20 @@ public class RoleBuild {
      * @return The component representation of a build
      */
     public Component getBuildComponent() {
-        Component sword = getBuildSkillComponent(SkillType.SWORD);
-        Component axe = getBuildSkillComponent(SkillType.AXE);
-        Component bow = getBuildSkillComponent(SkillType.BOW);
-        Component passivea = getBuildSkillComponent(SkillType.PASSIVE_A);
-        Component passiveb = getBuildSkillComponent(SkillType.PASSIVE_B);
-        Component global = getBuildSkillComponent(SkillType.GLOBAL);
+        return getBuildComponent(null);
+    }
+
+    /**
+     * @param player the player whose bonus levels each skill shows, or null for the build's own levels
+     * @return The component representation of a build
+     */
+    public Component getBuildComponent(@Nullable Player player) {
+        Component sword = getBuildSkillComponent(SkillType.SWORD, player);
+        Component axe = getBuildSkillComponent(SkillType.AXE, player);
+        Component bow = getBuildSkillComponent(SkillType.BOW, player);
+        Component passivea = getBuildSkillComponent(SkillType.PASSIVE_A, player);
+        Component passiveb = getBuildSkillComponent(SkillType.PASSIVE_B, player);
+        Component global = getBuildSkillComponent(SkillType.GLOBAL, player);
 
         Component component = buildSlotLabel("sword").append(sword).appendNewline()
                 .append(buildSlotLabel("axe").append(axe).appendNewline())

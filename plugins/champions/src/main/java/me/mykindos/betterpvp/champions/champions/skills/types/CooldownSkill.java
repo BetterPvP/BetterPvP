@@ -7,9 +7,16 @@ import org.bukkit.entity.Player;
 public interface CooldownSkill extends IChampionsSkill {
 
     /**
-     * This method's purpose is to return the cooldown duration in seconds for the given skill level.
+     * This method's purpose is to return the cooldown duration in seconds for the given skill level, before the floor.
      */
-    double getCooldown(int level);
+    double getBaseCooldown(int level);
+
+    /**
+     * @return the cooldown in seconds at {@code level}, never below 0.1s, since levels have no cap
+     */
+    default double getCooldown(int level) {
+        return Math.max(0.1, getBaseCooldown(level));
+    }
 
     /**
      * This method's purpose is to indicate whether the player should be informed when the cooldown has finished.
@@ -44,18 +51,10 @@ public interface CooldownSkill extends IChampionsSkill {
     /**
      * This method's purpose is to mark the skill as using a delayed cooldown flow.
      * <p>
-     * If true, then the skill will not start its cooldown immediately upon use. Instead, it will rely on the
-     * {@link #isUsingSkill(Player)} method to determine when to start the cooldown.
+     * If true, then the skill will not start its cooldown immediately upon use: its interaction starts it when the
+     * use ends.
      */
     default boolean isDelayedSkill() {
-        return false;
-    }
-
-    /**
-     * This method's purpose is to let a delayed-skill implementation report whether the player is still actively using
-     * it. If this method returns false (at any point), the cooldown will start.
-     */
-    default boolean isUsingSkill(Player player) {
         return false;
     }
 

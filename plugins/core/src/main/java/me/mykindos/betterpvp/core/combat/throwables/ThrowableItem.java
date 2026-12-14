@@ -5,6 +5,8 @@ import lombok.Setter;
 import org.bukkit.Location;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.util.Vector;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,12 +23,25 @@ public class ThrowableItem {
     private final long creationTime;
 
     private boolean collideGround;
+    /**
+     * Whether flying into a block, on any face, stops the item where it struck and counts as hitting the ground
+     * there. Without it an item only lands once it rests on top of a block, after it has slid down or bounced off
+     * any wall it met.
+     */
+    private boolean stopAtBlocks;
+    /** Whether it has stopped against a block ({@link #stopAtBlocks}). */
+    private boolean stopped;
     private boolean removeOnCollision;
     private boolean singleCollision;
     private double collisionRadius = 0.4;
     private boolean removeInWater;
 
     private Location lastLocation;
+    /**
+     * Its velocity at the last check, with {@link #lastLocation}: the flight it was on, which a block it has since
+     * flown into cuts short. Null until first recorded.
+     */
+    private @Nullable Vector lastVelocity;
 
     @Setter
     private boolean canHitFriendlies;

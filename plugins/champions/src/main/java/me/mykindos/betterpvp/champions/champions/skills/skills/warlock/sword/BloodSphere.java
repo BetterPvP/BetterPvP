@@ -5,36 +5,22 @@ import jakarta.inject.Singleton;
 import me.mykindos.betterpvp.champions.Champions;
 import me.mykindos.betterpvp.champions.champions.ChampionsManager;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
-import me.mykindos.betterpvp.champions.champions.skills.data.SkillActions;
-import me.mykindos.betterpvp.champions.champions.skills.skills.warlock.data.BloodSphereProjectile;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.HealthSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.InteractSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.TeamSkill;
-import me.mykindos.betterpvp.core.combat.listeners.DamageEventProcessor;
 import me.mykindos.betterpvp.core.components.champions.Role;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.components.champions.SkillType;
-import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.locale.Translations;
-import me.mykindos.betterpvp.core.utilities.UtilFormat;
-import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
 
-import java.util.Iterator;
-import java.util.Map;
-import java.util.WeakHashMap;
-
+/**
+ * Blood Sphere: its config and description. What it does is {@link BloodSphereInteraction}.
+ */
 @Singleton
-public class BloodSphere extends Skill implements CooldownSkill, InteractSkill, Listener, HealthSkill, DamageSkill, OffensiveSkill, TeamSkill {
-
-    private final WeakHashMap<Player, BloodSphereProjectile> projectiles = new WeakHashMap<>();
-    private final DamageEventProcessor damageEventProcessor;
+@SkillTags({SkillTag.PROJECTILE, SkillTag.DAMAGE, SkillTag.AREA, SkillTag.OFFENSIVE, SkillTag.HEALTH, SkillTag.TEAM})
+public class BloodSphere extends Skill implements CooldownSkill {
 
     private float growthPerSecond;
     private float growthPerSecondIncreasePerLevel;
@@ -52,25 +38,26 @@ public class BloodSphere extends Skill implements CooldownSkill, InteractSkill, 
     private double impactHealthMultiplierIncreasePerLevel;
     private double healthSeconds;
     private double mobHealthModifier;
+    private double crimsonTideSteerSpeed;
+    private double crimsonTideTurnRate;
 
     @Inject
-    BloodSphere(Champions champions, ChampionsManager championsManager, DamageEventProcessor damageEventProcessor) {
+    BloodSphere(Champions champions, ChampionsManager championsManager) {
         super(champions, championsManager);
-        this.damageEventProcessor = damageEventProcessor;
     }
 
     @Override
     public Component[] getDescription(int level) {
-        Component damagePerSec = getValueComponent(this::getDamagePerSecond, level);
-        Component radius = getValueComponent(this::getRadius, level);
+        Component damagePerSec = getValueComponent(SkillStat.DAMAGE, this::getDamagePerSecond, level);
+        Component radius = getValueComponent(SkillStat.RADIUS, this::getRadius, level);
         Component maxHealthPerSec = getValueComponent(this::getMaxHealthPerSecond, level);
         Component impactMultiplier = Component.text(String.format("%.0f", getImpactHealthMultiplier(level) * 100), NamedTextColor.GREEN);
-        Component cooldown = getValueComponent(this::getCooldown, level);
+        Component cooldown = getValueComponent(SkillStat.COOLDOWN, this::getCooldown, level);
         return Translations.componentLines("champions.skill.warlock.blood-sphere.description", damagePerSec, radius, maxHealthPerSec, impactMultiplier, cooldown);
     }
 
     @Override
-    public double getCooldown(int level) {
+    public double getBaseCooldown(int level) {
         return cooldown - (level - 1) * cooldownDecreasePerLevel;
     }
 
@@ -89,89 +76,66 @@ public class BloodSphere extends Skill implements CooldownSkill, InteractSkill, 
         return Role.WARLOCK;
     }
 
-    @Override
-    public Action[] getActions() {
-        return SkillActions.RIGHT_CLICK;
-    }
-
+    /**
+     * The use sends its own "used" message, once the sphere is out.
+     */
     @Override
     public boolean displayWhenUsed() {
         return false;
     }
 
-    @Override
-    public boolean canUse(Player player) {
-        if (projectiles.containsKey(player)) {
-            final BloodSphereProjectile projectile = projectiles.get(player);
-            if (!projectile.isImpacted()) {
-                UtilMessage.message(player, getName(), "champions.skill.warlock.blood-sphere.recalled", getDisplayName().color(NamedTextColor.GREEN));
-                projectile.impact();
-            }
-            return false;
-        }
-
-        return true;
+    double getExpireSeconds(int level) {
+        return expireSeconds + (expireSecondsIncreasePerLevel * (level - 1));
     }
 
-    @Override
-    public boolean activate(Player player, int level) {
-        BloodSphereProjectile projectile = new BloodSphereProjectile(player,
-                0.6,
-                player.getEyeLocation(),
-                (long) ((expireSeconds + (expireSecondsIncreasePerLevel * (level - 1))) * 1000d),
-                getGrowthPerSecond(level),
-                getMaxHealthPerSecond(level),
-                getDamagePerSecond(level),
-                getRadius(level),
-                getImpactHealthMultiplier(level),
-                passiveTravelSpeed,
-                applyTravelSpeed,
-                healthSeconds,
-                mobHealthModifier,
-                this, damageEventProcessor, champions);
-        projectile.redirect(player.getLocation().getDirection());
-        projectiles.put(player, projectile);
-        UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.used", getDisplayName().color(NamedTextColor.GREEN), Component.text(String.valueOf(level), NamedTextColor.GREEN));
-        return true;
-    }
-
-    private float getGrowthPerSecond(int level) {
+    float getGrowthPerSecond(int level) {
         return growthPerSecond + (growthPerSecondIncreasePerLevel * (level - 1));
     }
 
-    private double getImpactHealthMultiplier(int level) {
+    double getImpactHealthMultiplier(int level) {
         return impactHealthMultiplier + (impactHealthMultiplierIncreasePerLevel * (level - 1));
     }
 
-    private double getRadius(int level) {
+    double getRadius(int level) {
         return applyRadius + (applyRadiusIncreasePerLevel * (level - 1));
     }
 
-    private double getDamagePerSecond(int level) {
+    double getDamagePerSecond(int level) {
         return damagePerSecond + (damageIncreasePerLevel * (level - 1));
     }
 
-    private double getMaxHealthPerSecond(int level) {
+    double getMaxHealthPerSecond(int level) {
         return regenPerSecond + (regenIncreasePerLevel * (level - 1));
     }
 
-    @UpdateEvent
-    public void ticker() {
-        final Iterator<Map.Entry<Player, BloodSphereProjectile>> iterator = projectiles.entrySet().iterator();
-        while (iterator.hasNext()) {
-            final Map.Entry<Player, BloodSphereProjectile> next = iterator.next();
-            // Remove if player is offline
-            if (next.getKey() == null || !next.getKey().isOnline()) {
-                iterator.remove();
-                continue;
-            }
+    double getPassiveTravelSpeed() {
+        return passiveTravelSpeed;
+    }
 
-            final BloodSphereProjectile projectile = next.getValue();
-            projectile.tick();
-            if (projectile.isExpired() || projectile.isMarkForRemoval()) {
-                iterator.remove();
-            }
-        }
+    double getApplyTravelSpeed() {
+        return applyTravelSpeed;
+    }
+
+    /**
+     * @return the most a Crimson Tide orb travels at while it is steered, in blocks per second
+     */
+    double getCrimsonTideSteerSpeed() {
+        return crimsonTideSteerSpeed;
+    }
+
+    /**
+     * @return the most a Crimson Tide orb turns by in a tick while it is steered, in degrees
+     */
+    double getCrimsonTideTurnRate() {
+        return crimsonTideTurnRate;
+    }
+
+    double getHealthSeconds() {
+        return healthSeconds;
+    }
+
+    double getMobHealthModifier() {
+        return mobHealthModifier;
     }
 
     @Override
@@ -184,6 +148,8 @@ public class BloodSphere extends Skill implements CooldownSkill, InteractSkill, 
         this.applyRadiusIncreasePerLevel = getConfig("applyRadiusIncreasePerLevel", 0.0, Double.class);
         this.passiveTravelSpeed = getConfig("passiveTravelSpeed", 16.0, Double.class);
         this.applyTravelSpeed = getConfig("applyTravelSpeed", 6.0, Double.class);
+        this.crimsonTideSteerSpeed = getConfig("crimsonTideSteerSpeed", 8.0, Double.class);
+        this.crimsonTideTurnRate = getConfig("crimsonTideTurnRate", 12.0, Double.class);
         this.damagePerSecond = getConfig("damagePerSecond", 5.0, Double.class);
         this.damageIncreasePerLevel = getConfig("damageIncreasePerLevel", 1.0, Double.class);
         this.regenPerSecond = getConfig("regenPerSecond", 8.0, Double.class);

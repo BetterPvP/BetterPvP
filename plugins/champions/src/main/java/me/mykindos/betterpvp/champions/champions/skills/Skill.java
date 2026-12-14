@@ -9,43 +9,37 @@ import me.mykindos.betterpvp.champions.champions.builds.GamerBuilds;
 import me.mykindos.betterpvp.champions.champions.builds.RoleBuild;
 import me.mykindos.betterpvp.champions.champions.builds.menus.events.SkillUpdateEvent;
 import me.mykindos.betterpvp.champions.champions.skills.data.SkillWeapons;
-import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggleSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.AreaOfEffectSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.BuffSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ChargeSkill;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStat;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatModifier;
+import me.mykindos.betterpvp.champions.champions.skills.stat.SkillStatService;
+import me.mykindos.betterpvp.champions.champions.skills.tags.SkillTags;
+import me.mykindos.betterpvp.champions.champions.skills.types.ActiveToggledSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ChannelledSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ChargedSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.CooldownSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.CrowdControlSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DamageSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DebuffSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.DefensiveSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergyChannelSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.EnergySkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.FireSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.HealthSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.MovementSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.OffensiveSkill;
 import me.mykindos.betterpvp.champions.champions.skills.types.PassiveSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.PrepareArrowSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.TeamSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.ToggleSkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.UtilitySkill;
-import me.mykindos.betterpvp.champions.champions.skills.types.WorldSkill;
-import me.mykindos.betterpvp.champions.effects.ChampionsEffectTypes;
+import me.mykindos.betterpvp.champions.champions.skills.types.PreparedArrowSkill;
+import me.mykindos.betterpvp.champions.champions.skills.types.ToggledSkill;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.components.champions.IChampionsSkill;
 import me.mykindos.betterpvp.core.components.champions.Role;
-import me.mykindos.betterpvp.core.effects.Effect;
-import me.mykindos.betterpvp.core.effects.EffectType;
+import me.mykindos.betterpvp.core.components.champions.SkillTag;
 import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.UtilFormat;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.IntToDoubleFunction;
 
 
@@ -76,6 +70,8 @@ public abstract class Skill implements IChampionsSkill {
     private boolean canUseWhileLevitating;
 
     private boolean canUseInLiquid;
+
+    private volatile Set<SkillTag> skillTags;
 
     public Skill(Champions champions, ChampionsManager championsManager) {
         this.champions = champions;
@@ -115,74 +111,50 @@ public abstract class Skill implements IChampionsSkill {
 
     // Description rendering now provided directly by each skill via Component[] getDescription(int level)
 
+    /**
+     * What this skill is about, as named by its {@link SkillTags} annotation. Augments use them to decide which
+     * skills they apply to. How the skill is used (charged, channelled, toggled) is its skill type, not a tag.
+     *
+     * @return this skill's tags, which never change
+     */
+    @Override
+    public Set<SkillTag> getSkillTags() {
+        Set<SkillTag> tags = skillTags;
+        if (tags == null) {
+            final EnumSet<SkillTag> named = EnumSet.noneOf(SkillTag.class);
+            final SkillTags annotation = getClass().getAnnotation(SkillTags.class);
+            if (annotation != null) {
+                named.addAll(List.of(annotation.value()));
+            }
+            tags = Collections.unmodifiableSet(named);
+            skillTags = tags;
+        }
+        return tags;
+    }
+
+    /**
+     * The lore line under the skill's name: how it is used, from its skill type, then its {@link #getSkillTags() tags}.
+     */
     @Override
     public Component getTags() {
         Component component = Component.empty();
-        if (this instanceof ChargeSkill) {
+        if (this instanceof ChargedSkill) {
             component = component.append(tagComponent("charge", NamedTextColor.AQUA));
         }
-        if (this instanceof PrepareArrowSkill) {
+        if (this instanceof PreparedArrowSkill) {
             component = component.append(tagComponent("arrow", NamedTextColor.DARK_BLUE));
         }
-
         if (this instanceof EnergyChannelSkill || this instanceof EnergySkill) {
             component = component.append(tagComponent("energy", NamedTextColor.YELLOW));
         }
-
-        if (this instanceof ToggleSkill) {
+        if (this instanceof ToggledSkill) {
             component = component.append(tagComponent("toggle", NamedTextColor.GRAY));
         }
-
-        if (this instanceof CrowdControlSkill) {
-            component = component.append(tagComponent("crowd-control", NamedTextColor.GOLD));
+        if (this instanceof ChannelledSkill && !(this instanceof ChargedSkill)) {
+            component = component.append(tagComponent("channel", NamedTextColor.BLUE));
         }
-
-        if (this instanceof DamageSkill) {
-            component = component.append(tagComponent("damage", NamedTextColor.DARK_RED));
-        }
-
-        if (this instanceof MovementSkill) {
-            component = component.append(tagComponent("movement", NamedTextColor.WHITE));
-        }
-
-        if (this instanceof AreaOfEffectSkill) {
-            component = component.append(tagComponent("aoe", NamedTextColor.GOLD));
-        }
-
-        if (this instanceof BuffSkill) {
-            component = component.append(tagComponent("buff", NamedTextColor.GREEN));
-        }
-
-        if (this instanceof DebuffSkill) {
-            component = component.append(tagComponent("debuff", NamedTextColor.RED));
-        }
-
-        if (this instanceof OffensiveSkill) {
-            component = component.append(tagComponent("offensive", NamedTextColor.LIGHT_PURPLE));
-        }
-
-        if (this instanceof DefensiveSkill) {
-            component = component.append(tagComponent("defensive", NamedTextColor.GRAY));
-        }
-
-        if (this instanceof HealthSkill) {
-            component = component.append(tagComponent("health", NamedTextColor.RED));
-        }
-
-        if (this instanceof FireSkill) {
-            component = component.append(tagComponent("fire", NamedTextColor.YELLOW));
-        }
-
-        if (this instanceof TeamSkill) {
-            component = component.append(tagComponent("team", NamedTextColor.AQUA));
-        }
-
-        if (this instanceof WorldSkill) {
-            component = component.append(tagComponent("world", NamedTextColor.DARK_PURPLE));
-        }
-
-        if (this instanceof UtilitySkill) {
-            component = component.append(tagComponent("utility", NamedTextColor.LIGHT_PURPLE));
+        for (SkillTag tag : getSkillTags()) {
+            component = component.append(Translations.component(tag.getTranslationKey()).color(tag.getColor()).appendSpace());
         }
 
         if (component.equals(Component.empty())) {
@@ -282,12 +254,12 @@ public abstract class Skill implements IChampionsSkill {
             energyDecreasePerLevel = getConfig("energyDecreasePerLevel", 1.0, Number.class).doubleValue();
         }
 
-        if (this instanceof ActiveToggleSkill) {
+        if (this instanceof ActiveToggledSkill) {
             energyStartCost = getConfig("energyStartCost", 10.0, Number.class).doubleValue();
             energyStartCostDecreasePerLevel = getConfig("energyStartCostDecreasePerLevel", 0.0, Number.class).doubleValue();
         }
 
-        if (this instanceof ChargeSkill) {
+        if (this instanceof ChargedSkill) {
             baseCharge = getConfig("baseCharge", 0.40, Number.class).doubleValue();
             chargeIncreasePerLevel = getConfig("chargeIncreasePerLevel", 0.10, Number.class).doubleValue();
         }
@@ -491,43 +463,118 @@ public abstract class Skill implements IChampionsSkill {
         return Optional.empty();
     }
 
+    /**
+     * @return the level of this skill for the player, with every level modifier's bonus, 0 if they don't have it
+     */
     protected int getLevel(Player player) {
-        Optional<BuildSkill> skillOptional = getSkill(player);
-        int level = skillOptional.map(BuildSkill::getLevel).orElse(0);
-
-        if (level == 0) return 0;
-
-        //prevent passive skills working in spectator
-        if (this instanceof PassiveSkill passiveSkill &&
-                player.getGameMode() == GameMode.SPECTATOR &&
-                !passiveSkill.enabledInSpectator()) {
-            return 0;
-        }
-
-        // If its a passive that has no action, return standard level
-        // Passives such as intimidation and backstab do not gain additional levels from boosters
-        if(this.getType().isPassive() && !(this instanceof ToggleSkill)) {
-            return level;
-        }
-
-        if (SkillWeapons.isHolding(player, getType()) && SkillWeapons.hasBooster(player)) {
-            level++;
-        }
-
-        EffectType effectType = ChampionsEffectTypes.getBoostEffectForSkill(getType());
-        if (effectType != null) {
-            Optional<Effect> effectOptional = championsManager.getEffects().getEffect(player, effectType);
-            if (effectOptional.isPresent()) {
-                level += effectOptional.get().getAmplifier();
-            }
-        }
-
-        return level;
+        return championsManager.getSkillLevels().getEffectiveLevel(player, this);
     }
 
+    /**
+     * @return the level the player's active build gives this skill, without bonuses, 0 if it doesn't hold it
+     */
+    public int getBuildLevel(Player player) {
+        return getSkill(player).map(BuildSkill::getLevel).orElse(0);
+    }
+
+    /**
+     * @return the levels the player has on top of their build's level for this skill right now, from every level
+     * modifier (booster weapon, skill boosts, level augments); 0 if they don't have it
+     */
+    public int getBonusLevels(Player player) {
+        final int buildLevel = getBuildLevel(player);
+        return buildLevel <= 0 ? 0 : Math.max(0, getLevel(player) - buildLevel);
+    }
 
     @Override
     public boolean isHolding(Player player) {
         return hasSkill(player) && SkillWeapons.isHolding(player, getType());
+    }
+
+    // ---- Modifiable stats (CLANS-211) ----
+
+    /** The player whose modifiers {@link #getValueComponent(SkillStat, IntToDoubleFunction, int)} shows, if any. */
+    private static final ThreadLocal<Player> DESCRIPTION_VIEWER = new ThreadLocal<>();
+
+    /**
+     * @param player the player using the skill, or null for no one
+     * @param base   this skill's own value of {@code stat} for the player's level
+     * @return {@code base} with every {@link SkillStatModifier} the player has applied, then the stat's floor
+     */
+    public double stat(@Nullable Player player, SkillStat stat, double base) {
+        final SkillStatService stats = championsManager.getSkillStats();
+        return stats == null ? base : stats.apply(player, this, stat, base);
+    }
+
+    /**
+     * @return this skill's cooldown at {@code level} for {@code player}, in seconds, with their modifiers applied
+     * @throws ClassCastException if this skill has no cooldown
+     */
+    public double getCooldown(@Nullable Player player, int level) {
+        return stat(player, SkillStat.COOLDOWN, ((CooldownSkill) this).getCooldown(level));
+    }
+
+    /**
+     * @return this skill's energy cost at {@code level} for {@code player}, with their modifiers applied, 0 if it
+     * costs no energy
+     */
+    public float getEnergy(@Nullable Player player, int level) {
+        final float base;
+        if (this instanceof EnergySkill energySkill) {
+            base = energySkill.getEnergy(level);
+        } else if (this instanceof EnergyChannelSkill channelSkill) {
+            base = channelSkill.getEnergy(level);
+        } else {
+            return 0;
+        }
+        return (float) stat(player, SkillStat.ENERGY, base);
+    }
+
+    /**
+     * The description at {@code level} as {@code viewer} sees it: values described with a {@link SkillStat} show
+     * the viewer's modifiers.
+     *
+     * @param viewer the player reading the description, or null for the unmodified values
+     */
+    public Component[] getDescription(@Nullable Player viewer, int level) {
+        final Player previous = DESCRIPTION_VIEWER.get();
+        DESCRIPTION_VIEWER.set(viewer);
+        try {
+            return getDescription(level);
+        } finally {
+            if (previous == null) {
+                DESCRIPTION_VIEWER.remove();
+            } else {
+                DESCRIPTION_VIEWER.set(previous);
+            }
+        }
+    }
+
+    /**
+     * As {@link #getValueComponent(IntToDoubleFunction, int)}, for a value that is {@code stat} of this skill, so it
+     * shows the modifiers of the player reading the description (see {@link #getDescription(Player, int)}).
+     */
+    public Component getValueComponent(SkillStat stat, IntToDoubleFunction method, int level) {
+        return getValueComponent(viewed(stat, method), level);
+    }
+
+    public Component getValueComponent(SkillStat stat, IntToDoubleFunction method, int level, int decimalPlaces) {
+        return getValueComponent(viewed(stat, method), level, decimalPlaces);
+    }
+
+    public Component getValueComponent(SkillStat stat, IntToDoubleFunction method, int level, double multiplier, int decimalPlaces) {
+        return getValueComponent(viewed(stat, method), level, multiplier, decimalPlaces);
+    }
+
+    public Component getValueComponent(SkillStat stat, IntToDoubleFunction method, int level, double multiplier, int decimalPlaces, String suffix) {
+        return getValueComponent(viewed(stat, method), level, multiplier, decimalPlaces, suffix);
+    }
+
+    private IntToDoubleFunction viewed(SkillStat stat, IntToDoubleFunction method) {
+        final Player viewer = DESCRIPTION_VIEWER.get();
+        if (viewer == null) {
+            return method;
+        }
+        return level -> stat(viewer, stat, method.applyAsDouble(level));
     }
 }

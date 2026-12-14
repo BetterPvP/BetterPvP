@@ -32,7 +32,7 @@ public class SocketableDescriptionComponent implements ItemComponent, LoreCompon
 
     @Override
     public List<Component> getLines(ItemInstance item) {
-        final List<Component> components = new ArrayList<>(socketable.getDescriptionLines());
+        final List<Component> components = new ArrayList<>(socketable.getItemDescriptionLines());
         components.add(Component.empty());
         components.add(Translations.component("core.socketable.applies-to")
                 .color(NamedTextColor.GRAY).decorate(TextDecoration.UNDERLINED));

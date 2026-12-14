@@ -85,5 +85,14 @@ public interface Recipe<T> {
         return true;
     }
 
-
+    /**
+     * Whether recipe lookups, such as the item browser's, show this recipe right now. A recipe that stays registered
+     * but can't be made at the moment, such as a socketing its socketable refuses, returns false. Asked on every
+     * lookup, so it may change while the recipe stays registered.
+     *
+     * @return true to show the recipe
+     */
+    default boolean isListed() {
+        return true;
+    }
 }

@@ -1,7 +1,11 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.brute.data;
 
 import lombok.Getter;
+import lombok.Setter;
 import me.mykindos.betterpvp.champions.champions.skills.Skill;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileChain;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.ProjectileModifiers;
+import me.mykindos.betterpvp.champions.champions.skills.interaction.projectile.SkillProjectile;
 import me.mykindos.betterpvp.champions.combat.damage.SkillDamageCause;
 import me.mykindos.betterpvp.core.combat.events.DamageEvent;
 import me.mykindos.betterpvp.core.combat.events.EntityCanHurtEntityEvent;
@@ -18,6 +22,7 @@ import me.mykindos.betterpvp.core.utilities.block.Footing;
 import me.mykindos.betterpvp.core.utilities.math.VelocityData;
 import me.mykindos.betterpvp.core.utilities.model.projectile.Projectile;
 import org.bukkit.Effect;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -35,10 +40,20 @@ import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import static org.bukkit.event.entity.EntityDamageEvent.DamageCause.PROJECTILE;
 
+/**
+ * Skullsplitter's thrown axe. It flies until it hits a block or an enemy, then pulls its thrower after it. An enemy it
+ * hits bleeds and takes damage. On the shared projectile path (CLANS-218) it carries its use's
+ * {@link ProjectileModifiers}: the axes of a use share their hits and only the first to land pulls the thrower, a
+ * piercing axe bleeds each enemy it passes through before the last, and a chain jumps on from each enemy it hits.
+ */
 @Getter
-public class SkullsplitterProjectile extends Projectile {
+public class SkullsplitterProjectile extends Projectile implements SkillProjectile {
 
     private final ItemDisplay display;
     private final ItemStack itemStack;
@@ -48,12 +63,23 @@ public class SkullsplitterProjectile extends Projectile {
     private final double pullStrength;
     private final EffectManager effectManager;
     private final DamageEventProcessor damageEventProcessor;
+    private final double damage;
+    private final ProjectileModifiers modifiers;
+    private final Set<UUID> hits;
+    private int pierced;
+    /** Set once one axe of the use has pulled the thrower, shared by the use's axes. */
+    @Setter
+    private AtomicBoolean pulled = new AtomicBoolean();
 
     public SkullsplitterProjectile(Player caster, double hitboxSize, Location location, long aliveTime, ItemStack axe,
-                                   double bleedSeconds, double pullStrength, Skill skill, EffectManager effectManager,
-                                   DamageEventProcessor damageEventProcessor) {
+                                   double bleedSeconds, double damage, double pullStrength, Skill skill,
+                                   EffectManager effectManager, DamageEventProcessor damageEventProcessor,
+                                   ProjectileModifiers modifiers) {
         super(caster, hitboxSize, location, aliveTime);
         this.bleedSeconds = bleedSeconds;
+        this.damage = damage;
+        this.modifiers = modifiers;
+        this.hits = modifiers.hitSet();
         this.skill = skill;
         this.yaw = caster.getLocation().getYaw();
         this.itemStack = axe.clone();
@@ -88,6 +114,41 @@ public class SkullsplitterProjectile extends Projectile {
         if (display != null && display.isValid()) {
             display.remove();
         }
+    }
+
+    @Override
+    public boolean isFinished() {
+        return isMarkForRemoval() || isExpired() || caster.getGameMode() == GameMode.SPECTATOR;
+    }
+
+    @Override
+    public void finish() {
+        remove();
+    }
+
+    @Override
+    public void discard() {
+        remove();
+    }
+
+    /**
+     * An enemy in the way: one another axe of the use already hit is passed through; one the axe can still pierce is
+     * struck and passed through; otherwise the axe lands on it.
+     */
+    @Override
+    protected CollisionResult onCollide(RayTraceResult result) {
+        if (!(result.getHitEntity() instanceof LivingEntity target)) {
+            return CollisionResult.IMPACT;
+        }
+        if (hits.contains(target.getUniqueId())) {
+            return CollisionResult.CONTINUE;
+        }
+        if (pierced < modifiers.pierces()) {
+            hits.add(target.getUniqueId());
+            strike(target, modifiers.hitDamage(damage, pierced++));
+            return CollisionResult.CONTINUE;
+        }
+        return CollisionResult.IMPACT;
     }
 
     @Override
@@ -145,8 +206,25 @@ public class SkullsplitterProjectile extends Projectile {
     protected void onImpact(Location location, RayTraceResult result) {
         final Entity hitEntity = result.getHitEntity();
 
-        // boost player
+        // boost player, once per use
         final boolean direct = hitEntity instanceof LivingEntity;
+        if (pulled.compareAndSet(false, true)) {
+            pullCaster(location, hitEntity, direct);
+        }
+
+        // cues & bleed
+        if (!(hitEntity instanceof LivingEntity damagee)) {
+            stick(location, result);
+            return;
+        }
+
+        remove(); // remove the axe if it hit a player
+        hits.add(damagee.getUniqueId());
+        damagee.getWorld().playSound(damagee.getLocation(), Sound.ITEM_MACE_SMASH_AIR, 2.0F, 0.0F);
+        strike(damagee, modifiers.hitDamage(damage, pierced));
+    }
+
+    private void pullCaster(Location location, Entity hitEntity, boolean direct) {
         final Location target = direct ? hitEntity.getLocation() : location;
         effectManager.addEffect(caster, caster, EffectTypes.NO_FALL, skill.getName(), 9999, 1000, true, true, Footing::isGrounded);
         final Vector vector = target.clone().subtract(caster.getLocation()).toVector();
@@ -156,47 +234,51 @@ public class SkullsplitterProjectile extends Projectile {
 
         final VelocityData data = new VelocityData(vector, pullStrength, 0.5, 1.2, true);
         UtilVelocity.velocity(caster, caster, data);
-        // end boost player
+    }
 
-        // cues & bleed
-        if (!(hitEntity instanceof LivingEntity damagee)) {
-            // cancel movement of the axe if it hit a block so it looks like its stuck
-            redirect(new Vector(0, 0, 0)); // stay in place
-            gravity = new Vector(0, 0, 0); // no gravity
-            dragCoefficient = 0.0; // no drag
-            // end cancel movement
+    private void stick(Location location, RayTraceResult result) {
+        // cancel movement of the axe if it hit a block so it looks like its stuck
+        redirect(new Vector(0, 0, 0)); // stay in place
+        gravity = new Vector(0, 0, 0); // no gravity
+        dragCoefficient = 0.0; // no drag
+        // end cancel movement
 
-            final Block block = result.getHitBlock();
-            if (block != null) {
-                location.getWorld().playSound(location, block.getBlockSoundGroup().getBreakSound(), 1.4F, 0.0F);
-                location.getWorld().playSound(location, block.getBlockSoundGroup().getBreakSound(), 1.4F, 2.0F);
-                Particle.BLOCK.builder()
-                        .count(120)
-                        .speed(1)
-                        .offset(0.8, 0.8, 0.8)
-                        .data(block.getBlockData())
-                        .location(location)
-                        .receivers(60)
-                        .spawn();
-            }
-            return;
+        final Block block = result.getHitBlock();
+        if (block != null) {
+            location.getWorld().playSound(location, block.getBlockSoundGroup().getBreakSound(), 1.4F, 0.0F);
+            location.getWorld().playSound(location, block.getBlockSoundGroup().getBreakSound(), 1.4F, 2.0F);
+            Particle.BLOCK.builder()
+                    .count(120)
+                    .speed(1)
+                    .offset(0.8, 0.8, 0.8)
+                    .data(block.getBlockData())
+                    .location(location)
+                    .receivers(60)
+                    .spawn();
         }
+    }
 
-        remove(); // remove the axe if it hit a player
+    /** Bleeds and damages an enemy the axe hit, then jumps on from them if the use chains. */
+    private void strike(LivingEntity damagee, double hitDamage) {
+        if (bleed(damagee, hitDamage) && modifiers.chains() > 0) {
+            ProjectileChain.jump(caster, damagee, hitDamage, modifiers, hits, this::bleed);
+        }
+    }
 
+    private boolean bleed(LivingEntity damagee, double hitDamage) {
         final EntityCanHurtEntityEvent event = UtilServer.callEvent(new EntityCanHurtEntityEvent(caster, damagee));
-
-        damagee.getWorld().playSound(damagee.getLocation(), Sound.ITEM_MACE_SMASH_AIR, 2.0F, 0.0F);
-        if (event.getResult() != Event.Result.DENY) {
-            this.effectManager.addEffect(damagee, caster, EffectTypes.BLEED, 1, (long) (bleedSeconds * 1000));
-            damageEventProcessor.processDamageEvent(new DamageEvent(damagee,
-                    caster,
-                    null,
-                    new SkillDamageCause(skill).withBukkitCause(PROJECTILE),
-                    bleedSeconds,
-                    skill.getName()));
-            UtilMessage.message(caster, skill.getClassType().getDisplayName(), "champions.skill.hit-target", Component.text(damagee.getName(), NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN));
-            UtilMessage.message(damagee, skill.getClassType().getDisplayName(), "champions.skill.hit-by", Component.text(caster.getName(), NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN));
+        if (event.getResult() == Event.Result.DENY) {
+            return false;
         }
+        this.effectManager.addEffect(damagee, caster, EffectTypes.BLEED, 1, (long) (bleedSeconds * 1000));
+        damageEventProcessor.processDamageEvent(new DamageEvent(damagee,
+                caster,
+                null,
+                new SkillDamageCause(skill).withBukkitCause(PROJECTILE),
+                hitDamage,
+                skill.getName()));
+        UtilMessage.message(caster, skill.getClassType().getDisplayName(), "champions.skill.hit-target", Component.text(damagee.getName(), NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN));
+        UtilMessage.message(damagee, skill.getClassType().getDisplayName(), "champions.skill.hit-by", Component.text(caster.getName(), NamedTextColor.YELLOW), skill.getDisplayName().color(NamedTextColor.GREEN));
+        return true;
     }
 }

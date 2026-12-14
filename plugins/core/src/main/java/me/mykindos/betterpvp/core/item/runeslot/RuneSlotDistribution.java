@@ -22,6 +22,11 @@ import java.util.TreeMap;
 @Getter
 public class RuneSlotDistribution {
 
+    /**
+     * The most sockets any item can be rolled or given.
+     */
+    public static final int MAX_SOCKETS = 4;
+
     private final ItemPurity purity;
     private final Map<Integer, Integer> socketWeights;
     private final Map<Integer, Integer> maxSocketWeights;
@@ -60,7 +65,7 @@ public class RuneSlotDistribution {
 
         // Check that all keys are 0-4
         for (Integer key : weights.keySet()) {
-            if (key < 0 || key > 4) {
+            if (key < 0 || key > MAX_SOCKETS) {
                 throw new IllegalArgumentException(
                     name + " weight key must be 0-4, got: " + key
                 );

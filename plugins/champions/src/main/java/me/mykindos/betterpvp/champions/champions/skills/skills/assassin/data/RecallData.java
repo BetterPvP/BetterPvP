@@ -1,26 +1,24 @@
 package me.mykindos.betterpvp.champions.champions.skills.skills.assassin.data;
 
 import lombok.Getter;
-import me.mykindos.betterpvp.champions.champions.skills.skills.assassin.passives.Recall;
 import org.bukkit.Location;
 
 import java.util.LinkedList;
 
+/**
+ * Where a Recall user has been lately, newest first.
+ */
 public class RecallData {
 
     @Getter
     private final LinkedList<Location> markers = new LinkedList<>();
-    private final Recall recall;
-    private final int level;
 
-    public RecallData(Recall recall, int level) {
-        this.recall = recall;
-        this.level = level;
-    }
-
-    public void push(Location location) {
+    /**
+     * Adds where the player is now, dropping the oldest marker past {@code maxMarkers}.
+     */
+    public void push(Location location, double maxMarkers) {
         markers.addFirst(location);
-        if (markers.size() > recall.getDuration(level) / (Recall.MARKER_MILLIS / 1000d)) {
+        if (markers.size() > maxMarkers) {
             markers.removeLast();
         }
     }

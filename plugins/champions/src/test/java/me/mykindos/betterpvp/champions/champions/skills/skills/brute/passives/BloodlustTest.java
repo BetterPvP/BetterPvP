@@ -8,6 +8,8 @@ import me.mykindos.betterpvp.core.combat.damagelog.DamageLog;
 import me.mykindos.betterpvp.core.combat.damagelog.DamageLogManager;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.effects.EffectManager;
+import me.mykindos.betterpvp.champions.champions.skills.listeners.SkillCosts;
+import me.mykindos.betterpvp.champions.champions.skills.skills.knight.InteractionRuns;
 import org.bukkit.entity.Cow;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -52,6 +54,7 @@ class BloodlustTest {
     private MockedStatic<JavaPlugin> plugin;
     private PlayerMock brute;
     private Bloodlust bloodlust;
+    private BloodlustInteraction interaction;
 
     @BeforeEach
     void setUp() {
@@ -65,13 +68,9 @@ class BloodlustTest {
         server.addPlayer(brute);
         final Champions champions = mock(Champions.class);
         when(champions.getConfig("skills/skills")).thenReturn(new ExtendedYamlConfiguration());
-        bloodlust = new Bloodlust(champions, manager, logs) {
-            @Override
-            protected int getLevel(Player player) {
-                return 2;
-            }
-        };
+        bloodlust = new Bloodlust(champions, manager);
         bloodlust.loadConfig();
+        interaction = interaction(2);
     }
 
     @AfterEach
@@ -93,7 +92,7 @@ class BloodlustTest {
     @DisplayName("each kill adds a stack of Strength and Speed for the level's duration, up to three")
     void killsStack() {
         for (int kill = 0; kill < 4; kill++) {
-            bloodlust.onDeath(death(server.addPlayer(), brute));
+            interaction.onDeath(death(server.addPlayer(), brute));
         }
 
         for (int stack = 1; stack <= 3; stack++) {
@@ -109,7 +108,7 @@ class BloodlustTest {
     void aKillHeals() {
         brute.setHealth(5);
 
-        bloodlust.onDeath(death(server.addPlayer(), brute));
+        interaction.onDeath(death(server.addPlayer(), brute));
 
         assertEquals(15.0, brute.getHealth(), 1e-9);
     }
@@ -118,11 +117,11 @@ class BloodlustTest {
     @DisplayName("an animal, or a death nobody caused, gives nothing")
     void someDeathsDontCount() {
         final Cow cow = mock(Cow.class, RETURNS_DEEP_STUBS);
-        bloodlust.onDeath(death(cow, brute));
+        interaction.onDeath(death(cow, brute));
         final EntityDeathEvent noKiller = mock(EntityDeathEvent.class);
         final PlayerMock fell = server.addPlayer();
         when(noKiller.getEntity()).thenReturn(fell);
-        bloodlust.onDeath(noKiller);
+        interaction.onDeath(noKiller);
 
         verify(effects, never()).addEffect(any(), any(), any(), anyString(), anyInt(), anyLong(), anyBoolean());
     }
@@ -135,23 +134,24 @@ class BloodlustTest {
         config.set("skills.brute.bloodlust.baseDuration", 0.0);
         config.set("skills.brute.bloodlust.durationIncreasePerLevel", 0.0);
         when(champions.getConfig("skills/skills")).thenReturn(config);
-        bloodlust = new Bloodlust(champions, manager, logs) {
-            @Override
-            protected int getLevel(Player player) {
-                return 1;
-            }
-        };
+        bloodlust = new Bloodlust(champions, manager);
         bloodlust.loadConfig();
-        bloodlust.onDeath(death(server.addPlayer(), brute));
-        bloodlust.onDeath(death(server.addPlayer(), brute));
+        interaction = interaction(1);
+        interaction.onDeath(death(server.addPlayer(), brute));
+        interaction.onDeath(death(server.addPlayer(), brute));
 
         Thread.sleep(5);
-        bloodlust.update();
-        bloodlust.onDeath(death(server.addPlayer(), brute));
+        interaction.expire(brute);
+        interaction.onDeath(death(server.addPlayer(), brute));
 
         // Stack 1 twice for each effect: before and after the expiry
         verify(effects, times(4)).addEffect(eq(brute), eq(brute), any(), eq("Bloodlust"), eq(1), anyLong(),
                 anyBoolean());
+    }
+
+    private BloodlustInteraction interaction(int level) {
+        return new BloodlustInteraction(bloodlust, InteractionRuns.levels(level), mock(SkillCosts.class), logs, effects,
+                mock(ClientManager.class, RETURNS_DEEP_STUBS), InteractionRuns.state());
     }
 
     /** MockBukkit can't heal a player, so this one heals the way a real one does. */

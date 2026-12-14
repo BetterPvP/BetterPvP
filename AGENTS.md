@@ -46,6 +46,8 @@ Modules are grouped by kind. Each keeps its Gradle name wherever its folder is, 
 
 `plugins/clans/shelved/` holds features that are parked. Don't build on it.
 
+[docs/systems/](docs/systems/README.md) has a write-up for each larger subsystem, such as sites, settlers, construction and the network layer. Read the one for a subsystem before changing it, and update it in the same pull request.
+
 ## Build and test
 
 - Java 25 toolchain, Gradle wrapper. The Paper API version and every library are in `settings.gradle.kts`.

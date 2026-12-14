@@ -41,7 +41,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
@@ -183,7 +182,6 @@ class ProtectionListenerTest {
     }
 
     @Test
-    @Disabled("CLANS-260: the filter checks the list's KeyValue entries for Player, so it never removes anyone")
     void aProtectedPlayerIsLeftOutOfAnotherPlayersNearbyTargets() {
         final List<KeyValue<Player, EntityProperty>> nearby = new ArrayList<>(List.of(
                 new KeyValue<>(protectedPlayer, EntityProperty.ENEMY),
@@ -300,11 +298,21 @@ class ProtectionListenerTest {
     }
 
     @Test
-    @Disabled("CLANS-292: the listener checks for Minecraft's own FishingHook, never Bukkit's FishHook")
     void aFishingRodDoesNotHookAProtectedPlayer() {
         final FishHook hook = mock(FishHook.class);
         when(hook.getShooter()).thenReturn(other);
         final ProjectileHitEvent hit = new ProjectileHitEvent(hook, protectedPlayer, null, null);
+
+        listener.onFishingRodHit(hit);
+
+        assertTrue(hit.isCancelled());
+    }
+
+    @Test
+    void aProtectedPlayersFishingRodDoesNotHookAnyone() {
+        final FishHook hook = mock(FishHook.class);
+        when(hook.getShooter()).thenReturn(protectedPlayer);
+        final ProjectileHitEvent hit = new ProjectileHitEvent(hook, other, null, null);
 
         listener.onFishingRodHit(hit);
 

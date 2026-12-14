@@ -14,7 +14,6 @@ import org.bukkit.entity.Zombie;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
@@ -154,7 +153,6 @@ class PoisonListenerTest {
     }
 
     @Test
-    @Disabled("CLANS-288: a poisoned entity at two health ends the tick for everyone after it")
     void someoneAtTwoHealthDoesNotSpareTheOthers() {
         final List<PlayerMock> victims = new ArrayList<>();
         for (int i = 0; i < 4; i++) {

@@ -15,7 +15,7 @@ import me.mykindos.betterpvp.core.effects.events.EffectReceiveEvent;
 import me.mykindos.betterpvp.core.utilities.UtilItem;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import me.mykindos.betterpvp.core.utilities.events.FetchNearbyEntityEvent;
-import net.minecraft.world.entity.projectile.FishingHook;
+import org.bukkit.entity.FishHook;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -66,12 +66,8 @@ public class ProtectionListener implements Listener {
     public void onFetchNearbyEntity(FetchNearbyEntityEvent<?> event) {
         if (!(event.getSource() instanceof Player)) return;
 
-        event.getEntities().removeIf(ent -> {
-            if (ent instanceof Player target) {
-                return effectManager.hasEffect(target, EffectTypes.PROTECTION);
-            }
-            return false;
-        });
+        event.getEntities().removeIf(entry -> entry.get() instanceof Player target
+                && effectManager.hasEffect(target, EffectTypes.PROTECTION));
     }
 
 
@@ -199,9 +195,9 @@ public class ProtectionListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onFishingRodHit(ProjectileHitEvent event) {
-        if (!(event.getEntity() instanceof FishingHook fishingHook)) return;
+        if (!(event.getEntity() instanceof FishHook fishHook)) return;
         if (!(event.getHitEntity() instanceof Player target)) return;
-        if (!((fishingHook.getOwner()) instanceof LivingEntity caster)) return;
+        if (!(fishHook.getShooter() instanceof LivingEntity caster)) return;
         if ((effectManager.hasEffect(target, EffectTypes.PROTECTION))) {
             event.setCancelled(true);
         }

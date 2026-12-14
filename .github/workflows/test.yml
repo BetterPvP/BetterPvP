@@ -16,6 +16,8 @@ permissions:
   contents: read
   pull-requests: write
   issues: write
+  # The coverage job watches the test jobs of its own run through the API
+  actions: read
 
 # Steps run as `bash -eo pipefail`, so a step that pipes Gradle into tee fails when Gradle does. GitHub's default
 # shell has no pipefail, which gave such a step tee's exit code.
@@ -24,14 +26,24 @@ defaults:
     shell: bash
 
 jobs:
-  test:
+  # The unit tests, split over three runners. On one runner, test JVMs took all four cores and the compiles that core,
+  # Champions and Clans wait on queued behind them, so a change to core took eight minutes or more.
+  unit:
+    name: unit tests (${{ matrix.shard }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shard: core
+            tasks: ":core:test"
+          - shard: clans
+            tasks: ":clans:test"
+          - shard: rest
+            tasks: "test -x :core:test -x :clans:test"
 
     steps:
-      - name: Start the clock
-        run: echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
-
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -54,23 +66,29 @@ jobs:
         id: build-cache
         uses: ./.github/actions/gradle-build-cache
         with:
-          job: test
+          job: unit-${{ matrix.shard }}
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
+      # Clans' unit tests start no containers
       - name: Pull the test images
+        if: matrix.shard != 'clans'
         uses: ./.github/actions/test-images
 
-      - name: Run unit tests and build jars
+      # Pushes also compile every module's main classes, so the image builds and the other checks find them in the
+      # build cache. Each runner gives its one module's tests all four cores.
+      - name: Run the unit tests
         id: gradle
-        # Its output names the test tasks that ran and those that came from the build cache, for the comment
-        run: ./gradlew test shadowJar | tee gradle-test.log
+        env:
+          TASKS: ${{ matrix.tasks }}${{ github.event_name == 'push' && matrix.shard == 'rest' && ' classes' || '' }}
+          TRACE: ${{ steps.build-cache.outputs.trace }}
+        run: ./gradlew $TASKS $TRACE -PtestForks=4 | tee "gradle-test-${{ matrix.shard }}.log"
 
       # No Guice, getInjector(), Reflections or service locator outside di-allowlist, which holds only the proxy's entry point.
       # No plugin lookup outside a main class or plugin-lookup-allowlist.
       - name: Check the dependency injection allowlist
-        if: always()
+        if: always() && matrix.shard == 'rest'
         run: |
           status=0
           ./gradlew diAllowlist || status=$?
@@ -78,24 +96,84 @@ jobs:
           cat build/reports/di/plugin-lookups.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
           exit $status
 
-      # This job resolves every module, so its pushes save the dependencies for the pull requests that target the
-      # branch. They resolved even when a test failed.
+      # The rest shard compiles every module on a push, so it saves the dependencies for the pull requests that target
+      # the branch. They resolved even when a test failed.
       - name: Save Gradle dependencies
-        if: always() && github.event_name != 'pull_request' && github.event_name != 'merge_group' && steps.dependencies.outputs.cache-hit != 'true'
+        if: always() && github.event_name == 'push' && matrix.shard == 'rest' && steps.dependencies.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
+          # The same paths gradle-dependencies restores
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper/dists
+            ~/.gradle/caches/*/kotlin-dsl
+            ~/.gradle/caches/*/generated-gradle-jars
           key: ${{ steps.dependencies.outputs.key }}
 
       # Pushes save what this run built and tested, for the next push and the pull requests that target the branch
       - name: Save the build cache
         if: always() && github.event_name == 'push'
-        uses: actions/cache/save@v4
+        uses: ./.github/actions/gradle-build-cache-save
         with:
-          path: ~/.gradle/caches/build-cache-1
           key: ${{ steps.build-cache.outputs.key }}
+
+      # A file at the root keeps the folders' paths in the artifact, which would otherwise start below their common
+      # parent. Overwritten, so a re-run of a failed shard can upload again.
+      - name: Upload the test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-results-${{ matrix.shard }}
+          path: |
+            gradle-test-${{ matrix.shard }}.log
+            **/build/test-results/test/**/*.xml
+          retention-days: 3
+          overwrite: true
+
+      # The classes the tests ran against, so the coverage job reports on them without compiling them again. Each
+      # shard sends only the modules whose tests it ran.
+      - name: Upload unit test coverage data
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-unit-${{ matrix.shard }}
+          path: |
+            gradle-test-${{ matrix.shard }}.log
+            **/build/jacoco/test.exec
+            ${{ matrix.shard == 'rest' && '**/build/classes/java/main' || format('plugins/{0}/build/classes/java/main', matrix.shard) }}
+            ${{ matrix.shard == 'rest' && '!plugins/core/build/classes/**' || '' }}
+            ${{ matrix.shard == 'rest' && '!plugins/clans/build/classes/**' || '' }}
+          retention-days: 3
+          overwrite: true
+
+  # The check branch rules require. It passes when every shard passed, and reports their results together.
+  test:
+    needs: unit
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+
+      # A shard that failed to start uploaded nothing, and the last step still fails the job then
+      - name: Download the test results
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: unit-results-*
+          merge-multiple: true
+
+      - name: Join the shards' Gradle output
+        id: started
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat gradle-test-*.log > gradle-test.log 2>/dev/null || touch gradle-test.log
+          started=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
+          echo "at=$(date -d "$started" +%s)" >> "$GITHUB_OUTPUT"
 
       - name: Publish unit test summary
         id: results
@@ -106,7 +184,7 @@ jobs:
             **/build/test-results/test/**/*.xml
           check_run: false
           job_summary: true
-          # Its comment adds up the suites' durations, so test-comment says how long the job took instead
+          # Its comment adds up the suites' durations, so test-comment says how long the tests took instead
           comment_mode: off
 
       # Forks get no write token, so they only see the job summary
@@ -117,18 +195,15 @@ jobs:
           header: unit-tests
           title: Test results
           gradle-log: gradle-test.log
-          gradle-outcome: ${{ steps.gradle.outcome }}
+          gradle-outcome: ${{ needs.unit.result }}
           task: test
-          started: ${{ env.STARTED }}
+          started: ${{ steps.started.outputs.at }}
 
-      - name: Upload unit test coverage data
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage-test
-          # The classes the tests ran against, so the coverage job reports on them without compiling them again
-          path: |
-            **/build/jacoco/test.exec
-            **/build/classes/java/main
+      - name: Fail when a shard failed
+        if: needs.unit.result != 'success'
+        run: |
+          echo "::error::A unit test shard ended in ${{ needs.unit.result }}"
+          exit 1
 
   # Real NATS, Postgres and network services in Docker, kept out of the unit tests so those stay fast
   network-test:
@@ -170,13 +245,14 @@ jobs:
 
       - name: Run cross-service tests
         id: gradle
-        run: ./gradlew :core:networkTest :clans:networkTest | tee gradle-network-test.log
+        env:
+          TRACE: ${{ steps.build-cache.outputs.trace }}
+        run: ./gradlew :core:networkTest :clans:networkTest $TRACE | tee gradle-network-test.log
 
       - name: Save the build cache
         if: always() && github.event_name == 'push'
-        uses: actions/cache/save@v4
+        uses: ./.github/actions/gradle-build-cache-save
         with:
-          path: ~/.gradle/caches/build-cache-1
           key: ${{ steps.build-cache.outputs.key }}
 
       - name: Publish cross-service test summary
@@ -207,12 +283,14 @@ jobs:
         with:
           name: coverage-network-test
           path: "**/build/jacoco/networkTest.exec"
+          retention-days: 3
+          overwrite: true
 
-  # Line coverage from both test runs, checked against each module's coverage-floor file
+  # Line coverage from both test runs, checked against each module's coverage-floor file. It starts with the tests
+  # rather than after them, so Gradle has started and configured the build by the time their data arrives.
   coverage:
-    needs: [test, network-test]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
 
     steps:
       - name: Checkout
@@ -232,14 +310,41 @@ jobs:
       - name: Restore Gradle dependencies
         uses: ./.github/actions/gradle-dependencies
 
-      # The test job's, for buildSrc, which this job compiles too. It saves nothing.
+      # The rest shard's, for buildSrc, which this job compiles too. It saves nothing.
       - name: Restore the build cache
         uses: ./.github/actions/gradle-build-cache
         with:
-          job: test
+          job: unit-rest
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
+
+      # Starts the daemon and builds buildSrc while the tests run
+      - name: Warm up Gradle
+        run: ./gradlew help -q
+
+      # Waits for the unit test shards and the cross-service tests of this run to finish. Coverage means nothing when
+      # one of them failed, so this fails then too.
+      - name: Wait for the tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jobs() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" \
+              --jq '.jobs[] | select(.name == "network-test" or (.name | startswith("unit tests ("))) | "\(.status) \(.conclusion) \(.name)"'
+          }
+          while :; do
+            state=$(jobs) || { sleep 10; continue; }
+            if [[ $(grep -c . <<<"$state") -ge 4 ]] && ! grep -qv '^completed ' <<<"$state"; then
+              break
+            fi
+            sleep 10
+          done
+          echo "$state"
+          if grep -v '^completed success ' <<<"$state"; then
+            echo "::error::Coverage is only checked when every test job passes"
+            exit 1
+          fi
 
       - name: Download coverage data
         uses: actions/download-artifact@v4
@@ -248,16 +353,17 @@ jobs:
           merge-multiple: true
 
       - name: Check coverage floors
-        # The test job's classes came with the coverage data, so nothing is compiled here
+        id: floors
+        # The test jobs' classes came with the coverage data, so nothing is compiled here
         run: ./gradlew coverageFloors -x compileJava
 
       - name: Publish coverage summary
-        if: always()
+        if: always() && steps.floors.outcome != 'skipped'
         run: cat build/reports/coverage/summary.md >> "$GITHUB_STEP_SUMMARY"
 
       # Forks get no write token, so they only see the job summary
       - name: Comment coverage on the pull request
-        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: always() && steps.floors.outcome != 'skipped' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           header: coverage

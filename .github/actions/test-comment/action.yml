@@ -1,8 +1,8 @@
 name: Test results comment
 description: >
-  Comments a test job's results on its pull request: the counts, how long the job took, and which modules ran their
+  Comments a test job's results on its pull request: the counts, how long the tests took, and which modules ran their
   tests on this commit rather than taking them from the build cache. The publisher's own comment shows the suites'
-  durations added up, which is neither the job's time nor, for cached results, this commit's.
+  durations added up, which is neither the time they took nor, for cached results, this commit's.
 
 inputs:
   header:
@@ -24,7 +24,7 @@ inputs:
     description: The test task's name, such as test or networkTest
     required: true
   started:
-    description: When the job started, in seconds since the epoch
+    description: When the tests started, in seconds since the epoch
     required: true
 
 runs:
@@ -73,7 +73,7 @@ runs:
         {
           echo "## $TITLE $([[ $failed -gt 0 || $GRADLE_OUTCOME != success ]] && echo ':x:' || echo ':white_check_mark:')"
           echo
-          echo "**The job took $((elapsed / 60))m $((elapsed % 60))s.**"
+          echo "**The tests took $((elapsed / 60))m $((elapsed % 60))s.**"
           echo
           if [[ $GRADLE_OUTCOME == failure && $failed -eq 0 ]]; then
             echo "**Gradle failed without failing a test, such as on a compile error. The job's log says why.**"

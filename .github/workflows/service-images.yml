@@ -54,6 +54,13 @@ jobs:
         if: env.BUILD == 'true'
         uses: ./.github/actions/gradle-dependencies
 
+      # The unit tests' newest push compiled every module, so only what changed compiles again. It saves nothing.
+      - name: Restore the build cache
+        if: env.BUILD == 'true'
+        uses: ./.github/actions/gradle-build-cache
+        with:
+          job: unit-rest
+
       - name: Build
         if: env.BUILD == 'true'
         run: ./gradlew :${{ matrix.service }}:installDist --console=plain
@@ -106,6 +113,11 @@ jobs:
 
       - name: Restore Gradle dependencies
         uses: ./.github/actions/gradle-dependencies
+
+      - name: Restore the build cache
+        uses: ./.github/actions/gradle-build-cache
+        with:
+          job: unit-rest
 
       - name: Build
         run: |

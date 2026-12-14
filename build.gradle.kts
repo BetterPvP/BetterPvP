@@ -132,10 +132,11 @@ subprojects {
             // Each booted test server holds MockBukkit's 26.3 registries, and Clans boots hundreds of them in one JVM,
             // which outgrows Gradle's 512 MB default
             maxHeapSize = "2g"
-            // Core and Clans have the most tests and finish last, so each runs them in two JVMs. One when the feature
-            // doc is being rewritten, so two JVMs don't write it at once.
+            // Core and Clans have the most tests and finish last, so each runs them in two JVMs, or in -PtestForks,
+            // which CI raises on the runners that test one of them alone. One when the feature doc is being
+            // rewritten, so two JVMs don't write it at once.
             if (project.name in setOf("core", "clans") && !providers.gradleProperty("updateFeatureDocs").isPresent) {
-                maxParallelForks = 2
+                maxParallelForks = providers.gradleProperty("testForks").map(String::toInt).getOrElse(2)
             }
             // The plugins' role tests check their section of this doc, and -PupdateFeatureDocs rewrites it
             if (project.name in setOf("champions", "clans", "game", "progression", "shops")) {
@@ -166,6 +167,14 @@ subprojects {
         }
     }
 
+}
+
+// The jars the server image holds. docker/server/stage.sh takes them from build/clans, so building only these skips
+// the services, the proxy and Game. The private modules count when private/ is checked out.
+tasks.register("clansJars") {
+    description = "Builds the plugin jars of the server image into build/clans."
+    group = "build"
+    dependsOn(outputBuckets.getValue("clans").mapNotNull { findProject(it) }.map { "${it.path}:shadowJar" })
 }
 
 tasks.register("coverageFloors") {

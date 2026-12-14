@@ -1,6 +1,13 @@
 package me.mykindos.betterpvp.clans.world.model;
 
 import dev.brauw.mapper.region.PointRegion;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import me.mykindos.betterpvp.clans.Clans;
+import me.mykindos.betterpvp.clans.world.spawn.Spawn;
+import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
+import me.mykindos.betterpvp.core.world.content.WorldContentService;
+import me.mykindos.betterpvp.core.world.content.WorldSites;
 import me.mykindos.betterpvp.core.world.content.SceneSpawn;
 import me.mykindos.betterpvp.core.world.content.WorldContent;
 import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonArchetypeRegistry;
@@ -26,7 +33,10 @@ import java.util.Map;
  * Where it can fire people is map data too: each entry in {@link #DESTINATIONS} is the label shown in the rider's
  * menu paired with the data-point that marks the landing site. A destination whose point is missing from the map is
  * simply not offered.
+ * <p>
+ * Cannons are drawn with ModelEngine, so {@code SpawnCannonFeature} adds it to Spawn only where ModelEngine is installed.
  */
+@Singleton
 public class HumanCannon implements WorldContent {
 
     private static final String DATA_POINT = "human_cannon";
@@ -37,9 +47,22 @@ public class HumanCannon implements WorldContent {
             "Plaza", "cannon_plaza");
 
     private final CannonService cannonService;
+    private final WorldContentService contentService;
+    private final Clans clans;
+    private final WorldSites sites;
 
-    public HumanCannon(CannonService cannonService) {
+    @Inject
+    HumanCannon(@NotNull CannonService cannonService, @NotNull WorldContentService contentService, @NotNull Clans clans,
+                @NotNull WorldSites sites) {
         this.cannonService = cannonService;
+        this.contentService = contentService;
+        this.clans = clans;
+        this.sites = sites;
+    }
+
+    /** Adds the cannons to the worlds of the spawn site. */
+    public void register() {
+        contentService.register(clans, new WorldContentBinding(sites.selector(Spawn.SITE_ID), () -> List.of(this)));
     }
 
     @Override

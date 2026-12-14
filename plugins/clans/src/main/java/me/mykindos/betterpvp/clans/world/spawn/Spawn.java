@@ -11,11 +11,9 @@ import me.mykindos.betterpvp.core.world.content.WorldContentBinding;
 import me.mykindos.betterpvp.core.world.content.WorldContentService;
 import me.mykindos.betterpvp.core.world.content.WorldSites;
 import me.mykindos.betterpvp.clans.world.model.Dock;
-import me.mykindos.betterpvp.clans.world.model.HumanCannon;
 import me.mykindos.betterpvp.clans.world.ship.ShipInteractions;
 import me.mykindos.betterpvp.clans.world.ship.ShipService;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
-import me.mykindos.betterpvp.core.item.impl.cannon.model.CannonService;
 import me.mykindos.betterpvp.core.world.mapper.RegionIndex;
 import me.mykindos.betterpvp.core.world.zone.GlobalBounds;
 import me.mykindos.betterpvp.core.world.zone.NoBuildRule;
@@ -43,7 +41,6 @@ public class Spawn implements WorldContent {
     private final ClansSceneObjectFactory clansSceneFactory;
     private final Provider<ShipService> shipService;
     private final Provider<ShipInteractions> shipInteractions;
-    private final HumanCannon humanCannon;
     private final WorldContentService contentService;
     private final Clans clans;
     private final WorldSites sites;
@@ -51,13 +48,11 @@ public class Spawn implements WorldContent {
     @Inject
     Spawn(@NotNull WorldContentService contentService, @NotNull Clans clans, @NotNull WorldSites sites,
           @NotNull ClientManager clientManager, @NotNull ClansSceneObjectFactory clansSceneFactory,
-          @NotNull CannonService cannonService, @NotNull Provider<ShipService> shipService,
-          @NotNull Provider<ShipInteractions> shipInteractions) {
+          @NotNull Provider<ShipService> shipService, @NotNull Provider<ShipInteractions> shipInteractions) {
         this.clientManager = clientManager;
         this.clansSceneFactory = clansSceneFactory;
         this.shipService = shipService;
         this.shipInteractions = shipInteractions;
-        this.humanCannon = new HumanCannon(cannonService);
         this.contentService = contentService;
         this.clans = clans;
         this.sites = sites;
@@ -74,7 +69,7 @@ public class Spawn implements WorldContent {
         // Residents and props are not listed here: they belong to every world and register themselves, so spawn gets
         // them for the same reason any other place does - somebody drew the markers.
         final Dock dock = new Dock(clientManager, clansSceneFactory, shipService, shipInteractions);
-        return List.of(this, dock, this.humanCannon);
+        return List.of(this, dock);
     }
 
     @Override

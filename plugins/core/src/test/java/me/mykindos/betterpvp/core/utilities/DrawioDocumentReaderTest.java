@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.utilities;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -54,7 +53,6 @@ class DrawioDocumentReaderTest {
     }
 
     @Test
-    @Disabled("CLANS-291: the raw inflate throws on zlib data, so the zlib attempt after it never runs")
     void aZlibDeflatedDiagramIsRead() throws Exception {
         assertEquals("root", object(read(mxfile(deflate(GRAPH, false)))).getAttribute("id"));
     }
@@ -63,11 +61,10 @@ class DrawioDocumentReaderTest {
     void textThatDoesNotInflateIsRefused() {
         final String notDeflated = Base64.getEncoder().encodeToString("plainly not deflate".getBytes());
 
-        assertThrows(Exception.class, () -> read(mxfile(notDeflated)));
+        assertThrows(IllegalArgumentException.class, () -> read(mxfile(notDeflated)));
     }
 
     @Test
-    @Disabled("CLANS-291: a diagram draw.io saves compressed can't be read, since it is never URL-decoded")
     void aDiagramCompressedByDrawioIsRead() throws Exception {
         // draw.io URL-encodes the graph before deflating it, the way JavaScript's encodeURIComponent does
         final String encoded = URLEncoder.encode(GRAPH, StandardCharsets.UTF_8).replace("+", "%20");

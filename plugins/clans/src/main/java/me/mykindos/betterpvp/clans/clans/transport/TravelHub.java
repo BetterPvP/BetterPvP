@@ -3,6 +3,7 @@ package me.mykindos.betterpvp.clans.clans.transport;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.Getter;
+import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.repository.ClientManager;
@@ -17,14 +18,16 @@ import org.bukkit.entity.Player;
 @Singleton
 public class TravelHub {
 
+    private final Clans clans;
     private final ClanManager clanManager;
     private final ClientManager clientManager;
     private final ZoneManager zoneManager;
     private final WorldHandler worldHandler;
 
     @Inject
-    TravelHub(ClanManager clanManager, ClientManager clientManager, ZoneManager zoneManager,
+    TravelHub(Clans clans, ClanManager clanManager, ClientManager clientManager, ZoneManager zoneManager,
               WorldHandler worldHandler) {
+        this.clans = clans;
         this.clanManager = clanManager;
         this.clientManager = clientManager;
         this.zoneManager = zoneManager;

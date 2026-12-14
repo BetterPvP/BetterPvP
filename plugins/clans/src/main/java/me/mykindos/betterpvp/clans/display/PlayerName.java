@@ -28,7 +28,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 import org.jetbrains.annotations.NotNull;
@@ -61,7 +60,7 @@ public class PlayerName implements Listener {
     }
 
     public void broadcastChange(@NotNull Player player, Collection<? extends Player> receivers) {
-        Bukkit.getScheduler().runTaskLater(JavaPlugin.getPlugin(Clans.class), () -> {
+        Bukkit.getScheduler().runTaskLater(clans, () -> {
             for (Player onlinePlayer : receivers) {
                 this.sendChange(player, onlinePlayer);
             }

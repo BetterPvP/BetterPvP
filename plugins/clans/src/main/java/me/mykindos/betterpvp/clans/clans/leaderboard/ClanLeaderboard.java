@@ -1,6 +1,7 @@
 package me.mykindos.betterpvp.clans.clans.leaderboard;
 
 import jakarta.inject.Inject;
+import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.menus.ClanMenu;
@@ -42,13 +43,15 @@ public class ClanLeaderboard extends Leaderboard<Long, Clan> implements Sorted {
 
     private final ClanManager clanManager;
     private final ClientManager clientManager;
+    private final Clans clans;
 
     @Inject
     ClanLeaderboard(Database database, LeaderboardSync leaderboardSync, ClanManager clanManager,
-                    ClientManager clientManager) {
+                    ClientManager clientManager, Clans clans) {
         super(database, leaderboardSync);
         this.clanManager = clanManager;
         this.clientManager = clientManager;
+        this.clans = clans;
         init();
     }
 
@@ -96,7 +99,7 @@ public class ClanLeaderboard extends Leaderboard<Long, Clan> implements Sorted {
         builder.clickFunction(click -> {
             final Player player = click.getPlayer();
             final Clan selfClan = clanManager.getClanByPlayer(player).orElse(null);
-            new ClanMenu(player, selfClan, clan, clientManager).show(player);
+            new ClanMenu(player, selfClan, clan, clientManager, clans).show(player);
         });
 
         final List<ClanSort> types = new ArrayList<>(Arrays.stream(ClanSort.values()).toList());

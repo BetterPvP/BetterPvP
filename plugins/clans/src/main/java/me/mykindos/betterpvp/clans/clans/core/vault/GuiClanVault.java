@@ -20,7 +20,6 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,7 +46,7 @@ public class GuiClanVault extends AbstractGui implements Windowed {
         fillBorders(Menu.BACKGROUND_GUI_ITEM, false);
 
         // Virtual inventory
-        final Clans clans = JavaPlugin.getPlugin(Clans.class);
+        final Clans clans = vault.getClans();
         final int maxSize = clans.getConfig().getOrSaveInt("clans.clan.vault.max-size", 28);
         final int size = Math.min(vault.getSize(), maxSize);
 

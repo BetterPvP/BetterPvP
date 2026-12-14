@@ -7,6 +7,7 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandEvent;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandedElsewhereEvent;
+import me.mykindos.betterpvp.clans.clans.writer.CampGrant;
 import me.mykindos.betterpvp.core.client.events.ClientJoinEvent;
 import me.mykindos.betterpvp.core.config.TypedConfig;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
@@ -26,6 +27,7 @@ import org.bukkit.event.Listener;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.Set;
@@ -114,11 +116,17 @@ public class Camps implements Listener, SiteOwnership {
 
     /**
      * A camp world is only opened once its record is read, since everything that fills it reads that record, and the
-     * permissions stored apart from it are applied.
+     * permissions stored apart from it are applied. Both are read at once, and the permissions are applied once the
+     * record is held, so opening waits on the slower read rather than on both in turn. Either failing fails the open.
      */
     @Override
     public @NotNull CompletableFuture<Void> prepare(@NotNull SiteKey key) {
-        return store.load(key.getOwnerId()).thenCompose(camp -> permissions.applyStored(key.getOwnerId()));
+        final long clanId = key.getOwnerId();
+        final CompletableFuture<List<CampGrant>> grants = permissions.storedGrants(clanId);
+        return store.load(clanId).thenCombine(grants, (camp, stored) -> {
+            permissions.applyAll(clanId, stored);
+            return null;
+        });
     }
 
     /**

@@ -6,7 +6,9 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.world.WorldLoadEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -31,14 +33,16 @@ public class SiteInstances implements Listener {
     private final SiteRecovery recovery;
     private final SiteRetirement retirement;
     private final SiteOpening opening;
+    private final SiteOpenTimer timer;
 
     @Inject
     SiteInstances(@NotNull SiteRegistry registry, @NotNull SiteWorlds worlds, @NotNull SiteInstanceStore store,
-                  @NotNull SiteRecovery recovery, @NotNull SiteOwners owners) {
+                  @NotNull SiteRecovery recovery, @NotNull SiteOwners owners, @NotNull SiteOpenTimer timer) {
         this.registry = registry;
         this.recovery = recovery;
         this.retirement = new SiteRetirement(instances, registry, worlds, store);
-        this.opening = new SiteOpening(instances, worlds, store, owners);
+        this.timer = timer;
+        this.opening = new SiteOpening(instances, worlds, store, owners, timer);
     }
 
     /**
@@ -60,6 +64,17 @@ public class SiteInstances implements Listener {
                     recovered.complete(null);
                     refill();
                 });
+    }
+
+    /** The first and last listeners of a world's load event bracket the content installed into it. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onWorldLoadStart(@NotNull WorldLoadEvent event) {
+        timer.loadStarted(event.getWorld().getName());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onWorldLoadEnd(@NotNull WorldLoadEvent event) {
+        timer.loadFinished(event.getWorld().getName());
     }
 
     /**

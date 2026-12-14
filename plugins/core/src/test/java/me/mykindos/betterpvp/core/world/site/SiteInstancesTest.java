@@ -111,7 +111,8 @@ class SiteInstancesTest {
 
         registry = new SiteRegistry(mock(Core.class));
         registry.load(YamlConfiguration.loadConfiguration(new StringReader(CATALOGUE)));
-        instances = new SiteInstances(registry, worlds, store, mock(SiteRecovery.class), new SiteOwners());
+        instances = new SiteInstances(registry, worlds, store, mock(SiteRecovery.class), new SiteOwners(),
+                new SiteOpenTimer(() -> null, System::nanoTime));
         worldCounter = new AtomicInteger();
 
         when(worlds.worldNameFor(any(), any(), any())).thenAnswer(call -> {
@@ -339,7 +340,8 @@ class SiteInstancesTest {
         final SiteInstance survivor = new SiteInstance(UUID.randomUUID(), SiteKey.of("camp", 9L), "worlds/camp/old",
                 SiteInstance.State.DORMANT);
         when(recovery.recover()).thenReturn(CompletableFuture.completedFuture(List.of(survivor)));
-        final SiteInstances recovering = new SiteInstances(registry, worlds, store, recovery, new SiteOwners());
+        final SiteInstances recovering = new SiteInstances(registry, worlds, store, recovery, new SiteOwners(),
+                new SiteOpenTimer(() -> null, System::nanoTime));
         assertFalse(recovering.whenRecovered().isDone());
 
         recovering.onServerStart(new ServerStartEvent());
@@ -354,7 +356,8 @@ class SiteInstancesTest {
     void failedRecoveryStillCompletes() {
         final SiteRecovery recovery = mock(SiteRecovery.class);
         when(recovery.recover()).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("no database")));
-        final SiteInstances recovering = new SiteInstances(registry, worlds, store, recovery, new SiteOwners());
+        final SiteInstances recovering = new SiteInstances(registry, worlds, store, recovery, new SiteOwners(),
+                new SiteOpenTimer(() -> null, System::nanoTime));
 
         recovering.onServerStart(new ServerStartEvent());
 

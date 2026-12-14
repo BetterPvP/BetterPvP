@@ -14,7 +14,7 @@ and `Placement` decides which of them hosts each instance.
 | How is a world cloned, adopted, woken, deleted? | `SiteWorlds` |
 | How is a world built in memory? | `SlimeWorlds` + `SlimeWorldLoader` (`PolarWorldLoader`) |
 | What survives a restart? | `SiteInstanceStore` (interface, `DatabaseSiteInstanceStore`) + `SiteRecovery` |
-| Where does a player appear on login? | `Arrivals`, then `Residency` for a player nobody sent |
+| Where does a player appear on login? | `LoginArrivals` and `Arrivals`, then `Residency` for a player nobody sent |
 | Whose instance of an owned site is this? | `SiteOwners` + `SiteOwnership` |
 | Where is a site's record kept? | `SiteStorage`, bound to `DatabaseSiteStorage` in `SiteModule` |
 | Does this run on another server? | `Placement`, and nowhere else |
@@ -29,6 +29,11 @@ kind, via `ResidencyStore`). The *residence* is the instance they were last in a
 who leaves a released island is never stranded. Both rows are read once while the connection is being configured and
 held for the session, so `Residency.fallback` costs no query. Call it whenever a player has to be moved and there is
 nowhere obvious to send them.
+
+A player somebody sent is placed by their arrival instead, and `Residency` leaves their login alone. `LoginArrivals`
+claims the arrival during `AsyncPlayerPreLoginEvent` and opens the site there when this server holds it, so the player
+spawns at the site's landing point (`LocalPlacement.landingIn`) in a world that is already loaded. A site that does not
+open within the bound is landed after join by `Arrivals`. The order of a login is in `docs/systems/core-network.md`.
 
 `Presence` answers "who can this player perceive", and is what any list, message or sound meant for "everyone" should
 ask. Two players perceive each other when they are in the same world, which is enough because one instance holds one

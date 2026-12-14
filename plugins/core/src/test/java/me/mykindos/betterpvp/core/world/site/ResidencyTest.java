@@ -114,7 +114,7 @@ class ResidencyTest {
         placement = mock(Placement.class);
         when(placement.locate(any(), any())).thenReturn(new CompletableFuture<>());
         residency = new Residency(mock(Core.class), clientManager, store, registry, instances, placement,
-                worldHandler);
+                worldHandler, mock(LoginArrivals.class));
 
         when(client.getId()).thenReturn(CLIENT_ID);
         when(clientManager.getStoredExact(PLAYER)).thenReturn(Optional.of(client));

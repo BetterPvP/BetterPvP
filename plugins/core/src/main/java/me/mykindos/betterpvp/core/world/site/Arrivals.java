@@ -32,7 +32,8 @@ import java.util.concurrent.CompletableFuture;
  *     their camp, or Spawn.</li>
  *     <li>Anywhere else, no arrival leaves them to {@link Residency}.</li>
  * </ul>
- * A player who cannot be put where their arrival says is sent home the same way.
+ * A player who cannot be put where their arrival says is sent home the same way. The arrival is the one
+ * {@link LoginArrivals} claimed while they logged in, and a player it already spawned in their site is left there.
  */
 @Singleton
 @CustomLog
@@ -46,12 +47,14 @@ public class Arrivals implements Listener {
     private final PlayerTransfer transfers;
     private final Placement placement;
     private final Residency residency;
+    private final LoginArrivals logins;
     private final ServerRole role;
 
     @Inject
     Arrivals(@NotNull Core core, @NotNull SiteRegistry registry, @NotNull SiteInstances instances,
              @NotNull SiteDirectory directory, @NotNull SiteHosts hosts, @NotNull PlayerTransfer transfers,
-             @NotNull Placement placement, @NotNull Residency residency, @NotNull RoleGate roles) {
+             @NotNull Placement placement, @NotNull Residency residency, @NotNull LoginArrivals logins,
+             @NotNull RoleGate roles) {
         this.core = core;
         this.registry = registry;
         this.instances = instances;
@@ -60,12 +63,25 @@ public class Arrivals implements Listener {
         this.transfers = transfers;
         this.placement = placement;
         this.residency = residency;
+        this.logins = logins;
         this.role = roles.getRole();
     }
 
     @EventHandler
     public void onJoin(@NotNull ClientJoinEvent event) {
         final Player player = event.getPlayer();
+        final Optional<LoginArrivals.Login> login = logins.take(player.getUniqueId());
+        if (login.isPresent()) {
+            if (login.get().isLanded()) {
+                // They spawned where the arrival says, so only the seat held on the way is left to give back
+                login.get().getArrival().ifPresent(this::releaseSeat);
+            } else {
+                receive(player, login.get().getArrival());
+            }
+            return;
+        }
+
+        // Nothing claimed it while they logged in, as for anyone online when the server finished loading
         directory.claimArrival(player.getUniqueId())
                 .exceptionally(error -> {
                     log.error("Could not read why {} came here", player.getName(), error).submit();
@@ -105,9 +121,7 @@ public class Arrivals implements Listener {
             return;
         }
 
-        final SiteKey key = instance.getOwnerId() == SiteKey.NO_OWNER
-                ? SiteKey.of(instance.getSiteId())
-                : SiteKey.of(instance.getSiteId(), instance.getOwnerId());
+        final SiteKey key = keyOf(instance);
         final Party party = Party.solo(player.getUniqueId());
         final String here = currentServer();
 
@@ -117,14 +131,7 @@ public class Arrivals implements Listener {
                 : placement.locate(key, party);
 
         found.thenCompose(handle -> placement.send(player, handle, arrival.getLanding()))
-                // The seat held for this player while they travelled is theirs now, counted as an occupant by the
-                // server they are standing on, so holding it in the directory as well would count them twice. A
-                // player sent without one gives none back, or it would be another party's.
-                .whenComplete((placed, error) -> {
-                    if (arrival.isSeated()) {
-                        directory.release(instance.getId(), 1);
-                    }
-                })
+                .whenComplete((placed, error) -> releaseSeat(arrival))
                 .exceptionally(error -> {
                     log.error("Could not put {} into site {} after they arrived", player.getName(), key, error).submit();
                     return false;
@@ -134,6 +141,23 @@ public class Arrivals implements Listener {
                         UtilServer.runTask(core, () -> sendHome(player, () -> { }));
                     }
                 });
+    }
+
+    /**
+     * The seat held for this player while they travelled is theirs now, counted as an occupant by the server they are
+     * standing on, so holding it in the directory as well would count them twice. A player sent without one gives none
+     * back, or it would be another party's.
+     */
+    private void releaseSeat(@NotNull Arrival arrival) {
+        if (arrival.isSeated()) {
+            directory.release(arrival.getInstance().getId(), 1);
+        }
+    }
+
+    static @NotNull SiteKey keyOf(@NotNull RemoteInstance instance) {
+        return instance.getOwnerId() == SiteKey.NO_OWNER
+                ? SiteKey.of(instance.getSiteId())
+                : SiteKey.of(instance.getSiteId(), instance.getOwnerId());
     }
 
     /**

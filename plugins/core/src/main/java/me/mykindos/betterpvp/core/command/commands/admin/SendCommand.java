@@ -6,8 +6,10 @@ import lombok.CustomLog;
 import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.Rank;
 import me.mykindos.betterpvp.core.command.Command;
+import me.mykindos.betterpvp.core.framework.net.Arrival;
 import me.mykindos.betterpvp.core.framework.net.PlayerTransfer;
 import me.mykindos.betterpvp.core.framework.net.ServerLabel;
+import me.mykindos.betterpvp.core.framework.net.SiteDirectory;
 import me.mykindos.betterpvp.core.framework.net.SiteHosts;
 import me.mykindos.betterpvp.core.playerstate.session.NetworkRoster;
 import me.mykindos.betterpvp.core.utilities.UtilMessage;
@@ -26,7 +28,8 @@ import java.util.concurrent.CompletionException;
 
 /**
  * {@code /send <player|all> <label|server>} moves one player, or everyone online, to another server. The target is
- * allocated first, as {@code /server} does, so it is never scaled down under them.
+ * allocated first, as {@code /server} does, so it is never scaled down under them, and each is sent with a direct
+ * arrival, so the target puts them nowhere but on the server.
  */
 @Singleton
 @CustomLog
@@ -34,15 +37,17 @@ public class SendCommand extends Command {
 
     private final ServerLabel serverLabel;
     private final SiteHosts hosts;
+    private final SiteDirectory directory;
     private final PlayerTransfer transfer;
     private final NetworkRoster roster;
     private final NetworkCompletions completions;
 
     @Inject
-    SendCommand(ServerLabel serverLabel, SiteHosts hosts, PlayerTransfer transfer, NetworkRoster roster,
-                NetworkCompletions completions) {
+    SendCommand(ServerLabel serverLabel, SiteHosts hosts, SiteDirectory directory, PlayerTransfer transfer,
+                NetworkRoster roster, NetworkCompletions completions) {
         this.serverLabel = serverLabel;
         this.hosts = hosts;
+        this.directory = directory;
         this.transfer = transfer;
         this.roster = roster;
         this.completions = completions;
@@ -95,7 +100,12 @@ public class SendCommand extends Command {
                             Component.text(asked, NamedTextColor.YELLOW));
                     return;
                 }
-                travellers.forEach(traveller -> transfer.transfer(traveller.getPlayer(), server));
+                travellers.forEach(traveller -> directory.expect(traveller.getPlayer(), Arrival.direct(server))
+                        .thenRun(() -> transfer.transfer(traveller.getPlayer(), server))
+                        .exceptionally(error -> {
+                            log.warn("Could not send {} to {}", traveller.getName(), server, error).submit();
+                            return null;
+                        }));
                 final Component moved = everyone
                         ? Component.text(travellers.size(), NamedTextColor.GREEN)
                         : Component.text(travellers.getFirst().getName(), NamedTextColor.GREEN);

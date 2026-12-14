@@ -114,11 +114,28 @@ could decide, and the party stays put. Sending across servers records the arriva
 player to the proxy.
 
 `Arrivals` decides what happens to every player who joins a server, from the arrival the sender recorded. A direct
-arrival, which `/server` writes, leaves staff on the server and opens nothing. An arrival for an unowned site on this
-server opens it here. Any other arrival goes through `Placement.locate`, so a camp always opens on the server holding
-its lease and a stale or misdirected arrival moves the player there instead. A player who cannot be put where their
-arrival says is sent home through `placement.join`. On a camp server of a network, a player with no arrival is sent
-home the same way. Everywhere else a player with no arrival is left to `Residency`.
+arrival, which `/server` and `/send` write, leaves staff on the server and opens nothing. An arrival for an unowned
+site on this server opens it here. Any other arrival goes through `Placement.locate`, so a camp always opens on the
+server holding its lease and a stale or misdirected arrival moves the player there instead. A player who cannot be
+put where their arrival says is sent home through `placement.join`. On a camp server of a network, a player with no
+arrival is sent home the same way. Everywhere else a player with no arrival is left to `Residency`.
+
+`LoginArrivals` claims the arrival while the player is still logging in, so a player sent to a site this server holds
+spawns in it. A login goes through these steps in order:
+
+1. `AsyncPlayerPreLoginEvent` at `LOW`: the arrival is claimed. For an unowned site sent to this server, or a camp
+   whose lease `Placement.locate` says this server holds, the instance starts opening or waking.
+2. `AsyncPlayerPreLoginEvent` at `HIGHEST`: `PlayerHandoffListener` claims the session, while the world opens.
+3. `AsyncPlayerPreLoginEvent` at `MONITOR`: the login waits for the instance until 8 seconds after it began. The
+   landing point is chosen on the main thread once the instance is ready. A login that cannot wait that long is let
+   in anyway. A login turned away puts the arrival back and gives up its seat in the instance.
+4. `AsyncPlayerSpawnLocationEvent`: a player whose landing point is ready spawns there, and their stored position is
+   not applied on join. `Residency` places only a player whose login claimed no arrival.
+5. `PlayerJoinEvent` at `LOWEST`: `PlayerHandoff.join` puts the stored state on the player.
+6. `ClientJoinEvent`: `Arrivals` takes the arrival from `LoginArrivals`. A player who spawned in their site only gives
+   back the seat held on the way. Any other player is landed, redirected or sent home as above.
+
+An arrival for another server, or a camp whose lease is held elsewhere, opens nothing during login.
 
 ## NATS wire format
 

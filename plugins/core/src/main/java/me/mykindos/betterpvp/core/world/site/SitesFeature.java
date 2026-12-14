@@ -12,11 +12,11 @@ import me.mykindos.betterpvp.core.world.site.command.SiteLeaveCommand;
 public final class SitesFeature extends BaseFeature {
 
     @Inject
-    SitesFeature(SiteRegistry registry, SiteInstances instances, Arrivals arrivals, Residency residency,
-                 HostedSiteSlots hostedSlots, SiteAdvertiser advertiser, SiteOccupancyListener occupancy,
-                 PresenceListener presence, SiteDrainHandoff drainHandoff, UnownedSiteDrainMove unownedDrainMove,
-                 SiteCommand siteCommand, SiteLeaveCommand leaveCommand) {
-        listen(instances, arrivals, residency, occupancy, presence, drainHandoff, unownedDrainMove);
+    SitesFeature(SiteRegistry registry, SiteInstances instances, Arrivals arrivals, LoginArrivals logins,
+                 Residency residency, HostedSiteSlots hostedSlots, SiteAdvertiser advertiser,
+                 SiteOccupancyListener occupancy, PresenceListener presence, SiteDrainHandoff drainHandoff,
+                 UnownedSiteDrainMove unownedDrainMove, SiteCommand siteCommand, SiteLeaveCommand leaveCommand) {
+        listen(instances, arrivals, logins, residency, occupancy, presence, drainHandoff, unownedDrainMove);
         tick(hostedSlots, advertiser);
         command(siteCommand, leaveCommand);
         reload(registry);

@@ -95,7 +95,7 @@ public class LocalPlacement implements Placement {
     }
 
     /** The spot a party is put down at: the named landing if it resolves, else the site's own arrival markers. */
-    private @NotNull Location landingIn(@NotNull World world, @NotNull SiteHandle handle, @Nullable String landing) {
+    @NotNull Location landingIn(@NotNull World world, @NotNull SiteHandle handle, @Nullable String landing) {
         if (landing != null) {
             final Optional<Location> named = landings.resolve(handle.getKey().getSiteId(), landing, world);
             if (named.isPresent()) {

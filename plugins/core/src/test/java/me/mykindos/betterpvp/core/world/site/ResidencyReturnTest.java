@@ -76,6 +76,7 @@ class ResidencyReturnTest {
 
     private final Map<String, World> worlds = new HashMap<>();
     private final Map<ResidencyStore.Kind, Residence> stored = new EnumMap<>(ResidencyStore.Kind.class);
+    private final LoginArrivals logins = mock(LoginArrivals.class);
 
     private Realm originalRealm;
     private MockedStatic<Bukkit> bukkit;
@@ -114,7 +115,8 @@ class ResidencyReturnTest {
 
         final SiteRegistry registry = new SiteRegistry(mock(Core.class));
         registry.load(YamlConfiguration.loadConfiguration(new StringReader(CATALOGUE)));
-        residency = new Residency(mock(Core.class), clients, store, registry, instances, placement, worldHandler);
+        residency = new Residency(mock(Core.class), clients, store, registry, instances, placement, worldHandler,
+                logins);
     }
 
     @AfterEach
@@ -293,5 +295,23 @@ class ResidencyReturnTest {
 
         verify(event, never()).setSpawnLocation(any());
         verify(clients, never()).getStoredExact(any());
+    }
+
+    @Test
+    @DisplayName("a player somebody sent, such as staff sent to the server itself, is not resumed into a site here")
+    void sentPlayerIsNotResumed() {
+        final World outpost = world("Outpost");
+        final SiteInstance instance = new SiteInstance(UUID.randomUUID(), SiteKey.of("outpost"), "Outpost",
+                SiteInstance.State.READY);
+        when(instances.find(instance.getId())).thenReturn(Optional.of(instance));
+        stored.put(ResidencyStore.Kind.RESIDENCE, new Residence(SiteKey.of("outpost"), instance.getId(),
+                new ServerLocation("here", new Location(outpost, 1, 2, 3))));
+        when(logins.wasSent(PLAYER)).thenReturn(true);
+        final AsyncPlayerSpawnLocationEvent event = mock(AsyncPlayerSpawnLocationEvent.class, Answers.RETURNS_DEEP_STUBS);
+        when(event.getConnection().getProfile().getId()).thenReturn(PLAYER);
+
+        residency.onSpawnLocation(event);
+
+        verify(event, never()).setSpawnLocation(any());
     }
 }

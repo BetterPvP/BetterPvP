@@ -15,7 +15,7 @@ import java.util.UUID;
  * numbering, so armour and the offhand are included.
  */
 @Value
-@Builder
+@Builder(toBuilder = true)
 public class PlayerState {
 
     UUID playerId;

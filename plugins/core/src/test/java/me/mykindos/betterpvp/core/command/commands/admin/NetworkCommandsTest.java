@@ -258,7 +258,8 @@ class NetworkCommandsTest {
     @Test
     @DisplayName("Send moves one player or everyone not already there, once the server is allocated")
     void send() throws IOException {
-        final SendCommand command = new SendCommand(serverLabel, hosts, transfer, roster, completions);
+        final LocalSiteDirectory directory = new LocalSiteDirectory();
+        final SendCommand command = new SendCommand(serverLabel, hosts, directory, transfer, roster, completions);
         final PlayerMock mod = join("Moderator", Rank.MODERATOR);
         final PlayerWhereabouts alex = whereabouts("Alex", "clans-1");
         final PlayerWhereabouts bob = whereabouts("Bob", "hub-server");
@@ -280,11 +281,14 @@ class NetworkCommandsTest {
 
         command.execute(mod, client(mod), "alex", "hub");
         eventually(() -> assertEquals(List.of("core.command.send.sending"), keys(mod)));
-        verify(transfer).transfer(alex.getPlayer(), "hub-server");
+        eventually(() -> verify(transfer).transfer(alex.getPlayer(), "hub-server"));
+        final Arrival marked = directory.claimArrival(alex.getPlayer()).join().orElseThrow();
+        assertTrue(marked.isDirect(), "a sent player must be put nowhere but on the server");
+        assertEquals("hub-server", marked.getInstance().getServer());
 
         command.execute(mod, client(mod), "all", "hub");
         eventually(() -> assertEquals(List.of("core.command.send.sending_all"), keys(mod)));
-        verify(transfer).transfer(cat.getPlayer(), "hub-server");
+        eventually(() -> verify(transfer).transfer(cat.getPlayer(), "hub-server"));
         verify(transfer, never()).transfer(eq(bob.getPlayer()), anyString());
         assertEquals(Rank.HELPER, command.getRequiredRank());
         assertEquals("NONE", command.getArgumentType(1));
@@ -293,7 +297,8 @@ class NetworkCommandsTest {
     @Test
     @DisplayName("A failed label lookup when sending is reported as unavailable, and completion offers all, players and labels")
     void sendFailuresAndCompletion() throws IOException {
-        final SendCommand command = new SendCommand(serverLabel, hosts, transfer, roster, completions);
+        final SendCommand command = new SendCommand(serverLabel, hosts, new LocalSiteDirectory(), transfer, roster,
+                completions);
         final PlayerMock mod = join("Moderator", Rank.MODERATOR);
         when(serverLabel.resolve("broken")).thenThrow(new IOException("no labels"));
 

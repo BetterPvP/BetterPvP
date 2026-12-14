@@ -50,6 +50,7 @@ public class Residency implements Listener {
     private final SiteInstances instances;
     private final Placement placement;
     private final WorldHandler worldHandler;
+    private final LoginArrivals logins;
 
     /** What each online player's rows say, keyed by player rather than client so a lookup needs no client. */
     private final Map<UUID, Map<ResidencyStore.Kind, Residence>> records = new ConcurrentHashMap<>();
@@ -59,7 +60,7 @@ public class Residency implements Listener {
     @Inject
     Residency(@NotNull Core core, @NotNull ClientManager clientManager, @NotNull ResidencyStore store,
               @NotNull SiteRegistry registry, @NotNull SiteInstances instances, @NotNull Placement placement,
-              @NotNull WorldHandler worldHandler) {
+              @NotNull WorldHandler worldHandler, @NotNull LoginArrivals logins) {
         this.core = core;
         this.clientManager = clientManager;
         this.store = store;
@@ -67,6 +68,7 @@ public class Residency implements Listener {
         this.instances = instances;
         this.placement = placement;
         this.worldHandler = worldHandler;
+        this.logins = logins;
     }
 
     /**
@@ -83,12 +85,12 @@ public class Residency implements Listener {
     /**
      * Chooses the login position while the connection is still being configured. Doing it here rather than after join
      * means no teleport is involved, and anything that deliberately relocates a player during join still takes
-     * precedence.
+     * precedence. A player somebody sent here is placed by {@link Arrivals} instead, so this leaves them alone.
      */
     @EventHandler
     public void onSpawnLocation(@NotNull AsyncPlayerSpawnLocationEvent event) {
         final UUID uuid = event.getConnection().getProfile().getId();
-        if (uuid != null) {
+        if (uuid != null && !logins.wasSent(uuid)) {
             loginLocation(uuid).ifPresent(event::setSpawnLocation);
         }
     }

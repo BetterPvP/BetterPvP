@@ -95,7 +95,7 @@ class ArrivalsTest {
 
     private Arrivals on(ServerRole role, LocalSiteDirectory directory) {
         return new Arrivals(mock(Core.class), registry, instances, directory, hosts, transfers, placement, residency,
-                new RoleGate(role));
+                mock(LoginArrivals.class), new RoleGate(role));
     }
 
     private void join(Arrivals arrivals) {

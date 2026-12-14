@@ -57,7 +57,16 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS client_stats_forward ON client_stats;
+-- Dropped only when it is there: DROP TRIGGER IF EXISTS logs that the trigger for relation client_stats does not exist,
+-- which the startup smoke test counts as a missing table.
+DO
+$$
+    BEGIN
+        IF EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'client_stats_forward' AND tgrelid = 'client_stats'::regclass) THEN
+            DROP TRIGGER client_stats_forward ON client_stats;
+        END IF;
+    END
+$$;
 CREATE TRIGGER client_stats_forward
     BEFORE INSERT ON client_stats
     FOR EACH ROW EXECUTE FUNCTION client_stats_forward();

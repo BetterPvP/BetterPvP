@@ -13,6 +13,7 @@ BetterPvP is a Minecraft network: Paper plugins for the game servers, a Velocity
 - Never attribute a commit or pull request to an AI. Leave out `Co-Authored-By` trailers that name an agent, and never add "Generated with Claude Code" or a similar line. Commits use the git identity configured on the machine.
 - Start the pull request title with the ticket key when there is one (`CLANS-123 Short summary`), then describe the outcome in plain words, not a list of files.
 - Fill in `.github/pull_request_template.md`. Map each acceptance criterion to the test that checks it, or say it needs a playtest.
+- Before opening a pull request, have the branch reviewed against these rules. Claude Code has the `slop-reviewer` agent for it in `.claude/agents/`.
 - Keep a pull request under 400 changed lines outside tests. Split bigger work into slices that each work end to end (see `.github/ISSUE_TEMPLATE/slice.md`).
 - Squash-merge, and write the commit message yourself so GitHub doesn't copy co-author trailers from the branch.
 - Don't merge, push to `camps/main` directly, or roll anything out unless you were asked to.
@@ -91,6 +92,30 @@ All text a player sees is translated. Never hard-code English in a message, item
 - Twelve locales ship: `en`, `es`, `ar`, `fr`, `nl`, `de`, `pl`, `ru`, `zh`, `ja`, `ko` and `ms`. Add every new key to all twelve files. A missing key falls back to English at runtime, but a pull request isn't done until all twelve have it.
 - Values are plain `MessageFormat`: `{0}` placeholders, apostrophes doubled (`can''t`), no MiniMessage tags. Style and colour arguments in Java with Adventure components.
 - Keep components unresolved until they're sent. Item names and lore are translated per player at the packet boundary, and menu titles through Paper's `GlobalTranslator`. Don't bake English into an item or a stored component.
+
+## House rules
+
+Code:
+
+- Every log call ends in `.submit()`, or nothing is emitted.
+- `@UpdateEvent` methods are public and live in a registered listener. The executor finds them with `getMethods()`, so a non-public one never runs.
+- Imports, not fully qualified names, unless two imported types share a simple name.
+- Lombok `@Value` or `@Data`, never `record`.
+- Composition over inheritance. Capabilities are components (`ItemComponent`, `addBaseComponent`), not abstract base classes, and base classes hide no wiring.
+- A class earns its file by holding state or owning a decision that varies. No interface with two implementations for a choice you control. Split long classes by responsibility.
+- Stores, orchestration and transfer sit behind an interface bound in the plugin's Dagger module. No registry or config key picks the implementation.
+- Inline a literal used in fewer than three places. Font keys are always inline, except menu text, which always uses `Resources.Font.UI`.
+- No loops over throwaway arrays (`for (x : new double[]{a, b})`).
+- Leave shared listeners alone. Make new code fit through Bukkit events instead of editing an existing listener.
+- Don't build on `PlayerDelayedActionEvent`, which is being retired. Own the controller, the tick and the interrupts.
+- In-world features are managed in-world, through an NPC or prop with nested menus. Commands are for staff.
+- Boss bars track their viewers in a `Set<Player>` of their own. Never iterate `BossBar.viewers()` to remove them.
+
+Writing:
+
+- Javadocs describe the end state in the present tense, never what a class replaced. Not every type needs one.
+- Describe the mechanism, not the game fiction, log messages included.
+- Docs use no em-dashes or semicolons, and don't explain a design decision unless asked.
 
 ## Network and deployment
 

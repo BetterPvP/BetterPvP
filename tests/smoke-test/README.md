@@ -35,4 +35,4 @@ docker build -t ghcr.io/betterpvp/server:local build/image
 
 ## In CI
 
-The `Smoke test` workflow runs them on every pull request into `camps/main` or `camps/health`. It builds the suite without the private modules, stages the image from the plugin store with the same secrets as the `Server image` workflow, and uploads the server log when a test fails. A pull request from a fork has no secrets, so the workflow skips the tests and says so.
+The `Smoke test` workflow runs them on every pull request into `camps/main`. It builds the suite without the private modules, stages the image from the plugin store with the same secrets as the `Server image` workflow, and uploads the server log when a test fails. A pull request from a fork has no secrets, so the workflow skips the tests and says so.

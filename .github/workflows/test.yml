@@ -2,9 +2,9 @@ name: CI - Unit Tests
 
 on:
   push:
-    branches: ["master", "season-3", "camps", "camps/main", "camps/health"]
+    branches: ["master", "season-3", "camps", "camps/main"]
   pull_request:
-  # The merge queue runs the same jobs on each queued group before it lands on camps/health
+  # The merge queue runs the same jobs on each queued group before it lands on camps/main
   merge_group:
   workflow_dispatch:
 

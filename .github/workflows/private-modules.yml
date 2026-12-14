@@ -4,9 +4,9 @@ name: Private modules
 # them, passes there. This job checks both with BetterPvP-Private checked out.
 on:
   pull_request:
-    branches: [ "camps/health" ]
+    branches: [ "camps/main" ]
   merge_group:
-    branches: [ "camps/health" ]
+    branches: [ "camps/main" ]
   workflow_dispatch:
 
 permissions:
@@ -26,8 +26,8 @@ jobs:
       - uses: actions/checkout@v4
 
       # Pull requests from forks get no secrets, so they cannot see the private modules. A pull request builds private
-      # camps/health with its own same-named private branch, its twin, merged in. A merge queue group holds several
-      # pull requests whose twins aren't in camps/health yet, so it merges each of their twins in.
+      # camps/main with its own same-named private branch, its twin, merged in. A merge queue group holds several
+      # pull requests whose twins aren't in camps/main yet, so it merges each of their twins in.
       - name: Pick the private branches
         id: private
         env:
@@ -48,18 +48,18 @@ jobs:
           key=$(mktemp) && printf '%s\n' "$DEPLOY_KEY" > "$key" && chmod 600 "$key"
           export GIT_SSH_COMMAND="ssh -i $key -o StrictHostKeyChecking=accept-new"
           exists() { git ls-remote --exit-code --heads git@github.com:BetterPvP/BetterPvP-Private.git "$1" >/dev/null; }
-          branch=camps/health
+          branch=camps/main
           twins=""
           if [[ $EVENT == merge_group ]]; then
             # Each squash commit in the group ends with its pull request's number
             for pr in $(gh api "repos/$GITHUB_REPOSITORY/compare/${BASE_REF#refs/heads/}...$HEAD_SHA" \
                   --jq '.commits[].commit.message | split("\n")[0] | capture("[(]#(?<n>[0-9]+)[)]$") | .n'); do
               head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq .head.ref)
-              if [[ $head != camps/health ]] && exists "$head"; then twins="$twins $head"; fi
+              if [[ $head != camps/main ]] && exists "$head"; then twins="$twins $head"; fi
             done
           elif [[ $EVENT == pull_request ]]; then
-            # The public side is the pull request merged into camps/health, so the private side is the twin merged
-            # into camps/health too. A twin cut before later twins landed would otherwise miss their changes.
+            # The public side is the pull request merged into camps/main, so the private side is the twin merged
+            # into camps/main too. A twin cut before later twins landed would otherwise miss their changes.
             if exists "$BRANCH"; then twins=" $BRANCH"; fi
           elif exists "$BRANCH"; then
             branch=$BRANCH
@@ -89,7 +89,7 @@ jobs:
           for twin in $TWINS; do
             git fetch -q origin "$twin"
             if ! git merge -q --no-edit FETCH_HEAD; then
-              echo "::error::The private twin $twin conflicts with camps/health or an earlier twin in this group"
+              echo "::error::The private twin $twin conflicts with camps/main or an earlier twin in this group"
               exit 1
             fi
             echo "merged twin $twin"

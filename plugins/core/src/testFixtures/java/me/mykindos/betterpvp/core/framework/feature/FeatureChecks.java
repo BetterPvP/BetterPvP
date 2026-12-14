@@ -542,7 +542,8 @@ public final class FeatureChecks {
     }
 
     private static boolean letsInEveryRole(RunsOn runsOn) {
-        final Set<ServerRole> declared = EnumSet.copyOf(Arrays.asList(runsOn.value()));
+        final Set<ServerRole> declared = EnumSet.noneOf(ServerRole.class);
+        declared.addAll(Arrays.asList(runsOn.value()));
         return declared.contains(ServerRole.ALL)
                 || declared.containsAll(EnumSet.complementOf(EnumSet.of(ServerRole.ALL)));
     }

@@ -1,7 +1,8 @@
 # Features by server role
 
-Which features each plugin builds on each server role. A server with the role `all` builds every feature. A feature
-with something under Needs is built only where that plugin is installed.
+Which features each plugin builds on each server role. A server with the role `all` builds every feature, except those
+marked "not on all". A feature with no role ticked runs only on `all`. A feature with something under Needs is built
+only where that plugin is installed.
 
 The tables come from each feature's `@RunsOn` and `@PluginAdapter`. The plugins' role tests fail when this file is
 out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
@@ -70,7 +71,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 |---|:-:|:-:|:-:|:-:|:-:|---|
 | BattleFatigueFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | CampHallFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
-| CampServerLimitFeature |  |  | ✓ |  |  | |
+| CampServerLimitFeature (not on all) |  |  | ✓ |  |  | |
 | CampSettlersFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | CampUpgradesFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | CampsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
@@ -112,6 +113,7 @@ out of date, and `./gradlew test -PupdateFeatureDocs` rewrites it.
 | ShipsFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | TerrainFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | TrainingMineFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| TravelHubOnJoinFeature |  |  |  |  |  | |
 | TreeRespawnFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | VoidWorldFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | WhatsNewFeature | ✓ | ✓ | ✓ | ✓ | ✓ | |

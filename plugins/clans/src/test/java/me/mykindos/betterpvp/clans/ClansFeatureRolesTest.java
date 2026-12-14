@@ -36,16 +36,20 @@ class ClansFeatureRolesTest {
             "ResourceNodesFeature", "SailingFeature", "ShipsFeature", "TerrainFeature", "TrainingMineFeature",
             "TreeRespawnFeature", "VoidWorldFeature", "WhatsNewFeature", "WorldRulesFeature");
 
-    // Only camp servers limit players by the camps they hold. ALL runs every feature.
-    private static final Set<ServerRole> CAMP_LIMITED = Set.of(ServerRole.CAMP, ServerRole.ALL);
-
+    /**
+     * Only camp servers limit players by the camps they hold, and only the all-in-one server routes joining players
+     * through the travel hub.
+     */
     @Test
-    void campServersAddTheirPlayerLimitToTheFeaturesThatRunEverywhere() {
+    void campAndAllInOneServersEachAddOneFeature() {
         final Map<ServerRole, Set<String>> expected = new EnumMap<>(ServerRole.class);
         for (ServerRole role : ServerRole.values()) {
             final Set<String> features = new HashSet<>(EVERYWHERE);
-            if (CAMP_LIMITED.contains(role)) {
+            if (role == ServerRole.CAMP) {
                 features.add("CampServerLimitFeature");
+            }
+            if (role == ServerRole.ALL) {
+                features.add("TravelHubOnJoinFeature");
             }
             expected.put(role, features);
         }

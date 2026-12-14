@@ -2,6 +2,8 @@ package me.mykindos.betterpvp.core.framework.role;
 
 import me.mykindos.betterpvp.core.framework.BPvPPlugin;
 import me.mykindos.betterpvp.core.framework.adapter.Adapters;
+import me.mykindos.betterpvp.core.framework.role.fixture.AllOnlyFeature;
+import me.mykindos.betterpvp.core.framework.role.fixture.CampOnlyFeature;
 import me.mykindos.betterpvp.core.framework.role.fixture.PlainFeature;
 import me.mykindos.betterpvp.core.framework.role.fixture.dungeon.CampOverride;
 import me.mykindos.betterpvp.core.framework.role.fixture.dungeon.DungeonFeature;
@@ -12,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -76,6 +79,22 @@ class RoleGateTest {
         assertFalse(adapters.runsOnThisRole(DungeonFeature.class));
         assertFalse(adapters.canLoad(DungeonFeature.class));
         assertTrue(adapters.canLoad(PlainFeature.class));
+    }
+
+    @Test
+    @DisplayName("A feature that opts out of all installs on its roles and not on the all-in-one server")
+    void optOutOfAll() {
+        assertFalse(new RoleGate(ServerRole.ALL).allows(CampOnlyFeature.class));
+        assertTrue(new RoleGate(ServerRole.CAMP).allows(CampOnlyFeature.class));
+        assertFalse(new RoleGate(ServerRole.SPAWN).allows(CampOnlyFeature.class));
+    }
+
+    @Test
+    @DisplayName("A feature declaring no roles installs only on the all-in-one server")
+    void noRolesMeansOnlyAll() {
+        for (ServerRole role : ServerRole.values()) {
+            assertEquals(role == ServerRole.ALL, new RoleGate(role).allows(AllOnlyFeature.class), role.getId());
+        }
     }
 
 }

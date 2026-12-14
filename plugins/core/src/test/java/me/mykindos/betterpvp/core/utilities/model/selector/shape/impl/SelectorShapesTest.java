@@ -8,7 +8,6 @@ import org.bukkit.World;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -94,11 +93,20 @@ class SelectorShapesTest {
     }
 
     @Test
-    @Disabled("CLANS-282: past either end the hitbox is measured from the axis end, as if the cylinder had round caps")
     void aHitboxWhollyAboveACylinderIsNotCaught() {
         final CylinderShape disc = new CylinderShape(3, 0.4);
 
         assertFalse(disc.intersects(facing(0, 0), new BoundingBox(-0.3, 2, -0.3, 0.3, 3.8, 0.3)));
+    }
+
+    @Test
+    void aDiscCatchesOnlyHitboxesThatReachIntoItsHeight() {
+        final CylinderShape disc = new CylinderShape(3, 0.4);
+        final SelectorOrigin origin = facing(0, 0);
+
+        assertFalse(disc.intersects(origin, new BoundingBox(-0.3, -3.8, -0.3, 0.3, -2, 0.3)), "wholly below");
+        assertTrue(disc.intersects(origin, new BoundingBox(2.5, 0.3, -0.3, 2.9, 2.1, 0.3)), "standing on its edge");
+        assertFalse(disc.intersects(origin, new BoundingBox(3.1, -0.5, -0.3, 3.5, 1.3, 0.3)), "beside it");
     }
 
     @Test
@@ -146,7 +154,6 @@ class SelectorShapesTest {
     }
 
     @Test
-    @Disabled("CLANS-281: the vertical check takes asin of a difference of sines, which is NaN past 1")
     void aTallArcTakesInATargetBelowEyeLevelWhileLookingUp() {
         // Looking 50 degrees up, a target 30 degrees below eye level is 80 degrees off, inside a 180 degree spread
         final ArcShape tall = new ArcShape(5, 90, 180);
@@ -154,6 +161,16 @@ class SelectorShapesTest {
                 .multiply(2);
 
         assertTrue(tall.contains(facing(-50, 0), belowAhead));
+    }
+
+    @Test
+    void aTallArcTakesInATargetAboveEyeLevelWhileLookingDownButNotPastItsSpread() {
+        final ArcShape tall = new ArcShape(5, 90, 180);
+        final Vector aboveAhead = new Vector(0, Math.sin(Math.toRadians(30)), Math.cos(Math.toRadians(30))).multiply(2);
+        final Vector steeplyAbove = new Vector(0, Math.sin(Math.toRadians(60)), Math.cos(Math.toRadians(60))).multiply(2);
+
+        assertTrue(tall.contains(facing(50, 0), aboveAhead));
+        assertFalse(tall.contains(facing(50, 0), steeplyAbove), "110 degrees off is past a 180 degree spread");
     }
 
     @Test

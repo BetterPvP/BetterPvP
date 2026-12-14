@@ -174,9 +174,10 @@ public record ArcShape(
         }
 
         // Check vertical angle
-        double dirVertical = direction.getY();
-        double forwardVertical = forward.getY();
-        double pointVerticalAngle = Math.toDegrees(Math.asin(Math.abs(dirVertical - forwardVertical)));
+        // Compare pitch angles; a difference of sines is not an angle and goes NaN past 1
+        double dirPitch = Math.asin(Math.max(-1, Math.min(1, direction.getY())));
+        double forwardPitch = Math.asin(Math.max(-1, Math.min(1, forward.getY())));
+        double pointVerticalAngle = Math.toDegrees(Math.abs(dirPitch - forwardPitch));
         return pointVerticalAngle <= verticalAngle / 2.0;
     }
 

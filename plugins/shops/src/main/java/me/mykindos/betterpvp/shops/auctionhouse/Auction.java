@@ -38,4 +38,12 @@ public class Auction {
     public boolean hasExpired() {
         return System.currentTimeMillis() >= expiryTime;
     }
+
+    /**
+     * Whether a buyer can still take it. A sold or withdrawn listing stays in the active auctions until its item and
+     * proceeds are handed over, and an expired one until the expiry pass withdraws it.
+     */
+    public boolean isForSale() {
+        return state == AuctionState.LISTED && !hasExpired();
+    }
 }

@@ -8,7 +8,7 @@ import me.mykindos.betterpvp.core.framework.role.ServerRole;
 /**
  * A camp server's player limit, sized for every camp it holds.
  */
-@RunsOn(ServerRole.CAMP)
+@RunsOn(value = ServerRole.CAMP, onAll = false)
 public final class CampServerLimitFeature extends BaseFeature {
 
     @Inject

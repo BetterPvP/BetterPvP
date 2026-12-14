@@ -29,11 +29,12 @@ public final class RoleGate {
     }
 
     public boolean allows(Class<?> clazz) {
+        final Optional<RunsOn> declared = declarationFor(clazz);
         if (role == ServerRole.ALL) {
-            return true;
+            return declared.map(RunsOn::onAll).orElse(true);
         }
 
-        return declarationFor(clazz).map(this::includesRole).orElse(true);
+        return declared.map(this::includesRole).orElse(true);
     }
 
     private boolean includesRole(RunsOn runsOn) {

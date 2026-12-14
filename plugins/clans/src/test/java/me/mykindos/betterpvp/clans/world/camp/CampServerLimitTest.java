@@ -19,10 +19,8 @@ import org.mockito.MockedStatic;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
 
 @DisplayName("A camp server's player limit")
@@ -42,12 +40,12 @@ class CampServerLimitTest {
 
     /** A limit built from the defaults every setting ships with. */
     @SuppressWarnings("unchecked")
-    private static CampServerLimit withDefaults(ServerRole role) throws ReflectiveOperationException {
+    private static CampServerLimit withDefaults() throws ReflectiveOperationException {
         final AgonesLifecycle agones = mock(AgonesLifecycle.class);
         when(agones.getCampSlots()).thenReturn(AgonesConfig.read(new ExtendedYamlConfiguration()).getCampSlots());
         final TypedConfig<CampServerConfig> config = mock(TypedConfig.class);
         when(config.get()).thenReturn(CampServerConfig.read(new ExtendedYamlConfiguration()));
-        return new CampServerLimit(agones, new RoleGate(role), config);
+        return new CampServerLimit(agones, config);
     }
 
     private static void startUp(CampServerLimit limit) {
@@ -57,7 +55,7 @@ class CampServerLimitTest {
     @Test
     @DisplayName("is camp slots times a full clan and its visitors, 72 by default")
     void campSlotsTimesAFullCamp() throws ReflectiveOperationException {
-        final CampServerLimit limit = withDefaults(ServerRole.CAMP);
+        final CampServerLimit limit = withDefaults();
 
         startUp(limit);
 
@@ -68,7 +66,7 @@ class CampServerLimitTest {
     @Test
     @DisplayName("has room for six full clans and their visitors, and not one player more")
     void sixFullCampsFit() throws ReflectiveOperationException {
-        final int limit = withDefaults(ServerRole.CAMP).limit();
+        final int limit = withDefaults().limit();
         final int sixFullCamps = 6 * (8 + 4);
 
         assertTrue(new ServerRoom("camp-a", 0, limit).fits(sixFullCamps));
@@ -76,14 +74,10 @@ class CampServerLimitTest {
     }
 
     @Test
-    @DisplayName("is left alone on role all and every other role")
-    void otherRolesKeepTheirLimit() throws ReflectiveOperationException {
+    @DisplayName("is left alone on role all and every other role, which don't install its feature")
+    void otherRolesKeepTheirLimit() {
         for (ServerRole role : ServerRole.values()) {
-            if (role != ServerRole.CAMP) {
-                startUp(withDefaults(role));
-            }
+            assertEquals(role == ServerRole.CAMP, new RoleGate(role).allows(CampServerLimitFeature.class), role.getId());
         }
-
-        bukkit.verify(() -> Bukkit.setMaxPlayers(anyInt()), never());
     }
 }

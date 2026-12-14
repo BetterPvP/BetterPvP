@@ -74,7 +74,8 @@ public final class FeatureRoleDoc {
         table.append("---|\n");
 
         for (Class<?> feature : features.stream().sorted(Comparator.comparing(Class::getSimpleName)).toList()) {
-            table.append("| ").append(feature.getSimpleName()).append(" |");
+            table.append("| ").append(feature.getSimpleName())
+                    .append(new RoleGate(ServerRole.ALL).allows(feature) ? "" : " (not on all)").append(" |");
             for (ServerRole role : roles) {
                 table.append(new RoleGate(role).allows(feature) ? " ✓ |" : "  |");
             }

@@ -38,6 +38,7 @@ import me.mykindos.betterpvp.clans.clans.listeners.ClanFarmingFeature;
 import me.mykindos.betterpvp.clans.clans.listeners.ClanLifecycleFeature;
 import me.mykindos.betterpvp.clans.clans.listeners.ClansChampionsFeature;
 import me.mykindos.betterpvp.clans.clans.listeners.CoreCrystalConfig;
+import me.mykindos.betterpvp.clans.clans.listeners.TravelHubOnJoinFeature;
 import me.mykindos.betterpvp.clans.clans.listeners.VoidWorldFeature;
 import me.mykindos.betterpvp.clans.clans.map.MapConfig;
 import me.mykindos.betterpvp.clans.clans.map.MapFeature;
@@ -336,6 +337,11 @@ interface ClansModule {
     @IntoMap
     @ClassKey(VoidWorldFeature.class)
     Feature voidWorld(VoidWorldFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(TravelHubOnJoinFeature.class)
+    Feature travelHubOnJoin(TravelHubOnJoinFeature feature);
 
     @Binds
     @IntoMap

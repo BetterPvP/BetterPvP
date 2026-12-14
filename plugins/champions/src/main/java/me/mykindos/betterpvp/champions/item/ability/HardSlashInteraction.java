@@ -34,7 +34,6 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -54,10 +53,12 @@ public class HardSlashInteraction extends CooldownInteraction implements Display
     private double fireSeconds = 2.0;
     private double cooldown = 8.0;
     private final DamageEventProcessor damageEventProcessor;
+    private final Champions champions;
 
-    public HardSlashInteraction(CooldownManager cooldownManager, Config config,
+    public HardSlashInteraction(Champions champions, CooldownManager cooldownManager, Config config,
                                 DamageEventProcessor damageEventProcessor) {
         super("hard_slash", cooldownManager);
+        this.champions = champions;
         this.config = config;
         this.damageEventProcessor = damageEventProcessor;
     }
@@ -103,7 +104,7 @@ public class HardSlashInteraction extends CooldownInteraction implements Display
             flameParticles.add(particles);
         }
 
-        UtilServer.repeatTask(JavaPlugin.getPlugin(Champions.class), run -> {
+        UtilServer.repeatTask(champions, run -> {
             flameParticles.forEach(ParticleBuilder::spawn);
             return true;
         }, 3, 1L);
@@ -120,7 +121,7 @@ public class HardSlashInteraction extends CooldownInteraction implements Display
             redstoneParticles.add(particles);
         }
 
-        UtilServer.repeatTask(JavaPlugin.getPlugin(Champions.class), run -> {
+        UtilServer.repeatTask(champions, run -> {
             redstoneParticles.forEach(ParticleBuilder::spawn);
             return true;
         }, 2, 1L);

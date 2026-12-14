@@ -19,7 +19,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Arrays;
 import java.util.List;
@@ -69,7 +68,7 @@ public class CombatCommand extends Command {
             });
 
         } else {
-            UtilServer.runTaskAsync(JavaPlugin.getPlugin(Champions.class), () -> run(player, client, args));
+            UtilServer.runTaskAsync(champions, () -> run(player, client, args));
         }
     }
 

@@ -58,7 +58,7 @@ public class WindBlade extends WeaponItem implements Reloadable {
     @Inject
     WindBlade(Champions champions, ItemFactory itemFactory, ZephyrFlightAbility zephyrFlightAbility) {
         super(champions, translatableName("champions.item.wind-blade.name"), model, ItemRarity.LEGENDARY, List.of(Group.MELEE, Group.RANGED));
-        this.featherFeetAbility = new FeatherFeetAbility(itemFactory);
+        this.featherFeetAbility = new FeatherFeetAbility(champions, itemFactory);
         this.zephyrFlightAbility = zephyrFlightAbility;
 
         // Add ability container

@@ -17,7 +17,6 @@ import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -39,6 +38,7 @@ public class Soul {
     private final @NotNull Location location;
     private final long spawnTime;
     private final double count;
+    private final Champions champions;
     private boolean harvesting;
     private boolean markForRemoval;
 
@@ -75,7 +75,7 @@ public class Soul {
 
         final Color color = selected ? Color.GREEN : Color.RED;
         final Vector3f scale = selected ? new Vector3f(1.5f, 1.5f, 1.5f) : new Vector3f(1f, 1f, 1f);
-        player.showEntity(JavaPlugin.getPlugin(Champions.class), display);
+        player.showEntity(champions, display);
 
         List<EntityData<?>> items = List.of(
                 new EntityData<>(22, EntityDataTypes.INT, color.asRGB()),
@@ -91,6 +91,6 @@ public class Soul {
 
     public void hide(Player player) {
         UtilPlayer.setGlowing(player, display, false);
-        player.hideEntity(JavaPlugin.getPlugin(Champions.class), display);
+        player.hideEntity(champions, display);
     }
 }

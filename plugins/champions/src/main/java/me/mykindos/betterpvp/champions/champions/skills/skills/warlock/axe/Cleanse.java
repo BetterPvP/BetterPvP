@@ -134,7 +134,7 @@ public class Cleanse extends Skill implements InteractSkill, CooldownSkill, List
         UtilPlayer.slowHealth(champions, player, -healthReduction, 5, false);
         UtilServer.callEvent(new EffectClearEvent(player));
 
-        BloodCircleEffect.runEffect(player.getLocation().add(new Vector(0, 0.1, 0)), getRange(level), Color.fromRGB(255, 255, 150), Color.fromRGB(150, 255, 200));
+        BloodCircleEffect.runEffect(champions, player.getLocation().add(new Vector(0, 0.1, 0)), getRange(level), Color.fromRGB(255, 255, 150), Color.fromRGB(150, 255, 200));
         final Collection<Player> receivers = player.getWorld().getNearbyPlayers(player.getLocation(), 48);
         // Create icon
         double div = 0.5;

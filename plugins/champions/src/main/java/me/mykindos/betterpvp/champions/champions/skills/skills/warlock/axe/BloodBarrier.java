@@ -209,7 +209,7 @@ public class BloodBarrier extends Skill implements InteractSkill, CooldownSkill,
 
         UtilPlayer.slowHealth(champions, player, -healthReduction, 5, false);
 
-        BloodCircleEffect.runEffect(player.getLocation().add(new Vector(0, 0.1, 0)), getRange(level), Color.fromRGB(255, 0, 0), Color.fromRGB(255, 100, 0));
+        BloodCircleEffect.runEffect(champions, player.getLocation().add(new Vector(0, 0.1, 0)), getRange(level), Color.fromRGB(255, 0, 0), Color.fromRGB(255, 100, 0));
 
         // Create icon
         final Location cp = player.getLocation().add(new Vector(0, 0.1, 0));

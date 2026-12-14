@@ -25,7 +25,6 @@ import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -36,13 +35,15 @@ public class DashInteraction extends CooldownInteraction implements DisplayedInt
 
     private final EffectManager effectManager;
     private final Config config;
+    private final Champions champions;
 
     private double invulnerabilitySeconds = 0.5;
     private double strength = 1.0;
     private double cooldown = 2.0;
 
-    public DashInteraction(CooldownManager cooldownManager, EffectManager effectManager, Config config) {
+    public DashInteraction(Champions champions, CooldownManager cooldownManager, EffectManager effectManager, Config config) {
         super("dodge", cooldownManager);
+        this.champions = champions;
         this.effectManager = effectManager;
         this.config = config;
     }
@@ -110,7 +111,7 @@ public class DashInteraction extends CooldownInteraction implements DisplayedInt
         new SoundEffect(Sound.ITEM_TRIDENT_RIPTIDE_3, 0.8f, 0.3F).play(entity.getLocation());
 
         if (success) {
-            UtilServer.repeatTask(JavaPlugin.getPlugin(Champions.class), run -> {
+            UtilServer.repeatTask(champions, run -> {
                 if (!entity.isValid()) {
                     return false;
                 }

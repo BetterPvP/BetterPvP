@@ -60,7 +60,7 @@ public class RunedPickaxe extends BaseItem implements Reloadable {
                 ItemGroup.TOOL,
                 ItemRarity.EPIC);
         this.progression = progression;
-        this.instantMineInteraction = new InstantMineInteraction(cooldownManager, clientManager, itemFactory,
+        this.instantMineInteraction = new InstantMineInteraction(progression, cooldownManager, clientManager, itemFactory,
                 20.0, 7.0, BlockGroups.STONES);
 
         addBaseComponent(InteractionContainerComponent.builder()

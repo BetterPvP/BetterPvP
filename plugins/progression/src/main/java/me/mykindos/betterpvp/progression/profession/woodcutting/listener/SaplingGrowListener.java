@@ -10,16 +10,17 @@ import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.StructureGrowEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 
 @Singleton
 public class SaplingGrowListener implements Listener {
 
     private final BlockTagManager blockTagManager;
+    private final Progression progression;
 
     @Inject
-    public SaplingGrowListener(BlockTagManager blockTagManager) {
+    public SaplingGrowListener(BlockTagManager blockTagManager, Progression progression) {
         this.blockTagManager = blockTagManager;
+        this.progression = progression;
     }
 
     /**
@@ -31,7 +32,7 @@ public class SaplingGrowListener implements Listener {
         if (event.isCancelled()) return;
         Block block = event.getLocation().getBlock();
 
-        UtilServer.runTaskLaterAsync(JavaPlugin.getPlugin(Progression.class), () -> {
+        UtilServer.runTaskLaterAsync(progression, () -> {
             blockTagManager.removeBlockTag(block, BlockTags.PLAYER_MANIPULATED.getTag());
         }, 1L);
     }

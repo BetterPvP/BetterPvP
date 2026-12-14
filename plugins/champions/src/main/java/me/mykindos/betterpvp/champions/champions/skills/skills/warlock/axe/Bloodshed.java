@@ -123,7 +123,7 @@ public class Bloodshed extends Skill implements InteractSkill, CooldownSkill, He
         }
         UtilPlayer.slowHealth(champions, player, -healthReduction, 5, false);
 
-        BloodCircleEffect.runEffect(player.getLocation().add(new Vector(0, 0.1, 0)), getRadius(level), Color.fromRGB(255, 150, 255), Color.fromRGB(255, 100, 100));
+        BloodCircleEffect.runEffect(champions, player.getLocation().add(new Vector(0, 0.1, 0)), getRadius(level), Color.fromRGB(255, 150, 255), Color.fromRGB(255, 100, 100));
         final Collection<Player> receivers = player.getWorld().getNearbyPlayers(player.getLocation(), 48);
         new BukkitRunnable() {
             int t = 0;

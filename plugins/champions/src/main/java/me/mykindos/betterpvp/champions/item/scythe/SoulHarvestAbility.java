@@ -53,7 +53,6 @@ import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Transformation;
@@ -177,7 +176,7 @@ public class SoulHarvestAbility extends AbstractInteraction implements Listener,
             } else {
                 data.playHarvest(soul);
                 souls.remove(soul.getUniqueId());
-                Bukkit.getScheduler().runTaskLater(JavaPlugin.getPlugin(Champions.class), soul.getDisplay()::remove, 2);
+                Bukkit.getScheduler().runTaskLater(champions, soul.getDisplay()::remove, 2);
             }
             return InteractionResult.Success.ADVANCE;
         } else if (target != null && !target.isHarvesting()) {
@@ -242,7 +241,7 @@ public class SoulHarvestAbility extends AbstractInteraction implements Listener,
                         prev.getGamer().getActionBar().add(350, actionBar);
                         return prev;
                     }
-                    final ScytheData data = new ScytheData(scythe, clientManager.search().online(playerId).orElseThrow().getGamer());
+                    final ScytheData data = new ScytheData(scythe, clientManager.search().online(playerId).orElseThrow().getGamer(), champions);
                     data.getGamer().getActionBar().add(350, actionBar);
                     return data;
                 });
@@ -548,7 +547,7 @@ public class SoulHarvestAbility extends AbstractInteraction implements Listener,
             spawned.setTransformation(transformation);
             spawned.setItemStack(new ItemStack(Material.SKELETON_SKULL));
         });
-        final Soul soul = new Soul(display, entity.getUniqueId(), location, time, soulCount);
+        final Soul soul = new Soul(display, entity.getUniqueId(), location, time, soulCount, champions);
         souls.put(soul.getUniqueId(), soul);
 
         // Show to everyone who can see the soul

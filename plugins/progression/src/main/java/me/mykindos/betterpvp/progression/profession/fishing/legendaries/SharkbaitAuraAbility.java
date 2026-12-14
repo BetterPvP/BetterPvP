@@ -27,7 +27,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -140,7 +139,7 @@ public class SharkbaitAuraAbility extends AbstractInteraction implements Listene
                     currentRadius += 0.2;
                     i++;
                 }
-            }.runTaskTimer(JavaPlugin.getPlugin(Progression.class), 0, 1);
+            }.runTaskTimer(progression, 0, 1);
         }
     }
 

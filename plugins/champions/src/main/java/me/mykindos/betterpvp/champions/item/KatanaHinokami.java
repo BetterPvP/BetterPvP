@@ -69,16 +69,16 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
         this.battoDoCooldown = new ConfigEntry<>(config, "batto_do.cooldown", Double.class, 10.0d);
 
         // Interactions with forked config
-        this.dashInteraction = new DashInteraction(cooldownManager, effectManager, config.fork("dash"));
-        this.hardSlashInteraction = new HardSlashInteraction(cooldownManager, config.fork("hard-slash"),
+        this.dashInteraction = new DashInteraction(champions, cooldownManager, effectManager, config.fork("dash"));
+        this.hardSlashInteraction = new HardSlashInteraction(champions, cooldownManager, config.fork("hard-slash"),
                 damageEventProcessor);
-        this.battoDoInteraction = new BattoDoInteraction(config.fork("batto_do"), damageEventProcessor);
+        this.battoDoInteraction = new BattoDoInteraction(champions, config.fork("batto_do"), damageEventProcessor);
 
-        addBaseComponent(buildInteractions(cooldownManager));
+        addBaseComponent(buildInteractions(champions, cooldownManager));
         addBaseComponent(TooltipSpriteComponent.of("\uE006"));
     }
 
-    private InteractionContainerComponent buildInteractions(CooldownManager cooldownManager) {
+    private InteractionContainerComponent buildInteractions(Champions champions, CooldownManager cooldownManager) {
         // Utility interactions
         final SoundInteraction slashSFX = SoundInteraction.of(
                 new SoundEffect(Sound.ENTITY_BLAZE_BURN, 2f, 1.4f),
@@ -87,10 +87,10 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
         final FilterInteraction meleeDamageFilter = FilterInteraction.meleeDamage();
 
         // VFX interactions
-        final VFXInteraction slashFX = createSlashVFX();
-        final VFXInteraction hitFX = createHitVFX();
-        final VFXInteraction hardSlashFX = createHardSlashVFX();
-        final VFXInteraction battoDoFX = createBattoDoVFX();
+        final VFXInteraction slashFX = createSlashVFX(champions);
+        final VFXInteraction hitFX = createHitVFX(champions);
+        final VFXInteraction hardSlashFX = createHardSlashVFX(champions);
+        final VFXInteraction battoDoFX = createBattoDoVFX(champions);
 
         // Selector for primary attack
         final SelectorInteraction slashSelector = new SelectorInteraction(this::slashDamage);
@@ -98,7 +98,7 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
 
         // Batto-Do prepare interaction
         final BattoDoInteraction.PrepareInteraction prepareInteraction =
-                new BattoDoInteraction.PrepareInteraction(cooldownManager, battoDoCooldown);
+                new BattoDoInteraction.PrepareInteraction(champions, cooldownManager, battoDoCooldown);
 
         return InteractionContainerComponent.builder()
                 // Dash (Right Click)
@@ -129,8 +129,8 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
                 .build();
     }
 
-    private VFXInteraction createSlashVFX() {
-        final VFXInteraction vfx = new VFXInteraction("lsi_kaen_slash", 15L);
+    private VFXInteraction createSlashVFX(Champions champions) {
+        final VFXInteraction vfx = new VFXInteraction(champions, "lsi_kaen_slash", 15L);
         vfx.setLocationMutator((actor, context) ->
                 actor.getEntity().getLocation().add(actor.getEntity().getLocation().getDirection().multiply(0.5)));
         vfx.setModelConsumer(model ->
@@ -138,8 +138,8 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
         return vfx;
     }
 
-    private VFXInteraction createHitVFX() {
-        final VFXInteraction vfx = new VFXInteraction("lsi_kaen_hit", 10L);
+    private VFXInteraction createHitVFX(Champions champions) {
+        final VFXInteraction vfx = new VFXInteraction(champions, "lsi_kaen_hit", 10L);
         vfx.setLocationMutator((actor, context) -> {
             final Entity damagee = context.get(DAMAGE_EVENT).orElseThrow().getDamagee();
             final Vector direction = damagee.getLocation().toVector().subtract(actor.getLocation().toVector()).normalize();
@@ -150,8 +150,8 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
         return vfx;
     }
 
-    private VFXInteraction createHardSlashVFX() {
-        final VFXInteraction vfx = new VFXInteraction("lsi_kaen_hard_slash", 15L);
+    private VFXInteraction createHardSlashVFX(Champions champions) {
+        final VFXInteraction vfx = new VFXInteraction(champions, "lsi_kaen_hard_slash", 15L);
         vfx.setModelConsumer(model -> {
             model.setScale(1.2);
             ModelEngineHelper.playAnimation(model, "animation");
@@ -159,8 +159,8 @@ public class KatanaHinokami extends WeaponItem implements Reloadable {
         return vfx;
     }
 
-    private VFXInteraction createBattoDoVFX() {
-        final VFXInteraction vfx = new VFXInteraction("lsi_kaen_batto", 20L);
+    private VFXInteraction createBattoDoVFX(Champions champions) {
+        final VFXInteraction vfx = new VFXInteraction(champions, "lsi_kaen_batto", 20L);
         vfx.setModelConsumer(model -> {
             model.setScale(1.0);
             ModelEngineHelper.playAnimation(model, "animation", 0.2f);

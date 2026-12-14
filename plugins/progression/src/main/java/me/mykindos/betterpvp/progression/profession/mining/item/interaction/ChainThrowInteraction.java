@@ -22,7 +22,6 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -70,7 +69,7 @@ public class ChainThrowInteraction extends CooldownInteraction implements Displa
     @Setter
     private Supplier<Material> oreSupplier = () -> null;
 
-    public ChainThrowInteraction(ExplosiveExcavationInteraction explosiveExcavation, CooldownManager cooldownManager,
+    public ChainThrowInteraction(Progression progression, ExplosiveExcavationInteraction explosiveExcavation, CooldownManager cooldownManager,
                                  ItemFactory itemFactory, BaseItem heldItem,
                                  double cooldown, double aliveTime, double speed,
                                  double explosionInterval, int explosionRadius, double oreChance,
@@ -88,8 +87,7 @@ public class ChainThrowInteraction extends CooldownInteraction implements Displa
         this.maxBounces = maxBounces;
         this.allowRecall = allowRecall;
 
-        Progression plugin = JavaPlugin.getPlugin(Progression.class);
-        UtilServer.runTaskTimer(plugin, this::tickProjectiles, 0L, 1L);
+        UtilServer.runTaskTimer(progression, this::tickProjectiles, 0L, 1L);
     }
 
     @Override

@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.core.item.component.impl.stat.TestStatTypes;
 import me.mykindos.betterpvp.core.item.component.serialization.impl.StatContainerSerializer;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataContainer;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -91,7 +90,6 @@ class StatSerializationTest {
     }
 
     @Test
-    @Disabled("CLANS-255: an integer stat can read back one lower than it was saved")
     @DisplayName("an integer stat in the middle of its range comes back unchanged")
     void anIntegerStatInTheMiddleRoundTrips() {
         final ItemInstance item = itemWithBase(new ItemStat<>(SLOTS, 50, 0, 100));

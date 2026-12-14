@@ -37,7 +37,7 @@ public class ClanWrapperStat extends ClansStat implements IWrapperStat {
         ClanWrapperStat.ClanWrapperStatBuilder<?, ?> builder = builder();
         Preconditions.checkArgument(statType.equals(TYPE));
         builder.clanName(data.getString("clanName"));
-        builder.clanId(data.optLongObject("clanName", null));
+        builder.clanId(data.optLongObject("clanId", null));
         JSONObject wrappedData = data.getJSONObject("wrappedStat");
         builder.wrappedStat(stats.getStatForStatData(wrappedData.getString("statType"), wrappedData));
         return builder.build();

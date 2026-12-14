@@ -8,7 +8,9 @@ import me.mykindos.betterpvp.core.item.ItemRarity;
 import me.mykindos.betterpvp.core.item.component.impl.purity.ItemPurity;
 import me.mykindos.betterpvp.core.item.component.impl.purity.PurityComponent;
 import me.mykindos.betterpvp.core.item.renderer.ItemNameRenderer;
+import me.mykindos.betterpvp.core.locale.TranslationService;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TranslatableComponent;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -25,6 +27,8 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -42,6 +46,8 @@ class SalvageStationListenerTest {
 
     // The confirmation menu's first yes button
     private static final int YES = 10;
+    // The item in the middle that holds the description
+    private static final int TITLE = 22;
 
     private final ItemFactory items = mock(ItemFactory.class);
     private final SalvageService salvage = mock(SalvageService.class);
@@ -98,6 +104,28 @@ class SalvageStationListenerTest {
         assertEquals(0, sword.getAmount());
         assertEquals(3, ingots());
         assertNotNull(player.nextComponentMessage());
+    }
+
+    @Test
+    @DisplayName("the confirmation names the gear and what it gives in the player's language")
+    void confirmationIsTranslated() {
+        TranslationService.translator().registerBundle(getClass().getClassLoader(), "translations.core");
+        hold(Material.DIAMOND_SWORD, ItemRarity.EPIC, null);
+
+        click(Action.RIGHT_CLICK_BLOCK, EquipmentSlot.HAND, stonecutter);
+
+        final List<Component> lore = MenuWindows.shown(player).getItem(TITLE).lore();
+        assertNotNull(lore);
+        assertEquals(List.of("core.salvage.confirm.1", "core.salvage.confirm.2"),
+                lore.stream().map(SalvageStationListenerTest::firstKey).toList());
+    }
+
+    private static String firstKey(Component component) {
+        if (component instanceof TranslatableComponent translatable) {
+            return translatable.key();
+        }
+        return component.children().stream().map(SalvageStationListenerTest::firstKey)
+                .filter(Objects::nonNull).findFirst().orElse(null);
     }
 
     @Test

@@ -99,7 +99,8 @@ public class PlayerName implements Listener {
 
             if (receiverClan.isPresent()) {
                 if (relation == ClanRelation.ENEMY) {
-                    team.suffix(clanDominance.getSimpleDominanceString(clan, receiverClan.get()));
+                    // The viewer's standing against this player's clan
+                    team.suffix(clanDominance.getSimpleDominanceString(receiverClan.get(), clan));
                 }
             }
 

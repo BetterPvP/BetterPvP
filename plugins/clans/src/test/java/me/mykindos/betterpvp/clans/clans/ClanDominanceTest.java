@@ -76,7 +76,7 @@ class ClanDominanceTest {
     }
 
     @Test
-    void theShortTagShowsTheEnemysDominanceOverTheClan() {
+    void theShortTagShowsTheClansStandingWithTheSameSignAsTheFullOne() {
         final Clan wolves = clan("Wolves");
         final Clan bears = clan("Bears");
         final ClanEnemy wolvesOnBears = enemies(wolves, bears);
@@ -84,17 +84,24 @@ class ClanDominanceTest {
 
         assertEquals(Component.text(" 0", NamedTextColor.WHITE), dominance.getSimpleDominanceString(wolves, bears));
 
-        bearsOnWolves.setDominance(40);
-        assertEquals(Component.text(" +40.0%", NamedTextColor.GREEN),
-                dominance.getSimpleDominanceString(wolves, bears));
-        bearsOnWolves.setDominance(96);
-        assertEquals(Component.text(" +96.0%", NamedTextColor.LIGHT_PURPLE),
-                dominance.getSimpleDominanceString(wolves, bears), "Their next kill pillages");
-
-        bearsOnWolves.setDominance(0);
         wolvesOnBears.setDominance(40);
-        assertEquals(Component.text(" -40.0%", NamedTextColor.DARK_RED),
-                dominance.getSimpleDominanceString(wolves, bears));
+        assertEquals(Component.text(" +40.0%", NamedTextColor.GREEN),
+                dominance.getSimpleDominanceString(wolves, bears), "Wolves are ahead");
+        assertEquals("<gray> (<green>+40.0%<gray>)", dominance.getDominanceString(wolves, bears), "The full tag agrees");
+        assertEquals(Component.text(" -40.0%", NamedTextColor.RED),
+                dominance.getSimpleDominanceString(bears, wolves), "Bears are behind");
+        assertEquals("<gray> (<red>-40.0%<gray>)", dominance.getDominanceString(bears, wolves), "The full tag agrees");
+
+        wolvesOnBears.setDominance(96);
+        assertEquals(Component.text(" +96.0%", NamedTextColor.LIGHT_PURPLE),
+                dominance.getSimpleDominanceString(wolves, bears), "The wolves' next kill pillages");
+        assertEquals(Component.text(" -96.0%", NamedTextColor.LIGHT_PURPLE),
+                dominance.getSimpleDominanceString(bears, wolves), "The bears are one death from a pillage");
+
+        wolvesOnBears.setDominance(0);
+        bearsOnWolves.setDominance(40);
+        assertEquals(Component.text(" -40.0%", NamedTextColor.RED),
+                dominance.getSimpleDominanceString(wolves, bears), "Bears are ahead");
         assertEquals(Component.empty(), dominance.getSimpleDominanceString(wolves, clan("Foxes")), "Not enemies");
     }
 

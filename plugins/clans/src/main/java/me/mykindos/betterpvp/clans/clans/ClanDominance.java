@@ -198,16 +198,17 @@ public class ClanDominance {
             if (theirEnemy.getDominance() == 0 && enemy.getDominance() == 0) {
                 return Component.text(" 0", NamedTextColor.WHITE);
             }
-            if (theirEnemy.getDominance() > 0) {
-                boolean nextKillDoms = theirEnemy.getDominance()
-                        + getDominanceForKill(clan.getSquadCount(), enemyClan.getSquadCount()) >= 100;
-                return Component.text(" +" + theirEnemy.getDominance() + "%",
-                        nextKillDoms ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.GREEN);
-            } else {
+            // Same sign and colour as getDominanceString: plus when the clan is ahead of the enemy
+            if (enemy.getDominance() > 0) {
                 boolean nextKillDoms = enemy.getDominance()
                         + getDominanceForKill(enemyClan.getSquadCount(), clan.getSquadCount()) >= 100;
-                return Component.text(" -" + enemy.getDominance() + "%",
-                        nextKillDoms ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.DARK_RED);
+                return Component.text(" +" + enemy.getDominance() + "%",
+                        nextKillDoms ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.GREEN);
+            } else {
+                boolean nextKillDoms = theirEnemy.getDominance()
+                        + getDominanceForKill(clan.getSquadCount(), enemyClan.getSquadCount()) >= 100;
+                return Component.text(" -" + theirEnemy.getDominance() + "%",
+                        nextKillDoms ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.RED);
             }
 
         }

@@ -17,7 +17,6 @@ import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
 import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,13 +36,15 @@ public class VFXInteraction extends AbstractInteraction {
 
     private final String modelId;
     private final long tickTimeout;
+    private final Champions champions;
     @Getter(AccessLevel.NONE)
     private Consumer<ActiveModel> modelConsumer = model -> {};
     @Getter(AccessLevel.NONE)
     private Consumer<ModeledEntity> entityConsumer = entity -> {};
 
-    public VFXInteraction(String modelId, long tickTimeout) {
+    public VFXInteraction(Champions champions, String modelId, long tickTimeout) {
         super("vfx");
+        this.champions = champions;
         this.modelId = modelId;
         this.tickTimeout = tickTimeout;
     }
@@ -69,7 +70,7 @@ public class VFXInteraction extends AbstractInteraction {
         });
 
         // Schedule it's disappearance
-        UtilServer.runTaskLater(JavaPlugin.getPlugin(Champions.class), () -> {
+        UtilServer.runTaskLater(champions, () -> {
              dummy.setRemoved(true);
         }, tickTimeout);
 

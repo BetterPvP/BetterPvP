@@ -30,7 +30,6 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -52,12 +51,12 @@ public class SkyforgedAscent extends CooldownInteraction implements DisplayedInt
     private final ItemFactory itemFactory;
     private final ClientManager clientManager;
 
-    public SkyforgedAscent(EffectManager effectManager, CooldownManager cooldownManager, ItemFactory itemFactory, ClientManager clientManager) {
+    public SkyforgedAscent(Champions champions, EffectManager effectManager, CooldownManager cooldownManager, ItemFactory itemFactory, ClientManager clientManager) {
         super("skyforged_ascent", cooldownManager);
         this.effectManager = effectManager;
         this.itemFactory = itemFactory;
         this.clientManager = clientManager;
-        Bukkit.getPluginManager().registerEvents(this, JavaPlugin.getPlugin(Champions.class));
+        Bukkit.getPluginManager().registerEvents(this, champions);
     }
 
     @Override

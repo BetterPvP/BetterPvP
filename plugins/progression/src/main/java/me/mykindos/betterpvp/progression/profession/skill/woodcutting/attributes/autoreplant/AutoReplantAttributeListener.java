@@ -12,7 +12,6 @@ import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Set;
 
@@ -30,11 +29,14 @@ public class AutoReplantAttributeListener implements Listener {
 
     private final WoodcuttingAutoReplantAttribute autoReplantAttribute;
     private final BlockTagManager blockTagManager;
+    private final Progression progression;
 
     @Inject
-    public AutoReplantAttributeListener(WoodcuttingAutoReplantAttribute autoReplantAttribute, BlockTagManager blockTagManager) {
+    public AutoReplantAttributeListener(WoodcuttingAutoReplantAttribute autoReplantAttribute, BlockTagManager blockTagManager,
+                                        Progression progression) {
         this.autoReplantAttribute = autoReplantAttribute;
         this.blockTagManager = blockTagManager;
+        this.progression = progression;
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -48,7 +50,7 @@ public class AutoReplantAttributeListener implements Listener {
         if (sapling == null) return;
         if (!COMPATIBLE_SOIL.contains(logBlock.getRelative(0, -1, 0).getType())) return;
 
-        UtilServer.runTaskLater(JavaPlugin.getPlugin(Progression.class), () -> {
+        UtilServer.runTaskLater(progression, () -> {
             if (!logBlock.isEmpty()) return;
             if (!UtilInventory.remove(event.getPlayer(), sapling, 1)) return;
 

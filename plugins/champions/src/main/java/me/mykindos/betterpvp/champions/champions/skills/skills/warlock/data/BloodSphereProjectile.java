@@ -24,7 +24,6 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
@@ -61,12 +60,13 @@ public final class BloodSphereProjectile extends Projectile {
     private final ChargeData charge;
     private double damageDealt;
     private final DamageEventProcessor damageEventProcessor;
+    private final Champions champions;
 
     public BloodSphereProjectile(@NotNull Player caster, double hitboxSize, Location location, long expireTime,
                                  float growthPerSecond, double maxDamage, double damagePerSecond, double applyRadius,
                                  double impactHealthMultiplier, double passiveSpeed, double applySpeed,
                                  double healthSeconds, double mobHealthModifier, Skill skill,
-                                 DamageEventProcessor damageEventProcessor) {
+                                 DamageEventProcessor damageEventProcessor, Champions champions) {
         super(caster, hitboxSize, location, expireTime);
         this.damagePerApply = (APPLY_INTERVAL / 1000d) * damagePerSecond;
         this.maxDamage = maxDamage;
@@ -81,6 +81,7 @@ public final class BloodSphereProjectile extends Projectile {
         this.skill = skill;
         charge.setSoundInterval(APPLY_INTERVAL);
         this.damageEventProcessor = damageEventProcessor;
+        this.champions = champions;
     }
 
     @Override
@@ -166,7 +167,7 @@ public final class BloodSphereProjectile extends Projectile {
             new SoundEffect(Sound.BLOCK_CONDUIT_ACTIVATE, 2f, 1f).play(location);
 
             final double gained = this.damageDealt * this.impactHealthMultiplier;
-            UtilPlayer.slowHealth(JavaPlugin.getPlugin(Champions.class), caster, gained, (int) (healthSeconds * 20), true);
+            UtilPlayer.slowHealth(champions, caster, gained, (int) (healthSeconds * 20), true);
             UtilMessage.message(caster, NAME, "champions.skill.gained-health", Component.text(UtilFormat.formatNumber(gained), NamedTextColor.YELLOW));
             this.markForRemoval = true;
         }

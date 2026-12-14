@@ -17,7 +17,6 @@ import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
@@ -34,6 +33,7 @@ public class ScytheData {
 
     private final ScytheOfTheFallenLord scythe;
     private final @NotNull Gamer gamer;
+    private final Champions champions;
     private final ChargeData chargeData = new ChargeData(0);
     private long nextSoulExpiry = -999;
     private long lastHarvestStart = -999;
@@ -206,7 +206,7 @@ public class ScytheData {
                             .spawn();
                 }
             }
-        }.runTaskTimer(JavaPlugin.getPlugin(Champions.class), 0L, 2L);
+        }.runTaskTimer(champions, 0L, 2L);
 
         // Sounds
         final float pitch = 2 * ((float) getSoulCount() / scythe.getSoulHarvestAbility().getMaxSouls());

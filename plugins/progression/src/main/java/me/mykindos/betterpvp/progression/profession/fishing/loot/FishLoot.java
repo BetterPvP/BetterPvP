@@ -23,7 +23,6 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
 
 import java.util.UUID;
@@ -49,6 +48,8 @@ import java.util.function.Predicate;
 @EqualsAndHashCode(callSuper = true)
 public final class FishLoot extends Loot<Fish, Item> {
 
+    @EqualsAndHashCode.Exclude
+    private final Progression progression;
     private final ItemFactory itemFactory;
     private final NamespacedKey itemKey;
     private final String displayName;
@@ -63,10 +64,11 @@ public final class FishLoot extends Loot<Fish, Item> {
     @EqualsAndHashCode.Exclude
     private Fish currentFish;
 
-    public FishLoot(ItemFactory itemFactory, NamespacedKey itemKey, String displayName,
+    public FishLoot(Progression progression, ItemFactory itemFactory, NamespacedKey itemKey, String displayName,
                     int minWeight, int maxWeight,
                     ReplacementStrategy replacementStrategy, Predicate<LootContext> condition) {
         super(replacementStrategy, condition);
+        this.progression = progression;
         this.itemFactory = itemFactory;
         this.itemKey = itemKey;
         this.displayName = displayName;
@@ -116,7 +118,6 @@ public final class FishLoot extends Loot<Fish, Item> {
         final BaseItem baseItem = itemFactory.getItemRegistry().getItem(itemKey);
         Preconditions.checkNotNull(baseItem, "FishLoot: item key not found in registry: " + itemKey);
 
-        final Progression progression = JavaPlugin.getPlugin(Progression.class);
         // Reel-in vector pointing from the hook back toward the player, mirroring the
         // velocity Minecraft applies to the natural fishing-rod caught Item entity.
         final Vector reelVelocity;

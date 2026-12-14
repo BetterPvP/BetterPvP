@@ -45,7 +45,7 @@ class FishingFlowTest {
     @Test
     void aCaughtFishGrantsExperienceByWeightAndIsStored() {
         final FishingHandler fishing = harness.getComponent().fishingHandler();
-        final FishLoot loot = new FishLoot(fishing.getItemFactory(), new NamespacedKey("progression", "trout"), "Trout",
+        final FishLoot loot = new FishLoot(harness.getPlugin(), fishing.getItemFactory(), new NamespacedKey("progression", "trout"), "Trout",
                 20, 20, ReplacementStrategy.UNSET, context -> true);
         final LootContext context = new LootContext(LootSession.newSession(List.of(), player), player.getLocation(),
                 LootSource.of("Fishing", "fishing:catch"));

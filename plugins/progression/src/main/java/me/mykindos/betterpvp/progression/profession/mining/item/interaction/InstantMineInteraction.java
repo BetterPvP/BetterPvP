@@ -36,7 +36,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDamageEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -59,7 +58,7 @@ public class InstantMineInteraction extends CooldownInteraction implements Displ
     private final ItemFactory itemFactory;
     private final Progression plugin;
 
-    public InstantMineInteraction(CooldownManager cooldownManager, ClientManager clientManager,
+    public InstantMineInteraction(Progression plugin, CooldownManager cooldownManager, ClientManager clientManager,
                                    ItemFactory itemFactory, double cooldown, double duration,
                                    BlockMatcher targetBlocks) {
         super("Instant Mine", cooldownManager);
@@ -68,7 +67,7 @@ public class InstantMineInteraction extends CooldownInteraction implements Displ
         this.targetBlocks = targetBlocks;
         this.clientManager = clientManager;
         this.itemFactory = itemFactory;
-        this.plugin = JavaPlugin.getPlugin(Progression.class);
+        this.plugin = plugin;
         Bukkit.getPluginManager().registerEvents(new InstantMineListener(), plugin);
     }
 

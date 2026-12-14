@@ -20,7 +20,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -35,10 +34,10 @@ public class FeatherFeetAbility extends AbstractInteraction implements Displayed
     @EqualsAndHashCode.Exclude
     private final ItemFactory itemFactory;
 
-    public FeatherFeetAbility(ItemFactory itemFactory) {
+    public FeatherFeetAbility(Champions champions, ItemFactory itemFactory) {
         super("feather_feet");
         this.itemFactory = itemFactory;
-        Bukkit.getPluginManager().registerEvents(this, JavaPlugin.getPlugin(Champions.class));
+        Bukkit.getPluginManager().registerEvents(this, champions);
     }
 
     @Override

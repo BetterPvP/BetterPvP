@@ -5,13 +5,12 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.Collection;
 
 public class BloodCircleEffect {
-    public static void runEffect(Location center, final double radius, Color color1, Color color2) {
+    public static void runEffect(Champions champions, Location center, final double radius, Color color1, Color color2) {
         new BukkitRunnable() {
             final Collection<Player> receivers = center.getWorld().getNearbyPlayers(center, 48);
             double currentRadius = radius - 3.5;
@@ -32,7 +31,7 @@ public class BloodCircleEffect {
                 currentRadius += 0.2;
                 i++;
             }
-        }.runTaskTimer(JavaPlugin.getPlugin(Champions.class), 0, 1);
+        }.runTaskTimer(champions, 0, 1);
     }
 
     private static void createCircle(Location center, final double radius, int modulusRange, Collection<Player> receivers, int angleFreq, Color color1, Color color2) {

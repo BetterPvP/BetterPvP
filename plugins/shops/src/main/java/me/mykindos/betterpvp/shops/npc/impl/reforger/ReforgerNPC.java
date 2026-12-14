@@ -20,7 +20,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 public class ReforgerNPC extends ModeledNPC implements Actor {
 
@@ -33,9 +32,9 @@ public class ReforgerNPC extends ModeledNPC implements Actor {
     private final String skinBlueprint;
     private ActiveModel model;
 
-    public ReforgerNPC(SceneObjectFactory factory, Provider<ModelEngineScriptDispatcher> dispatcher, PurityReforgeBiasRegistry biasRegistry, ItemFactory itemFactory, String roleName, String shopkeeperName, String skinBlueprint) {
+    public ReforgerNPC(Shops plugin, SceneObjectFactory factory, Provider<ModelEngineScriptDispatcher> dispatcher, PurityReforgeBiasRegistry biasRegistry, ItemFactory itemFactory, String roleName, String shopkeeperName, String skinBlueprint) {
         super(factory);
-        this.plugin = JavaPlugin.getPlugin(Shops.class);
+        this.plugin = plugin;
         this.dispatcher = dispatcher;
         this.biasRegistry = biasRegistry;
         this.itemFactory = itemFactory;

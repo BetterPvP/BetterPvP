@@ -33,7 +33,7 @@ public class Progression extends BPvPPlugin {
             final String displayName = obj.get("displayName").getAsString();
             final int minWeight = obj.get("minWeight").getAsInt();
             final int maxWeight = obj.get("maxWeight").getAsInt();
-            return new FishLoot(core.getServices().itemFactory(), itemKey, displayName, minWeight, maxWeight, strategy, ctx -> true);
+            return new FishLoot(this, core.getServices().itemFactory(), itemKey, displayName, minWeight, maxWeight, strategy, ctx -> true);
         });
     }
 

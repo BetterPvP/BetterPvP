@@ -19,7 +19,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -52,7 +51,7 @@ public class BuildListener implements Listener {
         // A networked server's handoff flushes them too as it lets the player go, and whichever runs first saves them
         buildManager.flush(UUID.fromString(event.getClient().getUuid()));
         //cleanup build after a player logouts, ensuring that this is still valid during the full ClientQuitEvent
-        UtilServer.runTaskLater(JavaPlugin.getPlugin(Champions.class), () -> {
+        UtilServer.runTaskLater(champions, () -> {
             buildManager.unload(event.getClient().getUuid());
         }, 1L);
     }

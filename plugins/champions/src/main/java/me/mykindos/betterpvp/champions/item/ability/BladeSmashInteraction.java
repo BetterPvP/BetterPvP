@@ -30,7 +30,6 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -53,9 +52,11 @@ public class BladeSmashInteraction extends SelectorInteraction {
     private double damage;
     private double fireSeconds;
     private final DamageEventProcessor damageEventProcessor;
+    private final Champions champions;
 
-    public BladeSmashInteraction(DamageEventProcessor damageEventProcessor) {
+    public BladeSmashInteraction(Champions champions, DamageEventProcessor damageEventProcessor) {
         super(null);
+        this.champions = champions;
         this.setSelector(entity -> ShapeEntitySelector.cylinder(new EntityOrigin(entity, false), radius, 0.4)
                 .withFilter(EntityFilters.combatEnemies()));
         this.damageEventProcessor = damageEventProcessor;
@@ -93,7 +94,7 @@ public class BladeSmashInteraction extends SelectorInteraction {
             }
 
             // Sound
-            UtilServer.repeatTask(JavaPlugin.getPlugin(Champions.class), run -> {
+            UtilServer.repeatTask(champions, run -> {
                 new SoundEffect(Sound.ENTITY_ENDER_DRAGON_FLAP, 2f, 1f).play(center);
                 return true;
             }, 2, 2L);
@@ -136,13 +137,13 @@ public class BladeSmashInteraction extends SelectorInteraction {
                 redstoneParticles.add(particles);
             }
 
-            UtilServer.repeatTask(JavaPlugin.getPlugin(Champions.class), run -> {
+            UtilServer.repeatTask(champions, run -> {
                 redstoneParticles.forEach(ParticleBuilder::spawn);
                 return true;
             }, 2, 10L);
         }
 
-        UtilServer.repeatTask(JavaPlugin.getPlugin(Champions.class), run -> {
+        UtilServer.repeatTask(champions, run -> {
             Particle.LAVA.builder()
                     .count(5)
                     .offset(radius / 2, 0, radius / 2)

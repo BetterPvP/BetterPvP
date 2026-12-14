@@ -24,7 +24,6 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,14 +49,16 @@ public class Heavensplitter extends AbstractInteraction implements Listener, Dis
     private final BaseItem heldItem;
     private final ItemFactory itemFactory;
     private final DamageEventProcessor damageEventProcessor;
+    private final Champions champions;
     private final Map<Player, BoomerangProjectile> projectiles = new HashMap<>();
 
-    public Heavensplitter(BaseItem heldItem, ItemFactory itemFactory, DamageEventProcessor damageEventProcessor) {
+    public Heavensplitter(Champions champions, BaseItem heldItem, ItemFactory itemFactory, DamageEventProcessor damageEventProcessor) {
         super("heavensplitter");
+        this.champions = champions;
         this.heldItem = heldItem;
         this.itemFactory = itemFactory;
-        Bukkit.getPluginManager().registerEvents(this, JavaPlugin.getPlugin(Champions.class));
-        UtilServer.runTaskTimer(JavaPlugin.getPlugin(Champions.class), this::tickProjectiles, 0L, 1L);
+        Bukkit.getPluginManager().registerEvents(this, champions);
+        UtilServer.runTaskTimer(champions, this::tickProjectiles, 0L, 1L);
         this.damageEventProcessor = damageEventProcessor;
     }
 
@@ -106,7 +107,7 @@ public class Heavensplitter extends AbstractInteraction implements Listener, Dis
         // Consume durability
         // Run later because bug idk
         if (itemStack != null) {
-            UtilServer.runTask(JavaPlugin.getPlugin(Champions.class), () -> UtilItem.damageItem(caster, itemStack, 1));
+            UtilServer.runTask(champions, () -> UtilItem.damageItem(caster, itemStack, 1));
         }
         return InteractionResult.Success.ADVANCE;
     }

@@ -128,7 +128,7 @@ public class BloodSphere extends Skill implements CooldownSkill, InteractSkill, 
                 applyTravelSpeed,
                 healthSeconds,
                 mobHealthModifier,
-                this, damageEventProcessor);
+                this, damageEventProcessor, champions);
         projectile.redirect(player.getLocation().getDirection());
         projectiles.put(player, projectile);
         UtilMessage.message(player, getClassType().getDisplayName(), "champions.skill.used", getDisplayName().color(NamedTextColor.GREEN), Component.text(String.valueOf(level), NamedTextColor.GREEN));

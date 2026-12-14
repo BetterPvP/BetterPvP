@@ -41,7 +41,6 @@ import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
@@ -69,9 +68,11 @@ public class BattoDoInteraction extends AbstractInteraction implements Displayed
     private double radius = 4.0;
     private double fireSeconds = 4.0;
     private final DamageEventProcessor damageEventProcessor;
+    private final Champions champions;
 
-    public BattoDoInteraction(Config config, DamageEventProcessor damageEventProcessor) {
+    public BattoDoInteraction(Champions champions, Config config, DamageEventProcessor damageEventProcessor) {
         super("batto_do");
+        this.champions = champions;
         this.config = config;
         this.damageEventProcessor = damageEventProcessor;
     }
@@ -144,14 +145,14 @@ public class BattoDoInteraction extends AbstractInteraction implements Displayed
             }
 
             // FX
-            UtilServer.repeatTask(JavaPlugin.getPlugin(Champions.class), run -> {
+            UtilServer.repeatTask(champions, run -> {
                 new SoundEffect(Sound.ENTITY_LIGHTNING_BOLT_IMPACT, 2f, 1f).play(center);
                 new SoundEffect(Sound.ITEM_TRIDENT_RETURN, 2f, 2).play(center);
                 return true;
             }, 2, 2L);
             new SoundEffect(Sound.ITEM_TRIDENT_THROW, 1f, 2f).play(center);
             new SoundEffect(Sound.ITEM_TRIDENT_RIPTIDE_2, 0.3F, 0.8F).play(center);
-            UtilServer.repeatTask(JavaPlugin.getPlugin(Champions.class), run -> {
+            UtilServer.repeatTask(champions, run -> {
                 Particle.LAVA.builder()
                         .count(5)
                         .offset(radius / 2, 0, radius / 2)
@@ -199,9 +200,11 @@ public class BattoDoInteraction extends AbstractInteraction implements Displayed
         private final NamespacedKey keySneak = new NamespacedKey("champions", "batto_do_sneak");
         private final NamespacedKey keyJump = new NamespacedKey("champions", "batto_do_jump");
         private final ConfigEntry<Double> cooldown;
+        private final Champions champions;
 
-        public PrepareInteraction(@NotNull CooldownManager cooldownManager, ConfigEntry<Double> cooldown) {
+        public PrepareInteraction(Champions champions, @NotNull CooldownManager cooldownManager, ConfigEntry<Double> cooldown) {
             super("batto_do_prepare", "Batto-Do", cooldownManager);
+            this.champions = champions;
             this.cooldown = cooldown;
         }
 
@@ -261,7 +264,7 @@ public class BattoDoInteraction extends AbstractInteraction implements Displayed
                             .receivers(60));
                 }
 
-                UtilServer.repeatTask(JavaPlugin.getPlugin(Champions.class), run -> {
+                UtilServer.repeatTask(champions, run -> {
                     particles.forEach(ParticleBuilder::spawn);
                     return true;
                 }, 4, 3L);

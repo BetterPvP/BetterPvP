@@ -16,15 +16,16 @@ import me.mykindos.betterpvp.game.framework.TeamGame;
 import me.mykindos.betterpvp.game.framework.model.team.Team;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 @Singleton
 public class TeamChatCommand extends Command {
     private final ServerController serverController;
+    private final GamePlugin plugin;
 
     @Inject
-    TeamChatCommand(ServerController serverController) {
+    TeamChatCommand(ServerController serverController, GamePlugin plugin) {
         this.serverController = serverController;
+        this.plugin = plugin;
         aliases.add("tc");
     }
 
@@ -51,7 +52,7 @@ public class TeamChatCommand extends Command {
             return;
         }
         if (args.length > 0) {
-            UtilServer.callEventAsync(JavaPlugin.getPlugin(GamePlugin.class), new ChatSentEvent(player, playerTeam.getTeamChatChannel(), Component.text(UtilFormat.spoofNameForLunar(player.getName()) + ": "),
+            UtilServer.callEventAsync(plugin, new ChatSentEvent(player, playerTeam.getTeamChatChannel(), Component.text(UtilFormat.spoofNameForLunar(player.getName()) + ": "),
                     Component.text(String.join(" ", args))));
             return;
         }

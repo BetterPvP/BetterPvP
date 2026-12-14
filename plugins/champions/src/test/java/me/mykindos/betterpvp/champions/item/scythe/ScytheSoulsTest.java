@@ -19,13 +19,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockito.ArgumentCaptor;
-import org.mockito.MockedStatic;
 
 import java.util.List;
 import java.util.Optional;
@@ -36,10 +34,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -54,28 +50,25 @@ class ScytheSoulsTest {
     private final ItemFactory itemFactory = mock(ItemFactory.class);
     private final Player wielder = mock(Player.class, RETURNS_DEEP_STUBS);
     private ScytheOfTheFallenLord scythe;
+    private final Champions plugin = mock(Champions.class);
     private SoulHarvestAbility ability;
     private ScytheData data;
-    private MockedStatic<JavaPlugin> lookups;
 
     @BeforeEach
     void setUp() {
         // The scythe's item types need a server to load
         MockBukkit.mock();
         scythe = mock(ScytheOfTheFallenLord.class);
-        ability = new SoulHarvestAbility(mock(Champions.class), damageLogs, mock(EffectManager.class),
+        ability = new SoulHarvestAbility(plugin, damageLogs, mock(EffectManager.class),
                 mock(ClientManager.class), itemFactory);
         ability.setScythe(scythe);
         when(scythe.getSoulHarvestAbility()).thenReturn(ability);
         when(wielder.getUniqueId()).thenReturn(UUID.randomUUID());
-        data = new ScytheData(scythe, mock(Gamer.class));
+        data = new ScytheData(scythe, mock(Gamer.class), plugin);
     }
 
     @AfterEach
     void tearDown() {
-        if (lookups != null) {
-            lookups.close();
-        }
         MockBukkit.unmock();
     }
 
@@ -162,11 +155,8 @@ class ScytheSoulsTest {
         track(0);
         // The harvest effect is scheduled on the plugin and played at the wielder
         when(data.getGamer().getPlayer()).thenReturn(wielder);
-        final Champions plugin = mock(Champions.class);
         when(plugin.isEnabled()).thenReturn(true);
         when(plugin.getName()).thenReturn("Champions");
-        lookups = mockStatic(JavaPlugin.class, CALLS_REAL_METHODS);
-        lookups.when(() -> JavaPlugin.getPlugin(Champions.class)).thenReturn(plugin);
         when(scythe.isHoldingWeapon(wielder)).thenReturn(true);
         final Player victim = mock(Player.class, RETURNS_DEEP_STUBS);
         when(victim.getUniqueId()).thenReturn(UUID.randomUUID());
@@ -240,7 +230,7 @@ class ScytheSoulsTest {
     }
 
     private Soul soul(double count) {
-        final Soul soul = new Soul(null, UUID.randomUUID(), mock(Location.class), System.currentTimeMillis(), count);
+        final Soul soul = new Soul(null, UUID.randomUUID(), mock(Location.class), System.currentTimeMillis(), count, plugin);
         ability.getSouls().put(soul.getUniqueId(), soul);
         return soul;
     }

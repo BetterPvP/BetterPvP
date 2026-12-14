@@ -83,7 +83,7 @@ public class TheRift extends BaseItem implements Reloadable {
         );
         this.explosiveExcavationInteraction.setOreSupplier(this::pickWeightedOre);
 
-        this.chainThrowInteraction = new ChainThrowInteraction(
+        this.chainThrowInteraction = new ChainThrowInteraction(progression,
                 this.explosiveExcavationInteraction, cooldownManager, itemFactory, this,
                 15.0,  // cooldown seconds
                 4.0,   // alive time seconds

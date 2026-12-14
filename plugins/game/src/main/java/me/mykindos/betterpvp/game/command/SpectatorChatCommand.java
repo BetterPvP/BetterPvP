@@ -14,15 +14,16 @@ import me.mykindos.betterpvp.game.GamePlugin;
 import me.mykindos.betterpvp.game.framework.model.player.PlayerController;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 @Singleton
 public class SpectatorChatCommand extends Command {
     private final PlayerController playerController;
+    private final GamePlugin plugin;
 
     @Inject
-    SpectatorChatCommand(PlayerController playerController) {
+    SpectatorChatCommand(PlayerController playerController, GamePlugin plugin) {
         this.playerController = playerController;
+        this.plugin = plugin;
         aliases.add("specchat");
     }
 
@@ -44,7 +45,7 @@ public class SpectatorChatCommand extends Command {
         }
         final Gamer gamer = client.getGamer();
         if (args.length > 0) {
-            UtilServer.callEventAsync(JavaPlugin.getPlugin(GamePlugin.class), new ChatSentEvent(player, playerController.getSpectatorChatChannel(), Component.text(UtilFormat.spoofNameForLunar(player.getName()) + ": "),
+            UtilServer.callEventAsync(plugin, new ChatSentEvent(player, playerController.getSpectatorChatChannel(), Component.text(UtilFormat.spoofNameForLunar(player.getName()) + ": "),
                     Component.text(String.join(" ", args))));
             return;
         }

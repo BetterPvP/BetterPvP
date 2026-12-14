@@ -1,6 +1,5 @@
 package me.mykindos.betterpvp.core.logging.formatters.items;
 
-import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.framework.annotations.WithReflection;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.logging.CachedLog;
@@ -20,7 +19,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.HashMap;
 import java.util.List;
@@ -63,9 +61,9 @@ public class InvseePutItemLogFormatter implements ILogFormatter {
         );
 
         List<? extends PreviousableButton> buttons = List.of(
-                new UUIDItemButton(context.get(LogContext.ITEM_NAME), context.get(LogContext.ITEM), JavaPlugin.getPlugin(Core.class), logRepository, previous),
-                new PlayerItemButton(context.get(LogContext.CLIENT_NAME), context.get(LogContext.CLIENT), "Putter", JavaPlugin.getPlugin(Core.class), logRepository, previous),
-                new PlayerItemButton(context.get(LogContext.TARGET_CLIENT_NAME), context.get(LogContext.TARGET_CLIENT), "Reciever", JavaPlugin.getPlugin(Core.class), logRepository, previous)
+                new UUIDItemButton(context.get(LogContext.ITEM_NAME), context.get(LogContext.ITEM), logRepository, previous),
+                new PlayerItemButton(context.get(LogContext.CLIENT_NAME), context.get(LogContext.CLIENT), "Putter", logRepository, previous),
+                new PlayerItemButton(context.get(LogContext.TARGET_CLIENT_NAME), context.get(LogContext.TARGET_CLIENT), "Reciever", logRepository, previous)
         );
 
         ItemProvider itemProvider = ItemView.builder()

@@ -2,7 +2,6 @@ package me.mykindos.betterpvp.clans.clans.commands.subcommands;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import me.mykindos.betterpvp.clans.Clans;
 import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.commands.ClanCommand;
@@ -16,7 +15,6 @@ import me.mykindos.betterpvp.core.utilities.UtilMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -57,7 +55,7 @@ public class AdminLogsSubCommand extends ClanSubCommand {
 
         if (clanOptional.isPresent()) {
             Clan clan = clanOptional.get();
-            new CachedLogMenu(clan.getName(), LogContext.CLAN, clan.getId() + "", null, CachedLogMenu.CLANS, JavaPlugin.getPlugin(Clans.class), logRepository, null).show(player);
+            new CachedLogMenu(clan.getName(), LogContext.CLAN, clan.getId() + "", null, CachedLogMenu.CLANS, logRepository, null).show(player);
             return;
         }
         UUID clanId;
@@ -67,7 +65,7 @@ public class AdminLogsSubCommand extends ClanSubCommand {
             UtilMessage.message(player, CLANS_PREFIX, "clans.command.clan.admin-logs.invalid-id", Component.text(args[0], NamedTextColor.YELLOW));
             return;
         }
-        new CachedLogMenu(args[0], LogContext.CLAN, clanId.toString(), null, CachedLogMenu.CLANS, JavaPlugin.getPlugin(Clans.class), logRepository, null).show(player);
+        new CachedLogMenu(args[0], LogContext.CLAN, clanId.toString(), null, CachedLogMenu.CLANS, logRepository, null).show(player);
 
     }
 

@@ -7,7 +7,6 @@ import me.mykindos.betterpvp.core.Core;
 import me.mykindos.betterpvp.core.database.Database;
 import me.mykindos.betterpvp.core.logging.CachedLog;
 import me.mykindos.betterpvp.core.utilities.UtilServer;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jooq.DSLContext;
 import org.jooq.Record;
 import org.jooq.Result;
@@ -27,14 +26,26 @@ import static me.mykindos.betterpvp.core.database.jooq.Tables.LOGS;
 public class LogRepository {
 
     private final Database database;
+    private final Core core;
 
     @Inject
-    LogRepository(Database database) {
+    LogRepository(Database database, Core core) {
         this.database = database;
+        this.core = core;
 
-        UtilServer.runTaskTimer(JavaPlugin.getPlugin(Core.class), () -> {
+        UtilServer.runTaskTimer(core, () -> {
             purgeLogs(7, 100000);
         }, 1000, 20 * 60 * 30);
+    }
+
+    /** Runs {@code task} off the main thread, where reading logs belongs. */
+    public void runAsync(Runnable task) {
+        UtilServer.runTaskAsync(core, task);
+    }
+
+    /** Runs {@code task} on the main thread, where log menus are built. */
+    public void runSync(Runnable task) {
+        UtilServer.runTask(core, task);
     }
 
     public List<CachedLog> getLogsWithContext(String key, String value) {

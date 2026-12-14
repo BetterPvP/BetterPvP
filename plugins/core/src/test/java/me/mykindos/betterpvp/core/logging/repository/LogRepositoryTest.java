@@ -61,7 +61,7 @@ class LogRepositoryTest {
         // A disabled core runs the purge timer's first pass inline, so the week-old logs go here
         try (MockedStatic<JavaPlugin> plugin = mockStatic(JavaPlugin.class)) {
             plugin.when(() -> JavaPlugin.getPlugin(Core.class)).thenReturn(mock(Core.class));
-            repository = new LogRepository(database);
+            repository = new LogRepository(database, mock(Core.class));
         }
     }
 

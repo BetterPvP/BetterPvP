@@ -68,12 +68,14 @@ jobs:
         run: ./gradlew test shadowJar | tee gradle-test.log
 
       # No Guice, getInjector(), Reflections or service locator outside di-allowlist, which holds only the proxy's entry point.
+      # No plugin lookup outside a main class or plugin-lookup-allowlist.
       - name: Check the dependency injection allowlist
         if: always()
         run: |
           status=0
           ./gradlew diAllowlist || status=$?
           cat build/reports/di/summary.md >> "$GITHUB_STEP_SUMMARY"
+          cat build/reports/di/plugin-lookups.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
           exit $status
 
       # This job resolves every module, so its pushes save the dependencies for the pull requests that target the

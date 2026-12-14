@@ -62,6 +62,7 @@ import me.mykindos.betterpvp.clans.settings.ClansSettingsFeature;
 import me.mykindos.betterpvp.clans.tips.ClanTipsFeature;
 import me.mykindos.betterpvp.clans.tips.ClanTipsModule;
 import me.mykindos.betterpvp.clans.world.ClansWorldContentFeature;
+import me.mykindos.betterpvp.clans.world.spawn.SpawnCannonFeature;
 import me.mykindos.betterpvp.clans.world.TreeRespawnConfig;
 import me.mykindos.betterpvp.clans.world.TreeRespawnFeature;
 import me.mykindos.betterpvp.clans.world.camp.CampServerConfig;
@@ -260,6 +261,11 @@ interface ClansModule {
     @IntoMap
     @ClassKey(ClansWorldContentFeature.class)
     Feature clansWorldContent(ClansWorldContentFeature feature);
+
+    @Binds
+    @IntoMap
+    @ClassKey(SpawnCannonFeature.class)
+    Feature spawnCannon(SpawnCannonFeature feature);
 
 
     @Binds

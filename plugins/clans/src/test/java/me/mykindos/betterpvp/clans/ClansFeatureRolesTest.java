@@ -33,7 +33,7 @@ class ClansFeatureRolesTest {
             "ClansCannonFeature", "ClansChampionsFeature", "ClansCombatFeature", "ClansItemsFeature",
             "ClansSceneFeature", "ClansSettingsFeature", "ClansWorldContentFeature", "ExplosionFeature", "MapFeature",
             "MapIconsFeature", "PersonalOreViewFeature", "PillageFeature", "ProgressionFeature", "ProtectionFeature",
-            "ResourceNodesFeature", "SailingFeature", "ShipsFeature", "TerrainFeature", "TrainingMineFeature",
+            "ResourceNodesFeature", "SailingFeature", "ShipsFeature", "SpawnCannonFeature", "TerrainFeature", "TrainingMineFeature",
             "TreeRespawnFeature", "VoidWorldFeature", "WhatsNewFeature", "WorldRulesFeature");
 
     /**

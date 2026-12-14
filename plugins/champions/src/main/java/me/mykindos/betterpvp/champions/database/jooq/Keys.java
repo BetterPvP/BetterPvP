@@ -5,10 +5,12 @@ package me.mykindos.betterpvp.champions.database.jooq;
 
 
 import me.mykindos.betterpvp.champions.database.jooq.tables.ChampionsBuilds;
+import me.mykindos.betterpvp.champions.database.jooq.tables.ChampionsCombatStats;
 import me.mykindos.betterpvp.champions.database.jooq.tables.ChampionsKillContributions;
 import me.mykindos.betterpvp.champions.database.jooq.tables.ChampionsKilldeathData;
 import me.mykindos.betterpvp.champions.database.jooq.tables.ChampionsKills;
 import me.mykindos.betterpvp.champions.database.jooq.tables.records.ChampionsBuildsRecord;
+import me.mykindos.betterpvp.champions.database.jooq.tables.records.ChampionsCombatStatsRecord;
 import me.mykindos.betterpvp.champions.database.jooq.tables.records.ChampionsKillContributionsRecord;
 import me.mykindos.betterpvp.champions.database.jooq.tables.records.ChampionsKilldeathDataRecord;
 import me.mykindos.betterpvp.champions.database.jooq.tables.records.ChampionsKillsRecord;
@@ -31,6 +33,7 @@ public class Keys {
     // -------------------------------------------------------------------------
 
     public static final UniqueKey<ChampionsBuildsRecord> CHAMPIONS_BUILDS_PKEY = Internal.createUniqueKey(ChampionsBuilds.CHAMPIONS_BUILDS, DSL.name("champions_builds_pkey"), new TableField[] { ChampionsBuilds.CHAMPIONS_BUILDS.CLIENT, ChampionsBuilds.CHAMPIONS_BUILDS.ROLE, ChampionsBuilds.CHAMPIONS_BUILDS.ID }, true);
+    public static final UniqueKey<ChampionsCombatStatsRecord> CHAMPIONS_COMBAT_STATS_PK = Internal.createUniqueKey(ChampionsCombatStats.CHAMPIONS_COMBAT_STATS, DSL.name("champions_combat_stats_pk"), new TableField[] { ChampionsCombatStats.CHAMPIONS_COMBAT_STATS.CLIENT, ChampionsCombatStats.CHAMPIONS_COMBAT_STATS.REALM, ChampionsCombatStats.CHAMPIONS_COMBAT_STATS.CLASS }, true);
     public static final UniqueKey<ChampionsKillContributionsRecord> CHAMPIONS_KILL_CONTRIBUTIONS_PKEY = Internal.createUniqueKey(ChampionsKillContributions.CHAMPIONS_KILL_CONTRIBUTIONS, DSL.name("champions_kill_contributions_pkey"), new TableField[] { ChampionsKillContributions.CHAMPIONS_KILL_CONTRIBUTIONS.CONTRIBUTION_ID }, true);
     public static final UniqueKey<ChampionsKilldeathDataRecord> CHAMPIONS_KILLDEATH_DATA_UK = Internal.createUniqueKey(ChampionsKilldeathData.CHAMPIONS_KILLDEATH_DATA, DSL.name("champions_killdeath_data_uk"), new TableField[] { ChampionsKilldeathData.CHAMPIONS_KILLDEATH_DATA.MATCHUP, ChampionsKilldeathData.CHAMPIONS_KILLDEATH_DATA.METRIC }, true);
     public static final UniqueKey<ChampionsKillsRecord> CHAMPIONS_KILLS_PKEY = Internal.createUniqueKey(ChampionsKills.CHAMPIONS_KILLS, DSL.name("champions_kills_pkey"), new TableField[] { ChampionsKills.CHAMPIONS_KILLS.KILL_ID }, true);

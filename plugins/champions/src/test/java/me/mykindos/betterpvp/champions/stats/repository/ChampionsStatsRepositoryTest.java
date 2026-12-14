@@ -11,7 +11,6 @@ import me.mykindos.betterpvp.core.framework.feature.PluginHarness;
 import org.jooq.DSLContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -73,7 +72,6 @@ class ChampionsStatsRepositoryTest {
         assertEquals(0, fetch(ALICE).getCombatData(Role.KNIGHT).getKills());
     }
 
-    @Disabled("CLANS-249 The key the save's upsert needs is added by a migration Flyway never runs")
     @Test
     void savingAClassWritesItsRatingAndKillstreaksOnce() {
         final ChampionsCombatData knight = new ChampionsCombatData(ALICE, roles, Role.KNIGHT);
@@ -105,7 +103,6 @@ class ChampionsStatsRepositoryTest {
         assertEquals(1_500, fetch(ALICE).getCombatData(Role.KNIGHT).getRating(), "back to the starting rating");
     }
 
-    @Disabled("CLANS-250 fetchDataAsync sets each killstreak to itself instead of the stored value")
     @Test
     void aClassIsReadBackWithItsKillstreaks() {
         stats(100, 1, "KNIGHT", 1_500, 3, 7);
@@ -116,7 +113,6 @@ class ChampionsStatsRepositoryTest {
         assertEquals(7, knight.getHighestKillStreak());
     }
 
-    @Disabled("CLANS-251 get_champions_data counts assists from every realm, while kills and deaths are this realm's")
     @Test
     void anotherSeasonsAssistsDoNotCount() {
         stats(100, 1, "KNIGHT", 1_500, 0, 0);

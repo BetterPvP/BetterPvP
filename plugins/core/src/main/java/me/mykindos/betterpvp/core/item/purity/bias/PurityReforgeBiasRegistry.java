@@ -12,13 +12,13 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Registry for purity reforge bias configurations loaded from Supabase.
+ * Registry for purity reforge bias configurations loaded from the database.
  * <p>
  * Caches bias configurations in memory for performance. Each purity level has
  * associated beta distribution parameters that control how stats are randomized
  * during reforging.
  * <p>
- * If Supabase is unavailable, falls back to hardcoded aggressive bias values:
+ * If the database has none, falls back to hardcoded aggressive bias values:
  * - Lower purities (PITIFUL, FRAGILE) strongly favor minimum stats
  * - Higher purities (PRISTINE, PERFECT) strongly favor maximum stats
  * - MODERATE has a slight minimum bias
@@ -36,7 +36,7 @@ public class PurityReforgeBiasRegistry implements Reloadable {
     }
 
     /**
-     * Reloads bias configurations from Supabase.
+     * Reloads bias configurations from the database.
      * Fills in any missing purities with fallback values.
      */
     @Override
@@ -58,7 +58,7 @@ public class PurityReforgeBiasRegistry implements Reloadable {
         }
 
         if (loaded.isEmpty()) {
-            log.warn("No purity reforge biases loaded from Supabase, using fallback biases").submit();
+            log.warn("No purity reforge biases loaded from the database, using fallback biases").submit();
         } else {
             log.info("Loaded {} purity reforge biases", loaded.size()).submit();
         }
@@ -87,7 +87,7 @@ public class PurityReforgeBiasRegistry implements Reloadable {
     }
 
     /**
-     * Creates a hardcoded fallback bias if Supabase is unavailable.
+     * Creates a hardcoded fallback bias if the database has none.
      * <p>
      * Aggressive curve shifted toward bottom:
      * <ul>

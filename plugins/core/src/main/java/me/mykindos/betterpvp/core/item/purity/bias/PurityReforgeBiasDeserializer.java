@@ -10,9 +10,9 @@ import me.mykindos.betterpvp.core.item.component.impl.purity.ItemPurity;
 import java.lang.reflect.Type;
 
 /**
- * Gson deserializer for PurityReforgeBias objects from Supabase JSON.
+ * Gson deserializer for PurityReforgeBias objects from the database JSON.
  * <p>
- * Expected JSON format from Supabase:
+ * Expected JSON format from the database:
  * <pre>
  * {
  *   "purity": "PITIFUL",

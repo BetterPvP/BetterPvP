@@ -16,8 +16,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Loads purity reforge bias configurations from the game PostgreSQL database
- * (replacing the Supabase HTTP loader). Each row is read as a JSON object via
+ * Loads purity reforge bias configurations from the game PostgreSQL database.
+ * Each row is read as a JSON object via
  * {@code row_to_json(...)} and deserialized with the existing
  * {@link PurityReforgeBiasDeserializer}.
  */

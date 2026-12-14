@@ -12,9 +12,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Gson deserializer for RuneSlotDistribution objects from Supabase JSON.
+ * Gson deserializer for RuneSlotDistribution objects from the database JSON.
  * <p>
- * Expected JSON format from Supabase:
+ * Expected JSON format from the database:
  * <pre>
  * {
  *   "purity": "PERFECT",

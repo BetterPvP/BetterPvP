@@ -11,13 +11,13 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Registry for rune slot distributions loaded from Supabase.
+ * Registry for rune slot distributions loaded from the database.
  * <p>
  * Caches distribution configurations in memory for performance. Each purity level has
  * associated weight maps that control how sockets and maxSockets are randomized
  * when items are attuned.
  * <p>
- * If Supabase is unavailable, falls back to hardcoded distributions that favor
+ * If the database has none, falls back to hardcoded distributions that favor
  * higher socket counts for higher purities.
  */
 @Singleton
@@ -34,7 +34,7 @@ public class RuneSlotDistributionRegistry {
     }
 
     /**
-     * Reloads distribution configurations from Supabase.
+     * Reloads distribution configurations from the database.
      * Fills in any missing purities with fallback values.
      */
     public void reload() {
@@ -55,7 +55,7 @@ public class RuneSlotDistributionRegistry {
         }
 
         if (loaded.isEmpty()) {
-            log.warn("No rune slot distributions loaded from Supabase, using fallback distributions").submit();
+            log.warn("No rune slot distributions loaded from the database, using fallback distributions").submit();
         } else {
             log.info("Loaded {} rune slot distributions", loaded.size()).submit();
         }
@@ -84,7 +84,7 @@ public class RuneSlotDistributionRegistry {
     }
 
     /**
-     * Creates a hardcoded fallback distribution if Supabase is unavailable.
+     * Creates a hardcoded fallback distribution if the database has none.
      * <p>
      * Distributions favor higher socket counts for higher purities:
      * <ul>

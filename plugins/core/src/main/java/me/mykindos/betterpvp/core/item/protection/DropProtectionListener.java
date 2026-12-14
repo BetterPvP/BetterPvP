@@ -10,11 +10,11 @@ import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.utilities.model.ProgressColor;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
 import me.mykindos.betterpvp.core.utilities.model.display.title.TitleComponent;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
@@ -34,8 +34,6 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-
-import static me.mykindos.betterpvp.core.utilities.Resources.Font.SMALL_CAPS;
 
 /**
  * Listener that enforces "drop protection" for special items.
@@ -186,13 +184,10 @@ public class DropProtectionListener implements Listener {
         }
     }
 
-    private @NotNull TextComponent getSubtitle(DropProtectionStatus status) {
+    @NotNull Component getSubtitle(DropProtectionStatus status) {
         final ProgressColor color = new ProgressColor((float) status.getRemainingDrops() / controller.getRequiredDrops());
-        return Component.empty()
-                .append(Component.text("Drop", NamedTextColor.GRAY).font(SMALL_CAPS))
-                .appendSpace()
-                .append(Component.text(status.getRemainingDrops(), color.getTextColor(), TextDecoration.BOLD))
-                .appendSpace()
-                .append(Component.text("more times", NamedTextColor.GRAY).font(SMALL_CAPS));
+        return Translations.component("core.drop-protection.subtitle",
+                        Component.text(status.getRemainingDrops(), color.getTextColor(), TextDecoration.BOLD))
+                .color(NamedTextColor.GRAY);
     }
 }

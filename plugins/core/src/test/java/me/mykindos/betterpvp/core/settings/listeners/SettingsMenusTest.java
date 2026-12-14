@@ -9,11 +9,13 @@ import me.mykindos.betterpvp.core.framework.feature.MenuWindows;
 import me.mykindos.betterpvp.core.settings.menus.SettingCategory;
 import me.mykindos.betterpvp.core.settings.menus.SettingsMenu;
 import me.mykindos.betterpvp.core.settings.menus.buttons.EnumSettingsButton;
+import me.mykindos.betterpvp.core.settings.menus.buttons.SettingsButton;
 import me.mykindos.betterpvp.core.settings.menus.event.SettingsFetchEvent;
 import me.mykindos.betterpvp.core.utilities.model.description.Description;
 import me.mykindos.betterpvp.core.utilities.model.item.ItemView;
 import me.mykindos.betterpvp.core.inventory.gui.AbstractGui;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TranslatableComponent;
 import lombok.NonNull;
 import me.mykindos.betterpvp.core.inventory.window.Window;
 import org.bukkit.Material;
@@ -184,6 +186,28 @@ class SettingsMenusTest {
         button.handleClick(ClickType.LEFT, player, null);
 
         assertEquals(Optional.of("NONE"), client.getProperty(ClientProperty.SHOW_TAG));
+    }
+
+    @Test
+    @DisplayName("an on/off switch offers to enable or disable in the player's language")
+    void switchActionIsTranslated() {
+        final Client client = client(Rank.PLAYER);
+        final Description icon = Description.builder()
+                .icon(ItemView.builder().material(Material.PAPER).build()).build();
+        final SettingsButton button = new SettingsButton(client, ClientProperty.TIPS_ENABLED, icon);
+        client.saveProperty(ClientProperty.TIPS_ENABLED, false);
+
+        assertEquals(List.of("core.menu.settings.button.toggle.enable"), actionKeys(button));
+
+        button.handleClick(ClickType.LEFT, player, null);
+
+        assertEquals(List.of("core.menu.settings.button.toggle.disable"), actionKeys(button));
+    }
+
+    private static List<String> actionKeys(SettingsButton button) {
+        return ((ItemView) button.getItemProvider()).getClickActions().values().stream()
+                .map(action -> ((TranslatableComponent) action).key())
+                .toList();
     }
 
     @Test

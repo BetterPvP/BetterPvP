@@ -25,6 +25,8 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.List;
+
 /**
  * Right-clicking a placed stonecutter with a salvageable piece of gear consumes the
  * gear and yields 1–3 matching-tier Reinforcements. Items of {@link ItemRarity#EPIC}
@@ -108,12 +110,9 @@ public class SalvageStationListener implements Listener {
     }
 
     private void promptConfirmation(Player player, ItemStack held, SalvagePlan plan) {
-        final String sourceName = plain(displayName(plan.getSource()));
         final ItemInstance preview = itemFactory.createPreview(plan.getReinforcement());
-        final String rewardName = plain(displayName(preview));
-        final String description = String.format(
-                "Salvage %s for %s? This will destroy the item.",
-                sourceName, rewardName);
+        final List<Component> description = List.of(Translations.componentLines("core.salvage.confirm",
+                displayName(plan.getSource()), displayName(preview)));
 
         new ConfirmationMenu(description, confirmed -> {
             if (!confirmed) return;
@@ -154,9 +153,5 @@ public class SalvageStationListener implements Listener {
 
     private void tellNotSalvageable(Player player) {
         UtilMessage.message(player, "core.prefix.salvage", "core.salvage.hold_gear");
-    }
-
-    private static String plain(Component component) {
-        return net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(component);
     }
 }

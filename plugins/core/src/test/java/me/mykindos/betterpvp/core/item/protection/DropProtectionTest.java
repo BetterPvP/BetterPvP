@@ -7,6 +7,9 @@ import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import me.mykindos.betterpvp.core.item.ItemFactory;
 import me.mykindos.betterpvp.core.item.ItemInstance;
 import me.mykindos.betterpvp.core.item.component.impl.uuid.UUIDProperty;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TranslatableComponent;
+import net.kyori.adventure.text.format.Style;
 import org.bukkit.Material;
 import org.bukkit.entity.Item;
 import org.bukkit.event.inventory.InventoryAction;
@@ -28,6 +31,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -64,6 +68,16 @@ class DropProtectionTest {
     @AfterEach
     void tearDown() {
         MockBukkit.unmock();
+    }
+
+    @Test
+    @DisplayName("the subtitle counting the drops left is in the player's language")
+    void subtitleIsTranslated() {
+        final Component subtitle = listener.getSubtitle(new DropProtectionStatus(mock(ItemInstance.class), 2));
+
+        final TranslatableComponent translatable = assertInstanceOf(TranslatableComponent.class, subtitle);
+        assertEquals("core.drop-protection.subtitle", translatable.key());
+        assertEquals(Component.text(2), translatable.arguments().getFirst().asComponent().style(Style.empty()));
     }
 
     @Test

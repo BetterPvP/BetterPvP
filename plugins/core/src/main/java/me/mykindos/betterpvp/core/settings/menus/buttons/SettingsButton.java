@@ -5,6 +5,7 @@ import me.mykindos.betterpvp.core.client.Client;
 import me.mykindos.betterpvp.core.client.gamer.Gamer;
 import me.mykindos.betterpvp.core.inventory.item.ItemProvider;
 import me.mykindos.betterpvp.core.inventory.item.impl.AbstractItem;
+import me.mykindos.betterpvp.core.locale.Translations;
 import me.mykindos.betterpvp.core.menu.CooldownButton;
 import me.mykindos.betterpvp.core.properties.PropertyContainer;
 import me.mykindos.betterpvp.core.utilities.model.SoundEffect;
@@ -40,11 +41,13 @@ public class SettingsButton extends AbstractItem implements CooldownButton {
     @Override
     public ItemProvider getItemProvider() {
         final boolean current = (boolean) this.container.getProperty(setting).orElse(false);
-        final String action = current ? "Disable" : "Enable";
+        final Component action = Translations.component(current
+                ? "core.menu.settings.button.toggle.disable"
+                : "core.menu.settings.button.toggle.enable");
 
         ItemProvider icon = description.getIcon();
         return ItemView.builder().with(icon.get())
-                    .action(ClickActions.ALL, Component.text(action))
+                    .action(ClickActions.ALL, action)
                     .build();
     }
 

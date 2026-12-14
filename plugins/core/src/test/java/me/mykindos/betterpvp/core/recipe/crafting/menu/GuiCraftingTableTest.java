@@ -18,7 +18,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
@@ -147,7 +146,6 @@ class GuiCraftingTableTest {
     }
 
     @Test
-    @Disabled("CLANS-286: InvUI's left click puts the cursor back to its old amount after the merge, so the craft is lost")
     @DisplayName("clicking the result with the same item on the cursor adds the crafted items to it")
     void clickingWithTheSameItemMergesIntoTheCursor() {
         putLogs(2);

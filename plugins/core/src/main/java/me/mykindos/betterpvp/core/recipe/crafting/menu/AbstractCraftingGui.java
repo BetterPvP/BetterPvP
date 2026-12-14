@@ -110,7 +110,7 @@ public abstract class AbstractCraftingGui extends AbstractGui {
                                 return;
 
                             // Taking the result onto an empty cursor crafts it. Placing a different item there
-                            // is refused; the same item is crafted onto the cursor by handleInvLeftClick.
+                            // is refused. The same item is crafted onto the cursor by handleInvLeftClick.
                             case LEFT:
                                 if (event.getNewItem() != null) {
                                     event.setCancelled(true);

@@ -1,0 +1,29 @@
+# Main sources allowed to look a plugin up with JavaPlugin.getPlugin(...) or getPlugin(X.class). Checked by ./gradlew diAllowlist.
+# A plugin's main class needs no entry. Everything else takes its plugin through its constructor.
+# These are data classes and static helpers that nothing Dagger-built creates. Pass the plugin in and drop the entry.
+# Never add one.
+
+plugins/clans/src/main/java/me/mykindos/betterpvp/clans/clans/Clan.java
+plugins/clans/src/main/java/me/mykindos/betterpvp/clans/clans/core/ClanCore.java
+plugins/clans/src/main/java/me/mykindos/betterpvp/clans/clans/core/vault/ClanVault.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/client/Client.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/client/achievements/types/Achievement.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/client/gamer/Gamer.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/client/punishments/types/BanPunishmentType.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/client/punishments/types/KickPunishmentType.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/client/stats/StatContainer.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/cutscene/effect/PointerEffect.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/framework/sidebar/Sidebar.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/item/attunement/AttunementButton.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/item/config/Config.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/item/reforging/ReforgingButton.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/loot/chest/LootChest.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/loot/listener/EntityLootController.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/menu/Windowed.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/metal/casting/CastingMoldBootstrap.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/utilities/Glow.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/utilities/UtilItem.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/utilities/model/display/TimedDisplayObject.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/utilities/model/projectile/LinkProjectile.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/world/blocks/RestoreBlock.java
+plugins/core/src/main/java/me/mykindos/betterpvp/core/world/model/BPvPWorld.java

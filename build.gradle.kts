@@ -194,23 +194,38 @@ tasks.register("coverageFloors") {
 
 tasks.register("diAllowlist") {
     description = "Fails when a main source outside di-allowlist imports Guice or Reflections, calls getInjector(), " +
-            "or looks services up through getPlugin(...).getServices() or a static field. " +
+            "or looks services up through getPlugin(...).getServices() or a static field, and when one outside " +
+            "plugin-lookup-allowlist looks a plugin up with getPlugin(...). " +
             "-PupdateDiAllowlist drops the entries that are free of them."
     group = "verification"
     val root = rootDir
     val moduleDirs = subprojects.map { it.projectDir }
     val summaryFile = layout.buildDirectory.file("reports/di/summary.md").get().asFile
+    val lookupSummaryFile = layout.buildDirectory.file("reports/di/plugin-lookups.md").get().asFile
     val update = providers.gradleProperty("updateDiAllowlist").isPresent
     doLast {
         val result = DiAllowlist.check(root, moduleDirs, summaryFile)
         logger.lifecycle(summaryFile.readText())
-        if (result.unlisted.isNotEmpty()) {
-            throw GradleException("Guice, getInjector(), Reflections or a service locator in files outside di-allowlist: " +
-                    result.unlisted.joinToString() + ". Use Dagger instead.")
+        val lookups = PluginLookupAllowlist.check(root, moduleDirs, lookupSummaryFile)
+        logger.lifecycle(lookupSummaryFile.readText())
+        val failures = buildList {
+            if (result.unlisted.isNotEmpty()) {
+                add("Guice, getInjector(), Reflections or a service locator in files outside di-allowlist: " +
+                        result.unlisted.joinToString() + ". Use Dagger instead.")
+            }
+            if (lookups.unlisted.isNotEmpty()) {
+                add("Plugin lookups in files outside ${PluginLookupAllowlist.FILE}: " +
+                        lookups.unlisted.joinToString() + ". Take the plugin through the constructor instead.")
+            }
+        }
+        if (failures.isNotEmpty()) {
+            throw GradleException(failures.joinToString("\n"))
         }
         if (update) {
             DiAllowlist.drop(root, result.clean)
             result.clean.forEach { logger.lifecycle("di: dropped $it") }
+            PluginLookupAllowlist.drop(root, lookups.clean)
+            lookups.clean.forEach { logger.lifecycle("di: dropped $it from ${PluginLookupAllowlist.FILE}") }
         }
     }
 }

@@ -46,7 +46,7 @@ class CampPrepareTest {
         final CampPermissions permissions = new CampPermissions(mock(ClanManager.class), store,
                 mock(CampConfig.class), writer);
         camps = new Camps(mock(ClanManager.class), store, mock(SiteInstances.class), new SiteOwners(),
-                CampsTest.defaultServerConfig(), permissions);
+                CampsTest.defaultServerConfig(), permissions, mock(CampDepartures.class));
     }
 
     @Test

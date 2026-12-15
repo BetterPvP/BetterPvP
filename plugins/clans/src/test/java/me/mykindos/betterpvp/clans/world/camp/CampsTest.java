@@ -54,6 +54,7 @@ class CampsTest {
     private ClanManager clanManager;
     private CampStore store;
     private SiteInstances instances;
+    private CampDepartures departures;
     private Camps camps;
 
     @BeforeEach
@@ -72,8 +73,10 @@ class CampsTest {
         when(store.cached(anyLong())).thenReturn(Optional.empty());
 
         instances = mock(SiteInstances.class);
+        departures = mock(CampDepartures.class);
+        when(departures.clear(any())).thenReturn(CompletableFuture.completedFuture(null));
         camps = new Camps(clanManager, store, instances, new SiteOwners(), defaultServerConfig(),
-                mock(CampPermissions.class));
+                mock(CampPermissions.class), departures);
     }
 
     @SuppressWarnings("unchecked")
@@ -249,6 +252,23 @@ class CampsTest {
 
         verify(store, times(2)).delete(OWNER);
         verify(instances, times(2)).release(open.getId(), true);
+    }
+
+    @Test
+    @DisplayName("a disbanded clan's camp world stays open until everyone inside has left")
+    void theWorldWaitsForThoseInside() {
+        final Clan owner = clanManager.getClanById(OWNER).orElseThrow();
+        final SiteInstance open = instance(Camps.keyFor(OWNER));
+        final CompletableFuture<Void> leaving = new CompletableFuture<>();
+        when(instances.forKey(Camps.keyFor(OWNER))).thenReturn(List.of(open));
+        when(instances.release(open.getId(), true)).thenReturn(CompletableFuture.completedFuture(null));
+        when(departures.clear(open)).thenReturn(leaving);
+
+        camps.onDisband(new ClanDisbandEvent(mock(Player.class), owner));
+        verify(instances, never()).release(open.getId(), true);
+
+        leaving.complete(null);
+        verify(instances).release(open.getId(), true);
     }
 
     @Test

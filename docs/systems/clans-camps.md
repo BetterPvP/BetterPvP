@@ -44,6 +44,9 @@ clan id, so the site framework works in numbers throughout.
   `spawn`) through `Placement` when this server holds no instance of it, and respawn normally when it does.
   `CampArrivalNotices` lists structures ready to claim, needing repair or disabled when a member
   arrives. Allies get their own row in the permissions menu (actions plus container access), stored on `Camp`.
+- `CampDepartures`: a member who leaves or is kicked while in the camp is sent to the main spawn through `Placement`,
+  and so is everyone inside when the clan disbands, before its world closes. A kick made on another server reaches
+  this one as `ClanMemberRemovedElsewhereEvent`, which `ClanChangeFeed` fires.
 - Structures, jobs, upgrades, item storage, the use gate, disabling and self-repair: see `core-construction.md`.
 - `upgrade/`: each effect class declares its upgrade through `CampUpgrades.declare` and checks `CampUpgrades.has`.
   Numbers are in `camps.yml` `structures.<id>.upgrades.<id>`. `structure/UpgradePieces` handles piece clicks.

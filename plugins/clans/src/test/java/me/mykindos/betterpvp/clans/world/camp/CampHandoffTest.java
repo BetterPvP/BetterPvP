@@ -35,7 +35,7 @@ class CampHandoffTest {
         final Delayed storage = new Delayed();
         final CampStore here = CampFixtures.campStore(storage);
         final Camps camps = new Camps(mock(ClanManager.class), here, mock(SiteInstances.class), new SiteOwners(),
-                CampsTest.defaultServerConfig(), mock(CampPermissions.class));
+                CampsTest.defaultServerConfig(), mock(CampPermissions.class), mock(CampDepartures.class));
         here.load(CLAN).join().setSkin("shore");
         here.changed(CLAN);
 
@@ -86,7 +86,7 @@ class CampHandoffTest {
 
     private static CompletableFuture<Void> handOff(CampStore store) {
         final Camps camps = new Camps(mock(ClanManager.class), store, mock(SiteInstances.class), new SiteOwners(),
-                CampsTest.defaultServerConfig(), mock(CampPermissions.class));
+                CampsTest.defaultServerConfig(), mock(CampPermissions.class), mock(CampDepartures.class));
         final SiteInstanceHandoffEvent event = new SiteInstanceHandoffEvent(
                 new SiteInstance(UUID.randomUUID(), Camps.keyFor(CLAN), "camps/7", SiteInstance.State.RELEASING), false);
         camps.onHandoff(event);

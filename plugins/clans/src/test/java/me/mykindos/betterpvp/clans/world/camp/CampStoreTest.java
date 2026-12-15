@@ -152,7 +152,7 @@ class CampStoreTest {
         final Versioned storage = new Versioned();
         final CampStore store = CampFixtures.campStore(storage);
         final Camps camps = new Camps(mock(ClanManager.class), store, mock(SiteInstances.class), new SiteOwners(),
-                CampsTest.defaultServerConfig(), mock(CampPermissions.class));
+                CampsTest.defaultServerConfig(), mock(CampPermissions.class), mock(CampDepartures.class));
         storage.failNextRead = true;
 
         assertThrows(CompletionException.class, () -> camps.prepare(Camps.keyFor(CLAN)).join());
@@ -213,7 +213,7 @@ class CampStoreTest {
         when(writer.campGrants(CLAN)).thenReturn(CompletableFuture.completedFuture(List.of(allyContainers(true))));
         final CampPermissions permissions = permissions(host, writer);
         final Camps camps = new Camps(mock(ClanManager.class), host, mock(SiteInstances.class), new SiteOwners(),
-                CampsTest.defaultServerConfig(), permissions);
+                CampsTest.defaultServerConfig(), permissions, mock(CampDepartures.class));
 
         camps.prepare(Camps.keyFor(CLAN)).join();
         host.flush().join();

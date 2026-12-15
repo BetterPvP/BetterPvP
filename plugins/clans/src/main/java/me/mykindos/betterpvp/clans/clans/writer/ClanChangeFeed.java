@@ -11,6 +11,7 @@ import me.mykindos.betterpvp.clans.clans.Clan;
 import me.mykindos.betterpvp.clans.clans.ClanManager;
 import me.mykindos.betterpvp.clans.clans.ClanProperty;
 import me.mykindos.betterpvp.clans.clans.events.ClanDisbandedElsewhereEvent;
+import me.mykindos.betterpvp.clans.clans.events.ClanMemberRemovedElsewhereEvent;
 import me.mykindos.betterpvp.clans.clans.pillage.Pillage;
 import me.mykindos.betterpvp.clans.clans.pillage.StoredPillage;
 import me.mykindos.betterpvp.clans.clans.repository.ClanInsuranceStore;
@@ -445,6 +446,7 @@ public class ClanChangeFeed {
         leaving.getOrDefault(clan.getId(), Set.of()).forEach(wanted::remove);
         joining.getOrDefault(clan.getId(), Map.of()).forEach(wanted::putIfAbsent);
 
+        final List<Player> removed = new ArrayList<>();
         clan.getMembers().removeIf(member -> {
             if (wanted.containsKey(member.getUuid())) {
                 return false;
@@ -452,6 +454,7 @@ public class ClanChangeFeed {
             final Player player = Bukkit.getPlayer(member.getUuid());
             if (player != null && clanManager.getClanByPlayer(player).filter(clan::equals).isPresent()) {
                 player.removeMetadata("clan", clans);
+                removed.add(player);
             }
             return true;
         });
@@ -469,6 +472,7 @@ public class ClanChangeFeed {
             }
         }
         clan.setOnline(clan.getMembers().stream().anyMatch(ClanMember::isOnline));
+        removed.forEach(player -> UtilServer.callEvent(new ClanMemberRemovedElsewhereEvent(clan, player)));
     }
 
     private void applyRelations(@NotNull Clan clan, @NotNull Snapshot snapshot) {

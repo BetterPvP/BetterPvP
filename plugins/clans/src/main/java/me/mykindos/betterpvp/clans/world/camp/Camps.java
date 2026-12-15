@@ -54,16 +54,18 @@ public class Camps implements Listener, SiteOwnership {
     private final CampStore store;
     private final SiteInstances instances;
     private final CampPermissions permissions;
+    private final CampDepartures departures;
 
     @Inject
     Camps(@NotNull ClanManager clanManager, @NotNull CampStore store, @NotNull SiteInstances instances,
           @NotNull SiteOwners owners, @NotNull TypedConfig<CampServerConfig> config,
-          @NotNull CampPermissions permissions) {
+          @NotNull CampPermissions permissions, @NotNull CampDepartures departures) {
         this.config = config;
         this.clanManager = clanManager;
         this.store = store;
         this.instances = instances;
         this.permissions = permissions;
+        this.departures = departures;
 
         owners.register(SITE_ID, this);
         Admission.register("clan", (key, occupants, party) -> admits(key, party.getMembers()));
@@ -154,10 +156,13 @@ public class Camps implements Listener, SiteOwnership {
         final SiteKey key = keyFor(clan);
         store.delete(key.getOwnerId());
 
-        instances.forKey(key).forEach(instance -> instances.release(instance.getId(), true).exceptionally(ex -> {
-            log.warn("Could not release the camp world for disbanded clan {}", key.getOwnerId(), ex).submit();
-            return null;
-        }));
+        // Everyone inside leaves first, since closing a world drops whoever is left into the server's default one
+        instances.forKey(key).forEach(instance -> departures.clear(instance)
+                .thenCompose(unused -> instances.release(instance.getId(), true))
+                .exceptionally(ex -> {
+                    log.warn("Could not release the camp world for disbanded clan {}", key.getOwnerId(), ex).submit();
+                    return null;
+                }));
     }
 
     /** Writes down every camp that changed since the last pass, so a crash loses seconds of work rather than a session. */

@@ -130,7 +130,8 @@ spawns in it. A login goes through these steps in order:
    landing point is chosen on the main thread once the instance is ready. A login that cannot wait that long is let
    in anyway. A login turned away puts the arrival back and gives up its seat in the instance.
 4. `AsyncPlayerSpawnLocationEvent`: a player whose landing point is ready spawns there, and their stored position is
-   not applied on join. `Residency` places only a player whose login claimed no arrival.
+   not applied on join. `Residency` places only a player whose login claimed no arrival. `CoreWorldListener` runs
+   first and puts a player the server has no file for at its spawn, for either of them to replace.
 5. `PlayerJoinEvent` at `LOWEST`: `PlayerHandoff.join` puts the stored state on the player.
 6. `ClientJoinEvent`: `Arrivals` takes the arrival from `LoginArrivals`. A player who spawned in their site only gives
    back the seat held on the way. Any other player is landed, redirected or sent home as above.

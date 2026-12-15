@@ -39,7 +39,7 @@ spawn:
   display-name: "Spawn"
   icon: OAK_BOAT
   world:
-    adopt: "Season-2/Spawn"
+    adopt: "spawn"
   lifecycle: PERMANENT
   min: 1
   capacity: 0

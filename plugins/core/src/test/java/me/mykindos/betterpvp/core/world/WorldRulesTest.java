@@ -13,7 +13,7 @@ import org.bukkit.block.BlockState;
 import me.mykindos.betterpvp.core.config.ExtendedYamlConfiguration;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Item;
-import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
@@ -196,12 +196,8 @@ class WorldRulesTest {
             assertEquals(elsewhere, login(elsewhere, false));
 
             final Location site = new Location(main, 0, 51, 0);
-            server.getPluginManager().registerEvents(new Listener() {
-                @EventHandler
-                public void onSpawnLocation(AsyncPlayerSpawnLocationEvent event) {
-                    event.setSpawnLocation(site);
-                }
-            }, plugin);
+            server.getPluginManager().registerEvent(AsyncPlayerSpawnLocationEvent.class, mock(Listener.class),
+                    EventPriority.NORMAL, (ignored, event) -> ((AsyncPlayerSpawnLocationEvent) event).setSpawnLocation(site), plugin);
             assertEquals(site, login(elsewhere, true));
         }
 

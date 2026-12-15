@@ -5,6 +5,21 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# Variables kept in deploy/.env, which git ignores. One given on the command line wins over the file.
+if [[ -f .env ]]; then
+  if unfilled=$(grep -oE "^[A-Z0-9_]+=[\"']?changeme" .env | cut -d= -f1 | paste -sd" ") && [[ -n $unfilled ]]; then
+    echo "deploy/.env still has changeme for: $unfilled" >&2
+    exit 1
+  fi
+  given=$(export -p)
+  set -a
+  . <(tr -d '\r' <.env)
+  set +a
+  eval "$given"
+  unset given
+  echo "read deploy/.env"
+fi
+
 CLUSTER=${CLUSTER:-bpvp}
 NS=bpvp
 TARGET=${TARGET:-k3d}

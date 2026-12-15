@@ -41,6 +41,8 @@ It creates the cluster `bpvp`, the secrets and Argo CD, and hands the rest to Ar
 
 Run it again only to change a setting below. A setting given once stays until a later run changes it, because `up.sh` keeps them in the `platform` Application in the cluster. Nothing about one box is in git.
 
+Any variable below can also go in `deploy/.env`, and `up.sh` reads it on every run. Start from [.env.example](.env.example): `install -m 600 deploy/.env.example deploy/.env`. Git ignores `deploy/.env`, since it can hold secrets. A variable given on the command line wins over the file.
+
 | Variable | Default | What it is |
 |---|---|---|
 | `BPVP_TAG` | the commit CI pushed last | Pins every image to one tag CI pushed. A full commit SHA (`git rev-parse <commit>`) also renders the charts from that commit, and a short SHA is refused. `ci` follows CI again and puts the charts back on the revision the box followed before |

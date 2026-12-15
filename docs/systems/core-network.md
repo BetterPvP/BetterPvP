@@ -237,7 +237,8 @@ A draining host releases a lease with `placement.release` once it has saved the 
 still names that server and gives that server nothing new for ten minutes, so the site opens somewhere else at once.
 
 Free slots come from the Agones counter named in `[placement.fleets.<role>]` on Allocated GameServers of that fleet,
-as `capacity - count`. Camps count `camp-slots`, hubs count `players`. `[placement.sites]` maps a site id to its role.
+as `capacity - count`. Camps count `camp-slots`, hubs count `players`. `[placement.sites]` maps a site id to its role. It
+matches each site's `role` in `sites.yml`, which is where its ready instances are kept.
 Placement needs a service account allowed to `list` `gameservers.agones.dev` and `create`
 `gameserverallocations.allocation.agones.dev` in its namespace. A site is sent to the GameServer's name, so a server's
 name (`core.info.server`) must equal its GameServer name.

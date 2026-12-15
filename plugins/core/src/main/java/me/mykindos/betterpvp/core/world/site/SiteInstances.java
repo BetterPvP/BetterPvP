@@ -4,6 +4,8 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.framework.events.ServerStartEvent;
+import me.mykindos.betterpvp.core.framework.role.RoleGate;
+import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.framework.updater.UpdateEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -34,13 +36,16 @@ public class SiteInstances implements Listener {
     private final SiteRetirement retirement;
     private final SiteOpening opening;
     private final SiteOpenTimer timer;
+    private final ServerRole role;
 
     @Inject
     SiteInstances(@NotNull SiteRegistry registry, @NotNull SiteWorlds worlds, @NotNull SiteInstanceStore store,
-                  @NotNull SiteRecovery recovery, @NotNull SiteOwners owners, @NotNull SiteOpenTimer timer) {
+                  @NotNull SiteRecovery recovery, @NotNull SiteOwners owners, @NotNull SiteOpenTimer timer,
+                  @NotNull RoleGate roles) {
         this.registry = registry;
         this.recovery = recovery;
-        this.retirement = new SiteRetirement(instances, registry, worlds, store);
+        this.retirement = new SiteRetirement(instances, registry, worlds, store, roles.getRole());
+        this.role = roles.getRole();
         this.timer = timer;
         this.opening = new SiteOpening(instances, worlds, store, owners, timer);
     }
@@ -159,19 +164,20 @@ public class SiteInstances implements Listener {
     }
 
     /**
-     * Provisions each site up to the number of instances it keeps ready ahead of demand, so a party arriving at a
-     * pooled site walks into a world that already exists rather than waiting on a clone.
+     * Provisions each site up to the number of instances this server's role keeps ready ahead of demand, so a party
+     * arriving at a pooled site walks into a world that already exists rather than waiting on a clone.
      */
     public synchronized void refill() {
         for (Site site : registry.all()) {
             final SiteKey key = site.key();
-            if (key.isOwned() || site.getPolicy().getMin() <= 0) {
+            final int ready = site.getPolicy().readyOn(role);
+            if (key.isOwned() || ready <= 0) {
                 continue;
             }
 
             // provision() registers the instance before its world exists, so the count below is accurate
             // immediately and a second pass never doubles up on one that is still being cloned.
-            for (int missing = site.getPolicy().getMin() - forKey(key).size(); missing > 0; missing--) {
+            for (int missing = ready - forKey(key).size(); missing > 0; missing--) {
                 opening.provision(site, key, null).exceptionally(ex -> {
                     log.warn("Failed to provision instance for site {}", key, ex).submit();
                     return null;

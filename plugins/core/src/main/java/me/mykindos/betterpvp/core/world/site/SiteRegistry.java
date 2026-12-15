@@ -4,6 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import lombok.CustomLog;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import me.mykindos.betterpvp.core.utilities.model.Reloadable;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -113,6 +114,7 @@ public class SiteRegistry implements Reloadable {
         return SitePolicy.builder()
                 .lifecycle(enumValue(SitePolicy.Lifecycle.class, section.getString("lifecycle"), SitePolicy.Lifecycle.PERMANENT))
                 .min(section.getInt("min", 0))
+                .role(enumValue(ServerRole.class, section.getString("role"), ServerRole.ALL))
                 .max(section.getInt("max", 0))
                 .capacity(section.getInt("capacity", 0))
                 .admission(admission(section.getString("admission", "open")))

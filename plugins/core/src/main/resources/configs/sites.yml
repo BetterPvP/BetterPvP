@@ -8,6 +8,8 @@
 # rejoin:     RESUME | REINSTANCE | ANCHOR      rejoin-at: EXACT | SPAWN_POINT
 # dormancy:   ALWAYS_LOADED or UNLOAD_WHEN_EMPTY. An ON_DEMAND site is always reaped once empty.
 # min:        instances kept provisioned ahead of demand, so a party never waits on a world clone.
+# role:       which servers keep min ready: spawn, resource, camp, dungeon or event. Every server when left out. Keep it the
+#             same as the role Placement runs the site on, in deploy/network/files/placement-service.toml.
 # voyage:     how long the crossing takes. A roll every 10s once past min-seconds.
 # arrival:    which of the site's landing markers a party is put down at.
 #
@@ -21,6 +23,7 @@ aldenmark:
   world:
     adopt: "Aldenmark"
   lifecycle: PERMANENT
+  role: resource
   min: 1
   admission: open
   anchorable: true
@@ -41,6 +44,7 @@ spawn:
   world:
     adopt: "spawn"
   lifecycle: PERMANENT
+  role: spawn
   min: 1
   capacity: 0
   admission: open
@@ -63,6 +67,7 @@ mining:
   world:
     clone: "templates/islands/mining"
   lifecycle: ON_DEMAND
+  role: resource
   min: 1
   max: 10
   admission: party
@@ -76,6 +81,7 @@ woodcutting:
   world:
     clone: "templates/islands/woodcutting"
   lifecycle: ON_DEMAND
+  role: resource
   min: 1
   max: 10
   admission: party
@@ -89,6 +95,7 @@ fishing:
   world:
     clone: "templates/islands/fishing"
   lifecycle: ON_DEMAND
+  role: resource
   min: 1
   max: 10
   admission: party
@@ -106,6 +113,7 @@ camp:
     slime: "camps/"
     from: "templates/camp"
   lifecycle: OWNED
+  role: camp
   admission: clan
   anchorable: true
   rejoin: RESUME

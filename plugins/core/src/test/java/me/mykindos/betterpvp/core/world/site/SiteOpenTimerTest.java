@@ -4,6 +4,8 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import me.mykindos.betterpvp.core.Core;
+import me.mykindos.betterpvp.core.framework.role.RoleGate;
+import me.mykindos.betterpvp.core.framework.role.ServerRole;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -101,7 +103,7 @@ class SiteOpenTimerTest {
                     """)));
             final SiteWorlds worlds = mock(SiteWorlds.class);
             final SiteInstances instances = new SiteInstances(registry, worlds, mock(SiteInstanceStore.class),
-                    mock(SiteRecovery.class), new SiteOwners(), timer);
+                    mock(SiteRecovery.class), new SiteOwners(), timer, new RoleGate(ServerRole.ALL));
             when(worlds.worldNameFor(any(), any(), any())).thenReturn("worlds/isle/1");
             when(worlds.open(any(), anyString(), any())).thenAnswer(call -> {
                 final World world = mock(World.class);

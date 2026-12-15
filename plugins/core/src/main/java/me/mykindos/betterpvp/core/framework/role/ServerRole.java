@@ -25,6 +25,14 @@ public enum ServerRole {
         return name().toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * Whether a server of this role does the work of {@code other}. A server of all roles does, and every server does
+     * the work of all roles.
+     */
+    public boolean covers(ServerRole other) {
+        return this == ALL || other == ALL || this == other;
+    }
+
     public static ServerRole parse(@Nullable String value) {
         if (value == null || value.isBlank()) {
             return ALL;

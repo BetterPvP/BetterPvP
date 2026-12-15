@@ -3,7 +3,9 @@
 `world/site/` is where places live. A **Site** is somewhere a player can be, and how it behaves is config, not a
 subclass. Lifecycle, admission, selection, rejoin, anchorable and dormancy are fields on `SitePolicy`, read from
 `configs/sites.yml`. Adding a place is a row in that file. Every server reads the same catalogue, whatever its role,
-and `Placement` decides which of them hosts each instance.
+and `Placement` decides which of them hosts each instance. `min` instances are kept ready only on servers of the site's
+`role` (`SitePolicy.readyOn`), which matches the role in Placement's `[sites]` map. Any other server opens the site only
+for a party sent to it. A single `all` server keeps every site ready.
 
 | Question | File |
 |---|---|
